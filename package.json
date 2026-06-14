@@ -1,0 +1,21 @@
+{
+  "name": "usaaio-guide",
+  "version": "0.2.0",
+  "private": true,
+  "description": "A content-first USA AI Olympiad guide for middle and high school students.",
+  "type": "module",
+  "scripts": {
+    "dev": "python3 -m http.server 4173",
+    "serve": "python3 -m http.server 4173",
+    "validate": "node scripts/validate-content.mjs",
+    "check": "node scripts/validate-content.mjs"
+  },
+  "keywords": [
+    "usaaio",
+    "ai-olympiad",
+    "education",
+    "machine-learning",
+    "contest-prep"
+  ],
+  "license": "MIT"
+}

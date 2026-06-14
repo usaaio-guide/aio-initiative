@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Contest Arena | USAAIO Guide</title>
+    <meta name="description" content="Run timed USAAIO-style local practice sets and record checked problems." />
+    <link rel="stylesheet" href="../src/styles/main.css?v=20260613-topic-expansion" />
+  </head>
+  <body data-page="contests" data-root="../">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <nav class="nav-shell" aria-label="Primary navigation">
+        <a class="brand" href="../index.html" aria-label="USAAIO Guide home">
+          <span class="brand-mark" aria-hidden="true">AI</span>
+          <span><strong>USAAIO Guide</strong><small>AI Olympiad prep</small></span>
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
+          <span class="sr-only">Toggle navigation</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+        <div class="nav-links" id="site-menu"></div>
+      </nav>
+    </header>
+    <main id="main">
+      <section class="page-hero compact" aria-labelledby="contests-title">
+        <div>
+          <p class="eyebrow">Contest Arena</p>
+          <h1 id="contests-title">Timed local practice sets.</h1>
+          <p>Start a timer, check completed problems, and record attempts to the active local profile.</p>
+        </div>
+        <a class="button button-primary" href="../problems/">Problem Bank</a>
+      </section>
+      <section class="page-shell">
+        <section class="split-section">
+          <div class="panel">
+            <div class="section-heading compact">
+              <p class="eyebrow">Arena</p>
+              <h2>Choose a local set.</h2>
+            </div>
+            <div class="contest-arena" id="contestArena"></div>
+          </div>
+          <div class="panel">
+            <div class="section-heading compact">
+              <p class="eyebrow">Scratchpad</p>
+              <h2>Notes for review</h2>
+            </div>
+            <textarea class="scratchpad" id="scratchpadInput" rows="16" placeholder="Record time splits, stuck points, shape bugs, and corrections..."></textarea>
+            <p class="helper-text" id="scratchpadSaved">Saved locally in this browser.</p>
+          </div>
+        </section>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div><strong>USAAIO Guide</strong><p>Record checked problems only after reviewing your work honestly.</p></div>
+      <p><a href="../dashboard/">View dashboard</a></p>
+    </footer>
+    <script src="../content/ordering.js?v=20260613-topic-expansion"></script>
+    <script src="../content/catalog.js?v=20260613-topic-expansion"></script>
+    <script src="../content/lessons.js?v=20260613-topic-expansion"></script>
+    <script src="../content/problems.js?v=20260613-topic-expansion"></script>
+    <script src="../src/data/site-data.js?v=20260613-topic-expansion"></script>
+    <script src="../src/lib/progress.js?v=20260613-topic-expansion"></script>
+    <script src="../src/components/renderers.js?v=20260613-topic-expansion"></script>
+    <script src="../src/app.js?v=20260613-topic-expansion"></script>
+  </body>
+</html>

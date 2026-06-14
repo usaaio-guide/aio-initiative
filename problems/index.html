@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Problems | USAAIO Guide</title>
+    <meta name="description" content="Search and filter USAAIO-style practice problems with local status tracking." />
+    <link rel="stylesheet" href="../src/styles/main.css?v=20260613-topic-expansion" />
+  </head>
+  <body data-page="problems" data-root="../">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <nav class="nav-shell" aria-label="Primary navigation">
+        <a class="brand" href="../index.html" aria-label="USAAIO Guide home">
+          <span class="brand-mark" aria-hidden="true">AI</span>
+          <span><strong>USAAIO Guide</strong><small>AI Olympiad prep</small></span>
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
+          <span class="sr-only">Toggle navigation</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+        <div class="nav-links" id="site-menu"></div>
+      </nav>
+    </header>
+    <main id="main">
+      <section class="page-hero compact" aria-labelledby="problems-title">
+        <div>
+          <p class="eyebrow">Problem Bank</p>
+          <h1 id="problems-title">Practice table with filters and local status.</h1>
+          <p>Problems are grouped by module, source, difficulty, and tags. Status changes sync to the dashboard.</p>
+        </div>
+        <a class="button button-primary" href="../contests/">Timed Practice</a>
+      </section>
+      <section class="page-shell">
+        <section class="panel">
+          <div class="section-heading">
+            <p class="eyebrow">Search</p>
+            <h2>Find the next problem to solve.</h2>
+          </div>
+          <div class="toolbar" aria-label="Problem filters">
+            <label class="search-field">
+              <span class="sr-only">Search problems</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m16 16 4 4" /></svg>
+              <input id="problemSearch" type="search" placeholder="Search problems, tags, source, module..." />
+            </label>
+            <div class="filter-row" id="problemFilterRow" role="group" aria-label="Problem difficulty filters"></div>
+            <div class="table-filter-grid">
+              <label class="field-label compact">Source
+                <select class="status-select full" id="problemSourceFilter">
+                  <option value="all">All sources</option>
+                </select>
+              </label>
+              <label class="field-label compact">Status
+                <select class="status-select full" id="problemStatusFilter">
+                  <option value="all">All statuses</option>
+                  <option value="not-started">Not Started</option>
+                  <option value="in-progress">In Progress</option>
+                  <option value="complete">Completed</option>
+                  <option value="skipped">Skipped</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div class="problem-table-wrap">
+            <table class="problem-table">
+              <thead>
+                <tr>
+                  <th>Problem</th>
+                  <th>Module</th>
+                  <th>Source</th>
+                  <th>Difficulty</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="problemTable"></tbody>
+            </table>
+          </div>
+          <p class="empty-state" id="problemEmptyState" hidden>No problems match those filters yet.</p>
+        </section>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div><strong>USAAIO Guide</strong><p>Slow solutions first, timed sets second.</p></div>
+      <p><a href="https://www.usaaio.org/past-problems" target="_blank" rel="noreferrer">Official past problems</a></p>
+    </footer>
+    <script src="../content/ordering.js?v=20260613-topic-expansion"></script>
+    <script src="../content/catalog.js?v=20260613-topic-expansion"></script>
+    <script src="../content/lessons.js?v=20260613-topic-expansion"></script>
+    <script src="../content/problems.js?v=20260613-topic-expansion"></script>
+    <script src="../src/data/site-data.js?v=20260613-topic-expansion"></script>
+    <script src="../src/lib/progress.js?v=20260613-topic-expansion"></script>
+    <script src="../src/components/renderers.js?v=20260613-topic-expansion"></script>
+    <script src="../src/app.js?v=20260613-topic-expansion"></script>
+  </body>
+</html>

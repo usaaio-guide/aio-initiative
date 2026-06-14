@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Roadmap | USAAIO Guide</title>
+    <meta name="description" content="Choose a USAAIO study roadmap and browse the guide map." />
+    <link rel="stylesheet" href="../src/styles/main.css?v=20260613-topic-expansion" />
+  </head>
+  <body data-page="roadmap" data-root="../">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <nav class="nav-shell" aria-label="Primary navigation">
+        <a class="brand" href="../index.html" aria-label="USAAIO Guide home">
+          <span class="brand-mark" aria-hidden="true">AI</span>
+          <span><strong>USAAIO Guide</strong><small>AI Olympiad prep</small></span>
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
+          <span class="sr-only">Toggle navigation</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+        <div class="nav-links" id="site-menu"></div>
+      </nav>
+    </header>
+    <main id="main">
+      <section class="page-hero" aria-labelledby="roadmap-title">
+        <div>
+          <p class="eyebrow">Roadmap</p>
+          <h1 id="roadmap-title">Round 1, Round 2, Camp, and Advanced.</h1>
+          <p>The guide map now follows competition stages, similar to USACO Guide divisions, but adapted for USAAIO progression.</p>
+        </div>
+      </section>
+      <section class="page-shell">
+        <div class="content-stack">
+          <section class="panel">
+            <div class="section-heading">
+              <p class="eyebrow">Study Paths</p>
+              <h2>Choose a track, then open the matching competition stages.</h2>
+            </div>
+            <div class="tab-list" role="tablist" aria-label="Study paths" id="tracks">
+              <button class="tab-button active" type="button" role="tab" aria-selected="true" data-track="middle">Middle School Starter</button>
+              <button class="tab-button" type="button" role="tab" aria-selected="false" data-track="core">High School Core</button>
+              <button class="tab-button" type="button" role="tab" aria-selected="false" data-track="advanced">Team Selection Track</button>
+            </div>
+            <div class="track-card" id="trackCard" role="tabpanel" aria-live="polite"></div>
+          </section>
+          <section class="panel">
+            <div class="section-heading">
+              <p class="eyebrow">Guide Map</p>
+              <h2>Stage and chapter ordering</h2>
+              <p>The ordering is driven by <code>content/ordering.js?v=20260613-topic-expansion</code>, similar to guide repos that separate content from presentation.</p>
+            </div>
+            <div class="guide-map" id="guideMap"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div><strong>USAAIO Guide</strong><p>Roadmaps are suggestions; verify official contest facts before registering.</p></div>
+      <p><a href="https://www.usaaio.org/" target="_blank" rel="noreferrer">Official USAAIO</a></p>
+    </footer>
+    <script src="../content/ordering.js?v=20260613-topic-expansion"></script>
+    <script src="../content/catalog.js?v=20260613-topic-expansion"></script>
+    <script src="../content/lessons.js?v=20260613-topic-expansion"></script>
+    <script src="../content/problems.js?v=20260613-topic-expansion"></script>
+    <script src="../src/data/site-data.js?v=20260613-topic-expansion"></script>
+    <script src="../src/lib/progress.js?v=20260613-topic-expansion"></script>
+    <script src="../src/components/renderers.js?v=20260613-topic-expansion"></script>
+    <script src="../src/app.js?v=20260613-topic-expansion"></script>
+  </body>
+</html>

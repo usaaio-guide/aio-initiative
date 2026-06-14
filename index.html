@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>USAAIO Guide | USA AI Olympiad Prep</title>
+    <meta
+      name="description"
+      content="A student-friendly USA AI Olympiad guide with roadmaps, modules, practice strategy, and official USAAIO links for middle and high school students."
+    />
+    <link rel="stylesheet" href="src/styles/main.css?v=20260613-topic-expansion" />
+  </head>
+  <body data-page="home" data-root="">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <nav class="nav-shell" aria-label="Primary navigation">
+        <a class="brand" href="index.html" aria-label="USAAIO Guide home">
+          <span class="brand-mark" aria-hidden="true">AI</span>
+          <span>
+            <strong>USAAIO Guide</strong>
+            <small>AI Olympiad prep</small>
+          </span>
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
+          <span class="sr-only">Toggle navigation</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+        <div class="nav-links" id="site-menu"></div>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-media" aria-hidden="true">
+          <img src="public/assets/usaaio-hero.png" alt="" />
+        </div>
+        <div class="hero-overlay">
+          <div class="hero-content">
+            <p class="eyebrow">Unofficial student guide built from official USAAIO references</p>
+            <h1 id="hero-title">Prepare for the USA AI Olympiad with a clear path.</h1>
+            <p class="hero-copy">
+              Study like a guide repo: sections, modules, practice problems, timed sets, and progress tracking.
+              Start with Round 1, then move through Round 2, Camp, and Advanced topics.
+            </p>
+            <div class="hero-actions" aria-label="Primary actions">
+              <a class="button button-primary" href="round1/">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                Start Learning
+              </a>
+              <a class="button button-secondary" href="roadmap/">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 2v4M16 2v4M3 10h18M5 6h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z" />
+                </svg>
+                Choose Roadmap
+              </a>
+              <a class="button button-secondary" href="login/">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z" />
+                </svg>
+                Sign In Locally
+              </a>
+              <a class="button button-secondary" href="search/">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m16 16 4 4" />
+                </svg>
+                Search Guide
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="notice-band" aria-label="Current official facts">
+        <div class="notice-grid" id="noticeGrid"></div>
+      </section>
+
+      <section class="page-shell" aria-label="Guide overview">
+        <div class="content-stack">
+          <section class="panel" aria-labelledby="overview-title">
+            <div class="section-heading">
+              <p class="eyebrow">Guide Structure</p>
+              <h2 id="overview-title">A USACO Guide-style layout for AI olympiad study.</h2>
+              <p>
+                Content is split into section pages, a module reader, a searchable problem bank, a contest arena,
+                resources, settings, and a profile dashboard.
+              </p>
+            </div>
+            <div class="route-grid">
+              <a class="route-card" href="dashboard/">
+                <span>01</span>
+                <strong>Dashboard</strong>
+                <small>Track module status, problems, bookmarks, and recent contest attempts.</small>
+              </a>
+              <a class="route-card" href="roadmap/">
+                <span>02</span>
+                <strong>Roadmap</strong>
+                <small>Choose a study path, then work through Round 1, Round 2, Camp, and Advanced modules.</small>
+              </a>
+              <a class="route-card" href="problems/">
+                <span>03</span>
+                <strong>Problem Bank</strong>
+                <small>Filter practice by difficulty, topic, module, source, and status.</small>
+              </a>
+              <a class="route-card" href="contests/">
+                <span>04</span>
+                <strong>Contest Arena</strong>
+                <small>Run timed local sets and save checked-problem scores.</small>
+              </a>
+              <a class="route-card" href="search/">
+                <span>05</span>
+                <strong>Search</strong>
+                <small>Find modules, lesson sections, problems, and resources from one page.</small>
+              </a>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="tracks-title">
+            <div class="section-heading compact">
+              <p class="eyebrow">Tracks</p>
+              <h2 id="tracks-title">Pick a starting speed.</h2>
+            </div>
+            <div class="tab-list" role="tablist" aria-label="Study paths" id="tracks">
+              <button class="tab-button active" type="button" role="tab" aria-selected="true" data-track="middle">
+                Middle School Starter
+              </button>
+              <button class="tab-button" type="button" role="tab" aria-selected="false" data-track="core">
+                High School Core
+              </button>
+              <button class="tab-button" type="button" role="tab" aria-selected="false" data-track="advanced">
+                Team Selection Track
+              </button>
+            </div>
+            <div class="track-card" id="trackCard" role="tabpanel" aria-live="polite"></div>
+          </section>
+
+          <section class="panel" aria-labelledby="sections-title">
+            <div class="section-heading">
+              <p class="eyebrow">Sections</p>
+              <h2 id="sections-title">Move through the guide one competition stage at a time.</h2>
+            </div>
+            <div class="section-link-grid">
+              <a href="round1/">Round 1</a>
+              <a href="round2/">Round 2</a>
+              <a href="camp/">Camp</a>
+              <a href="advanced/">Advanced</a>
+            </div>
+            <div class="guide-map" id="guideMap"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <strong>USAAIO Guide</strong>
+        <p>Built for students preparing for AI olympiad-style reasoning, modeling, and implementation.</p>
+      </div>
+      <p>
+        Facts last checked June 13, 2026. Verify current rules at
+        <a href="https://www.usaaio.org/" target="_blank" rel="noreferrer">usaaio.org</a>.
+      </p>
+    </footer>
+
+    <script src="content/ordering.js?v=20260613-topic-expansion"></script>
+    <script src="content/catalog.js?v=20260613-topic-expansion"></script>
+    <script src="content/lessons.js?v=20260613-topic-expansion"></script>
+    <script src="content/problems.js?v=20260613-topic-expansion"></script>
+    <script src="src/data/site-data.js?v=20260613-topic-expansion"></script>
+    <script src="src/lib/progress.js?v=20260613-topic-expansion"></script>
+    <script src="src/components/renderers.js?v=20260613-topic-expansion"></script>
+    <script src="src/app.js?v=20260613-topic-expansion"></script>
+  </body>
+</html>
