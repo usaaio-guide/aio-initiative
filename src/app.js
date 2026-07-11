@@ -15,6 +15,7 @@
   const state = {
     filter: sectionId || "all",
     problemFilter: "all",
+    problemPage: 1,
     problemSourceFilter: params.get("source") || "all",
     problemStatusFilter: params.get("status") || "all",
     search: "",
@@ -54,6 +55,8 @@
     problemSourceFilter: document.querySelector("#problemSourceFilter"),
     problemStatusFilter: document.querySelector("#problemStatusFilter"),
     problemTable: document.querySelector("#problemTable"),
+    problemPager: document.querySelector("#problemPager"),
+    problemPageInfo: document.querySelector("#problemPageInfo"),
     problemEmptyState: document.querySelector("#problemEmptyState"),
     globalSearch: document.querySelector("#globalSearch"),
     searchFilterRow: document.querySelector("#searchFilterRow"),
@@ -429,10 +432,25 @@
     document.title = `${module.title} | USAAIO Guide`;
   }
 
+  const PROBLEM_PAGE_SIZE = 10;
+
   function renderProblems() {
     if (!els.problemTable) return;
     const visible = filteredProblems();
-    els.problemTable.innerHTML = renderers.renderProblemRows(visible, moduleLookup, state.appState, root);
+    const totalPages = Math.max(1, Math.ceil(visible.length / PROBLEM_PAGE_SIZE));
+    state.problemPage = Math.min(Math.max(1, state.problemPage), totalPages);
+    const start = (state.problemPage - 1) * PROBLEM_PAGE_SIZE;
+    const pageItems = visible.slice(start, start + PROBLEM_PAGE_SIZE);
+    els.problemTable.innerHTML = renderers.renderProblemRows(pageItems, moduleLookup, state.appState, root);
+    if (els.problemPager) {
+      els.problemPager.innerHTML = renderers.renderPager(state.problemPage, totalPages);
+      els.problemPager.hidden = visible.length === 0;
+    }
+    if (els.problemPageInfo) {
+      els.problemPageInfo.textContent = visible.length
+        ? `Showing ${start + 1}–${Math.min(start + PROBLEM_PAGE_SIZE, visible.length)} of ${visible.length} problems`
+        : "";
+    }
     if (els.problemEmptyState) els.problemEmptyState.hidden = visible.length > 0;
   }
 
@@ -550,8 +568,19 @@
     const problemFilterButton = event.target.closest("[data-problem-filter]");
     if (problemFilterButton) {
       state.problemFilter = problemFilterButton.dataset.problemFilter;
+      state.problemPage = 1;
       renderFilters();
       renderProblems();
+      return;
+    }
+
+    const problemPageButton = event.target.closest("[data-problem-page]");
+    if (problemPageButton && !problemPageButton.disabled) {
+      state.problemPage = Number(problemPageButton.dataset.problemPage);
+      renderProblems();
+      if (els.problemTable) {
+        els.problemTable.closest(".panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
       return;
     }
 
@@ -654,11 +683,13 @@
     }
     if (event.target.matches("#problemSourceFilter")) {
       state.problemSourceFilter = event.target.value;
+      state.problemPage = 1;
       renderProblems();
       return;
     }
     if (event.target.matches("#problemStatusFilter")) {
       state.problemStatusFilter = event.target.value;
+      state.problemPage = 1;
       renderProblems();
     }
   });
@@ -674,6 +705,7 @@
     els.problemSearch.value = state.problemSearch;
     els.problemSearch.addEventListener("input", (event) => {
       state.problemSearch = event.target.value;
+      state.problemPage = 1;
       renderProblems();
     });
   }

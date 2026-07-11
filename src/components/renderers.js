@@ -700,6 +700,33 @@
       .join("");
   }
 
+  function renderPager(currentPage, totalPages) {
+    if (totalPages <= 1) return "";
+    const windowSize = 2;
+    const pages = [];
+    for (let page = 1; page <= totalPages; page += 1) {
+      if (page === 1 || page === totalPages || Math.abs(page - currentPage) <= windowSize) {
+        pages.push(page);
+      } else if (pages[pages.length - 1] !== "gap") {
+        pages.push("gap");
+      }
+    }
+    const numbers = pages
+      .map((page) =>
+        page === "gap"
+          ? `<span class="pager-gap" aria-hidden="true">…</span>`
+          : `<button class="pager-button ${page === currentPage ? "active" : ""}" type="button" data-problem-page="${page}" ${
+              page === currentPage ? 'aria-current="page"' : ""
+            }>${page}</button>`,
+      )
+      .join("");
+    return `
+      <button class="pager-button pager-step" type="button" data-problem-page="${currentPage - 1}" ${currentPage === 1 ? "disabled" : ""} aria-label="Previous page">←</button>
+      ${numbers}
+      <button class="pager-button pager-step" type="button" data-problem-page="${currentPage + 1}" ${currentPage === totalPages ? "disabled" : ""} aria-label="Next page">→</button>
+    `;
+  }
+
   function renderProblemRows(problems, moduleLookup, appState, root = "") {
     return problems
       .map((problem) => {
@@ -878,6 +905,7 @@
     renderModuleReader,
     renderPlannerLibrary,
     renderPlannerBoard,
+    renderPager,
     renderProblemRows,
     renderSearchResults,
     renderContestArena,

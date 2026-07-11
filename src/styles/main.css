@@ -3243,6 +3243,62 @@ details p {
   font-weight: 700;
 }
 
+/* ---------------------------------- pager ----------------------------------- */
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 1.1rem;
+}
+
+.pager-button {
+  min-width: 38px;
+  height: 38px;
+  padding: 0 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--muted);
+  font-weight: 700;
+  cursor: pointer;
+  transition: color var(--t-fast) var(--ease), background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+
+.pager-button:hover:not(:disabled),
+.pager-button:focus-visible:not(:disabled) {
+  color: var(--brand-strong);
+  background: var(--brand-soft);
+  border-color: var(--brand-ring);
+  outline: none;
+}
+
+.pager-button.active {
+  color: white;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.pager-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.pager-gap {
+  color: var(--muted-2);
+  padding: 0 0.2rem;
+  user-select: none;
+}
+
+.pager-info {
+  margin: 0 0 0.75rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
 /* --------------------------------- planner ---------------------------------- */
 
 .planner-layout {
