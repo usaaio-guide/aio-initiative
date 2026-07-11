@@ -799,5 +799,20 @@
     });
   }
 
+  document.addEventListener("click", (event) => {
+    document.querySelectorAll(".nav-menu[open]").forEach((menu) => {
+      if (!menu.contains(event.target)) menu.removeAttribute("open");
+    });
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    document.querySelectorAll(".nav-menu[open]").forEach((menu) => menu.removeAttribute("open"));
+    if (els.navLinks && els.navLinks.classList.contains("open")) {
+      els.navLinks.classList.remove("open");
+      if (els.navToggle) els.navToggle.setAttribute("aria-expanded", "false");
+    }
+  });
+
   renderAll();
 })();
