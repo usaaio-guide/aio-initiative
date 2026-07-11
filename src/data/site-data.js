@@ -1,18 +1,6 @@
 (function () {
   const resources = [
     {
-      title: "USAAIO Syllabus",
-      type: "Official",
-      summary: "The source of truth for topics across math, coding, ML, deep learning, transformers, NLP, and vision.",
-      href: "https://www.usaaio.org/syllabus",
-    },
-    {
-      title: "Official Past Problems",
-      type: "Official",
-      summary: "Use these for timed practice and post-contest review after each content block.",
-      href: "https://www.usaaio.org/past-problems",
-    },
-    {
       title: "NumPy Learn",
       type: "Docs",
       summary: "A vetted starting point for array programming, notebooks, broadcasting, and numerical computing.",

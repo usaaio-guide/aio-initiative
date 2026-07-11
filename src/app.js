@@ -93,7 +93,7 @@
   function renderTopNav() {
     if (!els.navLinks) return;
     const guideActive = page === "planner" || page === "section";
-    const resourcesActive = page === "resources" || page === "contests";
+    const resourcesActive = page === "resources" || page === "contests" || page === "official";
     els.navLinks.innerHTML = `
       ${navLink("dashboard/", "Dashboard", "dashboard")}
       <details class="nav-menu ${guideActive ? "active" : ""}">
@@ -111,10 +111,9 @@
         <summary>Resources</summary>
         <div class="nav-menu-panel">
           ${navLink("resources/", "Resource Shelf", "resources")}
+          ${navLink("official/", "Official Links", "official")}
           ${navLink("contests/", "Contest Arena", "contests")}
-          <a href="https://www.usaaio.org/syllabus" target="_blank" rel="noreferrer">Official Syllabus</a>
-          <a href="https://www.usaaio.org/past-problems" target="_blank" rel="noreferrer">Past Problems</a>
-          <a href="https://www.usaaio.org/2027-usa-na-aio" target="_blank" rel="noreferrer">2027 Info</a>
+          ${navLink("planner/", "Planner", "planner")}
         </div>
       </details>
       ${navLink("contact/", "Contact Us", "contact")}

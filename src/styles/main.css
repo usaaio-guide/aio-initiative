@@ -3099,6 +3099,10 @@ body[data-page="module"] {
   background: linear-gradient(160deg, var(--brand-soft), var(--panel) 70%);
 }
 
+.accent-panel .link-list {
+  margin-top: 0.9rem;
+}
+
 .method-list {
   margin: 0;
   padding-left: 1.25rem;
