@@ -21,19 +21,6 @@
       .join("");
   }
 
-  function renderOfficialFacts(facts) {
-    return facts
-      .map(
-        (fact) => `
-          <article>
-            <strong>${escapeHtml(fact.title)}</strong>
-            <span>${escapeHtml(fact.body)}</span>
-          </article>
-        `,
-      )
-      .join("");
-  }
-
   function renderFilterChips(ordering, activeFilter) {
     const allChip = `<button class="filter-chip ${activeFilter === "all" ? "active" : ""}" type="button" data-filter="all">All</button>`;
     const sectionChips = ordering.sections
@@ -830,7 +817,6 @@
   window.USAAIO_RENDERERS = {
     STATUS_LABELS,
     escapeHtml,
-    renderOfficialFacts,
     renderFilterChips,
     renderProblemFilters,
     renderSearchFilters,

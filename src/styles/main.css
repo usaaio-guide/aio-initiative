@@ -560,46 +560,6 @@ textarea {
   }
 }
 
-/* ------------------------------- notice band ------------------------------- */
-
-.notice-band {
-  background: linear-gradient(135deg, #0f172a, #1e1b4b);
-  color: white;
-  border-top: 1px solid rgba(165, 180, 252, 0.16);
-}
-
-.notice-grid {
-  width: min(100% - var(--page-gutter), var(--max));
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1px;
-  background: rgba(165, 180, 252, 0.14);
-}
-
-.notice-grid article {
-  min-height: 112px;
-  padding: 1.3rem 1.15rem;
-  background: linear-gradient(135deg, #0f172a, #17153a);
-}
-
-.notice-grid strong,
-.notice-grid span {
-  display: block;
-}
-
-.notice-grid strong {
-  font-family: var(--font-display);
-  font-size: 1.02rem;
-  letter-spacing: -0.01em;
-}
-
-.notice-grid span {
-  color: rgba(199, 210, 254, 0.75);
-  margin-top: 0.4rem;
-  font-size: 0.9rem;
-}
-
 /* -------------------------------- page shells ------------------------------ */
 
 .page-hero,
@@ -3378,7 +3338,6 @@ details p {
 /* ------------------------------- media queries ----------------------------- */
 
 @media (max-width: 1080px) {
-  .notice-grid,
   .track-steps,
   .timeline {
     grid-template-columns: repeat(2, 1fr);
@@ -3505,8 +3464,7 @@ details p {
     padding-bottom: 3.2rem;
   }
 
-  .notice-grid,
-.side-panel,
+  .side-panel,
 .dashboard-grid,
 .status-summary,
 .guide-map,
@@ -4215,5 +4173,4 @@ body[data-page="editor"] .page-hero p:not(.eyebrow) {
     height: 24px;
   }
 }
-
 

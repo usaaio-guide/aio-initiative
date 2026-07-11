@@ -1,23 +1,4 @@
 (function () {
-  const officialFacts = [
-    {
-      title: "Registration",
-      body: "2027 Round 1 registration is listed as open through Jan 31, 2027, 11:59pm ET.",
-    },
-    {
-      title: "Round 1",
-      body: "Scheduled for Feb 19, 2027, 12pm-3pm ET, onsite and proctored.",
-    },
-    {
-      title: "Rounds",
-      body: "Round 1, Round 2, then USAAIO camp for Team USA selection.",
-    },
-    {
-      title: "Always Verify",
-      body: "Rules and dates can change. Use the official USAAIO pages before registering.",
-    },
-  ];
-
   const tracks = {
     middle: {
       title: "Middle School Starter",
@@ -133,7 +114,6 @@
   ];
 
   window.USAAIO_SITE_DATA = {
-    officialFacts,
     tracks,
     resources,
     seasonPhases,

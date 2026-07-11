@@ -34,7 +34,6 @@
   const els = {
     navToggle: document.querySelector(".nav-toggle"),
     navLinks: document.querySelector("#site-menu"),
-    noticeGrid: document.querySelector("#noticeGrid"),
     dashboardGrid: document.querySelector("#dashboardGrid"),
     guideMap: document.querySelector("#guideMap"),
     trackCard: document.querySelector("#trackCard"),
@@ -427,7 +426,6 @@
   }
 
   function renderStatic() {
-    if (els.noticeGrid) els.noticeGrid.innerHTML = renderers.renderOfficialFacts(siteData.officialFacts);
     if (els.resourceGrid) els.resourceGrid.innerHTML = renderers.renderResources(siteData.resources);
     if (els.seasonTimeline) els.seasonTimeline.innerHTML = renderers.renderSeason(siteData.seasonPhases);
     if (els.checklist) els.checklist.innerHTML = renderers.renderChecklist(siteData.checklistItems);
@@ -777,7 +775,7 @@
     if (page !== "home" || !("IntersectionObserver" in window)) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const targets = document.querySelectorAll(
-      ".notice-grid article, .page-shell .panel, .route-card, .section-link-grid a, .site-footer",
+      ".page-shell .panel, .route-card, .section-link-grid a, .site-footer",
     );
     const observer = new IntersectionObserver(
       (entries) => {
