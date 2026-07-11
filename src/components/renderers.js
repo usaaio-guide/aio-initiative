@@ -608,7 +608,7 @@
     return `
       <aside class="reader-left-nav">
         <a class="reader-logo" href="${escapeHtml(context.root || "../")}index.html">
-          <span class="brand-mark" aria-hidden="true">AI</span>
+          <img class="brand-mark" src="${escapeHtml(context.root || "../")}public/assets/logo.svg" alt="" aria-hidden="true" width="36" height="36" />
           <strong>USAAIO Guide</strong>
         </a>
         <div class="reader-stage-select">${escapeHtml(section.label)}</div>
