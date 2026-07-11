@@ -87,13 +87,13 @@
 
   function renderTopNav() {
     if (!els.navLinks) return;
-    const guideActive = page === "dashboard" || page === "roadmap" || page === "section";
+    const guideActive = page === "roadmap" || page === "section";
     const resourcesActive = page === "resources" || page === "contests";
     els.navLinks.innerHTML = `
+      ${navLink("dashboard/", "Dashboard", "dashboard")}
       <details class="nav-menu ${guideActive ? "active" : ""}">
         <summary>Guide</summary>
         <div class="nav-menu-panel">
-          ${navLink("dashboard/", "Dashboard", "dashboard")}
           ${navLink("roadmap/", "Roadmap", "roadmap")}
           ${navLink("round1/", "Round 1", sectionId === "round1" ? "section" : "round1")}
           ${navLink("round2/", "Round 2", sectionId === "round2" ? "section" : "round2")}
