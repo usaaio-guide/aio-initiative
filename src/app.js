@@ -22,6 +22,8 @@
     globalSearch: params.get("q") || "",
     searchFilter: params.get("type") || "all",
     selectedModuleId: params.get("id") || "orientation",
+    plannerTab: "module",
+    plannerSearch: "",
     selectedContestId: problemData.contests[0].id,
     appState: storage.loadState(),
     contestInterval: null,
@@ -35,8 +37,11 @@
     navToggle: document.querySelector(".nav-toggle"),
     navLinks: document.querySelector("#site-menu"),
     dashboardGrid: document.querySelector("#dashboardGrid"),
-    guideMap: document.querySelector("#guideMap"),
-    trackCard: document.querySelector("#trackCard"),
+    plannerLibrary: document.querySelector("#plannerLibrary"),
+    plannerBoard: document.querySelector("#plannerBoard"),
+    plannerSearch: document.querySelector("#plannerSearch"),
+    plannerCount: document.querySelector("#plannerCount"),
+    clearPlan: document.querySelector("#clearPlan"),
     moduleGrid: document.querySelector("#moduleGrid"),
     emptyState: document.querySelector("#emptyState"),
     moduleSearch: document.querySelector("#moduleSearch"),
@@ -87,14 +92,14 @@
 
   function renderTopNav() {
     if (!els.navLinks) return;
-    const guideActive = page === "roadmap" || page === "section";
+    const guideActive = page === "planner" || page === "section";
     const resourcesActive = page === "resources" || page === "contests";
     els.navLinks.innerHTML = `
       ${navLink("dashboard/", "Dashboard", "dashboard")}
       <details class="nav-menu ${guideActive ? "active" : ""}">
         <summary>Guide</summary>
         <div class="nav-menu-panel">
-          ${navLink("roadmap/", "Roadmap", "roadmap")}
+          ${navLink("planner/", "Planner", "planner")}
           ${navLink("round1/", "Round 1", sectionId === "round1" ? "section" : "round1")}
           ${navLink("round2/", "Round 2", sectionId === "round2" ? "section" : "round2")}
           ${navLink("camp/", "Camp", sectionId === "camp" ? "section" : "camp")}
@@ -370,16 +375,36 @@
     renderModules();
   }
 
-  function renderGuideMap() {
-    if (els.guideMap) {
-      els.guideMap.innerHTML = renderers.renderGuideMap(ordering, moduleLookup, state.appState, root);
-    }
+  function plannerContext() {
+    return {
+      moduleLookup,
+      problemLookup,
+      moduleOrder,
+      ordering,
+      problems: problemData.problems,
+      root,
+    };
   }
 
-  function renderTrack(trackId) {
-    if (els.trackCard) {
-      els.trackCard.innerHTML = renderers.renderTrack(siteData.tracks[trackId]);
+  function renderPlannerLibrary() {
+    if (!els.plannerLibrary) return;
+    els.plannerLibrary.innerHTML = renderers.renderPlannerLibrary(
+      state.plannerTab,
+      state.plannerSearch,
+      state.appState.plan,
+      plannerContext(),
+    );
+  }
+
+  function renderPlanner() {
+    if (!els.plannerBoard) return;
+    renderPlannerLibrary();
+    els.plannerBoard.innerHTML = renderers.renderPlannerBoard(state.appState.plan, plannerContext());
+    if (els.plannerCount) {
+      const count = state.appState.plan.length;
+      els.plannerCount.textContent = count ? `${count} block${count === 1 ? "" : "s"}` : "";
     }
+    if (els.clearPlan) els.clearPlan.hidden = state.appState.plan.length === 0;
   }
 
   function renderReader() {
@@ -437,8 +462,7 @@
     renderStatic();
     renderFilters();
     renderDashboard();
-    renderGuideMap();
-    renderTrack("middle");
+    renderPlanner();
     renderReader();
     renderSectionPage();
     renderModules();
@@ -540,14 +564,45 @@
       return;
     }
 
-    const trackButton = event.target.closest("[data-track]");
-    if (trackButton) {
-      document.querySelectorAll("[data-track]").forEach((button) => {
-        const active = button === trackButton;
-        button.classList.toggle("active", active);
-        button.setAttribute("aria-selected", String(active));
+    const plannerTabButton = event.target.closest("[data-planner-tab]");
+    if (plannerTabButton) {
+      state.plannerTab = plannerTabButton.dataset.plannerTab;
+      document.querySelectorAll("[data-planner-tab]").forEach((button) => {
+        button.classList.toggle("active", button === plannerTabButton);
       });
-      renderTrack(trackButton.dataset.track);
+      renderPlannerLibrary();
+      return;
+    }
+
+    const planAddButton = event.target.closest("[data-plan-add]");
+    if (planAddButton) {
+      const block = planAddButton.closest("[data-plan-source]");
+      if (block) addPlanItem(block.dataset.planType, block.dataset.planId, state.appState.plan.length);
+      return;
+    }
+
+    const planRemoveButton = event.target.closest("[data-plan-remove]");
+    if (planRemoveButton) {
+      const plan = [...state.appState.plan];
+      plan.splice(Number(planRemoveButton.dataset.planRemove), 1);
+      syncAppState(storage.setPlan(plan));
+      return;
+    }
+
+    const planMoveButton = event.target.closest("[data-plan-move]");
+    if (planMoveButton) {
+      const from = Number(planMoveButton.dataset.planTarget);
+      const to = planMoveButton.dataset.planMove === "up" ? from - 1 : from + 1;
+      const plan = [...state.appState.plan];
+      if (to < 0 || to >= plan.length) return;
+      const [moved] = plan.splice(from, 1);
+      plan.splice(to, 0, moved);
+      syncAppState(storage.setPlan(plan));
+      return;
+    }
+
+    if (event.target.matches("#clearPlan")) {
+      syncAppState(storage.setPlan([]));
       return;
     }
 
@@ -677,6 +732,95 @@
     if (els.navLinks && els.navLinks.classList.contains("open")) {
       els.navLinks.classList.remove("open");
       if (els.navToggle) els.navToggle.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  if (els.plannerSearch) {
+    els.plannerSearch.addEventListener("input", (event) => {
+      state.plannerSearch = event.target.value;
+      renderPlannerLibrary();
+    });
+  }
+
+  function addPlanItem(type, id, index) {
+    const exists = state.appState.plan.some((item) => item.type === type && item.id === id);
+    if (exists) return;
+    const plan = [...state.appState.plan];
+    plan.splice(Math.max(0, Math.min(index, plan.length)), 0, { type, id });
+    syncAppState(storage.setPlan(plan));
+  }
+
+  function planDropIndex(event) {
+    const target = event.target.closest("[data-plan-index]");
+    if (!target) return state.appState.plan.length;
+    const rect = target.getBoundingClientRect();
+    const after = event.clientY > rect.top + rect.height / 2;
+    return Number(target.dataset.planIndex) + (after ? 1 : 0);
+  }
+
+  document.addEventListener("dragstart", (event) => {
+    const sourceBlock = event.target.closest("[data-plan-source]");
+    if (sourceBlock && els.plannerBoard) {
+      event.dataTransfer.effectAllowed = "copy";
+      event.dataTransfer.setData(
+        "text/plain",
+        JSON.stringify({ kind: "add", type: sourceBlock.dataset.planType, id: sourceBlock.dataset.planId }),
+      );
+      return;
+    }
+    const boardBlock = event.target.closest("[data-plan-index]");
+    if (boardBlock) {
+      event.dataTransfer.effectAllowed = "move";
+      event.dataTransfer.setData("text/plain", JSON.stringify({ kind: "move", index: Number(boardBlock.dataset.planIndex) }));
+      boardBlock.classList.add("dragging");
+    }
+  });
+
+  document.addEventListener("dragover", (event) => {
+    if (!els.plannerBoard) return;
+    if (event.target.closest("#plannerBoard")) {
+      event.preventDefault();
+      els.plannerBoard.classList.add("drag-over");
+    }
+  });
+
+  document.addEventListener("dragleave", (event) => {
+    if (!els.plannerBoard) return;
+    if (event.target === els.plannerBoard && !els.plannerBoard.contains(event.relatedTarget)) {
+      els.plannerBoard.classList.remove("drag-over");
+    }
+  });
+
+  document.addEventListener("dragend", () => {
+    if (!els.plannerBoard) return;
+    els.plannerBoard.classList.remove("drag-over");
+    document.querySelectorAll(".plan-block.dragging").forEach((block) => block.classList.remove("dragging"));
+  });
+
+  document.addEventListener("drop", (event) => {
+    if (!els.plannerBoard || !event.target.closest("#plannerBoard")) return;
+    event.preventDefault();
+    els.plannerBoard.classList.remove("drag-over");
+    let payload;
+    try {
+      payload = JSON.parse(event.dataTransfer.getData("text/plain"));
+    } catch (error) {
+      return;
+    }
+    if (!payload) return;
+    const insertIndex = planDropIndex(event);
+    if (payload.kind === "add") {
+      addPlanItem(payload.type, payload.id, insertIndex);
+      return;
+    }
+    if (payload.kind === "move") {
+      const plan = [...state.appState.plan];
+      const from = payload.index;
+      if (!(from >= 0 && from < plan.length)) return;
+      const [moved] = plan.splice(from, 1);
+      const to = from < insertIndex ? insertIndex - 1 : insertIndex;
+      plan.splice(Math.max(0, Math.min(to, plan.length)), 0, moved);
+      syncAppState(storage.setPlan(plan));
     }
   });
 

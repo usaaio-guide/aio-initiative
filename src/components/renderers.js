@@ -65,71 +65,6 @@
       .join("");
   }
 
-  function renderGuideMap(ordering, moduleLookup, appState, root = "") {
-    return ordering.sections
-      .map((sectionId) => {
-        const section = ordering.sectionOrdering[sectionId];
-        const chapters = section.chapters
-          .map(
-            (chapter) => `
-              <div class="map-chapter">
-                <h4>${escapeHtml(chapter.name)}</h4>
-                <p>${escapeHtml(chapter.description || "")}</p>
-                <ol>
-                  ${chapter.items
-                    .map((moduleId) => {
-                      const module = moduleLookup.get(moduleId);
-                      const status = appState.moduleStatus[moduleId] || "not-started";
-                      const moduleHref = `${root}module/?id=${encodeURIComponent(moduleId)}`;
-                      return `
-                        <li>
-                          <a href="${escapeHtml(moduleHref)}" data-open-module="${escapeHtml(moduleId)}">${escapeHtml(module ? module.title : moduleId)}</a>
-                          <span class="mini-status status-${escapeHtml(status)}">${escapeHtml(STATUS_LABELS[status])}</span>
-                        </li>
-                      `;
-                    })
-                    .join("")}
-                </ol>
-              </div>
-            `,
-          )
-          .join("");
-
-        return `
-          <article class="map-section">
-            <span class="card-kicker">${escapeHtml(section.label)}</span>
-            <h3>${escapeHtml(section.seoTitle)}</h3>
-            <p>${escapeHtml(section.description)}</p>
-            ${chapters}
-          </article>
-        `;
-      })
-      .join("");
-  }
-
-  function renderTrack(track) {
-    return `
-      <h3>${escapeHtml(track.title)}</h3>
-      <div class="track-meta">
-        ${track.meta.map((item) => `<span class="badge">${escapeHtml(item)}</span>`).join("")}
-      </div>
-      <p>${escapeHtml(track.description)}</p>
-      <ul class="track-steps">
-        ${track.steps
-          .map(
-            ([time, title, body]) => `
-              <li>
-                <span>${escapeHtml(time)}</span>
-                <strong>${escapeHtml(title)}</strong>
-                <p>${escapeHtml(body)}</p>
-              </li>
-            `,
-          )
-          .join("")}
-      </ul>
-    `;
-  }
-
   function countStatuses(ids, statusMap) {
     const counts = {
       complete: 0,
@@ -677,6 +612,98 @@
     `;
   }
 
+
+  function plannerKey(item) {
+    return `${item.type}:${item.id}`;
+  }
+
+  function plannerBlock(item, context) {
+    if (item.type === "module") {
+      const module = context.moduleLookup.get(item.id);
+      if (!module) return null;
+      const section = context.ordering.sectionOrdering[module.section];
+      return {
+        title: module.title,
+        meta: `${section ? section.label : module.section} · ${module.time}`,
+        href: `${context.root || ""}module/?id=${encodeURIComponent(module.id)}`,
+        external: false,
+      };
+    }
+    const problem = context.problemLookup.get(item.id);
+    if (!problem) return null;
+    const isEditorLink = Boolean(problem.url) && problem.url.startsWith("/editor/");
+    return {
+      title: problem.title,
+      meta: `${problem.difficulty} · ${problem.source}`,
+      href: isEditorLink ? `${context.root || ""}${problem.url.slice(1)}` : problem.url,
+      external: Boolean(problem.url) && !isEditorLink,
+    };
+  }
+
+  function renderPlannerLibrary(tab, query, plan, context) {
+    const inPlan = new Set(plan.map(plannerKey));
+    const normalizedQuery = (query || "").trim().toLowerCase();
+    const source =
+      tab === "problem"
+        ? context.problems.map((problem) => ({ type: "problem", id: problem.id }))
+        : context.moduleOrder.map((module) => ({ type: "module", id: module.id }));
+    const blocks = source
+      .map((item) => ({ item, block: plannerBlock(item, context) }))
+      .filter(({ block }) => {
+        if (!block) return false;
+        if (!normalizedQuery) return true;
+        return `${block.title} ${block.meta}`.toLowerCase().includes(normalizedQuery);
+      })
+      .map(({ item, block }) => {
+        const added = inPlan.has(plannerKey(item));
+        return `
+          <div class="plan-block plan-type-${escapeHtml(item.type)} ${added ? "in-plan" : ""}" draggable="${added ? "false" : "true"}"
+            data-plan-source data-plan-type="${escapeHtml(item.type)}" data-plan-id="${escapeHtml(item.id)}">
+            <span class="plan-grip" aria-hidden="true"></span>
+            <span class="plan-block-copy">
+              <strong>${escapeHtml(block.title)}</strong>
+              <small>${escapeHtml(block.meta)}</small>
+            </span>
+            <button class="plan-add" type="button" data-plan-add aria-label="${added ? "Already in plan" : `Add ${escapeHtml(block.title)} to plan`}" ${added ? "disabled" : ""}>${added ? "✓" : "+"}</button>
+          </div>
+        `;
+      })
+      .join("");
+    return blocks || `<p class="empty-state">No blocks match that search.</p>`;
+  }
+
+  function renderPlannerBoard(plan, context) {
+    if (!plan.length) {
+      return `
+        <li class="planner-empty">
+          <strong>Your plan is empty.</strong>
+          <span>Drag blocks here from the library, or use the + buttons.</span>
+        </li>
+      `;
+    }
+    return plan
+      .map((item, index) => {
+        const block = plannerBlock(item, context);
+        if (!block) return "";
+        return `
+          <li class="plan-block plan-block-board plan-type-${escapeHtml(item.type)}" draggable="true" data-plan-index="${index}">
+            <span class="plan-order" aria-hidden="true">${index + 1}</span>
+            <span class="plan-block-copy">
+              <strong>${escapeHtml(block.title)}</strong>
+              <small>${escapeHtml(item.type === "module" ? "Topic" : "Problem")} · ${escapeHtml(block.meta)}</small>
+            </span>
+            <span class="plan-actions">
+              <button class="plan-tool" type="button" data-plan-move="up" data-plan-target="${index}" aria-label="Move up" ${index === 0 ? "disabled" : ""}>↑</button>
+              <button class="plan-tool" type="button" data-plan-move="down" data-plan-target="${index}" aria-label="Move down" ${index === plan.length - 1 ? "disabled" : ""}>↓</button>
+              <a class="plan-tool plan-open" href="${escapeHtml(block.href)}" ${block.external ? 'target="_blank" rel="noreferrer"' : ""} aria-label="Open ${escapeHtml(block.title)}">Open</a>
+              <button class="plan-tool plan-remove" type="button" data-plan-remove="${index}" aria-label="Remove ${escapeHtml(block.title)} from plan">×</button>
+            </span>
+          </li>
+        `;
+      })
+      .join("");
+  }
+
   function renderProblemRows(problems, moduleLookup, appState, root = "") {
     return problems
       .map((problem) => {
@@ -848,13 +875,13 @@
     renderFilterChips,
     renderProblemFilters,
     renderSearchFilters,
-    renderGuideMap,
-    renderTrack,
     renderSectionProgress,
     renderSectionTimeline,
     renderModuleCard,
     renderDashboard,
     renderModuleReader,
+    renderPlannerLibrary,
+    renderPlannerBoard,
     renderProblemRows,
     renderSearchResults,
     renderContestArena,
