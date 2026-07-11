@@ -35,10 +35,7 @@
     navToggle: document.querySelector(".nav-toggle"),
     navLinks: document.querySelector("#site-menu"),
     noticeGrid: document.querySelector("#noticeGrid"),
-    progressLabel: document.querySelector("#progressLabel"),
-    progressFill: document.querySelector("#progressFill"),
     dashboardGrid: document.querySelector("#dashboardGrid"),
-    statusSummary: document.querySelector("#statusSummary"),
     guideMap: document.querySelector("#guideMap"),
     trackCard: document.querySelector("#trackCard"),
     moduleGrid: document.querySelector("#moduleGrid"),
@@ -154,14 +151,6 @@
       modules: { ...modules, inProgress: modules["in-progress"] },
       problems,
     };
-  }
-
-  function updateProgress() {
-    if (!els.progressLabel || !els.progressFill) return;
-    const stats = getStats();
-    const percentage = Math.round((stats.modules.complete / stats.modules.total) * 100);
-    els.progressLabel.textContent = `${stats.modules.complete} of ${stats.modules.total} modules complete`;
-    els.progressFill.style.width = `${percentage}%`;
   }
 
   function filteredModules() {
@@ -348,7 +337,6 @@
         root,
       },
     );
-    if (els.statusSummary) els.statusSummary.innerHTML = renderers.renderStatusSummary(stats);
   }
 
   function renderModules() {
@@ -361,7 +349,6 @@
       })
       .join("");
     if (els.emptyState) els.emptyState.hidden = visible.length > 0;
-    updateProgress();
   }
 
   function renderSectionPage() {
@@ -422,7 +409,7 @@
   function renderProblems() {
     if (!els.problemTable) return;
     const visible = filteredProblems();
-    els.problemTable.innerHTML = renderers.renderProblemRows(visible, moduleLookup, state.appState);
+    els.problemTable.innerHTML = renderers.renderProblemRows(visible, moduleLookup, state.appState, root);
     if (els.problemEmptyState) els.problemEmptyState.hidden = visible.length > 0;
   }
 
@@ -460,7 +447,6 @@
     renderProblems();
     renderSearch();
     renderContest();
-    updateProgress();
   }
 
   function syncAppState(newState) {

@@ -25,13 +25,12 @@ No dependency install is required for the current static version.
 - `roadmap/` - study tracks and full stage/chapter map.
 - `round1/`, `round2/`, `camp/`, `advanced/` - competition-stage catalogs with search, filters, status selectors, and module cards.
 - `module/?id=<module-id>` - module reader with table of contents, related practice, bookmark, and previous/next controls.
-- `problems/` - searchable/filterable problem bank with answer reveal and status tracking.
+- `problems/` - searchable/filterable problem bank of clickable auto-graded notebook problems with status tracking.
 - `contests/` - timed local practice sets with attempt history.
 - `resources/` - official links, resource shelf, season planner, and FAQ.
 - `search/` - global search across modules, lesson sections, problems, and resources.
-- `settings/` - theme, compact mode, progress import/export, reset, and contributor links.
-- `login/` - browser-local profiles for practice and tracking.
 - `contact/` - feedback, contribution, and official-contact links.
+- `settings/` and `login/` - redirect stubs (these features were removed).
 
 ## Scripts
 
@@ -74,8 +73,6 @@ problems/
 contests/
 resources/
 search/
-settings/
-login/
 contact/
 docs/
 public/
@@ -103,17 +100,15 @@ Use `docs/AI_Topic_Template.md` for new lessons.
 ## Implemented Guide Functions
 
 - Multi-page route structure inspired by USACO Guide and USAMO Guide.
-- Consolidated USACO Guide-style top bar with Guide, Problems, Resources, Contact Us, Search, Settings, and Sign In.
-- Dashboard and local profile progress.
-- Browser-local sign-up/sign-in for separating practice and tracking profiles.
+- Consolidated USACO Guide-style top bar with Guide, Problems, Resources, Contact Us, and Search.
+- Dashboard with browser-local progress tracking.
 - USACO Guide-style stage/chapter guide map using Round 1, Round 2, Camp, and Advanced sections.
 - Module reader with table of contents, previous/next controls, bookmarks, MDX draft links, and statuses.
 - Searchable module catalog.
 - Global search page for modules, lesson sections, practice problems, and resources.
-- Searchable/filterable problem bank with status tracking and answer reveal.
+- Searchable/filterable problem bank of clickable notebook problem cards with status tracking.
 - Timed local contest arena with recent attempts.
 - Scratchpad notes saved in browser storage.
-- Settings panel with theme, compact mode, hide-hero mode, export/import, and reset.
 - Contributor templates and no-dependency content validation.
 
 ## Source Notes

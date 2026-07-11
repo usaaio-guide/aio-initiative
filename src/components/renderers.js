@@ -435,20 +435,6 @@
     `;
   }
 
-  function renderStatusSummary(stats) {
-    return Object.entries(STATUS_LABELS)
-      .map(([status, label]) => {
-        const value = stats.modules[status.replace("-", "")] || stats.modules[status] || 0;
-        return `
-          <div class="status-pill status-${status}">
-            <strong>${escapeHtml(value)}</strong>
-            <span>${escapeHtml(label)}</span>
-          </div>
-        `;
-      })
-      .join("");
-  }
-
   function renderSectionBody(body) {
     const paragraphs = Array.isArray(body) ? body : [body];
     return paragraphs
@@ -676,12 +662,13 @@
     `;
   }
 
-  function renderProblemRows(problems, moduleLookup, appState) {
+  function renderProblemRows(problems, moduleLookup, appState, root = "") {
     return problems
       .map((problem) => {
         const module = moduleLookup.get(problem.moduleId);
         const status = appState.problemStatus[problem.id] || "not-started";
         const isEditorLink = Boolean(problem.url) && problem.url.startsWith("/editor/");
+        const href = isEditorLink ? `${root}${problem.url.slice(1)}` : problem.url;
         const difficultyClass = `difficulty-${escapeHtml(String(problem.difficulty).toLowerCase())}`;
         const meta = [module ? module.title : problem.moduleId, problem.source]
           .map((item) => `<span>${escapeHtml(item)}</span>`)
@@ -698,7 +685,7 @@
           </div>
         `;
         const clickableBody = problem.url
-          ? `<a class="problem-card-body" href="${escapeHtml(problem.url)}"${isEditorLink ? "" : ' target="_blank" rel="noreferrer"'}>${body}</a>`
+          ? `<a class="problem-card-body" href="${escapeHtml(href)}"${isEditorLink ? "" : ' target="_blank" rel="noreferrer"'}>${body}</a>`
           : `<div class="problem-card-body">${body}</div>`;
         return `
           <article class="problem-card" data-problem-row="${escapeHtml(problem.id)}">
@@ -853,7 +840,6 @@
     renderSectionTimeline,
     renderModuleCard,
     renderDashboard,
-    renderStatusSummary,
     renderModuleReader,
     renderProblemRows,
     renderSearchResults,
