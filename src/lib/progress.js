@@ -1,17 +1,10 @@
 (function () {
   const STORAGE_KEY = "usaaio-guide-state-v2";
-  const AUTH_KEY = "usaaio-guide-auth-v1";
 
   const DEFAULT_STATE = {
     moduleStatus: {},
     problemStatus: {},
     bookmarks: [],
-    settings: {
-      theme: "light",
-      language: "python",
-      compactMode: false,
-      hideHero: false,
-    },
     scratchpad: "",
     contestRuns: [],
     activityLog: [],
@@ -22,38 +15,11 @@
     return JSON.parse(JSON.stringify(DEFAULT_STATE));
   }
 
-  function loadAuth() {
-    try {
-      return JSON.parse(localStorage.getItem(AUTH_KEY) || '{"users":{},"activeUser":null}');
-    } catch (error) {
-      return { users: {}, activeUser: null };
-    }
-  }
-
-  function saveAuth(auth) {
-    localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
-  }
-
-  function normalizeUsername(username) {
-    return String(username || "").trim().toLowerCase();
-  }
-
-  function stateKey() {
-    const auth = loadAuth();
-    return auth.activeUser ? `${STORAGE_KEY}:${auth.activeUser}` : STORAGE_KEY;
-  }
-
-  function activeUser() {
-    const auth = loadAuth();
-    return auth.activeUser ? auth.users[auth.activeUser] || null : null;
-  }
-
   function normalizeState(rawState) {
     const state = { ...cloneDefaultState(), ...(rawState || {}) };
     state.moduleStatus = state.moduleStatus || {};
     state.problemStatus = state.problemStatus || {};
     state.bookmarks = Array.isArray(state.bookmarks) ? state.bookmarks : [];
-    state.settings = { ...cloneDefaultState().settings, ...(state.settings || {}) };
     state.contestRuns = Array.isArray(state.contestRuns) ? state.contestRuns : [];
     state.activityLog = Array.isArray(state.activityLog) ? state.activityLog : [];
     state.lastModuleId = state.lastModuleId || null;
@@ -62,14 +28,14 @@
 
   function loadState() {
     try {
-      return normalizeState(JSON.parse(localStorage.getItem(stateKey()) || "{}"));
+      return normalizeState(JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"));
     } catch (error) {
       return cloneDefaultState();
     }
   }
 
   function saveState(state) {
-    localStorage.setItem(stateKey(), JSON.stringify(normalizeState(state)));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(normalizeState(state)));
   }
 
   function updateState(updater) {
@@ -154,12 +120,6 @@
     });
   }
 
-  function updateSettings(settings) {
-    return updateState((state) => {
-      state.settings = { ...state.settings, ...settings };
-    });
-  }
-
   function saveScratchpad(value) {
     return updateState((state) => {
       state.scratchpad = value;
@@ -173,71 +133,6 @@
     });
   }
 
-  function resetProgress() {
-    saveState(cloneDefaultState());
-    return loadState();
-  }
-
-  function signUp(username, password, displayName) {
-    const normalized = normalizeUsername(username);
-    if (!normalized) throw new Error("Username is required.");
-    if (!password) throw new Error("Password is required.");
-    const auth = loadAuth();
-    if (auth.users[normalized]) throw new Error("That username already exists in this browser.");
-    auth.users[normalized] = {
-      username: normalized,
-      displayName: String(displayName || username).trim() || normalized,
-      password,
-      createdAt: new Date().toISOString(),
-    };
-    auth.activeUser = normalized;
-    saveAuth(auth);
-    if (!localStorage.getItem(stateKey())) {
-      saveState(cloneDefaultState());
-    }
-    return activeUser();
-  }
-
-  function signIn(username, password) {
-    const normalized = normalizeUsername(username);
-    const auth = loadAuth();
-    const user = auth.users[normalized];
-    if (!user || user.password !== password) throw new Error("Invalid local username or password.");
-    auth.activeUser = normalized;
-    saveAuth(auth);
-    if (!localStorage.getItem(stateKey())) {
-      saveState(cloneDefaultState());
-    }
-    return activeUser();
-  }
-
-  function signOut() {
-    const auth = loadAuth();
-    auth.activeUser = null;
-    saveAuth(auth);
-    return null;
-  }
-
-  function authSummary() {
-    const auth = loadAuth();
-    const user = activeUser();
-    return {
-      activeUser: user,
-      userCount: Object.keys(auth.users || {}).length,
-      isSignedIn: Boolean(user),
-    };
-  }
-
-  function exportState() {
-    return JSON.stringify(loadState(), null, 2);
-  }
-
-  function importState(json) {
-    const parsed = normalizeState(JSON.parse(json));
-    saveState(parsed);
-    return parsed;
-  }
-
   window.USAAIO_PROGRESS = {
     loadState,
     saveState,
@@ -248,17 +143,7 @@
     setModuleStatus,
     setProblemStatus,
     toggleBookmark,
-    updateSettings,
     saveScratchpad,
     addContestRun,
-    resetProgress,
-    exportState,
-    importState,
-    loadAuth,
-    activeUser,
-    authSummary,
-    signUp,
-    signIn,
-    signOut,
   };
 })();

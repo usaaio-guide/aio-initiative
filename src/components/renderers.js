@@ -376,12 +376,8 @@
   }
 
   function renderDashboard(stats, nextModules, bookmarkedModules, recentRuns, appState, context) {
-    const auth = context.auth || { isSignedIn: false, activeUser: null };
     const lastModule = context.moduleLookup.get(appState.lastModuleId);
     const continueModule = lastModule || nextModules[0] || context.moduleOrder[0];
-    const signedInLine = auth.isSignedIn
-      ? `Signed in as <em>${escapeHtml(auth.activeUser.displayName || auth.activeUser.username)}</em>.`
-      : `Using a guest profile. <a href="${escapeHtml(context.root || "")}login/">Sign in</a> to keep separate local progress.`;
     const bookmarkList = bookmarkedModules.length
       ? bookmarkedModules
           .slice(0, 4)
@@ -409,7 +405,6 @@
       : `<li><span>No contest attempts yet.</span></li>`;
 
     return `
-      <p class="dashboard-auth-line">${signedInLine}</p>
       <section class="dashboard-welcome dashboard-card">
         <div>
           <h1>Welcome Back!</h1>
@@ -614,7 +609,7 @@
         <div class="reader-stage-select">${escapeHtml(section.label)}</div>
         <nav class="reader-stage-nav" aria-label="${escapeHtml(section.label)} modules">${sidebarChapters}</nav>
         <div class="reader-left-footer">
-          <a href="${escapeHtml(`${context.root || ""}settings/`)}">Settings</a>
+          <a href="${escapeHtml(`${context.root || ""}problems/`)}">Problems</a>
           <a href="${escapeHtml(`${context.root || ""}contact/`)}">Contact Us</a>
         </div>
       </aside>
@@ -649,7 +644,7 @@
           </div>
         </header>
         <div class="reader-tool-strip">
-          <span>Language: ${escapeHtml(context.appState.settings.language)}</span>
+          <span>Language: Python</span>
           <a href="${escapeHtml(`${context.root || ""}${module.file}`)}">Edit This Page</a>
         </div>
         <section class="reader-resource-box">
@@ -800,41 +795,6 @@
     `;
   }
 
-  function renderSettings(settings, exportText) {
-    return `
-      <label class="field-label">
-        Theme
-        <select class="status-select full" id="themeSetting">
-          <option value="light" ${settings.theme === "light" ? "selected" : ""}>Light</option>
-          <option value="dark" ${settings.theme === "dark" ? "selected" : ""}>Dark</option>
-        </select>
-      </label>
-      <label class="field-label">
-        Preferred Language
-        <select class="status-select full" id="languageSetting">
-          <option value="python" ${settings.language === "python" ? "selected" : ""}>Python</option>
-          <option value="pseudocode" ${settings.language === "pseudocode" ? "selected" : ""}>Pseudocode</option>
-          <option value="math-first" ${settings.language === "math-first" ? "selected" : ""}>Math-first</option>
-        </select>
-      </label>
-      <label class="check-setting">
-        <input type="checkbox" id="compactSetting" ${settings.compactMode ? "checked" : ""} />
-        Compact mode
-      </label>
-      <label class="check-setting">
-        <input type="checkbox" id="hideHeroSetting" ${settings.hideHero ? "checked" : ""} />
-        Hide hero on reload
-      </label>
-      <div class="settings-actions">
-        <button class="complete-button" type="button" id="exportProgress">Export Progress</button>
-        <button class="complete-button" type="button" id="importProgress">Import Progress</button>
-        <button class="complete-button danger" type="button" id="resetProgress">Reset Local Data</button>
-      </div>
-      <textarea class="export-box" id="progressExport" rows="7" placeholder="Exported progress JSON appears here. Paste JSON here before importing.">${escapeHtml(exportText || "")}</textarea>
-      <p class="helper-text">Settings and progress are saved only in this browser.</p>
-    `;
-  }
-
   function renderResources(resources) {
     return resources
       .map(
@@ -895,7 +855,6 @@
     renderProblemRows,
     renderSearchResults,
     renderContestArena,
-    renderSettings,
     renderResources,
     renderSeason,
     renderChecklist,

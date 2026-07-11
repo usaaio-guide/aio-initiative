@@ -36,11 +36,11 @@ src/app.js            -> reads all of the above, drives the page
 
 There is no module system — later scripts depend on globals set by earlier ones, so this order must be preserved on every page. `src/app.js` is a single large IIFE that queries `document.body.dataset` (`page`, `root`, `section`) to decide what to render and wires up one delegated `click`/`change`/`submit` listener for the whole app rather than per-element handlers.
 
-All `<script>`/`<link>` tags across every HTML page share one cache-busting query string (currently `?v=20260711-logo`). When editing any JS/CSS asset, bump this string consistently across **all** HTML files (all files under the route folders plus `index.html`), or browsers/CDNs may serve stale cached versions.
+All `<script>`/`<link>` tags across every HTML page share one cache-busting query string (currently `?v=20260711-no-auth`). When editing any JS/CSS asset, bump this string consistently across **all** HTML files (all files under the route folders plus `index.html`), or browsers/CDNs may serve stale cached versions.
 
 ### Route pages, not client-side routing
 
-Each top-level folder (`dashboard/`, `roadmap/`, `round1/`, `round2/`, `camp/`, `advanced/`, `module/`, `problems/`, `contests/`, `resources/`, `search/`, `settings/`, `login/`, `contact/`) is a real folder with its own `index.html`. Pages differentiate behavior purely through `<body data-page="..." data-root="..." data-section="...">`:
+Each top-level folder (`dashboard/`, `roadmap/`, `round1/`, `round2/`, `camp/`, `advanced/`, `module/`, `problems/`, `contests/`, `resources/`, `search/`, `contact/`, `editor/`) is a real folder with its own `index.html` (`settings/`, `login/`, `dl/`, `ml/`, `foundation/`, and `practice/` are redirect stubs for removed/moved routes). Pages differentiate behavior purely through `<body data-page="..." data-root="..." data-section="...">`:
 - `data-page` selects which `render*` functions in `app.js` are relevant (e.g. `"module"`, `"section"`, `"dashboard"`).
 - `data-root` is the relative path back to the repo root (`""` at top level, `"../"` one level down) used to build links.
 - `data-section` (on `round1/`, `round2/`, `camp/`, `advanced/`) tells `app.js` which entry in `ordering.sectionOrdering` to render.
@@ -61,7 +61,7 @@ To add a new module: write the `.mdx` draft (use `docs/AI_Topic_Template.md`), a
 
 ### Client-side state (`src/lib/progress.js`)
 
-All user progress (module/problem status, bookmarks, settings, scratchpad, contest run history, activity log) lives in `localStorage`, namespaced per signed-in local profile (`usaaio-guide-state-v2[:username]`). Auth (`usaaio-guide-auth-v1`) is a separate, browser-local, non-server "profile switcher" (plaintext password stored in localStorage) — it is not a real auth system, just a way for multiple students sharing one browser to keep separate progress. Any state mutation goes through `storage.updateState(...)` and returns a fresh normalized state object; `app.js` re-renders via `syncAppState(newState)` after every mutation rather than doing fine-grained DOM patching.
+All user progress (module/problem status, bookmarks, scratchpad, contest run history, activity log) lives in `localStorage` under a single key (`usaaio-guide-state-v2`). There is no auth or per-user profile system. Any state mutation goes through `storage.updateState(...)` and returns a fresh normalized state object; `app.js` re-renders via `syncAppState(newState)` after every mutation rather than doing fine-grained DOM patching.
 
 ### Rendering (`src/components/renderers.js`)
 

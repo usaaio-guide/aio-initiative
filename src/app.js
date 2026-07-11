@@ -34,7 +34,6 @@
   const els = {
     navToggle: document.querySelector(".nav-toggle"),
     navLinks: document.querySelector("#site-menu"),
-    accountStatus: document.querySelector("#accountStatus"),
     noticeGrid: document.querySelector("#noticeGrid"),
     progressLabel: document.querySelector("#progressLabel"),
     progressFill: document.querySelector("#progressFill"),
@@ -65,8 +64,6 @@
     checklist: document.querySelector("#contestChecklist"),
     scratchpadInput: document.querySelector("#scratchpadInput"),
     scratchpadSaved: document.querySelector("#scratchpadSaved"),
-    settingsPanel: document.querySelector("#settingsPanel"),
-    loginPanel: document.querySelector("#loginPanel"),
     sectionTitle: document.querySelector("#sectionTitle"),
     sectionDescription: document.querySelector("#sectionDescription"),
   };
@@ -121,19 +118,11 @@
       </details>
       ${navLink("contact/", "Contact Us", "contact")}
       ${navLink("search/", "Search", "search")}
-      ${navLink("settings/", "Settings", "settings")}
-      <span id="accountStatus"></span>
     `;
   }
 
   function openModule(moduleId) {
     window.location.href = `${localPath("module/")}?id=${encodeURIComponent(moduleId)}`;
-  }
-
-  function applySettings() {
-    document.body.dataset.theme = state.appState.settings.theme;
-    document.body.classList.toggle("compact-mode", Boolean(state.appState.settings.compactMode));
-    document.body.classList.toggle("hide-hero", Boolean(state.appState.settings.hideHero));
   }
 
   function getStats() {
@@ -173,15 +162,6 @@
     const percentage = Math.round((stats.modules.complete / stats.modules.total) * 100);
     els.progressLabel.textContent = `${stats.modules.complete} of ${stats.modules.total} modules complete`;
     els.progressFill.style.width = `${percentage}%`;
-  }
-
-  function renderAuthStatus() {
-    const accountStatus = document.querySelector("#accountStatus");
-    if (!accountStatus) return;
-    const auth = storage.authSummary();
-    accountStatus.innerHTML = auth.isSignedIn
-      ? `<a class="account-pill" href="${localPath("dashboard/")}">Signed in as ${renderers.escapeHtml(auth.activeUser.displayName)}</a>`
-      : `<a class="account-pill" href="${localPath("login/")}">Sign In</a>`;
   }
 
   function filteredModules() {
@@ -362,7 +342,6 @@
       state.appState.contestRuns,
       state.appState,
       {
-        auth: storage.authSummary(),
         moduleLookup,
         problemLookup,
         moduleOrder,
@@ -460,40 +439,6 @@
     els.contestArena.innerHTML = renderers.renderContestArena(problemData.contests, contest, problemData.problems, state.appState);
   }
 
-  function renderSettings(exportText = "") {
-    if (els.settingsPanel) {
-      els.settingsPanel.innerHTML = renderers.renderSettings(state.appState.settings, exportText);
-    }
-  }
-
-  function renderLogin() {
-    if (!els.loginPanel) return;
-    const auth = storage.authSummary();
-    els.loginPanel.innerHTML = `
-      <div class="login-grid">
-        <form class="auth-card" id="signinForm">
-          <h3>Sign In</h3>
-          <label class="field-label">Username <input class="text-input" name="username" autocomplete="username" required /></label>
-          <label class="field-label">Password <input class="text-input" name="password" type="password" autocomplete="current-password" required /></label>
-          <button class="complete-button" type="submit">Sign In</button>
-        </form>
-        <form class="auth-card" id="signupForm">
-          <h3>Create Local Profile</h3>
-          <label class="field-label">Display Name <input class="text-input" name="displayName" required /></label>
-          <label class="field-label">Username <input class="text-input" name="username" autocomplete="username" required /></label>
-          <label class="field-label">Password <input class="text-input" name="password" type="password" autocomplete="new-password" required /></label>
-          <button class="complete-button" type="submit">Create Profile</button>
-        </form>
-      </div>
-      <div class="auth-status-box">
-        <h3>${auth.isSignedIn ? `Signed in as ${renderers.escapeHtml(auth.activeUser.displayName)}` : "Guest profile"}</h3>
-        <p class="helper-text">Login is local to this browser. It separates practice and tracking data by profile, but it is not a server account.</p>
-        ${auth.isSignedIn ? `<button class="complete-button danger" type="button" id="signOutButton">Sign Out</button>` : ""}
-        <p class="helper-text" id="authMessage"></p>
-      </div>
-    `;
-  }
-
   function renderStatic() {
     if (els.noticeGrid) els.noticeGrid.innerHTML = renderers.renderOfficialFacts(siteData.officialFacts);
     if (els.resourceGrid) els.resourceGrid.innerHTML = renderers.renderResources(siteData.resources);
@@ -503,9 +448,7 @@
   }
 
   function renderAll() {
-    applySettings();
     renderTopNav();
-    renderAuthStatus();
     renderStatic();
     renderFilters();
     renderDashboard();
@@ -517,8 +460,6 @@
     renderProblems();
     renderSearch();
     renderContest();
-    renderSettings();
-    renderLogin();
     updateProgress();
   }
 
@@ -657,30 +598,6 @@
       return;
     }
 
-    if (event.target.matches("#exportProgress")) {
-      renderSettings(storage.exportState());
-      return;
-    }
-
-    if (event.target.matches("#importProgress")) {
-      const box = document.querySelector("#progressExport");
-      try {
-        syncAppState(storage.importState(box.value));
-      } catch (error) {
-        box.value = "Import failed. Paste a valid USAAIO Guide progress JSON export.";
-      }
-      return;
-    }
-
-    if (event.target.matches("#resetProgress")) {
-      syncAppState(storage.resetProgress());
-      return;
-    }
-
-    if (event.target.matches("#signOutButton")) {
-      storage.signOut();
-      syncAppState(storage.loadState());
-    }
   });
 
   document.addEventListener("change", (event) => {
@@ -697,22 +614,6 @@
       syncAppState(storage.setProblemStatus(event.target.dataset.problemStatus, event.target.value));
       return;
     }
-    if (event.target.matches("#themeSetting")) {
-      syncAppState(storage.updateSettings({ theme: event.target.value }));
-      return;
-    }
-    if (event.target.matches("#languageSetting")) {
-      syncAppState(storage.updateSettings({ language: event.target.value }));
-      return;
-    }
-    if (event.target.matches("#compactSetting")) {
-      syncAppState(storage.updateSettings({ compactMode: event.target.checked }));
-      return;
-    }
-    if (event.target.matches("#hideHeroSetting")) {
-      syncAppState(storage.updateSettings({ hideHero: event.target.checked }));
-      return;
-    }
     if (event.target.matches("#problemSourceFilter")) {
       state.problemSourceFilter = event.target.value;
       renderProblems();
@@ -721,25 +622,6 @@
     if (event.target.matches("#problemStatusFilter")) {
       state.problemStatusFilter = event.target.value;
       renderProblems();
-    }
-  });
-
-  document.addEventListener("submit", (event) => {
-    if (!event.target.matches("#signinForm, #signupForm")) return;
-    event.preventDefault();
-    const form = new FormData(event.target);
-    const message = document.querySelector("#authMessage");
-    try {
-      if (event.target.matches("#signinForm")) {
-        storage.signIn(form.get("username"), form.get("password"));
-      } else {
-        storage.signUp(form.get("username"), form.get("password"), form.get("displayName"));
-      }
-      syncAppState(storage.loadState());
-      const freshMessage = document.querySelector("#authMessage");
-      if (freshMessage) freshMessage.textContent = "Profile loaded.";
-    } catch (error) {
-      if (message) message.textContent = error.message;
     }
   });
 
