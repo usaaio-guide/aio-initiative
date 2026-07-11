@@ -131,4 +131,4 @@ The structure was modeled after public patterns in:
 - <https://github.com/cpinitiative/usaco-guide>
 - <https://github.com/usamoguide/usamo-guide>
 
-The hero illustration was generated for this project and saved at `public/assets/usaaio-hero.png`.
+The home hero uses a lightweight animated neural-network canvas drawn by `src/app.js` (no image asset).

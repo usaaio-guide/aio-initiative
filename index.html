@@ -8,8 +8,8 @@
       name="description"
       content="A student-friendly USA AI Olympiad guide with roadmaps, modules, practice strategy, and official USAAIO links for middle and high school students."
     />
-    <link rel="icon" type="image/svg+xml" href="public/assets/logo.svg?v=20260711-no-auth" />
-    <link rel="stylesheet" href="src/styles/main.css?v=20260711-no-auth" />
+    <link rel="icon" type="image/svg+xml" href="public/assets/logo.svg?v=20260711-home" />
+    <link rel="stylesheet" href="src/styles/main.css?v=20260711-home" />
   </head>
   <body data-page="home" data-root="">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -17,7 +17,7 @@
     <header class="site-header">
       <nav class="nav-shell" aria-label="Primary navigation">
         <a class="brand" href="index.html" aria-label="USAAIO Guide home">
-          <img class="brand-mark" src="public/assets/logo.svg?v=20260711-no-auth" alt="" aria-hidden="true" width="40" height="40" />
+          <img class="brand-mark" src="public/assets/logo.svg?v=20260711-home" alt="" aria-hidden="true" width="40" height="40" />
           <span>
             <strong>USAAIO Guide</strong>
             <small>AI Olympiad prep</small>
@@ -36,15 +36,14 @@
     <main id="main">
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-media" aria-hidden="true">
-          <img src="public/assets/usaaio-hero.png" alt="" />
+          <canvas id="heroCanvas" class="hero-canvas"></canvas>
         </div>
         <div class="hero-overlay">
           <div class="hero-content">
             <p class="eyebrow">Unofficial student guide built from official USAAIO references</p>
             <h1 id="hero-title">Prepare for the USA AI Olympiad with a clear path.</h1>
             <p class="hero-copy">
-              Study like a guide repo: sections, modules, practice problems, timed sets, and progress tracking.
-              Start with Round 1, then move through Round 2, Camp, and Advanced topics.
+              Lessons, auto-graded practice, timed sets, and progress tracking for every stage from Round 1 to Camp.
             </p>
             <div class="hero-actions" aria-label="Primary actions">
               <a class="button button-primary" href="round1/">
@@ -80,11 +79,7 @@
           <section class="panel" aria-labelledby="overview-title">
             <div class="section-heading">
               <p class="eyebrow">Guide Structure</p>
-              <h2 id="overview-title">A USACO Guide-style layout for AI olympiad study.</h2>
-              <p>
-                Content is split into section pages, a module reader, a searchable problem bank, a contest arena,
-                resources, and a progress dashboard.
-              </p>
+              <h2 id="overview-title">Everything you need, in five places.</h2>
             </div>
             <div class="route-grid">
               <a class="route-card" href="dashboard/">
@@ -115,29 +110,11 @@
             </div>
           </section>
 
-          <section class="panel" aria-labelledby="tracks-title">
-            <div class="section-heading compact">
-              <p class="eyebrow">Tracks</p>
-              <h2 id="tracks-title">Pick a starting speed.</h2>
-            </div>
-            <div class="tab-list" role="tablist" aria-label="Study paths" id="tracks">
-              <button class="tab-button active" type="button" role="tab" aria-selected="true" data-track="middle">
-                Middle School Starter
-              </button>
-              <button class="tab-button" type="button" role="tab" aria-selected="false" data-track="core">
-                High School Core
-              </button>
-              <button class="tab-button" type="button" role="tab" aria-selected="false" data-track="advanced">
-                Team Selection Track
-              </button>
-            </div>
-            <div class="track-card" id="trackCard" role="tabpanel" aria-live="polite"></div>
-          </section>
-
           <section class="panel" aria-labelledby="sections-title">
             <div class="section-heading">
               <p class="eyebrow">Sections</p>
-              <h2 id="sections-title">Move through the guide one competition stage at a time.</h2>
+              <h2 id="sections-title">One competition stage at a time.</h2>
+              <p>Open a stage for its full module roadmap, or see the whole path on the <a href="roadmap/">Roadmap</a>.</p>
             </div>
             <div class="section-link-grid">
               <a href="round1/">Round 1</a>
@@ -145,7 +122,6 @@
               <a href="camp/">Camp</a>
               <a href="advanced/">Advanced</a>
             </div>
-            <div class="guide-map" id="guideMap"></div>
           </section>
         </div>
       </section>
@@ -162,13 +138,13 @@
       </p>
     </footer>
 
-    <script src="content/ordering.js?v=20260711-no-auth"></script>
-    <script src="content/catalog.js?v=20260711-no-auth"></script>
-    <script src="content/lessons.js?v=20260711-no-auth"></script>
-    <script src="content/problems.js?v=20260711-no-auth"></script>
-    <script src="src/data/site-data.js?v=20260711-no-auth"></script>
-    <script src="src/lib/progress.js?v=20260711-no-auth"></script>
-    <script src="src/components/renderers.js?v=20260711-no-auth"></script>
-    <script src="src/app.js?v=20260711-no-auth"></script>
+    <script src="content/ordering.js?v=20260711-home"></script>
+    <script src="content/catalog.js?v=20260711-home"></script>
+    <script src="content/lessons.js?v=20260711-home"></script>
+    <script src="content/problems.js?v=20260711-home"></script>
+    <script src="src/data/site-data.js?v=20260711-home"></script>
+    <script src="src/lib/progress.js?v=20260711-home"></script>
+    <script src="src/components/renderers.js?v=20260711-home"></script>
+    <script src="src/app.js?v=20260711-home"></script>
   </body>
 </html>

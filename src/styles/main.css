@@ -411,23 +411,23 @@ textarea {
 }
 
 .hero-media,
-.hero-media::after,
 .hero-overlay {
   position: absolute;
   inset: 0;
 }
 
-.hero-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.hero-media {
+  background:
+    radial-gradient(90% 130% at 82% -10%, rgba(99, 102, 241, 0.38), transparent 58%),
+    radial-gradient(75% 110% at 8% 112%, rgba(139, 92, 246, 0.3), transparent 55%),
+    linear-gradient(160deg, #0b1023, #131438 55%, #1e1b4b);
 }
 
-.hero-media::after {
-  content: "";
-  background:
-    linear-gradient(90deg, rgba(11, 14, 40, 0.92), rgba(19, 20, 56, 0.68) 46%, rgba(15, 23, 42, 0.18)),
-    linear-gradient(0deg, rgba(79, 70, 229, 0.22), transparent 45%);
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .hero-overlay {
@@ -539,6 +539,27 @@ textarea {
 .button-secondary:hover,
 .button-secondary:focus-visible {
   background: rgba(255, 255, 255, 0.18);
+}
+
+/* ------------------------------ scroll reveal ------------------------------ */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 640ms var(--ease), transform 640ms var(--ease);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* ------------------------------- notice band ------------------------------- */
@@ -3385,12 +3406,6 @@ details p {
 
   .hero {
     min-height: min(620px, calc(100svh - 112px));
-  }
-
-  .hero-media::after {
-    background:
-      linear-gradient(180deg, rgba(11, 14, 40, 0.86), rgba(19, 20, 56, 0.68)),
-      linear-gradient(0deg, rgba(79, 70, 229, 0.28), transparent);
   }
 
   .hero-content {
