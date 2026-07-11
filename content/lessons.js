@@ -51,7 +51,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking USAAIO Orientation complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "orientation-concept-check"
+                "focusProblem": "orientation-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -116,7 +116,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Colab, Markdown, and Explanations complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "notebooks-markdown-concept-check"
+                "focusProblem": "notebooks-markdown-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -181,7 +181,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Python for Modeling complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "python-core-concept-check"
+                "focusProblem": "python-core-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -246,7 +246,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Vectors and Matrix Operations complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "vectors-matrices-concept-check"
+                "focusProblem": "vectors-matrices-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -311,7 +311,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Linear Transformations and Eigenvectors complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "linear-transformations-eigen-concept-check"
+                "focusProblem": "linear-transformations-eigen-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -376,7 +376,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Linear Algebra for AI Review complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "linear-algebra-concept-check"
+                "focusProblem": "linear-algebra-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -438,7 +438,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Matrix Calculus and Backprop Derivation complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "matrix-calculus-concept-check"
+                "focusProblem": "matrix-calculus-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -500,7 +500,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Probability and Statistics complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "probability-statistics-concept-check"
+                "focusProblem": "probability-statistics-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -562,7 +562,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Calculus for Learning Algorithms complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "calculus-foundations-concept-check"
+                "focusProblem": "calculus-foundations-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -627,7 +627,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Data Processing and Features complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "data-processing-concept-check"
+                "focusProblem": "data-processing-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -692,7 +692,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking NumPy, pandas, and Plotting complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "numpy-pandas-concept-check"
+                "focusProblem": "numpy-pandas-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -757,7 +757,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Classical Machine Learning Overview complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "classical-ml-overview-concept-check"
+                "focusProblem": "classical-ml-overview-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -824,7 +824,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Linear Regression complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "linear-regression-concept-check"
+                "focusProblem": "linear-regression-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -891,7 +891,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Logistic Regression complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "logistic-regression-concept-check"
+                "focusProblem": "logistic-regression-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -956,7 +956,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking k-Nearest Neighbors complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "knn-concept-check"
+                "focusProblem": "knn-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -1020,7 +1020,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Decision Trees complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "decision-trees-concept-check"
+                "focusProblem": "decision-trees-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -1082,7 +1082,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Random Forests complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "random-forests-concept-check"
+                "focusProblem": "random-forests-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -1146,7 +1146,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Gradient Boosting Intuition complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "gradient-boosting-concept-check"
+                "focusProblem": "gradient-boosting-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -1214,7 +1214,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Neural Networks complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "neural-networks-concept-check"
+                "focusProblem": "neural-networks-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -1280,7 +1280,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Model Training and Generalization complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "model-training-concept-check"
+                "focusProblem": "model-training-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -1345,7 +1345,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Past Problem Lab complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "past-problems-concept-check"
+                "focusProblem": "past-problems-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -1407,7 +1407,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Derivatives and Optimization Review complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "calculus-optimization-concept-check"
+                "focusProblem": "calculus-optimization-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -1472,7 +1472,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Attention Mechanisms complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "attention-mechanisms-concept-check"
+                "focusProblem": "attention-mechanisms-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -1537,7 +1537,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking MHA and GQA complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "mha-gqa-concept-check"
+                "focusProblem": "mha-gqa-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -1602,7 +1602,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Multi-Head Latent Attention complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "mla-concept-check"
+                "focusProblem": "mla-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -1667,7 +1667,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Linear Attention complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "linear-attention-round2-concept-check"
+                "focusProblem": "linear-attention-round2-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -1730,7 +1730,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Advanced Linear Algebra complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "advanced-linear-algebra-concept-check"
+                "focusProblem": "advanced-linear-algebra-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -1792,7 +1792,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Optimization complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "advanced-optimization-concept-check"
+                "focusProblem": "advanced-optimization-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -1855,7 +1855,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Dimensionality Reduction complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "dimensionality-reduction-concept-check"
+                "focusProblem": "dimensionality-reduction-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -1918,7 +1918,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Clustering complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "clustering-concept-check"
+                "focusProblem": "clustering-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -1981,7 +1981,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Clustering and PCA Review complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "unsupervised-concept-check"
+                "focusProblem": "unsupervised-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -2049,7 +2049,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Convolutional Neural Networks complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "convolutional-neural-networks-concept-check"
+                "focusProblem": "convolutional-neural-networks-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -2116,7 +2116,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Computer Vision complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "computer-vision-round2-concept-check"
+                "focusProblem": "computer-vision-round2-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -2181,7 +2181,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Transformer Fundamentals complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "transformer-fundamentals-concept-check"
+                "focusProblem": "transformer-fundamentals-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -2246,7 +2246,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Model Evaluation complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "model-evaluation-concept-check"
+                "focusProblem": "model-evaluation-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -2309,7 +2309,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Autoencoders and Representation Learning complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "autoencoders-representation-concept-check"
+                "focusProblem": "autoencoders-representation-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -2374,7 +2374,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Classic ML Models Review complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "classic-models-concept-check"
+                "focusProblem": "classic-models-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -2439,7 +2439,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking scikit-learn Workflow complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "sklearn-workflow-concept-check"
+                "focusProblem": "sklearn-workflow-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -2505,7 +2505,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking PyTorch Basics complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "pytorch-basics-concept-check"
+                "focusProblem": "pytorch-basics-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -2570,7 +2570,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Contest Strategy and Review complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "contest-strategy-concept-check"
+                "focusProblem": "contest-strategy-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -2638,7 +2638,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking MLPs and Backpropagation complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "backprop-mlp-concept-check"
+                "focusProblem": "backprop-mlp-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -2701,7 +2701,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Natural Language Processing complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "nlp-foundations-concept-check"
+                "focusProblem": "nlp-foundations-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -2763,7 +2763,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Information Theory complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "information-theory-concept-check"
+                "focusProblem": "information-theory-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -2826,7 +2826,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Contrastive Learning complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "contrastive-learning-concept-check"
+                "focusProblem": "contrastive-learning-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -2893,7 +2893,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Modern CNN Architectures complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "modern-cnn-architectures-concept-check"
+                "focusProblem": "modern-cnn-architectures-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -2960,7 +2960,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking CNNs and Vision Foundations Review complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "cnn-vision-concept-check"
+                "focusProblem": "cnn-vision-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -3025,7 +3025,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Transformer Architectures complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "transformer-architectures-concept-check"
+                "focusProblem": "transformer-architectures-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -3090,7 +3090,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Attention and Transformers Review complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "transformers-concept-check"
+                "focusProblem": "transformers-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -3157,7 +3157,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Advanced Computer Vision complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "advanced-computer-vision-concept-check"
+                "focusProblem": "advanced-computer-vision-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -3220,7 +3220,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Generative Modeling complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "generative-modeling-concept-check"
+                "focusProblem": "generative-modeling-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -3283,7 +3283,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking NLP and Generative AI Review complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "nlp-generative-concept-check"
+                "focusProblem": "nlp-generative-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -3345,7 +3345,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Statistical Learning complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "statistical-learning-concept-check"
+                "focusProblem": "statistical-learning-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -3410,7 +3410,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Efficient Attention Mechanisms complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "efficient-attention-concept-check"
+                "focusProblem": "efficient-attention-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -3472,7 +3472,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Reinforcement Learning Fundamentals complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "reinforcement-learning-concept-check"
+                "focusProblem": "reinforcement-learning-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -3535,7 +3535,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Multimodal Learning complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "multimodal-learning-concept-check"
+                "focusProblem": "multimodal-learning-implementation-task"
             },
             {
                 "id": "checkpoint",
@@ -3603,7 +3603,7 @@
                 "id": "focus-problem",
                 "title": "Focus Problem",
                 "body": "Try this created practice task before marking Graph Neural Networks complete. The goal is not just the final answer; write the reasoning you would want a reviewer to see.",
-                "focusProblem": "graph-neural-networks-concept-check"
+                "focusProblem": "graph-neural-networks-implementation-task"
             },
             {
                 "id": "checkpoint",

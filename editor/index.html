@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Notebook Editor | USAAIO Guide</title>
+    <meta name="description" content="Edit and run USAAIO practice notebooks directly in your browser." />
+    <link rel="stylesheet" href="../src/styles/main.css?v=20260710-nb-editor" />
+  </head>
+  <body data-page="editor" data-root="../">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <nav class="nav-shell" aria-label="Primary navigation">
+        <a class="brand" href="../index.html" aria-label="USAAIO Guide home">
+          <span class="brand-mark" aria-hidden="true">AI</span>
+          <span><strong>USAAIO Guide</strong><small>AI Olympiad prep</small></span>
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
+          <span class="sr-only">Toggle navigation</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+        <div class="nav-links" id="site-menu"></div>
+      </nav>
+    </header>
+    <main id="main">
+      <section class="page-hero compact" aria-labelledby="editor-title">
+        <div>
+          <p class="eyebrow">Notebook Editor</p>
+          <h1 id="editor-title">Loading notebook...</h1>
+          <p id="editorSubtitle">Edit the cells, then run them right here in your browser.</p>
+        </div>
+        <a class="button button-secondary dark-text" href="../problems/">Back to Problems</a>
+      </section>
+      <section class="page-shell">
+        <section class="panel editor-panel">
+          <div class="editor-toolbar" id="editorToolbar" hidden>
+            <button class="button button-primary" type="button" id="runAllBtn">Run All</button>
+            <button class="button button-secondary dark-text" type="button" id="addCellBtn">+ Code Cell</button>
+            <button class="button button-secondary dark-text" type="button" id="resetBtn">Reset Notebook</button>
+            <button class="button button-secondary dark-text" type="button" id="downloadBtn">Download .ipynb</button>
+            <span class="editor-kernel" id="kernelStatus">Python: not started</span>
+          </div>
+          <div class="editor-note" id="editorNote" hidden>
+            The first run downloads a browser-based Python runtime (Pyodide) with NumPy, pandas, and
+            scikit-learn — it can take a minute. Heavy cells may briefly freeze the tab while they
+            compute. Your edits autosave in this browser. PyTorch is not available here; use the
+            scikit-learn route, or download the notebook for Colab.
+          </div>
+          <div id="editorCells" class="editor-cells"></div>
+          <p class="empty-state" id="editorEmptyState" hidden>
+            Notebook not found. Head back to the <a href="../problems/">problem bank</a> and pick a problem.
+          </p>
+        </section>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div><strong>USAAIO Guide</strong><p>Slow solutions first, timed sets second.</p></div>
+      <p><a href="https://www.usaaio.org/past-problems" target="_blank" rel="noreferrer">Official past problems</a></p>
+    </footer>
+    <script src="../content/ordering.js?v=20260710-nb-editor"></script>
+    <script src="../content/catalog.js?v=20260710-nb-editor"></script>
+    <script src="../content/lessons.js?v=20260710-nb-editor"></script>
+    <script src="../content/problems.js?v=20260710-nb-editor"></script>
+    <script src="../src/data/site-data.js?v=20260710-nb-editor"></script>
+    <script src="../src/lib/progress.js?v=20260710-nb-editor"></script>
+    <script src="../src/components/renderers.js?v=20260710-nb-editor"></script>
+    <script src="../src/app.js?v=20260710-nb-editor"></script>
+    <script src="../src/editor.js?v=20260710-nb-editor"></script>
+  </body>
+</html>

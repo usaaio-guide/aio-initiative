@@ -686,13 +686,19 @@
       .map((problem) => {
         const module = moduleLookup.get(problem.moduleId);
         const status = appState.problemStatus[problem.id] || "not-started";
+        const isEditorLink = Boolean(problem.url) && problem.url.startsWith("/editor/");
         const url = problem.url
-          ? `<a href="${escapeHtml(problem.url)}" target="_blank" rel="noreferrer">Open source</a>`
+          ? isEditorLink
+            ? `<a class="problem-open-link" href="${escapeHtml(problem.url)}">Open in notebook editor →</a>`
+            : `<a href="${escapeHtml(problem.url)}" target="_blank" rel="noreferrer">Open source</a>`
           : `<button class="link-button" type="button" data-reveal-problem="${escapeHtml(problem.id)}">Show answer</button>`;
+        const title = problem.url
+          ? `<a class="problem-title-link" href="${escapeHtml(problem.url)}"${isEditorLink ? "" : ' target="_blank" rel="noreferrer"'}><strong>${escapeHtml(problem.title)}</strong></a>`
+          : `<strong>${escapeHtml(problem.title)}</strong>`;
         return `
           <tr data-problem-row="${escapeHtml(problem.id)}">
             <td>
-              <strong>${escapeHtml(problem.title)}</strong>
+              ${title}
               <p>${escapeHtml(problem.prompt)}</p>
               <div class="tag-row">${problem.tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join("")}</div>
               <div class="problem-answer" id="answer-${escapeHtml(problem.id)}" hidden>${escapeHtml(problem.answer)}</div>
