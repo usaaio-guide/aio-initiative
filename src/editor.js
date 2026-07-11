@@ -353,6 +353,12 @@
         window
           .loadPyodide()
           .then((instance) => {
+            // pandas in Pyodide warns that PyArrow is missing on every import;
+            // PyArrow is not installable here, so silence that specific warning
+            instance.runPython(
+              'import warnings\n' +
+              'warnings.filterwarnings("ignore", message="(?s).*[Pp]yarrow", category=DeprecationWarning)\n'
+            );
             pyodide = instance;
             setKernelStatus("ready", false);
             resolve(instance);
