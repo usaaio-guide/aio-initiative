@@ -11,6 +11,16 @@
   --violet: #7c3aed;
   --violet-soft: #f5f3ff;
 
+  /* stage accents: analogous cool family shared by section pages and cards */
+  --stage-round1: #6366f1;
+  --stage-round1-soft: #818cf8;
+  --stage-round2: #3b82f6;
+  --stage-round2-soft: #60a5fa;
+  --stage-camp: #0891b2;
+  --stage-camp-soft: #22d3ee;
+  --stage-advanced: #8b5cf6;
+  --stage-advanced-soft: #a78bfa;
+
   /* brand gradient + glow (single source for every primary surface) */
   --grad-brand: linear-gradient(135deg, #6366f1, #8b5cf6);
   --grad-brand-x: linear-gradient(90deg, #6366f1, #8b5cf6);
@@ -126,23 +136,23 @@ h4,
 }
 
 body[data-page="section"] {
-  --division-accent: #ea580c;
-  --division-accent-soft: rgba(234, 88, 12, 0.12);
+  --division-accent: var(--stage-round1);
+  --division-accent-soft: rgba(99, 102, 241, 0.12);
 }
 
 body[data-section="round2"] {
-  --division-accent: #2563eb;
-  --division-accent-soft: rgba(37, 99, 235, 0.12);
+  --division-accent: var(--stage-round2);
+  --division-accent-soft: rgba(59, 130, 246, 0.12);
 }
 
 body[data-section="camp"] {
-  --division-accent: #0d9488;
-  --division-accent-soft: rgba(13, 148, 136, 0.12);
+  --division-accent: var(--stage-camp);
+  --division-accent-soft: rgba(8, 145, 178, 0.12);
 }
 
 body[data-section="advanced"] {
-  --division-accent: #7c3aed;
-  --division-accent-soft: rgba(124, 58, 237, 0.12);
+  --division-accent: var(--stage-advanced);
+  --division-accent-soft: rgba(139, 92, 246, 0.12);
 }
 
 img,
@@ -1124,19 +1134,19 @@ body[data-page="dashboard"] {
 }
 
 .route-card:nth-child(2)::before {
-  background: var(--gold);
+  background: var(--stage-advanced);
 }
 
 .route-card:nth-child(3)::before {
-  background: var(--blue);
+  background: var(--stage-round2);
 }
 
 .route-card:nth-child(4)::before {
-  background: var(--coral);
+  background: var(--stage-camp);
 }
 
 .route-card:nth-child(5)::before {
-  background: var(--green);
+  background: var(--brand-strong);
 }
 
 .route-card span {
@@ -1820,19 +1830,19 @@ body[data-page="dashboard"] {
   position: absolute;
   inset: 0 0 auto 0;
   height: 4px;
-  background: linear-gradient(90deg, #f97316, #fb923c);
+  background: linear-gradient(90deg, var(--stage-round1), var(--stage-round1-soft));
 }
 
 .module-card[data-category="round2"]::before {
-  background: linear-gradient(90deg, #2563eb, #60a5fa);
+  background: linear-gradient(90deg, var(--stage-round2), var(--stage-round2-soft));
 }
 
 .module-card[data-category="camp"]::before {
-  background: linear-gradient(90deg, #0d9488, #2dd4bf);
+  background: linear-gradient(90deg, var(--stage-camp), var(--stage-camp-soft));
 }
 
 .module-card[data-category="advanced"]::before {
-  background: linear-gradient(90deg, #7c3aed, #a78bfa);
+  background: linear-gradient(90deg, var(--stage-advanced), var(--stage-advanced-soft));
 }
 
 .card-kicker,
@@ -2951,15 +2961,15 @@ body[data-page="module"] {
 }
 
 .search-result-card[data-search-type="lesson"] {
-  border-left-color: var(--gold);
+  border-left-color: var(--stage-advanced);
 }
 
 .search-result-card[data-search-type="problem"] {
-  border-left-color: var(--coral);
+  border-left-color: var(--stage-round2);
 }
 
 .search-result-card[data-search-type="resource"] {
-  border-left-color: var(--blue);
+  border-left-color: var(--stage-camp);
 }
 
 .search-result-card h3 {
@@ -3146,7 +3156,7 @@ body[data-page="module"] {
 }
 
 .accent-panel {
-  background: linear-gradient(160deg, var(--green-soft), var(--panel) 70%);
+  background: linear-gradient(160deg, var(--brand-soft), var(--panel) 70%);
 }
 
 .method-list {
@@ -3228,16 +3238,16 @@ body[data-page="module"] {
   right: 0;
   top: 0;
   height: 4px;
-  background: var(--coral);
+  background: var(--brand);
 }
 
 .timeline article:nth-child(2)::before,
 .timeline article:nth-child(5)::before {
-  background: var(--brand);
+  background: var(--stage-advanced);
 }
 
 .timeline article:nth-child(3)::before {
-  background: var(--gold);
+  background: var(--stage-round2);
 }
 
 .timeline span {
