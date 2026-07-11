@@ -682,32 +682,35 @@
         const module = moduleLookup.get(problem.moduleId);
         const status = appState.problemStatus[problem.id] || "not-started";
         const isEditorLink = Boolean(problem.url) && problem.url.startsWith("/editor/");
-        const url = problem.url
-          ? isEditorLink
-            ? `<a class="problem-open-link" href="${escapeHtml(problem.url)}">Open in notebook editor →</a>`
-            : `<a href="${escapeHtml(problem.url)}" target="_blank" rel="noreferrer">Open source</a>`
-          : `<button class="link-button" type="button" data-reveal-problem="${escapeHtml(problem.id)}">Show answer</button>`;
-        const title = problem.url
-          ? `<a class="problem-title-link" href="${escapeHtml(problem.url)}"${isEditorLink ? "" : ' target="_blank" rel="noreferrer"'}><strong>${escapeHtml(problem.title)}</strong></a>`
-          : `<strong>${escapeHtml(problem.title)}</strong>`;
+        const difficultyClass = `difficulty-${escapeHtml(String(problem.difficulty).toLowerCase())}`;
+        const meta = [module ? module.title : problem.moduleId, problem.source]
+          .map((item) => `<span>${escapeHtml(item)}</span>`)
+          .join('<i aria-hidden="true"></i>');
+        const body = `
+          <div class="problem-card-head">
+            <h3>${escapeHtml(problem.title)}</h3>
+            <span class="problem-chip ${difficultyClass}">${escapeHtml(problem.difficulty)}</span>
+          </div>
+          <p class="problem-card-prompt">${escapeHtml(problem.prompt)}</p>
+          <div class="problem-card-meta">
+            ${meta}
+            <div class="tag-row">${problem.tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join("")}</div>
+          </div>
+        `;
+        const clickableBody = problem.url
+          ? `<a class="problem-card-body" href="${escapeHtml(problem.url)}"${isEditorLink ? "" : ' target="_blank" rel="noreferrer"'}>${body}</a>`
+          : `<div class="problem-card-body">${body}</div>`;
         return `
-          <tr data-problem-row="${escapeHtml(problem.id)}">
-            <td>
-              ${title}
-              <p>${escapeHtml(problem.prompt)}</p>
-              <div class="tag-row">${problem.tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join("")}</div>
-              <div class="problem-answer" id="answer-${escapeHtml(problem.id)}" hidden>${escapeHtml(problem.answer)}</div>
-              ${url}
-            </td>
-            <td>${escapeHtml(module ? module.title : problem.moduleId)}</td>
-            <td>${escapeHtml(problem.source)}</td>
-            <td>${escapeHtml(problem.difficulty)}</td>
-            <td>
-              <select class="status-select full" data-problem-status="${escapeHtml(problem.id)}">
+          <article class="problem-card" data-problem-row="${escapeHtml(problem.id)}">
+            ${clickableBody}
+            <div class="problem-card-side">
+              <select class="status-select full" data-problem-status="${escapeHtml(problem.id)}" aria-label="Status for ${escapeHtml(problem.title)}">
                 ${statusOptions(status)}
               </select>
-            </td>
-          </tr>
+              ${problem.url ? "" : `<button class="link-button" type="button" data-reveal-problem="${escapeHtml(problem.id)}">Show answer</button>`}
+              <div class="problem-answer" id="answer-${escapeHtml(problem.id)}" hidden>${escapeHtml(problem.answer)}</div>
+            </div>
+          </article>
         `;
       })
       .join("");

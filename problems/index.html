@@ -5,15 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Problems | USAAIO Guide</title>
     <meta name="description" content="Search and filter USAAIO-style practice problems with local status tracking." />
-    <link rel="icon" type="image/svg+xml" href="../public/assets/logo.svg?v=20260711-home" />
-    <link rel="stylesheet" href="../src/styles/main.css?v=20260711-home" />
+    <link rel="icon" type="image/svg+xml" href="../public/assets/logo.svg?v=20260711-problems" />
+    <link rel="stylesheet" href="../src/styles/main.css?v=20260711-problems" />
   </head>
   <body data-page="problems" data-root="../">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <nav class="nav-shell" aria-label="Primary navigation">
         <a class="brand" href="../index.html" aria-label="USAAIO Guide home">
-          <img class="brand-mark" src="../public/assets/logo.svg?v=20260711-home" alt="" aria-hidden="true" width="40" height="40" />
+          <img class="brand-mark" src="../public/assets/logo.svg?v=20260711-problems" alt="" aria-hidden="true" width="40" height="40" />
           <span><strong>USAAIO Guide</strong><small>AI Olympiad prep</small></span>
         </a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
@@ -27,8 +27,8 @@
       <section class="page-hero compact" aria-labelledby="problems-title">
         <div>
           <p class="eyebrow">Problem Bank</p>
-          <h1 id="problems-title">Practice table with filters and local status.</h1>
-          <p>Problems are grouped by module, source, difficulty, and tags. Status changes sync to the dashboard.</p>
+          <h1 id="problems-title">Practice problems with filters and local status.</h1>
+          <p>Click a problem to open it. Filter by module, source, difficulty, or tags — status changes sync to the dashboard.</p>
         </div>
         <a class="button button-primary" href="../contests/">Timed Practice</a>
       </section>
@@ -62,20 +62,7 @@
               </label>
             </div>
           </div>
-          <div class="problem-table-wrap">
-            <table class="problem-table">
-              <thead>
-                <tr>
-                  <th>Problem</th>
-                  <th>Module</th>
-                  <th>Source</th>
-                  <th>Difficulty</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody id="problemTable"></tbody>
-            </table>
-          </div>
+          <div class="problem-list" id="problemTable" aria-label="Practice problems"></div>
           <p class="empty-state" id="problemEmptyState" hidden>No problems match those filters yet.</p>
         </section>
       </section>
@@ -84,13 +71,13 @@
       <div><strong>USAAIO Guide</strong><p>Slow solutions first, timed sets second.</p></div>
       <p><a href="https://www.usaaio.org/past-problems" target="_blank" rel="noreferrer">Official past problems</a></p>
     </footer>
-    <script src="../content/ordering.js?v=20260711-home"></script>
-    <script src="../content/catalog.js?v=20260711-home"></script>
-    <script src="../content/lessons.js?v=20260711-home"></script>
-    <script src="../content/problems.js?v=20260711-home"></script>
-    <script src="../src/data/site-data.js?v=20260711-home"></script>
-    <script src="../src/lib/progress.js?v=20260711-home"></script>
-    <script src="../src/components/renderers.js?v=20260711-home"></script>
-    <script src="../src/app.js?v=20260711-home"></script>
+    <script src="../content/ordering.js?v=20260711-problems"></script>
+    <script src="../content/catalog.js?v=20260711-problems"></script>
+    <script src="../content/lessons.js?v=20260711-problems"></script>
+    <script src="../content/problems.js?v=20260711-problems"></script>
+    <script src="../src/data/site-data.js?v=20260711-problems"></script>
+    <script src="../src/lib/progress.js?v=20260711-problems"></script>
+    <script src="../src/components/renderers.js?v=20260711-problems"></script>
+    <script src="../src/app.js?v=20260711-problems"></script>
   </body>
 </html>

@@ -2831,46 +2831,140 @@ body[data-page="module"] {
   outline: none;
 }
 
-/* ------------------------------- problem table ----------------------------- */
+/* ------------------------------- problem list ------------------------------ */
 
-.problem-table-wrap {
-  overflow-x: auto;
+.problem-list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.problem-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: start;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-}
-
-.problem-table {
-  width: 100%;
-  min-width: 780px;
-  border-collapse: collapse;
   background: var(--panel);
+  padding: var(--space-4) 1.15rem;
+  transition: border-color var(--t-mid) var(--ease), transform var(--t-mid) var(--ease), box-shadow var(--t-mid) var(--ease);
 }
 
-.problem-table th,
-.problem-table td {
-  text-align: left;
-  vertical-align: top;
-  border-bottom: 1px solid var(--line-soft);
-  padding: 0.9rem;
+.problem-card:hover {
+  border-color: color-mix(in srgb, var(--brand) 40%, var(--line));
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
 }
 
-.problem-table th {
+.problem-card-body {
+  display: block;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.problem-card-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.problem-card-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.problem-card-body:hover h3,
+.problem-card-body:focus-visible h3 {
+  color: var(--brand);
+}
+
+.problem-card-body:focus-visible {
+  outline: none;
+}
+
+.problem-card:has(.problem-card-body:focus-visible) {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.problem-chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--line);
   color: var(--muted);
-  font-size: 0.74rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
   background: var(--surface-2);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.14rem 0.55rem;
+  white-space: nowrap;
 }
 
-.problem-table tr:hover td {
-  background: color-mix(in srgb, var(--brand-soft) 45%, transparent);
+.problem-chip.difficulty-easy {
+  color: var(--green);
+  border-color: color-mix(in srgb, var(--green) 40%, transparent);
+  background: var(--green-soft);
 }
 
-.problem-table p {
+.problem-chip.difficulty-normal {
+  color: var(--blue);
+  border-color: color-mix(in srgb, var(--blue) 40%, transparent);
+  background: var(--blue-soft);
+}
+
+.problem-chip.difficulty-hard {
+  color: var(--coral);
+  border-color: color-mix(in srgb, var(--coral) 40%, transparent);
+  background: var(--coral-soft);
+}
+
+.problem-chip.difficulty-mixed {
+  color: var(--violet);
+  border-color: color-mix(in srgb, var(--violet) 40%, transparent);
+  background: var(--violet-soft);
+}
+
+.problem-card-prompt {
+  margin: 0.4rem 0 0;
   color: var(--muted);
-  margin: 0.3rem 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.problem-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 0.6rem;
+  color: var(--ink-2);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.problem-card-meta > i {
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--muted-2);
+}
+
+.problem-card-meta .tag-row {
+  margin: 0;
+}
+
+.problem-card-side {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: stretch;
 }
 
 /* ---------------------------------- search --------------------------------- */
@@ -3452,6 +3546,10 @@ details p {
   .status-select {
     max-width: none;
     width: 100%;
+  }
+
+  .problem-card {
+    grid-template-columns: 1fr;
   }
 
   .site-footer {
@@ -4120,17 +4218,4 @@ body[data-page="editor"] .page-hero p:not(.eyebrow) {
   }
 }
 
-.problem-title-link {
-  color: inherit;
-  text-decoration: none;
-}
 
-.problem-title-link:hover strong,
-.problem-title-link:focus-visible strong {
-  color: var(--brand);
-  text-decoration: underline;
-}
-
-.problem-open-link {
-  font-weight: 600;
-}
