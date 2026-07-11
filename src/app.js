@@ -970,7 +970,31 @@
     });
   }
 
+  function initTocSpy() {
+    if (page !== "module" || !("IntersectionObserver" in window)) return;
+    const sections = document.querySelectorAll(".reader-section[id]");
+    const tocLinks = new Map(
+      [...document.querySelectorAll(".article-toc a")].map((link) => [link.getAttribute("href"), link]),
+    );
+    if (!sections.length || !tocLinks.size) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const link = tocLinks.get(`#${entry.target.id}`);
+          if (!link) return;
+          if (entry.isIntersecting) {
+            tocLinks.forEach((item) => item.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      },
+      { rootMargin: "-15% 0px -70% 0px" },
+    );
+    sections.forEach((section) => observer.observe(section));
+  }
+
   renderAll();
   initHeroCanvas();
   initScrollReveal();
+  initTocSpy();
 })();

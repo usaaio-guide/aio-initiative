@@ -389,13 +389,20 @@
       .join("");
   }
 
-  function renderSectionList(items, className, ordered = false) {
+  function renderSectionList(items, className, ordered = false, label = "") {
     if (!Array.isArray(items) || !items.length) return "";
     const tag = ordered ? "ol" : "ul";
-    return `
+    const list = `
       <${tag} class="${className}">
         ${items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
       </${tag}>
+    `;
+    if (!label) return list;
+    return `
+      <div class="reader-subblock">
+        <h3>${escapeHtml(label)}</h3>
+        ${list}
+      </div>
     `;
   }
 
@@ -410,14 +417,7 @@
           <strong>Implementation</strong>
         </div>
         <pre>${rawLines
-          .map(
-            (line, index) => `
-              <span>
-                <b>${escapeHtml(index + 1)}</b>
-                <code>${escapeHtml(line || " ")}</code>
-              </span>
-            `,
-          )
+          .map((line, index) => `<span><b>${escapeHtml(index + 1)}</b><code>${escapeHtml(line || " ")}</code></span>`)
           .join("")}</pre>
       </div>
     `;
@@ -429,12 +429,12 @@
     if (!problem) return "";
     return `
       <button class="reader-focus-card" type="button" data-focus-problem="${escapeHtml(problem.id)}">
-        <span>
+        <span class="reader-focus-copy">
+          <small>Focus problem · ${escapeHtml(problem.source)} · ${escapeHtml(problem.difficulty)}</small>
           <strong>${escapeHtml(problem.title)}</strong>
-          <small>${escapeHtml(problem.source)} - ${escapeHtml(problem.difficulty)}</small>
           <em>${escapeHtml(problem.prompt)}</em>
         </span>
-        <i aria-hidden="true"></i>
+        <span class="reader-focus-open" aria-hidden="true">Open →</span>
       </button>
     `;
   }
@@ -444,8 +444,8 @@
       <section class="reader-section" id="lesson-${escapeHtml(section.id)}">
         <h2>${escapeHtml(section.title)}</h2>
         ${renderSectionBody(section.body)}
-        ${renderSectionList(section.keyIdeas, "reader-key-list")}
-        ${renderSectionList(section.steps, "reader-steps", true)}
+        ${renderSectionList(section.keyIdeas, "reader-key-list", false, "Key ideas")}
+        ${renderSectionList(section.steps, "reader-steps", true, "Steps")}
         ${section.note ? `<div class="reader-callout">${escapeHtml(section.note)}</div>` : ""}
         ${renderCodeBlock(section.code)}
         ${renderFocusProblem(section.focusProblem, problemLookup)}
@@ -526,11 +526,31 @@
       : `<p class="muted-copy">No linked practice yet. Add problems in content/problems.js or content/problemBank.</p>`;
 
     const prevButton = context.prev
-      ? `<a class="reader-step-link" href="${escapeHtml(`${context.root || ""}module/?id=${encodeURIComponent(context.prev.id)}`)}" data-open-module="${escapeHtml(context.prev.id)}">Prev</a>`
+      ? `<a class="reader-step-link" href="${escapeHtml(`${context.root || ""}module/?id=${encodeURIComponent(context.prev.id)}`)}" data-open-module="${escapeHtml(context.prev.id)}">← Prev</a>`
       : `<span></span>`;
     const nextButton = context.next
-      ? `<a class="reader-step-link" href="${escapeHtml(`${context.root || ""}module/?id=${encodeURIComponent(context.next.id)}`)}" data-open-module="${escapeHtml(context.next.id)}">Next</a>`
+      ? `<a class="reader-step-link" href="${escapeHtml(`${context.root || ""}module/?id=${encodeURIComponent(context.next.id)}`)}" data-open-module="${escapeHtml(context.next.id)}">Next →</a>`
       : `<span></span>`;
+    const pageNav = `
+      <nav class="reader-pagenav" aria-label="Module navigation">
+        ${
+          context.prev
+            ? `<a class="reader-pagenav-card" href="${escapeHtml(`${context.root || ""}module/?id=${encodeURIComponent(context.prev.id)}`)}" data-open-module="${escapeHtml(context.prev.id)}">
+                <small>← Previous</small>
+                <strong>${escapeHtml(context.prev.title)}</strong>
+              </a>`
+            : `<span></span>`
+        }
+        ${
+          context.next
+            ? `<a class="reader-pagenav-card next" href="${escapeHtml(`${context.root || ""}module/?id=${encodeURIComponent(context.next.id)}`)}" data-open-module="${escapeHtml(context.next.id)}">
+                <small>Next →</small>
+                <strong>${escapeHtml(context.next.title)}</strong>
+              </a>`
+            : `<span></span>`
+        }
+      </nav>
+    `;
 
     return `
       <aside class="reader-left-nav">
@@ -557,36 +577,27 @@
           </nav>
           ${nextButton}
         </div>
-        <header class="reader-title-block">
-          <div>
-            <p class="reader-frequency"><span aria-hidden="true"></span>${escapeHtml(module.level)}</p>
+        <header class="reader-head">
+          <div class="reader-head-main">
             <h1>${escapeHtml(module.title)}</h1>
-            <p><strong>Author:</strong> ${escapeHtml(module.author)}</p>
-            <p class="reader-summary">${escapeHtml(module.summary)}</p>
-          </div>
-          <div class="reader-module-progress">
-            <div class="chapter-meter">
-              <span><i style="width: ${escapeHtml(stageProgress)}%"></i></span>
-              <b>${escapeHtml(moduleIndex + 1)}/${escapeHtml(stageModules.length)}</b>
+            <p class="reader-lede">${escapeHtml(module.summary)}</p>
+            <div class="reader-meta">
+              <span class="reader-chip accent">${escapeHtml(module.level)}</span>
+              <span class="reader-chip">${escapeHtml(module.time)}</span>
+              <span class="reader-chip">Module ${escapeHtml(moduleIndex + 1)} of ${escapeHtml(stageModules.length)} · ${escapeHtml(section.label)}</span>
             </div>
+          </div>
+          <div class="reader-head-side">
             <select class="status-select full" data-module-status="${escapeHtml(module.id)}">${statusOptions(status)}</select>
             <button class="bookmark-button ${bookmarked ? "active" : ""}" type="button" data-bookmark-module="${escapeHtml(module.id)}">
-              ${bookmarked ? "Bookmarked" : "Bookmark"}
+              ${bookmarked ? "★ Bookmarked" : "☆ Bookmark"}
             </button>
           </div>
         </header>
-        <div class="reader-tool-strip">
-          <span>Language: Python</span>
-          <a href="${escapeHtml(`${context.root || ""}${module.file}`)}">Edit This Page</a>
+        <div class="reader-stage-progress" aria-label="${escapeHtml(section.label)} progress">
+          <div class="meter-track"><span class="meter-fill" style="width: ${escapeHtml(stageProgress)}%"></span></div>
+          <b>${escapeHtml(completeInStage)}/${escapeHtml(stageModules.length)} ${escapeHtml(section.label)} modules complete</b>
         </div>
-        <section class="reader-resource-box">
-          <h2>Resources</h2>
-          <div>
-            <span aria-hidden="true"></span>
-            <a href="${escapeHtml(`${context.root || ""}${module.file}`)}">${escapeHtml(module.file)}</a>
-            <p>This module belongs to ${escapeHtml(section.label)} and supports the outcomes listed below.</p>
-          </div>
-        </section>
         <section class="reader-section" id="lesson-outcomes">
           <h2>Learning Outcomes</h2>
           <ul>${outcomes}</ul>
@@ -596,10 +607,11 @@
           <h2>Practice Problems</h2>
           <div class="reader-problem-list">${problemCards}</div>
         </section>
+        ${pageNav}
       </article>
       <aside class="reader-toc-panel">
         <nav class="article-toc" aria-label="Lesson table of contents">
-          <h2>Table of Contents</h2>
+          <h2>On this page</h2>
           <a href="#lesson-outcomes">Learning Outcomes</a>
           ${toc}
           <a href="#lesson-practice-problems">Practice Problems</a>
