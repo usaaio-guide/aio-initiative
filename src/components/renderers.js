@@ -80,36 +80,6 @@
     return counts;
   }
 
-  function renderStatusProgressCard(title, counts) {
-    const completedPercent = counts.total ? Math.round((counts.complete / counts.total) * 100) : 0;
-    const cells = [
-      ["complete", "Completed"],
-      ["in-progress", "In Progress"],
-      ["skipped", "Skipped"],
-      ["not-started", "Not Started"],
-    ]
-      .map(
-        ([status, label]) => `
-          <div class="division-stat status-${escapeHtml(status)}">
-            <strong>${escapeHtml(counts[status] || 0)}</strong>
-            <span>${escapeHtml(label)}</span>
-          </div>
-        `,
-      )
-      .join("");
-
-    return `
-      <article class="division-progress-card">
-        <h2>${escapeHtml(title)}</h2>
-        <div class="division-stat-grid">${cells}</div>
-        <div class="division-progress-track" aria-hidden="true">
-          <span style="width: ${escapeHtml(completedPercent)}%"></span>
-        </div>
-        <p>${escapeHtml(counts.total)} total</p>
-      </article>
-    `;
-  }
-
   function renderSectionProgress(sectionId, ordering, moduleLookup, problems, appState) {
     const section = ordering.sectionOrdering[sectionId];
     if (!section) return "";
@@ -249,7 +219,7 @@
     return entry.id || "Contest run";
   }
 
-  function renderActivityCard(appState, context) {
+  function buildActivity(appState, context) {
     const activityLog = Array.isArray(appState.activityLog) ? appState.activityLog : [];
     const activityByDay = {};
     activityLog.forEach((entry) => {
@@ -282,7 +252,7 @@
       })
       .join("");
 
-    const recent = activityLog.slice(0, 5);
+    const recent = activityLog.slice(0, 4);
     const recentList = recent.length
       ? recent
           .map((entry) => {
@@ -306,28 +276,39 @@
       cursor.setDate(cursor.getDate() - 1);
     }
 
+    return { monthLabels, squares, recentList, streak };
+  }
+
+  function kpiTile(label, value, total, percent) {
     return `
-      <section class="dashboard-section" aria-labelledby="activity-title">
-        <h2 id="activity-title">Activity</h2>
-        <article class="dashboard-card activity-card">
-          <div>
-            <div class="activity-months"><span>${monthLabels}</span></div>
-            <div class="activity-heatmap" aria-label="Recent activity by day">${squares}</div>
-            <p>Practice checkmarks, module status changes, and contest submissions update this activity grid.</p>
-          </div>
-          <div class="activity-details">
-            <strong>${escapeHtml(streak)} Day Streak</strong>
-            <span>Complete any practice task or module today to keep it moving.</span>
-            <ul>${recentList}</ul>
-          </div>
-        </article>
-      </section>
+      <article class="dashboard-card kpi-tile">
+        <span>${escapeHtml(label)}</span>
+        <strong>${escapeHtml(value)}${total ? `<small>/ ${escapeHtml(total)}</small>` : ""}</strong>
+        ${percent === null ? "" : `<div class="meter-track"><span class="meter-fill" style="width: ${escapeHtml(percent)}%"></span></div>`}
+      </article>
     `;
   }
 
   function renderDashboard(stats, nextModules, bookmarkedModules, recentRuns, appState, context) {
     const lastModule = context.moduleLookup.get(appState.lastModuleId);
     const continueModule = lastModule || nextModules[0] || context.moduleOrder[0];
+    const activity = buildActivity(appState, context);
+    const modulePercent = stats.modules.total ? Math.round((stats.modules.complete / stats.modules.total) * 100) : 0;
+    const problemPercent = stats.problems.total ? Math.round((stats.problems.complete / stats.problems.total) * 100) : 0;
+
+    const upNext = nextModules.length
+      ? nextModules
+          .map(
+            (module) => `
+              <button class="queue-item" type="button" data-open-module="${escapeHtml(module.id)}">
+                <strong>${escapeHtml(module.title)}</strong>
+                <span>${escapeHtml(module.level)} - ${escapeHtml(module.time)}</span>
+              </button>
+            `,
+          )
+          .join("")
+      : `<p class="muted-copy">All modules complete. Review bookmarks or run a timed set.</p>`;
+
     const bookmarkList = bookmarkedModules.length
       ? bookmarkedModules
           .slice(0, 4)
@@ -340,6 +321,7 @@
           )
           .join("")
       : `<p class="muted-copy">Bookmark modules from the reader to build a review queue.</p>`;
+
     const runList = recentRuns.length
       ? recentRuns
           .slice(0, 4)
@@ -355,33 +337,47 @@
       : `<li><span>No contest attempts yet.</span></li>`;
 
     return `
-      <section class="dashboard-welcome dashboard-card">
+      <section class="dash-hero">
         <div>
-          <h1>Welcome Back!</h1>
-          <p>Pick up where you left off. Your last opened module is "${escapeHtml(continueModule.title)}."</p>
+          <h1>Welcome back</h1>
+          <p>Your last opened module is "${escapeHtml(continueModule.title)}".</p>
         </div>
         <button class="dashboard-continue" type="button" data-open-module="${escapeHtml(continueModule.id)}">
-          Continue: ${escapeHtml(continueModule.title)}
+          Continue learning
         </button>
       </section>
-      ${renderActivityCard(appState, context)}
-      <section class="dashboard-section" aria-labelledby="statistics-title">
-        <h2 id="statistics-title">Statistics</h2>
-        <div class="dashboard-stat-grid">
-          ${renderStatusProgressCard("Modules Progress - Guide", stats.modules)}
-          ${renderStatusProgressCard("Practice Tasks Progress - Guide", stats.problems)}
-        </div>
-      </section>
-      <section class="dashboard-list-grid">
+      <div class="kpi-grid">
+        ${kpiTile("Modules completed", stats.modules.complete, stats.modules.total, modulePercent)}
+        ${kpiTile("Problems completed", stats.problems.complete, stats.problems.total, problemPercent)}
+        ${kpiTile("Day streak", activity.streak, "", null)}
+        ${kpiTile("Bookmarks", bookmarkedModules.length, "", null)}
+      </div>
+      <div class="dash-columns">
+        <article class="dashboard-card activity-card">
+          <h2>Activity</h2>
+          <div class="activity-months"><span>${activity.monthLabels}</span></div>
+          <div class="activity-heatmap" aria-label="Recent activity by day">${activity.squares}</div>
+          <p>Practice checkmarks, module status changes, and contest submissions fill this grid.</p>
+        </article>
+        <article class="dashboard-card dash-next">
+          <h2>Up next</h2>
+          <div class="queue-list">${upNext}</div>
+        </article>
+      </div>
+      <div class="dashboard-list-grid">
+        <article class="dashboard-card activity-details">
+          <h2>Recent activity</h2>
+          <ul>${activity.recentList}</ul>
+        </article>
         <article class="dashboard-card">
           <h2>Bookmarks</h2>
           <div class="queue-list">${bookmarkList}</div>
         </article>
         <article class="dashboard-card">
-          <h2>Recent Contest Runs</h2>
+          <h2>Recent contest runs</h2>
           <ul class="run-list">${runList}</ul>
         </article>
-      </section>
+      </div>
     `;
   }
 

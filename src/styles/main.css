@@ -638,33 +638,105 @@ body[data-page="dashboard"] {
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
+  padding: 1.2rem 1.3rem;
 }
 
-.dashboard-welcome {
-  min-height: 112px;
+.dashboard-card h2 {
+  margin: 0 0 0.85rem;
+  font-size: 1.02rem;
+  letter-spacing: -0.01em;
+}
+
+.dash-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 1.5rem;
-  padding: 1.5rem 1.75rem;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(90% 160% at 90% -30%, rgba(255, 255, 255, 0.18), transparent 60%),
+    var(--grad-brand);
+  color: white;
+  padding: 1.6rem 1.75rem;
+  box-shadow: var(--shadow-brand);
 }
 
-.dashboard-welcome h1,
-.dashboard-section h2,
+.dash-hero h1 {
+  margin: 0;
+  font-size: 1.55rem;
+  letter-spacing: -0.02em;
+}
+
+.dash-hero p {
+  margin: 0.35rem 0 0;
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 600;
+}
+
+.dash-hero .dashboard-continue {
+  background: white;
+  color: var(--brand-strong);
+  box-shadow: 0 10px 24px -12px rgba(15, 23, 42, 0.45);
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.1rem;
+}
+
+.kpi-tile {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+
+.kpi-tile span {
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+.kpi-tile strong {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  line-height: 1;
+}
+
+.kpi-tile strong small {
+  color: var(--muted-2);
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-left: 0.3rem;
+}
+
+.dash-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.dashboard-list-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+@media (max-width: 1080px) {
+  .dashboard-list-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .dashboard-card h2 {
   margin: 0;
   color: var(--ink);
   letter-spacing: -0.015em;
-}
-
-.dashboard-welcome h1 {
-  font-size: 1.5rem;
-}
-
-.dashboard-welcome p {
-  margin: 0.35rem 0 0;
-  color: var(--brand);
-  font-weight: 700;
 }
 
 .dashboard-continue {
@@ -686,46 +758,34 @@ body[data-page="dashboard"] {
   box-shadow: var(--shadow-brand-lg);
 }
 
-.dashboard-section {
-  margin-top: 2.2rem;
-}
-
-.dashboard-section > h2 {
-  font-size: 1.7rem;
-  margin-bottom: 0.9rem;
-}
-
 .activity-card {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(230px, 1fr);
-  gap: 1.25rem;
-  padding: 1.3rem 1.4rem;
+  min-width: 0;
 }
 
 .activity-months {
   display: flex;
   justify-content: space-between;
-  max-width: 680px;
+  max-width: 598px;
   color: var(--muted-2);
   font-weight: 700;
-  font-size: 0.85rem;
-  padding: 0 0.25rem;
+  font-size: 0.78rem;
+  padding: 0 0.2rem;
 }
 
 .activity-heatmap {
-  max-width: 680px;
+  max-width: 598px;
   margin-top: 0.3rem;
   display: grid;
-  grid-template-rows: repeat(7, 10px);
+  grid-template-rows: repeat(7, 9px);
   grid-auto-flow: column;
-  grid-auto-columns: 10px;
-  gap: 3px;
+  grid-auto-columns: 9px;
+  gap: 2.5px;
 }
 
 .activity-square {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
   background: var(--surface-2);
 }
 
@@ -756,12 +816,6 @@ body[data-page="dashboard"] {
   padding-top: 0.5rem;
 }
 
-.activity-details strong {
-  display: block;
-  color: var(--ink);
-  font-size: 1rem;
-}
-
 .activity-details ul {
   margin: 0.9rem 0 0;
   padding: 0;
@@ -783,32 +837,6 @@ body[data-page="dashboard"] {
 .activity-details li span {
   margin-top: 0.1rem;
   font-size: 0.8rem;
-}
-
-.dashboard-stat-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.4rem;
-}
-
-.dashboard-stat-grid .division-progress-card {
-  box-shadow: var(--shadow-sm);
-}
-
-.dashboard-list-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.4rem;
-  margin-top: 1.4rem;
-}
-
-.dashboard-list-grid .dashboard-card {
-  padding: 1.2rem;
-}
-
-.dashboard-list-grid h2 {
-  font-size: 1.05rem;
-  margin-bottom: 0.8rem;
 }
 
 /* ----------------------------- section (division) -------------------------- */
@@ -951,96 +979,6 @@ body[data-page="dashboard"] {
 
 .stage-dot.skipped::before {
   background: var(--blue);
-}
-
-.division-progress-card {
-  background: var(--panel);
-  color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
-  padding: 1.3rem 1.4rem 1.1rem;
-  text-align: left;
-}
-
-.division-progress-card h2 {
-  margin: 0;
-  font-size: 1.1rem;
-  letter-spacing: -0.01em;
-}
-
-.division-stat-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.8rem;
-  margin-top: 1.25rem;
-}
-
-.division-stat {
-  display: grid;
-  justify-items: center;
-  gap: 0.45rem;
-}
-
-.division-stat strong {
-  width: 58px;
-  height: 58px;
-  border-radius: 999px;
-  display: grid;
-  place-items: center;
-  background: var(--surface-2);
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: 1.6rem;
-  line-height: 1;
-}
-
-.division-stat span {
-  color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  text-align: center;
-}
-
-.division-stat.status-complete strong {
-  background: var(--green-soft);
-  color: var(--green);
-}
-
-.division-stat.status-in-progress strong {
-  background: var(--amber-soft);
-  color: var(--amber);
-}
-
-.division-stat.status-skipped strong {
-  background: var(--blue-soft);
-  color: var(--blue);
-}
-
-.division-progress-track {
-  height: 10px;
-  margin-top: 1.05rem;
-  border-radius: 999px;
-  background: var(--surface-2);
-  overflow: hidden;
-}
-
-.division-progress-track span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--division-accent), color-mix(in srgb, var(--division-accent) 60%, white));
-  transition: width var(--t-slow) var(--ease);
-}
-
-.division-progress-card p {
-  margin: 0.45rem 0 0;
-  color: var(--muted);
-  font-size: 0.83rem;
-  font-weight: 700;
-  text-align: right;
 }
 
 .division-roadmap-wrap {
@@ -3521,8 +3459,13 @@ details p {
   }
 
   .guide-shell,
-  .planner-layout {
+  .planner-layout,
+  .dash-columns {
     grid-template-columns: 1fr;
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .planner-library {
@@ -3582,6 +3525,15 @@ details p {
 
   .activity-card {
     grid-template-columns: 1fr;
+  }
+
+  .dash-hero {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+
+  .dash-hero .dashboard-continue {
+    width: 100%;
   }
 }
 
@@ -3717,22 +3669,6 @@ details p {
     margin-top: 0;
   }
 
-  .division-stat-grid {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0.6rem;
-  }
-
-  .division-stat {
-    justify-items: center;
-    align-items: center;
-  }
-
-  .division-stat strong {
-    width: 48px;
-    height: 48px;
-    font-size: 1.3rem;
-  }
-
   .usaco-reader {
     grid-template-columns: 1fr;
   }
@@ -3798,14 +3734,8 @@ details p {
     display: none;
   }
 
-  .dashboard-welcome,
-  .dashboard-stat-grid,
   .dashboard-list-grid {
     grid-template-columns: 1fr;
-  }
-
-  .dashboard-welcome {
-    align-items: stretch;
   }
 
   .dashboard-continue {
@@ -3847,14 +3777,6 @@ details p {
     width: 100%;
   }
 
-  .division-stat-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
-  .division-progress-card {
-    padding: 0.9rem;
-  }
-
   .division-hero p {
     margin-top: 0.7rem;
     font-size: 0.92rem;
@@ -3884,38 +3806,10 @@ details p {
     padding: 1rem;
   }
 
-  .division-progress-card h2 {
-    font-size: 0.98rem;
-  }
-
-  .division-stat-grid {
-    margin-top: 0.85rem;
-  }
-
-  .division-stat strong {
-    width: 42px;
-    height: 42px;
-    font-size: 1.1rem;
-  }
-
-  .division-stat span {
-    font-size: 0.6rem;
-  }
-
-  .division-progress-track {
-    height: 8px;
-    margin-top: 0.75rem;
-  }
-
-  .division-progress-card p {
-    display: none;
-  }
-
   .division-hero h1 {
     font-size: 2rem;
   }
 
-  .dashboard-welcome,
   .activity-card,
   .dashboard-list-grid .dashboard-card {
     padding: 1rem;
