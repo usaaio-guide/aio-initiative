@@ -22,10 +22,11 @@
   };
 
   let originalNotebook = null;
-  let cells = [];          // [{ type: "markdown" | "code", source: string }]
+  let cells = [];          // [{ type: "markdown" | "code", source: string, count?: number }]
   let pyodide = null;
   let pyodideLoading = null;
   let running = false;
+  let execCounter = 0;
 
   function escapeHtml(value) {
     return String(value)
@@ -34,6 +35,75 @@
       .replaceAll(">", "&gt;")
       .replaceAll('"', "&quot;")
       .replaceAll("'", "&#39;");
+  }
+
+  /* --------------------------- syntax highlighting -------------------------- */
+
+  const PY_KEYWORDS = new Set(
+    ("False None True and as assert async await break case class continue def del elif else except " +
+      "finally for from global if import in is lambda match nonlocal not or pass raise return try while with yield").split(" ")
+  );
+  const PY_BUILTINS = new Set(
+    ("abs all any bin bool bytes callable chr classmethod complex dict dir divmod enumerate eval filter float format " +
+      "frozenset getattr hasattr hash hex id input int isinstance issubclass iter len list map max min next object oct " +
+      "open ord pow print property range repr reversed round set setattr slice sorted staticmethod str sum super tuple " +
+      "type vars zip self cls __init__ __name__ Exception ValueError TypeError KeyError IndexError AttributeError " +
+      "ZeroDivisionError RuntimeError StopIteration NotImplementedError AssertionError").split(" ")
+  );
+
+  const PY_TOKEN_RE = new RegExp(
+    [
+      "(#[^\\n]*)",                                                            // 1 comment
+      "((?:[rRbBuUfF]{1,2})?(?:\"\"\"[\\s\\S]*?(?:\"\"\"|$)|'''[\\s\\S]*?(?:'''|$)|\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])*'))", // 2 string
+      "(@[A-Za-z_][\\w.]*)",                                                   // 3 decorator
+      "(\\d[\\d_]*(?:\\.[\\d_]*)?(?:[eE][+-]?\\d+)?[jJ]?|\\.\\d[\\d_]*(?:[eE][+-]?\\d+)?[jJ]?|0[xX][\\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+)", // 4 number
+      "([A-Za-z_]\\w*)",                                                       // 5 identifier
+      "([+\\-*/%=<>!&|^~:@]+)",                                                // 6 operator
+    ].join("|"),
+    "g"
+  );
+
+  function token(kind, text) {
+    return `<span class="tok-${kind}">${escapeHtml(text)}</span>`;
+  }
+
+  function highlightPython(code) {
+    let html = "";
+    let last = 0;
+    let prevWord = "";
+    PY_TOKEN_RE.lastIndex = 0;
+    let match;
+    while ((match = PY_TOKEN_RE.exec(code))) {
+      if (match.index > last) {
+        const gap = code.slice(last, match.index);
+        html += escapeHtml(gap);
+        if (gap.trim()) prevWord = "";
+      }
+      const [text, comment, str, dec, num, word] = match;
+      if (comment !== undefined) {
+        html += token("com", text);
+      } else if (str !== undefined) {
+        html += token("str", text);
+      } else if (dec !== undefined) {
+        html += token("dec", text);
+      } else if (num !== undefined) {
+        html += token("num", text);
+      } else if (word !== undefined) {
+        if (PY_KEYWORDS.has(word)) html += token("kw", word);
+        else if (prevWord === "def" || prevWord === "class") html += token("def", word);
+        else if (PY_BUILTINS.has(word)) html += token("blt", word);
+        else if (code[PY_TOKEN_RE.lastIndex] === "(") html += token("fn", word);
+        else html += escapeHtml(word);
+        prevWord = word;
+      } else {
+        html += token("op", text);
+        prevWord = "";
+      }
+      if (word === undefined) prevWord = "";
+      last = PY_TOKEN_RE.lastIndex;
+    }
+    html += escapeHtml(code.slice(last));
+    return html;
   }
 
   /* Small markdown renderer: enough for the problem statements
@@ -120,7 +190,8 @@
 
   function saveDraft() {
     try {
-      window.localStorage.setItem(DRAFT_KEY, JSON.stringify(cells));
+      const plain = cells.map((cell) => ({ type: cell.type, source: cell.source }));
+      window.localStorage.setItem(DRAFT_KEY, JSON.stringify(plain));
     } catch (error) {
       /* storage full or blocked: editing still works, just not persisted */
     }
@@ -152,40 +223,64 @@
     textarea.style.height = `${textarea.scrollHeight + 4}px`;
   }
 
+  function countLabel(cell) {
+    return cell.count ? `[${cell.count}]` : "[ ]";
+  }
+
   function renderCells() {
     els.cells.innerHTML = "";
     cells.forEach((cell, index) => {
       const wrap = document.createElement("div");
       wrap.className = `editor-cell editor-cell-${cell.type}`;
       wrap.dataset.index = String(index);
+      wrap.style.animationDelay = `${Math.min(index * 40, 320)}ms`;
+
+      const gutter = document.createElement("div");
+      gutter.className = "cell-gutter";
+      const main = document.createElement("div");
+      main.className = "cell-main";
 
       if (cell.type === "markdown") {
         const body = document.createElement("div");
         body.className = "editor-md";
         body.innerHTML = renderMarkdown(cell.source);
-        wrap.appendChild(body);
+        main.appendChild(body);
       } else {
-        const bar = document.createElement("div");
-        bar.className = "editor-cell-bar";
         const runBtn = document.createElement("button");
         runBtn.type = "button";
-        runBtn.className = "button button-primary editor-run";
-        runBtn.textContent = "Run";
+        runBtn.className = "cell-run";
+        runBtn.title = "Run cell (Shift+Enter)";
+        runBtn.setAttribute("aria-label", `Run code cell ${index + 1}`);
+        runBtn.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.2 3.4a.6.6 0 0 1 .91-.51l7.2 4.6a.6.6 0 0 1 0 1.02l-7.2 4.6a.6.6 0 0 1-.91-.51z"/></svg>';
         runBtn.addEventListener("click", () => runCell(index));
-        const hint = document.createElement("span");
-        hint.className = "editor-hint";
-        hint.textContent = "Shift+Enter runs the cell";
-        bar.appendChild(runBtn);
-        bar.appendChild(hint);
-        wrap.appendChild(bar);
+        const count = document.createElement("span");
+        count.className = "cell-count";
+        count.textContent = countLabel(cell);
+        gutter.appendChild(runBtn);
+        gutter.appendChild(count);
+
+        const editorWrap = document.createElement("div");
+        editorWrap.className = "cell-editor";
+        const highlight = document.createElement("pre");
+        highlight.className = "editor-highlight";
+        highlight.setAttribute("aria-hidden", "true");
+        const highlightCode = document.createElement("code");
+        highlight.appendChild(highlightCode);
 
         const textarea = document.createElement("textarea");
         textarea.className = "editor-code";
         textarea.spellcheck = false;
         textarea.value = cell.source;
         textarea.setAttribute("aria-label", `Code cell ${index + 1}`);
+
+        const syncHighlight = () => {
+          highlightCode.innerHTML = `${highlightPython(textarea.value)}\n`;
+        };
+        syncHighlight();
+
         textarea.addEventListener("input", () => {
           cells[index].source = textarea.value;
+          syncHighlight();
           autoSize(textarea);
           saveDraft();
         });
@@ -197,6 +292,7 @@
             textarea.value = `${textarea.value.slice(0, start)}    ${textarea.value.slice(end)}`;
             textarea.selectionStart = textarea.selectionEnd = start + 4;
             cells[index].source = textarea.value;
+            syncHighlight();
             saveDraft();
           }
           if (event.key === "Enter" && event.shiftKey) {
@@ -204,15 +300,21 @@
             runCell(index);
           }
         });
-        wrap.appendChild(textarea);
+
+        editorWrap.appendChild(highlight);
+        editorWrap.appendChild(textarea);
+        main.appendChild(editorWrap);
 
         const output = document.createElement("div");
         output.className = "editor-output";
         output.hidden = true;
-        wrap.appendChild(output);
+        main.appendChild(output);
 
         window.requestAnimationFrame(() => autoSize(textarea));
       }
+
+      wrap.appendChild(gutter);
+      wrap.appendChild(main);
       els.cells.appendChild(wrap);
     });
   }
@@ -271,16 +373,19 @@
     if (running) return;
     const cell = cells[index];
     if (!cell || cell.type !== "code") return;
+    const cellEl = els.cells.querySelector(`[data-index="${index}"]`);
     const out = outputElement(index);
     if (out) {
       out.innerHTML = "";
       out.hidden = true;
     }
+    if (cellEl) cellEl.classList.add("running");
 
     let instance;
     try {
       instance = await ensurePyodide();
     } catch (error) {
+      if (cellEl) cellEl.classList.remove("running");
       appendOutput(out, String(error.message || error), "error");
       return;
     }
@@ -307,6 +412,13 @@
       appendOutput(out, String(error.message || error), "error");
     } finally {
       running = false;
+      execCounter += 1;
+      cell.count = execCounter;
+      if (cellEl) {
+        cellEl.classList.remove("running");
+        const countEl = cellEl.querySelector(".cell-count");
+        if (countEl) countEl.textContent = countLabel(cell);
+      }
       setKernelStatus("ready", false);
     }
   }
