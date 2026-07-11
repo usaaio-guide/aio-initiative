@@ -188,8 +188,31 @@
       .map((problem) => problem.id);
 
     return `
-      ${renderStatusProgressCard("Modules Progress", countStatuses(moduleIds, appState.moduleStatus))}
-      ${renderStatusProgressCard("Problems Progress", countStatuses(problemIds, appState.problemStatus))}
+      <div class="stage-progress-card">
+        ${renderStageMeter("Modules", countStatuses(moduleIds, appState.moduleStatus))}
+        ${renderStageMeter("Practice problems", countStatuses(problemIds, appState.problemStatus))}
+      </div>
+    `;
+  }
+
+  function renderStageMeter(label, counts) {
+    const percent = counts.total ? Math.round((counts.complete / counts.total) * 100) : 0;
+    const detail = [
+      ["in-progress", "in progress"],
+      ["skipped", "skipped"],
+    ]
+      .filter(([status]) => counts[status])
+      .map(([status, text]) => `<span class="stage-dot ${status}">${escapeHtml(counts[status])} ${text}</span>`)
+      .join("");
+    return `
+      <div class="stage-meter">
+        <div class="stage-meter-head">
+          <span>${escapeHtml(label)}</span>
+          <b>${escapeHtml(counts.complete)} / ${escapeHtml(counts.total)} complete</b>
+        </div>
+        <div class="meter-track"><span class="meter-fill" style="width: ${escapeHtml(percent)}%"></span></div>
+        ${detail ? `<div class="stage-meter-detail">${detail}</div>` : ""}
+      </div>
     `;
   }
 
@@ -198,11 +221,11 @@
     if (!section) return "";
 
     return section.chapters
-      .map((chapter) => {
+      .map((chapter, chapterIndex) => {
         const completeCount = chapter.items.filter((moduleId) => appState.moduleStatus[moduleId] === "complete").length;
         const chapterPercent = chapter.items.length ? Math.round((completeCount / chapter.items.length) * 100) : 0;
         const topics = chapter.items
-          .map((moduleId) => {
+          .map((moduleId, topicIndex) => {
             const module = moduleLookup.get(moduleId);
             const status = appState.moduleStatus[moduleId] || "not-started";
             const title = module ? module.title : moduleId;
@@ -210,30 +233,35 @@
             const meta = module ? `${module.level} - ${module.time}` : "";
             const href = `${root}module/?id=${encodeURIComponent(moduleId)}`;
             return `
-              <a class="division-topic" href="${escapeHtml(href)}" data-open-module="${escapeHtml(moduleId)}">
-                <span class="topic-dot" aria-hidden="true"></span>
-                <span class="topic-copy">
-                  <strong>${escapeHtml(title)}</strong>
-                  <small>${escapeHtml(meta)}</small>
-                  <em>${escapeHtml(summary)}</em>
-                </span>
-                <span class="mini-status status-${escapeHtml(status)}">${escapeHtml(STATUS_LABELS[status])}</span>
-              </a>
+              <li>
+                <a class="topic-row" href="${escapeHtml(href)}" data-open-module="${escapeHtml(moduleId)}">
+                  <span class="topic-index ${status === "complete" ? "done" : ""}">${topicIndex + 1}</span>
+                  <span class="topic-copy">
+                    <strong>${escapeHtml(title)}</strong>
+                    <small>${escapeHtml(meta)}</small>
+                    <em>${escapeHtml(summary)}</em>
+                  </span>
+                  <span class="mini-status status-${escapeHtml(status)}">${escapeHtml(STATUS_LABELS[status])}</span>
+                </a>
+              </li>
             `;
           })
           .join("");
 
         return `
-          <article class="division-chapter-row">
-            <div class="division-chapter-meta">
-              <h2>${escapeHtml(chapter.name)}</h2>
+          <article class="chapter-card">
+            <header class="chapter-card-head">
+              <div class="chapter-card-title">
+                <span class="chapter-kicker">Chapter ${chapterIndex + 1}</span>
+                <h2>${escapeHtml(chapter.name)}</h2>
+                ${chapter.description ? `<p>${escapeHtml(chapter.description)}</p>` : ""}
+              </div>
               <div class="chapter-meter" aria-label="${escapeHtml(completeCount)} of ${escapeHtml(chapter.items.length)} modules complete">
                 <span><i style="width: ${escapeHtml(chapterPercent)}%"></i></span>
                 <b>${escapeHtml(completeCount)}/${escapeHtml(chapter.items.length)}</b>
               </div>
-            </div>
-            <div class="division-spine" aria-hidden="true"><span></span></div>
-            <div class="division-topic-list">${topics}</div>
+            </header>
+            <ol class="chapter-topics">${topics}</ol>
           </article>
         `;
       })

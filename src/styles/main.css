@@ -811,47 +811,142 @@ body[data-page="dashboard"] {
 
 .division-hero {
   background:
-    radial-gradient(120% 160% at 85% -20%, rgba(255, 255, 255, 0.22), transparent 55%),
-    linear-gradient(140deg, var(--division-accent), color-mix(in srgb, var(--division-accent) 55%, #0f172a));
-  color: white;
-  text-align: center;
-  padding: clamp(2.6rem, 5vw, 4rem) 1rem clamp(2.4rem, 4.5vw, 3.6rem);
+    radial-gradient(72% 130% at 92% -25%, var(--division-accent-soft), transparent 62%),
+    var(--paper);
+  border-bottom: 1px solid var(--line);
 }
 
 .division-hero-inner {
-  width: min(100%, 1160px);
+  width: min(100% - var(--page-gutter), 940px);
   margin: 0 auto;
+  padding: clamp(2rem, 4.5vw, 3.2rem) 0 clamp(1.8rem, 4vw, 2.6rem);
 }
 
-.division-hero .eyebrow {
-  color: rgba(255, 255, 255, 0.78);
+.stage-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  box-shadow: var(--shadow-sm);
+}
+
+.stage-switch a {
+  padding: 0.42rem 0.95rem;
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.85rem;
+  line-height: 1;
+  transition: color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+
+.stage-switch a:hover,
+.stage-switch a:focus-visible {
+  color: var(--ink);
+  background: var(--surface-2);
+  outline: none;
+}
+
+.stage-switch a.active {
+  color: white;
+  background: var(--division-accent);
 }
 
 .division-hero h1 {
   margin: 0;
-  font-size: clamp(2.8rem, 6vw, 4.6rem);
-  line-height: 1;
+  color: var(--ink);
+  font-size: clamp(2.3rem, 5vw, 3.5rem);
+  line-height: 1.02;
   letter-spacing: -0.03em;
 }
 
-.division-hero p:not(.eyebrow) {
-  max-width: 760px;
-  margin: 1.15rem auto 0;
-  color: rgba(255, 255, 255, 0.85);
+.division-hero p {
+  max-width: 680px;
+  margin: 0.9rem 0 0;
+  color: var(--ink-2);
   font-size: 1.04rem;
   line-height: 1.6;
 }
 
 .division-note {
-  font-size: 0.95rem;
+  color: var(--muted);
+  font-size: 0.9rem;
 }
 
-.division-progress-grid {
-  margin: clamp(1.8rem, 4vw, 2.8rem) auto 0;
+.stage-progress {
+  margin-top: 1.7rem;
+}
+
+.stage-progress-card {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.6rem;
-  max-width: 1140px;
+  gap: clamp(1.2rem, 3vw, 2.6rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-sm);
+  padding: 1.2rem 1.4rem;
+}
+
+.stage-meter-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.stage-meter-head span {
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.stage-meter-head b {
+  color: var(--ink);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.stage-meter .meter-track {
+  margin-top: 0.6rem;
+}
+
+.stage-meter .meter-fill {
+  background: linear-gradient(90deg, var(--division-accent), color-mix(in srgb, var(--division-accent) 55%, white));
+}
+
+.stage-meter-detail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-top: 0.55rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.stage-dot::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  margin-right: 0.35rem;
+  background: var(--muted-2);
+}
+
+.stage-dot.in-progress::before {
+  background: var(--amber);
+}
+
+.stage-dot.skipped::before {
+  background: var(--blue);
 }
 
 .division-progress-card {
@@ -945,137 +1040,114 @@ body[data-page="dashboard"] {
 }
 
 .division-roadmap-wrap {
-  background: var(--panel);
+  background: var(--paper);
 }
 
 .division-roadmap {
-  width: min(100% - var(--page-gutter), 980px);
+  width: min(100% - var(--page-gutter), 900px);
   margin: 0 auto;
-  padding: clamp(2.6rem, 6vw, 4.4rem) 0 4.5rem;
-}
-
-.division-chapter-row {
+  padding: clamp(1.8rem, 4vw, 2.8rem) 0 4.5rem;
   display: grid;
-  grid-template-columns: minmax(190px, 38%) 46px minmax(0, 1fr);
-  align-items: start;
-  column-gap: 1.2rem;
-  position: relative;
+  gap: 1.25rem;
 }
 
-.division-chapter-row + .division-chapter-row {
-  margin-top: 3.4rem;
-}
-
-.division-chapter-meta {
-  text-align: right;
-  padding-top: 0.2rem;
-}
-
-.division-chapter-meta h2 {
-  margin: 0;
-  color: var(--ink-2);
-  font-size: clamp(1.3rem, 3vw, 1.65rem);
-  letter-spacing: -0.02em;
-}
-
-.chapter-meter {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 1.25rem;
-}
-
-.chapter-meter span {
-  width: 92px;
-  height: 7px;
-  border-radius: 999px;
-  background: var(--surface-2);
+.chapter-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow-sm);
   overflow: hidden;
 }
 
-.chapter-meter i {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--division-accent, var(--brand));
-  transition: width var(--t-slow) var(--ease);
+.chapter-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.1rem 1.3rem;
+  border-bottom: 1px solid var(--line-soft);
+  background: color-mix(in srgb, var(--division-accent-soft) 42%, var(--panel));
 }
 
-.chapter-meter b {
+.chapter-kicker {
+  color: var(--division-accent);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.chapter-card-title h2 {
+  margin: 0.2rem 0 0;
+  font-size: 1.25rem;
+  letter-spacing: -0.015em;
+}
+
+.chapter-card-title p {
+  margin: 0.4rem 0 0;
+  max-width: 560px;
   color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.chapter-card-head .chapter-meter {
+  flex: none;
+  margin-top: 0.35rem;
+}
+
+.chapter-topics {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chapter-topics li + li {
+  border-top: 1px solid var(--line-soft);
+}
+
+.topic-row {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  gap: 0.9rem;
+  align-items: start;
+  padding: 0.9rem 1.3rem;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background var(--t-fast) var(--ease);
+}
+
+.topic-row:hover,
+.topic-row:focus-visible {
+  background: color-mix(in srgb, var(--division-accent-soft) 45%, transparent);
+  outline: none;
+}
+
+.topic-row:hover .topic-copy strong,
+.topic-row:focus-visible .topic-copy strong {
+  color: var(--division-accent);
+}
+
+.topic-index {
+  width: 30px;
+  height: 30px;
+  margin-top: 0.1rem;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-weight: 800;
   font-size: 0.8rem;
 }
 
-.division-spine {
-  position: relative;
-  min-height: 100%;
+.topic-index.done {
+  background: var(--green-soft);
+  color: var(--green);
 }
 
-.division-spine::before {
-  content: "";
-  position: absolute;
-  top: -0.2rem;
-  bottom: -3.6rem;
-  left: 50%;
-  width: 2px;
-  border-radius: 999px;
-  background: linear-gradient(to bottom, var(--line), var(--line-soft));
-}
-
-.division-spine span {
-  position: absolute;
-  top: 0.1rem;
-  left: 50%;
-  width: 15px;
-  height: 15px;
-  border-radius: 999px;
-  background: var(--panel);
-  border: 3px solid var(--division-accent, var(--brand));
-  transform: translateX(-50%);
-}
-
-.division-topic-list {
-  display: grid;
-  gap: 1.45rem;
-}
-
-.division-topic {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.85rem;
-  align-items: start;
-  color: var(--ink);
-  text-decoration: none;
-  padding: 0 0 0.3rem;
-}
-
-.division-topic:hover strong,
-.division-topic:focus-visible strong {
-  color: var(--division-accent, var(--brand));
-}
-
-.division-topic:focus-visible {
-  outline: 2px solid var(--division-accent, var(--brand));
-  outline-offset: 4px;
-  border-radius: 6px;
-}
-
-.topic-dot {
-  position: absolute;
-  top: 0.35rem;
-  left: calc(-1.2rem - 29px);
-  width: 13px;
-  height: 13px;
-  border-radius: 999px;
-  background: var(--panel);
-  border: 2.5px solid var(--line);
-  transition: border-color var(--t-mid) var(--ease);
-}
-
-.division-topic:hover .topic-dot {
-  border-color: var(--division-accent, var(--brand));
+.topic-row .mini-status {
+  margin-top: 0.35rem;
 }
 
 .topic-copy {
@@ -3522,8 +3594,29 @@ details p {
     display: grid;
   }
 
-  .division-hero {
-    padding: 2.7rem 1rem 2.4rem;
+  .stage-progress-card {
+    grid-template-columns: 1fr;
+    gap: 1.1rem;
+  }
+
+  .chapter-card-head {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .chapter-card-head .chapter-meter {
+    justify-content: flex-start;
+    margin-top: 0;
+  }
+
+  .topic-row {
+    grid-template-columns: 30px minmax(0, 1fr);
+  }
+
+  .topic-row .mini-status {
+    grid-column: 2;
+    justify-self: start;
+    margin-top: 0;
   }
 
   .division-stat-grid {
@@ -3540,32 +3633,6 @@ details p {
     width: 48px;
     height: 48px;
     font-size: 1.3rem;
-  }
-
-  .division-chapter-row {
-    grid-template-columns: 1fr;
-    row-gap: 1rem;
-  }
-
-  .division-chapter-meta {
-    text-align: left;
-  }
-
-  .chapter-meter {
-    justify-content: flex-start;
-  }
-
-  .division-spine,
-  .topic-dot {
-    display: none;
-  }
-
-  .division-topic {
-    padding: 0.95rem;
-    border: 1px solid var(--line);
-    border-left: 4px solid var(--division-accent, var(--brand));
-    border-radius: var(--radius);
-    background: var(--paper);
   }
 
   .usaco-reader {
@@ -3667,12 +3734,6 @@ details p {
   }
 }
 
-@media (max-width: 620px) {
-  .division-progress-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
 @media (max-width: 460px) {
   :root {
     --page-gutter: 1rem;
@@ -3696,18 +3757,33 @@ details p {
     padding: 0.9rem;
   }
 
-  .division-hero {
-    padding: 1.7rem 1rem 1.5rem;
-  }
-
-  .division-hero p:not(.eyebrow) {
+  .division-hero p {
     margin-top: 0.7rem;
     font-size: 0.92rem;
   }
 
-  .division-progress-grid {
-    gap: 0.75rem;
-    margin-top: 1.15rem;
+  .stage-switch {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    border-radius: var(--radius);
+  }
+
+  .stage-switch a {
+    text-align: center;
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 0.4rem;
+  }
+
+  .stage-progress-card {
+    padding: 1rem;
+  }
+
+  .topic-row {
+    padding: 0.8rem 1rem;
+  }
+
+  .chapter-card-head {
+    padding: 1rem;
   }
 
   .division-progress-card h2 {
@@ -3738,7 +3814,7 @@ details p {
   }
 
   .division-hero h1 {
-    font-size: 2.6rem;
+    font-size: 2rem;
   }
 
   .dashboard-welcome,
