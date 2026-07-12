@@ -267,7 +267,7 @@
             `;
           })
           .join("")
-      : `<li><span>Complete a module or practice task to start filling the activity grid.</span></li>`;
+      : `<li><span>No activity yet.</span></li>`;
 
     let streak = 0;
     const cursor = new Date(today);
@@ -307,7 +307,7 @@
             `,
           )
           .join("")
-      : `<p class="muted-copy">All modules complete. Review bookmarks or run a timed set.</p>`;
+      : `<p class="muted-copy">All modules complete.</p>`;
 
     const bookmarkList = bookmarkedModules.length
       ? bookmarkedModules
@@ -320,7 +320,7 @@
             `,
           )
           .join("")
-      : `<p class="muted-copy">Bookmark modules from the reader to build a review queue.</p>`;
+      : `<p class="muted-copy">No bookmarks yet.</p>`;
 
     const runList = recentRuns.length
       ? recentRuns
@@ -352,19 +352,29 @@
         ${kpiTile("Day streak", activity.streak, "", null)}
         ${kpiTile("Bookmarks", bookmarkedModules.length, "", null)}
       </div>
-      <div class="dash-columns">
-        <article class="dashboard-card activity-card">
+      <article class="dashboard-card activity-card">
+        <div class="activity-head">
           <h2>Activity</h2>
+          <div class="activity-legend" aria-hidden="true">
+            <span>Less</span>
+            <i class="activity-square level-0"></i>
+            <i class="activity-square level-1"></i>
+            <i class="activity-square level-2"></i>
+            <i class="activity-square level-3"></i>
+            <i class="activity-square level-4"></i>
+            <span>More</span>
+          </div>
+        </div>
+        <div class="activity-scroll">
           <div class="activity-months"><span>${activity.monthLabels}</span></div>
           <div class="activity-heatmap" aria-label="Recent activity by day">${activity.squares}</div>
-          <p>Practice checkmarks, module status changes, and contest submissions fill this grid.</p>
-        </article>
+        </div>
+      </article>
+      <div class="dashboard-list-grid">
         <article class="dashboard-card dash-next">
           <h2>Up next</h2>
           <div class="queue-list">${upNext}</div>
         </article>
-      </div>
-      <div class="dashboard-list-grid">
         <article class="dashboard-card activity-details">
           <h2>Recent activity</h2>
           <ul>${activity.recentList}</ul>
