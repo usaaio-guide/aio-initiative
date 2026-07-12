@@ -439,7 +439,45 @@
     `;
   }
 
-  function renderLessonSection(section, problemLookup) {
+  function renderSectionLinks(links, root) {
+    if (!Array.isArray(links) || !links.length) return "";
+    const items = links
+      .map((link) => {
+        const isModule = Boolean(link.module);
+        const href = isModule ? `${root || ""}module/?id=${encodeURIComponent(link.module)}` : link.href;
+        const attrs = isModule
+          ? `href="${escapeHtml(href)}" data-open-module="${escapeHtml(link.module)}"`
+          : `href="${escapeHtml(href)}" target="_blank" rel="noopener"`;
+        return `<li><a ${attrs}>${escapeHtml(link.label)}</a>${link.note ? ` <small>${escapeHtml(link.note)}</small>` : ""}</li>`;
+      })
+      .join("");
+    return `<ul class="reader-link-list">${items}</ul>`;
+  }
+
+  function renderSimilarProblems(problemIds, problemLookup, root) {
+    if (!Array.isArray(problemIds) || !problemIds.length) return "";
+    const cards = problemIds
+      .map((problemId) => {
+        const problem = problemLookup.get(problemId);
+        if (!problem) return "";
+        const isEditorLink = Boolean(problem.url) && problem.url.startsWith("/editor/");
+        const href = isEditorLink ? `${root || ""}${problem.url.slice(1)}` : problem.url || "#";
+        const difficultyClass = `difficulty-${escapeHtml(String(problem.difficulty).toLowerCase().replace(/\s+/g, "-"))}`;
+        return `
+          <a class="reader-focus-card reader-similar-card" href="${escapeHtml(href)}">
+            <span class="reader-focus-copy">
+              <small>${escapeHtml(problem.source)} · opens in the code editor</small>
+              <strong>${escapeHtml(problem.title)}</strong>
+            </span>
+            <span class="problem-chip ${difficultyClass}">${escapeHtml(problem.difficulty)}</span>
+          </a>
+        `;
+      })
+      .join("");
+    return `<div class="reader-similar-stack">${cards}</div>`;
+  }
+
+  function renderLessonSection(section, problemLookup, root) {
     return `
       <section class="reader-section" id="lesson-${escapeHtml(section.id)}">
         <h2>${escapeHtml(section.title)}</h2>
@@ -447,8 +485,10 @@
         ${renderSectionList(section.keyIdeas, "reader-key-list", false, "Key ideas")}
         ${renderSectionList(section.steps, "reader-steps", true, "Steps")}
         ${section.note ? `<div class="reader-callout">${escapeHtml(section.note)}</div>` : ""}
+        ${renderSectionLinks(section.links, root)}
         ${renderCodeBlock(section.code)}
         ${renderFocusProblem(section.focusProblem, problemLookup)}
+        ${renderSimilarProblems(section.problems, problemLookup, root)}
       </section>
     `;
   }
@@ -467,7 +507,7 @@
       .map((section) => `<a href="#lesson-${escapeHtml(section.id)}">${escapeHtml(section.title)}</a>`)
       .join("");
     const sections = lesson.sections
-      .map((section) => renderLessonSection(section, problemLookup))
+      .map((section) => renderLessonSection(section, problemLookup, context.root))
       .join("");
     const sidebarChapters = section.chapters
       .map(
@@ -746,7 +786,7 @@
         const status = appState.problemStatus[problem.id] || "not-started";
         const isEditorLink = Boolean(problem.url) && problem.url.startsWith("/editor/");
         const href = isEditorLink ? `${root}${problem.url.slice(1)}` : problem.url;
-        const difficultyClass = `difficulty-${escapeHtml(String(problem.difficulty).toLowerCase())}`;
+        const difficultyClass = `difficulty-${escapeHtml(String(problem.difficulty).toLowerCase().replace(/\s+/g, "-"))}`;
         const meta = [module ? module.title : problem.moduleId, problem.source]
           .map((item) => `<span>${escapeHtml(item)}</span>`)
           .join('<i aria-hidden="true"></i>');

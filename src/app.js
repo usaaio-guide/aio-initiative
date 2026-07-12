@@ -22,7 +22,7 @@
     problemSearch: params.get("q") || "",
     globalSearch: params.get("q") || "",
     searchFilter: params.get("type") || "all",
-    selectedModuleId: params.get("id") || "orientation",
+    selectedModuleId: params.get("id") || "vectors-matrices",
     plannerTab: "module",
     plannerSearch: "",
     selectedContestId: problemData.contests[0].id,

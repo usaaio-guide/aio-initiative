@@ -11,137 +11,43 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" />
-    <link rel="icon" type="image/svg+xml" href="public/assets/logo.svg?v=20260712-brand17" />
-    <link rel="stylesheet" href="src/styles/main.css?v=20260712-brand17" />
+    <link rel="icon" type="image/svg+xml" href="public/assets/logo.svg?v=20260713-blue" />
+    <link rel="stylesheet" href="src/styles/main.css?v=20260713-blue" />
   </head>
   <body data-page="home" data-root="">
-    <a class="skip-link" href="#main">Skip to content</a>
+    <main id="main" class="splash">
+      <div class="splash-media" aria-hidden="true">
+        <canvas id="heroCanvas" class="splash-canvas"></canvas>
+      </div>
+      <div class="splash-glow" aria-hidden="true"></div>
 
-    <header class="site-header">
-      <nav class="nav-shell" aria-label="Primary navigation">
-        <a class="brand" href="index.html" aria-label="USAAIO Guide home">
-          <img class="brand-mark" src="public/assets/logo.svg?v=20260712-brand17" alt="" aria-hidden="true" width="40" height="40" />
-          <span>
-            <strong>USAAIO Guide</strong>
-            <small>AI Olympiad prep</small>
-          </span>
-        </a>
-        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
-          <span class="sr-only">Toggle navigation</span>
+      <div class="splash-content">
+        <img class="splash-logo" src="public/assets/logo.svg?v=20260713-blue" alt="" aria-hidden="true" width="92" height="92" />
+        <h1 class="splash-title">USAAIO <span>GUIDE</span></h1>
+        <p class="splash-copy">
+          The student guide to the USA AI Olympiad — clear lessons, real derivations, and auto-graded practice from Round&nbsp;1 to Camp.
+        </p>
+        <a class="splash-button" href="dashboard/">
+          EXPLORE
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 7h16M4 12h16M4 17h16" />
+            <path d="M5 12h14M13 6l6 6-6 6" />
           </svg>
-        </button>
-        <div class="nav-links" id="site-menu"></div>
-      </nav>
-    </header>
+        </a>
+      </div>
 
-    <main id="main">
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-media" aria-hidden="true">
-          <canvas id="heroCanvas" class="hero-canvas"></canvas>
-        </div>
-        <div class="hero-overlay">
-          <div class="hero-content">
-            <p class="eyebrow">Unofficial student guide built from official USAAIO references</p>
-            <h1 id="hero-title">Prepare for the USA AI Olympiad with a clear path.</h1>
-            <p class="hero-copy">
-              Lessons, auto-graded practice, timed sets, and progress tracking for every stage from Round 1 to Camp.
-            </p>
-            <div class="hero-actions" aria-label="Primary actions">
-              <a class="button button-primary" href="round1/">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-                Start Learning
-              </a>
-              <a class="button button-secondary" href="planner/">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M8 2v4M16 2v4M3 10h18M5 6h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z" />
-                </svg>
-                Plan Your Studying
-              </a>
-              <a class="button button-secondary" href="search/">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="11" cy="11" r="7" />
-                  <path d="m16 16 4 4" />
-                </svg>
-                Search Guide
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="page-shell" aria-label="Guide overview">
-        <div class="content-stack">
-          <section class="panel" aria-labelledby="overview-title">
-            <div class="section-heading">
-              <h2 id="overview-title">Guide structure</h2>
-            </div>
-            <div class="route-grid">
-              <a class="route-card" href="dashboard/">
-                <span>01</span>
-                <strong>Dashboard</strong>
-                <small>Track module status, problems, bookmarks, and recent contest attempts.</small>
-              </a>
-              <a class="route-card" href="planner/">
-                <span>02</span>
-                <strong>Planner</strong>
-                <small>Drag topic and problem blocks into your own ordered study plan.</small>
-              </a>
-              <a class="route-card" href="problems/">
-                <span>03</span>
-                <strong>Problem Bank</strong>
-                <small>Filter practice by difficulty, topic, module, source, and status.</small>
-              </a>
-              <a class="route-card" href="contests/">
-                <span>04</span>
-                <strong>Contest Arena</strong>
-                <small>Run timed local sets and save checked-problem scores.</small>
-              </a>
-              <a class="route-card" href="search/">
-                <span>05</span>
-                <strong>Search</strong>
-                <small>Find modules, lesson sections, problems, and resources from one page.</small>
-              </a>
-            </div>
-          </section>
-
-          <section class="panel" aria-labelledby="sections-title">
-            <div class="section-heading">
-              <h2 id="sections-title">Competition stages</h2>
-              <p>Open a stage for its full module roadmap, or build your own order in the <a href="planner/">Planner</a>.</p>
-            </div>
-            <div class="section-link-grid">
-              <a href="round1/">Round 1</a>
-              <a href="round2/">Round 2</a>
-              <a href="camp/">Camp</a>
-              <a href="advanced/">Advanced</a>
-            </div>
-          </section>
-        </div>
-      </section>
+      <p class="splash-foot">
+        Unofficial student guide · verify rules at
+        <a href="https://www.usaaio.org/" target="_blank" rel="noreferrer">usaaio.org</a>
+      </p>
     </main>
 
-    <footer class="site-footer">
-      <div>
-        <strong>USAAIO Guide</strong>
-        <p>Built for students preparing for AI olympiad-style reasoning, modeling, and implementation.</p>
-      </div>
-      <p>
-        Facts last checked June 13, 2026. Verify current rules at
-        <a href="https://www.usaaio.org/" target="_blank" rel="noreferrer">usaaio.org</a>.
-      </p>
-    </footer>
-
-    <script src="content/ordering.js?v=20260712-brand17" defer></script>
-    <script src="content/catalog.js?v=20260712-brand17" defer></script>
-    <script src="content/lessons.js?v=20260712-brand17" defer></script>
-    <script src="content/problems.js?v=20260712-brand17" defer></script>
-    <script src="src/data/site-data.js?v=20260712-brand17" defer></script>
-    <script src="src/lib/progress.js?v=20260712-brand17" defer></script>
-    <script src="src/components/renderers.js?v=20260712-brand17" defer></script>
-    <script src="src/app.js?v=20260712-brand17" defer></script>
+    <script src="content/ordering.js?v=20260713-blue" defer></script>
+    <script src="content/catalog.js?v=20260713-blue" defer></script>
+    <script src="content/lessons.js?v=20260713-blue" defer></script>
+    <script src="content/problems.js?v=20260713-blue" defer></script>
+    <script src="src/data/site-data.js?v=20260713-blue" defer></script>
+    <script src="src/lib/progress.js?v=20260713-blue" defer></script>
+    <script src="src/components/renderers.js?v=20260713-blue" defer></script>
+    <script src="src/app.js?v=20260713-blue" defer></script>
   </body>
 </html>
