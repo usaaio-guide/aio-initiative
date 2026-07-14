@@ -46,21 +46,26 @@
                     "Derivation 1 — the law of cosines in vector form. Expand the squared distance between two vectors using only the linearity of the dot product. This identity is the reason 'distance' and 'similarity' are two views of the same number, and it is the trick that vectorizes kNN and k-means.",
                     "Derivation 2 — matrix multiplication is composition. If B maps ℝⁿ→ℝᵏ and A maps ℝᵏ→ℝᵐ, then applying B then A gives A(Bx). Working entrywise: (A(Bx))ᵢ = Σⱼ Aᵢⱼ(Bx)ⱼ = Σⱼ Aᵢⱼ Σₗ Bⱼₗxₗ = Σₗ (Σⱼ AᵢⱼBⱼₗ) xₗ = ((AB)x)ᵢ. The formula for AB is not a convention — it is forced by composition."
                 ],
-                "code": {
-                    "language": "math",
-                    "lines": [
-                        "Derivation 1: squared distance from dot products",
-                        "‖a − b‖² = (a − b)·(a − b)",
-                        "         = a·a − a·b − b·a + b·b        (bilinearity)",
-                        "         = ‖a‖² − 2 a·b + ‖b‖²           (symmetry a·b = b·a)",
-                        "",
-                        "With a·b = ‖a‖‖b‖cos θ this is exactly the law of cosines,",
-                        "so   cos θ = a·b / (‖a‖‖b‖)   — cosine similarity.",
-                        "",
-                        "Consequence (vectorized pairwise distances):",
-                        "D²ᵢⱼ = ‖xᵢ‖² + ‖yⱼ‖² − 2 xᵢ·yⱼ,   i.e.  D² = ‖X‖²row + ‖Y‖²col − 2XYᵀ"
-                    ]
-                }
+                "math": [
+                    {
+                        "note": "Derivation 1 — squared distance from dot products:"
+                    },
+                    {
+                        "tex": "\\begin{aligned} \\lVert a-b\\rVert^2 &= (a-b)\\cdot(a-b) \\\\ &= a\\cdot a - a\\cdot b - b\\cdot a + b\\cdot b && \\text{(bilinearity)} \\\\ &= \\lVert a\\rVert^2 - 2\\,a\\cdot b + \\lVert b\\rVert^2 && \\text{(symmetry } a\\cdot b = b\\cdot a\\text{)} \\end{aligned}"
+                    },
+                    {
+                        "note": "With a·b = ‖a‖‖b‖cos θ this is exactly the law of cosines, so"
+                    },
+                    {
+                        "tex": "\\cos\\theta = \\frac{a\\cdot b}{\\lVert a\\rVert\\,\\lVert b\\rVert} \\qquad \\text{— cosine similarity.}"
+                    },
+                    {
+                        "note": "Consequence (vectorized pairwise distances):"
+                    },
+                    {
+                        "tex": "D^2_{ij} = \\lVert x_i\\rVert^2 + \\lVert y_j\\rVert^2 - 2\\,x_i\\cdot y_j, \\qquad \\text{i.e.}\\quad D^2 = \\lVert X\\rVert^2_{\\mathrm{row}} + \\lVert Y\\rVert^2_{\\mathrm{col}} - 2XY^{\\top}"
+                    }
+                ]
             },
             {
                 "id": "intuition",
@@ -198,22 +203,32 @@
                     "Derivation — orthogonality of eigenvectors for symmetric A. Suppose Aᵀ = A, with Av₁ = λ₁v₁ and Av₂ = λ₂v₂ and λ₁ ≠ λ₂. Consider the scalar v₁ᵀAv₂ and evaluate it two ways.",
                     "Because a symmetric matrix has a full set of orthonormal eigenvectors q₁,…,qₙ, we can write A = QΛQᵀ with Q orthogonal (QᵀQ = I) and Λ = diag(λ₁,…,λₙ). Then Aᵏ = QΛᵏQᵀ: powers of a matrix become powers of scalars. This is exactly why power iteration works: for x = Σᵢ cᵢqᵢ, Aᵏx = Σᵢ cᵢλᵢᵏqᵢ, and the term with the largest |λᵢ| dominates as k grows."
                 ],
-                "code": {
-                    "language": "math",
-                    "lines": [
-                        "Claim: Aᵀ = A, Av₁ = λ₁v₁, Av₂ = λ₂v₂, λ₁ ≠ λ₂  ⟹  v₁ᵀv₂ = 0",
-                        "",
-                        "Evaluate s = v₁ᵀAv₂ two ways:",
-                        "  (1) s = v₁ᵀ(Av₂) = v₁ᵀ(λ₂v₂) = λ₂ v₁ᵀv₂",
-                        "  (2) s = (Av₁)ᵀv₂ = (λ₁v₁)ᵀv₂ = λ₁ v₁ᵀv₂   (uses Aᵀ = A)",
-                        "",
-                        "Subtract: (λ₂ − λ₁) v₁ᵀv₂ = 0.  Since λ₁ ≠ λ₂,  v₁ᵀv₂ = 0. ∎",
-                        "",
-                        "Power iteration convergence sketch:",
-                        "x = Σᵢ cᵢqᵢ  ⟹  Aᵏx = Σᵢ cᵢλᵢᵏ qᵢ = c₁λ₁ᵏ [ q₁ + Σᵢ≥₂ (cᵢ/c₁)(λᵢ/λ₁)ᵏ qᵢ ]",
-                        "|λᵢ/λ₁| < 1 for i ≥ 2, so the bracket → q₁ geometrically."
-                    ]
-                }
+                "math": [
+                    {
+                        "note": "Claim — eigenvectors of a symmetric matrix with distinct eigenvalues are orthogonal:"
+                    },
+                    {
+                        "tex": "A^{\\top}=A,\\quad Av_1=\\lambda_1 v_1,\\quad Av_2=\\lambda_2 v_2,\\quad \\lambda_1\\neq\\lambda_2 \\;\\Longrightarrow\\; v_1^{\\top}v_2=0"
+                    },
+                    {
+                        "note": "Evaluate the scalar s = v₁ᵀAv₂ two ways:"
+                    },
+                    {
+                        "tex": "\\begin{aligned} s &= v_1^{\\top}(Av_2) = v_1^{\\top}(\\lambda_2 v_2) = \\lambda_2\\, v_1^{\\top}v_2 \\\\ s &= (Av_1)^{\\top}v_2 = (\\lambda_1 v_1)^{\\top}v_2 = \\lambda_1\\, v_1^{\\top}v_2 && \\text{(uses } A^{\\top}=A\\text{)} \\end{aligned}"
+                    },
+                    {
+                        "tex": "(\\lambda_2-\\lambda_1)\\,v_1^{\\top}v_2 = 0, \\quad \\lambda_1\\neq\\lambda_2 \\;\\Longrightarrow\\; v_1^{\\top}v_2 = 0 \\;\\blacksquare"
+                    },
+                    {
+                        "note": "Power iteration convergence sketch:"
+                    },
+                    {
+                        "tex": "x=\\sum_i c_i q_i \\;\\Longrightarrow\\; A^k x = \\sum_i c_i\\lambda_i^k q_i = c_1\\lambda_1^k\\Big[\\,q_1 + \\sum_{i\\ge 2}\\tfrac{c_i}{c_1}\\big(\\tfrac{\\lambda_i}{\\lambda_1}\\big)^{k} q_i\\Big]"
+                    },
+                    {
+                        "note": "Since |λᵢ/λ₁| < 1 for i ≥ 2, the bracket converges to q₁ geometrically."
+                    }
+                ]
             },
             {
                 "id": "intuition",
@@ -343,25 +358,29 @@
                     "Identity 1: ∇ₓ(aᵀx) = a. Since aᵀx = Σᵢ aᵢxᵢ, we get ∂/∂xₖ = aₖ — collecting over k gives the vector a.",
                     "Identity 2 (derived below): ∇ₓ(xᵀAx) = (A + Aᵀ)x, which simplifies to 2Ax when A is symmetric. From these two, the gradient of the least-squares loss follows by the chain rule, and it is the single most reused result in this guide."
                 ],
-                "code": {
-                    "language": "math",
-                    "lines": [
-                        "Derivation of ∇ₓ(xᵀAx) = (A + Aᵀ)x:",
-                        "",
-                        "f(x) = xᵀAx = Σᵢ Σⱼ Aᵢⱼ xᵢ xⱼ",
-                        "",
-                        "∂f/∂xₖ:  xₖ appears when i = k and when j = k:",
-                        "  ∂f/∂xₖ = Σⱼ Aₖⱼ xⱼ  +  Σᵢ Aᵢₖ xᵢ",
-                        "         = (Ax)ₖ + (Aᵀx)ₖ",
-                        "",
-                        "Stack over k:  ∇ₓ(xᵀAx) = (A + Aᵀ)x.   (= 2Ax if Aᵀ = A) ∎",
-                        "",
-                        "Application — least-squares loss L(w) = ‖Xw − y‖²:",
-                        "L(w) = (Xw − y)ᵀ(Xw − y) = wᵀXᵀXw − 2yᵀXw + yᵀy",
-                        "∇w L = 2XᵀXw − 2Xᵀy            (Identity 2 with A = XᵀX symmetric;",
-                        "     = 2Xᵀ(Xw − y)              Identity 1 with a = 2Xᵀy) ∎"
-                    ]
-                }
+                "math": [
+                    {
+                        "note": "Derivation of ∇ₓ(xᵀAx) = (A + Aᵀ)x:"
+                    },
+                    {
+                        "tex": "f(x)=x^{\\top}Ax=\\sum_i\\sum_j A_{ij}\\,x_i x_j"
+                    },
+                    {
+                        "note": "xₖ appears once when i = k and once when j = k:"
+                    },
+                    {
+                        "tex": "\\frac{\\partial f}{\\partial x_k} = \\sum_j A_{kj}x_j + \\sum_i A_{ik}x_i = (Ax)_k + (A^{\\top}x)_k"
+                    },
+                    {
+                        "tex": "\\nabla_x\\,(x^{\\top}Ax) = (A+A^{\\top})\\,x \\qquad (=2Ax \\;\\text{ if } A^{\\top}=A) \\;\\blacksquare"
+                    },
+                    {
+                        "note": "Application — least-squares loss L(w) = ‖Xw − y‖², using this identity with A = XᵀX (symmetric) and ∇(aᵀw) = a:"
+                    },
+                    {
+                        "tex": "\\begin{aligned} L(w) &= (Xw-y)^{\\top}(Xw-y) = w^{\\top}X^{\\top}Xw - 2y^{\\top}Xw + y^{\\top}y \\\\ \\nabla_w L &= 2X^{\\top}Xw - 2X^{\\top}y = 2X^{\\top}(Xw-y) \\;\\blacksquare \\end{aligned}"
+                    }
+                ]
             },
             {
                 "id": "intuition",
@@ -493,22 +512,26 @@
                     "Which direction decreases f fastest? Among all unit vectors u, the change is ∇fᵀu = ‖∇f‖cos θ, minimized at cos θ = −1, i.e. u = −∇f/‖∇f‖. The negative gradient is not a heuristic — it is optimal among local directions.",
                     "Derivation — the descent lemma. Assume f is L-smooth (its gradient changes at rate at most L). Then one gradient step with learning rate η ≤ 1/L provably decreases f. This inequality is the reason 'divergence' shows up exactly when learning rates get too large relative to curvature."
                 ],
-                "code": {
-                    "language": "math",
-                    "lines": [
-                        "Descent lemma. Assume ‖∇f(a) − ∇f(b)‖ ≤ L‖a − b‖ (L-smoothness).",
-                        "A standard consequence (integrate the gradient along the segment):",
-                        "  f(y) ≤ f(x) + ∇f(x)ᵀ(y − x) + (L/2)‖y − x‖²",
-                        "",
-                        "Take a gradient step  y = x − η∇f(x):",
-                        "  f(y) ≤ f(x) + ∇f(x)ᵀ(−η∇f(x)) + (L/2)‖η∇f(x)‖²",
-                        "       = f(x) − η‖∇f(x)‖² + (Lη²/2)‖∇f(x)‖²",
-                        "       = f(x) − η(1 − Lη/2)‖∇f(x)‖²",
-                        "",
-                        "If 0 < η ≤ 1/L then (1 − Lη/2) ≥ 1/2, so:",
-                        "  f(x − η∇f(x)) ≤ f(x) − (η/2)‖∇f(x)‖²  <  f(x)  whenever ∇f(x) ≠ 0. ∎"
-                    ]
-                }
+                "math": [
+                    {
+                        "note": "Descent lemma. Assume L-smoothness, ‖∇f(a) − ∇f(b)‖ ≤ L‖a − b‖. A standard consequence (integrate the gradient along the segment):"
+                    },
+                    {
+                        "tex": "f(y) \\le f(x) + \\nabla f(x)^{\\top}(y-x) + \\tfrac{L}{2}\\lVert y-x\\rVert^2"
+                    },
+                    {
+                        "note": "Take a gradient step y = x − η∇f(x):"
+                    },
+                    {
+                        "tex": "\\begin{aligned} f(y) &\\le f(x) - \\eta\\lVert\\nabla f(x)\\rVert^2 + \\tfrac{L\\eta^2}{2}\\lVert\\nabla f(x)\\rVert^2 \\\\ &= f(x) - \\eta\\big(1-\\tfrac{L\\eta}{2}\\big)\\lVert\\nabla f(x)\\rVert^2 \\end{aligned}"
+                    },
+                    {
+                        "note": "If 0 < η ≤ 1/L then 1 − Lη/2 ≥ 1/2, so:"
+                    },
+                    {
+                        "tex": "f\\big(x-\\eta\\nabla f(x)\\big) \\le f(x) - \\tfrac{\\eta}{2}\\lVert\\nabla f(x)\\rVert^2 < f(x) \\quad \\text{whenever } \\nabla f(x)\\neq 0 \\;\\blacksquare"
+                    }
+                ]
             },
             {
                 "id": "intuition",
@@ -637,25 +660,23 @@
                     "Maximum likelihood. Given independent observations x₁,…,xₙ from a model p(x|θ), the likelihood is L(θ) = Πᵢ p(xᵢ|θ). Because log is monotone, maximizing L is the same as maximizing ℓ(θ) = Σᵢ log p(xᵢ|θ), which turns products into sums that calculus can handle.",
                     "The derivation below carries this out for a Bernoulli coin — the same computation that, with one more layer of machinery, becomes logistic regression's loss."
                 ],
-                "code": {
-                    "language": "math",
-                    "lines": [
-                        "MLE for Bernoulli(p) from n flips with k heads:",
-                        "",
-                        "L(p) = pᵏ(1−p)ⁿ⁻ᵏ",
-                        "ℓ(p) = k log p + (n−k) log(1−p)",
-                        "",
-                        "dℓ/dp = k/p − (n−k)/(1−p) = 0",
-                        "  ⟹ k(1−p) = (n−k)p",
-                        "  ⟹ k − kp = np − kp",
-                        "  ⟹ p̂ = k/n            (the sample frequency) ∎",
-                        "",
-                        "Variance identity:",
-                        "Var(X) = E[(X − μ)²] = E[X² − 2μX + μ²]",
-                        "       = E[X²] − 2μE[X] + μ²     (linearity of E; μ is a constant)",
-                        "       = E[X²] − 2μ² + μ² = E[X²] − μ² ∎"
-                    ]
-                }
+                "math": [
+                    {
+                        "note": "MLE for Bernoulli(p) from n flips with k heads:"
+                    },
+                    {
+                        "tex": "L(p) = p^k(1-p)^{\\,n-k}, \\qquad \\ell(p) = k\\log p + (n-k)\\log(1-p)"
+                    },
+                    {
+                        "tex": "\\frac{d\\ell}{dp} = \\frac{k}{p} - \\frac{n-k}{1-p} = 0 \\;\\Longrightarrow\\; k(1-p) = (n-k)\\,p \\;\\Longrightarrow\\; \\hat p = \\frac{k}{n} \\;\\blacksquare"
+                    },
+                    {
+                        "note": "Variance identity:"
+                    },
+                    {
+                        "tex": "\\begin{aligned} \\operatorname{Var}(X) &= \\mathbb{E}\\big[(X-\\mu)^2\\big] = \\mathbb{E}\\big[X^2 - 2\\mu X + \\mu^2\\big] \\\\ &= \\mathbb{E}[X^2] - 2\\mu\\,\\mathbb{E}[X] + \\mu^2 && \\text{(linearity of } \\mathbb{E}\\text{; } \\mu \\text{ constant)} \\\\ &= \\mathbb{E}[X^2] - \\mu^2 \\;\\blacksquare \\end{aligned}"
+                    }
+                ]
             },
             {
                 "id": "intuition",
@@ -788,28 +809,38 @@
                     "The derivation below sets the gradient to zero to obtain the normal equations and the closed-form OLS estimator. Because the Hessian ∇²L = 2XᵀX is positive semi-definite (vᵀXᵀXv = ‖Xv‖² ≥ 0 for every v), the critical point is a global minimum, not merely a stationary point.",
                     "Maximum-likelihood view: if y = Xw + ε with ε ~ N(0, σ²I), the log-likelihood is ℓ(w) = −n/2·log(2πσ²) − ‖y − Xw‖²/(2σ²). Maximizing over w means minimizing ‖y − Xw‖² — least squares is exactly MLE under Gaussian noise, which is why squared error is the 'default' regression loss rather than an arbitrary choice."
                 ],
-                "code": {
-                    "language": "math",
-                    "lines": [
-                        "Closed-form OLS derivation:",
-                        "",
-                        "L(w) = ‖Xw − y‖² = wᵀXᵀXw − 2yᵀXw + yᵀy",
-                        "",
-                        "∇w L = 2XᵀXw − 2Xᵀy      (matrix-calculus identities:",
-                        "                           ∇ wᵀAw = 2Aw for symmetric A = XᵀX,",
-                        "                           ∇ aᵀw = a with a = 2Xᵀy)",
-                        "",
-                        "Set ∇w L = 0:   XᵀX w = Xᵀy        ← the normal equations",
-                        "",
-                        "If XᵀX is invertible:   ŵ = (XᵀX)⁻¹Xᵀy ∎",
-                        "",
-                        "Global minimum: ∇²L = 2XᵀX,  and  vᵀ(XᵀX)v = ‖Xv‖² ≥ 0  ∀v,",
-                        "so L is convex and the critical point is a global minimizer. ∎",
-                        "",
-                        "Geometry: ∇L = 0 ⟺ Xᵀ(y − Xŵ) = 0 — the residual is orthogonal",
-                        "to every column of X, i.e. Xŵ is the projection of y onto col(X)."
-                    ]
-                }
+                "math": [
+                    {
+                        "note": "Closed-form OLS derivation:"
+                    },
+                    {
+                        "tex": "L(w) = \\lVert Xw-y\\rVert^2 = w^{\\top}X^{\\top}Xw - 2y^{\\top}Xw + y^{\\top}y"
+                    },
+                    {
+                        "note": "Matrix-calculus identities ∇(wᵀAw) = 2Aw for symmetric A = XᵀX and ∇(aᵀw) = a with a = 2Xᵀy give:"
+                    },
+                    {
+                        "tex": "\\nabla_w L = 2X^{\\top}Xw - 2X^{\\top}y"
+                    },
+                    {
+                        "note": "Setting the gradient to zero yields the normal equations:"
+                    },
+                    {
+                        "tex": "X^{\\top}X\\,w = X^{\\top}y \\quad\\Longrightarrow\\quad \\hat w = (X^{\\top}X)^{-1}X^{\\top}y \\;\\blacksquare"
+                    },
+                    {
+                        "note": "Global minimum — L is convex, so the critical point is a global minimizer:"
+                    },
+                    {
+                        "tex": "\\nabla^2 L = 2X^{\\top}X, \\qquad v^{\\top}(X^{\\top}X)\\,v = \\lVert Xv\\rVert^2 \\ge 0 \\;\\;\\forall v \\;\\blacksquare"
+                    },
+                    {
+                        "note": "Geometry: the residual is orthogonal to every column of X, i.e. Xŵ is the projection of y onto col(X):"
+                    },
+                    {
+                        "tex": "\\nabla L = 0 \\iff X^{\\top}(y - X\\hat w) = 0"
+                    }
+                ]
             },
             {
                 "id": "intuition",
@@ -944,23 +975,26 @@
                     "Loss. With independent labels, the likelihood is Πᵢ pᵢ^{yᵢ}(1−pᵢ)^{1−yᵢ}; the negative log-likelihood is the binary cross-entropy L(w) = −Σᵢ [yᵢ log pᵢ + (1−yᵢ)log(1−pᵢ)], where pᵢ = σ(wᵀxᵢ).",
                     "The derivation below computes σ′ and then the gradient of L. The punchline — ∇w L = Xᵀ(p − y) — is worth memorizing, but USAAIO asks for the steps. Note also why squared error is wrong here: with p = σ(z), the squared-error gradient carries an extra σ′(z) factor that vanishes when the model is confidently wrong (z very negative with y = 1), killing learning exactly when correction is most needed. Cross-entropy's gradient has no such factor."
                 ],
-                "code": {
-                    "language": "math",
-                    "lines": [
-                        "Step 1 — sigmoid derivative:",
-                        "σ(z) = (1+e⁻ᶻ)⁻¹",
-                        "σ′(z) = e⁻ᶻ/(1+e⁻ᶻ)² = σ(z)·(e⁻ᶻ/(1+e⁻ᶻ)) = σ(z)(1 − σ(z)) ∎",
-                        "",
-                        "Step 2 — per-example loss ℓ = −[y log p + (1−y)log(1−p)], p = σ(z), z = wᵀx:",
-                        "dℓ/dp = −y/p + (1−y)/(1−p)",
-                        "dℓ/dz = dℓ/dp · σ′(z) = [−y/p + (1−y)/(1−p)] · p(1−p)",
-                        "      = −y(1−p) + (1−y)p",
-                        "      = p − y                                  (all the fractions cancel)",
-                        "",
-                        "Step 3 — chain to w:  ∇w ℓ = (p − y)·x",
-                        "Summed over data:     ∇w L = Xᵀ(σ(Xw) − y) ∎"
-                    ]
-                }
+                "math": [
+                    {
+                        "note": "Step 1 — sigmoid derivative:"
+                    },
+                    {
+                        "tex": "\\sigma(z) = (1+e^{-z})^{-1}, \\qquad \\sigma'(z) = \\frac{e^{-z}}{(1+e^{-z})^2} = \\sigma(z)\\big(1-\\sigma(z)\\big) \\;\\blacksquare"
+                    },
+                    {
+                        "note": "Step 2 — per-example loss ℓ = −[y log p + (1 − y) log(1 − p)] with p = σ(z), z = wᵀx:"
+                    },
+                    {
+                        "tex": "\\begin{aligned} \\frac{d\\ell}{dp} &= -\\frac{y}{p} + \\frac{1-y}{1-p} \\\\ \\frac{d\\ell}{dz} &= \\frac{d\\ell}{dp}\\cdot\\sigma'(z) = \\Big[-\\frac{y}{p}+\\frac{1-y}{1-p}\\Big]\\,p(1-p) = p - y && \\text{(all fractions cancel)} \\end{aligned}"
+                    },
+                    {
+                        "note": "Step 3 — chain to w, then sum over the dataset:"
+                    },
+                    {
+                        "tex": "\\nabla_w\\,\\ell = (p-y)\\,x, \\qquad \\nabla_w L = X^{\\top}\\big(\\sigma(Xw) - y\\big) \\;\\blacksquare"
+                    }
+                ]
             },
             {
                 "id": "intuition",
@@ -1095,24 +1129,35 @@
                     "Why can this work at all? The classical result (Cover & Hart, 1967) is that as n → ∞, the 1-NN error rate is at most twice the Bayes-optimal error. Sketch: the nearest neighbor converges to the query point, so both share the same conditional class distribution p = P(y=1|x); 1-NN errs when they disagree, probability 2p(1−p) ≤ 2·min(p, 1−p) = 2·(Bayes error) pointwise.",
                     "The curse of dimensionality is quantitative, not rhetorical. The derivation below shows that for uniform random points in [0,1]^d, squared distances have mean d/6 and standard deviation O(√d), so the ratio spread/mean shrinks like 1/√d: in high dimensions every point is nearly the same distance away, and 'nearest' carries almost no information."
                 ],
-                "code": {
-                    "language": "math",
-                    "lines": [
-                        "Distance concentration in [0,1]^d, X, Y uniform, independent:",
-                        "",
-                        "‖X − Y‖² = Σⱼ (Xⱼ − Yⱼ)²   — a sum of d i.i.d. terms",
-                        "",
-                        "Per-coordinate moments (uniform on [0,1]):",
-                        "E[(Xⱼ−Yⱼ)²] = E[Xⱼ²] − 2E[Xⱼ]E[Yⱼ] + E[Yⱼ²] = 1/3 − 1/2 + 1/3 = 1/6",
-                        "Var[(Xⱼ−Yⱼ)²] = 7/180   (a constant c, exact value not important)",
-                        "",
-                        "Therefore:",
-                        "E‖X−Y‖² = d/6,     Var‖X−Y‖² = cd,     sd = √(cd)",
-                        "",
-                        "Relative spread:  sd / mean = √(cd)/(d/6) = O(1/√d) → 0.",
-                        "All pairwise distances collapse toward the same value as d grows. ∎"
-                    ]
-                }
+                "math": [
+                    {
+                        "note": "Distance concentration in [0,1]ᵈ for independent uniform X, Y — a sum of d i.i.d. terms:"
+                    },
+                    {
+                        "tex": "\\lVert X-Y\\rVert^2 = \\sum_{j=1}^{d}(X_j - Y_j)^2"
+                    },
+                    {
+                        "note": "Per-coordinate moments (uniform on [0,1]):"
+                    },
+                    {
+                        "tex": "\\mathbb{E}\\big[(X_j-Y_j)^2\\big] = \\mathbb{E}[X_j^2] - 2\\,\\mathbb{E}[X_j]\\,\\mathbb{E}[Y_j] + \\mathbb{E}[Y_j^2] = \\tfrac{1}{3} - \\tfrac{1}{2} + \\tfrac{1}{3} = \\tfrac{1}{6}"
+                    },
+                    {
+                        "tex": "\\operatorname{Var}\\big[(X_j-Y_j)^2\\big] = \\tfrac{7}{180} =: c \\qquad \\text{(a constant; exact value not important)}"
+                    },
+                    {
+                        "note": "Therefore:"
+                    },
+                    {
+                        "tex": "\\mathbb{E}\\lVert X-Y\\rVert^2 = \\tfrac{d}{6}, \\qquad \\operatorname{Var}\\lVert X-Y\\rVert^2 = cd, \\qquad \\mathrm{sd} = \\sqrt{cd}"
+                    },
+                    {
+                        "note": "Relative spread — all pairwise distances collapse toward the same value as d grows:"
+                    },
+                    {
+                        "tex": "\\frac{\\mathrm{sd}}{\\text{mean}} = \\frac{\\sqrt{cd}}{d/6} = O\\big(1/\\sqrt{d}\\,\\big) \\to 0 \\;\\blacksquare"
+                    }
+                ]
             },
             {
                 "id": "intuition",
@@ -1245,24 +1290,23 @@
                     "Information gain. A split of node S into children S_L, S_R has IG = H(S) − [|S_L|/|S| · H(S_L) + |S_R|/|S| · H(S_R)]. IG is never negative — a consequence of concavity of entropy (Jensen's inequality): the weighted average of child entropies cannot exceed the entropy of the mixture.",
                     "Why ensembles work. If T trees have individual prediction variance σ² and pairwise correlation ρ, their average has variance ρσ² + (1−ρ)σ²/T (derived below). Bagging leaves ρσ² untouched; a random forest's feature subsampling attacks ρ itself — the derivation makes clear why decorrelation, not just averaging, is the design goal."
                 ],
-                "code": {
-                    "language": "math",
-                    "lines": [
-                        "Variance of an average of correlated predictors:",
-                        "Let Var(Tᵢ) = σ², Corr(Tᵢ, Tⱼ) = ρ (i ≠ j), and T̄ = (1/T)Σᵢ Tᵢ.",
-                        "",
-                        "Var(T̄) = (1/T²)[ Σᵢ Var(Tᵢ) + Σᵢ≠ⱼ Cov(Tᵢ, Tⱼ) ]",
-                        "       = (1/T²)[ Tσ² + T(T−1)ρσ² ]",
-                        "       = ρσ² + (1−ρ)σ²/T ∎",
-                        "",
-                        "As T → ∞ the second term vanishes; the floor ρσ² remains.",
-                        "⟹ averaging more trees only helps down to the correlation floor;",
-                        "  random feature subsets lower ρ and therefore lower the floor itself.",
-                        "",
-                        "IG ≥ 0 (sketch): H is concave, so for the label distribution p = αp_L + (1−α)p_R,",
-                        "H(αp_L + (1−α)p_R) ≥ αH(p_L) + (1−α)H(p_R)   (Jensen)  ⟹  IG ≥ 0."
-                    ]
-                }
+                "math": [
+                    {
+                        "note": "Variance of an average of correlated predictors. Let Var(Tᵢ) = σ², Corr(Tᵢ, Tⱼ) = ρ for i ≠ j, and T̄ = (1/T)ΣᵢTᵢ:"
+                    },
+                    {
+                        "tex": "\\begin{aligned} \\operatorname{Var}(\\bar T) &= \\frac{1}{T^2}\\Big[\\textstyle\\sum_i \\operatorname{Var}(T_i) + \\sum_{i\\neq j}\\operatorname{Cov}(T_i,T_j)\\Big] \\\\ &= \\frac{1}{T^2}\\big[T\\sigma^2 + T(T-1)\\,\\rho\\sigma^2\\big] = \\rho\\sigma^2 + \\frac{(1-\\rho)\\,\\sigma^2}{T} \\;\\blacksquare \\end{aligned}"
+                    },
+                    {
+                        "note": "As T → ∞ the second term vanishes and the floor ρσ² remains: averaging more trees only helps down to the correlation floor; random feature subsets lower ρ and therefore lower the floor itself."
+                    },
+                    {
+                        "note": "IG ≥ 0 (sketch): entropy H is concave, so for the label distribution p = αp_L + (1 − α)p_R,"
+                    },
+                    {
+                        "tex": "H\\big(\\alpha p_L + (1-\\alpha)\\,p_R\\big) \\ge \\alpha H(p_L) + (1-\\alpha)\\,H(p_R) \\quad \\text{(Jensen)} \\;\\Longrightarrow\\; \\mathrm{IG} \\ge 0"
+                    }
+                ]
             },
             {
                 "id": "intuition",
@@ -1412,23 +1456,29 @@
                     "Two short proofs anchor the module. First: stacking linear layers without activations achieves nothing — the composition is a single linear map. Second: XOR is not linearly separable, so a model that is linear (before a monotone output squash) cannot express it, while one hidden layer of two ReLU units can. Together they justify the architecture: depth needs nonlinearity, and nonlinearity is enough.",
                     "Universal approximation (statement): a one-hidden-layer network with enough units can approximate any continuous function on a compact set to any accuracy. The theorem says networks are expressive enough; it says nothing about whether gradient descent finds the weights — that gap is why optimization and initialization matter."
                 ],
-                "code": {
-                    "language": "math",
-                    "lines": [
-                        "Claim 1: linear layers collapse.",
-                        "f(x) = W₂(W₁x + b₁) + b₂ = (W₂W₁)x + (W₂b₁ + b₂) = W′x + b′ ∎",
-                        "(any depth: induction — still one affine map)",
-                        "",
-                        "Claim 2: XOR is not linearly separable.",
-                        "Suppose w₁x₁ + w₂x₂ + b > 0 exactly on {(0,1), (1,0)} and ≤ 0 on {(0,0), (1,1)}.",
-                        "From (0,1): w₂ + b > 0;  from (1,0): w₁ + b > 0.   Sum: w₁ + w₂ + 2b > 0.",
-                        "From (0,0): b ≤ 0;       from (1,1): w₁ + w₂ + b ≤ 0.  Sum: w₁ + w₂ + 2b ≤ 0.",
-                        "Contradiction. ∎",
-                        "",
-                        "XOR with 2 ReLU units:  h₁ = ReLU(x₁ + x₂ − 1),  h₂ = ReLU(x₁ + x₂),",
-                        "output = h₂ − 2h₁  gives  0,1,1,0  on the four inputs — check each. ∎"
-                    ]
-                }
+                "math": [
+                    {
+                        "note": "Claim 1 — linear layers collapse (any depth, by induction: still one affine map):"
+                    },
+                    {
+                        "tex": "f(x) = W_2(W_1x+b_1)+b_2 = (W_2W_1)\\,x + (W_2b_1+b_2) = W'x + b' \\;\\blacksquare"
+                    },
+                    {
+                        "note": "Claim 2 — XOR is not linearly separable. Suppose w₁x₁ + w₂x₂ + b > 0 exactly on {(0,1), (1,0)} and ≤ 0 on {(0,0), (1,1)}:"
+                    },
+                    {
+                        "tex": "\\begin{aligned} (0,1)\\!: w_2+b>0, \\quad (1,0)\\!: w_1+b>0 \\;&\\Longrightarrow\\; w_1+w_2+2b>0 \\\\ (0,0)\\!: b\\le 0, \\quad (1,1)\\!: w_1+w_2+b\\le 0 \\;&\\Longrightarrow\\; w_1+w_2+2b\\le 0 \\end{aligned}"
+                    },
+                    {
+                        "note": "Contradiction. ∎"
+                    },
+                    {
+                        "note": "XOR with two ReLU units — gives 0, 1, 1, 0 on the four inputs (check each):"
+                    },
+                    {
+                        "tex": "h_1 = \\mathrm{ReLU}(x_1+x_2-1), \\quad h_2 = \\mathrm{ReLU}(x_1+x_2), \\quad \\text{output} = h_2 - 2h_1 \\;\\blacksquare"
+                    }
+                ]
             },
             {
                 "id": "intuition",
@@ -1572,26 +1622,32 @@
                     "The derivation below shows GD multiplies the error by (I − ηA) each step. Diagonalizing A decouples this into scalar recurrences — one per eigen-direction — giving the exact convergence condition and the optimal learning rate.",
                     "Update rules for the variants. SGD replaces ∇L with a minibatch estimate (unbiased, noisy). Momentum: v ← βv + ∇L, w ← w − ηv, accumulating a moving average of gradients. Adam keeps per-coordinate averages of gradients (m) and squared gradients (v) and steps w ← w − η·m̂/(√v̂ + ε) — effectively a per-coordinate learning rate 1/√v̂ that shrinks where gradients are consistently large."
                 ],
-                "code": {
-                    "language": "math",
-                    "lines": [
-                        "GD on L(w) = ½wᵀAw,  A = QΛQᵀ symmetric PD:",
-                        "",
-                        "w_{t+1} = w_t − ηAw_t = (I − ηA)w_t",
-                        "",
-                        "Change coordinates u = Qᵀw (eigenbasis):",
-                        "u_{t+1} = (I − ηΛ)u_t  ⟹  uᵢ,t = (1 − ηλᵢ)ᵗ uᵢ,0   — decoupled scalars",
-                        "",
-                        "Convergence ⟺ |1 − ηλᵢ| < 1 for every i ⟺ 0 < η < 2/λ_max ∎",
-                        "",
-                        "Speed: the slowest mode is max{|1−ηλ_min|, |1−ηλ_max|}.",
-                        "Minimize over η — balance the two:  1 − ηλ_min = ηλ_max − 1",
-                        "  ⟹ η* = 2/(λ_min + λ_max),   rate = (κ − 1)/(κ + 1),  κ = λ_max/λ_min ∎",
-                        "",
-                        "κ ≈ 1: rate near 0 (fast).  κ large: rate near 1 (crawling).",
-                        "Ill-conditioning, not dimension, is what makes GD slow."
-                    ]
-                }
+                "math": [
+                    {
+                        "note": "Gradient descent on L(w) = ½wᵀAw with A = QΛQᵀ symmetric positive-definite:"
+                    },
+                    {
+                        "tex": "w_{t+1} = w_t - \\eta A w_t = (I - \\eta A)\\,w_t"
+                    },
+                    {
+                        "note": "Change coordinates u = Qᵀw (the eigenbasis) — the dynamics decouple into scalars:"
+                    },
+                    {
+                        "tex": "u_{t+1} = (I-\\eta\\Lambda)\\,u_t \\;\\Longrightarrow\\; u_{i,t} = (1-\\eta\\lambda_i)^{t}\\,u_{i,0}"
+                    },
+                    {
+                        "tex": "\\text{convergence} \\iff |1-\\eta\\lambda_i| < 1 \\;\\;\\forall i \\iff 0 < \\eta < \\frac{2}{\\lambda_{\\max}} \\;\\blacksquare"
+                    },
+                    {
+                        "note": "Speed: the slowest mode is max{|1 − ηλ_min|, |1 − ηλ_max|}. Minimize over η by balancing the two:"
+                    },
+                    {
+                        "tex": "1 - \\eta\\lambda_{\\min} = \\eta\\lambda_{\\max} - 1 \\;\\Longrightarrow\\; \\eta^* = \\frac{2}{\\lambda_{\\min}+\\lambda_{\\max}}, \\qquad \\text{rate} = \\frac{\\kappa-1}{\\kappa+1}, \\quad \\kappa = \\frac{\\lambda_{\\max}}{\\lambda_{\\min}} \\;\\blacksquare"
+                    },
+                    {
+                        "note": "κ ≈ 1: rate near 0 (fast). κ large: rate near 1 (crawling). Ill-conditioning, not dimension, is what makes gradient descent slow."
+                    }
+                ]
             },
             {
                 "id": "intuition",
@@ -1736,24 +1792,23 @@
                     "Classification metrics from the confusion matrix (TP, FP, FN, TN): precision P = TP/(TP+FP) — of the flagged, how many were right; recall R = TP/(TP+FN) — of the actual positives, how many were found; F1 = 2PR/(P+R), the harmonic mean, which is small if either is small. Accuracy misleads whenever classes are imbalanced: predicting 'negative' always on a 1%-positive dataset scores 99%.",
                     "ROC-AUC has an exact probabilistic meaning: it equals the probability that a uniformly random positive example receives a higher score than a uniformly random negative one — a ranking statement, independent of any threshold."
                 ],
-                "code": {
-                    "language": "math",
-                    "lines": [
-                        "Bias-variance decomposition at a fixed point x:",
-                        "write f = f(x), f̂ = f̂(x), m = E[f̂]  (expectation over training sets)",
-                        "",
-                        "E[(y − f̂)²] = E[(f + ε − f̂)²]",
-                        "            = E[ε²] + E[(f − f̂)²]          (cross term: E[ε]·E[f−f̂] = 0,",
-                        "                                             ε independent of f̂)",
-                        "Now add and subtract m inside the second term:",
-                        "E[(f − f̂)²] = E[(f − m + m − f̂)²]",
-                        "            = (f − m)² + E[(m − f̂)²] + 2(f − m)E[m − f̂]",
-                        "            = (f − m)²  +  E[(f̂ − m)²]          (E[m − f̂] = 0)",
-                        "",
-                        "⟹  E[(y − f̂)²] = σ²  +  bias²  +  variance ∎",
-                        "        noise      (f−m)²    E[(f̂−m)²]"
-                    ]
-                }
+                "math": [
+                    {
+                        "note": "Bias–variance decomposition at a fixed point x. Write f = f(x), f̂ = f̂(x), and m = E[f̂] (expectation over training sets):"
+                    },
+                    {
+                        "tex": "\\mathbb{E}\\big[(y-\\hat f)^2\\big] = \\mathbb{E}\\big[(f+\\varepsilon-\\hat f)^2\\big] = \\mathbb{E}[\\varepsilon^2] + \\mathbb{E}\\big[(f-\\hat f)^2\\big] \\qquad \\text{(cross term is 0: } \\varepsilon \\perp \\hat f\\text{)}"
+                    },
+                    {
+                        "note": "Add and subtract m inside the second term:"
+                    },
+                    {
+                        "tex": "\\begin{aligned} \\mathbb{E}\\big[(f-\\hat f)^2\\big] &= \\mathbb{E}\\big[(f-m+m-\\hat f)^2\\big] \\\\ &= (f-m)^2 + \\mathbb{E}\\big[(m-\\hat f)^2\\big] + 2(f-m)\\,\\underbrace{\\mathbb{E}[m-\\hat f]}_{=\\,0} \\\\ &= (f-m)^2 + \\mathbb{E}\\big[(\\hat f-m)^2\\big] \\end{aligned}"
+                    },
+                    {
+                        "tex": "\\mathbb{E}\\big[(y-\\hat f)^2\\big] = \\underbrace{\\sigma^2}_{\\text{noise}} + \\underbrace{(f-m)^2}_{\\text{bias}^2} + \\underbrace{\\mathbb{E}\\big[(\\hat f-m)^2\\big]}_{\\text{variance}} \\;\\blacksquare"
+                    }
+                ]
             },
             {
                 "id": "intuition",
@@ -1897,26 +1952,29 @@
                     "The derivation below solves max wᵀSw subject to ‖w‖² = 1 with a Lagrange multiplier and lands on Sw = λw: principal components are eigenvectors of S, and the achieved variance is the eigenvalue itself. Subsequent components maximize variance subject to orthogonality with earlier ones, giving the remaining eigenvectors in eigenvalue order.",
                     "SVD connection. Write the centered matrix as X = UΣVᵀ. Then S = XᵀX/(n−1) = VΣ²Vᵀ/(n−1): the right singular vectors V are the principal directions and λᵢ = σᵢ²/(n−1). Computing PCA via SVD of X avoids ever forming XᵀX, which squares the condition number — this is why every serious library does it this way."
                 ],
-                "code": {
-                    "language": "math",
-                    "lines": [
-                        "PCA as constrained maximization:",
-                        "",
-                        "maximize  f(w) = wᵀSw   subject to  g(w) = wᵀw − 1 = 0",
-                        "",
-                        "Lagrangian:  𝓛(w, λ) = wᵀSw − λ(wᵀw − 1)",
-                        "∇w 𝓛 = 2Sw − 2λw = 0        (matrix-calculus identity, S symmetric)",
-                        "  ⟹  Sw = λw               — an eigenproblem",
-                        "",
-                        "Which eigenvector? The objective at a solution is",
-                        "  wᵀSw = wᵀ(λw) = λ‖w‖² = λ,",
-                        "so pick the eigenvector with the largest eigenvalue. ∎",
-                        "",
-                        "SVD route:  X = UΣVᵀ (centered X)",
-                        "S = XᵀX/(n−1) = VΣUᵀUΣVᵀ/(n−1) = V(Σ²/(n−1))Vᵀ",
-                        "⟹ principal directions = columns of V,  λᵢ = σᵢ²/(n−1) ∎"
-                    ]
-                }
+                "math": [
+                    {
+                        "note": "PCA as constrained maximization:"
+                    },
+                    {
+                        "tex": "\\max_{w}\\; w^{\\top}Sw \\quad \\text{subject to} \\quad w^{\\top}w = 1"
+                    },
+                    {
+                        "tex": "\\mathcal{L}(w,\\lambda) = w^{\\top}Sw - \\lambda(w^{\\top}w-1), \\qquad \\nabla_w\\mathcal{L} = 2Sw - 2\\lambda w = 0 \\;\\Longrightarrow\\; Sw = \\lambda w"
+                    },
+                    {
+                        "note": "— an eigenproblem. Which eigenvector? The objective at a solution equals the eigenvalue, so pick the largest:"
+                    },
+                    {
+                        "tex": "w^{\\top}Sw = w^{\\top}(\\lambda w) = \\lambda\\lVert w\\rVert^2 = \\lambda \\;\\blacksquare"
+                    },
+                    {
+                        "note": "SVD route (centered X):"
+                    },
+                    {
+                        "tex": "X = U\\Sigma V^{\\top} \\;\\Longrightarrow\\; S = \\frac{X^{\\top}X}{n-1} = V\\,\\frac{\\Sigma^2}{n-1}\\,V^{\\top} \\;\\Longrightarrow\\; \\text{directions} = \\text{columns of } V, \\quad \\lambda_i = \\frac{\\sigma_i^2}{n-1} \\;\\blacksquare"
+                    }
+                ]
             },
             {
                 "id": "intuition",
@@ -2059,24 +2117,26 @@
                     "The derivation proves each step can only lower J. Step A is immediate: pointwise, assigning each xᵢ to its nearest centroid minimizes its term. Step B needs the lemma that the mean is the unique minimizer of summed squared distances — one gradient computation.",
                     "Convergence follows: J is bounded below by 0, decreases (weakly) each iteration, and there are finitely many partitions of n points into k groups, so the algorithm must reach a fixed point. Nothing guarantees it is the global minimum — hence random restarts and k-means++ seeding, which chooses initial centroids far apart in expectation."
                 ],
-                "code": {
-                    "language": "math",
-                    "lines": [
-                        "Lemma (update step): for fixed group G,  argmin_μ Σ_{x∈G} ‖x − μ‖² = mean(G).",
-                        "",
-                        "f(μ) = Σ_{x∈G} ‖x − μ‖²",
-                        "∇μ f = Σ_{x∈G} 2(μ − x) = 2(|G|μ − Σ_{x∈G} x)",
-                        "Set to 0:  μ* = (1/|G|) Σ_{x∈G} x   — the mean.",
-                        "(∇²f = 2|G|·I ≻ 0, so it is the unique minimum.) ∎",
-                        "",
-                        "Monotone descent:",
-                        "J(c, μ) →(A)→ J(c′, μ)  with J(c′, μ) ≤ J(c, μ)   (nearest centroid, per point)",
-                        "J(c′, μ) →(B)→ J(c′, μ′) with J(c′, μ′) ≤ J(c′, μ) (lemma, per cluster)",
-                        "",
-                        "J ≥ 0, finitely many assignments ⟹ Lloyd's algorithm terminates",
-                        "at a local optimum of J. ∎"
-                    ]
-                }
+                "math": [
+                    {
+                        "note": "Lemma (update step): for a fixed group G, the centroid minimizing total squared distance is the mean:"
+                    },
+                    {
+                        "tex": "f(\\mu) = \\sum_{x\\in G}\\lVert x-\\mu\\rVert^2, \\qquad \\nabla_{\\mu} f = \\sum_{x\\in G} 2(\\mu - x) = 2\\Big(|G|\\,\\mu - \\sum_{x\\in G}x\\Big)"
+                    },
+                    {
+                        "tex": "\\nabla_{\\mu} f = 0 \\;\\Longrightarrow\\; \\mu^* = \\frac{1}{|G|}\\sum_{x\\in G}x \\qquad (\\nabla^2 f = 2|G|\\,I \\succ 0\\text{: unique minimum}) \\;\\blacksquare"
+                    },
+                    {
+                        "note": "Monotone descent — step A (nearest centroid, per point) and step B (the lemma, per cluster) each never increase J:"
+                    },
+                    {
+                        "tex": "J(c,\\mu) \\xrightarrow{\\;A\\;} J(c',\\mu) \\le J(c,\\mu), \\qquad J(c',\\mu) \\xrightarrow{\\;B\\;} J(c',\\mu') \\le J(c',\\mu)"
+                    },
+                    {
+                        "note": "J ≥ 0 and there are finitely many assignments, so Lloyd's algorithm terminates at a local optimum of J. ∎"
+                    }
+                ]
             },
             {
                 "id": "intuition",
@@ -2214,25 +2274,23 @@
                     "The Eckart–Young theorem says the best rank-k approximation of X (in Frobenius norm) is its truncated SVD, X_k = U_kΣ_kV_kᵀ — and the corresponding projection is onto the span of the top-k principal directions. The derivation below shows the optimal AB is exactly this projector P = V_kV_kᵀ: a linear autoencoder cannot beat PCA, only match it (with the caveat that it finds the subspace, not necessarily the orthogonal basis).",
                     "Nonlinear case. With activations between layers, g(f(·)) can represent projections onto curved manifolds — data like handwritten digits that lives on a bent sheet inside pixel space. No closed form exists; training is gradient descent on reconstruction loss, and everything from the optimization module applies."
                 ],
-                "code": {
-                    "language": "math",
-                    "lines": [
-                        "Optimal linear autoencoder = PCA projector:",
-                        "",
-                        "min_{A,B} ‖X − XBᵀAᵀ‖²_F     (rows xᵢᵀ; AB acts on each row)",
-                        "rank(ABᵀ... ) ≤ k, so writing M = (AB)ᵀ:  min_{rank(M) ≤ k} ‖X − XM‖²_F",
-                        "",
-                        "XM has rank ≤ k. By Eckart–Young, the closest rank-k matrix to X",
-                        "is X_k = U_kΣ_kV_kᵀ, achieved by  M = V_kV_kᵀ  (projection):",
-                        "  X·V_kV_kᵀ = UΣVᵀV_kV_kᵀ = U_kΣ_kV_kᵀ = X_k ✓",
-                        "",
-                        "So the optimum satisfies AB = V_kV_kᵀ — e.g. B = V_kᵀ (encode),",
-                        "A = V_k (decode): exactly PCA's project-and-reconstruct. ∎",
-                        "",
-                        "Consequence: depth without nonlinearity adds nothing here either;",
-                        "an autoencoder must be nonlinear to beat PCA."
-                    ]
-                }
+                "math": [
+                    {
+                        "note": "Optimal linear autoencoder = PCA projector. With rows xᵢᵀ and M = (AB)ᵀ of rank ≤ k:"
+                    },
+                    {
+                        "tex": "\\min_{A,B}\\;\\lVert X - XB^{\\top}A^{\\top}\\rVert_F^2 \\;=\\; \\min_{\\operatorname{rank}(M)\\le k}\\;\\lVert X - XM\\rVert_F^2"
+                    },
+                    {
+                        "note": "XM has rank ≤ k. By Eckart–Young, the closest rank-k matrix to X is X_k = U_kΣ_kV_kᵀ, achieved by the projection M = V_kV_kᵀ:"
+                    },
+                    {
+                        "tex": "X\\,V_kV_k^{\\top} = U\\Sigma V^{\\top}V_kV_k^{\\top} = U_k\\Sigma_kV_k^{\\top} = X_k \\;\\checkmark"
+                    },
+                    {
+                        "note": "So the optimum satisfies AB = V_kV_kᵀ — e.g. B = V_kᵀ (encode) and A = V_k (decode): exactly PCA's project-and-reconstruct. ∎ Consequence: depth without nonlinearity adds nothing here either; an autoencoder must be nonlinear to beat PCA."
+                    }
+                ]
             },
             {
                 "id": "intuition",
@@ -2378,26 +2436,23 @@
                     "The derivation below is the variance argument for √d_k. If query and key entries are independent with mean 0 and variance 1, a raw dot product has variance d_k — scores grow with dimension, softmax saturates to near one-hot, and gradients through the saturated softmax vanish. Dividing by √d_k restores variance 1 regardless of d_k.",
                     "Multi-head attention runs h attentions with separate projections in d_k = d_model/h dimensions each, concatenates the outputs, and mixes with W_O. Different heads can attend by different criteria (position, syntax, content) because each has its own learned notion of compatibility. Causal masking — setting scores to −∞ where j > i before the softmax — zeroes those weights exactly, which is what makes autoregressive generation honest."
                 ],
-                "code": {
-                    "language": "math",
-                    "lines": [
-                        "Why 1/√d_k — the variance of a dot product:",
-                        "",
-                        "Let q, k ∈ ℝ^{d_k} have i.i.d. entries, E[qᵢ] = E[kᵢ] = 0, Var = 1.",
-                        "s = q·k = Σᵢ qᵢkᵢ",
-                        "",
-                        "E[s] = Σᵢ E[qᵢ]E[kᵢ] = 0                    (independence)",
-                        "Var(s) = Σᵢ Var(qᵢkᵢ)                        (independent terms add)",
-                        "       = Σᵢ E[qᵢ²kᵢ²] − (E[qᵢkᵢ])²",
-                        "       = Σᵢ E[qᵢ²]E[kᵢ²] = Σᵢ 1·1 = d_k",
-                        "",
-                        "⟹ sd(s) = √d_k grows with dimension.",
-                        "Scaled score s′ = s/√d_k has Var(s′) = d_k/d_k = 1 for every d_k. ∎",
-                        "",
-                        "Why it matters: softmax(βx) → one-hot as β grows; a saturated",
-                        "softmax has near-zero Jacobian, so unscaled attention stops learning."
-                    ]
-                }
+                "math": [
+                    {
+                        "note": "Why 1/√d_k — the variance of a dot product. Let q, k ∈ ℝ^{d_k} have i.i.d. entries with mean 0 and variance 1, and s = q·k = Σᵢ qᵢkᵢ:"
+                    },
+                    {
+                        "tex": "\\mathbb{E}[s] = \\sum_i \\mathbb{E}[q_i]\\,\\mathbb{E}[k_i] = 0 \\qquad \\text{(independence)}"
+                    },
+                    {
+                        "tex": "\\operatorname{Var}(s) = \\sum_i \\operatorname{Var}(q_ik_i) = \\sum_i \\mathbb{E}[q_i^2]\\,\\mathbb{E}[k_i^2] - \\big(\\mathbb{E}[q_ik_i]\\big)^2 = \\sum_i 1\\cdot 1 = d_k"
+                    },
+                    {
+                        "tex": "\\mathrm{sd}(s) = \\sqrt{d_k}, \\qquad s' = \\frac{s}{\\sqrt{d_k}} \\;\\Longrightarrow\\; \\operatorname{Var}(s') = \\frac{d_k}{d_k} = 1 \\;\\text{ for every } d_k \\;\\blacksquare"
+                    },
+                    {
+                        "note": "Why it matters: softmax(βx) → one-hot as β grows; a saturated softmax has near-zero Jacobian, so unscaled attention stops learning."
+                    }
+                ]
             },
             {
                 "id": "intuition",
@@ -2546,26 +2601,23 @@
                     "Sinusoidal encodings set PE(pos, 2i) = sin(pos/10000^{2i/d}) and PE(pos, 2i+1) = cos(pos/10000^{2i/d}). The derivation below proves their defining property: PE(pos+k) is a linear function of PE(pos), with a matrix that depends only on the offset k — so 'attend three tokens back' is expressible as a fixed linear map, independent of absolute position.",
                     "Residuals and layer norm. A residual y = x + f(x) has Jacobian I + f′, so gradients always have an identity path to earlier layers — the vanishing-gradient antidote that makes 12+ layer stacks trainable. LayerNorm normalizes each token's feature vector to mean 0, variance 1 (then rescales with learned γ, β), keeping activation scales stable regardless of depth. The standard (pre-norm) block: x ← x + MHA(LN(x)); x ← x + MLP(LN(x))."
                 ],
-                "code": {
-                    "language": "math",
-                    "lines": [
-                        "Shift property of sinusoidal encodings.",
-                        "Fix frequency ω = 1/10000^{2i/d}; the (2i, 2i+1) pair of PE(pos) is",
-                        "  p(pos) = (sin ωpos, cos ωpos)",
-                        "",
-                        "Angle-addition identities:",
-                        "  sin ω(pos+k) = sin ωpos · cos ωk + cos ωpos · sin ωk",
-                        "  cos ω(pos+k) = cos ωpos · cos ωk − sin ωpos · sin ωk",
-                        "",
-                        "In matrix form:",
-                        "  p(pos+k) = [ cos ωk   sin ωk ] p(pos)",
-                        "             [ −sin ωk  cos ωk ]",
-                        "",
-                        "— a rotation by ωk, depending on k only, not on pos. ∎",
-                        "Stacking pairs: PE(pos+k) = R_k · PE(pos), R_k block-diagonal.",
-                        "Relative position is a linear operation the network can learn to apply."
-                    ]
-                }
+                "math": [
+                    {
+                        "note": "Shift property of sinusoidal encodings. Fix frequency ω = 1/10000^{2i/d}; the (2i, 2i+1) pair of PE(pos) is p(pos) = (sin ω·pos, cos ω·pos). Angle-addition identities:"
+                    },
+                    {
+                        "tex": "\\begin{aligned} \\sin\\omega(\\mathrm{pos}+k) &= \\sin\\omega\\,\\mathrm{pos}\\cos\\omega k + \\cos\\omega\\,\\mathrm{pos}\\sin\\omega k \\\\ \\cos\\omega(\\mathrm{pos}+k) &= \\cos\\omega\\,\\mathrm{pos}\\cos\\omega k - \\sin\\omega\\,\\mathrm{pos}\\sin\\omega k \\end{aligned}"
+                    },
+                    {
+                        "note": "In matrix form:"
+                    },
+                    {
+                        "tex": "p(\\mathrm{pos}+k) = \\begin{bmatrix} \\cos\\omega k & \\sin\\omega k \\\\ -\\sin\\omega k & \\cos\\omega k \\end{bmatrix} p(\\mathrm{pos})"
+                    },
+                    {
+                        "note": "— a rotation by ωk, depending only on k, not on pos. ∎ Stacking pairs: PE(pos + k) = R_k · PE(pos) with R_k block-diagonal, so relative position is a linear operation the network can learn to apply."
+                    }
+                ]
             },
             {
                 "id": "intuition",
@@ -2708,25 +2760,26 @@
                     "Convolution is linear, so it can be written as y = Wx where W has the filter's entries arranged along diagonals (a Toeplitz matrix) — mostly zeros (locality), with the same values repeated down each diagonal (weight sharing). A conv layer is a fully-connected layer with a particular sparsity-and-tying pattern; that is the precise sense in which it 'has fewer parameters.'",
                     "Parameters and receptive fields. A Conv2d(C_in → C_out, f×f) layer has C_out·(C_in·f² + 1) parameters — independent of image size. Receptive field grows additively with depth: L stacked 3×3 convs see (2L+1)×(2L+1) input pixels; two 3×3 convs (18C² weights) cover the same 5×5 area as one 5×5 conv (25C² weights) with an extra nonlinearity — the design logic of modern architectures."
                 ],
-                "code": {
-                    "language": "math",
-                    "lines": [
-                        "Output-size derivation (1-D; apply per axis for 2-D):",
-                        "",
-                        "Padded length: n + 2p.",
-                        "A filter of length f placed at start position t covers [t, t+f−1];",
-                        "valid placements: t = 1, …, (n + 2p) − f + 1.",
-                        "With stride s, keep t = 1, 1+s, 1+2s, …:",
-                        "  count = ⌊((n + 2p − f))/s⌋ + 1 ∎",
-                        "",
-                        "Check: n=32, f=3, p=1, s=1  →  ⌊(32+2−3)/1⌋+1 = 32   ('same' size)",
-                        "       n=32, f=2, p=0, s=2  →  ⌊(32−2)/2⌋+1  = 16    (halving pool)",
-                        "",
-                        "Receptive field of L stacked 3×3, stride-1 convs:",
-                        "r(1) = 3;  each layer adds f−1 = 2  ⟹  r(L) = 2L + 1.",
-                        "Two 3×3 convs: r=5, params 2·9·C² = 18C²  vs one 5×5: r=5, 25C². ∎"
-                    ]
-                }
+                "math": [
+                    {
+                        "note": "Output-size derivation (1-D; apply per axis for 2-D). Padded length is n + 2p; a filter of length f at start position t covers [t, t + f − 1]; with stride s keep t = 1, 1+s, 1+2s, …:"
+                    },
+                    {
+                        "tex": "\\text{count} = \\Big\\lfloor \\frac{n+2p-f}{s} \\Big\\rfloor + 1 \\;\\blacksquare"
+                    },
+                    {
+                        "note": "Checks:"
+                    },
+                    {
+                        "tex": "n{=}32,\\, f{=}3,\\, p{=}1,\\, s{=}1: \\;\\Big\\lfloor\\tfrac{32+2-3}{1}\\Big\\rfloor + 1 = 32 \\;\\;\\text{('same' size)}; \\qquad n{=}32,\\, f{=}2,\\, p{=}0,\\, s{=}2: \\;\\Big\\lfloor\\tfrac{32-2}{2}\\Big\\rfloor + 1 = 16 \\;\\;\\text{(halving pool)}"
+                    },
+                    {
+                        "note": "Receptive field of L stacked 3×3, stride-1 convs: r(1) = 3 and each layer adds f − 1 = 2, so:"
+                    },
+                    {
+                        "tex": "r(L) = 2L+1; \\qquad \\text{two } 3{\\times}3\\text{ convs: } r=5,\\; 2\\cdot 9C^2 = 18C^2 \\text{ params} \\quad \\text{vs. one } 5{\\times}5\\text{: } r=5,\\; 25C^2 \\;\\blacksquare"
+                    }
+                ]
             },
             {
                 "id": "intuition",
@@ -2869,25 +2922,23 @@
                     "The derivation below works reverse mode on a small graph. The key quantity is the adjoint v̄ = ∂L/∂v for each node v; each node combines its children's adjoints with local derivatives — nothing more than the chain rule, organized by topological order.",
                     "Why deep learning uses reverse mode: a network has millions of parameters (inputs to the gradient) and one scalar loss (output). Forward mode would need millions of passes; reverse mode needs one, at roughly the cost of the forward computation. This asymmetry — many parameters, one loss — is the entire reason backward() exists."
                 ],
-                "code": {
-                    "language": "math",
-                    "lines": [
-                        "Reverse-mode on L = (σ(wx + b) − y)²,  with u = wx + b, p = σ(u), e = p − y:",
-                        "",
-                        "Forward:  u = wx + b  →  p = σ(u)  →  e = p − y  →  L = e²",
-                        "",
-                        "Backward (adjoints, output to input):",
-                        "  L̄ = ∂L/∂L = 1",
-                        "  ē = ∂L/∂e = 2e",
-                        "  p̄ = ē · ∂e/∂p = 2e · 1 = 2e",
-                        "  ū = p̄ · ∂p/∂u = 2e · σ(u)(1−σ(u))     (sigmoid derivative)",
-                        "  w̄ = ū · ∂u/∂w = ū · x",
-                        "  b̄ = ū · ∂u/∂b = ū · 1",
-                        "",
-                        "One backward sweep produced ∂L/∂w AND ∂L/∂b.",
-                        "Cost: O(#edges), independent of the number of parameters. ∎"
-                    ]
-                }
+                "math": [
+                    {
+                        "note": "Reverse-mode on L = (σ(wx + b) − y)², with u = wx + b, p = σ(u), e = p − y. Forward:"
+                    },
+                    {
+                        "tex": "u = wx+b \\;\\to\\; p = \\sigma(u) \\;\\to\\; e = p-y \\;\\to\\; L = e^2"
+                    },
+                    {
+                        "note": "Backward (adjoints, output to input):"
+                    },
+                    {
+                        "tex": "\\begin{aligned} \\bar L &= \\partial L/\\partial L = 1 \\\\ \\bar e &= \\partial L/\\partial e = 2e \\\\ \\bar p &= \\bar e\\cdot\\partial e/\\partial p = 2e \\\\ \\bar u &= \\bar p\\cdot\\sigma(u)\\big(1-\\sigma(u)\\big) && \\text{(sigmoid derivative)} \\\\ \\bar w &= \\bar u\\cdot x, \\qquad \\bar b = \\bar u \\end{aligned}"
+                    },
+                    {
+                        "note": "One backward sweep produced both ∂L/∂w and ∂L/∂b. Cost: O(#edges), independent of the number of parameters. ∎"
+                    }
+                ]
             },
             {
                 "id": "intuition",
@@ -3037,27 +3088,35 @@
                     "For the standard pairing of sigmoid output with cross-entropy loss (or softmax with cross-entropy), the output delta collapses to δ⁽ᴸ⁾ = a⁽ᴸ⁾ − y — the same '(prediction − label)' cancellation derived in logistic regression, now feeding an entire network behind it.",
                     "Cost. The backward sweep is two matrix products per layer — the same order of work as the forward pass. Training is therefore ~2-3× a forward pass per step, for every parameter's gradient. That constant-factor miracle is why million-parameter models are trainable at all."
                 ],
-                "code": {
-                    "language": "math",
-                    "lines": [
-                        "The four equations (⊙ = elementwise product):",
-                        "",
-                        "(1) Output delta:      δ⁽ᴸ⁾ = ∇_{a⁽ᴸ⁾}L ⊙ φ′(z⁽ᴸ⁾)",
-                        "    chain rule through a⁽ᴸ⁾ = φ(z⁽ᴸ⁾), elementwise.",
-                        "",
-                        "(2) Delta recursion:   δ⁽ˡ⁾ = (W⁽ˡ⁺¹⁾ᵀ δ⁽ˡ⁺¹⁾) ⊙ φ′(z⁽ˡ⁾)",
-                        "    z⁽ˡ⁺¹⁾ = W⁽ˡ⁺¹⁾φ(z⁽ˡ⁾) + b⁽ˡ⁺¹⁾ depends on zⱼ⁽ˡ⁾ through every zₖ⁽ˡ⁺¹⁾:",
-                        "    δⱼ⁽ˡ⁾ = Σₖ (∂L/∂zₖ⁽ˡ⁺¹⁾)(∂zₖ⁽ˡ⁺¹⁾/∂zⱼ⁽ˡ⁾) = Σₖ δₖ⁽ˡ⁺¹⁾ Wₖⱼ⁽ˡ⁺¹⁾ φ′(zⱼ⁽ˡ⁾)",
-                        "    — the sum over k is exactly (W⁽ˡ⁺¹⁾ᵀδ⁽ˡ⁺¹⁾)ⱼ. ∎",
-                        "",
-                        "(3) Weight gradient:   ∂L/∂W⁽ˡ⁾ = δ⁽ˡ⁾ a⁽ˡ⁻¹⁾ᵀ",
-                        "    zᵢ⁽ˡ⁾ = Σⱼ Wᵢⱼ⁽ˡ⁾aⱼ⁽ˡ⁻¹⁾ + bᵢ ⟹ ∂L/∂Wᵢⱼ = δᵢ⁽ˡ⁾aⱼ⁽ˡ⁻¹⁾  (outer product)",
-                        "",
-                        "(4) Bias gradient:     ∂L/∂b⁽ˡ⁾ = δ⁽ˡ⁾       (∂zᵢ/∂bᵢ = 1)",
-                        "",
-                        "Sigmoid + cross-entropy output: δ⁽ᴸ⁾ = a⁽ᴸ⁾ − y  (cancellation as in logistic regression)"
-                    ]
-                }
+                "math": [
+                    {
+                        "note": "The four equations (⊙ = elementwise product)."
+                    },
+                    {
+                        "note": "(1) Output delta — chain rule through a⁽ᴸ⁾ = φ(z⁽ᴸ⁾), elementwise:"
+                    },
+                    {
+                        "tex": "\\delta^{(L)} = \\nabla_{a^{(L)}}L \\,\\odot\\, \\varphi'(z^{(L)})"
+                    },
+                    {
+                        "note": "(2) Delta recursion — z⁽ˡ⁺¹⁾ depends on zⱼ⁽ˡ⁾ through every zₖ⁽ˡ⁺¹⁾:"
+                    },
+                    {
+                        "tex": "\\delta_j^{(l)} = \\sum_k \\frac{\\partial L}{\\partial z_k^{(l+1)}}\\,\\frac{\\partial z_k^{(l+1)}}{\\partial z_j^{(l)}} = \\sum_k \\delta_k^{(l+1)} W_{kj}^{(l+1)}\\,\\varphi'(z_j^{(l)})"
+                    },
+                    {
+                        "tex": "\\Longrightarrow\\; \\delta^{(l)} = \\big(W^{(l+1)\\top}\\delta^{(l+1)}\\big) \\odot \\varphi'(z^{(l)}) \\;\\blacksquare"
+                    },
+                    {
+                        "note": "(3) Weight gradient — an outer product — and (4) bias gradient:"
+                    },
+                    {
+                        "tex": "\\frac{\\partial L}{\\partial W^{(l)}} = \\delta^{(l)}\\,a^{(l-1)\\top}, \\qquad \\frac{\\partial L}{\\partial b^{(l)}} = \\delta^{(l)}"
+                    },
+                    {
+                        "note": "Sigmoid + cross-entropy output: δ⁽ᴸ⁾ = a⁽ᴸ⁾ − y — the same cancellation as in logistic regression."
+                    }
+                ]
             },
             {
                 "id": "intuition",
@@ -3211,25 +3270,23 @@
                     "Gibbs' inequality (derived below): KL(p‖q) ≥ 0 with equality iff p = q. Consequence: cross-entropy is minimized over q exactly at q = p — so a model trained to minimize cross-entropy is being pulled toward the true conditional distribution, not merely toward correct argmax labels.",
                     "MLE connection. With training labels forming empirical distribution p̂ and model q_θ, the average negative log-likelihood is −(1/n)Σᵢ log q_θ(yᵢ|xᵢ) = H(p̂, q_θ) (per conditioning point). Minimizing cross-entropy IS maximizing likelihood; the two vocabularies name one optimization."
                 ],
-                "code": {
-                    "language": "math",
-                    "lines": [
-                        "Gibbs' inequality:  KL(p‖q) ≥ 0, equality iff p = q.",
-                        "",
-                        "Use ln x ≤ x − 1 for x > 0 (equality iff x = 1)",
-                        "  — the tangent line to ln at x = 1 lies above ln everywhere.",
-                        "",
-                        "−KL(p‖q) = Σₓ p(x) ln(q(x)/p(x))",
-                        "         ≤ Σₓ p(x) (q(x)/p(x) − 1)        (apply the bound per term)",
-                        "         = Σₓ q(x) − Σₓ p(x)",
-                        "         = 1 − 1 = 0",
-                        "",
-                        "⟹ KL(p‖q) ≥ 0.  Equality needs q(x)/p(x) = 1 wherever p(x) > 0,",
-                        "i.e. p = q. ∎",
-                        "",
-                        "Corollary: argmin_q H(p, q) = argmin_q [H(p) + KL(p‖q)] = p."
-                    ]
-                }
+                "math": [
+                    {
+                        "note": "Gibbs' inequality: KL(p‖q) ≥ 0, with equality iff p = q. Use ln x ≤ x − 1 for x > 0 (the tangent line to ln at x = 1 lies above ln everywhere):"
+                    },
+                    {
+                        "tex": "\\begin{aligned} -\\operatorname{KL}(p\\,\\Vert\\,q) &= \\sum_x p(x)\\,\\ln\\frac{q(x)}{p(x)} \\\\ &\\le \\sum_x p(x)\\Big(\\frac{q(x)}{p(x)} - 1\\Big) && \\text{(apply the bound per term)} \\\\ &= \\sum_x q(x) - \\sum_x p(x) = 1 - 1 = 0 \\end{aligned}"
+                    },
+                    {
+                        "note": "So KL(p‖q) ≥ 0. Equality needs q(x)/p(x) = 1 wherever p(x) > 0, i.e. p = q. ∎"
+                    },
+                    {
+                        "note": "Corollary:"
+                    },
+                    {
+                        "tex": "\\operatorname*{argmin}_{q}\\; H(p,q) = \\operatorname*{argmin}_{q}\\;\\big[H(p) + \\operatorname{KL}(p\\,\\Vert\\,q)\\big] = p"
+                    }
+                ]
             },
             {
                 "id": "intuition",
@@ -3372,25 +3429,20 @@
                     "Skip-gram. Each word w gets two vectors: v_w as a center word, u_w as a context word. Given center c, the model scores each candidate context o by u_oᵀv_c and normalizes with a softmax over the vocabulary: p(o|c) = exp(u_oᵀv_c)/Σ_w exp(u_wᵀv_c). Training maximizes Σ log p(o|c) over observed (center, context) pairs from a sliding window.",
                     "The derivation below computes ∇_{v_c} of one pair's loss. The result — observed context vector minus the model's expected context vector — is the cleanest instance of a pattern that recurs in every softmax model, including the language models of the next module."
                 ],
-                "code": {
-                    "language": "math",
-                    "lines": [
-                        "Skip-gram gradient for one (c, o) pair:",
-                        "",
-                        "ℓ = −log p(o|c) = −u_oᵀv_c + log Σ_w exp(u_wᵀv_c)",
-                        "",
-                        "∇_{v_c} ℓ = −u_o + (1/Σ_w exp(u_wᵀv_c)) · Σ_w exp(u_wᵀv_c)·u_w",
-                        "         = −u_o + Σ_w p(w|c) u_w",
-                        "         = −u_o + E_{w∼p(·|c)}[u_w]",
-                        "",
-                        "⟹ ∇ℓ = (expected context under the model) − (observed context) ∎",
-                        "",
-                        "Gradient step: pull v_c toward the actual context's vector u_o,",
-                        "push it away from the average of what the model currently predicts.",
-                        "At the optimum, model expectation = data statistics — the same",
-                        "'moment matching' as p − y in logistic regression."
-                    ]
-                }
+                "math": [
+                    {
+                        "note": "Skip-gram gradient for one (c, o) pair:"
+                    },
+                    {
+                        "tex": "\\ell = -\\log p(o\\mid c) = -u_o^{\\top}v_c + \\log\\sum_{w}\\exp(u_w^{\\top}v_c)"
+                    },
+                    {
+                        "tex": "\\begin{aligned} \\nabla_{v_c}\\,\\ell &= -u_o + \\frac{\\sum_w \\exp(u_w^{\\top}v_c)\\,u_w}{\\sum_w \\exp(u_w^{\\top}v_c)} \\\\ &= -u_o + \\sum_w p(w\\mid c)\\,u_w = -u_o + \\mathbb{E}_{w\\sim p(\\cdot\\mid c)}[u_w] \\;\\blacksquare \\end{aligned}"
+                    },
+                    {
+                        "note": "So ∇ℓ = (expected context under the model) − (observed context). The gradient step pulls v_c toward the actual context's vector u_o and pushes it away from the average of what the model currently predicts. At the optimum, model expectation = data statistics — the same moment matching as p − y in logistic regression."
+                    }
+                ]
             },
             {
                 "id": "intuition",
@@ -3536,26 +3588,23 @@
                     "Training loss is the negative log of the factorization: L = −(1/T)Σ_t log p(x_t|x_<t) — exactly cross-entropy between the data's next-token distribution and the model's, so everything from information theory applies: minimizing it pulls the model toward the true conditional distribution.",
                     "Perplexity, derived below, is exp(L): the geometric-mean inverse probability of the data, interpretable as 'how many equally-likely choices per token' the model effectively faces. Decoding with temperature τ rescales logits before the softmax — τ → 0 recovers argmax (greedy), τ = 1 samples the model's own distribution, τ > 1 flattens it."
                 ],
-                "code": {
-                    "language": "math",
-                    "lines": [
-                        "Perplexity from average negative log-likelihood:",
-                        "",
-                        "L = −(1/T) Σ_t log p(x_t | x_<t)          (nats per token)",
-                        "",
-                        "PPL = exp(L) = exp(−(1/T) Σ_t log p_t)",
-                        "    = (Π_t p_t)^{−1/T}    — geometric-mean inverse probability",
-                        "",
-                        "Sanity check — uniform model over V tokens: p_t = 1/V always,",
-                        "  L = log V,  PPL = V:  the model is 'choosing among V options.'",
-                        "Perfect model: p_t = 1,  PPL = 1. ∎",
-                        "",
-                        "Temperature: p_τ(w) ∝ exp(z_w / τ)",
-                        "  τ → 0: mass collapses onto argmax (greedy)",
-                        "  τ = 1: the trained distribution",
-                        "  τ > 1: flatter, more adventurous — and less accurate"
-                    ]
-                }
+                "math": [
+                    {
+                        "note": "Perplexity from average negative log-likelihood (nats per token):"
+                    },
+                    {
+                        "tex": "L = -\\frac{1}{T}\\sum_{t}\\log p(x_t\\mid x_{<t}), \\qquad \\mathrm{PPL} = e^{L} = \\Big(\\prod_t p_t\\Big)^{-1/T}"
+                    },
+                    {
+                        "note": "— the geometric-mean inverse probability. Sanity checks: a uniform model over V tokens has p_t = 1/V, so L = log V and PPL = V ('choosing among V options'); a perfect model has p_t = 1 and PPL = 1. ∎"
+                    },
+                    {
+                        "note": "Temperature:"
+                    },
+                    {
+                        "tex": "p_{\\tau}(w) \\propto \\exp(z_w/\\tau): \\qquad \\tau\\to 0\\text{ — greedy argmax}, \\quad \\tau=1\\text{ — the trained distribution}, \\quad \\tau>1\\text{ — flatter, more adventurous}"
+                    }
+                ]
             },
             {
                 "id": "intuition",
@@ -3710,25 +3759,32 @@
                     "GAN. Generator G maps noise to samples; discriminator D estimates the probability its input is real. The minimax objective is min_G max_D E_{x~p_data}[log D(x)] + E_{z}[log(1 − D(G(z)))]. The derivation below finds the optimal discriminator in closed form: D*(x) = p_data(x)/(p_data(x) + p_g(x)) — at which point G's objective becomes (up to constants) the Jensen-Shannon divergence between p_data and p_g, minimized exactly when the generator matches the data.",
                     "Diffusion (conceptual level). Forward: add Gaussian noise over many steps until data becomes pure noise. Backward: train a network to predict the noise added at each step; generating means starting from noise and iteratively denoising. Training reduces to a simple regression — predict ε from the noisy input — which is why diffusion is stable where GANs are temperamental."
                 ],
-                "code": {
-                    "language": "math",
-                    "lines": [
-                        "ELBO derivation (Jensen's inequality route):",
-                        "",
-                        "log p(x) = log ∫ p(x|z)p(z) dz",
-                        "         = log E_{q(z|x)} [ p(x|z)p(z) / q(z|x) ]     (multiply/divide by q)",
-                        "         ≥ E_q [ log ( p(x|z)p(z) / q(z|x) ) ]          (Jensen: log concave)",
-                        "         = E_q[log p(x|z)] − E_q[log(q(z|x)/p(z))]",
-                        "         = E_q[log p(x|z)] − KL(q(z|x) ‖ p(z))   =: ELBO ∎",
-                        "(gap = KL(q(z|x) ‖ p(z|x)) ≥ 0: the bound is tight iff q is the true posterior)",
-                        "",
-                        "Optimal GAN discriminator:",
-                        "V(D) = ∫ [ p_data(x) log D(x) + p_g(x) log(1 − D(x)) ] dx",
-                        "Pointwise, maximize  a log t + b log(1−t):  d/dt = a/t − b/(1−t) = 0",
-                        "  ⟹ t* = a/(a+b),  i.e.  D*(x) = p_data(x)/(p_data(x) + p_g(x)) ∎",
-                        "At D*: V = 2·JSD(p_data ‖ p_g) − log 4 — minimized iff p_g = p_data."
-                    ]
-                }
+                "math": [
+                    {
+                        "note": "ELBO derivation (Jensen's inequality route):"
+                    },
+                    {
+                        "tex": "\\begin{aligned} \\log p(x) &= \\log\\!\\int p(x\\mid z)\\,p(z)\\,dz = \\log\\,\\mathbb{E}_{q(z\\mid x)}\\Big[\\frac{p(x\\mid z)\\,p(z)}{q(z\\mid x)}\\Big] && \\text{(multiply/divide by } q\\text{)} \\\\ &\\ge \\mathbb{E}_{q}\\Big[\\log\\frac{p(x\\mid z)\\,p(z)}{q(z\\mid x)}\\Big] && \\text{(Jensen: log concave)} \\\\ &= \\mathbb{E}_{q}\\big[\\log p(x\\mid z)\\big] - \\operatorname{KL}\\big(q(z\\mid x)\\,\\Vert\\,p(z)\\big) =: \\mathrm{ELBO} \\;\\blacksquare \\end{aligned}"
+                    },
+                    {
+                        "note": "Gap = KL(q(z|x) ‖ p(z|x)) ≥ 0: the bound is tight iff q is the true posterior."
+                    },
+                    {
+                        "note": "Optimal GAN discriminator:"
+                    },
+                    {
+                        "tex": "V(D) = \\int \\big[\\,p_{\\text{data}}(x)\\log D(x) + p_g(x)\\log(1-D(x))\\,\\big]\\,dx"
+                    },
+                    {
+                        "note": "Pointwise, maximize a log t + b log(1 − t):"
+                    },
+                    {
+                        "tex": "\\frac{d}{dt}\\big[a\\log t + b\\log(1-t)\\big] = \\frac{a}{t} - \\frac{b}{1-t} = 0 \\;\\Longrightarrow\\; t^* = \\frac{a}{a+b}, \\qquad D^*(x) = \\frac{p_{\\text{data}}(x)}{p_{\\text{data}}(x)+p_g(x)} \\;\\blacksquare"
+                    },
+                    {
+                        "note": "At D*: V = 2·JSD(p_data ‖ p_g) − log 4 — minimized iff p_g = p_data."
+                    }
+                ]
             },
             {
                 "id": "intuition",

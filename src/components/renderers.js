@@ -132,21 +132,19 @@
         const topics = chapter.items
           .map((moduleId, topicIndex) => {
             const module = moduleLookup.get(moduleId);
-            const status = appState.moduleStatus[moduleId] || "not-started";
             const title = module ? module.title : moduleId;
             const summary = module ? module.summary : "";
-            const meta = module ? `${module.level} - ${module.time}` : "";
+            const meta = module ? module.level : "";
             const href = `${root}module/?id=${encodeURIComponent(moduleId)}`;
             return `
               <li>
                 <a class="topic-row" href="${escapeHtml(href)}" data-open-module="${escapeHtml(moduleId)}">
-                  <span class="topic-index ${status === "complete" ? "done" : ""}">${topicIndex + 1}</span>
+                  <span class="topic-index">${topicIndex + 1}</span>
                   <span class="topic-copy">
                     <strong>${escapeHtml(title)}</strong>
                     <small>${escapeHtml(meta)}</small>
                     <em>${escapeHtml(summary)}</em>
                   </span>
-                  <span class="mini-status status-${escapeHtml(status)}">${escapeHtml(STATUS_LABELS[status])}</span>
                 </a>
               </li>
             `;
@@ -174,7 +172,6 @@
   }
 
   function renderModuleCard(module, sectionLabel, appState) {
-    const status = appState.moduleStatus[module.id] || "not-started";
     const bookmarked = appState.bookmarks.includes(module.id);
     const prerequisites = module.prerequisites.length
       ? `<p class="module-prereq">Prereq: ${module.prerequisites.map(escapeHtml).join(", ")}</p>`
@@ -196,17 +193,15 @@
         ${prerequisites}
         <div class="module-actions">
           <button class="complete-button" type="button" data-open-module="${escapeHtml(module.id)}">Open Module</button>
-          <select class="status-select" data-module-status="${escapeHtml(module.id)}" aria-label="Module status for ${escapeHtml(module.title)}">
-            ${statusOptions(status)}
-          </select>
-          <span class="time-pill">${escapeHtml(module.time)}</span>
         </div>
       </article>
     `;
   }
 
   function dateKey(date) {
-    return date.toISOString().slice(0, 10);
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${date.getFullYear()}-${month}-${day}`;
   }
 
   function entryTitle(entry, context) {
@@ -223,7 +218,7 @@
     const activityLog = Array.isArray(appState.activityLog) ? appState.activityLog : [];
     const activityByDay = {};
     activityLog.forEach((entry) => {
-      if (!entry.at) return;
+      if (entry.type !== "problem" || entry.status !== "complete" || !entry.at) return;
       const date = new Date(entry.at);
       if (Number.isNaN(date.getTime())) return;
       const key = dateKey(date);
@@ -248,7 +243,7 @@
         const key = dateKey(date);
         const count = activityByDay[key] || 0;
         const level = Math.min(count, 4);
-        return `<span class="activity-square level-${level}" title="${escapeHtml(key)}: ${escapeHtml(count)} activities"></span>`;
+        return `<span class="activity-square level-${level}" title="${escapeHtml(key)}: ${escapeHtml(count)} problem${count === 1 ? "" : "s"} solved"></span>`;
       })
       .join("");
 
@@ -256,13 +251,12 @@
     const recentList = recent.length
       ? recent
           .map((entry) => {
-            const status = STATUS_LABELS[entry.status] || entry.status || "Updated";
             const type = entry.type === "problem" ? "Practice" : entry.type === "module" ? "Module" : "Contest";
             const date = entry.at ? new Date(entry.at).toLocaleDateString() : "";
             return `
               <li>
                 <strong>${escapeHtml(type)}: ${escapeHtml(entryTitle(entry, context))}</strong>
-                <span>${escapeHtml(status)}${date ? ` - ${escapeHtml(date)}` : ""}</span>
+                <span>${escapeHtml(date)}</span>
               </li>
             `;
           })
@@ -302,7 +296,7 @@
             (module) => `
               <button class="queue-item" type="button" data-open-module="${escapeHtml(module.id)}">
                 <strong>${escapeHtml(module.title)}</strong>
-                <span>${escapeHtml(module.level)} - ${escapeHtml(module.time)}</span>
+                <span>${escapeHtml(module.level)}</span>
               </button>
             `,
           )
@@ -354,7 +348,7 @@
       </div>
       <article class="dashboard-card activity-card">
         <div class="activity-head">
-          <h2>Activity</h2>
+          <h2>Problems solved</h2>
           <div class="activity-legend" aria-hidden="true">
             <span>Less</span>
             <i class="activity-square level-0"></i>
@@ -422,15 +416,26 @@
     const rawLines = typeof code === "object" && Array.isArray(code.lines) ? code.lines : String(code.body || code).split("\n");
     return `
       <div class="reader-code-block">
-        <div class="reader-code-title">
-          <span>${escapeHtml(language)}</span>
-          <strong>Implementation</strong>
-        </div>
+        <div class="reader-code-title"><span>${escapeHtml(language)}</span></div>
         <pre>${rawLines
           .map((line, index) => `<span><b>${escapeHtml(index + 1)}</b><code>${escapeHtml(line || " ")}</code></span>`)
           .join("")}</pre>
       </div>
     `;
+  }
+
+  function renderMathBlock(math) {
+    if (!Array.isArray(math) || !math.length) return "";
+    const blocks = math
+      .map((entry) => {
+        const note = entry && entry.note ? `<p class="reader-math-note">${escapeHtml(entry.note)}</p>` : "";
+        const tex = entry && entry.tex
+          ? `<div class="reader-math-display" data-tex="${escapeHtml(entry.tex)}"><code>${escapeHtml(entry.tex)}</code></div>`
+          : "";
+        return note + tex;
+      })
+      .join("");
+    return `<div class="reader-math">${blocks}</div>`;
   }
 
   function renderFocusProblem(problemId, problemLookup) {
@@ -496,6 +501,7 @@
         ${renderSectionList(section.steps, "reader-steps", true, "Steps")}
         ${section.note ? `<div class="reader-callout">${escapeHtml(section.note)}</div>` : ""}
         ${renderSectionLinks(section.links, root)}
+        ${renderMathBlock(section.math)}
         ${renderCodeBlock(section.code)}
         ${renderFocusProblem(section.focusProblem, problemLookup)}
         ${renderSimilarProblems(section.problems, problemLookup, root)}
@@ -504,46 +510,76 @@
   }
 
   function renderModuleReader(module, lesson, context) {
-    const status = context.appState.moduleStatus[module.id] || "not-started";
     const bookmarked = context.appState.bookmarks.includes(module.id);
     const relatedProblems = context.problems.filter((problem) => problem.moduleId === module.id);
     const problemLookup = new Map(context.problems.map((problem) => [problem.id, problem]));
     const section = context.ordering.sectionOrdering[module.section];
     const stageModules = section.chapters.flatMap((chapter) => chapter.items);
     const moduleIndex = stageModules.indexOf(module.id);
-    const completeInStage = stageModules.filter((moduleId) => context.appState.moduleStatus[moduleId] === "complete").length;
-    const stageProgress = stageModules.length ? Math.round((completeInStage / stageModules.length) * 100) : 0;
     const toc = lesson.sections
       .map((section) => `<a href="#lesson-${escapeHtml(section.id)}">${escapeHtml(section.title)}</a>`)
       .join("");
     const sections = lesson.sections
       .map((section) => renderLessonSection(section, problemLookup, context.root))
       .join("");
+    const logoMark = `
+      <svg class="reader-logo-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <linearGradient id="reader-logo-ring" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#2563eb"/>
+            <stop offset="1" stop-color="#06b6d4"/>
+          </linearGradient>
+        </defs>
+        <circle cx="32" cy="32" r="29" fill="#ffffff" stroke="url(#reader-logo-ring)" stroke-width="3"/>
+        <g stroke="#38bdf8" stroke-width="3" stroke-linecap="round">
+          <path d="M25 47 L16 30"/><path d="M25 47 L32 30"/><path d="M25 47 L48 30"/>
+          <path d="M39 47 L16 30"/><path d="M39 47 L32 30"/><path d="M39 47 L48 30"/>
+          <path d="M16 30 L32 16"/><path d="M32 30 L32 16"/><path d="M48 30 L32 16"/>
+        </g>
+        <g fill="#ffffff" stroke="#0284c7" stroke-width="2">
+          <circle cx="25" cy="47" r="3.4"/><circle cx="39" cy="47" r="3.4"/><circle cx="16" cy="30" r="3.4"/>
+          <circle cx="32" cy="30" r="3.4"/><circle cx="48" cy="30" r="3.4"/><circle cx="32" cy="16" r="3.4"/>
+        </g>
+      </svg>
+    `;
     const sidebarChapters = section.chapters
       .map(
         (chapter) => `
-          <section class="reader-nav-chapter">
-            <h3>${escapeHtml(chapter.name)}</h3>
+          <details class="reader-chapter ${chapter.items.includes(module.id) ? "active" : ""}" open>
+            <summary>${escapeHtml(chapter.name)}</summary>
             <ol>
               ${chapter.items
                 .map((moduleId) => {
                   const item = context.moduleLookup.get(moduleId);
-                  const itemStatus = context.appState.moduleStatus[moduleId] || "not-started";
-                  const active = moduleId === module.id ? "active" : "";
+                  const active = moduleId === module.id;
                   return `
-                    <li>
-                      <a class="${active}" href="${escapeHtml(`${context.root || ""}module/?id=${encodeURIComponent(moduleId)}`)}" data-open-module="${escapeHtml(moduleId)}">
-                        <span class="reader-nav-dot status-${escapeHtml(itemStatus)}" aria-hidden="true"></span>
-                        <span>${escapeHtml(item ? item.title : moduleId)}</span>
+                    <li class="${active ? "active" : ""}">
+                      <a class="${active ? "active" : ""}" href="${escapeHtml(`${context.root || ""}module/?id=${encodeURIComponent(moduleId)}`)}" data-open-module="${escapeHtml(moduleId)}">
+                        <span class="reader-nav-dot" aria-hidden="true"></span>
+                        <span class="reader-nav-title">${escapeHtml(item ? item.title : moduleId)}</span>
                       </a>
                     </li>
                   `;
                 })
                 .join("")}
             </ol>
-          </section>
+          </details>
         `,
       )
+      .join("");
+    const stageMenu = context.ordering.sections
+      .map((stageId) => {
+        const stage = context.ordering.sectionOrdering[stageId];
+        if (!stage) return "";
+        const firstChapter = stage.chapters.find((chapter) => chapter.items.length);
+        const firstModule = firstChapter ? firstChapter.items[0] : "";
+        const active = stageId === module.section;
+        return `
+          <a class="${active ? "active" : ""}" href="${escapeHtml(`${context.root || ""}module/?id=${encodeURIComponent(firstModule)}`)}" data-open-module="${escapeHtml(firstModule)}">
+            ${escapeHtml(stage.label)}
+          </a>
+        `;
+      })
       .join("");
     const outcomes = module.outcomes
       .map((outcome) => `<li>${escapeHtml(outcome)}</li>`)
@@ -575,12 +611,6 @@
           .join("")
       : `<p class="muted-copy">No linked practice yet. Add problems in content/problems.js or content/problemBank.</p>`;
 
-    const prevButton = context.prev
-      ? `<a class="reader-step-link" href="${escapeHtml(`${context.root || ""}module/?id=${encodeURIComponent(context.prev.id)}`)}" data-open-module="${escapeHtml(context.prev.id)}">← Prev</a>`
-      : `<span></span>`;
-    const nextButton = context.next
-      ? `<a class="reader-step-link" href="${escapeHtml(`${context.root || ""}module/?id=${encodeURIComponent(context.next.id)}`)}" data-open-module="${escapeHtml(context.next.id)}">Next →</a>`
-      : `<span></span>`;
     const pageNav = `
       <nav class="reader-pagenav" aria-label="Module navigation">
         ${
@@ -603,54 +633,54 @@
     `;
 
     return `
-      <aside class="reader-left-nav">
-        <a class="reader-logo" href="${escapeHtml(context.root || "../")}index.html">
-          <img class="brand-mark" src="${escapeHtml(context.root || "../")}public/assets/logo.svg" alt="" aria-hidden="true" width="36" height="36" />
-          <strong>USAAIO Guide</strong>
-        </a>
-        <div class="reader-stage-select">${escapeHtml(section.label)}</div>
-        <nav class="reader-stage-nav" aria-label="${escapeHtml(section.label)} modules">${sidebarChapters}</nav>
-        <div class="reader-left-footer">
-          <a href="${escapeHtml(`${context.root || ""}problems/`)}">Problems</a>
-          <a href="${escapeHtml(`${context.root || ""}contact/`)}">Contact Us</a>
+      <aside class="reader-sidenav" aria-label="${escapeHtml(section.label)} modules">
+        <div class="reader-nav-top">
+          <a class="reader-logo" href="${escapeHtml(`${context.root || "../"}dashboard/`)}">
+            ${logoMark}
+            <strong>USAAIO Guide</strong>
+          </a>
+          <button class="reader-nav-toggle" type="button" data-reader-nav aria-label="Collapse sidebar" title="Collapse sidebar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <details class="reader-stage">
+          <summary>${escapeHtml(section.label)}</summary>
+          <div class="reader-stage-menu">${stageMenu}</div>
+        </details>
+        <div class="reader-nav-scroll">
+          ${sidebarChapters}
+        </div>
+        <div class="reader-nav-footer">
+          <a href="${escapeHtml(`${context.root || ""}problems/`)}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Problems
+          </a>
+          <a href="${escapeHtml(`${context.root || ""}contact/`)}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Contact Us
+          </a>
         </div>
       </aside>
+      <button class="reader-nav-fab" type="button" data-reader-nav aria-label="Open sidebar" title="Open sidebar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
       <article class="reader-article">
-        <div class="reader-topbar">
-          ${prevButton}
-          <nav class="reader-breadcrumb" aria-label="Breadcrumb">
-            <a href="${escapeHtml(`${context.root || ""}index.html`)}">Home</a>
-            <span>&rsaquo;</span>
-            <a href="${escapeHtml(`${context.root || ""}${section.route}`)}">${escapeHtml(section.label)}</a>
-            <span>&rsaquo;</span>
-            <span>${escapeHtml(module.title)}</span>
-          </nav>
-          ${nextButton}
-        </div>
         <header class="reader-head">
-          <div class="reader-head-main">
-            <h1>${escapeHtml(module.title)}</h1>
-            <p class="reader-lede">${escapeHtml(module.summary)}</p>
-            <div class="reader-meta">
-              <span class="reader-chip accent">${escapeHtml(module.level)}</span>
-              <span class="reader-chip">${escapeHtml(module.time)}</span>
-              <span class="reader-chip">Module ${escapeHtml(moduleIndex + 1)} of ${escapeHtml(stageModules.length)} · ${escapeHtml(section.label)}</span>
-            </div>
-          </div>
-          <div class="reader-head-side">
-            <select class="status-select full" data-module-status="${escapeHtml(module.id)}">${statusOptions(status)}</select>
+          <p class="reader-kicker">${escapeHtml(section.label)} · Module ${escapeHtml(moduleIndex + 1)} of ${escapeHtml(stageModules.length)}</p>
+          <h1>${escapeHtml(module.title)}</h1>
+          <p class="reader-lede">${escapeHtml(module.summary)}</p>
+          <div class="reader-toolbar">
+            <span class="reader-chip accent">${escapeHtml(module.level)}</span>
+            <span class="reader-toolbar-gap" aria-hidden="true"></span>
             <button class="bookmark-button ${bookmarked ? "active" : ""}" type="button" data-bookmark-module="${escapeHtml(module.id)}">
-              ${bookmarked ? "★ Bookmarked" : "☆ Bookmark"}
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21 12 17 5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z" fill="${bookmarked ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+              ${bookmarked ? "Saved" : "Save"}
             </button>
           </div>
         </header>
-        <div class="reader-stage-progress" aria-label="${escapeHtml(section.label)} progress">
-          <div class="meter-track"><span class="meter-fill" style="width: ${escapeHtml(stageProgress)}%"></span></div>
-          <b>${escapeHtml(completeInStage)}/${escapeHtml(stageModules.length)} ${escapeHtml(section.label)} modules complete</b>
-        </div>
         <section class="reader-section" id="lesson-outcomes">
           <h2>Learning Outcomes</h2>
-          <ul>${outcomes}</ul>
+          <ul class="reader-key-list">${outcomes}</ul>
         </section>
         ${sections}
         <section class="reader-section" id="lesson-practice-problems">
@@ -682,7 +712,7 @@
       const section = context.ordering.sectionOrdering[module.section];
       return {
         title: module.title,
-        meta: `${section ? section.label : module.section} · ${module.time}`,
+        meta: `${section ? section.label : module.section} · ${module.level}`,
         href: `${context.root || ""}module/?id=${encodeURIComponent(module.id)}`,
         external: false,
       };

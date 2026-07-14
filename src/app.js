@@ -206,7 +206,7 @@
         results.push({
           type: "module",
           title: module.title,
-          meta: `${section.label} - ${module.level} - ${module.time}`,
+          meta: `${section.label} - ${module.level}`,
           body: module.summary,
           href: `${localPath("module/")}?id=${encodeURIComponent(module.id)}`,
           score,
@@ -409,6 +409,26 @@
     if (els.clearPlan) els.clearPlan.hidden = state.appState.plan.length === 0;
   }
 
+  const READER_NAV_KEY = "usaaio-reader-nav-collapsed";
+
+  function readerNavCollapsed() {
+    try {
+      return localStorage.getItem(READER_NAV_KEY) === "1";
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function renderReaderMath() {
+    if (!window.katex || !els.moduleReader) return;
+    els.moduleReader.querySelectorAll(".reader-math-display[data-tex]").forEach((element) => {
+      window.katex.render(element.getAttribute("data-tex"), element, {
+        displayMode: true,
+        throwOnError: false,
+      });
+    });
+  }
+
   function renderReader() {
     if (!els.moduleReader) return;
     const module = moduleLookup.get(state.selectedModuleId) || moduleOrder[0];
@@ -419,6 +439,7 @@
     }
     const sectionLabel = ordering.sectionOrdering[module.section].label;
     const lesson = lessons[module.id] || defaultLessonFor(module);
+    els.moduleReader.classList.toggle("nav-collapsed", readerNavCollapsed());
     els.moduleReader.innerHTML = renderers.renderModuleReader(module, lesson, {
       sectionLabel,
       appState: state.appState,
@@ -429,6 +450,8 @@
       next: findNeighbors(module.id).next,
       root,
     });
+    renderReaderMath();
+    initTocSpy();
     document.title = `${module.title} | USAAIO Guide`;
   }
 
@@ -544,6 +567,17 @@
   }
 
   document.addEventListener("click", (event) => {
+    const readerNavToggle = event.target.closest("[data-reader-nav]");
+    if (readerNavToggle && els.moduleReader) {
+      const collapsed = els.moduleReader.classList.toggle("nav-collapsed");
+      try {
+        localStorage.setItem(READER_NAV_KEY, collapsed ? "1" : "0");
+      } catch (error) {
+        /* private browsing */
+      }
+      return;
+    }
+
     const moduleButton = event.target.closest("[data-open-module]");
     if (moduleButton) {
       event.preventDefault();
@@ -752,14 +786,14 @@
   }
 
   document.addEventListener("click", (event) => {
-    document.querySelectorAll(".nav-menu[open]").forEach((menu) => {
+    document.querySelectorAll(".nav-menu[open], .reader-stage[open]").forEach((menu) => {
       if (!menu.contains(event.target)) menu.removeAttribute("open");
     });
   });
 
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
-    document.querySelectorAll(".nav-menu[open]").forEach((menu) => menu.removeAttribute("open"));
+    document.querySelectorAll(".nav-menu[open], .reader-stage[open]").forEach((menu) => menu.removeAttribute("open"));
     if (els.navLinks && els.navLinks.classList.contains("open")) {
       els.navLinks.classList.remove("open");
       if (els.navToggle) els.navToggle.setAttribute("aria-expanded", "false");
@@ -970,8 +1004,14 @@
     });
   }
 
+  let tocSpyObserver = null;
+
   function initTocSpy() {
     if (page !== "module" || !("IntersectionObserver" in window)) return;
+    if (tocSpyObserver) {
+      tocSpyObserver.disconnect();
+      tocSpyObserver = null;
+    }
     const sections = document.querySelectorAll(".reader-section[id]");
     const tocLinks = new Map(
       [...document.querySelectorAll(".article-toc a")].map((link) => [link.getAttribute("href"), link]),
@@ -991,10 +1031,10 @@
       { rootMargin: "-15% 0px -70% 0px" },
     );
     sections.forEach((section) => observer.observe(section));
+    tocSpyObserver = observer;
   }
 
   renderAll();
   initHeroCanvas();
   initScrollReveal();
-  initTocSpy();
 })();
