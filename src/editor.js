@@ -4,7 +4,7 @@
   const root = document.body.dataset.root || "";
   const params = new URLSearchParams(window.location.search);
   const notebookId = (params.get("nb") || "").replace(/[^a-z0-9-]/g, "");
-  const DRAFT_KEY = `usaaio-editor-draft-v1:${notebookId}`;
+  const DRAFT_KEY = `usaaio-editor-draft-v2:${notebookId}`;
   const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
 
   const els = {
@@ -16,7 +16,6 @@
     empty: document.querySelector("#editorEmptyState"),
     kernel: document.querySelector("#kernelStatus"),
     runAll: document.querySelector("#runAllBtn"),
-    addCell: document.querySelector("#addCellBtn"),
     reset: document.querySelector("#resetBtn"),
     download: document.querySelector("#downloadBtn"),
   };
@@ -112,8 +111,10 @@
     const lines = md.split("\n");
     const out = [];
     let inCode = false;
+    let codeLang = "";
     let codeBuf = [];
     let listBuf = [];
+    let orderedBuf = [];
     let paraBuf = [];
 
     function inline(text) {
@@ -135,18 +136,25 @@
         out.push(`<ul>${listBuf.map((item) => `<li>${inline(item)}</li>`).join("")}</ul>`);
         listBuf = [];
       }
+      if (orderedBuf.length) {
+        out.push(`<ol>${orderedBuf.map((item) => `<li>${inline(item)}</li>`).join("")}</ol>`);
+        orderedBuf = [];
+      }
     }
 
     for (const line of lines) {
       if (line.trim().startsWith("```")) {
         if (inCode) {
-          out.push(`<pre class="md-code"><code>${escapeHtml(codeBuf.join("\n"))}</code></pre>`);
+          const body = codeBuf.join("\n");
+          const html = codeLang === "python" ? highlightPython(body) : escapeHtml(body);
+          out.push(`<pre class="md-code"><code>${html}</code></pre>`);
           codeBuf = [];
           inCode = false;
         } else {
           flushPara();
           flushList();
           inCode = true;
+          codeLang = line.trim().slice(3).trim().toLowerCase();
         }
         continue;
       }
@@ -168,6 +176,12 @@
         listBuf.push(listItem[1]);
         continue;
       }
+      const orderedItem = line.match(/^\s*\d+[.)]\s+(.*)$/);
+      if (orderedItem) {
+        flushPara();
+        orderedBuf.push(orderedItem[1]);
+        continue;
+      }
       if (!line.trim()) {
         flushPara();
         flushList();
@@ -176,6 +190,10 @@
       if (listBuf.length) {
         // continuation of the previous bullet
         listBuf[listBuf.length - 1] += ` ${line.trim()}`;
+        continue;
+      }
+      if (orderedBuf.length) {
+        orderedBuf[orderedBuf.length - 1] += ` ${line.trim()}`;
         continue;
       }
       paraBuf.push(line.trim());
@@ -243,7 +261,18 @@
       if (cell.type === "markdown") {
         const body = document.createElement("div");
         body.className = "editor-md";
-        body.innerHTML = renderMarkdown(cell.source);
+        if (/^##\s+Solution\b/.test(cell.source.trim())) {
+          // Spoiler-protect the solution: collapsed until the student opts in.
+          const inner = renderMarkdown(cell.source.trim().replace(/^##\s+Solution[^\n]*\n?/, ""));
+          body.innerHTML = `
+            <details class="editor-solution">
+              <summary>Solution — try the problem before peeking</summary>
+              ${inner}
+            </details>
+          `;
+        } else {
+          body.innerHTML = renderMarkdown(cell.source);
+        }
         main.appendChild(body);
       } else {
         const runBtn = document.createElement("button");
@@ -439,14 +468,6 @@
 
   /* --------------------------------- actions ------------------------------- */
 
-  function addCodeCell() {
-    cells.push({ type: "code", source: "# scratch cell\n" });
-    saveDraft();
-    renderCells();
-    const added = els.cells.querySelector(`[data-index="${cells.length - 1}"] textarea`);
-    if (added) added.focus();
-  }
-
   function resetNotebook() {
     if (!originalNotebook) return;
     const confirmed = window.confirm("Reset the notebook to the original problem? Your edits in this browser will be discarded.");
@@ -526,7 +547,6 @@
     renderCells();
 
     if (els.runAll) els.runAll.addEventListener("click", runAll);
-    if (els.addCell) els.addCell.addEventListener("click", addCodeCell);
     if (els.reset) els.reset.addEventListener("click", resetNotebook);
     if (els.download) els.download.addEventListener("click", downloadNotebook);
   }
