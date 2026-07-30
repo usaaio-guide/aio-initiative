@@ -879,7 +879,7 @@
                   const active = moduleId === module.id;
                   return `
                     <li class="${active ? "active" : ""}">
-                      <a class="${active ? "active" : ""}" href="${escapeHtml(`${context.root || ""}module/?id=${encodeURIComponent(moduleId)}`)}" data-open-module="${escapeHtml(moduleId)}">
+                      <a class="${active ? "active" : ""}" href="${escapeHtml(`${context.root || ""}module/?id=${encodeURIComponent(moduleId)}`)}" data-open-module="${escapeHtml(moduleId)}"${active ? ` aria-current="page"` : ""}>
                         <span class="reader-nav-dot" aria-hidden="true"></span>
                         <span class="reader-nav-title">${escapeHtml(item ? item.title : moduleId)}</span>
                       </a>
@@ -960,6 +960,7 @@
           </a>
         </div>
       </aside>
+      <button class="reader-nav-backdrop" type="button" data-reader-nav aria-controls="reader-sidenav" aria-expanded="true" aria-label="Close contents"></button>
       <button class="reader-nav-fab" type="button" data-reader-nav aria-controls="reader-sidenav" aria-expanded="true" aria-label="Open sidebar" title="Open sidebar">
         Contents
       </button>
@@ -971,7 +972,7 @@
           <div class="reader-toolbar">
             <span class="reader-chip accent">${escapeHtml(module.level)}</span>
             <span class="reader-toolbar-gap" aria-hidden="true"></span>
-            <button class="bookmark-button ${bookmarked ? "active" : ""}" type="button" data-bookmark-module="${escapeHtml(module.id)}">
+            <button class="bookmark-button ${bookmarked ? "active" : ""}" type="button" data-bookmark-module="${escapeHtml(module.id)}" aria-pressed="${bookmarked ? "true" : "false"}">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21 12 17 5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z" fill="${bookmarked ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
               ${bookmarked ? "Saved" : "Save"}
             </button>

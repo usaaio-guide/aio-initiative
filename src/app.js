@@ -493,14 +493,29 @@
 
   const READER_NAV_KEY = "usaaio-reader-nav-collapsed";
 
+  function readerNavStorageKey() {
+    return window.matchMedia("(max-width: 760px)").matches ? `${READER_NAV_KEY}-mobile` : `${READER_NAV_KEY}-desktop`;
+  }
+
   function readerNavCollapsed() {
     try {
-      const stored = localStorage.getItem(READER_NAV_KEY);
+      const stored = localStorage.getItem(readerNavStorageKey());
       if (stored !== null) return stored === "1";
       return window.matchMedia("(max-width: 760px)").matches;
     } catch (error) {
       return window.matchMedia("(max-width: 760px)").matches;
     }
+  }
+
+  function setReaderNavCollapsed(collapsed) {
+    if (!els.moduleReader) return;
+    els.moduleReader.classList.toggle("nav-collapsed", collapsed);
+    try {
+      localStorage.setItem(readerNavStorageKey(), collapsed ? "1" : "0");
+    } catch (error) {
+      /* private browsing */
+    }
+    syncReaderNavAccessibility();
   }
 
   function renderReaderMath() {
@@ -698,7 +713,7 @@
     if (readerNavToggle && els.moduleReader) {
       const collapsed = els.moduleReader.classList.toggle("nav-collapsed");
       try {
-        localStorage.setItem(READER_NAV_KEY, collapsed ? "1" : "0");
+        localStorage.setItem(readerNavStorageKey(), collapsed ? "1" : "0");
       } catch (error) {
         /* private browsing */
       }
@@ -709,6 +724,9 @@
     const moduleButton = event.target.closest("[data-open-module]");
     if (moduleButton) {
       event.preventDefault();
+      if (window.matchMedia("(max-width: 760px)").matches && moduleButton.closest(".reader-sidenav")) {
+        setReaderNavCollapsed(true);
+      }
       openModule(moduleButton.dataset.openModule);
       return;
     }
@@ -986,7 +1004,21 @@
       els.navLinks.classList.remove("open");
       if (els.navToggle) els.navToggle.setAttribute("aria-expanded", "false");
     }
+    if (
+      els.moduleReader &&
+      window.matchMedia("(max-width: 760px)").matches &&
+      !els.moduleReader.classList.contains("nav-collapsed")
+    ) {
+      setReaderNavCollapsed(true);
+    }
   });
+
+  if (els.moduleReader) {
+    const readerBreakpoint = window.matchMedia("(max-width: 760px)");
+    readerBreakpoint.addEventListener?.("change", () => {
+      setReaderNavCollapsed(readerNavCollapsed());
+    });
+  }
 
   if (els.plannerSearch) {
     els.plannerSearch.addEventListener("input", (event) => {
