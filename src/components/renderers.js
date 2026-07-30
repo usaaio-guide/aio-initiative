@@ -185,6 +185,49 @@
     `;
   }
 
+  function renderCurriculumMap(ordering, moduleLookup, appState, root = "") {
+    return ordering.sections
+      .map((sectionId) => {
+        const section = ordering.sectionOrdering[sectionId];
+        const chapters = section.chapters
+          .map((chapter) => {
+            const modules = chapter.items
+              .map((moduleId, index) => {
+                const module = moduleLookup.get(moduleId);
+                if (!module) return "";
+                const status = appState.moduleStatus[moduleId] || "not-started";
+                return `
+                  <li>
+                    <a href="${escapeHtml(`${root}module/?id=${encodeURIComponent(moduleId)}`)}" data-open-module="${escapeHtml(moduleId)}">
+                      <span class="curriculum-code">${escapeHtml(String(index + 1).padStart(2, "0"))}</span>
+                      <span>${escapeHtml(module.title)}</span>
+                      <i class="curriculum-status ${escapeHtml(status)}" aria-label="${escapeHtml(STATUS_LABELS[status])}"></i>
+                    </a>
+                  </li>
+                `;
+              })
+              .join("");
+            return `
+              <section class="curriculum-chapter">
+                <h3>${escapeHtml(chapter.name)}</h3>
+                <ol>${modules}</ol>
+              </section>
+            `;
+          })
+          .join("");
+        return `
+          <article class="curriculum-stage">
+            <header>
+              <span>${escapeHtml(section.label)}</span>
+              <a href="${escapeHtml(`${root}${section.route}`)}">View stage</a>
+            </header>
+            ${chapters}
+          </article>
+        `;
+      })
+      .join("");
+  }
+
   function dateKey(date) {
     const month = String(date.getMonth() + 1).padStart(2, "0");
     const day = String(date.getDate()).padStart(2, "0");
@@ -272,103 +315,75 @@
 
   function renderDashboard(stats, nextModules, bookmarkedModules, recentRuns, appState, context) {
     const lastModule = context.moduleLookup.get(appState.lastModuleId);
-    const continueModule = lastModule || nextModules[0] || context.moduleOrder[0];
-    const activity = buildActivity(appState, context);
+    const lastModuleIncomplete =
+      lastModule && (appState.moduleStatus[lastModule.id] || "not-started") !== "complete";
+    const continueModule = (lastModuleIncomplete ? lastModule : null) || nextModules[0] || lastModule || context.moduleOrder[0];
     const modulePercent = stats.modules.total ? Math.round((stats.modules.complete / stats.modules.total) * 100) : 0;
     const problemPercent = stats.problems.total ? Math.round((stats.problems.complete / stats.problems.total) * 100) : 0;
-
-    const upNext = nextModules.length
-      ? nextModules
-          .map(
-            (module) => `
-              <button class="queue-item" type="button" data-open-module="${escapeHtml(module.id)}">
-                <strong>${escapeHtml(module.title)}</strong>
-                <span>${escapeHtml(module.level)}</span>
-              </button>
-            `,
-          )
-          .join("")
-      : `<p class="muted-copy">All modules complete.</p>`;
-
-    const bookmarkList = bookmarkedModules.length
+    const continueStatus = appState.moduleStatus[continueModule.id] || "not-started";
+    const continuePercent = continueStatus === "complete" ? 100 : continueStatus === "in-progress" ? 36 : 0;
+    const coverage = context.ordering.sections
+      .map((sectionId) => {
+        const section = context.ordering.sectionOrdering[sectionId];
+        const ids = section.chapters.flatMap((chapter) => chapter.items);
+        const counts = countStatuses(ids, appState.moduleStatus);
+        const percent = counts.total ? Math.round((counts.complete / counts.total) * 100) : 0;
+        return `
+          <li>
+            <a href="${escapeHtml(`${context.root}${section.route}`)}">
+              <span>${escapeHtml(section.label)}</span>
+              <span class="progress-line"><i style="width:${escapeHtml(percent)}%"></i></span>
+              <b>${escapeHtml(counts.complete)}/${escapeHtml(counts.total)}</b>
+            </a>
+          </li>
+        `;
+      })
+      .join("");
+    const bookmarks = bookmarkedModules.length
       ? bookmarkedModules
           .slice(0, 4)
-          .map(
-            (module) => `
-              <button class="queue-item compact" type="button" data-open-module="${escapeHtml(module.id)}">
-                <strong>${escapeHtml(module.title)}</strong>
-              </button>
-            `,
-          )
+          .map((module) => `<a href="${escapeHtml(`${context.root}module/?id=${encodeURIComponent(module.id)}`)}" data-open-module="${escapeHtml(module.id)}">${escapeHtml(module.title)}</a>`)
           .join("")
-      : `<p class="muted-copy">No bookmarks yet.</p>`;
-
-    const runList = recentRuns.length
-      ? recentRuns
-          .slice(0, 4)
-          .map(
-            (run) => `
-              <li>
-                <strong>${escapeHtml(run.title)}</strong>
-                <span>${escapeHtml(run.score)} checked - ${escapeHtml(new Date(run.completedAt).toLocaleDateString())}</span>
-              </li>
-            `,
-          )
-          .join("")
-      : `<li><span>No contest attempts yet.</span></li>`;
+      : `<span>No saved notes.</span>`;
 
     return `
-      <section class="dash-hero">
+      <header class="progress-head">
+        <p class="page-kicker">Stored in this browser</p>
+        <h1>Progress</h1>
+      </header>
+      <section class="progress-continue">
         <div>
-          <h1>Welcome back</h1>
-          <p>Your last opened module is "${escapeHtml(continueModule.title)}".</p>
+          <small>Continue</small>
+          <h2>${escapeHtml(continueModule.title)}</h2>
         </div>
-        <button class="dashboard-continue" type="button" data-open-module="${escapeHtml(continueModule.id)}">
-          Continue learning
-        </button>
+        <div class="progress-continue-meter">
+          <span><i style="width:${escapeHtml(continuePercent)}%"></i></span>
+          <b>${escapeHtml(continuePercent)}%</b>
+        </div>
+        <button type="button" data-open-module="${escapeHtml(continueModule.id)}">Open note</button>
       </section>
-      <div class="kpi-grid">
-        ${kpiTile("Modules completed", stats.modules.complete, stats.modules.total, modulePercent)}
-        ${kpiTile("Problems completed", stats.problems.complete, stats.problems.total, problemPercent)}
-        ${kpiTile("Day streak", activity.streak, "", null)}
-        ${kpiTile("Bookmarks", bookmarkedModules.length, "", null)}
-      </div>
-      <article class="dashboard-card activity-card">
-        <div class="activity-head">
-          <h2>Problems solved</h2>
-          <div class="activity-legend" aria-hidden="true">
-            <span>Less</span>
-            <i class="activity-square level-0"></i>
-            <i class="activity-square level-1"></i>
-            <i class="activity-square level-2"></i>
-            <i class="activity-square level-3"></i>
-            <i class="activity-square level-4"></i>
-            <span>More</span>
-          </div>
-        </div>
-        <div class="activity-scroll">
-          <div class="activity-months"><span>${activity.monthLabels}</span></div>
-          <div class="activity-heatmap" aria-label="Recent activity by day">${activity.squares}</div>
-        </div>
-      </article>
-      <div class="dashboard-list-grid">
-        <article class="dashboard-card dash-next">
-          <h2>Up next</h2>
-          <div class="queue-list">${upNext}</div>
+      <section class="progress-totals" aria-label="Completion totals">
+        <article>
+          <small>Notes completed</small>
+          <strong>${escapeHtml(stats.modules.complete)}<span> / ${escapeHtml(stats.modules.total)}</span></strong>
+          <div class="progress-line"><i style="width:${escapeHtml(modulePercent)}%"></i></div>
         </article>
-        <article class="dashboard-card activity-details">
-          <h2>Recent activity</h2>
-          <ul>${activity.recentList}</ul>
+        <article>
+          <small>Problems solved</small>
+          <strong>${escapeHtml(stats.problems.complete)}<span> / ${escapeHtml(stats.problems.total)}</span></strong>
+          <div class="progress-line"><i style="width:${escapeHtml(problemPercent)}%"></i></div>
         </article>
-        <article class="dashboard-card">
-          <h2>Bookmarks</h2>
-          <div class="queue-list">${bookmarkList}</div>
+      </section>
+      <section class="progress-details">
+        <article>
+          <h2>Coverage</h2>
+          <ul class="coverage-list">${coverage}</ul>
         </article>
-        <article class="dashboard-card">
-          <h2>Recent contest runs</h2>
-          <ul class="run-list">${runList}</ul>
+        <article>
+          <h2>Saved notes</h2>
+          <div class="saved-note-list">${bookmarks}</div>
         </article>
-      </div>
+      </section>
     `;
   }
 
@@ -479,6 +494,348 @@
     return `<div class="reader-similar-stack">${cards}</div>`;
   }
 
+  const MODEL_PLATES = {
+    "linear-regression": {
+      index: "01",
+      title: "Linear regression",
+      caption: "A straight-line model chooses the coefficients that make the squared vertical residuals as small as possible.",
+      profile: [
+        ["Task", "Predict a number"],
+        ["Learns", "Weights + intercept"],
+        ["Geometry", "Line or hyperplane"],
+        ["Watch", "Outliers + curvature"],
+      ],
+      svg: `
+        <svg class="model-plate-svg" viewBox="0 0 720 330" role="img" aria-label="Scatter plot with a fitted regression line and residuals">
+          <g class="model-grid">
+            <path d="M76 42V274M76 274H674" />
+            <path d="M76 216H674M76 158H674M76 100H674M196 42V274M316 42V274M436 42V274M556 42V274" />
+          </g>
+          <g class="model-residuals">
+            <path d="M166 225V240M242 194V177M325 164V183M404 139V120M492 108V126M581 78V63" />
+          </g>
+          <path class="model-primary-line" d="M104 252L640 50" />
+          <g class="model-points">
+            <circle cx="124" cy="244" r="6" /><circle cx="166" cy="225" r="6" /><circle cx="205" cy="203" r="6" />
+            <circle cx="242" cy="194" r="6" /><circle cx="281" cy="184" r="6" /><circle cx="325" cy="164" r="6" />
+            <circle cx="366" cy="146" r="6" /><circle cx="404" cy="139" r="6" /><circle cx="448" cy="114" r="6" />
+            <circle cx="492" cy="108" r="6" /><circle cx="538" cy="91" r="6" /><circle cx="581" cy="78" r="6" />
+            <circle cx="622" cy="54" r="6" />
+          </g>
+          <g class="model-labels">
+            <text x="76" y="307">INPUT x</text>
+            <text x="674" y="307" text-anchor="end">PREDICTION ŷ = wx + b</text>
+            <text x="475" y="81">BEST FIT</text>
+            <text x="411" y="149">RESIDUAL</text>
+          </g>
+        </svg>
+      `,
+    },
+    "logistic-regression": {
+      index: "02",
+      title: "Logistic regression",
+      caption: "A linear score passes through a sigmoid, turning distance from the decision boundary into a probability.",
+      profile: [
+        ["Task", "Classify"],
+        ["Learns", "Weights + intercept"],
+        ["Geometry", "Linear boundary"],
+        ["Watch", "Overconfident extremes"],
+      ],
+      svg: `
+        <svg class="model-plate-svg" viewBox="0 0 720 330" role="img" aria-label="Sigmoid curve separating two classes around a probability threshold">
+          <g class="model-grid">
+            <path d="M76 42V274M76 274H674" />
+            <path d="M76 158H674M76 100H674M76 216H674M196 42V274M316 42V274M436 42V274M556 42V274" />
+          </g>
+          <path class="model-threshold" d="M76 158H674" />
+          <path class="model-primary-line" d="M94 260C206 258 268 246 316 206C349 179 368 137 400 108C448 65 517 51 656 48" />
+          <g class="model-class-zero">
+            <circle cx="121" cy="250" r="6" /><circle cx="176" cy="255" r="6" /><circle cx="228" cy="242" r="6" />
+            <circle cx="281" cy="250" r="6" /><circle cx="325" cy="222" r="6" />
+          </g>
+          <g class="model-class-one">
+            <circle cx="393" cy="101" r="6" /><circle cx="438" cy="74" r="6" /><circle cx="494" cy="62" r="6" />
+            <circle cx="551" cy="70" r="6" /><circle cx="618" cy="50" r="6" />
+          </g>
+          <path class="model-guide" d="M362 42V274" />
+          <g class="model-labels">
+            <text x="58" y="51" text-anchor="end">1.0</text>
+            <text x="58" y="162" text-anchor="end">0.5</text>
+            <text x="58" y="277" text-anchor="end">0.0</text>
+            <text x="76" y="307">LINEAR SCORE z</text>
+            <text x="674" y="307" text-anchor="end">p(y = 1) = σ(z)</text>
+            <text x="370" y="63">BOUNDARY</text>
+          </g>
+        </svg>
+      `,
+    },
+    knn: {
+      index: "03",
+      title: "k-nearest neighbors",
+      caption: "The query inherits the majority label of the closest stored examples; the neighborhood is the model.",
+      profile: [
+        ["Task", "Classify or regress"],
+        ["Learns", "Nothing at fit time"],
+        ["Geometry", "Local neighborhoods"],
+        ["Watch", "Feature scale + large k"],
+      ],
+      svg: `
+        <svg class="model-plate-svg" viewBox="0 0 720 330" role="img" aria-label="Two classes of points and a query surrounded by its five nearest neighbors">
+          <g class="model-grid">
+            <path d="M76 42V274M76 274H674" />
+            <path d="M76 216H674M76 158H674M76 100H674M196 42V274M316 42V274M436 42V274M556 42V274" />
+          </g>
+          <circle class="model-neighborhood" cx="382" cy="157" r="88" />
+          <g class="model-class-zero">
+            <circle cx="156" cy="224" r="7" /><circle cx="216" cy="192" r="7" /><circle cx="273" cy="232" r="7" />
+            <circle cx="312" cy="178" r="7" /><circle cx="347" cy="205" r="7" /><circle cx="420" cy="211" r="7" />
+            <circle cx="257" cy="132" r="7" />
+          </g>
+          <g class="model-class-one">
+            <path d="M451 92l8 14h-16z" /><path d="M503 125l8 14h-16z" /><path d="M546 79l8 14h-16z" />
+            <path d="M471 176l8 14h-16z" /><path d="M574 180l8 14h-16z" /><path d="M618 126l8 14h-16z" />
+            <path d="M397 110l8 14h-16z" />
+          </g>
+          <g class="model-query">
+            <path d="M382 143l4 10h11l-9 7 4 11-10-7-10 7 4-11-9-7h11z" />
+          </g>
+          <path class="model-guide" d="M382 157L451 99M382 157L397 117M382 157L471 183M382 157L420 211M382 157L347 205" />
+          <g class="model-labels">
+            <text x="76" y="307">FEATURE 1</text>
+            <text x="674" y="307" text-anchor="end">k = 5 · MAJORITY VOTE</text>
+            <text x="382" y="54" text-anchor="middle">LOCAL NEIGHBORHOOD</text>
+            <text x="395" y="151">QUERY</text>
+          </g>
+        </svg>
+      `,
+    },
+    "decision-trees": {
+      index: "04",
+      title: "Decision tree",
+      caption: "A tree repeatedly asks one-feature questions, routing each example to a leaf that stores the prediction.",
+      profile: [
+        ["Task", "Classify or regress"],
+        ["Learns", "Split rules"],
+        ["Geometry", "Axis-aligned regions"],
+        ["Watch", "Depth + overfitting"],
+      ],
+      svg: `
+        <svg class="model-plate-svg" viewBox="0 0 720 330" role="img" aria-label="Decision tree with two split levels and four prediction leaves">
+          <g class="model-tree-lines">
+            <path d="M360 82V105M360 105H206V130M360 105H514V130" />
+            <path d="M206 174V197M206 197H126V224M206 197H286V224" />
+            <path d="M514 174V197M514 197H434V224M514 197H594V224" />
+          </g>
+          <g class="model-tree-node">
+            <rect x="284" y="42" width="152" height="40" />
+            <rect x="139" y="130" width="134" height="44" />
+            <rect x="447" y="130" width="134" height="44" />
+          </g>
+          <g class="model-tree-leaf">
+            <rect x="76" y="224" width="100" height="50" />
+            <rect x="236" y="224" width="100" height="50" />
+            <rect x="384" y="224" width="100" height="50" />
+            <rect x="544" y="224" width="100" height="50" />
+          </g>
+          <g class="model-node-labels">
+            <text x="360" y="67" text-anchor="middle">x₁ ≤ 2.4?</text>
+            <text x="206" y="157" text-anchor="middle">x₂ ≤ 0.8?</text>
+            <text x="514" y="157" text-anchor="middle">x₂ ≤ 1.9?</text>
+            <text x="126" y="246" text-anchor="middle">LEAF 01</text><text x="126" y="261" text-anchor="middle">CLASS A</text>
+            <text x="286" y="246" text-anchor="middle">LEAF 02</text><text x="286" y="261" text-anchor="middle">CLASS B</text>
+            <text x="434" y="246" text-anchor="middle">LEAF 03</text><text x="434" y="261" text-anchor="middle">CLASS B</text>
+            <text x="594" y="246" text-anchor="middle">LEAF 04</text><text x="594" y="261" text-anchor="middle">CLASS A</text>
+          </g>
+          <g class="model-labels">
+            <text x="184" y="113">YES</text><text x="522" y="113">NO</text>
+            <text x="76" y="307">ROOT → SPLITS → LEAF</text>
+            <text x="644" y="307" text-anchor="end">PIECEWISE CONSTANT PREDICTION</text>
+          </g>
+        </svg>
+      `,
+    },
+    "neural-networks": {
+      index: "05",
+      title: "Feed-forward neural network",
+      caption: "Layers alternate learned linear maps with nonlinear activations, building useful features before the final prediction.",
+      profile: [
+        ["Task", "General prediction"],
+        ["Learns", "Layer weights"],
+        ["Geometry", "Composed nonlinear map"],
+        ["Watch", "Scale + optimization"],
+      ],
+      svg: `
+        <svg class="model-plate-svg" viewBox="0 0 720 330" role="img" aria-label="Feed-forward neural network with input, two hidden layers, and output">
+          <g class="model-network-lines">
+            <path d="M116 91L286 67M116 91L286 125M116 91L286 183M116 91L286 241" />
+            <path d="M116 157L286 67M116 157L286 125M116 157L286 183M116 157L286 241" />
+            <path d="M116 223L286 67M116 223L286 125M116 223L286 183M116 223L286 241" />
+            <path d="M286 67L454 99M286 67L454 157M286 67L454 215M286 125L454 99M286 125L454 157M286 125L454 215" />
+            <path d="M286 183L454 99M286 183L454 157M286 183L454 215M286 241L454 99M286 241L454 157M286 241L454 215" />
+            <path d="M454 99L614 157M454 157L614 157M454 215L614 157" />
+          </g>
+          <g class="model-network-nodes">
+            <circle cx="116" cy="91" r="13" /><circle cx="116" cy="157" r="13" /><circle cx="116" cy="223" r="13" />
+            <circle cx="286" cy="67" r="13" /><circle cx="286" cy="125" r="13" /><circle cx="286" cy="183" r="13" /><circle cx="286" cy="241" r="13" />
+            <circle cx="454" cy="99" r="13" /><circle cx="454" cy="157" r="13" /><circle cx="454" cy="215" r="13" />
+            <circle class="model-output-node" cx="614" cy="157" r="17" />
+          </g>
+          <g class="model-labels model-labels-centered">
+            <text x="116" y="48">INPUT</text><text x="286" y="298">HIDDEN 01</text>
+            <text x="454" y="298">HIDDEN 02</text><text x="614" y="48">OUTPUT</text>
+            <text x="116" y="312">x</text><text x="286" y="312">σ(W₁x + b₁)</text>
+            <text x="454" y="312">σ(W₂h + b₂)</text><text x="614" y="312">ŷ</text>
+          </g>
+        </svg>
+      `,
+    },
+    "attention-mechanisms": {
+      index: "06",
+      title: "Scaled dot-product attention",
+      caption: "Each query scores every key; softmax turns those scores into weights used to mix the value vectors.",
+      profile: [
+        ["Task", "Mix context"],
+        ["Learns", "Q, K, V projections"],
+        ["Geometry", "Token-to-token weights"],
+        ["Watch", "Masking + O(n²) cost"],
+      ],
+      svg: `
+        <svg class="model-plate-svg" viewBox="0 0 720 330" role="img" aria-label="Query key and value matrices flowing through attention scores and a weighted sum">
+          <g class="model-flow-lines">
+            <path d="M106 96H215M106 157H215M106 218H215" />
+            <path d="M298 96H354V138M298 157H354M298 218H354V176" />
+            <path d="M474 157H530" />
+          </g>
+          <g class="model-flow-node">
+            <rect x="76" y="74" width="30" height="44" /><rect x="76" y="135" width="30" height="44" /><rect x="76" y="196" width="30" height="44" />
+            <rect x="215" y="74" width="83" height="44" /><rect x="215" y="135" width="83" height="44" /><rect x="215" y="196" width="83" height="44" />
+            <rect x="354" y="116" width="120" height="82" /><rect x="530" y="123" width="114" height="68" />
+          </g>
+          <g class="model-attention-grid">
+            <rect x="374" y="132" width="18" height="18" /><rect x="394" y="132" width="18" height="18" /><rect x="414" y="132" width="18" height="18" /><rect x="434" y="132" width="18" height="18" />
+            <rect x="374" y="152" width="18" height="18" /><rect x="394" y="152" width="18" height="18" /><rect x="414" y="152" width="18" height="18" /><rect x="434" y="152" width="18" height="18" />
+            <rect x="374" y="172" width="18" height="18" /><rect x="394" y="172" width="18" height="18" /><rect x="414" y="172" width="18" height="18" /><rect x="434" y="172" width="18" height="18" />
+          </g>
+          <g class="model-node-labels">
+            <text x="91" y="101" text-anchor="middle">X</text><text x="91" y="162" text-anchor="middle">X</text><text x="91" y="223" text-anchor="middle">X</text>
+            <text x="256" y="101" text-anchor="middle">Q = XWq</text><text x="256" y="162" text-anchor="middle">K = XWk</text><text x="256" y="223" text-anchor="middle">V = XWv</text>
+            <text x="587" y="152" text-anchor="middle">WEIGHTED</text><text x="587" y="169" text-anchor="middle">CONTEXT</text>
+          </g>
+          <g class="model-labels">
+            <text x="354" y="101">SOFTMAX(QKᵀ / √d)</text>
+            <text x="76" y="292">PROJECT</text><text x="256" y="292" text-anchor="middle">COMPARE</text>
+            <text x="414" y="292" text-anchor="middle">NORMALIZE</text><text x="644" y="292" text-anchor="end">MIX V</text>
+          </g>
+        </svg>
+      `,
+    },
+    "transformer-fundamentals": {
+      index: "07",
+      title: "Transformer block",
+      caption: "A transformer block alternates token mixing through attention with feature mixing through an MLP, wrapping both in residual paths.",
+      profile: [
+        ["Task", "Model sequences"],
+        ["Learns", "Attention + MLP weights"],
+        ["Geometry", "Global token mixing"],
+        ["Watch", "Context length + masking"],
+      ],
+      svg: `
+        <svg class="model-plate-svg" viewBox="0 0 720 330" role="img" aria-label="Transformer block with attention, residual connections, normalization, and feed-forward layers">
+          <g class="model-flow-lines">
+            <path d="M91 157H158M280 157H326M434 157H480M602 157H662" />
+            <path d="M122 157V76H303V133M450 157V250H625V181" />
+          </g>
+          <g class="model-flow-node">
+            <rect x="158" y="123" width="122" height="68" />
+            <rect x="326" y="123" width="108" height="68" />
+            <rect x="480" y="123" width="122" height="68" />
+          </g>
+          <g class="model-node-labels">
+            <text x="219" y="151" text-anchor="middle">MULTI-HEAD</text><text x="219" y="169" text-anchor="middle">ATTENTION</text>
+            <text x="380" y="151" text-anchor="middle">ADD +</text><text x="380" y="169" text-anchor="middle">NORM</text>
+            <text x="541" y="151" text-anchor="middle">FEED-</text><text x="541" y="169" text-anchor="middle">FORWARD</text>
+          </g>
+          <g class="model-labels">
+            <text x="76" y="151">TOKENS</text><text x="76" y="169">n × d</text>
+            <text x="674" y="151" text-anchor="end">CONTEXTUAL</text><text x="674" y="169" text-anchor="end">TOKENS</text>
+            <text x="201" y="64">RESIDUAL PATH 01</text><text x="505" y="270">RESIDUAL PATH 02</text>
+            <text x="76" y="307">MIX TOKENS</text><text x="674" y="307" text-anchor="end">MIX FEATURES</text>
+          </g>
+        </svg>
+      `,
+    },
+    "convolutional-neural-networks": {
+      index: "08",
+      title: "Convolutional neural network",
+      caption: "Small shared filters scan the image, producing feature maps that grow more abstract before the final prediction.",
+      profile: [
+        ["Task", "Understand images"],
+        ["Learns", "Shared filters"],
+        ["Geometry", "Local receptive fields"],
+        ["Watch", "Shape + stride"],
+      ],
+      svg: `
+        <svg class="model-plate-svg" viewBox="0 0 720 330" role="img" aria-label="Image flowing through convolutional feature maps, pooling, and a classifier">
+          <g class="model-flow-lines">
+            <path d="M180 157H238M358 157H416M526 157H580" />
+          </g>
+          <g class="model-image-grid">
+            <rect x="76" y="92" width="104" height="130" />
+            <path d="M102 92V222M128 92V222M154 92V222M76 118H180M76 144H180M76 170H180M76 196H180" />
+            <rect x="128" y="118" width="26" height="26" /><rect x="102" y="144" width="26" height="26" /><rect x="128" y="144" width="26" height="26" /><rect x="154" y="170" width="26" height="26" />
+          </g>
+          <g class="model-feature-stack">
+            <rect x="238" y="105" width="96" height="116" /><rect x="250" y="97" width="96" height="116" /><rect x="262" y="89" width="96" height="116" />
+            <path d="M286 89V205M310 89V205M334 89V205M262 118H358M262 147H358M262 176H358" />
+            <rect x="416" y="118" width="86" height="92" /><rect x="428" y="110" width="86" height="92" /><rect x="440" y="102" width="86" height="92" />
+            <path d="M461 102V194M483 102V194M504 102V194M440 125H526M440 148H526M440 171H526" />
+          </g>
+          <g class="model-flow-node">
+            <rect x="580" y="122" width="72" height="70" />
+          </g>
+          <g class="model-node-labels">
+            <text x="616" y="151" text-anchor="middle">CLASS</text><text x="616" y="169" text-anchor="middle">SCORES</text>
+          </g>
+          <g class="model-labels model-labels-centered">
+            <text x="128" y="64">IMAGE</text><text x="298" y="64">CONV + RELU</text>
+            <text x="471" y="64">POOL / CONV</text><text x="616" y="64">HEAD</text>
+            <text x="128" y="272">H × W × C</text><text x="298" y="272">FEATURE MAPS</text>
+            <text x="471" y="272">LOCAL PATTERNS</text><text x="616" y="272">ŷ</text>
+          </g>
+        </svg>
+      `,
+    },
+  };
+
+  function renderModelPlate(moduleId) {
+    const plate = MODEL_PLATES[moduleId];
+    if (!plate) return "";
+    const profile = plate.profile
+      .map(
+        ([label, value]) => `
+          <div class="model-plate-stat">
+            <dt>${escapeHtml(label)}</dt>
+            <dd>${escapeHtml(value)}</dd>
+          </div>
+        `,
+      )
+      .join("");
+    return `
+      <figure class="model-plate" id="model-plate">
+        <header class="model-plate-head">
+          <div>
+            <span class="model-plate-index">Plate ${escapeHtml(plate.index)}</span>
+            <h2>${escapeHtml(plate.title)}</h2>
+          </div>
+          <span class="model-plate-type">Model at a glance</span>
+        </header>
+        <div class="model-plate-canvas">${plate.svg}</div>
+        <figcaption>${escapeHtml(plate.caption)}</figcaption>
+        <dl class="model-plate-profile">${profile}</dl>
+      </figure>
+    `;
+  }
+
   function renderLessonSection(section, problemLookup, root) {
     return `
       <section class="reader-section" id="lesson-${escapeHtml(section.id)}">
@@ -498,6 +855,7 @@
 
   function renderModuleReader(module, lesson, context) {
     const bookmarked = context.appState.bookmarks.includes(module.id);
+    const modelPlate = renderModelPlate(module.id);
     const problemLookup = new Map(context.problems.map((problem) => [problem.id, problem]));
     const section = context.ordering.sectionOrdering[module.section];
     const stageModules = section.chapters.flatMap((chapter) => chapter.items);
@@ -508,20 +866,7 @@
     const sections = lesson.sections
       .map((section) => renderLessonSection(section, problemLookup, context.root))
       .join("");
-    const logoMark = `
-      <svg class="reader-logo-mark" viewBox="0 0 64 64" aria-hidden="true">
-        <circle cx="32" cy="32" r="29" fill="#f5f0e8" stroke="#b84e30" stroke-width="3"/>
-        <g stroke="#d4805c" stroke-width="3" stroke-linecap="round">
-          <path d="M25 47 L16 30"/><path d="M25 47 L32 30"/><path d="M25 47 L48 30"/>
-          <path d="M39 47 L16 30"/><path d="M39 47 L32 30"/><path d="M39 47 L48 30"/>
-          <path d="M16 30 L32 16"/><path d="M32 30 L32 16"/><path d="M48 30 L32 16"/>
-        </g>
-        <g fill="#f5f0e8" stroke="#a8442a" stroke-width="2">
-          <circle cx="25" cy="47" r="3.4"/><circle cx="39" cy="47" r="3.4"/><circle cx="16" cy="30" r="3.4"/>
-          <circle cx="32" cy="30" r="3.4"/><circle cx="48" cy="30" r="3.4"/><circle cx="32" cy="16" r="3.4"/>
-        </g>
-      </svg>
-    `;
+    const logoMark = `<img class="reader-logo-mark" src="${escapeHtml(`${context.root || ""}public/assets/logo.svg`)}" alt="" aria-hidden="true" width="32" height="32" />`;
     const sidebarChapters = section.chapters
       .map(
         (chapter) => `
@@ -587,14 +932,14 @@
     `;
 
     return `
-      <aside class="reader-sidenav" aria-label="${escapeHtml(section.label)} modules">
+      <aside class="reader-sidenav" id="reader-sidenav" aria-label="${escapeHtml(section.label)} modules">
         <div class="reader-nav-top">
           <a class="reader-logo" href="${escapeHtml(`${context.root || "../"}dashboard/`)}">
             ${logoMark}
             <strong>USAAIO Guide</strong>
           </a>
-          <button class="reader-nav-toggle" type="button" data-reader-nav aria-label="Collapse sidebar" title="Collapse sidebar">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <button class="reader-nav-toggle" type="button" data-reader-nav aria-controls="reader-sidenav" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar">
+            Close
           </button>
         </div>
         <details class="reader-stage">
@@ -615,8 +960,8 @@
           </a>
         </div>
       </aside>
-      <button class="reader-nav-fab" type="button" data-reader-nav aria-label="Open sidebar" title="Open sidebar">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <button class="reader-nav-fab" type="button" data-reader-nav aria-controls="reader-sidenav" aria-expanded="true" aria-label="Open sidebar" title="Open sidebar">
+        Contents
       </button>
       <article class="reader-article">
         <header class="reader-head">
@@ -636,6 +981,7 @@
           <h2>Learning Outcomes</h2>
           <ul class="reader-key-list">${outcomes}</ul>
         </section>
+        ${modelPlate}
         ${sections}
         ${pageNav}
       </article>
@@ -643,6 +989,7 @@
         <nav class="article-toc" aria-label="Lesson table of contents">
           <h2>On this page</h2>
           <a href="#lesson-outcomes">Learning Outcomes</a>
+          ${modelPlate ? `<a href="#model-plate">Model at a glance</a>` : ""}
           ${toc}
         </nav>
       </aside>
@@ -776,7 +1123,6 @@
         const status = appState.problemStatus[problem.id] || "not-started";
         const isEditorLink = Boolean(problem.url) && problem.url.startsWith("/editor/");
         const href = isEditorLink ? `${root}${problem.url.slice(1)}` : problem.url;
-        const difficultyClass = `difficulty-${escapeHtml(String(problem.difficulty).toLowerCase().replace(/\s+/g, "-"))}`;
         const isStarred = starred.has(problem.id);
         // The whole card is the click target: an overlay anchor covers it, and the
         // status/star buttons and module links sit above it so they still work.
@@ -790,16 +1136,30 @@
               class="pcard-link"
               type="button"
               data-reveal-problem="${escapeHtml(problem.id)}"
+              aria-controls="answer-${escapeHtml(problem.id)}"
+              aria-expanded="false"
               aria-label="Show answer for ${escapeHtml(problem.title)}"
             ></button>`;
-        const appearsIn = module
-          ? `<li><a href="${root}module/?id=${escapeHtml(problem.moduleId)}">${escapeHtml(module.title)}</a></li>`
-          : `<li><span>${escapeHtml(problem.moduleId)}</span></li>`;
         return `
           <article class="pcard" data-problem-row="${escapeHtml(problem.id)}">
             ${cardOverlay}
-            <div class="pcard-top">
-              <span class="pcard-source">${escapeHtml(problem.source)}</span>
+            <div class="pcard-title-cell">
+              <small>${escapeHtml(problem.source)}</small>
+              <h3 class="pcard-title">${escapeHtml(problem.title)}</h3>
+            </div>
+            <a class="pcard-area" href="${escapeHtml(`${root}module/?id=${encodeURIComponent(problem.moduleId)}`)}" data-open-module="${escapeHtml(problem.moduleId)}">
+              ${escapeHtml(module ? module.title : problem.moduleId)}
+            </a>
+            <span class="pcard-round">${escapeHtml(module ? (module.section === "camp" ? "Round 3" : module.section === "advanced" ? "Advanced" : module.section.replace("round", "Round ")) : "—")}</span>
+            <span class="pcard-difficulty">${escapeHtml(problem.difficulty)}</span>
+            <div class="pcard-actions">
+              <button
+                class="pcard-star ${isStarred ? "active" : ""}"
+                type="button"
+                data-star-problem="${escapeHtml(problem.id)}"
+                aria-pressed="${isStarred ? "true" : "false"}"
+                aria-label="${isStarred ? "Unstar" : "Star"} ${escapeHtml(problem.title)}"
+              >${isStarred ? "Saved" : "Save"}</button>
               <button
                 class="pcard-status"
                 type="button"
@@ -807,27 +1167,8 @@
                 data-status="${escapeHtml(status)}"
                 title="${status === "complete" ? "Completed — click to clear" : "Click to mark completed"}"
                 aria-pressed="${status === "complete" ? "true" : "false"}"
-                aria-label="Mark ${escapeHtml(problem.title)} completed"
-              ></button>
-            </div>
-            <h3 class="pcard-title">
-              ${escapeHtml(problem.title)}
-              <button
-                class="pcard-star ${isStarred ? "active" : ""}"
-                type="button"
-                data-star-problem="${escapeHtml(problem.id)}"
-                aria-pressed="${isStarred ? "true" : "false"}"
-                aria-label="${isStarred ? "Unstar" : "Star"} ${escapeHtml(problem.title)}"
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.8l5.9-.9z"/></svg>
-              </button>
-            </h3>
-            <div class="pcard-appears">
-              <span>Appears In:</span>
-              <ul>${appearsIn}</ul>
-            </div>
-            <div class="pcard-foot">
-              <span class="problem-chip ${difficultyClass}">${escapeHtml(problem.difficulty)}</span>
+                aria-label="${status === "complete" ? "Clear completed status for" : "Mark"} ${escapeHtml(problem.title)}${status === "complete" ? "" : " completed"}"
+              >${status === "complete" ? "Done" : "Mark done"}</button>
             </div>
             <div class="problem-answer" id="answer-${escapeHtml(problem.id)}" hidden>${escapeHtml(problem.answer)}</div>
           </article>
@@ -968,6 +1309,7 @@
     renderSectionProgress,
     renderSectionTimeline,
     renderModuleCard,
+    renderCurriculumMap,
     renderDashboard,
     renderModuleReader,
     renderPlannerLibrary,

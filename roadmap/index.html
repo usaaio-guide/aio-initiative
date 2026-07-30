@@ -2,13 +2,49 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="refresh" content="0; url=../planner/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Moved to Planner | USAAIO Guide</title>
-    <link rel="canonical" href="../planner/" />
+    <title>Curriculum | USAAIO Guide</title>
+    <meta name="description" content="Browse the complete USAAIO Guide curriculum by competition round, subject, and sequence." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" />
+    <script src="../src/session-motion.js?v=20260730-ui-alt"></script>
+    <link rel="icon" type="image/svg+xml" href="../public/assets/logo.svg?v=20260730-ui-alt" />
+    <link rel="stylesheet" href="../src/styles/main.css?v=20260730-ui-alt" />
   </head>
-  <body>
-    <p>The roadmap is now the <a href="../planner/">Planner</a> — drag topics and problems into your own study plan.</p>
-    <script>window.location.replace("../planner/");</script>
+  <body data-page="roadmap" data-root="../">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <nav class="nav-shell" aria-label="Primary navigation">
+        <a class="brand" href="../" aria-label="USAAIO Guide home">
+          <img class="brand-mark" src="../public/assets/logo.svg?v=20260730-ui-alt" alt="" aria-hidden="true" width="32" height="32" />
+          <span><strong>USAAIO Guide</strong></span>
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
+          <span class="sr-only">Toggle navigation</span>
+          <span aria-hidden="true">Menu</span>
+        </button>
+        <div class="nav-links" id="site-menu"></div>
+      </nav>
+    </header>
+    <main id="main" class="curriculum-main">
+      <header class="curriculum-head">
+        <p class="page-kicker">Notes by stage and sequence</p>
+        <h1>Curriculum</h1>
+      </header>
+      <section class="curriculum-map" id="curriculumMap" aria-label="USAAIO curriculum"></section>
+    </main>
+    <footer class="site-footer">
+      <div><strong>USAAIO Guide</strong><p>Use the map to find a topic; use a note to learn it.</p></div>
+      <p><a href="../planner/">Build a study plan</a></p>
+    </footer>
+    <script src="../content/ordering.js?v=20260730-ui-alt" defer></script>
+    <script src="../content/catalog.js?v=20260730-ui-alt" defer></script>
+    <script src="../content/lessons.js?v=20260730-ui-alt" defer></script>
+    <script src="../content/problems.js?v=20260730-ui-alt" defer></script>
+    <script src="../src/data/site-data.js?v=20260730-ui-alt" defer></script>
+    <script src="../src/lib/progress.js?v=20260730-ui-alt" defer></script>
+    <script src="../src/components/renderers.js?v=20260730-ui-alt" defer></script>
+    <script src="../src/app.js?v=20260730-ui-alt" defer></script>
   </body>
 </html>

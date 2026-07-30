@@ -10,44 +10,182 @@
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=JetBrains+Mono:wght@400;600&display=swap" />
-    <link rel="icon" type="image/svg+xml" href="public/assets/logo.svg?v=20260730-vivid" />
-    <link rel="stylesheet" href="src/styles/main.css?v=20260730-vivid" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" />
+    <script src="src/session-motion.js?v=20260730-ui-alt"></script>
+    <link rel="icon" type="image/svg+xml" href="public/assets/logo.svg?v=20260730-ui-alt" />
+    <link rel="stylesheet" href="src/styles/main.css?v=20260730-ui-alt" />
   </head>
   <body data-page="home" data-root="">
-    <main id="main" class="splash">
-      <div class="splash-media" aria-hidden="true">
-        <canvas id="heroCanvas" class="splash-canvas"></canvas>
-      </div>
-      <div class="splash-glow" aria-hidden="true"></div>
-
-      <div class="splash-content">
-        <img class="splash-logo" src="public/assets/logo.svg?v=20260730-vivid" alt="" aria-hidden="true" width="92" height="92" />
-        <h1 class="splash-title">USAAIO <span>GUIDE</span></h1>
-        <p class="splash-copy">
-          The student guide to the USA AI Olympiad — clear lessons, real derivations, and auto-graded practice from Round&nbsp;1 to Camp.
-        </p>
-        <a class="splash-button" href="dashboard/">
-          EXPLORE
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <nav class="nav-shell" aria-label="Primary navigation">
+        <a class="brand" href="./" aria-label="USAAIO Guide home">
+          <img class="brand-mark" src="public/assets/logo.svg?v=20260730-ui-alt" alt="" aria-hidden="true" width="32" height="32" />
+          <span><strong>USAAIO Guide</strong></span>
         </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
+          <span class="sr-only">Toggle navigation</span>
+          <span aria-hidden="true">Menu</span>
+        </button>
+        <div class="nav-links" id="site-menu"></div>
+      </nav>
+    </header>
+    <main id="main" class="home-main">
+      <div class="home-model-field" aria-hidden="true">
+        <figure class="home-architecture architecture-transformer">
+          <figcaption>Transformer / residual block</figcaption>
+          <svg viewBox="0 0 520 230">
+            <g class="architecture-flow">
+              <path d="M28 116H92M184 116H226M310 116H352M446 116H492" />
+              <path d="M58 116V42H205V92M331 116V190H470V140" />
+            </g>
+            <g class="architecture-boxes">
+              <rect x="92" y="84" width="92" height="64" />
+              <rect x="226" y="84" width="84" height="64" />
+              <rect x="352" y="84" width="94" height="64" />
+            </g>
+            <g class="architecture-copy">
+              <text x="138" y="108">MULTI-HEAD</text><text x="138" y="124">ATTENTION</text>
+              <text x="268" y="108">ADD +</text><text x="268" y="124">NORM</text>
+              <text x="399" y="108">FEED-</text><text x="399" y="124">FORWARD</text>
+              <text x="28" y="107">TOKENS</text><text x="492" y="107" text-anchor="end">CONTEXT</text>
+              <text x="122" y="31">RESIDUAL 01</text><text x="379" y="207">RESIDUAL 02</text>
+            </g>
+          </svg>
+        </figure>
+
+        <figure class="home-architecture architecture-attention">
+          <figcaption>Attention / token mixing</figcaption>
+          <svg viewBox="0 0 390 260">
+            <g class="architecture-flow">
+              <path d="M24 70H82M24 130H82M24 190H82M156 70H202V108M156 130H202M156 190H202V152M302 130H362" />
+            </g>
+            <g class="architecture-boxes">
+              <rect x="82" y="50" width="74" height="40" /><rect x="82" y="110" width="74" height="40" /><rect x="82" y="170" width="74" height="40" />
+              <rect x="202" y="86" width="100" height="88" /><rect x="328" y="104" width="52" height="52" />
+            </g>
+            <g class="architecture-matrix">
+              <rect x="218" y="102" width="18" height="18" /><rect x="238" y="102" width="18" height="18" /><rect x="258" y="102" width="18" height="18" /><rect x="278" y="102" width="18" height="18" />
+              <rect x="218" y="122" width="18" height="18" /><rect x="238" y="122" width="18" height="18" /><rect x="258" y="122" width="18" height="18" /><rect x="278" y="122" width="18" height="18" />
+              <rect x="218" y="142" width="18" height="18" /><rect x="238" y="142" width="18" height="18" /><rect x="258" y="142" width="18" height="18" /><rect x="278" y="142" width="18" height="18" />
+            </g>
+            <g class="architecture-copy">
+              <text x="119" y="75">Q = XWq</text><text x="119" y="135">K = XWk</text><text x="119" y="195">V = XWv</text>
+              <text x="252" y="73">SOFTMAX(QKᵀ / √d)</text><text x="354" y="135" text-anchor="middle">ΣV</text>
+              <text x="24" y="235">PROJECT</text><text x="202" y="235">COMPARE</text><text x="380" y="235" text-anchor="end">MIX</text>
+            </g>
+          </svg>
+        </figure>
+
+        <figure class="home-architecture architecture-cnn">
+          <figcaption>CNN / feature hierarchy</figcaption>
+          <svg viewBox="0 0 470 260">
+            <g class="architecture-flow">
+              <path d="M106 126H166M264 126H320M398 126H446" />
+            </g>
+            <g class="architecture-grid architecture-image">
+              <rect x="24" y="78" width="82" height="96" />
+              <path d="M44 78V174M65 78V174M85 78V174M24 102H106M24 126H106M24 150H106" />
+              <rect x="44" y="102" width="21" height="24" /><rect x="65" y="126" width="20" height="24" /><rect x="85" y="150" width="21" height="24" />
+            </g>
+            <g class="architecture-grid architecture-stack">
+              <rect x="166" y="74" width="78" height="102" /><rect x="176" y="66" width="78" height="102" /><rect x="186" y="58" width="78" height="102" />
+              <path d="M206 58V160M225 58V160M244 58V160M186 83H264M186 109H264M186 134H264" />
+              <rect x="320" y="88" width="66" height="80" /><rect x="326" y="82" width="66" height="80" /><rect x="332" y="76" width="66" height="80" />
+              <path d="M349 76V156M365 76V156M381 76V156M332 96H398M332 116H398M332 136H398" />
+            </g>
+            <g class="architecture-nodes">
+              <circle cx="446" cy="106" r="6" /><circle cx="446" cy="126" r="6" /><circle cx="446" cy="146" r="6" />
+            </g>
+            <g class="architecture-copy">
+              <text x="65" y="42">IMAGE</text><text x="225" y="42">CONV + RELU</text><text x="365" y="42">POOL / CONV</text>
+              <text x="24" y="218">LOCAL PIXELS</text><text x="225" y="218">FEATURE MAPS</text><text x="446" y="218" text-anchor="end">CLASS LOGITS</text>
+            </g>
+          </svg>
+        </figure>
+
+        <figure class="home-architecture architecture-graph">
+          <figcaption>GNN / message passing</figcaption>
+          <svg viewBox="0 0 360 280">
+            <g class="architecture-graph-links">
+              <path d="M72 71L168 42L275 82L302 178L220 236L106 219L48 146Z" />
+              <path d="M72 71L145 131L168 42M145 131L275 82M145 131L220 236M145 131L106 219M145 131L48 146M275 82L302 178M302 178L220 236" />
+            </g>
+            <g class="architecture-nodes">
+              <circle cx="72" cy="71" r="12" /><circle cx="168" cy="42" r="12" /><circle cx="275" cy="82" r="12" />
+              <circle cx="302" cy="178" r="12" /><circle cx="220" cy="236" r="12" /><circle cx="106" cy="219" r="12" />
+              <circle cx="48" cy="146" r="12" /><circle class="architecture-node-focus" cx="145" cy="131" r="17" />
+            </g>
+            <g class="architecture-message-arrows">
+              <path d="M89 80L126 112M174 59L156 108M258 92L171 124M209 218L158 153" />
+            </g>
+            <g class="architecture-copy">
+              <text x="145" y="135" text-anchor="middle">h′</text><text x="180" y="270" text-anchor="middle">AGGREGATE → UPDATE → PROPAGATE</text>
+            </g>
+          </svg>
+        </figure>
+
+        <figure class="home-architecture architecture-encoder">
+          <figcaption>Encoder–decoder / skip pathways</figcaption>
+          <svg viewBox="0 0 560 270">
+            <g class="architecture-flow">
+              <path d="M36 64H98V112H162V160H226V206H280" />
+              <path d="M280 206H334V160H398V112H462V64H524" />
+              <path d="M98 64H462M162 112H398M226 160H334" />
+            </g>
+            <g class="architecture-boxes architecture-depth-boxes">
+              <rect x="36" y="42" width="62" height="44" /><rect x="98" y="90" width="64" height="44" /><rect x="162" y="138" width="64" height="44" />
+              <rect x="226" y="184" width="108" height="44" />
+              <rect x="334" y="138" width="64" height="44" /><rect x="398" y="90" width="64" height="44" /><rect x="462" y="42" width="62" height="44" />
+            </g>
+            <g class="architecture-copy">
+              <text x="67" y="69">64²</text><text x="130" y="117">32²</text><text x="194" y="165">16²</text>
+              <text x="280" y="211">LATENT 8²</text><text x="366" y="165">16²</text><text x="430" y="117">32²</text><text x="493" y="69">64²</text>
+              <text x="36" y="252">ENCODE</text><text x="280" y="252" text-anchor="middle">BOTTLENECK</text><text x="524" y="252" text-anchor="end">DECODE</text>
+            </g>
+          </svg>
+        </figure>
       </div>
-
-      <p class="splash-foot">
-        Unofficial student guide · verify rules at
-        <a href="https://www.usaaio.org/" target="_blank" rel="noreferrer">usaaio.org</a>
-      </p>
+      <section class="home-hero" aria-labelledby="home-title">
+        <p class="home-kicker">USA AI Olympiad preparation</p>
+        <h1 id="home-title">USAAIO Guide</h1>
+        <p>Structured notes and practice for the USA AI Olympiad.</p>
+        <a class="home-primary" href="roadmap/">Open curriculum</a>
+      </section>
+      <nav class="home-paths" aria-label="Curriculum paths">
+        <a href="round1/">
+          <small>01</small>
+          <strong>Round 1</strong>
+          <span>Open</span>
+        </a>
+        <a href="round2/">
+          <small>02</small>
+          <strong>Round 2</strong>
+          <span>Open</span>
+        </a>
+        <a href="camp/">
+          <small>03</small>
+          <strong>Camp</strong>
+          <span>Open</span>
+        </a>
+        <a href="advanced/">
+          <small>04</small>
+          <strong>Advanced</strong>
+          <span>Open</span>
+        </a>
+      </nav>
     </main>
+    <footer class="home-foot">
+      <p>Unofficial student guide. Competition rules and dates come from <a href="https://www.usaaio.org/" target="_blank" rel="noreferrer">usaaio.org</a>.</p>
+    </footer>
 
-    <script src="content/ordering.js?v=20260730-vivid" defer></script>
-    <script src="content/catalog.js?v=20260730-vivid" defer></script>
-    <script src="content/lessons.js?v=20260730-vivid" defer></script>
-    <script src="content/problems.js?v=20260730-vivid" defer></script>
-    <script src="src/data/site-data.js?v=20260730-vivid" defer></script>
-    <script src="src/lib/progress.js?v=20260730-vivid" defer></script>
-    <script src="src/components/renderers.js?v=20260730-vivid" defer></script>
-    <script src="src/app.js?v=20260730-vivid" defer></script>
+    <script src="content/ordering.js?v=20260730-ui-alt" defer></script>
+    <script src="content/catalog.js?v=20260730-ui-alt" defer></script>
+    <script src="content/lessons.js?v=20260730-ui-alt" defer></script>
+    <script src="content/problems.js?v=20260730-ui-alt" defer></script>
+    <script src="src/data/site-data.js?v=20260730-ui-alt" defer></script>
+    <script src="src/lib/progress.js?v=20260730-ui-alt" defer></script>
+    <script src="src/components/renderers.js?v=20260730-ui-alt" defer></script>
+    <script src="src/app.js?v=20260730-ui-alt" defer></script>
   </body>
 </html>

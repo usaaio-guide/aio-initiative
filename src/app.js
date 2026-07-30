@@ -43,6 +43,7 @@
     navToggle: document.querySelector(".nav-toggle"),
     navLinks: document.querySelector("#site-menu"),
     dashboardGrid: document.querySelector("#dashboardGrid"),
+    curriculumMap: document.querySelector("#curriculumMap"),
     plannerLibrary: document.querySelector("#plannerLibrary"),
     plannerBoard: document.querySelector("#plannerBoard"),
     plannerSearch: document.querySelector("#plannerSearch"),
@@ -104,32 +105,23 @@
 
   function renderTopNav() {
     if (!els.navLinks) return;
-    const guideActive = page === "planner" || page === "section";
-    const resourcesActive = page === "resources" || page === "contests" || page === "official";
+    const curriculumActive = page === "roadmap" || page === "planner" || page === "section" || page === "module";
+    const aboutActive = page === "resources" || page === "contests" || page === "official" || page === "contact" || page === "search";
     els.navLinks.innerHTML = `
-      ${navLink("dashboard/", "Dashboard", "dashboard")}
-      <details class="nav-menu ${guideActive ? "active" : ""}">
-        <summary>Guide</summary>
-        <div class="nav-menu-panel">
-          ${navLink("planner/", "Planner", "planner")}
-          ${navLink("round1/", "Round 1", sectionId === "round1" ? "section" : "round1")}
-          ${navLink("round2/", "Round 2", sectionId === "round2" ? "section" : "round2")}
-          ${navLink("camp/", "Camp", sectionId === "camp" ? "section" : "camp")}
-          ${navLink("advanced/", "Advanced", sectionId === "advanced" ? "section" : "advanced")}
-        </div>
-      </details>
+      <a class="${curriculumActive ? "active" : ""}" href="${localPath("roadmap/")}">Curriculum</a>
       ${navLink("problems/", "Problems", "problems")}
-      <details class="nav-menu ${resourcesActive ? "active" : ""}">
-        <summary>Resources</summary>
+      ${navLink("dashboard/", "Progress", "dashboard")}
+      <details class="nav-menu ${aboutActive ? "active" : ""}">
+        <summary>About</summary>
         <div class="nav-menu-panel">
-          ${navLink("resources/", "Resource Shelf", "resources")}
-          ${navLink("official/", "Official Links", "official")}
-          ${navLink("contests/", "Contest Arena", "contests")}
           ${navLink("planner/", "Planner", "planner")}
+          ${navLink("resources/", "Resources", "resources")}
+          ${navLink("official/", "About the guide", "official")}
+          ${navLink("contests/", "Contest arena", "contests")}
+          ${navLink("search/", "Search", "search")}
+          ${navLink("contact/", "Contact", "contact")}
         </div>
       </details>
-      ${navLink("contact/", "Contact Us", "contact")}
-      ${navLink("search/", "Search", "search")}
     `;
   }
 
@@ -424,9 +416,15 @@
         moduleLookup,
         problemLookup,
         moduleOrder,
+        ordering,
         root,
       },
     );
+  }
+
+  function renderCurriculum() {
+    if (!els.curriculumMap) return;
+    els.curriculumMap.innerHTML = renderers.renderCurriculumMap(ordering, moduleLookup, state.appState, root);
   }
 
   function renderModules() {
@@ -497,9 +495,11 @@
 
   function readerNavCollapsed() {
     try {
-      return localStorage.getItem(READER_NAV_KEY) === "1";
+      const stored = localStorage.getItem(READER_NAV_KEY);
+      if (stored !== null) return stored === "1";
+      return window.matchMedia("(max-width: 760px)").matches;
     } catch (error) {
-      return false;
+      return window.matchMedia("(max-width: 760px)").matches;
     }
   }
 
@@ -535,8 +535,17 @@
       root,
     });
     renderReaderMath();
+    syncReaderNavAccessibility();
     initTocSpy();
     document.title = `${module.title} | USAAIO Guide`;
+  }
+
+  function syncReaderNavAccessibility() {
+    if (!els.moduleReader) return;
+    const expanded = !els.moduleReader.classList.contains("nav-collapsed");
+    els.moduleReader.querySelectorAll("[data-reader-nav]").forEach((button) => {
+      button.setAttribute("aria-expanded", String(expanded));
+    });
   }
 
   const PROBLEM_PAGE_SIZE = 12;
@@ -600,6 +609,7 @@
     renderStatic();
     renderFilters();
     renderDashboard();
+    renderCurriculum();
     renderPlanner();
     renderReader();
     renderSectionPage();
@@ -616,7 +626,16 @@
 
   function revealProblem(problemId) {
     const answer = document.querySelector(`#answer-${problemId}`);
-    if (answer) answer.hidden = !answer.hidden;
+    if (!answer) return;
+    answer.hidden = !answer.hidden;
+    const trigger = document.querySelector(`[data-reveal-problem="${CSS.escape(problemId)}"]`);
+    if (trigger) {
+      trigger.setAttribute("aria-expanded", String(!answer.hidden));
+      trigger.setAttribute(
+        "aria-label",
+        `${answer.hidden ? "Show" : "Hide"} answer for ${problemLookup.get(problemId)?.title || "problem"}`,
+      );
+    }
   }
 
   // Opens the problem itself. Falls back to the filtered problem bank only when a
@@ -683,6 +702,7 @@
       } catch (error) {
         /* private browsing */
       }
+      syncReaderNavAccessibility();
       return;
     }
 
@@ -746,7 +766,11 @@
         const pick = pool[Math.floor(Math.random() * pool.length)];
         const isEditorLink = Boolean(pick.url) && pick.url.startsWith("/editor/");
         if (pick.url) {
-          window.open(isEditorLink ? `${root}${pick.url.slice(1)}` : pick.url, isEditorLink ? "_self" : "_blank");
+          window.open(
+            isEditorLink ? `${root}${pick.url.slice(1)}` : pick.url,
+            isEditorLink ? "_self" : "_blank",
+            isEditorLink ? undefined : "noopener",
+          );
         } else {
           highlightProblem(pick.id, pool);
         }
@@ -920,15 +944,32 @@
   }
 
   if (els.navToggle && els.navLinks) {
+    const closeMobileNav = (restoreFocus = false) => {
+      if (!els.navLinks.classList.contains("open")) return;
+      els.navLinks.classList.remove("open");
+      els.navToggle.setAttribute("aria-expanded", "false");
+      if (restoreFocus) els.navToggle.focus();
+    };
+
     els.navToggle.addEventListener("click", () => {
       const open = els.navLinks.classList.toggle("open");
       els.navToggle.setAttribute("aria-expanded", String(open));
     });
     els.navLinks.addEventListener("click", (event) => {
-      if (event.target.matches("a")) {
-        els.navLinks.classList.remove("open");
-        els.navToggle.setAttribute("aria-expanded", "false");
-      }
+      if (event.target.closest("a")) closeMobileNav();
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest(".nav-shell")) closeMobileNav();
+    });
+
+    const desktopNav = window.matchMedia("(min-width: 761px)");
+    desktopNav.addEventListener?.("change", (event) => {
+      if (event.matches) closeMobileNav();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeMobileNav(true);
     });
   }
 
@@ -1129,6 +1170,7 @@
 
   function initScrollReveal() {
     if (page !== "home" || !("IntersectionObserver" in window)) return;
+    if (document.documentElement.dataset.motionIntro !== "true") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const targets = document.querySelectorAll(
       ".page-shell .panel, .route-card, .section-link-grid a, .site-footer",
