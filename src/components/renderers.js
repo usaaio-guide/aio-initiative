@@ -89,6 +89,9 @@
 
   function renderStageMeter(label, counts) {
     const percent = counts.total ? Math.round((counts.complete / counts.total) * 100) : 0;
+    const progressTrack = counts.complete
+      ? `<div class="meter-track"><span class="meter-fill" style="width: ${escapeHtml(percent)}%"></span></div>`
+      : "";
     const detail = [
       ["in-progress", "in progress"],
       ["skipped", "skipped"],
@@ -102,7 +105,7 @@
           <span>${escapeHtml(label)}</span>
           <b>${escapeHtml(counts.complete)} / ${escapeHtml(counts.total)} complete</b>
         </div>
-        <div class="meter-track"><span class="meter-fill" style="width: ${escapeHtml(percent)}%"></span></div>
+        ${progressTrack}
         ${detail ? `<div class="stage-meter-detail">${detail}</div>` : ""}
       </div>
     `;
@@ -186,46 +189,65 @@
   }
 
   function renderCurriculumMap(ordering, moduleLookup, appState, root = "") {
-    return ordering.sections
-      .map((sectionId) => {
-        const section = ordering.sectionOrdering[sectionId];
-        const chapters = section.chapters
-          .map((chapter) => {
-            const modules = chapter.items
-              .map((moduleId, index) => {
-                const module = moduleLookup.get(moduleId);
-                if (!module) return "";
-                const status = appState.moduleStatus[moduleId] || "not-started";
+    const matrix = ordering.curriculumMatrix;
+    if (!matrix) return "";
+
+    const roundHeaders = matrix.rounds
+      .map(
+        (round) => `
+          <th scope="col">
+            <a href="${escapeHtml(`${root}${round.route}`)}">${escapeHtml(round.label)}</a>
+          </th>
+        `,
+      )
+      .join("");
+
+    const subjectRows = matrix.subjects
+      .map((subject) => {
+        const roundCells = matrix.rounds
+          .map((round) => {
+            const units = subject.modules
+              .filter((module) => module.round === round.id)
+              .map((module) => {
+                const targetId = module.lectureId || module.code.toLowerCase();
                 return `
-                  <li>
-                    <a href="${escapeHtml(`${root}module/?id=${encodeURIComponent(moduleId)}`)}" data-open-module="${escapeHtml(moduleId)}">
-                      <span class="curriculum-code">${escapeHtml(String(index + 1).padStart(2, "0"))}</span>
-                      <span>${escapeHtml(module.title)}</span>
-                      <i class="curriculum-status ${escapeHtml(status)}" aria-label="${escapeHtml(STATUS_LABELS[status])}"></i>
-                    </a>
-                  </li>
+                  <a class="curriculum-unit" href="${escapeHtml(`${root}module/?id=${encodeURIComponent(targetId)}`)}" data-open-module="${escapeHtml(targetId)}">
+                    <span class="curriculum-code">${escapeHtml(module.code)}</span>
+                    <span class="curriculum-title">${escapeHtml(module.title)}</span>
+                  </a>
                 `;
               })
               .join("");
-            return `
-              <section class="curriculum-chapter">
-                <h3>${escapeHtml(chapter.name)}</h3>
-                <ol>${modules}</ol>
-              </section>
-            `;
+
+            return `<td${units ? "" : ` aria-label="No ${escapeHtml(subject.label)} modules in ${escapeHtml(round.label)}"`}>${units}</td>`;
           })
           .join("");
+
         return `
-          <article class="curriculum-stage">
-            <header>
-              <span>${escapeHtml(section.label)}</span>
-              <a href="${escapeHtml(`${root}${section.route}`)}">View stage</a>
-            </header>
-            ${chapters}
-          </article>
+          <tr>
+            <th scope="row" title="${escapeHtml(subject.label)}">
+              <span aria-hidden="true">${escapeHtml(subject.code)}</span>
+              <span class="sr-only">${escapeHtml(subject.label)}</span>
+            </th>
+            ${roundCells}
+          </tr>
         `;
       })
       .join("");
+
+    return `
+      <div class="curriculum-matrix-scroll" tabindex="0" role="region" aria-label="Curriculum matrix; scroll horizontally on smaller screens">
+        <table class="curriculum-matrix">
+          <thead>
+            <tr>
+              <th scope="col"><span class="sr-only">Subject</span></th>
+              ${roundHeaders}
+            </tr>
+          </thead>
+          <tbody>${subjectRows}</tbody>
+        </table>
+      </div>
+    `;
   }
 
   function dateKey(date) {
@@ -958,6 +980,9 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             Contact Us
           </a>
+          <button class="reader-theme-toggle theme-toggle" type="button" data-theme-toggle>
+            <span class="theme-toggle-icon" aria-hidden="true"></span>
+          </button>
         </div>
       </aside>
       <button class="reader-nav-backdrop" type="button" data-reader-nav aria-controls="reader-sidenav" aria-expanded="true" aria-label="Close contents"></button>
@@ -994,6 +1019,80 @@
           ${toc}
         </nav>
       </aside>
+    `;
+  }
+
+  function renderPlannedModule(module, context) {
+    const matrix = context.ordering.curriculumMatrix;
+    const round = matrix.rounds.find((item) => item.id === module.round);
+    const subject = matrix.subjects.find((item) => item.code === module.subjectCode);
+    const stageMenu = matrix.rounds
+      .map(
+        (item) => `
+          <a class="${item.id === module.round ? "active" : ""}" href="${escapeHtml(`${context.root || ""}${item.route}`)}">
+            ${escapeHtml(item.label)}
+          </a>
+        `,
+      )
+      .join("");
+    const subjectModules = subject.modules
+      .map((item) => {
+        const targetId = item.lectureId || item.code.toLowerCase();
+        const active = item.code === module.code;
+        return `
+          <li class="${active ? "active" : ""}">
+            <a class="${active ? "active" : ""}" href="${escapeHtml(`${context.root || ""}module/?id=${encodeURIComponent(targetId)}`)}" data-open-module="${escapeHtml(targetId)}"${active ? ` aria-current="page"` : ""}>
+              <span class="reader-nav-dot" aria-hidden="true"></span>
+              <span class="reader-nav-title">${escapeHtml(item.title)}</span>
+            </a>
+          </li>
+        `;
+      })
+      .join("");
+    const logoMark = `<img class="reader-logo-mark" src="${escapeHtml(`${context.root || ""}public/assets/logo.svg`)}" alt="" aria-hidden="true" width="32" height="32" />`;
+
+    return `
+      <aside class="reader-sidenav" id="reader-sidenav" aria-label="${escapeHtml(subject.label)} modules">
+        <div class="reader-nav-top">
+          <a class="reader-logo" href="${escapeHtml(`${context.root || "../"}dashboard/`)}">
+            ${logoMark}
+            <strong>USAAIO Guide</strong>
+          </a>
+          <button class="reader-nav-toggle" type="button" data-reader-nav aria-controls="reader-sidenav" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar">
+            Close
+          </button>
+        </div>
+        <details class="reader-stage" open>
+          <summary>${escapeHtml(round.label)}</summary>
+          <div class="reader-stage-menu">${stageMenu}</div>
+        </details>
+        <div class="reader-nav-scroll">
+          <details class="reader-chapter active" open>
+            <summary>${escapeHtml(subject.code)} · ${escapeHtml(subject.label)}</summary>
+            <ol>${subjectModules}</ol>
+          </details>
+        </div>
+        <div class="reader-nav-footer">
+          <a href="${escapeHtml(`${context.root || ""}roadmap/`)}">Curriculum</a>
+          <a href="${escapeHtml(`${context.root || ""}contact/`)}">Contact Us</a>
+          <button class="reader-theme-toggle theme-toggle" type="button" data-theme-toggle>
+            <span class="theme-toggle-icon" aria-hidden="true"></span>
+          </button>
+        </div>
+      </aside>
+      <button class="reader-nav-backdrop" type="button" data-reader-nav aria-controls="reader-sidenav" aria-expanded="true" aria-label="Close contents"></button>
+      <button class="reader-nav-fab" type="button" data-reader-nav aria-controls="reader-sidenav" aria-expanded="true" aria-label="Open sidebar" title="Open sidebar">
+        Contents
+      </button>
+      <article class="reader-article">
+        <header class="reader-head">
+          <p class="reader-kicker">${escapeHtml(round.label)} · ${escapeHtml(module.code)}</p>
+          <h1>${escapeHtml(module.title)}</h1>
+        </header>
+        <section class="reader-section reader-progress-state">
+          <h2>In progress</h2>
+        </section>
+      </article>
     `;
   }
 
@@ -1311,6 +1410,7 @@
     renderSectionTimeline,
     renderModuleCard,
     renderCurriculumMap,
+    renderPlannedModule,
     renderDashboard,
     renderModuleReader,
     renderPlannerLibrary,

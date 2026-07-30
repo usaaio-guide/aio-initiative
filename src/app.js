@@ -37,6 +37,19 @@
   };
 
   const moduleLookup = new Map(content.modules.map((module) => [module.id, module]));
+  const plannedModuleLookup = new Map(
+    (ordering.curriculumMatrix?.subjects || []).flatMap((subject) =>
+      subject.modules.map((module) => [
+        module.code.toLowerCase(),
+        {
+          ...module,
+          id: module.code.toLowerCase(),
+          subjectCode: subject.code,
+          subjectLabel: subject.label,
+        },
+      ]),
+    ),
+  );
   const problemLookup = new Map(problemData.problems.map((problem) => [problem.id, problem]));
 
   const els = {
@@ -122,7 +135,36 @@
           ${navLink("contact/", "Contact", "contact")}
         </div>
       </details>
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <span class="theme-toggle-icon" aria-hidden="true"></span>
+      </button>
     `;
+  }
+
+  function syncThemeToggle() {
+    const toggle = document.querySelector("[data-theme-toggle]");
+    if (!toggle) return;
+    const theme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+    const nextTheme = theme === "dark" ? "light" : "dark";
+    const label = toggle.querySelector("[data-theme-label]");
+    if (label) label.textContent = nextTheme;
+    toggle.dataset.currentTheme = theme;
+    toggle.setAttribute("aria-label", `Switch to ${nextTheme} mode`);
+    toggle.setAttribute("title", `Switch to ${nextTheme} mode`);
+  }
+
+  function setTheme(theme, persist = true) {
+    const nextTheme = theme === "light" ? "light" : "dark";
+    document.documentElement.dataset.theme = nextTheme;
+    document.documentElement.style.colorScheme = nextTheme;
+    if (persist) {
+      try {
+        localStorage.setItem("usaaio:theme:v1", nextTheme);
+      } catch {
+        // The active page can still change theme when storage is unavailable.
+      }
+    }
+    syncThemeToggle();
   }
 
   function openModule(moduleId) {
@@ -530,29 +572,46 @@
 
   function renderReader() {
     if (!els.moduleReader) return;
-    const module = moduleLookup.get(state.selectedModuleId) || moduleOrder[0];
-    state.selectedModuleId = module.id;
-    const currentStatus = state.appState.moduleStatus[module.id] || "not-started";
-    if (page === "module" && currentStatus === "not-started") {
-      state.appState = storage.setModuleStatus(module.id, "in-progress");
+    const module = moduleLookup.get(state.selectedModuleId);
+    if (!module) {
+      const plannedModule = plannedModuleLookup.get(state.selectedModuleId);
+      if (plannedModule) {
+        els.moduleReader.classList.add("planned-reader");
+        els.moduleReader.classList.toggle("nav-collapsed", readerNavCollapsed());
+        els.moduleReader.innerHTML = renderers.renderPlannedModule(plannedModule, {
+          ordering,
+          root,
+        });
+        syncReaderNavAccessibility();
+        document.title = `${plannedModule.title} | USAAIO Guide`;
+        return;
+      }
     }
-    const sectionLabel = ordering.sectionOrdering[module.section].label;
-    const lesson = lessons[module.id] || defaultLessonFor(module);
+
+    const activeModule = module || moduleOrder[0];
+    els.moduleReader.classList.remove("planned-reader");
+    state.selectedModuleId = activeModule.id;
+    const currentStatus = state.appState.moduleStatus[activeModule.id] || "not-started";
+    if (page === "module" && currentStatus === "not-started") {
+      state.appState = storage.setModuleStatus(activeModule.id, "in-progress");
+    }
+    const sectionLabel = ordering.sectionOrdering[activeModule.section].label;
+    const lesson = lessons[activeModule.id] || defaultLessonFor(activeModule);
     els.moduleReader.classList.toggle("nav-collapsed", readerNavCollapsed());
-    els.moduleReader.innerHTML = renderers.renderModuleReader(module, lesson, {
+    els.moduleReader.innerHTML = renderers.renderModuleReader(activeModule, lesson, {
       sectionLabel,
       appState: state.appState,
       problems: problemData.problems,
       ordering,
       moduleLookup,
-      prev: findNeighbors(module.id).prev,
-      next: findNeighbors(module.id).next,
+      prev: findNeighbors(activeModule.id).prev,
+      next: findNeighbors(activeModule.id).next,
       root,
     });
     renderReaderMath();
     syncReaderNavAccessibility();
     initTocSpy();
-    document.title = `${module.title} | USAAIO Guide`;
+    document.title = `${activeModule.title} | USAAIO Guide`;
   }
 
   function syncReaderNavAccessibility() {
@@ -992,6 +1051,13 @@
   }
 
   document.addEventListener("click", (event) => {
+    const toggle = event.target.closest("[data-theme-toggle]");
+    if (!toggle) return;
+    const currentTheme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+    setTheme(currentTheme === "dark" ? "light" : "dark");
+  });
+
+  document.addEventListener("click", (event) => {
     document.querySelectorAll(".nav-menu[open], .reader-stage[open]").forEach((menu) => {
       if (!menu.contains(event.target)) menu.removeAttribute("open");
     });
@@ -1256,6 +1322,7 @@
   }
 
   renderAll();
+  syncThemeToggle();
   initHeroCanvas();
   initScrollReveal();
 })();

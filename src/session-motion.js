@@ -1,4 +1,18 @@
 (() => {
+  const themeKey = "usaaio:theme:v1";
+  const systemTheme = window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  let theme = systemTheme;
+
+  try {
+    const savedTheme = localStorage.getItem(themeKey);
+    if (savedTheme === "light" || savedTheme === "dark") theme = savedTheme;
+  } catch {
+    // Storage can be unavailable in privacy modes; the system theme is enough.
+  }
+
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.style.colorScheme = theme;
+
   const key = "usaaio:intro-shown:v1";
   const introLifetimeMs = 1600;
   let showIntro = false;

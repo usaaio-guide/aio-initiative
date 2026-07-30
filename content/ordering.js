@@ -122,6 +122,123 @@
     }
 };
 
+  const CURRICULUM_MATRIX = {
+    rounds: [
+      { id: "round1", label: "Round 1", route: "round1/" },
+      { id: "round2", label: "Round 2", route: "round2/" },
+      { id: "round3", label: "Round 3", route: "camp/" },
+      { id: "advanced", label: "Advanced", route: "advanced/" },
+    ],
+    subjects: [
+      {
+        code: "PY",
+        label: "Programming",
+        modules: [
+          { code: "PY1", title: "Programming Essentials", round: "round1" },
+          { code: "PY2", title: "Data Handling & Visualization", round: "round1" },
+          { code: "PY3", title: "PyTorch Essentials", round: "round1", lectureId: "pytorch-basics" },
+        ],
+      },
+      {
+        code: "MA",
+        label: "Mathematics",
+        modules: [
+          { code: "MA1", title: "Linear Algebra", round: "round1", lectureId: "vectors-matrices" },
+          { code: "MA2", title: "Calculus & Matrix Calculus", round: "round1", lectureId: "matrix-calculus" },
+          { code: "MA3", title: "Advanced Linear Algebra", round: "round2", lectureId: "linear-transformations-eigen" },
+        ],
+      },
+      {
+        code: "PS",
+        label: "Probability & Statistics",
+        modules: [
+          { code: "PS1", title: "Probability", round: "round1", lectureId: "probability-statistics" },
+          { code: "PS2", title: "Statistics & Sampling", round: "round1" },
+          { code: "PS3", title: "Information Theory", round: "round3", lectureId: "information-theory" },
+          { code: "PS4", title: "Statistical Learning", round: "advanced" },
+        ],
+      },
+      {
+        code: "ML",
+        label: "Machine Learning",
+        modules: [
+          { code: "ML1", title: "Data Processing & Features", round: "round1" },
+          { code: "ML2", title: "Supervised Learning Foundations", round: "round1", lectureId: "linear-regression" },
+          { code: "ML3", title: "Kernel & Tree-Based Models", round: "round1", lectureId: "decision-trees" },
+          { code: "ML4", title: "Clustering", round: "round1", lectureId: "clustering" },
+          { code: "ML5", title: "Model Evaluation", round: "round2", lectureId: "model-evaluation" },
+          { code: "ML6", title: "Dimensionality Reduction", round: "round2", lectureId: "dimensionality-reduction" },
+        ],
+      },
+      {
+        code: "DL",
+        label: "Deep Learning",
+        modules: [
+          { code: "DL1", title: "Neural Networks", round: "round1", lectureId: "neural-networks" },
+          { code: "DL2", title: "Model Training", round: "round1" },
+          { code: "DL3", title: "Optimization", round: "round2", lectureId: "calculus-optimization" },
+        ],
+      },
+      {
+        code: "CV",
+        label: "Computer Vision",
+        modules: [
+          { code: "CV1", title: "Convolutional Neural Networks", round: "round1", lectureId: "convolutional-neural-networks" },
+          { code: "CV2", title: "Computer Vision Tasks", round: "round2" },
+          { code: "CV3", title: "Modern Vision Architectures", round: "round3" },
+        ],
+      },
+      {
+        code: "NL",
+        label: "Natural Language",
+        modules: [
+          { code: "NL1", title: "Natural Language Processing", round: "round3", lectureId: "nlp-foundations" },
+          { code: "NL2", title: "Sequence Models & Transfer Learning", round: "round3" },
+        ],
+      },
+      {
+        code: "TF",
+        label: "Transformers",
+        modules: [
+          { code: "TF1", title: "Transformer Fundamentals", round: "round2", lectureId: "transformer-fundamentals" },
+          { code: "TF2", title: "Transformer Architectures", round: "round3" },
+          { code: "TF3", title: "Advanced Attention", round: "round3" },
+          { code: "TF4", title: "Efficient Attention", round: "advanced" },
+        ],
+      },
+      {
+        code: "RP",
+        label: "Representation Learning",
+        modules: [
+          { code: "RP1", title: "Representation Learning", round: "round2", lectureId: "autoencoders-representation" },
+          { code: "RP2", title: "Contrastive Learning", round: "round2" },
+          { code: "RP3", title: "Multimodal Learning", round: "advanced" },
+        ],
+      },
+      {
+        code: "GM",
+        label: "Generative Modeling",
+        modules: [
+          { code: "GM1", title: "Generative Modeling", round: "round3", lectureId: "generative-modeling" },
+          { code: "GM2", title: "Diffusion Models", round: "round3", lectureId: "generative-modeling" },
+        ],
+      },
+      {
+        code: "RF",
+        label: "Reinforcement Learning",
+        modules: [{ code: "RF1", title: "Reinforcement Learning", round: "advanced" }],
+      },
+      {
+        code: "XT",
+        label: "Additional Topics",
+        modules: [
+          { code: "XT1", title: "Miscellaneous", round: "round3" },
+          { code: "XT2", title: "Graph Neural Networks", round: "advanced" },
+        ],
+      },
+    ],
+  };
+
   const sectionIds = Object.keys(SECTION_ORDERING);
   const moduleIdToSectionMap = {};
   const moduleIdToURLMap = {};
@@ -138,6 +255,7 @@
   window.USAAIO_ORDERING = {
     sections: sectionIds,
     sectionOrdering: SECTION_ORDERING,
+    curriculumMatrix: CURRICULUM_MATRIX,
     moduleIdToSectionMap,
     moduleIdToURLMap,
   };
