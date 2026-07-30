@@ -619,10 +619,20 @@
     if (answer) answer.hidden = !answer.hidden;
   }
 
+  // Opens the problem itself. Falls back to the filtered problem bank only when a
+  // problem has no URL of its own.
   function focusProblem(problemId) {
     const problem = problemLookup.get(problemId);
     if (!problem) return;
-    window.location.href = `${localPath("problems/")}?q=${encodeURIComponent(problem.title)}`;
+    if (!problem.url) {
+      window.location.href = `${localPath("problems/")}?q=${encodeURIComponent(problem.title)}`;
+      return;
+    }
+    if (problem.url.startsWith("/editor/")) {
+      window.location.href = `${root}${problem.url.slice(1)}`;
+      return;
+    }
+    window.open(problem.url, "_blank", "noopener");
   }
 
   function startContest(contestId) {
@@ -715,9 +725,8 @@
 
     const statusDot = event.target.closest("[data-cycle-problem-status]");
     if (statusDot) {
-      const cycle = ["not-started", "in-progress", "complete", "skipped"];
-      const current = statusDot.dataset.status || "not-started";
-      const next = cycle[(cycle.indexOf(current) + 1) % cycle.length];
+      // Problems are either done (green) or not (empty) -- no intermediate states.
+      const next = statusDot.dataset.status === "complete" ? "not-started" : "complete";
       syncAppState(storage.setProblemStatus(statusDot.dataset.cycleProblemStatus, next));
       return;
     }
@@ -831,11 +840,6 @@
   document.addEventListener("change", (event) => {
     if (event.target.matches("[data-module-status]")) {
       syncAppState(storage.setModuleStatus(event.target.dataset.moduleStatus, event.target.value));
-      return;
-    }
-    if (event.target.matches("[data-practice-task]")) {
-      const status = event.target.checked ? "complete" : "not-started";
-      syncAppState(storage.setProblemStatus(event.target.dataset.practiceTask, status));
       return;
     }
     if (event.target.matches("[data-problem-status]")) {

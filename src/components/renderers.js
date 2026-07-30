@@ -498,7 +498,6 @@
 
   function renderModuleReader(module, lesson, context) {
     const bookmarked = context.appState.bookmarks.includes(module.id);
-    const relatedProblems = context.problems.filter((problem) => problem.moduleId === module.id);
     const problemLookup = new Map(context.problems.map((problem) => [problem.id, problem]));
     const section = context.ordering.sectionOrdering[module.section];
     const stageModules = section.chapters.flatMap((chapter) => chapter.items);
@@ -565,32 +564,6 @@
     const outcomes = module.outcomes
       .map((outcome) => `<li>${escapeHtml(outcome)}</li>`)
       .join("");
-    const problemCards = relatedProblems.length
-      ? relatedProblems
-          .map(
-            (problem) => {
-              const problemStatus = context.appState.problemStatus[problem.id] || "not-started";
-              const checked = problemStatus === "complete" ? "checked" : "";
-              return `
-              <div class="reader-practice-task ${checked ? "complete" : ""}">
-                <label>
-                  <input type="checkbox" data-practice-task="${escapeHtml(problem.id)}" ${checked} />
-                  <span>
-                    <b></b>
-                    <span>
-                      <strong>${escapeHtml(problem.title)}</strong>
-                      <small>${escapeHtml(problem.difficulty)} - ${escapeHtml(problem.source)}</small>
-                      <em>${escapeHtml(problem.prompt)}</em>
-                    </span>
-                  </span>
-                </label>
-                <button type="button" data-focus-problem="${escapeHtml(problem.id)}">Open</button>
-              </div>
-            `;
-            },
-          )
-          .join("")
-      : `<p class="muted-copy">No linked practice yet. Add problems in content/problems.js or content/problemBank.</p>`;
 
     const pageNav = `
       <nav class="reader-pagenav" aria-label="Module navigation">
@@ -664,10 +637,6 @@
           <ul class="reader-key-list">${outcomes}</ul>
         </section>
         ${sections}
-        <section class="reader-section" id="lesson-practice-problems">
-          <h2>Practice Problems</h2>
-          <div class="reader-problem-list">${problemCards}</div>
-        </section>
         ${pageNav}
       </article>
       <aside class="reader-toc-panel">
@@ -675,7 +644,6 @@
           <h2>On this page</h2>
           <a href="#lesson-outcomes">Learning Outcomes</a>
           ${toc}
-          <a href="#lesson-practice-problems">Practice Problems</a>
         </nav>
       </aside>
     `;
@@ -837,8 +805,9 @@
                 type="button"
                 data-cycle-problem-status="${escapeHtml(problem.id)}"
                 data-status="${escapeHtml(status)}"
-                title="${escapeHtml(STATUS_LABELS[status] || status)} — click to change"
-                aria-label="Status for ${escapeHtml(problem.title)}: ${escapeHtml(STATUS_LABELS[status] || status)}"
+                title="${status === "complete" ? "Completed — click to clear" : "Click to mark completed"}"
+                aria-pressed="${status === "complete" ? "true" : "false"}"
+                aria-label="Mark ${escapeHtml(problem.title)} completed"
               ></button>
             </div>
             <h3 class="pcard-title">

@@ -8,7 +8,7 @@
     "library",
     "worked-example",
     "further-practice",
-    "similar-problems"
+    "practice-problems"
   ];
 
   const lessons = {
@@ -158,8 +158,8 @@
                 ]
             },
             {
-                "id": "similar-problems",
-                "title": "Similar Problems",
+                "id": "practice-problems",
+                "title": "Practice Problems",
                 "body": "Auto-graded notebook problems from the problem bank that lean on exactly these operations. Each link opens directly in the code editor.",
                 "problems": [
                     "vectors-matrices-implementation-task",
@@ -312,8 +312,8 @@
                 ]
             },
             {
-                "id": "similar-problems",
-                "title": "Similar Problems",
+                "id": "practice-problems",
+                "title": "Practice Problems",
                 "body": "Notebook problems from the bank that exercise eigen-decomposition and the linear algebra behind it. Each opens in the code editor.",
                 "problems": [
                     "linear-transformations-eigen-implementation-task",
@@ -467,8 +467,8 @@
                 ]
             },
             {
-                "id": "similar-problems",
-                "title": "Similar Problems",
+                "id": "practice-problems",
+                "title": "Practice Problems",
                 "body": "Problems from the bank whose graded core is a correctly derived and implemented gradient. Each opens in the code editor.",
                 "problems": [
                     "matrix-calculus-implementation-task",
@@ -615,8 +615,8 @@
                 ]
             },
             {
-                "id": "similar-problems",
-                "title": "Similar Problems",
+                "id": "practice-problems",
+                "title": "Practice Problems",
                 "body": "Bank problems where the graded step is a correct derivative and a working descent loop. Each opens in the code editor.",
                 "problems": [
                     "calculus-foundations-implementation-task",
@@ -762,8 +762,8 @@
                 ]
             },
             {
-                "id": "similar-problems",
-                "title": "Similar Problems",
+                "id": "practice-problems",
+                "title": "Practice Problems",
                 "body": "Bank problems built on expectations, frequencies, and data summaries. Each opens in the code editor.",
                 "problems": [
                     "probability-statistics-implementation-task",
@@ -929,8 +929,8 @@
                 ]
             },
             {
-                "id": "similar-problems",
-                "title": "Similar Problems",
+                "id": "practice-problems",
+                "title": "Practice Problems",
                 "body": "Bank problems whose core is a least-squares fit and its diagnostics. Each opens in the code editor.",
                 "problems": [
                     "linear-regression-implementation-task",
@@ -1083,8 +1083,8 @@
                 ]
             },
             {
-                "id": "similar-problems",
-                "title": "Similar Problems",
+                "id": "practice-problems",
+                "title": "Practice Problems",
                 "body": "Bank problems graded on a working classifier and honest probability outputs. Each opens in the code editor.",
                 "problems": [
                     "logistic-regression-implementation-task",
@@ -1244,8 +1244,8 @@
                 ]
             },
             {
-                "id": "similar-problems",
-                "title": "Similar Problems",
+                "id": "practice-problems",
+                "title": "Practice Problems",
                 "body": "Bank problems built on distances and neighbor votes. Each opens in the code editor.",
                 "problems": [
                     "knn-implementation-task",
@@ -1410,8 +1410,8 @@
                 ]
             },
             {
-                "id": "similar-problems",
-                "title": "Similar Problems",
+                "id": "practice-problems",
+                "title": "Practice Problems",
                 "body": "Bank problems on trees and their ensembles. Each opens in the code editor.",
                 "problems": [
                     "decision-trees-implementation-task",
@@ -1574,13 +1574,12 @@
                 ]
             },
             {
-                "id": "similar-problems",
-                "title": "Similar Problems",
+                "id": "practice-problems",
+                "title": "Practice Problems",
                 "body": "Bank problems from perceptron behavior up to graph-structured nets. Each opens in the code editor.",
                 "problems": [
                     "neural-networks-implementation-task",
                     "backprop-mlp-implementation-task",
-                    "official-round1-archive",
                     "graph-neural-networks-implementation-task"
                 ]
             }
@@ -1746,8 +1745,8 @@
                 ]
             },
             {
-                "id": "similar-problems",
-                "title": "Similar Problems",
+                "id": "practice-problems",
+                "title": "Practice Problems",
                 "body": "Bank problems on descent loops, schedules, and optimizer comparisons. Each opens in the code editor.",
                 "problems": [
                     "calculus-optimization-implementation-task",
@@ -1905,8 +1904,8 @@
                 ]
             },
             {
-                "id": "similar-problems",
-                "title": "Similar Problems",
+                "id": "practice-problems",
+                "title": "Practice Problems",
                 "body": "Bank problems on metrics, validation design, and model comparison. Each opens in the code editor.",
                 "problems": [
                     "model-evaluation-implementation-task",
@@ -2071,8 +2070,8 @@
                 ]
             },
             {
-                "id": "similar-problems",
-                "title": "Similar Problems",
+                "id": "practice-problems",
+                "title": "Practice Problems",
                 "body": "Bank problems on projections, SVD, and variance bookkeeping. Each opens in the code editor.",
                 "problems": [
                     "dimensionality-reduction-implementation-task",
@@ -2227,8 +2226,8 @@
                 ]
             },
             {
-                "id": "similar-problems",
-                "title": "Similar Problems",
+                "id": "practice-problems",
+                "title": "Practice Problems",
                 "body": "Bank problems on clustering and unlabeled-data analysis. Each opens in the code editor.",
                 "problems": [
                     "clustering-implementation-task",
@@ -2389,8 +2388,8 @@
                 ]
             },
             {
-                "id": "similar-problems",
-                "title": "Similar Problems",
+                "id": "practice-problems",
+                "title": "Practice Problems",
                 "body": "Bank problems on learned representations. Each opens in the code editor.",
                 "problems": [
                     "autoencoders-representation-implementation-task",
@@ -2554,8 +2553,8 @@
                 ]
             },
             {
-                "id": "similar-problems",
-                "title": "Similar Problems",
+                "id": "practice-problems",
+                "title": "Practice Problems",
                 "body": "Bank problems from basic attention up to efficient variants (the Very Hard ones are optional stretch material). Each opens in the code editor.",
                 "problems": [
                     "attention-mechanisms-implementation-task",
@@ -2714,8 +2713,8 @@
                 ]
             },
             {
-                "id": "similar-problems",
-                "title": "Similar Problems",
+                "id": "practice-problems",
+                "title": "Practice Problems",
                 "body": "Bank problems on transformer assembly and analysis. Each opens in the code editor.",
                 "problems": [
                     "transformer-fundamentals-implementation-task",
@@ -2875,8 +2874,8 @@
                 ]
             },
             {
-                "id": "similar-problems",
-                "title": "Similar Problems",
+                "id": "practice-problems",
+                "title": "Practice Problems",
                 "body": "Bank problems from conv arithmetic through full vision pipelines. Each opens in the code editor.",
                 "problems": [
                     "convolutional-neural-networks-implementation-task",
@@ -3041,8 +3040,8 @@
                 ]
             },
             {
-                "id": "similar-problems",
-                "title": "Similar Problems",
+                "id": "practice-problems",
+                "title": "Practice Problems",
                 "body": "Bank problems graded on a correct, working PyTorch pipeline. Each opens in the code editor.",
                 "problems": [
                     "pytorch-basics-implementation-task",
@@ -3224,8 +3223,8 @@
                 ]
             },
             {
-                "id": "similar-problems",
-                "title": "Similar Problems",
+                "id": "practice-problems",
+                "title": "Practice Problems",
                 "body": "Bank problems graded on correct manual gradients. Each opens in the code editor.",
                 "problems": [
                     "backprop-mlp-implementation-task",
@@ -3382,8 +3381,8 @@
                 ]
             },
             {
-                "id": "similar-problems",
-                "title": "Similar Problems",
+                "id": "practice-problems",
+                "title": "Practice Problems",
                 "body": "Bank problems on entropy bookkeeping and loss design. Each opens in the code editor.",
                 "problems": [
                     "information-theory-implementation-task",
@@ -3541,8 +3540,8 @@
                 ]
             },
             {
-                "id": "similar-problems",
-                "title": "Similar Problems",
+                "id": "practice-problems",
+                "title": "Practice Problems",
                 "body": "Bank problems on text pipelines and representations. Each opens in the code editor.",
                 "problems": [
                     "nlp-foundations-implementation-task",
@@ -3712,8 +3711,8 @@
                 ]
             },
             {
-                "id": "similar-problems",
-                "title": "Similar Problems",
+                "id": "practice-problems",
+                "title": "Practice Problems",
                 "body": "Bank problems on sequence models and generation. Each opens in the code editor.",
                 "problems": [
                     "nlp-generative-implementation-task",
@@ -3893,8 +3892,8 @@
                 ]
             },
             {
-                "id": "similar-problems",
-                "title": "Similar Problems",
+                "id": "practice-problems",
+                "title": "Practice Problems",
                 "body": "Bank problems on generative systems, including a multimodal stretch problem. Each opens in the code editor.",
                 "problems": [
                     "generative-modeling-implementation-task",

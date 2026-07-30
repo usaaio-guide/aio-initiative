@@ -1,21 +1,6 @@
 (function () {
   const problems = [
     {
-        "id": "official-round1-archive",
-        "moduleId": "neural-networks",
-        "title": "Official Round 1 Archive Review",
-        "source": "USAAIO",
-        "difficulty": "Mixed",
-        "url": "https://www.usaaio.org/past-problems",
-        "tags": [
-            "Official",
-            "Notebook",
-            "Review"
-        ],
-        "prompt": "Choose one official Round 1 problem and write a two-pass solution: first under time, then after review.",
-        "answer": "Your review should identify the model concept, implementation risk, and final explanation gap."
-    },
-    {
         "id": "orientation-implementation-task",
         "moduleId": "probability-statistics",
         "title": "Pandas Data Cleaning and Summary Statistics",
