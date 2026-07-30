@@ -5059,7 +5059,7 @@ body[data-page="module"] ::selection {
 
 html[data-motion-intro="false"] body:not([data-page="home"]) .site-header .nav-shell,
 html[data-motion-intro="false"] body:not([data-page="home"]) .reader-sidenav,
-html[data-motion-intro="false"] body:not([data-page="home"]) .curriculum-head,
+html[data-motion-intro="false"] body:not([data-page="home"], [data-page="roadmap"]) .curriculum-head,
 html[data-motion-intro="false"] body:not([data-page="home"]) .problems-banner,
 html[data-motion-intro="false"] body:not([data-page="home"]) .progress-head,
 html[data-motion-intro="false"] body:not([data-page="home"]) .page-hero,
@@ -5867,6 +5867,11 @@ select {
   display: none;
 }
 
+.nav-menu > summary::after {
+  display: none;
+  content: none;
+}
+
 .nav-menu-panel {
   position: absolute;
   top: 54px;
@@ -6014,20 +6019,25 @@ body[data-page="home"] {
   position: relative;
   display: flex;
   width: min(calc(100% - 64px), var(--max));
+  min-height: calc(100svh - 69px);
   flex: 1;
   flex-direction: column;
   justify-content: flex-start;
   margin: 0 auto;
-  padding: 72px 0 58px;
+  padding: 0;
   isolation: isolate;
 }
 
 .home-hero {
   position: relative;
   z-index: 2;
-  width: min(820px, 100%);
+  display: flex;
+  width: min(1040px, 100%);
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
   margin: 0 auto;
-  padding: 92px 0 104px;
+  padding: 48px 0 56px;
   text-align: center;
 }
 
@@ -6041,6 +6051,12 @@ body[data-page="home"] {
 
 .home-architecture {
   --architecture-opacity: 0.32;
+  --architecture-start-x: -12px;
+  --architecture-start-y: 12px;
+  --architecture-mid-x: 22px;
+  --architecture-mid-y: -4px;
+  --architecture-end-x: 54px;
+  --architecture-end-y: -18px;
   position: absolute;
   width: 180px;
   margin: 0;
@@ -6048,7 +6064,8 @@ body[data-page="home"] {
   opacity: 0;
   filter: blur(0);
   will-change: opacity, transform;
-  animation: architecture-drift 24s ease-in-out infinite;
+  animation: home-diagram-drift 40s var(--motion-ease) infinite both;
+  animation-delay: var(--architecture-delay, 0s);
 }
 
 .home-architecture figcaption {
@@ -6119,97 +6136,100 @@ body[data-page="home"] {
 
 .architecture-transformer {
   --architecture-opacity: 0.36;
+  --architecture-delay: 0s;
+  --architecture-start-x: -18px;
+  --architecture-start-y: 4px;
+  --architecture-mid-x: 34px;
+  --architecture-mid-y: 25px;
+  --architecture-end-x: 92px;
+  --architecture-end-y: 54px;
   top: 24px;
   left: -2px;
   width: 210px;
-  animation-delay: -3s;
-  animation-duration: 14s;
 }
 
 .architecture-attention {
   --architecture-opacity: 0.34;
+  --architecture-delay: 8s;
+  --architecture-start-x: 12px;
+  --architecture-start-y: -10px;
+  --architecture-mid-x: -38px;
+  --architecture-mid-y: 24px;
+  --architecture-end-x: -96px;
+  --architecture-end-y: 62px;
   top: 66px;
   right: 8px;
   width: 165px;
-  animation-delay: -11s;
-  animation-duration: 16s;
 }
 
 .architecture-cnn {
   --architecture-opacity: 0.34;
+  --architecture-delay: 16s;
+  --architecture-start-x: 8px;
+  --architecture-start-y: 26px;
+  --architecture-mid-x: -38px;
+  --architecture-mid-y: 4px;
+  --architecture-end-x: -94px;
+  --architecture-end-y: -32px;
   right: 182px;
   bottom: 34px;
   width: 190px;
-  animation-delay: -7s;
-  animation-duration: 13s;
 }
 
 .architecture-graph {
   --architecture-opacity: 0.34;
+  --architecture-delay: 24s;
+  --architecture-start-x: 14px;
+  --architecture-start-y: 38px;
+  --architecture-mid-x: -44px;
+  --architecture-mid-y: 8px;
+  --architecture-end-x: -112px;
+  --architecture-end-y: -46px;
   right: 6px;
   bottom: 174px;
   left: auto;
   width: 138px;
-  animation-delay: -14s;
-  animation-duration: 15s;
 }
 
 .architecture-encoder {
   --architecture-opacity: 0.25;
+  --architecture-delay: 32s;
+  --architecture-start-x: -12px;
+  --architecture-start-y: 16px;
+  --architecture-mid-x: 48px;
+  --architecture-mid-y: 0px;
+  --architecture-end-x: 118px;
+  --architecture-end-y: -34px;
   bottom: 20px;
   left: 8px;
   width: 220px;
-  transform: none;
-  animation-name: architecture-drift;
-  animation-delay: -16s;
-  animation-duration: 17s;
 }
 
-@keyframes architecture-drift {
+@keyframes home-diagram-drift {
   0%,
-  8% {
+  2% {
     opacity: 0;
-    transform: translate3d(-8px, 12px, 0) scale(0.98) rotate(-0.45deg);
+    transform: translate3d(var(--architecture-start-x), var(--architecture-start-y), 0) scale(0.98) rotate(-0.45deg);
   }
 
-  20%,
-  52% {
+  5% {
     opacity: var(--architecture-opacity);
   }
 
-  62% {
+  10% {
     opacity: var(--architecture-opacity);
-    transform: translate3d(11px, -7px, 0) scale(1.012) rotate(0.2deg);
+    transform: translate3d(var(--architecture-mid-x), var(--architecture-mid-y), 0) scale(1.005) rotate(0.1deg);
   }
 
-  82%,
+  16% {
+    opacity: var(--architecture-opacity);
+    transform: translate3d(var(--architecture-end-x), var(--architecture-end-y), 0) scale(1.02) rotate(0.55deg);
+  }
+
+  19%,
   100% {
     opacity: 0;
-    transform: translate3d(30px, -20px, 0) scale(1.025) rotate(0.8deg);
-  }
-}
-
-@keyframes architecture-drift-center {
-  0%,
-  12% {
-    opacity: 0;
-    transform: translate3d(-50%, 12px, 0) scale(0.99);
-  }
-
-  27%,
-  49% {
-    opacity: var(--architecture-opacity);
-  }
-
-  61% {
-    opacity: var(--architecture-opacity);
-    transform: translate3d(calc(-50% + 7px), -5px, 0) scale(1.008);
-  }
-
-  76%,
-  100% {
-    opacity: 0;
-    transform: translate3d(calc(-50% + 12px), -12px, 0) scale(1.015);
+    transform: translate3d(var(--architecture-end-x), var(--architecture-end-y), 0) scale(1.025) rotate(0.65deg);
   }
 }
 
@@ -6222,10 +6242,10 @@ body[data-page="home"] {
 .home-hero h1 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(58px, 7vw, 92px);
+  font-size: clamp(76px, 10vw, 136px);
   font-weight: 400;
-  letter-spacing: -0.058em;
-  line-height: 0.96;
+  letter-spacing: -0.07em;
+  line-height: 0.88;
 }
 
 .home-hero > p:not(.home-kicker) {
@@ -6238,8 +6258,16 @@ body[data-page="home"] {
   line-height: 1.55;
 }
 
+.home-hero-spacer,
+.home-hero-spacer-copy {
+  min-height: 1.55em;
+  visibility: hidden;
+}
+
 .home-primary {
+  position: relative;
   display: inline-flex;
+  align-self: center;
   margin-top: 36px;
   padding: 16px 26px 14px;
   border: 1px solid var(--theme-text-secondary);
@@ -6253,7 +6281,8 @@ body[data-page="home"] {
   transition:
     border-color var(--motion-fast) ease,
     color var(--motion-fast) ease,
-    opacity var(--motion-fast) ease;
+    opacity var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease;
 }
 
 .home-primary:hover {
@@ -6265,6 +6294,7 @@ body[data-page="home"] {
   position: relative;
   z-index: 2;
   display: grid;
+  flex: none;
   border-top: 1px solid var(--tilde-line);
   border-bottom: 1px solid var(--tilde-line);
   grid-template-columns: repeat(4, 1fr);
@@ -8126,11 +8156,11 @@ textarea {
   }
 
   .home-hero {
-    padding: 52px 0 74px;
+    padding: 32px 0 54px;
   }
 
   .home-hero h1 {
-    font-size: clamp(58px, 21vw, 88px);
+    font-size: clamp(64px, 22vw, 96px);
   }
 
   .home-paths {
@@ -8354,6 +8384,84 @@ html[data-motion-intro="true"] .reader-toc-panel {
   animation: tilde-enter-up var(--motion-enter) var(--motion-ease) 440ms both;
 }
 
+@keyframes curriculum-map-reveal {
+  from {
+    opacity: 0.001;
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    clip-path: inset(0);
+    transform: none;
+  }
+}
+
+@keyframes curriculum-row-enter {
+  from {
+    opacity: 0.001;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+body[data-page="roadmap"] .curriculum-head {
+  animation: tilde-enter-up 900ms var(--motion-ease) 80ms both;
+}
+
+body[data-page="roadmap"] .curriculum-matrix-scroll {
+  animation: curriculum-map-reveal 1400ms var(--motion-ease) 220ms both;
+}
+
+body[data-page="roadmap"] .curriculum-matrix thead tr {
+  animation: curriculum-row-enter 700ms var(--motion-ease) 430ms both;
+}
+
+body[data-page="roadmap"] .curriculum-matrix tbody tr {
+  animation: curriculum-row-enter 760ms var(--motion-ease) both;
+}
+
+body[data-page="roadmap"] .curriculum-matrix tbody tr:nth-child(1) {
+  animation-delay: 500ms;
+}
+
+body[data-page="roadmap"] .curriculum-matrix tbody tr:nth-child(2) {
+  animation-delay: 550ms;
+}
+
+body[data-page="roadmap"] .curriculum-matrix tbody tr:nth-child(3) {
+  animation-delay: 600ms;
+}
+
+body[data-page="roadmap"] .curriculum-matrix tbody tr:nth-child(4) {
+  animation-delay: 650ms;
+}
+
+body[data-page="roadmap"] .curriculum-matrix tbody tr:nth-child(5) {
+  animation-delay: 700ms;
+}
+
+body[data-page="roadmap"] .curriculum-matrix tbody tr:nth-child(6) {
+  animation-delay: 750ms;
+}
+
+body[data-page="roadmap"] .curriculum-matrix tbody tr:nth-child(7) {
+  animation-delay: 800ms;
+}
+
+body[data-page="roadmap"] .curriculum-matrix tbody tr:nth-child(8) {
+  animation-delay: 850ms;
+}
+
+body[data-page="roadmap"] .curriculum-matrix tbody tr:nth-child(n + 9) {
+  animation-delay: 900ms;
+}
+
 .curriculum-unit,
 .pcard,
 .coverage-list a,
@@ -8568,7 +8676,7 @@ body:not([data-page="module"]) > main {
   font-size: 11px;
 }
 
-body:not([data-page="module"]) details {
+body:not([data-page="module"]) details:not(.nav-menu) {
   padding: 18px 0;
   border: 0;
   border-top: 1px solid var(--tilde-line);
@@ -8576,15 +8684,15 @@ body:not([data-page="module"]) details {
   background: transparent;
 }
 
-body:not([data-page="module"]) details + details {
+body:not([data-page="module"]) details:not(.nav-menu) + details:not(.nav-menu) {
   margin-top: 0;
 }
 
-body:not([data-page="module"]) details:last-child {
+body:not([data-page="module"]) details:not(.nav-menu):last-child {
   border-bottom: 1px solid var(--tilde-line);
 }
 
-body:not([data-page="module"]) summary {
+body:not([data-page="module"]) details:not(.nav-menu) > summary {
   color: var(--tilde-white);
   font-family: var(--font-display);
   font-size: 18px;
@@ -9185,12 +9293,12 @@ html[data-motion-intro="true"] .division-roadmap {
 @media (prefers-reduced-motion: reduce) {
   .home-architecture {
     animation: none !important;
-    opacity: 0.13;
+    opacity: 0;
     transform: none;
   }
 
-  .architecture-encoder {
-    transform: translateX(-50%);
+  .home-architecture:first-child {
+    opacity: 0.13;
   }
 
   *,

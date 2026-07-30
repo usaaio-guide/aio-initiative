@@ -34,4 +34,5 @@
       document.documentElement.dataset.motionIntro = "false";
     }, introLifetimeMs);
   }
+
 })();
