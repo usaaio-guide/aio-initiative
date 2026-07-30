@@ -10351,3 +10351,23 @@ body,
     justify-self: start;
   }
 }
+
+/* Defer layout and paint work for long, below-the-fold collections while
+   retaining a stable estimated size to avoid scroll jumps. */
+
+@supports (content-visibility: auto) {
+  .curriculum-chapter,
+  .topic-row,
+  .pcard,
+  .resource-card,
+  .module-card,
+  .search-result-card {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 150px;
+  }
+
+  .reader-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 720px;
+  }
+}

@@ -1,9 +1,17 @@
 (function () {
-  const content = window.USAAIO_CONTENT;
-  const ordering = window.USAAIO_ORDERING;
-  const lessons = window.USAAIO_LESSONS.lessons;
-  const problemData = window.USAAIO_PROBLEMS;
-  const siteData = window.USAAIO_SITE_DATA;
+  const content = window.USAAIO_CONTENT || { modules: [] };
+  const ordering = window.USAAIO_ORDERING || {
+    sections: [],
+    sectionOrdering: {},
+    curriculumMatrix: { subjects: [] },
+  };
+  const lessons = window.USAAIO_LESSONS?.lessons || {};
+  const problemData = window.USAAIO_PROBLEMS || { problems: [], contests: [] };
+  const siteData = window.USAAIO_SITE_DATA || {
+    resources: [],
+    seasonPhases: [],
+    checklistItems: [],
+  };
   const renderers = window.USAAIO_RENDERERS;
   const storage = window.USAAIO_PROGRESS;
 
@@ -30,7 +38,7 @@
     selectedModuleId: params.get("id") || "vectors-matrices",
     plannerTab: "module",
     plannerSearch: "",
-    selectedContestId: problemData.contests[0].id,
+    selectedContestId: problemData.contests[0]?.id || "",
     appState: storage.loadState(),
     contestInterval: null,
     contestEndsAt: null,
@@ -678,19 +686,48 @@
     if (els.scratchpadInput) els.scratchpadInput.value = state.appState.scratchpad || "";
   }
 
+  let topNavRendered = false;
+
   function renderAll() {
-    renderTopNav();
-    renderStatic();
-    renderFilters();
-    renderDashboard();
-    renderCurriculum();
-    renderPlanner();
-    renderReader();
-    renderSectionPage();
-    renderModules();
-    renderProblems();
-    renderSearch();
-    renderContest();
+    if (!topNavRendered) {
+      renderTopNav();
+      topNavRendered = true;
+    }
+
+    switch (page) {
+      case "dashboard":
+        renderDashboard();
+        break;
+      case "roadmap":
+        renderCurriculum();
+        break;
+      case "planner":
+        renderPlanner();
+        break;
+      case "module":
+        renderReader();
+        break;
+      case "section":
+        renderSectionPage();
+        break;
+      case "problems":
+        renderFilters();
+        renderProblems();
+        break;
+      case "search":
+        renderFilters();
+        renderSearch();
+        break;
+      case "contests":
+        renderStatic();
+        renderContest();
+        break;
+      case "resources":
+        renderStatic();
+        break;
+      default:
+        break;
+    }
   }
 
   function syncAppState(newState) {
@@ -1325,4 +1362,5 @@
   syncThemeToggle();
   initHeroCanvas();
   initScrollReveal();
+  document.documentElement.dataset.appState = "ready";
 })();
