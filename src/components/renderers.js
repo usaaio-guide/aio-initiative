@@ -159,7 +159,6 @@
   }
 
   function renderModuleCard(module, sectionLabel, appState) {
-    const bookmarked = appState.bookmarks.includes(module.id);
     const prerequisites = module.prerequisites.length
       ? `<p class="module-prereq">Prereq: ${module.prerequisites.map(escapeHtml).join(", ")}</p>`
       : `<p class="module-prereq">Prereq: Start here</p>`;
@@ -168,9 +167,6 @@
       <article class="module-card" data-category="${escapeHtml(module.section)}" data-module-id="${escapeHtml(module.id)}">
         <div class="card-topline">
           <span class="card-kicker">${escapeHtml(sectionLabel)} - ${escapeHtml(module.level)}</span>
-          <button class="icon-button ${bookmarked ? "active" : ""}" type="button" data-bookmark-module="${escapeHtml(module.id)}" aria-label="Bookmark ${escapeHtml(module.title)}">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21 12 17 5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z" /></svg>
-          </button>
         </div>
         <h3>${escapeHtml(module.title)}</h3>
         <p>${escapeHtml(module.summary)}</p>
@@ -191,17 +187,7 @@
     return `${date.getFullYear()}-${month}-${day}`;
   }
 
-  function entryTitle(entry, context) {
-    if (entry.type === "module") {
-      return context.moduleLookup.get(entry.id)?.title || entry.id;
-    }
-    if (entry.type === "problem") {
-      return context.problemLookup.get(entry.id)?.title || entry.id;
-    }
-    return entry.id || "Contest run";
-  }
-
-  function buildActivity(appState, context) {
+  function buildActivity(appState) {
     const activityLog = Array.isArray(appState.activityLog) ? appState.activityLog : [];
     const activityByDay = {};
     activityLog.forEach((entry) => {
@@ -234,22 +220,6 @@
       })
       .join("");
 
-    const recent = activityLog.slice(0, 4);
-    const recentList = recent.length
-      ? recent
-          .map((entry) => {
-            const type = entry.type === "problem" ? "Practice" : entry.type === "module" ? "Module" : "Contest";
-            const date = entry.at ? new Date(entry.at).toLocaleDateString() : "";
-            return `
-              <li>
-                <strong>${escapeHtml(type)}: ${escapeHtml(entryTitle(entry, context))}</strong>
-                <span>${escapeHtml(date)}</span>
-              </li>
-            `;
-          })
-          .join("")
-      : `<li><span>No activity yet.</span></li>`;
-
     let streak = 0;
     const cursor = new Date(today);
     while (activityByDay[dateKey(cursor)]) {
@@ -257,7 +227,7 @@
       cursor.setDate(cursor.getDate() - 1);
     }
 
-    return { monthLabels, squares, recentList, streak };
+    return { monthLabels, squares, streak };
   }
 
   function kpiTile(label, value, total, percent) {
@@ -270,52 +240,12 @@
     `;
   }
 
-  function renderDashboard(stats, nextModules, bookmarkedModules, recentRuns, appState, context) {
+  function renderDashboard(stats, nextModules, appState, context) {
     const lastModule = context.moduleLookup.get(appState.lastModuleId);
     const continueModule = lastModule || nextModules[0] || context.moduleOrder[0];
-    const activity = buildActivity(appState, context);
+    const activity = buildActivity(appState);
     const modulePercent = stats.modules.total ? Math.round((stats.modules.complete / stats.modules.total) * 100) : 0;
     const problemPercent = stats.problems.total ? Math.round((stats.problems.complete / stats.problems.total) * 100) : 0;
-
-    const upNext = nextModules.length
-      ? nextModules
-          .map(
-            (module) => `
-              <button class="queue-item" type="button" data-open-module="${escapeHtml(module.id)}">
-                <strong>${escapeHtml(module.title)}</strong>
-                <span>${escapeHtml(module.level)}</span>
-              </button>
-            `,
-          )
-          .join("")
-      : `<p class="muted-copy">All modules complete.</p>`;
-
-    const bookmarkList = bookmarkedModules.length
-      ? bookmarkedModules
-          .slice(0, 4)
-          .map(
-            (module) => `
-              <button class="queue-item compact" type="button" data-open-module="${escapeHtml(module.id)}">
-                <strong>${escapeHtml(module.title)}</strong>
-              </button>
-            `,
-          )
-          .join("")
-      : `<p class="muted-copy">No bookmarks yet.</p>`;
-
-    const runList = recentRuns.length
-      ? recentRuns
-          .slice(0, 4)
-          .map(
-            (run) => `
-              <li>
-                <strong>${escapeHtml(run.title)}</strong>
-                <span>${escapeHtml(run.score)} checked - ${escapeHtml(new Date(run.completedAt).toLocaleDateString())}</span>
-              </li>
-            `,
-          )
-          .join("")
-      : `<li><span>No contest attempts yet.</span></li>`;
 
     return `
       <section class="dash-hero">
@@ -331,7 +261,6 @@
         ${kpiTile("Modules completed", stats.modules.complete, stats.modules.total, modulePercent)}
         ${kpiTile("Problems completed", stats.problems.complete, stats.problems.total, problemPercent)}
         ${kpiTile("Day streak", activity.streak, "", null)}
-        ${kpiTile("Bookmarks", bookmarkedModules.length, "", null)}
       </div>
       <article class="dashboard-card activity-card">
         <div class="activity-head">
@@ -348,27 +277,9 @@
         </div>
         <div class="activity-scroll">
           <div class="activity-months"><span>${activity.monthLabels}</span></div>
-          <div class="activity-heatmap" aria-label="Recent activity by day">${activity.squares}</div>
+          <div class="activity-heatmap" aria-label="Problems solved by day">${activity.squares}</div>
         </div>
       </article>
-      <div class="dashboard-list-grid">
-        <article class="dashboard-card dash-next">
-          <h2>Up next</h2>
-          <div class="queue-list">${upNext}</div>
-        </article>
-        <article class="dashboard-card activity-details">
-          <h2>Recent activity</h2>
-          <ul>${activity.recentList}</ul>
-        </article>
-        <article class="dashboard-card">
-          <h2>Bookmarks</h2>
-          <div class="queue-list">${bookmarkList}</div>
-        </article>
-        <article class="dashboard-card">
-          <h2>Recent contest runs</h2>
-          <ul class="run-list">${runList}</ul>
-        </article>
-      </div>
     `;
   }
 
@@ -462,8 +373,8 @@
       .map((problemId) => {
         const problem = problemLookup.get(problemId);
         if (!problem) return "";
-        const isEditorLink = Boolean(problem.url) && problem.url.startsWith("/editor/");
-        const href = isEditorLink ? `${root || ""}${problem.url.slice(1)}` : problem.url || "#";
+        const isInternalLink = Boolean(problem.url) && problem.url.startsWith("/");
+        const href = isInternalLink ? `${root || ""}${problem.url.slice(1)}` : problem.url || "#";
         const difficultyClass = `difficulty-${escapeHtml(String(problem.difficulty).toLowerCase().replace(/\s+/g, "-"))}`;
         return `
           <a class="reader-focus-card reader-similar-card" href="${escapeHtml(href)}">
@@ -497,7 +408,6 @@
   }
 
   function renderModuleReader(module, lesson, context) {
-    const bookmarked = context.appState.bookmarks.includes(module.id);
     const problemLookup = new Map(context.problems.map((problem) => [problem.id, problem]));
     const section = context.ordering.sectionOrdering[module.section];
     const stageModules = section.chapters.flatMap((chapter) => chapter.items);
@@ -625,11 +535,6 @@
           <p class="reader-lede">${escapeHtml(module.summary)}</p>
           <div class="reader-toolbar">
             <span class="reader-chip accent">${escapeHtml(module.level)}</span>
-            <span class="reader-toolbar-gap" aria-hidden="true"></span>
-            <button class="bookmark-button ${bookmarked ? "active" : ""}" type="button" data-bookmark-module="${escapeHtml(module.id)}">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21 12 17 5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z" fill="${bookmarked ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
-              ${bookmarked ? "Saved" : "Save"}
-            </button>
           </div>
         </header>
         <section class="reader-section" id="lesson-outcomes">
@@ -668,12 +573,12 @@
     }
     const problem = context.problemLookup.get(item.id);
     if (!problem) return null;
-    const isEditorLink = Boolean(problem.url) && problem.url.startsWith("/editor/");
+    const isInternalLink = Boolean(problem.url) && problem.url.startsWith("/");
     return {
       title: problem.title,
       meta: `${problem.difficulty} · ${problem.source}`,
-      href: isEditorLink ? `${context.root || ""}${problem.url.slice(1)}` : problem.url,
-      external: Boolean(problem.url) && !isEditorLink,
+      href: isInternalLink ? `${context.root || ""}${problem.url.slice(1)}` : problem.url,
+      external: Boolean(problem.url) && !isInternalLink,
     };
   }
 
@@ -769,21 +674,22 @@
   }
 
   function renderProblemCards(problems, moduleLookup, appState, root = "") {
-    const starred = new Set(appState.starredProblems || []);
     return problems
       .map((problem) => {
         const module = moduleLookup.get(problem.moduleId);
         const status = appState.problemStatus[problem.id] || "not-started";
-        const isEditorLink = Boolean(problem.url) && problem.url.startsWith("/editor/");
-        const href = isEditorLink ? `${root}${problem.url.slice(1)}` : problem.url;
+        // A leading "/" marks a route inside this site (the editor and theory
+        // readers). Those get rewritten relative to `root` so the site still
+        // works when served from a subpath; anything else is an external link.
+        const isInternalLink = Boolean(problem.url) && problem.url.startsWith("/");
+        const href = isInternalLink ? `${root}${problem.url.slice(1)}` : problem.url;
         const difficultyClass = `difficulty-${escapeHtml(String(problem.difficulty).toLowerCase().replace(/\s+/g, "-"))}`;
-        const isStarred = starred.has(problem.id);
         // The whole card is the click target: an overlay anchor covers it, and the
         // status/star buttons and module links sit above it so they still work.
         const cardOverlay = problem.url
           ? `<a
               class="pcard-link"
-              href="${escapeHtml(href)}"${isEditorLink ? "" : ' target="_blank" rel="noreferrer"'}
+              href="${escapeHtml(href)}"${isInternalLink ? "" : ' target="_blank" rel="noreferrer"'}
               aria-label="${escapeHtml(problem.title)}"
             ></a>`
           : `<button
@@ -795,11 +701,12 @@
         const appearsIn = module
           ? `<li><a href="${root}module/?id=${escapeHtml(problem.moduleId)}">${escapeHtml(module.title)}</a></li>`
           : `<li><span>${escapeHtml(problem.moduleId)}</span></li>`;
+        // Every problem carries exactly one of these two type tags.
+        const type = problem.tags.includes("Theory") ? "Theory" : "Coding";
         return `
           <article class="pcard" data-problem-row="${escapeHtml(problem.id)}">
             ${cardOverlay}
             <div class="pcard-top">
-              <span class="pcard-source">${escapeHtml(problem.source)}</span>
               <button
                 class="pcard-status"
                 type="button"
@@ -810,24 +717,14 @@
                 aria-label="Mark ${escapeHtml(problem.title)} completed"
               ></button>
             </div>
-            <h3 class="pcard-title">
-              ${escapeHtml(problem.title)}
-              <button
-                class="pcard-star ${isStarred ? "active" : ""}"
-                type="button"
-                data-star-problem="${escapeHtml(problem.id)}"
-                aria-pressed="${isStarred ? "true" : "false"}"
-                aria-label="${isStarred ? "Unstar" : "Star"} ${escapeHtml(problem.title)}"
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.8l5.9-.9z"/></svg>
-              </button>
-            </h3>
+            <h3 class="pcard-title">${escapeHtml(problem.title)}</h3>
             <div class="pcard-appears">
               <span>Appears In:</span>
               <ul>${appearsIn}</ul>
             </div>
             <div class="pcard-foot">
               <span class="problem-chip ${difficultyClass}">${escapeHtml(problem.difficulty)}</span>
+              <span class="problem-chip pcard-type type-${escapeHtml(type.toLowerCase())}">${escapeHtml(type)}</span>
             </div>
             <div class="problem-answer" id="answer-${escapeHtml(problem.id)}" hidden>${escapeHtml(problem.answer)}</div>
           </article>
@@ -867,19 +764,6 @@
       )
       .join("");
     const contestProblems = contest.problemIds.map((id) => problems.find((problem) => problem.id === id)).filter(Boolean);
-    const runHistory = appState.contestRuns
-      .filter((run) => run.contestId === contest.id)
-      .slice(0, 3)
-      .map(
-        (run) => `
-          <li>
-            <strong>${escapeHtml(run.score)}</strong>
-            <span>${escapeHtml(new Date(run.completedAt).toLocaleString())}</span>
-          </li>
-        `,
-      )
-      .join("");
-
     return `
       <div class="tab-list">${contestTabs}</div>
       <div class="contest-card">
@@ -892,7 +776,6 @@
         </div>
         <div class="contest-actions">
           <button class="complete-button" type="button" data-start-contest="${escapeHtml(contest.id)}">Start Timer</button>
-          <button class="complete-button" type="button" data-score-contest="${escapeHtml(contest.id)}">Record Checked Problems</button>
         </div>
         <ol class="contest-problems">
           ${contestProblems
@@ -912,8 +795,6 @@
             })
             .join("")}
         </ol>
-        <h4>Recent Attempts</h4>
-        <ul class="run-list">${runHistory || "<li><span>No attempts for this set yet.</span></li>"}</ul>
       </div>
     `;
   }

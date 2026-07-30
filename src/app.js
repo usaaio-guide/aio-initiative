@@ -17,10 +17,10 @@
     problemFilter: "all",
     problemPage: 1,
     problemSourceFilter: params.get("source") || "all",
+    problemTypeFilter: params.get("type") || "all",
     problemStatusFilter: params.get("status") || "all",
     problemModuleFilter: params.get("module") || "all",
     problemSectionFilter: params.get("section") || "all",
-    problemStarredFilter: "all",
     problemSort: "relevance",
     problemShuffle: null,
     search: "",
@@ -57,11 +57,11 @@
     moduleReader: document.querySelector("#moduleReader"),
     problemSearch: document.querySelector("#problemSearch"),
     problemSourceFilter: document.querySelector("#problemSourceFilter"),
+    problemTypeFilter: document.querySelector("#problemTypeFilter"),
     problemStatusFilter: document.querySelector("#problemStatusFilter"),
     problemDifficultyFilter: document.querySelector("#problemDifficultyFilter"),
     problemModuleFilter: document.querySelector("#problemModuleFilter"),
     problemSectionFilter: document.querySelector("#problemSectionFilter"),
-    problemStarredFilter: document.querySelector("#problemStarredFilter"),
     problemSort: document.querySelector("#problemSort"),
     problemTable: document.querySelector("#problemTable"),
     problemPager: document.querySelector("#problemPager"),
@@ -182,18 +182,15 @@
 
   function filteredProblems() {
     const query = state.problemSearch.trim().toLowerCase();
-    const starred = new Set(state.appState.starredProblems || []);
     const visible = problemData.problems.filter((problem) => {
       const module = moduleLookup.get(problem.moduleId);
       const matchesDifficulty = state.problemFilter === "all" || problem.difficulty === state.problemFilter;
       const matchesSource = state.problemSourceFilter === "all" || problem.source === state.problemSourceFilter;
+      // "Coding" / "Theory" are the two exclusive type tags every problem carries.
+      const matchesType = state.problemTypeFilter === "all" || problem.tags.includes(state.problemTypeFilter);
       const matchesModule = state.problemModuleFilter === "all" || problem.moduleId === state.problemModuleFilter;
       const matchesSection =
         state.problemSectionFilter === "all" || (module && module.section === state.problemSectionFilter);
-      const isStarred = starred.has(problem.id);
-      const matchesStarred =
-        state.problemStarredFilter === "all" ||
-        (state.problemStarredFilter === "starred" ? isStarred : !isStarred);
       const status = state.appState.problemStatus[problem.id] || "not-started";
       const matchesStatus = state.problemStatusFilter === "all" || status === state.problemStatusFilter;
       const haystack = `${problem.title} ${problem.prompt} ${problem.source} ${problem.difficulty} ${problem.tags.join(" ")} ${
@@ -202,9 +199,9 @@
       return (
         matchesDifficulty &&
         matchesSource &&
+        matchesType &&
         matchesModule &&
         matchesSection &&
-        matchesStarred &&
         matchesStatus &&
         (!query || haystack.includes(query))
       );
@@ -369,6 +366,9 @@
     if (els.problemStatusFilter) {
       els.problemStatusFilter.value = state.problemStatusFilter;
     }
+    if (els.problemTypeFilter) {
+      els.problemTypeFilter.value = state.problemTypeFilter;
+    }
     if (els.problemDifficultyFilter) {
       const difficulties = [...new Set(problemData.problems.map((problem) => problem.difficulty))].sort(
         (a, b) => DIFFICULTY_ORDER.indexOf(a) - DIFFICULTY_ORDER.indexOf(b),
@@ -393,9 +393,6 @@
           .map((id) => optionTag(id, ordering.sectionOrdering[id].label, state.problemSectionFilter))
           .join("");
     }
-    if (els.problemStarredFilter) {
-      els.problemStarredFilter.value = state.problemStarredFilter;
-    }
     if (els.problemSort) {
       els.problemSort.value = state.problemSort;
     }
@@ -413,12 +410,9 @@
     const nextModules = moduleOrder
       .filter((module) => (state.appState.moduleStatus[module.id] || "not-started") !== "complete")
       .slice(0, 3);
-    const bookmarkedModules = state.appState.bookmarks.map((id) => moduleLookup.get(id)).filter(Boolean);
     els.dashboardGrid.innerHTML = renderers.renderDashboard(
       stats,
       nextModules,
-      bookmarkedModules,
-      state.appState.contestRuns,
       state.appState,
       {
         moduleLookup,
@@ -656,24 +650,6 @@
     if (remaining === 0) clearInterval(state.contestInterval);
   }
 
-  function scoreContest(contestId) {
-    const contest = problemData.contests.find((item) => item.id === contestId);
-    if (!contest) return;
-    const checked = [...document.querySelectorAll("[data-contest-check]:checked")].map((input) => input.dataset.contestCheck);
-    let nextState = storage.loadState();
-    checked.forEach((problemId) => {
-      nextState = storage.setProblemStatus(problemId, "complete");
-    });
-    nextState = storage.addContestRun({
-      contestId: contest.id,
-      title: contest.title,
-      score: `${checked.length}/${contest.problemIds.length}`,
-    });
-    clearInterval(state.contestInterval);
-    state.contestEndsAt = null;
-    syncAppState(nextState);
-  }
-
   document.addEventListener("click", (event) => {
     const readerNavToggle = event.target.closest("[data-reader-nav]");
     if (readerNavToggle && els.moduleReader) {
@@ -693,12 +669,6 @@
       return;
     }
 
-    const bookmarkButton = event.target.closest("[data-bookmark-module]");
-    if (bookmarkButton) {
-      syncAppState(storage.toggleBookmark(bookmarkButton.dataset.bookmarkModule));
-      return;
-    }
-
     const filterButton = event.target.closest("[data-filter]");
     if (filterButton) {
       state.filter = filterButton.dataset.filter;
@@ -714,12 +684,6 @@
       if (els.problemTable) {
         els.problemTable.scrollIntoView({ behavior: "smooth", block: "start" });
       }
-      return;
-    }
-
-    const starButton = event.target.closest("[data-star-problem]");
-    if (starButton) {
-      syncAppState(storage.toggleProblemStar(starButton.dataset.starProblem));
       return;
     }
 
@@ -744,9 +708,9 @@
       const pool = filteredProblems();
       if (pool.length) {
         const pick = pool[Math.floor(Math.random() * pool.length)];
-        const isEditorLink = Boolean(pick.url) && pick.url.startsWith("/editor/");
+        const isInternalLink = Boolean(pick.url) && pick.url.startsWith("/");
         if (pick.url) {
-          window.open(isEditorLink ? `${root}${pick.url.slice(1)}` : pick.url, isEditorLink ? "_self" : "_blank");
+          window.open(isInternalLink ? `${root}${pick.url.slice(1)}` : pick.url, isInternalLink ? "_self" : "_blank");
         } else {
           highlightProblem(pick.id, pool);
         }
@@ -829,12 +793,6 @@
       return;
     }
 
-    const contestScore = event.target.closest("[data-score-contest]");
-    if (contestScore) {
-      scoreContest(contestScore.dataset.scoreContest);
-      return;
-    }
-
   });
 
   document.addEventListener("change", (event) => {
@@ -858,11 +816,16 @@
       renderProblems();
       return;
     }
+    if (event.target.matches("#problemTypeFilter")) {
+      state.problemTypeFilter = event.target.value;
+      state.problemPage = 1;
+      renderProblems();
+      return;
+    }
     const problemSelects = {
       "#problemDifficultyFilter": "problemFilter",
       "#problemModuleFilter": "problemModuleFilter",
       "#problemSectionFilter": "problemSectionFilter",
-      "#problemStarredFilter": "problemStarredFilter",
       "#problemSort": "problemSort",
     };
     const matched = Object.keys(problemSelects).find((selector) => event.target.matches(selector));

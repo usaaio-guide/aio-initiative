@@ -4,11 +4,8 @@
   const DEFAULT_STATE = {
     moduleStatus: {},
     problemStatus: {},
-    bookmarks: [],
-    starredProblems: [],
     scratchpad: "",
     plan: [],
-    contestRuns: [],
     activityLog: [],
     lastModuleId: null,
   };
@@ -21,14 +18,11 @@
     const state = { ...cloneDefaultState(), ...(rawState || {}) };
     state.moduleStatus = state.moduleStatus || {};
     state.problemStatus = state.problemStatus || {};
-    state.bookmarks = Array.isArray(state.bookmarks) ? state.bookmarks : [];
-    state.starredProblems = Array.isArray(state.starredProblems) ? state.starredProblems : [];
     state.plan = Array.isArray(state.plan)
       ? state.plan.filter(
           (item) => item && (item.type === "module" || item.type === "problem") && typeof item.id === "string",
         )
       : [];
-    state.contestRuns = Array.isArray(state.contestRuns) ? state.contestRuns : [];
     state.activityLog = Array.isArray(state.activityLog) ? state.activityLog : [];
     state.lastModuleId = state.lastModuleId || null;
     return state;
@@ -120,22 +114,6 @@
     });
   }
 
-  function toggleBookmark(moduleId) {
-    return updateState((state) => {
-      state.bookmarks = state.bookmarks.includes(moduleId)
-        ? state.bookmarks.filter((id) => id !== moduleId)
-        : [...state.bookmarks, moduleId];
-    });
-  }
-
-  function toggleProblemStar(problemId) {
-    return updateState((state) => {
-      state.starredProblems = state.starredProblems.includes(problemId)
-        ? state.starredProblems.filter((id) => id !== problemId)
-        : [...state.starredProblems, problemId];
-    });
-  }
-
   function setPlan(plan) {
     return updateState((state) => {
       state.plan = Array.isArray(plan) ? plan : [];
@@ -148,13 +126,6 @@
     });
   }
 
-  function addContestRun(run) {
-    return updateState((state) => {
-      state.contestRuns = [{ ...run, completedAt: new Date().toISOString() }, ...state.contestRuns].slice(0, 12);
-      recordActivity(state, { type: "contest", id: run.contestId, status: "complete" });
-    });
-  }
-
   window.USAAIO_PROGRESS = {
     loadState,
     saveState,
@@ -164,10 +135,7 @@
     toggle,
     setModuleStatus,
     setProblemStatus,
-    toggleBookmark,
-    toggleProblemStar,
     setPlan,
     saveScratchpad,
-    addContestRun,
   };
 })();

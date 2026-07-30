@@ -43,7 +43,7 @@
   --line-soft: #eeeef1;
   --paper: #ffffff;
   --panel: #fcfcfd;
-  --surface-2: #f6f6f8;
+  --surface-2: #f9f9fb;
   /* shapes with no border that must stay visible on near-white */
   --fill-shape: #e8e8ee;
 
@@ -397,8 +397,7 @@ textarea {
 .nav-toggle path,
 .button path,
 .search-field path,
-.search-field circle,
-.icon-button path {
+.search-field circle {
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -664,7 +663,7 @@ body[data-page="dashboard"] {
 
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
   margin-top: 1.1rem;
 }
@@ -701,19 +700,6 @@ body[data-page="dashboard"] {
   grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
   gap: 1rem;
   margin-top: 1rem;
-}
-
-.dashboard-list-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-  margin-top: 1rem;
-}
-
-@media (max-width: 1080px) {
-  .dashboard-list-grid {
-    grid-template-columns: 1fr;
-  }
 }
 
 .dashboard-card h2 {
@@ -820,38 +806,6 @@ body[data-page="dashboard"] {
   background: #216e39;
 }
 
-.activity-details span {
-  margin: 0.75rem 0 0;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.activity-details {
-  padding-top: 0.5rem;
-}
-
-.activity-details ul {
-  margin: 0.9rem 0 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 0.55rem;
-}
-
-.activity-details li strong,
-.activity-details li span {
-  display: block;
-}
-
-.activity-details li strong {
-  color: var(--ink-2);
-  font-size: 0.86rem;
-}
-
-.activity-details li span {
-  margin-top: 0.1rem;
-  font-size: 0.8rem;
-}
 
 /* ----------------------------- section (division) -------------------------- */
 
@@ -1050,10 +1004,13 @@ body[data-page="dashboard"] {
   margin-top: 0.35rem;
 }
 
+/* The topic rows sit white against the tinted chapter header, so the header
+   reads as the card's title band rather than blending into the list. */
 .chapter-topics {
   margin: 0;
   padding: 0;
   list-style: none;
+  background: var(--paper);
 }
 
 .chapter-topics li + li {
@@ -1089,7 +1046,8 @@ body[data-page="dashboard"] {
   border-radius: 999px;
   display: grid;
   place-items: center;
-  background: var(--surface-2);
+  /* --surface-2 would all but vanish on the now-white row */
+  background: var(--fill-shape);
   color: var(--muted);
   font-weight: 800;
   font-size: 0.8rem;
@@ -1385,64 +1343,8 @@ body[data-page="dashboard"] {
   color: var(--ink);
 }
 
-.queue-list {
-  display: grid;
-  gap: 0.6rem;
-}
 
-.queue-item {
-  text-align: left;
-  border: 1px solid var(--line);
-  background: var(--surface-2);
-  border-radius: var(--radius);
-  padding: 0.8rem;
-  color: var(--ink);
-  cursor: pointer;
-  transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
-}
 
-.queue-item:hover,
-.queue-item:focus-visible {
-  border-color: var(--brand);
-  background: var(--brand-soft);
-  outline: none;
-}
-
-.queue-item strong,
-.queue-item span {
-  display: block;
-}
-
-.queue-item span {
-  color: var(--muted);
-  font-size: 0.88rem;
-  margin-top: 0.2rem;
-}
-
-.queue-item.compact {
-  min-height: 42px;
-}
-
-.run-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 0.5rem;
-}
-
-.run-list li {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  color: var(--muted);
-  border-bottom: 1px solid var(--line-soft);
-  padding-bottom: 0.45rem;
-}
-
-.run-list strong {
-  color: var(--ink);
-}
 
 .status-summary {
   grid-template-columns: repeat(4, 1fr);
@@ -1679,35 +1581,13 @@ body[data-page="dashboard"] {
   gap: 0.75rem;
 }
 
-.icon-button {
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--panel);
-  color: var(--muted);
-  display: inline-grid;
-  place-items: center;
-  cursor: pointer;
-  flex: 0 0 auto;
-  transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
-}
 
-.icon-button:hover {
-  color: var(--gold);
-  border-color: color-mix(in srgb, var(--gold) 50%, transparent);
-}
 
-.icon-button svg {
-  width: 17px;
-  height: 17px;
-}
 
-.icon-button.active {
-  color: var(--gold);
-  border-color: color-mix(in srgb, var(--gold) 60%, transparent);
-  background: var(--amber-soft);
-}
+
+
+
+
 
 .module-card,
 .resource-card {
@@ -1836,8 +1716,7 @@ body[data-page="dashboard"] {
 }
 
 .button-lite,
-.link-button,
-.bookmark-button {
+.link-button {
   min-height: 40px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -1855,20 +1734,14 @@ body[data-page="dashboard"] {
 
 .button-lite:hover,
 .link-button:hover,
-.bookmark-button:hover,
 .button-lite:focus-visible,
-.link-button:focus-visible,
-.bookmark-button:focus-visible {
+.link-button:focus-visible {
   border-color: var(--brand);
   transform: translateY(-1px);
   outline: none;
 }
 
-.bookmark-button.active {
-  border-color: color-mix(in srgb, var(--gold) 60%, transparent);
-  color: var(--amber);
-  background: var(--amber-soft);
-}
+
 
 .status-select {
   min-height: 40px;
@@ -2448,9 +2321,7 @@ body[data-page="module"] {
   margin-top: 1.15rem;
 }
 
-.reader-toolbar-gap {
-  flex: 1;
-}
+
 
 .reader-chip {
   display: inline-flex;
@@ -2478,18 +2349,8 @@ body[data-page="module"] {
   padding: 0.25rem 1.9rem 0.25rem 0.75rem;
 }
 
-.reader-toolbar .bookmark-button {
-  min-height: 32px;
-  gap: 0.4rem;
-  padding: 0.25rem 0.8rem;
-  font-size: 0.78rem;
-  background: var(--panel);
-}
 
-.reader-toolbar .bookmark-button svg {
-  width: 13px;
-  height: 13px;
-}
+
 
 /* --- sections -------------------------------------------------------------- */
 
@@ -2923,7 +2784,7 @@ body[data-page="module"] {
 
 .problems-filter-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: var(--space-3) var(--space-4);
 }
 
@@ -3013,7 +2874,6 @@ body[data-page="module"] {
 
 /* Controls and module links stay clickable above the overlay. */
 .pcard-status,
-.pcard-star,
 .pcard-appears a {
   position: relative;
   z-index: 2;
@@ -3034,17 +2894,30 @@ body[data-page="module"] {
   box-shadow: 0 0 0 4px var(--brand-ring);
 }
 
+/* Only holds the status toggle now, so it sits in the corner instead of taking
+   a row of its own — that lets the title start at the top of the card. */
 .pcard-top {
+  position: absolute;
+  top: 0.95rem;
+  right: 1.15rem;
+  z-index: 2;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 0.5rem;
 }
 
-.pcard-source {
-  color: var(--brand);
-  font-size: 0.82rem;
-  font-weight: 700;
+/* Coding vs Theory sits beside the difficulty chip and borrows its shape from
+   .problem-chip, so the footer reads as one row of tags. */
+.problem-chip.pcard-type.type-coding {
+  color: var(--brand-strong);
+  border-color: color-mix(in srgb, var(--brand) 40%, transparent);
+  background: var(--brand-soft);
+}
+
+.problem-chip.pcard-type.type-theory {
+  color: var(--clay);
+  border-color: color-mix(in srgb, var(--clay) 40%, transparent);
+  background: var(--clay-soft);
 }
 
 .pcard-status {
@@ -3071,39 +2944,21 @@ body[data-page="module"] {
   align-items: flex-start;
   gap: 0.4rem;
   margin: 0;
+  /* keeps a long first line clear of the corner status button */
+  padding-right: 2.1rem;
   font-size: 1.02rem;
   line-height: 1.3;
   letter-spacing: -0.01em;
   transition: color var(--t-fast) var(--ease);
 }
 
-.pcard-star {
-  flex: none;
-  margin-top: 1px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  line-height: 0;
-}
 
-.pcard-star svg {
-  width: 15px;
-  height: 15px;
-  fill: none;
-  stroke: var(--muted-2);
-  stroke-width: 1.8;
-  stroke-linejoin: round;
-}
 
-.pcard-star:hover svg {
-  stroke: var(--brand);
-}
 
-.pcard-star.active svg {
-  fill: var(--brand);
-  stroke: var(--brand);
-}
+
+
+
+
 
 
 
@@ -3129,6 +2984,10 @@ body[data-page="module"] {
 }
 
 .pcard-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
   margin-top: auto;
   padding-top: 0.6rem;
 }
@@ -4160,10 +4019,6 @@ details p {
     flex-direction: column;
   }
 
-  .dashboard-list-grid {
-    grid-template-columns: 1fr;
-  }
-
   .dashboard-continue {
     width: 100%;
   }
@@ -4171,14 +4026,6 @@ details p {
   .activity-card {
     overflow-x: auto;
   }
-
-  .activity-details {
-    min-width: 0;
-  }
-
-
-
-
 }
 
 @media (max-width: 460px) {
@@ -4229,8 +4076,7 @@ details p {
     font-size: 2rem;
   }
 
-  .activity-card,
-  .dashboard-list-grid .dashboard-card {
+  .activity-card {
     padding: 1rem;
   }
 
@@ -4250,7 +4096,7 @@ details p {
 /* Colab-style cells: run-button gutter, syntax-highlighted code, compact type. */
 
 :root {
-  --code-bg: #f6f6f7;
+  --code-bg: #f9f9fb;
   --code-font-size: 12px;
   --code-line-height: 1.45;
   /* Warm syntax theme: no blue/purple tokens. Strings and comments keep their
@@ -4829,5 +4675,340 @@ body[data-page="editor"] .page-hero p:not(.eyebrow) {
 @media (prefers-reduced-motion: reduce) {
   .splash-content {
     animation: none;
+  }
+}
+
+/* ------------------------------ theory problems ---------------------------- */
+/* Reads like an exam paper: a narrow measure, numbered parts with point values
+   in the margin language of the official PDFs, and a per-part solution panel
+   that stays shut until the student asks for it. */
+
+.theory-paper {
+  width: min(100%, 820px);
+  margin: 0 auto;
+  padding: 0 0 3rem;
+}
+
+.theory-back {
+  display: inline-block;
+  margin-bottom: 1.2rem;
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.theory-back:hover {
+  color: var(--brand);
+}
+
+.theory-kicker {
+  margin: 0;
+  color: var(--brand);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.theory-head h1 {
+  margin: 0.45rem 0 0;
+  font-size: clamp(1.6rem, 3.6vw, 2.3rem);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.theory-points {
+  color: var(--muted-2);
+  font-size: 0.55em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.theory-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+
+.theory-meta-chip {
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.theory-meta-link {
+  color: var(--brand);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.theory-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.2rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.theory-overview {
+  margin-top: 1.6rem;
+  color: var(--ink-2);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.theory-overview p {
+  margin: 0 0 0.9rem;
+}
+
+.theory-setup {
+  margin-top: 1.2rem;
+  padding: 1.1rem 1.3rem;
+  border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--brand);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.theory-setup p:last-child {
+  margin-bottom: 0;
+}
+
+.theory-part {
+  margin-top: 2.2rem;
+  padding-top: 1.6rem;
+  border-top: 1px solid var(--line-soft);
+}
+
+.theory-part:first-child {
+  border-top: 0;
+}
+
+.theory-part-head {
+  margin: 0 0 0.9rem;
+  font-size: 1.08rem;
+  letter-spacing: -0.01em;
+}
+
+.theory-part-points {
+  color: var(--muted-2);
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.theory-part-body {
+  color: var(--ink-2);
+  font-size: 0.97rem;
+  line-height: 1.7;
+}
+
+.theory-part-body p,
+.theory-answer p {
+  margin: 0 0 0.8rem;
+}
+
+.theory-list,
+.theory-choices {
+  margin: 0 0 0.9rem;
+  padding-left: 1.2rem;
+  line-height: 1.65;
+}
+
+/* Choices are already labelled "A." ... "E." in the content, matching the
+   official papers, so the list itself carries no marker. */
+.theory-choices {
+  list-style: none;
+  padding-left: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.theory-choices li {
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: 0.94rem;
+}
+
+.theory-tex {
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: 0.4rem 0 1rem;
+  padding: 0.2rem 0;
+}
+
+.theory-tex-note {
+  margin: -0.5rem 0 0.9rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.theory-tex-fallback {
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  white-space: pre-wrap;
+}
+
+.theory-code {
+  margin: 0.5rem 0 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--code-bg);
+}
+
+.theory-code-head {
+  padding: 0.35rem 0.8rem;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--paper);
+  color: var(--muted-2);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.theory-code pre {
+  margin: 0;
+  padding: 0.8rem 0.9rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.theory-requirement {
+  margin: 0.2rem 0 0;
+  color: var(--clay);
+  font-size: 0.86rem;
+  font-style: italic;
+  font-weight: 600;
+}
+
+.theory-reveal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.9rem;
+  padding: 0.5rem 0.95rem;
+  border: 1px solid var(--brand);
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-strong);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+
+.theory-reveal svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+.theory-reveal:hover,
+.theory-reveal:focus-visible {
+  background: var(--paper);
+  outline: none;
+}
+
+.theory-reveal.revealed {
+  border-color: var(--line);
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.theory-answer {
+  margin-top: 1rem;
+  padding: 1.1rem 1.3rem;
+  border: 1px solid var(--line-soft);
+  border-left: 3px solid var(--green);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-size: 0.95rem;
+  line-height: 1.7;
+  animation: theory-answer-in var(--t-mid) var(--ease);
+}
+
+@keyframes theory-answer-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.theory-answer-label {
+  margin: 0 0 0.7rem !important;
+  color: var(--green);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.theory-answer .theory-code,
+.theory-answer .theory-choices li {
+  background: var(--paper);
+}
+
+.theory-result {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0.9rem 0 0 !important;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--green-soft);
+  font-weight: 700;
+}
+
+.theory-result span {
+  color: var(--green);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.theory-footnote {
+  margin: 2.6rem 0 0;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--line-soft);
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  .theory-toolbar .button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .theory-answer,
+  .theory-setup {
+    padding: 0.9rem 1rem;
   }
 }

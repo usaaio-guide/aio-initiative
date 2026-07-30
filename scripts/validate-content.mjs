@@ -31,6 +31,7 @@ const content = loadBrowserGlobal("content/catalog.js", "USAAIO_CONTENT");
 const ordering = loadBrowserGlobal("content/ordering.js", "USAAIO_ORDERING");
 const lessons = loadBrowserGlobal("content/lessons.js", "USAAIO_LESSONS");
 const problemData = loadBrowserGlobal("content/problems.js", "USAAIO_PROBLEMS");
+const theoryData = loadBrowserGlobal("content/theory.js", "USAAIO_THEORY");
 
 const errors = [];
 const moduleIds = new Set();
@@ -44,6 +45,7 @@ const expectedPages = [
   "advanced/index.html",
   "module/index.html",
   "problems/index.html",
+  "theory/index.html",
   "contests/index.html",
   "resources/index.html",
   "search/index.html",
@@ -126,6 +128,72 @@ problemData.problems.forEach((problem) => {
   });
 });
 
+// Every problem must declare exactly one type tag, since the problems page
+// filter and the card badge both assume it.
+problemData.problems.forEach((problem) => {
+  const types = ["Coding", "Theory"].filter((tag) => problem.tags.includes(tag));
+  if (types.length !== 1) {
+    errors.push(`Problem ${problem.id} must carry exactly one of the Coding/Theory tags (found ${types.length})`);
+  }
+});
+
+// Theory problems: structure, and a registered problem-bank entry pointing at them.
+const theoryIds = new Set();
+theoryData.problems.forEach((problem) => {
+  if (theoryIds.has(problem.id)) errors.push(`Duplicate theory problem id: ${problem.id}`);
+  theoryIds.add(problem.id);
+
+  if (!moduleIds.has(problem.moduleId)) {
+    errors.push(`Theory problem ${problem.id} references unknown module ${problem.moduleId}`);
+  }
+  ["title", "difficulty"].forEach((field) => {
+    if (!problem[field]) errors.push(`Theory problem ${problem.id} is missing ${field}`);
+  });
+  if (!Array.isArray(problem.overview) || !problem.overview.length) {
+    errors.push(`Theory problem ${problem.id} is missing an overview`);
+  }
+
+  if (!Array.isArray(problem.parts) || problem.parts.length < 4) {
+    errors.push(`Theory problem ${problem.id} needs at least 4 parts`);
+    return;
+  }
+  if (problem.parts.length > 15) {
+    errors.push(`Theory problem ${problem.id} has more than 15 parts`);
+  }
+
+  const partIds = new Set();
+  problem.parts.forEach((part) => {
+    const where = `Theory problem ${problem.id} part ${part.id}`;
+    if (!part.id) errors.push(`${where}: missing id`);
+    if (partIds.has(part.id)) errors.push(`${where}: duplicate part id`);
+    partIds.add(part.id);
+    if (!Number.isInteger(part.points) || part.points <= 0) errors.push(`${where}: points must be a positive integer`);
+    if (!part.requirement) errors.push(`${where}: missing grading instruction`);
+    ["prompt", "answer"].forEach((field) => {
+      if (!Array.isArray(part[field]) || !part[field].length) errors.push(`${where}: missing ${field} blocks`);
+    });
+    // An mcq part is only answerable if it actually lists choices.
+    if (part.kind === "mcq" && !part.prompt.some((block) => Array.isArray(block.choices))) {
+      errors.push(`${where}: kind is "mcq" but no choices block is present`);
+    }
+  });
+
+  const registered = problemData.problems.find((entry) => entry.id === problem.id);
+  if (!registered) {
+    errors.push(`Theory problem ${problem.id} has no entry in content/problems.js`);
+  } else if (registered.url !== `/theory/?id=${problem.id}`) {
+    errors.push(`Theory problem ${problem.id} is registered with the wrong url: ${registered.url}`);
+  }
+});
+
+problemData.problems
+  .filter((problem) => problem.tags.includes("Theory"))
+  .forEach((problem) => {
+    if (!theoryIds.has(problem.id)) {
+      errors.push(`Problem ${problem.id} is tagged Theory but has no data in content/theory.js`);
+    }
+  });
+
 problemData.contests.forEach((contest) => {
   if (!contest.problemIds || !contest.problemIds.length) {
     errors.push(`Contest ${contest.id} has no problems`);
@@ -157,5 +225,5 @@ if (errors.length) {
 }
 
 console.log(
-  `Content validation passed for ${content.modules.length} modules, ${problemData.problems.length} problems, and ${problemData.contests.length} contests.`,
+  `Content validation passed for ${content.modules.length} modules, ${problemData.problems.length} problems (${theoryData.problems.length} theory, ${theoryData.problems.reduce((sum, p) => sum + p.parts.length, 0)} parts), and ${problemData.contests.length} contests.`,
 );
