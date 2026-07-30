@@ -34,19 +34,6 @@
     return allChip + sectionChips;
   }
 
-  function renderProblemFilters(difficulties, activeFilter) {
-    const allChip = `<button class="filter-chip ${activeFilter === "all" ? "active" : ""}" type="button" data-problem-filter="all">All</button>`;
-    return (
-      allChip +
-      difficulties
-        .map((difficulty) => {
-          const active = activeFilter === difficulty ? "active" : "";
-          return `<button class="filter-chip ${active}" type="button" data-problem-filter="${escapeHtml(difficulty)}">${escapeHtml(difficulty)}</button>`;
-        })
-        .join("")
-    );
-  }
-
   function renderSearchFilters(activeFilter) {
     const types = [
       ["all", "All"],
@@ -524,19 +511,13 @@
       .join("");
     const logoMark = `
       <svg class="reader-logo-mark" viewBox="0 0 64 64" aria-hidden="true">
-        <defs>
-          <linearGradient id="reader-logo-ring" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#2563eb"/>
-            <stop offset="1" stop-color="#06b6d4"/>
-          </linearGradient>
-        </defs>
-        <circle cx="32" cy="32" r="29" fill="#ffffff" stroke="url(#reader-logo-ring)" stroke-width="3"/>
-        <g stroke="#38bdf8" stroke-width="3" stroke-linecap="round">
+        <circle cx="32" cy="32" r="29" fill="#f5f0e8" stroke="#b84e30" stroke-width="3"/>
+        <g stroke="#d4805c" stroke-width="3" stroke-linecap="round">
           <path d="M25 47 L16 30"/><path d="M25 47 L32 30"/><path d="M25 47 L48 30"/>
           <path d="M39 47 L16 30"/><path d="M39 47 L32 30"/><path d="M39 47 L48 30"/>
           <path d="M16 30 L32 16"/><path d="M32 30 L32 16"/><path d="M48 30 L32 16"/>
         </g>
-        <g fill="#ffffff" stroke="#0284c7" stroke-width="2">
+        <g fill="#f5f0e8" stroke="#a8442a" stroke-width="2">
           <circle cx="25" cy="47" r="3.4"/><circle cx="39" cy="47" r="3.4"/><circle cx="16" cy="30" r="3.4"/>
           <circle cx="32" cy="30" r="3.4"/><circle cx="48" cy="30" r="3.4"/><circle cx="32" cy="16" r="3.4"/>
         </g>
@@ -819,7 +800,8 @@
     `;
   }
 
-  function renderProblemRows(problems, moduleLookup, appState, root = "") {
+  function renderProblemCards(problems, moduleLookup, appState, root = "") {
+    const starred = new Set(appState.starredProblems || []);
     return problems
       .map((problem) => {
         const module = moduleLookup.get(problem.moduleId);
@@ -827,33 +809,58 @@
         const isEditorLink = Boolean(problem.url) && problem.url.startsWith("/editor/");
         const href = isEditorLink ? `${root}${problem.url.slice(1)}` : problem.url;
         const difficultyClass = `difficulty-${escapeHtml(String(problem.difficulty).toLowerCase().replace(/\s+/g, "-"))}`;
-        const meta = [module ? module.title : problem.moduleId, problem.source]
-          .map((item) => `<span>${escapeHtml(item)}</span>`)
-          .join('<i aria-hidden="true"></i>');
-        const body = `
-          <div class="problem-card-head">
-            <h3>${escapeHtml(problem.title)}</h3>
-            <span class="problem-chip ${difficultyClass}">${escapeHtml(problem.difficulty)}</span>
-          </div>
-          <p class="problem-card-prompt">${escapeHtml(problem.prompt)}</p>
-          <div class="problem-card-meta">
-            ${meta}
-            <div class="tag-row">${problem.tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join("")}</div>
-          </div>
-        `;
-        const clickableBody = problem.url
-          ? `<a class="problem-card-body" href="${escapeHtml(href)}"${isEditorLink ? "" : ' target="_blank" rel="noreferrer"'}>${body}</a>`
-          : `<div class="problem-card-body">${body}</div>`;
+        const isStarred = starred.has(problem.id);
+        // The whole card is the click target: an overlay anchor covers it, and the
+        // status/star buttons and module links sit above it so they still work.
+        const cardOverlay = problem.url
+          ? `<a
+              class="pcard-link"
+              href="${escapeHtml(href)}"${isEditorLink ? "" : ' target="_blank" rel="noreferrer"'}
+              aria-label="${escapeHtml(problem.title)}"
+            ></a>`
+          : `<button
+              class="pcard-link"
+              type="button"
+              data-reveal-problem="${escapeHtml(problem.id)}"
+              aria-label="Show answer for ${escapeHtml(problem.title)}"
+            ></button>`;
+        const appearsIn = module
+          ? `<li><a href="${root}module/?id=${escapeHtml(problem.moduleId)}">${escapeHtml(module.title)}</a></li>`
+          : `<li><span>${escapeHtml(problem.moduleId)}</span></li>`;
         return `
-          <article class="problem-card" data-problem-row="${escapeHtml(problem.id)}">
-            ${clickableBody}
-            <div class="problem-card-side">
-              <select class="status-select full" data-problem-status="${escapeHtml(problem.id)}" aria-label="Status for ${escapeHtml(problem.title)}">
-                ${statusOptions(status)}
-              </select>
-              ${problem.url ? "" : `<button class="link-button" type="button" data-reveal-problem="${escapeHtml(problem.id)}">Show answer</button>`}
-              <div class="problem-answer" id="answer-${escapeHtml(problem.id)}" hidden>${escapeHtml(problem.answer)}</div>
+          <article class="pcard" data-problem-row="${escapeHtml(problem.id)}">
+            ${cardOverlay}
+            <div class="pcard-top">
+              <span class="pcard-source">${escapeHtml(problem.source)}</span>
+              <button
+                class="pcard-status"
+                type="button"
+                data-cycle-problem-status="${escapeHtml(problem.id)}"
+                data-status="${escapeHtml(status)}"
+                title="${escapeHtml(STATUS_LABELS[status] || status)} — click to change"
+                aria-label="Status for ${escapeHtml(problem.title)}: ${escapeHtml(STATUS_LABELS[status] || status)}"
+              ></button>
             </div>
+            <h3 class="pcard-title">
+              ${escapeHtml(problem.title)}
+              <button
+                class="pcard-star ${isStarred ? "active" : ""}"
+                type="button"
+                data-star-problem="${escapeHtml(problem.id)}"
+                aria-pressed="${isStarred ? "true" : "false"}"
+                aria-label="${isStarred ? "Unstar" : "Star"} ${escapeHtml(problem.title)}"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.8l5.9-.9z"/></svg>
+              </button>
+            </h3>
+            <div class="pcard-appears">
+              <span>Appears In:</span>
+              <ul>${appearsIn}</ul>
+            </div>
+            <div class="pcard-foot">
+              <span class="problem-chip ${difficultyClass}">${escapeHtml(problem.difficulty)}</span>
+            </div>
+            <div class="problem-answer" id="answer-${escapeHtml(problem.id)}" hidden>${escapeHtml(problem.answer)}</div>
           </article>
         `;
       })
@@ -988,7 +995,6 @@
     STATUS_LABELS,
     escapeHtml,
     renderFilterChips,
-    renderProblemFilters,
     renderSearchFilters,
     renderSectionProgress,
     renderSectionTimeline,
@@ -998,7 +1004,7 @@
     renderPlannerLibrary,
     renderPlannerBoard,
     renderPager,
-    renderProblemRows,
+    renderProblemCards,
     renderSearchResults,
     renderContestArena,
     renderResources,

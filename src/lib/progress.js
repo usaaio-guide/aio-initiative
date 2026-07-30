@@ -5,6 +5,7 @@
     moduleStatus: {},
     problemStatus: {},
     bookmarks: [],
+    starredProblems: [],
     scratchpad: "",
     plan: [],
     contestRuns: [],
@@ -21,6 +22,7 @@
     state.moduleStatus = state.moduleStatus || {};
     state.problemStatus = state.problemStatus || {};
     state.bookmarks = Array.isArray(state.bookmarks) ? state.bookmarks : [];
+    state.starredProblems = Array.isArray(state.starredProblems) ? state.starredProblems : [];
     state.plan = Array.isArray(state.plan)
       ? state.plan.filter(
           (item) => item && (item.type === "module" || item.type === "problem") && typeof item.id === "string",
@@ -126,6 +128,14 @@
     });
   }
 
+  function toggleProblemStar(problemId) {
+    return updateState((state) => {
+      state.starredProblems = state.starredProblems.includes(problemId)
+        ? state.starredProblems.filter((id) => id !== problemId)
+        : [...state.starredProblems, problemId];
+    });
+  }
+
   function setPlan(plan) {
     return updateState((state) => {
       state.plan = Array.isArray(plan) ? plan : [];
@@ -155,6 +165,7 @@
     setModuleStatus,
     setProblemStatus,
     toggleBookmark,
+    toggleProblemStar,
     setPlan,
     saveScratchpad,
     addContestRun,

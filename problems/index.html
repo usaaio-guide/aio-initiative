@@ -7,16 +7,16 @@
     <meta name="description" content="Search and filter USAAIO-style practice problems with local status tracking." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" />
-    <link rel="icon" type="image/svg+xml" href="../public/assets/logo.svg?v=20260730-nb" />
-    <link rel="stylesheet" href="../src/styles/main.css?v=20260730-nb" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=JetBrains+Mono:wght@400;600&display=swap" />
+    <link rel="icon" type="image/svg+xml" href="../public/assets/logo.svg?v=20260729-whiter" />
+    <link rel="stylesheet" href="../src/styles/main.css?v=20260729-whiter" />
   </head>
   <body data-page="problems" data-root="../">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <nav class="nav-shell" aria-label="Primary navigation">
         <a class="brand" href="../dashboard/" aria-label="USAAIO Guide dashboard">
-          <img class="brand-mark" src="../public/assets/logo.svg?v=20260730-nb" alt="" aria-hidden="true" width="40" height="40" />
+          <img class="brand-mark" src="../public/assets/logo.svg?v=20260729-whiter" alt="" aria-hidden="true" width="40" height="40" />
           <span><strong>USAAIO Guide</strong><small>AI Olympiad prep</small></span>
         </a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
@@ -27,61 +27,91 @@
       </nav>
     </header>
     <main id="main">
-      <section class="page-hero compact" aria-labelledby="problems-title">
-        <div>
-          <p class="eyebrow">Problem Bank</p>
-          <h1 id="problems-title">Practice problems with filters and local status.</h1>
-          <p>Click a problem to open it. Filter by module, source, difficulty, or tags — status changes sync to the dashboard.</p>
+      <section class="problems-banner" aria-labelledby="problems-title">
+        <h1 id="problems-title">Problems</h1>
+        <label class="problems-search">
+          <span class="sr-only">Search problems</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m16 16 4 4" /></svg>
+          <input id="problemSearch" type="search" placeholder="Search" />
+        </label>
+      </section>
+      <section class="problems-controls" aria-label="Problem filters">
+        <div class="problems-filter-grid">
+          <label class="field-label compact">Difficulty
+            <select class="status-select full" id="problemDifficultyFilter">
+              <option value="all">All difficulties</option>
+            </select>
+          </label>
+          <label class="field-label compact">Modules
+            <select class="status-select full" id="problemModuleFilter">
+              <option value="all">All modules</option>
+            </select>
+          </label>
+          <label class="field-label compact">Source
+            <select class="status-select full" id="problemSourceFilter">
+              <option value="all">All sources</option>
+            </select>
+          </label>
+          <label class="field-label compact">Starred
+            <select class="status-select full" id="problemStarredFilter">
+              <option value="all">All problems</option>
+              <option value="starred">Starred only</option>
+              <option value="unstarred">Not starred</option>
+            </select>
+          </label>
+          <label class="field-label compact">Section
+            <select class="status-select full" id="problemSectionFilter">
+              <option value="all">All sections</option>
+            </select>
+          </label>
+          <label class="field-label compact">Status
+            <select class="status-select full" id="problemStatusFilter">
+              <option value="all">All statuses</option>
+              <option value="not-started">Not Started</option>
+              <option value="in-progress">In Progress</option>
+              <option value="complete">Completed</option>
+              <option value="skipped">Skipped</option>
+            </select>
+          </label>
         </div>
-        <a class="button button-primary" href="../contests/">Timed Practice</a>
+        <div class="problems-sort-row">
+          <button class="sort-button" type="button" id="problemShuffle">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l3 5M21 7h-5l-8 10H3M21 17h-4" /><path d="m18 4 3 3-3 3M18 14l3 3-3 3" /></svg>
+            Shuffle
+          </button>
+          <button class="sort-button" type="button" id="problemRandom">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" /><circle cx="9" cy="9" r="1.3" /><circle cx="15" cy="15" r="1.3" /></svg>
+            Random
+          </button>
+          <label class="sort-select-wrap">
+            <span class="sr-only">Sort problems by</span>
+            <select class="sort-select" id="problemSort">
+              <option value="relevance">Relevance</option>
+              <option value="difficulty">Difficulty</option>
+              <option value="title">Title (A–Z)</option>
+              <option value="module">Module</option>
+            </select>
+          </label>
+        </div>
       </section>
       <section class="page-shell">
-        <section class="panel">
-          <div class="section-heading">
-            <h2>Search &amp; filters</h2>
-          </div>
-          <div class="toolbar" aria-label="Problem filters">
-            <label class="search-field">
-              <span class="sr-only">Search problems</span>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m16 16 4 4" /></svg>
-              <input id="problemSearch" type="search" placeholder="Search problems, tags, source, module..." />
-            </label>
-            <div class="filter-row" id="problemFilterRow" role="group" aria-label="Problem difficulty filters"></div>
-            <div class="table-filter-grid">
-              <label class="field-label compact">Source
-                <select class="status-select full" id="problemSourceFilter">
-                  <option value="all">All sources</option>
-                </select>
-              </label>
-              <label class="field-label compact">Status
-                <select class="status-select full" id="problemStatusFilter">
-                  <option value="all">All statuses</option>
-                  <option value="not-started">Not Started</option>
-                  <option value="in-progress">In Progress</option>
-                  <option value="complete">Completed</option>
-                  <option value="skipped">Skipped</option>
-                </select>
-              </label>
-            </div>
-          </div>
-          <p class="pager-info" id="problemPageInfo" aria-live="polite"></p>
-          <div class="problem-list" id="problemTable" aria-label="Practice problems"></div>
-          <nav class="pager" id="problemPager" aria-label="Problem pages"></nav>
-          <p class="empty-state" id="problemEmptyState" hidden>No problems match those filters yet.</p>
-        </section>
+        <p class="pager-info" id="problemPageInfo" aria-live="polite"></p>
+        <div class="problem-grid" id="problemTable" aria-label="Practice problems"></div>
+        <nav class="pager" id="problemPager" aria-label="Problem pages"></nav>
+        <p class="empty-state" id="problemEmptyState" hidden>No problems match those filters yet.</p>
       </section>
     </main>
     <footer class="site-footer">
       <div><strong>USAAIO Guide</strong><p>Slow solutions first, timed sets second.</p></div>
       <p><a href="https://www.usaaio.org/past-problems" target="_blank" rel="noreferrer">Official past problems</a></p>
     </footer>
-    <script src="../content/ordering.js?v=20260730-nb" defer></script>
-    <script src="../content/catalog.js?v=20260730-nb" defer></script>
-    <script src="../content/lessons.js?v=20260730-nb" defer></script>
-    <script src="../content/problems.js?v=20260730-nb" defer></script>
-    <script src="../src/data/site-data.js?v=20260730-nb" defer></script>
-    <script src="../src/lib/progress.js?v=20260730-nb" defer></script>
-    <script src="../src/components/renderers.js?v=20260730-nb" defer></script>
-    <script src="../src/app.js?v=20260730-nb" defer></script>
+    <script src="../content/ordering.js?v=20260729-whiter" defer></script>
+    <script src="../content/catalog.js?v=20260729-whiter" defer></script>
+    <script src="../content/lessons.js?v=20260729-whiter" defer></script>
+    <script src="../content/problems.js?v=20260729-whiter" defer></script>
+    <script src="../src/data/site-data.js?v=20260729-whiter" defer></script>
+    <script src="../src/lib/progress.js?v=20260729-whiter" defer></script>
+    <script src="../src/components/renderers.js?v=20260729-whiter" defer></script>
+    <script src="../src/app.js?v=20260729-whiter" defer></script>
   </body>
 </html>

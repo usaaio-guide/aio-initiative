@@ -18,6 +18,11 @@
     problemPage: 1,
     problemSourceFilter: params.get("source") || "all",
     problemStatusFilter: params.get("status") || "all",
+    problemModuleFilter: params.get("module") || "all",
+    problemSectionFilter: params.get("section") || "all",
+    problemStarredFilter: "all",
+    problemSort: "relevance",
+    problemShuffle: null,
     search: "",
     problemSearch: params.get("q") || "",
     globalSearch: params.get("q") || "",
@@ -51,9 +56,13 @@
     sectionRoadmap: document.querySelector("#sectionRoadmap"),
     moduleReader: document.querySelector("#moduleReader"),
     problemSearch: document.querySelector("#problemSearch"),
-    problemFilterRow: document.querySelector("#problemFilterRow"),
     problemSourceFilter: document.querySelector("#problemSourceFilter"),
     problemStatusFilter: document.querySelector("#problemStatusFilter"),
+    problemDifficultyFilter: document.querySelector("#problemDifficultyFilter"),
+    problemModuleFilter: document.querySelector("#problemModuleFilter"),
+    problemSectionFilter: document.querySelector("#problemSectionFilter"),
+    problemStarredFilter: document.querySelector("#problemStarredFilter"),
+    problemSort: document.querySelector("#problemSort"),
     problemTable: document.querySelector("#problemTable"),
     problemPager: document.querySelector("#problemPager"),
     problemPageInfo: document.querySelector("#problemPageInfo"),
@@ -169,19 +178,62 @@
     });
   }
 
+  const DIFFICULTY_ORDER = ["Easy", "Medium", "Hard", "Very Hard", "Mixed"];
+
   function filteredProblems() {
     const query = state.problemSearch.trim().toLowerCase();
-    return problemData.problems.filter((problem) => {
+    const starred = new Set(state.appState.starredProblems || []);
+    const visible = problemData.problems.filter((problem) => {
       const module = moduleLookup.get(problem.moduleId);
       const matchesDifficulty = state.problemFilter === "all" || problem.difficulty === state.problemFilter;
       const matchesSource = state.problemSourceFilter === "all" || problem.source === state.problemSourceFilter;
+      const matchesModule = state.problemModuleFilter === "all" || problem.moduleId === state.problemModuleFilter;
+      const matchesSection =
+        state.problemSectionFilter === "all" || (module && module.section === state.problemSectionFilter);
+      const isStarred = starred.has(problem.id);
+      const matchesStarred =
+        state.problemStarredFilter === "all" ||
+        (state.problemStarredFilter === "starred" ? isStarred : !isStarred);
       const status = state.appState.problemStatus[problem.id] || "not-started";
       const matchesStatus = state.problemStatusFilter === "all" || status === state.problemStatusFilter;
       const haystack = `${problem.title} ${problem.prompt} ${problem.source} ${problem.difficulty} ${problem.tags.join(" ")} ${
         module ? module.title : ""
       }`.toLowerCase();
-      return matchesDifficulty && matchesSource && matchesStatus && (!query || haystack.includes(query));
+      return (
+        matchesDifficulty &&
+        matchesSource &&
+        matchesModule &&
+        matchesSection &&
+        matchesStarred &&
+        matchesStatus &&
+        (!query || haystack.includes(query))
+      );
     });
+    return sortProblems(visible);
+  }
+
+  function sortProblems(problems) {
+    // A shuffle overrides the sort dropdown until the next filter change.
+    if (state.problemShuffle) {
+      const order = state.problemShuffle;
+      return [...problems].sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+    }
+    if (state.problemSort === "title") {
+      return [...problems].sort((a, b) => a.title.localeCompare(b.title));
+    }
+    if (state.problemSort === "difficulty") {
+      return [...problems].sort(
+        (a, b) => DIFFICULTY_ORDER.indexOf(a.difficulty) - DIFFICULTY_ORDER.indexOf(b.difficulty),
+      );
+    }
+    if (state.problemSort === "module") {
+      return [...problems].sort((a, b) => {
+        const titleA = moduleLookup.get(a.moduleId)?.title || a.moduleId;
+        const titleB = moduleLookup.get(b.moduleId)?.title || b.moduleId;
+        return titleA.localeCompare(titleB);
+      });
+    }
+    return problems;
   }
 
   function scoreSearchResult(query, title, body) {
@@ -298,10 +350,6 @@
     if (els.filterRow) {
       els.filterRow.innerHTML = renderers.renderFilterChips(ordering, state.filter);
     }
-    if (els.problemFilterRow) {
-      const difficulties = [...new Set(problemData.problems.map((problem) => problem.difficulty))];
-      els.problemFilterRow.innerHTML = renderers.renderProblemFilters(difficulties, state.problemFilter);
-    }
     if (els.searchFilterRow) {
       els.searchFilterRow.innerHTML = renderers.renderSearchFilters(state.searchFilter);
     }
@@ -321,6 +369,42 @@
     if (els.problemStatusFilter) {
       els.problemStatusFilter.value = state.problemStatusFilter;
     }
+    if (els.problemDifficultyFilter) {
+      const difficulties = [...new Set(problemData.problems.map((problem) => problem.difficulty))].sort(
+        (a, b) => DIFFICULTY_ORDER.indexOf(a) - DIFFICULTY_ORDER.indexOf(b),
+      );
+      els.problemDifficultyFilter.innerHTML =
+        `<option value="all">All difficulties</option>` +
+        difficulties.map((item) => optionTag(item, item, state.problemFilter)).join("");
+    }
+    if (els.problemModuleFilter) {
+      const moduleIds = [...new Set(problemData.problems.map((problem) => problem.moduleId))];
+      const options = moduleIds
+        .map((id) => ({ id, title: moduleLookup.get(id)?.title || id }))
+        .sort((a, b) => a.title.localeCompare(b.title));
+      els.problemModuleFilter.innerHTML =
+        `<option value="all">All modules</option>` +
+        options.map((item) => optionTag(item.id, item.title, state.problemModuleFilter)).join("");
+    }
+    if (els.problemSectionFilter) {
+      els.problemSectionFilter.innerHTML =
+        `<option value="all">All sections</option>` +
+        ordering.sections
+          .map((id) => optionTag(id, ordering.sectionOrdering[id].label, state.problemSectionFilter))
+          .join("");
+    }
+    if (els.problemStarredFilter) {
+      els.problemStarredFilter.value = state.problemStarredFilter;
+    }
+    if (els.problemSort) {
+      els.problemSort.value = state.problemSort;
+    }
+  }
+
+  function optionTag(value, label, selected) {
+    return `<option value="${renderers.escapeHtml(value)}" ${value === selected ? "selected" : ""}>${renderers.escapeHtml(
+      label,
+    )}</option>`;
   }
 
   function renderDashboard() {
@@ -455,7 +539,7 @@
     document.title = `${module.title} | USAAIO Guide`;
   }
 
-  const PROBLEM_PAGE_SIZE = 10;
+  const PROBLEM_PAGE_SIZE = 12;
 
   function renderProblems() {
     if (!els.problemTable) return;
@@ -464,7 +548,7 @@
     state.problemPage = Math.min(Math.max(1, state.problemPage), totalPages);
     const start = (state.problemPage - 1) * PROBLEM_PAGE_SIZE;
     const pageItems = visible.slice(start, start + PROBLEM_PAGE_SIZE);
-    els.problemTable.innerHTML = renderers.renderProblemRows(pageItems, moduleLookup, state.appState, root);
+    els.problemTable.innerHTML = renderers.renderProblemCards(pageItems, moduleLookup, state.appState, root);
     if (els.problemPager) {
       els.problemPager.innerHTML = renderers.renderPager(state.problemPage, totalPages);
       els.problemPager.hidden = visible.length === 0;
@@ -475,6 +559,20 @@
         : "";
     }
     if (els.problemEmptyState) els.problemEmptyState.hidden = visible.length > 0;
+  }
+
+  // Jumps to the page holding a problem and flashes its card (used by "Random"
+  // when the pick has no link to open).
+  function highlightProblem(problemId, pool) {
+    const index = pool.findIndex((problem) => problem.id === problemId);
+    if (index < 0) return;
+    state.problemPage = Math.floor(index / PROBLEM_PAGE_SIZE) + 1;
+    renderProblems();
+    const card = els.problemTable?.querySelector(`[data-problem-row="${problemId}"]`);
+    if (!card) return;
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+    card.classList.add("flash");
+    setTimeout(() => card.classList.remove("flash"), 1600);
   }
 
   function renderSearch() {
@@ -599,21 +697,50 @@
       return;
     }
 
-    const problemFilterButton = event.target.closest("[data-problem-filter]");
-    if (problemFilterButton) {
-      state.problemFilter = problemFilterButton.dataset.problemFilter;
-      state.problemPage = 1;
-      renderFilters();
-      renderProblems();
-      return;
-    }
-
     const problemPageButton = event.target.closest("[data-problem-page]");
     if (problemPageButton && !problemPageButton.disabled) {
       state.problemPage = Number(problemPageButton.dataset.problemPage);
       renderProblems();
       if (els.problemTable) {
-        els.problemTable.closest(".panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        els.problemTable.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      return;
+    }
+
+    const starButton = event.target.closest("[data-star-problem]");
+    if (starButton) {
+      syncAppState(storage.toggleProblemStar(starButton.dataset.starProblem));
+      return;
+    }
+
+    const statusDot = event.target.closest("[data-cycle-problem-status]");
+    if (statusDot) {
+      const cycle = ["not-started", "in-progress", "complete", "skipped"];
+      const current = statusDot.dataset.status || "not-started";
+      const next = cycle[(cycle.indexOf(current) + 1) % cycle.length];
+      syncAppState(storage.setProblemStatus(statusDot.dataset.cycleProblemStatus, next));
+      return;
+    }
+
+    if (event.target.closest("#problemShuffle")) {
+      const order = new Map();
+      filteredProblems().forEach((problem) => order.set(problem.id, Math.random()));
+      state.problemShuffle = order;
+      state.problemPage = 1;
+      renderProblems();
+      return;
+    }
+
+    if (event.target.closest("#problemRandom")) {
+      const pool = filteredProblems();
+      if (pool.length) {
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        const isEditorLink = Boolean(pick.url) && pick.url.startsWith("/editor/");
+        if (pick.url) {
+          window.open(isEditorLink ? `${root}${pick.url.slice(1)}` : pick.url, isEditorLink ? "_self" : "_blank");
+        } else {
+          highlightProblem(pick.id, pool);
+        }
       }
       return;
     }
@@ -723,6 +850,22 @@
     }
     if (event.target.matches("#problemStatusFilter")) {
       state.problemStatusFilter = event.target.value;
+      state.problemPage = 1;
+      renderProblems();
+      return;
+    }
+    const problemSelects = {
+      "#problemDifficultyFilter": "problemFilter",
+      "#problemModuleFilter": "problemModuleFilter",
+      "#problemSectionFilter": "problemSectionFilter",
+      "#problemStarredFilter": "problemStarredFilter",
+      "#problemSort": "problemSort",
+    };
+    const matched = Object.keys(problemSelects).find((selector) => event.target.matches(selector));
+    if (matched) {
+      state[problemSelects[matched]] = event.target.value;
+      // Any explicit sort or filter change clears a pending shuffle.
+      state.problemShuffle = null;
       state.problemPage = 1;
       renderProblems();
     }
@@ -932,7 +1075,7 @@
           const dy = a.y - b.y;
           const distance = Math.hypot(dx, dy);
           if (distance < linkDistance) {
-            ctx.strokeStyle = `rgba(139, 148, 255, ${(1 - distance / linkDistance) * 0.32})`;
+            ctx.strokeStyle = `rgba(184, 78, 48, ${(1 - distance / linkDistance) * 0.3})`;
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
@@ -941,7 +1084,7 @@
           }
         }
       }
-      ctx.fillStyle = "rgba(185, 195, 255, 0.9)";
+      ctx.fillStyle = "rgba(184, 78, 48, 0.5)";
       particles.forEach((particle) => {
         ctx.beginPath();
         ctx.arc(particle.x, particle.y, particle.r, 0, Math.PI * 2);
