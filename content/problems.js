@@ -733,7 +733,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "A small CNN (PyTorch) — or a well-tuned MLP — on synthetic images. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
+          "prompt": "A small CNN (PyTorch), or a well-tuned MLP, on synthetic images. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
       },
       {
@@ -1145,7 +1145,7 @@
               "Multi-part",
               "Includes code"
           ],
-          "prompt": "Work out what k-nearest-neighbours costs, how k trades bias against variance, and why distances stop meaning anything in high dimensions. 6 parts, each with its own grading instruction. Solutions revealed part by part.",
+          "prompt": "Work out what k-nearest-neighbors costs, how k trades bias against variance, and why distances stop meaning anything in high dimensions. 6 parts, each with its own grading instruction. Solutions revealed part by part.",
           "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
       },
       {

@@ -6,7 +6,7 @@
         "section": "round1",
         "level": "Core",
         "time": "1 week",
-        "summary": "Dot products, matrix multiplication, norms, and broadcasting — the operations every model in the syllabus is built from.",
+        "summary": "Dot products, matrix multiplication, norms, and broadcasting, worked by hand first and vectorized in NumPy afterwards.",
         "outcomes": [
             "Compute dot products, norms, and matrix products by hand",
             "Derive why matrix multiplication is composition of linear maps",
@@ -22,7 +22,7 @@
         "section": "round1",
         "level": "Core",
         "time": "1 week",
-        "summary": "Matrices as transformations, eigenvalues and eigenvectors, and diagonalization — the geometry behind PCA and power iteration.",
+        "summary": "How to read a matrix as a transformation, and how to find the directions it only stretches.",
         "outcomes": [
             "Find eigenvalues via the characteristic polynomial",
             "Diagonalize a 2x2 symmetric matrix by hand",
@@ -40,7 +40,7 @@
         "section": "round1",
         "level": "Core",
         "time": "1 week",
-        "summary": "Gradients of vector and matrix expressions — the toolkit used to derive OLS, backprop, and every gradient in the syllabus.",
+        "summary": "Differentiating vector and matrix expressions, which is the step between writing a loss and coding its gradient.",
         "outcomes": [
             "Differentiate quadratic forms and linear maps",
             "Use shape-checking to catch gradient errors",
@@ -59,7 +59,7 @@
         "section": "round1",
         "level": "Core",
         "time": "1 week",
-        "summary": "Derivatives, the chain rule, partial derivatives, and gradients — why following the negative gradient decreases a loss.",
+        "summary": "Derivatives, the chain rule, and partial derivatives, ending with why moving against the gradient lowers a loss.",
         "outcomes": [
             "Apply the chain rule to nested functions",
             "Compute partial derivatives of multivariable losses",
@@ -77,7 +77,7 @@
         "section": "round1",
         "level": "Core",
         "time": "1-2 weeks",
-        "summary": "Random variables, expectation, variance, Bayes' rule, and maximum likelihood — the statistical language of loss functions.",
+        "summary": "Random variables, expectation and variance, Bayes' rule, and maximum likelihood.",
         "outcomes": [
             "Manipulate expectation and variance algebraically",
             "Apply Bayes' rule to classification problems",
@@ -95,7 +95,7 @@
         "section": "round1",
         "level": "Core",
         "time": "1 week",
-        "summary": "Least squares from three angles: geometry, calculus, and maximum likelihood — with the closed-form OLS estimator derived in full.",
+        "summary": "Least squares three ways: as geometry, as calculus, and as maximum likelihood. The closed-form estimator is derived, not quoted.",
         "outcomes": [
             "Derive the normal equations and the OLS estimator",
             "Implement OLS with NumPy and gradient descent",
@@ -114,7 +114,7 @@
         "section": "round1",
         "level": "Core",
         "time": "1 week",
-        "summary": "Sigmoid, log-odds, cross-entropy loss, and the beautifully simple gradient that results — derived, not asserted.",
+        "summary": "Sigmoid, log-odds, and cross-entropy. The gradient turns out to be simple, and here you find out why.",
         "outcomes": [
             "Derive the cross-entropy gradient by hand",
             "Explain why squared error is the wrong loss here",
@@ -133,7 +133,7 @@
         "section": "round1",
         "level": "Core",
         "time": "3-4 days",
-        "summary": "Distance metrics, the effect of k, and the curse of dimensionality — the simplest model that still wins contest points.",
+        "summary": "Distance metrics and the choice of k, plus the geometry that makes neighbors meaningless once the dimension climbs.",
         "outcomes": [
             "Implement vectorized kNN with NumPy",
             "Reason about bias-variance as k changes",
@@ -152,7 +152,7 @@
         "section": "round1",
         "level": "Core",
         "time": "1 week",
-        "summary": "Entropy, information gain, recursive splitting, and why averaging many trees (bagging, random forests, boosting) works.",
+        "summary": "Entropy, information gain, and recursive splitting, then what averaging many trees fixes.",
         "outcomes": [
             "Compute information gain by hand",
             "Implement a recursive tree builder from scratch",
@@ -170,7 +170,7 @@
         "section": "round1",
         "level": "Core",
         "time": "1-2 weeks",
-        "summary": "From perceptron to MLP: activation functions, forward propagation, and why depth plus nonlinearity buys expressive power.",
+        "summary": "Perceptrons through to multi-layer networks: activations, forward propagation, and what depth actually buys.",
         "outcomes": [
             "Trace a forward pass by hand with explicit shapes",
             "Explain why nonlinear activations are necessary",
@@ -189,7 +189,7 @@
         "section": "round2",
         "level": "Core",
         "time": "1 week",
-        "summary": "Gradient descent, learning rates, convexity, SGD, momentum, and Adam — with a convergence proof for the convex quadratic case.",
+        "summary": "Gradient descent and the variants built on it, with a convergence proof for the convex quadratic case.",
         "outcomes": [
             "Prove convergence of GD on a quadratic",
             "Choose learning rates from curvature reasoning",
@@ -208,7 +208,7 @@
         "section": "round2",
         "level": "Core",
         "time": "1 week",
-        "summary": "Train/validation/test discipline, cross-validation, precision/recall/F1, ROC-AUC, and the bias-variance decomposition derived in full.",
+        "summary": "Train/validation/test discipline, cross-validation, the metrics that survive class imbalance, and where bias and variance come from.",
         "outcomes": [
             "Derive the bias-variance decomposition",
             "Compute precision, recall, F1, and AUC by hand",
@@ -227,7 +227,7 @@
         "section": "round2",
         "level": "Core",
         "time": "1 week",
-        "summary": "Principal component analysis derived as variance maximization, its exact link to the SVD, and reconstruction error.",
+        "summary": "PCA built up from variance maximization, its exact link to the SVD, and what reconstruction error is measuring.",
         "outcomes": [
             "Derive PCA as an eigenproblem via Lagrange multipliers",
             "Connect PCA to the SVD of the centered data matrix",
@@ -246,7 +246,7 @@
         "section": "round2",
         "level": "Core",
         "time": "3-4 days",
-        "summary": "Lloyd's algorithm as coordinate descent on distortion, proof that each step decreases the objective, and how to choose k.",
+        "summary": "Lloyd's algorithm, a proof that each step lowers the distortion, and the awkward business of picking k.",
         "outcomes": [
             "Prove k-means converges to a local optimum",
             "Implement Lloyd's algorithm from scratch",
@@ -265,7 +265,7 @@
         "section": "round2",
         "level": "Advanced",
         "time": "1 week",
-        "summary": "Bottleneck architectures, reconstruction loss, and the proof that a linear autoencoder recovers the PCA subspace.",
+        "summary": "Bottleneck architectures and reconstruction loss, including the proof that a linear autoencoder lands on the PCA subspace.",
         "outcomes": [
             "Relate linear autoencoders to PCA",
             "Train a convolutional autoencoder in PyTorch",
@@ -285,7 +285,7 @@
         "section": "round2",
         "level": "Advanced",
         "time": "1 week",
-        "summary": "Queries, keys, values, the softmax, and the 1/sqrt(d) scaling factor — derived from the variance of dot products.",
+        "summary": "Queries, keys, and values, and where that 1/sqrt(d) scaling factor actually comes from.",
         "outcomes": [
             "Derive why dot products are scaled by 1/sqrt(d)",
             "Compute a full attention output by hand",
@@ -305,7 +305,7 @@
         "section": "round2",
         "level": "Advanced",
         "time": "1-2 weeks",
-        "summary": "The full transformer block: multi-head attention, positional encodings, residual connections, layer norm, and the MLP — assembled from scratch.",
+        "summary": "Assembling a transformer block from parts: multi-head attention, positional encodings, residuals, layer norm, and the MLP.",
         "outcomes": [
             "Derive sinusoidal positional encodings' shift property",
             "Explain what residuals and layer norm each fix",
@@ -324,7 +324,7 @@
         "section": "round2",
         "level": "Advanced",
         "time": "1-2 weeks",
-        "summary": "Convolution as parameter-shared linear maps, output-size arithmetic, pooling, and receptive fields — plus a CNN trained on real images.",
+        "summary": "Convolution as a parameter-shared linear map, with output-size arithmetic, pooling, receptive fields, and a CNN trained on real images.",
         "outcomes": [
             "Compute output shapes and receptive fields by hand",
             "Derive convolution as a sparse matrix multiply",
@@ -343,7 +343,7 @@
         "section": "round2",
         "level": "Core",
         "time": "1 week",
-        "summary": "Tensors, computational graphs, and reverse-mode automatic differentiation — why autograd computes exactly the chain rule.",
+        "summary": "Tensors, computational graphs, and reverse-mode autodiff, or why autograd is the chain rule with bookkeeping.",
         "outcomes": [
             "Explain reverse-mode autodiff on a computational graph",
             "Verify autograd against hand-derived gradients",
@@ -362,7 +362,7 @@
         "section": "camp",
         "level": "Advanced",
         "time": "1-2 weeks",
-        "summary": "The backpropagation equations derived by hand for an MLP — every delta, every gradient, verified numerically against autograd.",
+        "summary": "The backpropagation equations for an MLP, derived by hand and then checked numerically against autograd.",
         "outcomes": [
             "Derive all four backprop equations from the chain rule",
             "Implement an MLP with manual gradients in NumPy",
@@ -382,7 +382,7 @@
         "section": "camp",
         "level": "Advanced",
         "time": "1 week",
-        "summary": "Entropy, cross-entropy, and KL divergence — with Gibbs' inequality proved and the link to maximum likelihood made exact.",
+        "summary": "Entropy, cross-entropy, and KL divergence, with Gibbs' inequality proved and tied back to maximum likelihood.",
         "outcomes": [
             "Prove KL divergence is non-negative",
             "Show minimizing cross-entropy equals maximizing likelihood",
@@ -401,7 +401,7 @@
         "section": "camp",
         "level": "Advanced",
         "time": "1 week",
-        "summary": "Tokenization, bag-of-words, TF-IDF, and word2vec — with the skip-gram objective and its gradient derived in full.",
+        "summary": "Tokenization, bag-of-words, TF-IDF, and word2vec, including where the skip-gram gradient comes from.",
         "outcomes": [
             "Derive the skip-gram loss and its gradients",
             "Implement TF-IDF and train tiny embeddings from scratch",
@@ -421,7 +421,7 @@
         "section": "advanced",
         "level": "Advanced",
         "time": "1-2 weeks",
-        "summary": "Autoregressive factorization, cross-entropy training, perplexity, and decoding strategies — from n-grams to a tiny transformer LM.",
+        "summary": "Autoregressive factorization, perplexity, and decoding strategies, working up from n-grams to a small transformer.",
         "outcomes": [
             "Derive perplexity from average log-loss",
             "Train a character-level language model in PyTorch",
@@ -441,7 +441,7 @@
         "section": "advanced",
         "level": "Advanced",
         "time": "2 weeks",
-        "summary": "The ELBO derived for VAEs, the minimax GAN objective and its optimal discriminator, and the intuition behind diffusion models.",
+        "summary": "The ELBO for VAEs, the minimax GAN objective and its optimal discriminator, and how diffusion fits alongside both.",
         "outcomes": [
             "Derive the evidence lower bound (ELBO)",
             "Prove the optimal GAN discriminator formula",

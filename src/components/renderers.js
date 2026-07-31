@@ -367,12 +367,23 @@
     return `<ul class="reader-link-list">${items}</ul>`;
   }
 
+  // Mirrors DIFFICULTY_ORDER in app.js. Anything unrecognised sorts last rather
+  // than jumping to the front on an index of -1.
+  const DIFFICULTY_ORDER = ["Easy", "Medium", "Hard", "Very Hard", "Mixed"];
+  function difficultyRank(difficulty) {
+    const index = DIFFICULTY_ORDER.indexOf(difficulty);
+    return index === -1 ? DIFFICULTY_ORDER.length : index;
+  }
+
   function renderSimilarProblems(problemIds, problemLookup, root) {
     if (!Array.isArray(problemIds) || !problemIds.length) return "";
     const cards = problemIds
-      .map((problemId) => {
-        const problem = problemLookup.get(problemId);
-        if (!problem) return "";
+      .map((problemId) => problemLookup.get(problemId))
+      .filter(Boolean)
+      // Easiest first. Array.prototype.sort is stable, so problems sharing a
+      // difficulty keep the order the lesson author listed them in.
+      .sort((a, b) => difficultyRank(a.difficulty) - difficultyRank(b.difficulty))
+      .map((problem) => {
         const isInternalLink = Boolean(problem.url) && problem.url.startsWith("/");
         const href = isInternalLink ? `${root || ""}${problem.url.slice(1)}` : problem.url || "#";
         const difficultyClass = `difficulty-${escapeHtml(String(problem.difficulty).toLowerCase().replace(/\s+/g, "-"))}`;

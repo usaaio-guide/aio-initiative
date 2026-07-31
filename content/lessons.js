@@ -19,8 +19,8 @@
                 "id": "overview",
                 "title": "Overview",
                 "body": [
-                    "Vectors, matrices, and norms are the raw material of every model on the USAAIO syllabus. A dataset is a matrix X with one row per example; a model's parameters are vectors and matrices; predictions, losses, and gradients are all built from dot products and matrix multiplications.",
-                    "This page sits at the very start of the math-foundations track. Everything after it — eigenvalues, matrix calculus, regression, attention — assumes you can move fluently between the algebra (formulas), the geometry (lengths and angles), and the code (NumPy arrays)."
+                    "A dataset is a matrix with one row per example. Model parameters are vectors and matrices. Predictions, losses and gradients are all dot products and matrix products underneath. So this is where the guide starts.",
+                    "You need to be able to move between three views of the same object without thinking about it: the formula, the picture (lengths and angles), and the NumPy array. Later modules assume that fluency rather than teaching it.",
                 ],
                 "keyIdeas": [
                     "A dot product measures aligned length: a·b = Σᵢ aᵢbᵢ",
@@ -44,7 +44,7 @@
                 "body": [
                     "Definitions. For a, b ∈ ℝⁿ the dot product is a·b = Σᵢ aᵢbᵢ, and the Euclidean (L2) norm is ‖a‖ = √(a·a). For A ∈ ℝ^{m×n} and x ∈ ℝⁿ, the product Ax ∈ ℝᵐ has entries (Ax)ᵢ = Σⱼ Aᵢⱼxⱼ — each output entry is a dot product between row i of A and x.",
                     "Derivation 1 — the law of cosines in vector form. Expand the squared distance between two vectors using only the linearity of the dot product. This identity is the reason 'distance' and 'similarity' are two views of the same number, and it is the trick that vectorizes kNN and k-means.",
-                    "Derivation 2 — matrix multiplication is composition. If B maps ℝⁿ→ℝᵏ and A maps ℝᵏ→ℝᵐ, then applying B then A gives A(Bx). Working entrywise: (A(Bx))ᵢ = Σⱼ Aᵢⱼ(Bx)ⱼ = Σⱼ Aᵢⱼ Σₗ Bⱼₗxₗ = Σₗ (Σⱼ AᵢⱼBⱼₗ) xₗ = ((AB)x)ᵢ. The formula for AB is not a convention — it is forced by composition."
+                    "Derivation 2 — matrix multiplication is composition. If B maps ℝⁿ→ℝᵏ and A maps ℝᵏ→ℝᵐ, then applying B then A gives A(Bx). Working entrywise: (A(Bx))ᵢ = Σⱼ Aᵢⱼ(Bx)ⱼ = Σⱼ Aᵢⱼ Σₗ Bⱼₗxₗ = Σₗ (Σⱼ AᵢⱼBⱼₗ) xₗ = ((AB)x)ᵢ. The formula for AB is not a convention. It is forced by composition."
                 ],
                 "math": [
                     {
@@ -71,9 +71,9 @@
                 "id": "intuition",
                 "title": "Intuition",
                 "body": [
-                    "The dot product answers one question: how much do two vectors point the same way? Positive means aligned, zero means perpendicular (unrelated), negative means opposed. Every similarity score in this guide — from kNN distances to attention weights — is this one idea wearing different clothes.",
+                    "The dot product answers one question: how much do two vectors point the same way? Positive means aligned, zero means perpendicular (unrelated), negative means opposed. Every similarity score in this guide, from kNN distances to attention weights, is this one idea wearing different clothes.",
                     "The identity ‖a−b‖² = ‖a‖² − 2a·b + ‖b‖² is worth internalizing: it says small distance and large dot product are the same statement once lengths are fixed. That is why normalizing vectors (dividing by their norm) lets you swap 'nearest neighbor' for 'highest cosine similarity' freely.",
-                    "Think of a matrix not as a grid of numbers but as a machine that moves vectors. Multiplying matrices chains machines together — which is all a neural network is."
+                    "Think of a matrix not as a grid of numbers but as a machine that moves vectors. Multiplying matrices chains machines together, which is all a neural network is."
                 ]
             },
             {
@@ -176,8 +176,8 @@
                 "id": "overview",
                 "title": "Overview",
                 "body": [
-                    "Eigenvalues and eigenvectors describe the directions a linear transformation merely stretches, without rotating. They are the backbone of PCA (directions of maximum variance), power iteration, spectral clustering, and the convergence analysis of gradient descent.",
-                    "Within the math-foundations track this module builds directly on vectors and matrices, and it is the prerequisite for PCA/SVD in Round 2 and for understanding why gradient descent's speed is governed by the ratio of extreme eigenvalues."
+                    "Some directions a matrix only stretches, leaving them otherwise unchanged. Those directions are its eigenvectors, and how much it stretches them are the eigenvalues.",
+                    "That one fact turns up in PCA, in power iteration, in spectral clustering, and in the reason gradient descent crawls on some problems and sprints on others. It assumes the previous module and sets up PCA in Round 2.",
                 ],
                 "keyIdeas": [
                     "Av = λv: v keeps its direction, scaled by λ",
@@ -330,8 +330,8 @@
                 "id": "overview",
                 "title": "Overview",
                 "body": [
-                    "Matrix calculus is the notation that keeps multivariable chain rules manageable. Every derivation later in the guide — the OLS estimator, logistic regression's gradient, all of backpropagation — is a matrix-calculus computation. USAAIO regularly asks for gradients 'derived by hand,' and this is the toolkit for doing that without drowning in indices.",
-                    "This module lives in the math-foundations track, right after basic calculus, and directly feeds linear regression (Round 1), optimization (Round 2), and backprop (Camp)."
+                    "Writing a loss is easy. Getting from the loss to a gradient you can code is where the indices pile up, and matrix calculus is the notation that keeps that manageable.",
+                    "The OLS estimator, the logistic regression gradient and all of backpropagation are the same computation in different clothes. USAAIO asks for gradients derived by hand often enough that this is worth real practice.",
                 ],
                 "keyIdeas": [
                     "The gradient ∇f(x) is the vector of partials ∂f/∂xᵢ",
@@ -387,7 +387,7 @@
                 "title": "Intuition",
                 "body": [
                     "The gradient of a quadratic being linear (∇ xᵀAx = 2Ax for symmetric A) is the multivariable version of d/dx(ax²) = 2ax. Nothing deeper is happening — the double sum just makes each x appear twice, once as 'row index' and once as 'column index,' which is where the A + Aᵀ comes from.",
-                    "The final form 2Xᵀ(Xw − y) reads as a sentence: (Xw − y) is the residual — how wrong each prediction is — and multiplying by Xᵀ credits each parameter with the residual of every example it touched, weighted by how strongly it touched it. Every gradient in deep learning has this same 'error times responsibility' shape.",
+                    "The final form 2Xᵀ(Xw − y) reads as a sentence: (Xw − y) is the residual, how wrong each prediction is, and multiplying by Xᵀ credits each parameter with the residual of every example it touched, weighted by how strongly it touched it. Every gradient in deep learning has this same 'error times responsibility' shape.",
                     "Shape-checking is not pedantry, it is a free proof assistant: X is (n×d), (Xw − y) is (n×1), so Xᵀ(Xw−y) is (d×1) — the shape of w. If your derived gradient has the wrong shape, it is wrong; if it has the right shape, it is at least plausible."
                 ]
             },
@@ -485,8 +485,8 @@
                 "id": "overview",
                 "title": "Overview",
                 "body": [
-                    "Training a model means minimizing a loss function, and calculus is the tool that says which direction to move. This module covers derivatives, the chain rule, partial derivatives, and gradients — and proves the fact the whole field rests on: a small step against the gradient decreases a smooth function.",
-                    "In the syllabus map this is math foundations: it feeds matrix calculus next, then gradient descent in Round 2 and backpropagation at Camp, which are both 'the chain rule, organized.'"
+                    "Training a model means minimizing a loss, and calculus is what tells you which way to move. Derivatives, the chain rule, partial derivatives, gradients.",
+                    "The module ends by proving the claim the rest of the field leans on: take a small enough step against the gradient and a smooth function goes down. Gradient descent and backpropagation are both that idea, organized.",
                 ],
                 "keyIdeas": [
                     "The derivative is the best local linear approximation",
@@ -509,7 +509,7 @@
                 "title": "Theory",
                 "body": [
                     "Definitions. f′(x) = lim_{h→0} (f(x+h) − f(x))/h. For f: ℝⁿ → ℝ, the gradient ∇f collects the partials, and the first-order Taylor expansion reads f(x + d) ≈ f(x) + ∇f(x)ᵀd for small d.",
-                    "Which direction decreases f fastest? Among all unit vectors u, the change is ∇fᵀu = ‖∇f‖cos θ, minimized at cos θ = −1, i.e. u = −∇f/‖∇f‖. The negative gradient is not a heuristic — it is optimal among local directions.",
+                    "Which direction decreases f fastest? Among all unit vectors u, the change is ∇fᵀu = ‖∇f‖cos θ, minimized at cos θ = −1, i.e. u = −∇f/‖∇f‖. The negative gradient is not a heuristic. It is optimal among local directions.",
                     "Derivation — the descent lemma. Assume f is L-smooth (its gradient changes at rate at most L). Then one gradient step with learning rate η ≤ 1/L provably decreases f. This inequality is the reason 'divergence' shows up exactly when learning rates get too large relative to curvature."
                 ],
                 "math": [
@@ -538,7 +538,7 @@
                 "title": "Intuition",
                 "body": [
                     "The derivation says: near x, f looks like a plane plus a curvature penalty. Stepping downhill on the plane buys you η‖∇f‖²; the curvature term charges you (Lη²/2)‖∇f‖². The step helps as long as the linear gain beats the quadratic cost — small steps are always safe, big steps eventually are not. That single trade-off is the entire learning-rate story.",
-                    "The chain rule matters because models are compositions: loss(activation(linear(input))). Its multivariable form — multiply the local sensitivities along every path — is precisely what backpropagation automates at Camp level.",
+                    "The chain rule matters because models are compositions: loss(activation(linear(input))). Its multivariable form, multiply the local sensitivities along every path, is precisely what backpropagation automates at Camp level.",
                     "When reading any formula in this guide, translate ∇f as 'the direction that would hurt most' — then −∇f is simply 'do the opposite.'"
                 ]
             },
@@ -633,8 +633,8 @@
                 "id": "overview",
                 "title": "Overview",
                 "body": [
-                    "Probability supplies the vocabulary of uncertainty — random variables, expectation, variance, conditioning — and statistics supplies the master recipe for turning data into parameters: maximum likelihood. Nearly every loss function in this guide (squared error, cross-entropy) is a maximum-likelihood estimator in disguise.",
-                    "This module closes the math-foundations chapter. It feeds directly into linear and logistic regression (their losses are MLE), model evaluation (bias and variance are expectations), and information theory at Camp."
+                    "Probability gives you the vocabulary for uncertainty: random variables, expectation, variance, conditioning. Statistics gives you the recipe for turning data into parameters, which is maximum likelihood.",
+                    "Squared error and cross-entropy both turn out to be maximum-likelihood estimators once you write down the noise model. Later modules keep quietly using that, so it is worth seeing the derivation once.",
                 ],
                 "keyIdeas": [
                     "E is linear: E[aX + bY] = aE[X] + bE[Y], always",
@@ -781,8 +781,8 @@
                 "id": "overview",
                 "title": "Overview",
                 "body": [
-                    "Linear regression fits ŷ = Xw by minimizing squared error. It is the most-derived model in AI olympiad history because it is the one place where everything can be done exactly: the loss is a quadratic bowl, the minimizer has a closed form, and the statistical story (Gaussian noise) matches the algebraic one.",
-                    "On the syllabus map this is the first real model of the classical-ML chapter. Its derivation is reused verbatim by ridge regression, echoed by logistic regression, and generalized by every neural network's final layer."
+                    "Linear regression fits predictions by minimizing squared error. It gets derived more than any other model in the guide, for a good reason: it is the one place where everything works out exactly.",
+                    "The loss is a quadratic bowl, the minimizer has a closed form, and the statistical story matches the algebraic one. Ridge reuses the derivation verbatim, logistic regression echoes it, and every network's final layer generalizes it.",
                 ],
                 "keyIdeas": [
                     "Model: ŷ = Xw (a bias column absorbs the intercept)",
@@ -846,7 +846,7 @@
                 "id": "intuition",
                 "title": "Intuition",
                 "body": [
-                    "The normal equations say: at the optimum, the residual y − Xŵ has zero dot product with every feature. If any feature still correlated with the errors, you could nudge its weight to shave the loss — so at the minimum, no feature has anything left to say about what remains. That is the whole theory in one sentence.",
+                    "The normal equations say: at the optimum, the residual y − Xŵ has zero dot product with every feature. If any feature still correlated with the errors, you could nudge its weight to shave the loss, so at the minimum, no feature has anything left to say about what remains. That is the whole theory in one sentence.",
                     "The projection picture makes 'best fit' literal: the predictions Xŵ are the closest point to y inside the subspace of everything a linear model can express. The residual is the perpendicular from y to that subspace.",
                     "When XᵀX is not invertible (duplicate features, more features than examples), the projection still exists but many w's produce it — that ambiguity, not any single formula, is why regularization enters in Round 2."
                 ]
@@ -947,8 +947,8 @@
                 "id": "overview",
                 "title": "Overview",
                 "body": [
-                    "Logistic regression turns a linear score into a probability with the sigmoid, and trains by maximizing likelihood — equivalently, minimizing cross-entropy. Its gradient collapses to the same 'error times input' shape as linear regression, a coincidence that is not a coincidence: both are generalized linear models.",
-                    "In the classical-ML chapter this is the bridge between regression and neural networks: an MLP's output layer for binary classification is literally logistic regression on learned features."
+                    "Push a linear score through the sigmoid and you get a probability. Train it by maximum likelihood, which is the same thing as minimizing cross-entropy.",
+                    "The gradient comes out with the same 'error times input' shape as linear regression. That is not luck; both are generalized linear models. An MLP's output layer for binary classification is this model on learned features.",
                 ],
                 "keyIdeas": [
                     "σ(z) = 1/(1+e⁻ᶻ) maps scores to (0, 1)",
@@ -973,7 +973,7 @@
                 "body": [
                     "Model. P(y = 1 | x) = σ(wᵀx) with σ(z) = 1/(1+e⁻ᶻ). Solving p = σ(z) for z gives z = log(p/(1−p)): the linear score is the log-odds.",
                     "Loss. With independent labels, the likelihood is Πᵢ pᵢ^{yᵢ}(1−pᵢ)^{1−yᵢ}; the negative log-likelihood is the binary cross-entropy L(w) = −Σᵢ [yᵢ log pᵢ + (1−yᵢ)log(1−pᵢ)], where pᵢ = σ(wᵀxᵢ).",
-                    "The derivation below computes σ′ and then the gradient of L. The punchline — ∇w L = Xᵀ(p − y) — is worth memorizing, but USAAIO asks for the steps. Note also why squared error is wrong here: with p = σ(z), the squared-error gradient carries an extra σ′(z) factor that vanishes when the model is confidently wrong (z very negative with y = 1), killing learning exactly when correction is most needed. Cross-entropy's gradient has no such factor."
+                    "The derivation below computes σ′ and then the gradient of L. The punchline, ∇w L = Xᵀ(p − y), is worth memorizing, but USAAIO asks for the steps. Note also why squared error is wrong here: with p = σ(z), the squared-error gradient carries an extra σ′(z) factor that vanishes when the model is confidently wrong (z very negative with y = 1), killing learning exactly when correction is most needed. Cross-entropy's gradient has no such factor."
                 ],
                 "math": [
                     {
@@ -1101,8 +1101,8 @@
                 "id": "overview",
                 "title": "Overview",
                 "body": [
-                    "k-nearest neighbors classifies a point by voting among the k closest training examples. There is no training phase and no parameters — the data is the model. It is the fastest strong baseline on tabular contest data and the cleanest setting to understand bias-variance and the curse of dimensionality.",
-                    "In the classical-ML chapter, kNN is the geometric counterpart to the probabilistic models around it, and its distance computations reuse the vectorized identity from the linear-algebra opener."
+                    "k-nearest neighbors has no training phase and no parameters. The data is the model: to classify a point, look at the k closest examples and take a vote.",
+                    "It is usually the quickest strong baseline on tabular data, and it is the cleanest place to see bias and variance trade off. It is also where the curse of dimensionality stops being an abstraction.",
                 ],
                 "keyIdeas": [
                     "Predict by majority vote among the k nearest points",
@@ -1164,7 +1164,7 @@
                 "title": "Intuition",
                 "body": [
                     "kNN's bet is that the world is locally smooth: points near each other share labels. The parameter k sets how much you trust each neighbor. k = 1 memorizes the training set (zero bias on the sample, maximal noise sensitivity); k = n predicts the global majority class always (all bias, zero variance). Real problems live between, and the right k is found by validation, not theory.",
-                    "The concentration derivation explains a practical rule: raw kNN degrades quietly as you add features. Twenty informative features are fine; twenty informative plus five hundred noisy ones bury the signal in the distance sum. Feature selection or PCA before kNN is not optional polish — it is what keeps 'nearest' meaningful.",
+                    "The concentration derivation explains a practical rule: raw kNN degrades quietly as you add features. Twenty informative features are fine; twenty informative plus five hundred noisy ones bury the signal in the distance sum. Feature selection or PCA before kNN is not optional polish. It is what keeps 'nearest' meaningful.",
                     "Scaling matters for the same reason: a feature ranging over thousands contributes millions to squared distance; one ranging over units contributes almost nothing. Standardize first, always."
                 ]
             },
@@ -1263,8 +1263,8 @@
                 "id": "overview",
                 "title": "Overview",
                 "body": [
-                    "A decision tree classifies by asking a sequence of threshold questions, chosen greedily to make the resulting groups as pure as possible. Purity is measured with entropy (or Gini), and the improvement from a split is the information gain. Ensembles — bagging, random forests, boosting — fix the single tree's main weakness, variance, and are among the strongest baselines on tabular contest data.",
-                    "This module closes the classical-ML chapter and is the syllabus's main consumer of the entropy ideas formalized later in the information-theory module."
+                    "A tree classifies by asking threshold questions one after another, picked greedily so that the groups they produce are as pure as possible. Entropy or Gini measures the purity; the improvement from a split is the information gain.",
+                    "One tree overfits badly. Bagging, random forests and boosting all attack that same weakness, and the result is still among the best things to try on tabular data.",
                 ],
                 "keyIdeas": [
                     "Entropy H(S) = −Σ pₖ log₂ pₖ measures label impurity",
@@ -1312,8 +1312,8 @@
                 "id": "intuition",
                 "title": "Intuition",
                 "body": [
-                    "Entropy is 'expected surprise.' A pure node never surprises you; a 50/50 node surprises you maximally. A good split is one whose answers remove the most surprise — that is all information gain measures.",
-                    "Single trees overfit because each split conditions on less data; near the leaves, decisions rest on a handful of examples and mirror their noise. The ensemble variance formula shows the fix and its limit in one line: averaging kills the (1−ρ)σ²/T term quickly, but identically-built trees are correlated, so bagging alone hits the ρσ² floor. Random forests' trick — offering each split only a random subset of features — makes trees genuinely different, driving ρ down.",
+                    "Entropy is 'expected surprise.' A pure node never surprises you; a 50/50 node surprises you maximally. A good split is one whose answers remove the most surprise. That is all information gain measures.",
+                    "Single trees overfit because each split conditions on less data; near the leaves, decisions rest on a handful of examples and mirror their noise. The ensemble variance formula shows the fix and its limit in one line: averaging kills the (1−ρ)σ²/T term quickly, but identically-built trees are correlated, so bagging alone hits the ρσ² floor. Random forests' trick, offering each split only a random subset of features, makes trees genuinely different, driving ρ down.",
                     "Boosting takes the opposite stance: build shallow, high-bias trees sequentially, each fitting the previous ensemble's errors, trading the forest's variance story for a bias-reduction one."
                 ]
             },
@@ -1398,7 +1398,7 @@
                     "Left child is pure: H_L = 0.",
                     "Right child: p = 2/6 = 1/3, so H_R = −(1/3)log₂(1/3) − (2/3)log₂(2/3) ≈ 0.528 + 0.390 = 0.918 bits.",
                     "Weighted child entropy: 0.4·0 + 0.6·0.918 = 0.551 bits.",
-                    "IG = 0.971 − 0.551 = 0.420 bits. Any competing split must beat 0.420 to be chosen — this is exactly the comparison best_split() runs in the code above."
+                    "IG = 0.971 − 0.551 = 0.420 bits. Any competing split must beat 0.420 to be chosen. This is exactly the comparison best_split() runs in the code above."
                 ]
             },
             {
@@ -1428,8 +1428,8 @@
                 "id": "overview",
                 "title": "Overview",
                 "body": [
-                    "A neural network is a stack of linear maps separated by nonlinear activations. This module covers the perceptron, why nonlinearity is what buys expressive power, forward propagation with explicit shapes, and training a small MLP — the entry point of the deep-learning half of the syllabus.",
-                    "Round 1 asks for the forward pass and shape bookkeeping; the gradients are derived properly at Camp in the backpropagation module."
+                    "A neural network is linear maps stacked with nonlinear activations between them. Take the activations out and the whole stack collapses back to one linear map, which is the clearest argument for why they are there.",
+                    "This module covers the perceptron, forward propagation with the shapes written out, and training a small MLP. Round 1 wants the forward pass and the shape bookkeeping; the gradients get derived properly at Camp.",
                 ],
                 "keyIdeas": [
                     "Layer: a⁽ˡ⁾ = φ(W⁽ˡ⁾a⁽ˡ⁻¹⁾ + b⁽ˡ⁾)",
@@ -1592,8 +1592,8 @@
                 "id": "overview",
                 "title": "Overview",
                 "body": [
-                    "This module is the training half of machine learning: gradient descent and its variants — SGD, momentum, Adam. The centerpiece is an exact convergence analysis on quadratic losses, which explains learning-rate divergence, why ill-conditioned problems are slow, and what momentum and Adam actually fix.",
-                    "It builds on calculus and matrix calculus from Round 1 and is assumed by everything that trains: backprop, CNNs, transformers, generative models."
+                    "This is the training half of machine learning: gradient descent, then SGD, momentum and Adam on top of it.",
+                    "The centre of the module is an exact convergence analysis on quadratic losses. It explains why too large a learning rate diverges, why badly conditioned problems crawl, and what momentum and Adam are actually fixing.",
                 ],
                 "keyIdeas": [
                     "GD: w ← w − η∇L(w)",
@@ -1618,7 +1618,7 @@
                 "title": "Theory",
                 "body": [
                     "Model problem. Take L(w) = ½wᵀAw with A symmetric positive definite (every least-squares loss looks like this near its minimum, with A = XᵀX). The gradient is ∇L = Aw and the minimizer is w* = 0, so the error is just w itself.",
-                    "The derivation below shows GD multiplies the error by (I − ηA) each step. Diagonalizing A decouples this into scalar recurrences — one per eigen-direction — giving the exact convergence condition and the optimal learning rate.",
+                    "The derivation below shows GD multiplies the error by (I − ηA) each step. Diagonalizing A decouples this into scalar recurrences, one per eigen-direction, giving the exact convergence condition and the optimal learning rate.",
                     "Update rules for the variants. SGD replaces ∇L with a minibatch estimate (unbiased, noisy). Momentum: v ← βv + ∇L, w ← w − ηv, accumulating a moving average of gradients. Adam keeps per-coordinate averages of gradients (m) and squared gradients (v) and steps w ← w − η·m̂/(√v̂ + ε) — effectively a per-coordinate learning rate 1/√v̂ that shrinks where gradients are consistently large."
                 ],
                 "math": [
@@ -1763,8 +1763,8 @@
                 "id": "overview",
                 "title": "Overview",
                 "body": [
-                    "Evaluation is how you prove a model works — and USAAIO grades the proof, not the model. This module covers train/validation/test discipline, cross-validation, the classification metric family (precision, recall, F1, ROC-AUC), and the bias-variance decomposition, derived in full.",
-                    "It sits at the start of Round 2 because every later module quietly depends on it: any reported number that leaked test information is worth zero, in contests and in practice."
+                    "USAAIO grades the argument that your model works, not the model. So this module is about producing numbers that mean something.",
+                    "Train/validation/test discipline, cross-validation, the metrics that survive class imbalance, and the bias-variance decomposition worked through in full. It comes early in Round 2 because a number that leaked test data is worth nothing later.",
                 ],
                 "keyIdeas": [
                     "Test data is spent the moment it influences any decision",
@@ -1892,7 +1892,7 @@
                     "Precision = 150/200 = 0.75 — three of four alarms are real.",
                     "Recall = 150/300 = 0.50 — half the fraud slips through.",
                     "F1 = 2·0.75·0.5/(0.75+0.5) = 0.60.",
-                    "Accuracy = (150+9,650)/10,000 = 98.0% — yet the all-negative baseline scores 97.0%. Accuracy moved 1 point while the model found half of all fraud: on imbalanced data, report precision/recall/F1, and say which one the application actually needs."
+                    "Accuracy = (150+9,650)/10,000 = 98.0%, yet the all-negative baseline scores 97.0%. Accuracy moved 1 point while the model found half of all fraud: on imbalanced data, report precision/recall/F1, and say which one the application actually needs."
                 ]
             },
             {
@@ -1923,8 +1923,8 @@
                 "id": "overview",
                 "title": "Overview",
                 "body": [
-                    "PCA finds the orthogonal directions along which centered data varies most, and keeps the top few. It is the syllabus's flagship unsupervised method: a pure linear-algebra derivation (Lagrange multipliers → eigenproblem), an exact connection to the SVD, and immediate practical use — compression, visualization, denoising, and preprocessing for kNN.",
-                    "It builds directly on eigenvalues from Round 1 and is the reference point for autoencoders later: a linear autoencoder learns exactly this subspace."
+                    "PCA looks for the directions along which centered data varies most and keeps the first few. The derivation is pure linear algebra: a Lagrange multiplier turns the problem into an eigenproblem.",
+                    "From there it connects exactly to the SVD, and it earns its keep in compression, visualization, denoising and preprocessing for kNN. Autoencoders later learn the same subspace by a different route.",
                 ],
                 "keyIdeas": [
                     "Center first: PCA is about variance, and variance is about deviations from the mean",
@@ -1949,7 +1949,7 @@
                 "body": [
                     "Setup. Center the data: X ∈ ℝ^{n×d} with column means subtracted. The sample covariance is S = XᵀX/(n−1). Projecting onto a unit vector w gives scores Xw with variance wᵀSw — the quantity PCA maximizes.",
                     "The derivation below solves max wᵀSw subject to ‖w‖² = 1 with a Lagrange multiplier and lands on Sw = λw: principal components are eigenvectors of S, and the achieved variance is the eigenvalue itself. Subsequent components maximize variance subject to orthogonality with earlier ones, giving the remaining eigenvectors in eigenvalue order.",
-                    "SVD connection. Write the centered matrix as X = UΣVᵀ. Then S = XᵀX/(n−1) = VΣ²Vᵀ/(n−1): the right singular vectors V are the principal directions and λᵢ = σᵢ²/(n−1). Computing PCA via SVD of X avoids ever forming XᵀX, which squares the condition number — this is why every serious library does it this way."
+                    "SVD connection. Write the centered matrix as X = UΣVᵀ. Then S = XᵀX/(n−1) = VΣ²Vᵀ/(n−1): the right singular vectors V are the principal directions and λᵢ = σᵢ²/(n−1). Computing PCA via SVD of X avoids ever forming XᵀX, which squares the condition number. This is why every serious library does it this way."
                 ],
                 "math": [
                     {
@@ -1980,7 +1980,7 @@
                 "title": "Intuition",
                 "body": [
                     "Imagine shining a flashlight on a 3D cloud of points and looking at its 2D shadow. PCA chooses the angle that keeps the shadow as spread out as possible — the least information-destroying flattening. The eigenvalues tell you exactly how much spread each additional axis preserves, so 'how many components?' becomes a question you can answer with a cumulative sum instead of a guess.",
-                    "The Lagrange derivation demystifies why eigenvectors appear: at a constrained maximum, the gradient of the objective must be parallel to the gradient of the constraint — Sw ∥ w — and 'S doesn't rotate w' is the definition of an eigenvector.",
+                    "The Lagrange derivation demystifies why eigenvectors appear: at a constrained maximum, the gradient of the objective must be parallel to the gradient of the constraint, Sw ∥ w, and 'S doesn't rotate w' is the definition of an eigenvector.",
                     "PCA's limits follow from its definition: it only sees variance, so it is blind to nonlinear structure (a spiral) and to labels (the discriminative direction may be a low-variance one). Those gaps are what autoencoders and supervised methods address."
                 ]
             },
@@ -2088,8 +2088,8 @@
                 "id": "overview",
                 "title": "Overview",
                 "body": [
-                    "k-means partitions data into k groups by alternating two steps: assign each point to its nearest centroid, then move each centroid to the mean of its points. Both steps provably decrease the same objective, which is why the algorithm always converges — and why it can converge to the wrong answer.",
-                    "In the unsupervised chapter it is the workhorse: fast, simple, and the standard first look at unlabeled contest data. Its distance computations and 'mean minimizes squared distance' lemma reuse Round 1 machinery directly."
+                    "k-means alternates two steps: put each point with its nearest centroid, then move each centroid to the mean of its points. Repeat until nothing moves.",
+                    "Both steps lower the same objective, which is why it always stops. It is also why it can stop somewhere wrong. Fast and simple enough to be the standard first look at unlabeled data.",
                 ],
                 "keyIdeas": [
                     "Objective: J = Σᵢ ‖xᵢ − μ_{c(i)}‖² (distortion / inertia)",
@@ -2141,7 +2141,7 @@
                 "id": "intuition",
                 "title": "Intuition",
                 "body": [
-                    "k-means is coordinate descent on one number, J: freeze one set of variables, optimize the other exactly, swap. Each half-step is greedy and exact, which makes the descent proof almost free — and explains the failure mode too: greedy exact steps cannot jump out of a basin, so a bad start (two centroids splitting one true cluster) stays bad. Restarts are not a hack; they are the algorithm's missing global search.",
+                    "k-means is coordinate descent on one number, J: freeze one set of variables, optimize the other exactly, swap. Each half-step is greedy and exact, which makes the descent proof almost free, and explains the failure mode too: greedy exact steps cannot jump out of a basin, so a bad start (two centroids splitting one true cluster) stays bad. Restarts are not a hack; they are the algorithm's missing global search.",
                     "The objective's shape also defines the bias: squared Euclidean distance to a mean describes round, similarly-sized blobs. Elongated, nested, or crescent clusters violate the assumption and k-means will cheerfully carve them wrong. Recognizing 'this data is not blobs' is worth as much as running the algorithm.",
                     "Choosing k: inertia always falls as k grows (more centroids can only help), so look for the elbow where marginal improvement collapses, or use silhouette, which asks each point whether it is closer to its own cluster than to the next best."
                 ]
@@ -2244,8 +2244,8 @@
                 "id": "overview",
                 "title": "Overview",
                 "body": [
-                    "An autoencoder learns to compress: an encoder maps input x to a low-dimensional code z, a decoder maps z back to a reconstruction x̂, and training minimizes ‖x − x̂‖². The bottleneck forces the network to keep only what matters — a learned, potentially nonlinear generalization of PCA.",
-                    "This module connects the unsupervised chapter to deep learning: the exact theorem that a linear autoencoder recovers the PCA subspace, and the practical craft of training nonlinear ones in PyTorch. It is also the conceptual parent of the VAE in the generative-models module."
+                    "An encoder squeezes an input down to a short code, a decoder tries to rebuild the input from it, and training minimizes the difference. The bottleneck is what forces the network to keep only what matters.",
+                    "There is an exact result waiting here: make the autoencoder linear and it recovers the PCA subspace. The nonlinear case has no such theorem, only craft, and this module covers both. The VAE builds on it.",
                 ],
                 "keyIdeas": [
                     "Encoder f: x → z (dim(z) ≪ dim(x)); decoder g: z → x̂",
@@ -2270,7 +2270,7 @@
                 "title": "Theory",
                 "body": [
                     "Linear case. Take encoder z = Bx and decoder x̂ = Az with A ∈ ℝ^{d×k}, B ∈ ℝ^{k×d}, on centered data. The objective is min Σᵢ ‖xᵢ − ABxᵢ‖². The matrix AB has rank ≤ k, so the best the autoencoder can do is the best rank-k linear approximation of the data.",
-                    "The Eckart–Young theorem says the best rank-k approximation of X (in Frobenius norm) is its truncated SVD, X_k = U_kΣ_kV_kᵀ — and the corresponding projection is onto the span of the top-k principal directions. The derivation below shows the optimal AB is exactly this projector P = V_kV_kᵀ: a linear autoencoder cannot beat PCA, only match it (with the caveat that it finds the subspace, not necessarily the orthogonal basis).",
+                    "The Eckart–Young theorem says the best rank-k approximation of X (in Frobenius norm) is its truncated SVD, X_k = U_kΣ_kV_kᵀ, and the corresponding projection is onto the span of the top-k principal directions. The derivation below shows the optimal AB is exactly this projector P = V_kV_kᵀ: a linear autoencoder cannot beat PCA, only match it (with the caveat that it finds the subspace, not necessarily the orthogonal basis).",
                     "Nonlinear case. With activations between layers, g(f(·)) can represent projections onto curved manifolds — data like handwritten digits that lives on a bent sheet inside pixel space. No closed form exists; training is gradient descent on reconstruction loss, and everything from the optimization module applies."
                 ],
                 "math": [
@@ -2406,8 +2406,8 @@
                 "id": "overview",
                 "title": "Overview",
                 "body": [
-                    "Attention lets each position in a sequence build its output as a weighted average of every position's information, with weights computed from content rather than fixed by architecture. Scaled dot-product attention — softmax(QKᵀ/√d)V — is the single most important formula in the modern half of the syllabus.",
-                    "This module derives each piece, including the one students most often assert without proof: why the scaling factor is exactly 1/√d_k. It leads directly into the transformer module."
+                    "Attention lets every position in a sequence build its output from every other position, weighted by content rather than by a fixed architecture.",
+                    "The formula is short and the derivation is worth doing properly, including the piece students usually assert instead of prove: why the scaling factor is 1/sqrt(d_k) and not something else. The transformer module picks up from here.",
                 ],
                 "keyIdeas": [
                     "Q, K, V are linear projections of the input: queries, keys, values",
@@ -2433,7 +2433,7 @@
                 "body": [
                     "Definition. Input X ∈ ℝ^{n×d_model}. Project: Q = XW_Q, K = XW_K, V = XW_V with W_Q, W_K ∈ ℝ^{d_model×d_k}. Attention(Q, K, V) = softmax(QKᵀ/√d_k)V, softmax applied row-wise. Row i of the output is Σⱼ αᵢⱼ vⱼ, where αᵢⱼ ∝ exp(qᵢ·kⱼ/√d_k).",
                     "The derivation below is the variance argument for √d_k. If query and key entries are independent with mean 0 and variance 1, a raw dot product has variance d_k — scores grow with dimension, softmax saturates to near one-hot, and gradients through the saturated softmax vanish. Dividing by √d_k restores variance 1 regardless of d_k.",
-                    "Multi-head attention runs h attentions with separate projections in d_k = d_model/h dimensions each, concatenates the outputs, and mixes with W_O. Different heads can attend by different criteria (position, syntax, content) because each has its own learned notion of compatibility. Causal masking — setting scores to −∞ where j > i before the softmax — zeroes those weights exactly, which is what makes autoregressive generation honest."
+                    "Multi-head attention runs h attentions with separate projections in d_k = d_model/h dimensions each, concatenates the outputs, and mixes with W_O. Different heads can attend by different criteria (position, syntax, content) because each has its own learned notion of compatibility. Causal masking, setting scores to −∞ where j > i before the softmax, zeroes those weights exactly, which is what makes autoregressive generation honest."
                 ],
                 "math": [
                     {
@@ -2572,8 +2572,8 @@
                 "id": "overview",
                 "title": "Overview",
                 "body": [
-                    "The transformer block wraps attention with four supporting pieces — positional encodings, residual connections, layer normalization, and a position-wise MLP — and stacks the result. Every modern language and vision model on the syllabus is this block repeated.",
-                    "This module derives the property that makes sinusoidal positional encodings special, explains what residuals and layer norm each fix, and assembles a working block in PyTorch from parts you have already built."
+                    "A transformer block is attention plus four supporting pieces: positional encodings, residual connections, layer normalization, and a position-wise MLP. Then you stack it.",
+                    "This module works out what makes sinusoidal encodings worth using, what residuals and layer norm each fix, and then assembles a working block in PyTorch out of parts built in earlier modules.",
                 ],
                 "keyIdeas": [
                     "Attention is permutation-equivariant: position must be injected explicitly",
@@ -2597,7 +2597,7 @@
                 "title": "Theory",
                 "body": [
                     "Why positions? Attention treats its input as a set: permuting rows of X permutes the output identically, so 'dog bites man' and 'man bites dog' are indistinguishable. The fix is adding a position-dependent vector PE(pos) to each token embedding.",
-                    "Sinusoidal encodings set PE(pos, 2i) = sin(pos/10000^{2i/d}) and PE(pos, 2i+1) = cos(pos/10000^{2i/d}). The derivation below proves their defining property: PE(pos+k) is a linear function of PE(pos), with a matrix that depends only on the offset k — so 'attend three tokens back' is expressible as a fixed linear map, independent of absolute position.",
+                    "Sinusoidal encodings set PE(pos, 2i) = sin(pos/10000^{2i/d}) and PE(pos, 2i+1) = cos(pos/10000^{2i/d}). The derivation below proves their defining property: PE(pos+k) is a linear function of PE(pos), with a matrix that depends only on the offset k, so 'attend three tokens back' is expressible as a fixed linear map, independent of absolute position.",
                     "Residuals and layer norm. A residual y = x + f(x) has Jacobian I + f′, so gradients always have an identity path to earlier layers — the vanishing-gradient antidote that makes 12+ layer stacks trainable. LayerNorm normalizes each token's feature vector to mean 0, variance 1 (then rescales with learned γ, β), keeping activation scales stable regardless of depth. The standard (pre-norm) block: x ← x + MHA(LN(x)); x ← x + MLP(LN(x))."
                 ],
                 "math": [
@@ -2622,7 +2622,7 @@
                 "id": "intuition",
                 "title": "Intuition",
                 "body": [
-                    "Each sinusoid pair is a clock hand spinning at its own frequency: fast hands distinguish neighboring tokens, slow hands distinguish paragraph-scale positions. Reading all the hands at once identifies a position uniquely, and the rotation property means 'k steps later' is the same twist of every hand no matter where you start — which is exactly what a relative notion of position should be.",
+                    "Each sinusoid pair is a clock hand spinning at its own frequency: fast hands distinguish neighboring tokens, slow hands distinguish paragraph-scale positions. Reading all the hands at once identifies a position uniquely, and the rotation property means 'k steps later' is the same twist of every hand no matter where you start, which is exactly what a relative notion of position should be.",
                     "Residual connections change the unit of learning: each sublayer learns a correction to its input rather than a replacement for it. Identity behavior becomes the default (f ≈ 0), which is easy to learn, and depth stops being dangerous — this single idea is what let networks jump from ~5 layers to hundreds.",
                     "The division of labor inside a block: attention moves information between positions; the MLP transforms information at each position. Neither alone suffices — a transformer is an alternation of 'communicate' and 'compute.'"
                 ]
@@ -2731,8 +2731,8 @@
                 "id": "overview",
                 "title": "Overview",
                 "body": [
-                    "A convolution slides a small learned filter across an image, computing the same dot product at every location. This weight sharing encodes the assumption that a pattern is a pattern wherever it appears, and it slashes parameters from millions (dense) to hundreds (conv) per layer. CNNs are the syllabus's computer-vision backbone.",
-                    "This module derives the output-size arithmetic USAAIO loves to test, shows convolution is a structured linear map, and trains a real classifier in PyTorch."
+                    "A convolution drags a small learned filter across an image and computes the same dot product everywhere. The assumption baked in is that a pattern is a pattern wherever it shows up.",
+                    "Sharing weights that way takes a layer from millions of parameters to hundreds. The module covers the output-size arithmetic that USAAIO likes to test, shows convolution is a structured linear map, and trains a classifier.",
                 ],
                 "keyIdeas": [
                     "Output size: ⌊(n + 2p − f)/s⌋ + 1",
@@ -2755,7 +2755,7 @@
                 "id": "theory",
                 "title": "Theory",
                 "body": [
-                    "Definition. For input x and filter w of length f (1-D case; 2-D is the same in both axes), the valid convolution is yᵢ = Σⱼ w_j x_{i+j} + b. With padding p zeros on each side and stride s, valid start positions run from 1 to n + 2p − f + 1 in steps of s — which is the output-size formula, derived below rather than memorized.",
+                    "Definition. For input x and filter w of length f (1-D case; 2-D is the same in both axes), the valid convolution is yᵢ = Σⱼ w_j x_{i+j} + b. With padding p zeros on each side and stride s, valid start positions run from 1 to n + 2p − f + 1 in steps of s, which is the output-size formula, derived below rather than memorized.",
                     "Convolution is linear, so it can be written as y = Wx where W has the filter's entries arranged along diagonals (a Toeplitz matrix) — mostly zeros (locality), with the same values repeated down each diagonal (weight sharing). A conv layer is a fully-connected layer with a particular sparsity-and-tying pattern; that is the precise sense in which it 'has fewer parameters.'",
                     "Parameters and receptive fields. A Conv2d(C_in → C_out, f×f) layer has C_out·(C_in·f² + 1) parameters — independent of image size. Receptive field grows additively with depth: L stacked 3×3 convs see (2L+1)×(2L+1) input pixels; two 3×3 convs (18C² weights) cover the same 5×5 area as one 5×5 conv (25C² weights) with an extra nonlinearity — the design logic of modern architectures."
                 ],
@@ -2784,7 +2784,7 @@
                 "id": "intuition",
                 "title": "Intuition",
                 "body": [
-                    "A filter is a tiny pattern detector — a 3×3 edge template, say — and the feature map is 'where does this pattern occur?' Sharing the filter across locations is the built-in belief that an edge in the top-left is the same concept as an edge in the bottom-right. Dense layers must learn that fact separately for every location; convs get it for free, which is why they need orders of magnitude less data for images.",
+                    "A filter is a tiny pattern detector — a 3×3 edge template, say, and the feature map is 'where does this pattern occur?' Sharing the filter across locations is the built-in belief that an edge in the top-left is the same concept as an edge in the bottom-right. Dense layers must learn that fact separately for every location; convs get it for free, which is why they need orders of magnitude less data for images.",
                     "The Toeplitz view keeps CNNs from feeling like a new species: it is the same linear-algebra-plus-activations story, with structure imposed on the matrix. Backprop, optimizers, initialization — everything transfers unchanged.",
                     "Depth builds vocabulary: layer one sees 3×3 pixels and learns edges; deeper layers see (2L+1)×(2L+1) and learn textures, then parts, then objects. Pooling and strides accelerate the growth of this window while shedding spatial resolution the classifier does not need."
                 ]
@@ -2862,7 +2862,7 @@
                     "Pool 2×2: ⌊(28−2)/2⌋+1 = 14 → (8, 14, 14). Params: 0.",
                     "Conv2, 8→16, f=3, p=1: ⌊(14+2−3)/1⌋+1 = 14 → (16, 14, 14). Params: 16·(8·9+1) = 1,168.",
                     "Pool 2×2: → (16, 7, 7). Flatten: 784 features.",
-                    "Total conv params: 1,776. A dense layer from 3·32·32 = 3,072 inputs to just 8·28·28 = 6,272 outputs would need ~19.3 million. Weight sharing is a 10,000× compression — that is the whole argument for convolution, in numbers."
+                    "Total conv params: 1,776. A dense layer from 3·32·32 = 3,072 inputs to just 8·28·28 = 6,272 outputs would need ~19.3 million. Weight sharing is a 10,000× compression. That is the whole argument for convolution, in numbers."
                 ]
             },
             {
@@ -2893,8 +2893,8 @@
                 "id": "overview",
                 "title": "Overview",
                 "body": [
-                    "PyTorch is the syllabus's required deep-learning framework, and its heart is autograd: every tensor operation is recorded in a computational graph, and calling backward() runs the chain rule through that graph in reverse. Understanding what autograd does — not just how to call it — is what lets you debug training and answer the theory questions attached to implementation problems.",
-                    "This module explains reverse-mode automatic differentiation, verifies it against a hand derivation, and sets the canonical training-loop pattern used by every later module."
+                    "PyTorch records every tensor operation in a graph, and backward() walks that graph in reverse applying the chain rule. That is autograd, and it is the part worth understanding rather than memorizing.",
+                    "Knowing what it does is what lets you debug a training run and answer the theory question bolted onto an implementation problem. The module verifies autograd against a hand derivation and fixes the training-loop pattern used later.",
                 ],
                 "keyIdeas": [
                     "Tensors + requires_grad build a computational graph as you compute",
@@ -3058,8 +3058,8 @@
                 "id": "overview",
                 "title": "Overview",
                 "body": [
-                    "Backpropagation is the chain rule applied to a layered network, organized so every gradient is computed in one backward sweep. Deriving it by hand — every delta, every weight gradient — is the signature Camp-level skill: it is what separates using deep learning from understanding it.",
-                    "This module derives the four backprop equations for an MLP, implements them in NumPy, and verifies them against finite differences and PyTorch. After it, autograd stops being magic."
+                    "Backpropagation is the chain rule applied to a layered network and organized so that one backward sweep produces every gradient.",
+                    "Deriving it by hand, every delta and every weight gradient, is a Camp-level skill worth having. The module derives the four equations, implements them in NumPy, and checks them against finite differences and PyTorch.",
                 ],
                 "keyIdeas": [
                     "δ⁽ˡ⁾ = ∂L/∂z⁽ˡ⁾ is the error signal at layer l",
@@ -3107,7 +3107,7 @@
                         "tex": "\\Longrightarrow\\; \\delta^{(l)} = \\big(W^{(l+1)\\top}\\delta^{(l+1)}\\big) \\odot \\varphi'(z^{(l)}) \\;\\blacksquare"
                     },
                     {
-                        "note": "(3) Weight gradient — an outer product — and (4) bias gradient:"
+                        "note": "(3) Weight gradient, an outer product, and (4) bias gradient:"
                     },
                     {
                         "tex": "\\frac{\\partial L}{\\partial W^{(l)}} = \\delta^{(l)}\\,a^{(l-1)\\top}, \\qquad \\frac{\\partial L}{\\partial b^{(l)}} = \\delta^{(l)}"
@@ -3121,7 +3121,7 @@
                 "id": "intuition",
                 "title": "Intuition",
                 "body": [
-                    "δ⁽ˡ⁾ answers: if this layer's pre-activation wiggled, how much would the loss move? Equation (2) says blame flows backward through the same wires that activations flowed forward — Wᵀ instead of W — attenuated by φ′ wherever a unit was in a flat region of its activation. A saturated unit (φ′ ≈ 0) passes no blame: it has locally no influence, so it gets no gradient. Vanishing gradients are this attenuation compounding across layers.",
+                    "δ⁽ˡ⁾ answers: if this layer's pre-activation wiggled, how much would the loss move? Equation (2) says blame flows backward through the same wires that activations flowed forward, Wᵀ instead of W, attenuated by φ′ wherever a unit was in a flat region of its activation. A saturated unit (φ′ ≈ 0) passes no blame: it has locally no influence, so it gets no gradient. Vanishing gradients are this attenuation compounding across layers.",
                     "Equation (3) is 'error times responsibility' again: a weight's gradient is (blame arriving at its output neuron) × (activation of its input neuron). Weights connecting active inputs to blamed outputs change most.",
                     "The reuse structure is the algorithmic insight: naively, ∂L/∂Wᵢⱼ⁽¹⁾ requires chaining through every downstream path — exponentially many. Computing deltas once per layer and reusing them collapses that to two matrix products per layer. Backprop is dynamic programming on the chain rule."
                 ]
@@ -3211,7 +3211,7 @@
                     "Equation (3)/(4) for layer 2: ∂L/∂w₂ = δ₂a₁ ≈ −0.0507; ∂L/∂b₂ = −0.0526.",
                     "Equation (2): δ₁ = w₂δ₂ · (1 − a₁²) = 3·(−0.0526)·(1 − 0.929) ≈ −0.0112.",
                     "Layer 1 gradients: ∂L/∂w₁ = δ₁·x ≈ −0.0112; ∂L/∂b₁ ≈ −0.0112.",
-                    "All negative: the network should raise every parameter to push a₂ toward y = 1 — and notice how (1 − a₁²) ≈ 0.07 shrank the layer-1 gradient: a nearly-saturated tanh passing on only 7% of the blame."
+                    "All negative: the network should raise every parameter to push a₂ toward y = 1, and notice how (1 − a₁²) ≈ 0.07 shrank the layer-1 gradient: a nearly-saturated tanh passing on only 7% of the blame."
                 ]
             },
             {
@@ -3241,8 +3241,8 @@
                 "id": "overview",
                 "title": "Overview",
                 "body": [
-                    "Entropy, cross-entropy, and KL divergence quantify uncertainty and the cost of being wrong about a distribution. They are not side theory: cross-entropy is THE loss of classification and language modeling, and KL divergence is the regularizer inside VAEs and the objective behind distillation.",
-                    "This module proves the inequality everything rests on (Gibbs': KL ≥ 0), makes the cross-entropy/MLE equivalence exact, and computes everything on small examples by hand."
+                    "Entropy measures uncertainty. Cross-entropy measures what it costs you to be wrong about a distribution. KL divergence measures how far apart two distributions are.",
+                    "None of this is side theory. Cross-entropy is the loss for classification and language modeling, and KL divergence is the regularizer inside a VAE. The module proves Gibbs' inequality and works the examples by hand.",
                 ],
                 "keyIdeas": [
                     "H(p) = −Σ p log p: expected surprise, maximal for uniform",
@@ -3266,7 +3266,7 @@
                 "title": "Theory",
                 "body": [
                     "Definitions. For distributions p, q on the same finite set: entropy H(p) = −Σₓ p(x)log p(x); cross-entropy H(p, q) = −Σₓ p(x)log q(x); KL divergence KL(p‖q) = Σₓ p(x)log(p(x)/q(x)). Immediately, H(p, q) = H(p) + KL(p‖q): the cost of using the wrong distribution splits into intrinsic uncertainty plus a mismatch penalty.",
-                    "Gibbs' inequality (derived below): KL(p‖q) ≥ 0 with equality iff p = q. Consequence: cross-entropy is minimized over q exactly at q = p — so a model trained to minimize cross-entropy is being pulled toward the true conditional distribution, not merely toward correct argmax labels.",
+                    "Gibbs' inequality (derived below): KL(p‖q) ≥ 0 with equality iff p = q. Consequence: cross-entropy is minimized over q exactly at q = p, so a model trained to minimize cross-entropy is being pulled toward the true conditional distribution, not merely toward correct argmax labels.",
                     "MLE connection. With training labels forming empirical distribution p̂ and model q_θ, the average negative log-likelihood is −(1/n)Σᵢ log q_θ(yᵢ|xᵢ) = H(p̂, q_θ) (per conditioning point). Minimizing cross-entropy IS maximizing likelihood; the two vocabularies name one optimization."
                 ],
                 "math": [
@@ -3292,7 +3292,7 @@
                 "title": "Intuition",
                 "body": [
                     "Entropy in one image: −log p(x) is how surprised you are to see x; entropy is your average surprise. A fair coin keeps you maximally on your toes (1 bit); a two-headed coin never surprises (0 bits).",
-                    "Cross-entropy is average surprise when reality follows p but your expectations follow q. You are most surprised by events you wrongly considered rare — which is why a confident wrong classifier gets a huge loss for one mistake: it declared the true label nearly impossible, and −log(tiny) is enormous. The loss punishes miscalibrated confidence, not just error.",
+                    "Cross-entropy is average surprise when reality follows p but your expectations follow q. You are most surprised by events you wrongly considered rare, which is why a confident wrong classifier gets a huge loss for one mistake: it declared the true label nearly impossible, and −log(tiny) is enormous. The loss punishes miscalibrated confidence, not just error.",
                     "Asymmetry is a modeling decision, not a defect. KL(p‖q) explodes where p > 0 but q ≈ 0 (your model must cover everything reality does); KL(q‖p) explodes where q > 0 but p ≈ 0 (your model must never invent). Forward KL spreads over modes; reverse KL picks one. VAEs and distillation choose their direction deliberately."
                 ]
             },
@@ -3329,7 +3329,7 @@
                         "# Gibbs' inequality, empirically: KL ≥ 0 over random q",
                         "rng = np.random.default_rng(0)",
                         "qs = rng.dirichlet(np.ones(3), size=10_000)",
-                        "print(min(kl(p, qq) for qq in qs) >= 0)   # True — and min ≈ 0 near q = p"
+                        "print(min(kl(p, qq) for qq in qs) >= 0)   # True, and min ≈ 0 near q = p"
                     ]
                 }
             },
@@ -3399,8 +3399,8 @@
                 "id": "overview",
                 "title": "Overview",
                 "body": [
-                    "Before a model can read, text must become numbers. This module covers the classical pipeline — tokenization, bag-of-words, TF-IDF — and the idea that changed the field: learned word embeddings, where a word's meaning is a dense vector shaped by the company it keeps.",
-                    "In the Camp language chapter this page provides the representations; the language-modeling module then puts them to work generating text. The skip-gram derivation here is the syllabus's canonical 'derive the gradient of a softmax objective' exercise."
+                    "Text has to become numbers before a model can do anything with it. Tokenization, bag-of-words and TF-IDF are the classical route.",
+                    "Then embeddings changed the field: a word's meaning becomes a dense vector shaped by the words it appears near. The skip-gram derivation here is the standard 'differentiate a softmax objective' exercise, so it is worth doing carefully.",
                 ],
                 "keyIdeas": [
                     "Tokenization decides what the atomic units of text are",
@@ -3426,7 +3426,7 @@
                 "body": [
                     "TF-IDF. For term t in document d within corpus D: tf-idf(t, d) = tf(t, d) · log(|D|/df(t)), where tf counts occurrences in d and df counts documents containing t. The log-IDF factor downweights words that appear everywhere ('the') and highlights words that distinguish this document.",
                     "Skip-gram. Each word w gets two vectors: v_w as a center word, u_w as a context word. Given center c, the model scores each candidate context o by u_oᵀv_c and normalizes with a softmax over the vocabulary: p(o|c) = exp(u_oᵀv_c)/Σ_w exp(u_wᵀv_c). Training maximizes Σ log p(o|c) over observed (center, context) pairs from a sliding window.",
-                    "The derivation below computes ∇_{v_c} of one pair's loss. The result — observed context vector minus the model's expected context vector — is the cleanest instance of a pattern that recurs in every softmax model, including the language models of the next module."
+                    "The derivation below computes ∇_{v_c} of one pair's loss. The result, observed context vector minus the model's expected context vector, is the cleanest instance of a pattern that recurs in every softmax model, including the language models of the next module."
                 ],
                 "math": [
                     {
@@ -3558,8 +3558,8 @@
                 "id": "overview",
                 "title": "Overview",
                 "body": [
-                    "A language model assigns probability to text. The autoregressive factorization — predict each token given everything before it — turns that into a supervised learning problem trained with cross-entropy, whose exponent is perplexity. Decoding strategies then turn the trained distribution back into text.",
-                    "In the advanced generative chapter, this module is where the transformer, embeddings, and information theory converge into a working generative system: a character-level transformer LM you train end to end."
+                    "A language model assigns probability to text. Factor that probability one token at a time, each conditioned on everything before it, and you have an ordinary supervised learning problem trained with cross-entropy.",
+                    "Perplexity is just the exponent of that loss. Decoding strategies turn the trained distribution back into text, and the module ends with a character-level transformer trained end to end.",
                 ],
                 "keyIdeas": [
                     "p(x₁..x_T) = Π_t p(x_t | x_<t) — exact, by the chain rule of probability",
@@ -3729,8 +3729,8 @@
                 "id": "overview",
                 "title": "Overview",
                 "body": [
-                    "Generative models learn a distribution well enough to sample from it. The syllabus's three families each solve the intractability of p(x) differently: VAEs maximize a tractable lower bound (the ELBO), GANs replace likelihood with an adversarial game, and diffusion models learn to reverse a gradual noising process.",
-                    "This is the capstone of the guide: the ELBO derivation uses information theory, the optimal-discriminator proof is a clean calculus argument, and the implementations exercise every PyTorch skill from earlier modules."
+                    "Generative models learn a distribution well enough to draw new samples from it. The hard part is that the likelihood is intractable, and the three families on the syllabus each dodge that differently.",
+                    "VAEs maximize a lower bound, GANs give up on likelihood and play an adversarial game instead, and diffusion models learn to undo a gradual noising process. The ELBO derivation leans on information theory; the optimal-discriminator proof is ordinary calculus.",
                 ],
                 "keyIdeas": [
                     "VAE: encoder q(z|x), decoder p(x|z), maximize the ELBO",
@@ -3756,7 +3756,7 @@
                 "body": [
                     "VAE. Latent-variable model p(x) = ∫ p(x|z)p(z)dz — intractable to maximize directly. Introduce an approximate posterior q(z|x) and derive (below) the evidence lower bound: log p(x) ≥ E_q[log p(x|z)] − KL(q(z|x)‖p(z)). The first term rewards reconstruction; the second keeps the code distribution anchored to the prior so that sampling z ~ p(z) at generation time lands where the decoder has been trained. The reparameterization trick (z = μ + σ⊙ε, ε ~ N(0,I)) makes the expectation differentiable.",
                     "GAN. Generator G maps noise to samples; discriminator D estimates the probability its input is real. The minimax objective is min_G max_D E_{x~p_data}[log D(x)] + E_{z}[log(1 − D(G(z)))]. The derivation below finds the optimal discriminator in closed form: D*(x) = p_data(x)/(p_data(x) + p_g(x)) — at which point G's objective becomes (up to constants) the Jensen-Shannon divergence between p_data and p_g, minimized exactly when the generator matches the data.",
-                    "Diffusion (conceptual level). Forward: add Gaussian noise over many steps until data becomes pure noise. Backward: train a network to predict the noise added at each step; generating means starting from noise and iteratively denoising. Training reduces to a simple regression — predict ε from the noisy input — which is why diffusion is stable where GANs are temperamental."
+                    "Diffusion (conceptual level). Forward: add Gaussian noise over many steps until data becomes pure noise. Backward: train a network to predict the noise added at each step; generating means starting from noise and iteratively denoising. Training reduces to a simple regression, predict ε from the noisy input, which is why diffusion is stable where GANs are temperamental."
                 ],
                 "math": [
                     {
@@ -3880,7 +3880,7 @@
                     "If the generator improves until p_g(x) = 0.3, D*(x) = 0.5 — at equilibrium the discriminator is reduced to coin-flipping, exactly the JSD-minimum condition.",
                     "VAE side: KL(N(μ, σ²)‖N(0,1)) for one dimension with μ = 1, σ = 0.5: KL = −½(1 + ln 0.25 − 1 − 0.25) = −½(ln 0.25 − 0.25) ≈ 0.818 nats.",
                     "With μ = 0, σ = 1: KL = 0 — codes indistinguishable from the prior cost nothing, but then reconstruction must carry all the information. The tug-of-war in one number.",
-                    "These two computations — a density ratio and a KL — are the standard past-paper checks that you understand the objectives rather than just the training loops."
+                    "These two computations, a density ratio and a KL, are the standard past-paper checks that you understand the objectives rather than just the training loops."
                 ]
             },
             {

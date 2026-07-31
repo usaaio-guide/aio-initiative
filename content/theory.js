@@ -354,7 +354,7 @@
             { tex: "r(m + n) < mn \\quad \\Longleftrightarrow \\quad r < \\frac{mn}{m + n}." },
             { p: "For $m = n$ this simplifies to $r < m/2$: a square matrix pays off as soon as its rank is below half its dimension." },
             {
-              p: "For $m = n = 4096$ and $r = 8$: dense storage is $4096^2 = 16{,}777{,}216$ numbers, factored storage is $8 \\cdot 8192 = 65{,}536$ numbers, a $256\\times$ reduction. The threshold $mn/(m+n) = 2048$ is far above $8$, which is why low-rank adapters are so cheap — and also why they can only express updates that genuinely live in a low-dimensional subspace.",
+              p: "For $m = n = 4096$ and $r = 8$: dense storage is $4096^2 = 16{,}777{,}216$ numbers, factored storage is $8 \\cdot 8192 = 65{,}536$ numbers, a $256\\times$ reduction. The threshold $mn/(m+n) = 2048$ is far above $8$, which is why low-rank adapters are so cheap, and also why they can only express updates that genuinely live in a low-dimensional subspace.",
             },
           ],
         },
@@ -701,7 +701,7 @@
               p: "So the spectrum of $S$ decays faster than that of $W$, and for the same relative Frobenius error you need *fewer* components to approximate $S$ than to approximate $W$. Similarity structure is more compressible than the embeddings that generate it.",
             },
             {
-              p: "The caveat is that Frobenius error weights all $N^2$ entries equally, so a small relative error can still hide large errors on the pairs you care about — typically the few near-duplicates with similarity close to $1$. If the downstream task is nearest-neighbour retrieval, validate on retrieval accuracy, not on $\\lVert S - S_r \\rVert_F$.",
+              p: "The caveat is that Frobenius error weights all $N^2$ entries equally, so a small relative error can still hide large errors on the pairs you care about — typically the few near-duplicates with similarity close to $1$. If the downstream task is nearest-neighbor retrieval, validate on retrieval accuracy, not on $\\lVert S - S_r \\rVert_F$.",
             },
           ],
         },
@@ -777,7 +777,7 @@
             { p: "An equivalent form comes from expanding $v^2 - u^2 = (e^x + e^{-x})^2 - (e^x - e^{-x})^2 = 4$, giving" },
             { tex: "\\frac{d \\tanh x}{dx} = \\frac{4}{(e^x + e^{-x})^2} = \\operatorname{sech}^2 x." },
             {
-              p: "The form $1 - \\tanh^2 x$ is the one implementations use: during backpropagation the forward activation $a = \\tanh x$ is already cached, so the gradient costs one multiply and one subtract, with no new exponentials. Note also that the derivative is at most $1$ (at $x = 0$) and decays to $0$ for large $\\lvert x \\rvert$ — the saturation that makes deep $\\tanh$ stacks hard to train.",
+              p: "The form $1 - \\tanh^2 x$ is the one implementations use: during backpropagation the forward activation $a = \\tanh x$ is already cached, so the gradient costs one multiply and one subtract, with no new exponentials. The derivative is at most $1$ (at $x = 0$) and decays to $0$ for large $\\lvert x \\rvert$ — the saturation that makes deep $\\tanh$ stacks hard to train.",
             },
             { result: "$\\dfrac{d \\tanh x}{dx} = 1 - \\tanh^2 x$." },
           ],
@@ -823,7 +823,7 @@
             },
             { p: "Substituting $\\sigma(2x) = \\frac{1 + \\tanh x}{2}$ gives $4 \\cdot \\frac{1 + \\tanh x}{2}\\cdot\\frac{1 - \\tanh x}{2} = 1 - \\tanh^2 x$, matching Part 1." },
             {
-              p: "Practical reading: $\\tanh$ is a rescaled sigmoid, so it is zero-centred where sigmoid is not, and its maximum slope is $1$ rather than $1/4$. Both facts make $\\tanh$ the better default of the two, though ReLU beats both for depth.",
+              p: "Practical reading: $\\tanh$ is a rescaled sigmoid, so it is zero-centered where sigmoid is not, and its maximum slope is $1$ rather than $1/4$. Both facts make $\\tanh$ the better default of the two, though ReLU beats both for depth.",
             },
           ],
         },
@@ -1068,7 +1068,7 @@
           answer: [
             { p: "For $x \\ne 0$ the function is locally linear, so" },
             { tex: "\\operatorname{ReLU}'(x) = \\begin{cases} 1 & x > 0 \\\\ 0 & x < 0. \\end{cases}" },
-            { p: "At $x = 0$ the one-sided derivatives disagree — the limit from the right is $1$ and from the left is $0$ — so the derivative does not exist. ReLU is continuous but not differentiable at the origin." },
+            { p: "At $x = 0$ the one-sided derivatives disagree, the limit from the right is $1$ and from the left is $0$, so the derivative does not exist. ReLU is continuous but not differentiable at the origin." },
             {
               p: "It is still convex, so it has a *subdifferential* there: any value in $[0, 1]$ is a valid subgradient, and gradient descent using any of them still converges. Implementations simply pick one — PyTorch and TensorFlow both return $0$ at exactly $x = 0$.",
             },
@@ -1108,7 +1108,7 @@
           ],
           answer: [
             {
-              p: "The naive expression overflows. A double-precision float tops out near $1.8 \\times 10^{308}$, and $e^{1000} \\approx 10^{434}$, so every $\\texttt{np.exp(z)}$ entry becomes $\\texttt{inf}$. The division is then $\\texttt{inf/inf}$, which evaluates to $\\texttt{nan}$ — you get $\\texttt{[nan, nan, nan]}$ plus an overflow warning, and the $\\texttt{nan}$ silently poisons every downstream gradient.",
+              p: "The naive expression overflows. A double-precision float tops out near $1.8 \\times 10^{308}$, and $e^{1000} \\approx 10^{434}$, so every $\\texttt{np.exp(z)}$ entry becomes $\\texttt{inf}$. The division is then $\\texttt{inf/inf}$, which evaluates to $\\texttt{nan}$. You get $\\texttt{[nan, nan, nan]}$ plus an overflow warning, and the $\\texttt{nan}$ silently poisons every downstream gradient.",
             },
             {
               code: {
@@ -1254,7 +1254,7 @@
             { p: "The evidence $P(x)$ does not depend on $y$, so it can be dropped when comparing classes, giving the decision rule" },
             { tex: "\\hat{y} = \\arg\\max_{y} \\ P(y) \\prod_{j=0}^{d-1} P(x_j \\mid y) = \\arg\\max_{y} \\left[ \\log P(y) + \\sum_{j=0}^{d-1} \\log P(x_j \\mid y) \\right]." },
             {
-              p: "Note carefully what is *not* claimed: the features need not be independent marginally. In spam detection, \"free\" and \"offer\" clearly co-occur, but the model only assumes they are independent once you fix whether the message is spam. The assumption is usually false even so — and Naive Bayes still classifies well, because the $\\arg\\max$ only needs the ranking of classes to be right, not the probabilities.",
+              p: "Note carefully what is *not* claimed: the features need not be independent marginally. In spam detection, \"free\" and \"offer\" clearly co-occur, but the model only assumes they are independent once you fix whether the message is spam. The assumption is usually false even so, and Naive Bayes still classifies well, because the $\\arg\\max$ only needs the ranking of classes to be right, not the probabilities.",
             },
           ],
         },
@@ -1364,7 +1364,7 @@
             { p: "Expectation is linear, so $\\mathbb{E}[Y] = 2\\mathbb{E}[X] - 5 = 6 - 5 = 1$." },
             { p: "Variance is not linear — shifts do not change spread and scaling squares:" },
             { tex: "\\operatorname{Var}[aX + b] = a^2 \\operatorname{Var}[X] \\ \\Longrightarrow \\ \\operatorname{Var}[Y] = 2^2 \\cdot 4 = 16." },
-            { p: "Therefore $\\mathbb{E}[Y] + \\operatorname{Var}[Y] = 1 + 16 = 17$. The common error is $2 \\cdot 4 = 8$, forgetting that variance carries squared units — which is also why standard deviation, not variance, is the quantity directly comparable to the data." },
+            { p: "Therefore $\\mathbb{E}[Y] + \\operatorname{Var}[Y] = 1 + 16 = 17$. The common error is $2 \\cdot 4 = 8$, forgetting that variance carries squared units, which is also why standard deviation, not variance, is the quantity directly comparable to the data." },
             { result: "C. $17$." },
           ],
         },
@@ -1461,7 +1461,7 @@
               p: "Degrees of freedom. The $n$ residuals $x_i - \\bar{x}$ satisfy one exact linear constraint, $\\sum_i (x_i - \\bar{x}) = 0$: knowing any $n-1$ of them determines the last. They therefore span an $(n-1)$-dimensional space, and dividing by $n-1$ averages over the number of free directions. The same accounting reappears in regression, where residual variance is divided by $n - d$ after fitting $d$ coefficients.",
             },
             {
-              p: "In general, maximum likelihood estimators are not unbiased — this is the standard counterexample. What they are is consistent ($\\hat{\\sigma}^2 \\to \\sigma^2$ as $n \\to \\infty$, since $(n-1)/n \\to 1$) and asymptotically efficient. Bias is also not automatically bad: the biased MLE has smaller variance than $s^2$, and by the bias-variance decomposition it actually achieves lower mean squared error here. Unbiasedness is a property, not a goal.",
+              p: "In general, maximum likelihood estimators are not unbiased. This is the standard counterexample. What they are is consistent ($\\hat{\\sigma}^2 \\to \\sigma^2$ as $n \\to \\infty$, since $(n-1)/n \\to 1$) and asymptotically efficient. Bias is also not automatically bad: the biased MLE has smaller variance than $s^2$, and by the bias-variance decomposition it actually achieves lower mean squared error here. Unbiasedness is a property, not a goal.",
             },
           ],
         },
@@ -1618,7 +1618,7 @@
             { p: "So with probability at least $1 - \\delta$, simultaneously for every $m$," },
             { tex: "E(h_m) \\le \\hat{E}(h_m) + \\sqrt{ \\frac{\\log M + \\log(2/\\delta)}{2n} }." },
             {
-              p: "Because the bound holds for all $m$ at once, it holds in particular for whichever $h_m$ you selected — which is the point, since your selection depends on the data and is therefore not fixed in advance.",
+              p: "Because the bound holds for all $m$ at once, it holds in particular for whichever $h_m$ you selected, which is the point, since your selection depends on the data and is therefore not fixed in advance.",
             },
           ],
         },
@@ -1640,7 +1640,7 @@
               p: "Two practical readings. First, mild hyperparameter searches are nearly free statistically — twenty configurations add $\\sqrt{\\log 20/(2n)}$, negligible for large $n$. Second, the quantity that matters is the effective number of hypotheses considered, and it counts every choice made after looking at the data, including ones you never wrote down. That is why leaderboard overfitting is real even when each individual submission looks honest.",
             },
             {
-              p: "For infinite hypothesis classes $\\log M$ is replaced by a capacity measure such as the VC dimension, but the shape — measured error plus a complexity term shrinking like $1/\\sqrt{n}$ — is unchanged, and it is the formal version of the bias-variance tradeoff.",
+              p: "For infinite hypothesis classes $\\log M$ is replaced by a capacity measure such as the VC dimension, but the shape, measured error plus a complexity term shrinking like $1/\\sqrt{n}$, is unchanged, and it is the formal version of the bias-variance tradeoff.",
             },
           ],
         },
@@ -1654,10 +1654,10 @@
           ],
           answer: [
             {
-              p: "Hoeffding requires the classifier $h$ to be fixed independently of the sample used to evaluate it. Only then are the indicators $Z_i = \\mathbb{1}[h(x_i) \\ne y_i]$ i.i.d. with mean $E(h)$. Tuning against the test set makes $h$ a function of that very data, so $\\hat{E}(h)$ is no longer an unbiased estimate of $E(h)$ — it is a minimum over many correlated evaluations, and minima are biased downward.",
+              p: "Hoeffding requires the classifier $h$ to be fixed independently of the sample used to evaluate it. Only then are the indicators $Z_i = \\mathbb{1}[h(x_i) \\ne y_i]$ i.i.d. with mean $E(h)$. Tuning against the test set makes $h$ a function of that very data, so $\\hat{E}(h)$ is no longer an unbiased estimate of $E(h)$. It is a minimum over many correlated evaluations, and minima are biased downward.",
             },
             {
-              p: "The single-hypothesis bound of Part 1 therefore does not apply. At best the student could use the union bound of Part 3 with $M$ equal to the number of distinct configurations tried — but that number is usually unknown and understated, since it must include every abandoned idea and every judgement call made after seeing a test score.",
+              p: "The single-hypothesis bound of Part 1 therefore does not apply. At best the student could use the union bound of Part 3 with $M$ equal to the number of distinct configurations tried, but that number is usually unknown and understated, since it must include every abandoned idea and every judgement call made after seeing a test score.",
             },
             {
               p: "The correct protocol is a three-way split: train on the training set, select models and hyperparameters on a validation set, and touch the test set exactly once at the end. The validation error is then allowed to be optimistic (it paid for the search), while the test error stays an honest estimate to which Part 1 legitimately applies.",
@@ -1685,7 +1685,7 @@
           ],
           answer: [
             {
-              p: "No distributional shape is assumed — that is the whole appeal. Hoeffding needs independence and boundedness, and the proof (via the moment generating function and Hoeffding's lemma) works for any distribution supported on $[0,1]$. A $0/1$ error indicator is Bernoulli, about as far from Gaussian as a variable can be, and the bound still applies.",
+              p: "No distributional shape is assumed. That is the whole appeal. Hoeffding needs independence and boundedness, and the proof (via the moment generating function and Hoeffding's lemma) works for any distribution supported on $[0,1]$. A $0/1$ error indicator is Bernoulli, about as far from Gaussian as a variable can be, and the bound still applies.",
             },
             {
               p: "Boundedness is genuinely essential: with unbounded variables the tails can be arbitrarily heavy and no sub-Gaussian bound holds. Independence is essential too, though it can be relaxed to martingale differences (Azuma-Hoeffding). For a general range $[a, b]$ the exponent becomes $-2n\\varepsilon^2/(b-a)^2$.",
@@ -1729,7 +1729,7 @@
               p: "The empirical frequency comes out near $0.0018$, against a bound of $2e^{-5} \\approx 0.0135$ — the bound is roughly $7\\times$ larger than the truth. That gap is expected and is not a flaw: Hoeffding is worst-case over all distributions on $[0,1]$, and the worst case is $p = 1/2$ where the variance $p(1-p)$ is maximal. Here $p = 0.3$ gives variance $0.21$, so the actual concentration is tighter.",
             },
             {
-              p: "Bernstein's inequality closes much of this gap by using the variance explicitly, but Hoeffding's virtue is needing nothing beyond the range — you can apply it before knowing anything about your error distribution.",
+              p: "Bernstein's inequality closes much of this gap by using the variance explicitly, but Hoeffding's virtue is needing nothing beyond the range. You can apply it before knowing anything about your error distribution.",
             },
           ],
         },
@@ -1764,7 +1764,7 @@
             },
             { p: "because $f(y) - f(x^\\star) < 0$ and $t > 0$." },
             {
-              p: "But $\\lVert z_t - x^\\star \\rVert = t \\lVert y - x^\\star \\rVert \\to 0$ as $t \\to 0^+$, so $z_t$ enters every neighbourhood of $x^\\star$, and each such point has strictly smaller value than $f(x^\\star)$. That contradicts local minimality, so no such $y$ exists and $x^\\star$ is global.",
+              p: "But $\\lVert z_t - x^\\star \\rVert = t \\lVert y - x^\\star \\rVert \\to 0$ as $t \\to 0^+$, so $z_t$ enters every neighborhood of $x^\\star$, and each such point has strictly smaller value than $f(x^\\star)$. That contradicts local minimality, so no such $y$ exists and $x^\\star$ is global.",
             },
             {
               p: "Note the proof never differentiates $f$ — convexity alone suffices. The payoff is large: for a convex loss, any solver that reaches a point it cannot locally improve has solved the problem exactly, so random restarts buy nothing. Least squares and logistic regression are convex; neural networks are not, which is why initialization and restarts matter there.",
@@ -1806,7 +1806,7 @@
             { p: "Solving that inequality: $-1 < 1 - \\eta\\lambda_i < 1$ gives $0 < \\eta\\lambda_i < 2$, so $0 < \\eta < 2/\\lambda_i$. Requiring it for every $i$ means taking the tightest constraint, which comes from the largest eigenvalue:" },
             { tex: "0 < \\eta < \\frac{2}{\\lambda_{\\max}}." },
             {
-              p: "The boundary behaviour is instructive. At $\\eta = 2/\\lambda_{\\max}$ the factor is exactly $-1$ and the iterates oscillate forever without converging; beyond it $\\lvert 1 - \\eta\\lambda_{\\max}\\rvert > 1$ and the loss diverges — the familiar explosion to $\\texttt{nan}$ from too large a learning rate.",
+              p: "The boundary behavior is instructive. At $\\eta = 2/\\lambda_{\\max}$ the factor is exactly $-1$ and the iterates oscillate forever without converging; beyond it $\\lvert 1 - \\eta\\lambda_{\\max}\\rvert > 1$ and the loss diverges — the familiar explosion to $\\texttt{nan}$ from too large a learning rate.",
             },
           ],
         },
@@ -1864,7 +1864,7 @@
           kind: "explanation",
           requirement: "Reasoning is required.",
           prompt: [
-            { p: "Compare full-batch gradient descent with stochastic gradient descent on a dataset of $N$ examples: cost per step, quality of the search direction, and behaviour near the optimum." },
+            { p: "Compare full-batch gradient descent with stochastic gradient descent on a dataset of $N$ examples: cost per step, quality of the search direction, and behavior near the optimum." },
           ],
           answer: [
             {
@@ -1929,7 +1929,7 @@
             { p: "The key claim is $\\mathcal{N}(X^\\top X) = \\mathcal{N}(X)$. One inclusion is trivial: $Xz = 0 \\Rightarrow X^\\top X z = 0$. For the converse, suppose $X^\\top X z = 0$; then" },
             { tex: "0 = z^\\top X^\\top X z = \\lVert Xz \\rVert_2^2 \\ \\Longrightarrow \\ Xz = 0." },
             {
-              p: "So the null spaces coincide. Now $X^\\top X$ (which is $d \\times d$) is invertible exactly when its null space is trivial, which by the above happens exactly when $\\mathcal{N}(X) = \\{0\\}$ — that is, when $X$ has full column rank $d$.",
+              p: "So the null spaces coincide. Now $X^\\top X$ (which is $d \\times d$) is invertible exactly when its null space is trivial, which by the above happens exactly when $\\mathcal{N}(X) = \\{0\\}$. That is, when $X$ has full column rank $d$.",
             },
             {
               p: "When rank is deficient, the normal equations remain consistent (a solution always exists, since $X^\\top y \\in \\mathcal{C}(X^\\top X)$) but the solution set is an entire affine subspace $\\hat{\\theta} + \\mathcal{N}(X)$. Every member gives identical predictions $X\\hat\\theta$ and identical residuals — the fit is unique even though the coefficients are not.",
@@ -1995,7 +1995,7 @@
           answer: [
             { p: "For simple linear regression the normal equations reduce to" },
             { tex: "\\hat{b} = \\frac{\\sum_n (x_n - \\bar{x})(y_n - \\bar{y})}{\\sum_n (x_n - \\bar{x})^2}, \\qquad \\hat{a} = \\bar{y} - \\hat{b}\\bar{x}." },
-            { p: "Here $\\bar{x} = 2$ and $\\bar{y} = 10/3$. The centred values are $x_n - \\bar{x} = (-1, 0, 1)$ and $y_n - \\bar{y} = (-4/3, -1/3, 5/3)$, so" },
+            { p: "Here $\\bar{x} = 2$ and $\\bar{y} = 10/3$. The centered values are $x_n - \\bar{x} = (-1, 0, 1)$ and $y_n - \\bar{y} = (-4/3, -1/3, 5/3)$, so" },
             {
               tex: "\\sum_n (x_n - \\bar{x})(y_n - \\bar{y}) = \\tfrac{4}{3} + 0 + \\tfrac{5}{3} = 3, \\qquad \\sum_n (x_n - \\bar{x})^2 = 1 + 0 + 1 = 2.",
             },
@@ -2024,7 +2024,7 @@
             { p: "Therefore" },
             { tex: "R^2 = 1 - \\frac{1/6}{14/3} = 1 - \\frac{1}{6}\\cdot\\frac{3}{14} = 1 - \\frac{1}{28} = \\frac{27}{28} \\approx 0.964." },
             {
-              p: "Interpretation: the line explains about $96.4\\%$ of the variance in $y$. TSS is the error of the best constant predictor $\\bar{y}$, so $R^2$ measures improvement over that baseline. Two cautions: $R^2$ never decreases when you add features, so it cannot be used for model selection (use adjusted $R^2$ or held-out error), and on a test set $R^2$ can go negative — which simply means the model is worse than predicting the mean.",
+              p: "Interpretation: the line explains about $96.4\\%$ of the variance in $y$. TSS is the error of the best constant predictor $\\bar{y}$, so $R^2$ measures improvement over that baseline. Two cautions: $R^2$ never decreases when you add features, so it cannot be used for model selection (use adjusted $R^2$ or held-out error), and on a test set $R^2$ can go negative, which simply means the model is worse than predicting the mean.",
             },
           ],
         },
@@ -2059,7 +2059,7 @@
               p: "Why not the explicit inverse. Computing $(X^\\top X)^{-1}$ and multiplying costs more arithmetic than a direct solve and is numerically worse: forming an inverse amplifies rounding error, which is then compounded by the subsequent multiplication. The rule of thumb is never to write $\\texttt{np.linalg.inv(A) @ b}$ when $\\texttt{np.linalg.solve(A, b)}$ will do.",
             },
             {
-              p: "Why lstsq is better still. Forming $X^\\top X$ squares the condition number: $\\kappa(X^\\top X) = \\kappa(X)^2$. If $X$ has condition number $10^8$ — not unusual with unscaled features — then $X^\\top X$ has $10^{16}$, at the edge of double precision, and essentially all significant digits are lost. $\\texttt{lstsq}$ works on $X$ directly via QR or SVD, so it only ever sees $\\kappa(X)$. It also returns the minimum-norm solution when $X$ is rank deficient, where $\\texttt{solve}$ would fail outright with a singular-matrix error.",
+              p: "Why lstsq is better still. Forming $X^\\top X$ squares the condition number: $\\kappa(X^\\top X) = \\kappa(X)^2$. If $X$ has condition number $10^8$, not unusual with unscaled features, then $X^\\top X$ has $10^{16}$, at the edge of double precision, and essentially all significant digits are lost. $\\texttt{lstsq}$ works on $X$ directly via QR or SVD, so it only ever sees $\\kappa(X)$. It also returns the minimum-norm solution when $X$ is rank deficient, where $\\texttt{solve}$ would fail outright with a singular-matrix error.",
             },
             { p: "Both routes give $\\hat{\\theta} = (1/3, 3/2)$, matching the hand computation in Part 5." },
           ],
@@ -2128,7 +2128,7 @@
               ],
             },
             {
-              p: "OLS divides by $\\sigma_i$, so a tiny singular value produces an enormous coefficient driven entirely by noise; ridge replaces $1/\\sigma_i$ with $\\sigma_i/(\\sigma_i^2 + \\lambda)$, which stays bounded by $1/(2\\sqrt{\\lambda})$. Note also that no factor is ever exactly zero, which is precisely why ridge shrinks but never selects.",
+              p: "OLS divides by $\\sigma_i$, so a tiny singular value produces an enormous coefficient driven entirely by noise; ridge replaces $1/\\sigma_i$ with $\\sigma_i/(\\sigma_i^2 + \\lambda)$, which stays bounded by $1/(2\\sqrt{\\lambda})$. No factor is ever exactly zero, which is precisely why ridge shrinks but never selects.",
             },
           ],
         },
@@ -2155,7 +2155,7 @@
             { p: "Combining the three cases gives the soft-thresholding operator" },
             { tex: "\\hat{\\theta}_j = \\operatorname{sign}(z_j)\\max\\big( \\lvert z_j \\rvert - \\lambda,\\ 0 \\big)." },
             {
-              p: "This is the proof that Lasso produces exact zeros. The kink in $\\lvert\\theta\\rvert$ at the origin means the penalty's slope does not vanish as $\\theta \\to 0$ — it stays at $\\pm\\lambda$ — so it can hold a coefficient pinned at zero against a data pull of up to $\\lambda$. Ridge's penalty $\\theta^2$ has derivative $2\\theta \\to 0$, which can never overcome a nonzero data term. The corresponding ridge solution here is $\\hat{\\theta}_j = z_j/(1+\\lambda)$: every coefficient shrunk by the same ratio, none of them zero.",
+              p: "This is the proof that Lasso produces exact zeros. The kink in $\\lvert\\theta\\rvert$ at the origin means the penalty's slope does not vanish as $\\theta \\to 0$, it stays at $\\pm\\lambda$, so it can hold a coefficient pinned at zero against a data pull of up to $\\lambda$. Ridge's penalty $\\theta^2$ has derivative $2\\theta \\to 0$, which can never overcome a nonzero data term. The corresponding ridge solution here is $\\hat{\\theta}_j = z_j/(1+\\lambda)$: every coefficient shrunk by the same ratio, none of them zero.",
             },
           ],
         },
@@ -2195,10 +2195,10 @@
               p: "(a) Standardize. The penalties $\\lVert\\theta\\rVert_2^2$ and $\\lVert\\theta\\rVert_1$ treat all coefficients on one scale, but coefficients carry the inverse units of their features. Measuring a length in metres rather than millimetres multiplies its coefficient by $1000$ and thus its penalty contribution by $10^6$ for ridge. The model would then be penalized for an arbitrary choice of units, effectively regularizing large-scale features into oblivion. Standardizing each column to zero mean and unit variance makes the penalty scale-invariant and the single shared $\\lambda$ meaningful.",
             },
             {
-              p: "(b) Do not penalize the intercept. The intercept sets the overall level of the predictions, and shrinking it toward zero would bias predictions toward zero — which is meaningless unless zero happens to be a special value of $y$. Concretely, if you added a constant $c$ to every $y_n$, an unpenalized intercept would simply absorb it and leave the slopes unchanged; a penalized intercept would not, so the fit would depend on where you happened to put the origin.",
+              p: "(b) Do not penalize the intercept. The intercept sets the overall level of the predictions, and shrinking it toward zero would bias predictions toward zero, which is meaningless unless zero happens to be a special value of $y$. Concretely, if you added a constant $c$ to every $y_n$, an unpenalized intercept would simply absorb it and leave the slopes unchanged; a penalized intercept would not, so the fit would depend on where you happened to put the origin.",
             },
             {
-              p: "The standard implementation centres $X$ and $y$, fits the penalized slopes on the centred data, and recovers $\\hat{a} = \\bar{y} - \\hat{b}^\\top \\bar{x}$ afterwards. Note also that standardization must be fitted on the training fold only — computing means and standard deviations over the full dataset before splitting leaks test information, a point Part 14 returns to.",
+              p: "The standard implementation centres $X$ and $y$, fits the penalized slopes on the centered data, and recovers $\\hat{a} = \\bar{y} - \\hat{b}^\\top \\bar{x}$ afterwards. Standardization must be fitted on the training fold only — computing means and standard deviations over the full dataset before splitting leaks test information, a point Part 14 returns to.",
             },
           ],
         },
@@ -2261,7 +2261,7 @@
               p: "Why it matters here: $d = 200$ and $N = 50$, so the primal form inverts a $200 \\times 200$ matrix while the dual inverts a $50 \\times 50$ one — $64\\times$ less work at cubic cost. In the regime $d \\gg N$ that gap is the difference between feasible and not, and this dual form is exactly the door to kernel ridge regression, since $XX^\\top$ is a Gram matrix of inner products that can be replaced by a kernel.",
             },
             {
-              p: "Running it, $\\hat{\\theta}_{\\text{ridge}}$ recovers large values on the first five coordinates and small but strictly nonzero values elsewhere — the shrink-everything behaviour of Part 2. Lasso on the same data would zero out most of the $195$ irrelevant coordinates outright.",
+              p: "Running it, $\\hat{\\theta}_{\\text{ridge}}$ recovers large values on the first five coordinates and small but strictly nonzero values elsewhere — the shrink-everything behavior of Part 2. Lasso on the same data would zero out most of the $195$ irrelevant coordinates outright.",
             },
           ],
         },
@@ -2364,7 +2364,7 @@
               p: "In practice you see the loss decreasing toward zero while the weights grow without bound, the sigmoid saturates, the Hessian entries $p_n(1-p_n) \\to 0$, and gradients underflow. The fitted probabilities become $0$ or $1$ — perfectly confident, and perfectly uncalibrated.",
             },
             {
-              p: "The fix is regularization: minimizing $L(\\theta) + \\lambda\\lVert\\theta\\rVert_2^2$ makes the objective coercive (it tends to $+\\infty$ as $\\lVert\\theta\\rVert \\to \\infty$) and strictly convex, so a unique finite minimizer always exists. Among the infinitely many separating hyperplanes, the penalty selects the one with the smallest norm — which is close to the maximum-margin choice made by an SVM. Note that separability is common precisely when $d \\ge N$, so this is the normal case in high dimensions, not an exotic one.",
+              p: "The fix is regularization: minimizing $L(\\theta) + \\lambda\\lVert\\theta\\rVert_2^2$ makes the objective coercive (it tends to $+\\infty$ as $\\lVert\\theta\\rVert \\to \\infty$) and strictly convex, so a unique finite minimizer always exists. Among the infinitely many separating hyperplanes, the penalty selects the one with the smallest norm, which is close to the maximum-margin choice made by an SVM. Separability is common precisely when $d \\ge N$, so this is the normal case in high dimensions, not an exotic one.",
             },
           ],
         },
@@ -2471,7 +2471,7 @@
             { p: "Therefore" },
             { tex: "\\text{Err}(x) = \\sigma^2 + \\big(\\bar{f} - f\\big)^2 + \\mathbb{E}_\\mathcal{D}\\big[(\\hat{f} - \\bar{f})^2\\big] = \\sigma^2 + \\text{Bias}^2 + \\text{Variance}." },
             {
-              p: "Read the three terms. $\\sigma^2$ is irreducible — it is the noise in $y$ itself and no model can beat it. Bias measures how far the *average* fitted function is from the truth, i.e. systematic error from the model being too rigid. Variance measures how much the fit wobbles as the training data change. Only the second and third are under your control, and typically pushing one down pushes the other up.",
+              p: "Read the three terms. $\\sigma^2$ is irreducible. It is the noise in $y$ itself and no model can beat it. Bias measures how far the *average* fitted function is from the truth, i.e. systematic error from the model being too rigid. Variance measures how much the fit wobbles as the training data change. Only the second and third are under your control, and typically pushing one down pushes the other up.",
             },
           ],
         },
@@ -2713,10 +2713,10 @@
           ],
           answer: [
             {
-              p: "Part 2 is the argument: on imbalanced data, accuracy is dominated by the majority class and a degenerate classifier can beat a useful one. $F_1$ depends only on TP, FP, and FN — it never uses TN, the count that the majority class inflates — so it cannot be gamed by predicting the majority everywhere.",
+              p: "Part 2 is the argument: on imbalanced data, accuracy is dominated by the majority class and a degenerate classifier can beat a useful one. $F_1$ depends only on TP, FP, and FN — it never uses TN, the count that the majority class inflates, so it cannot be gamed by predicting the majority everywhere.",
             },
             {
-              p: "The other options are irrelevant to the choice. Dataset size affects the *variance* of any metric, not which one is appropriate; balanced classes are the case where accuracy is fine; and neither model family nor feature count bears on the question. Note also that $F_1$ is asymmetric by design — swapping which class you call positive changes it — so you must define the positive class as the one you care about detecting.",
+              p: "The other options are irrelevant to the choice. Dataset size affects the *variance* of any metric, not which one is appropriate; balanced classes are the case where accuracy is fine; and neither model family nor feature count bears on the question. Note also that $F_1$ is asymmetric by design, swapping which class you call positive changes it, so you must define the positive class as the one you care about detecting.",
             },
             { result: "D. When the dataset is highly imbalanced." },
           ],
@@ -2736,10 +2736,10 @@
             { p: "Check against the data: $\\text{TPR} = 40/50 = 0.8$, $\\text{FPR} = 60/950 \\approx 0.0632$, $\\pi = 0.05$, giving" },
             { tex: "\\frac{0.8(0.05)}{0.8(0.05) + 0.0632(0.95)} = \\frac{0.04}{0.04 + 0.06} = 0.40 \\ \\checkmark" },
             {
-              p: "The important structural fact is that TPR and FPR are properties of the *classifier* alone — they condition on the true label and are invariant to prevalence — whereas precision depends on $\\pi$ as well. This is the same phenomenon as Problem 7, Part 4: the test did not change, only the population did.",
+              p: "The important structural fact is that TPR and FPR are properties of the *classifier* alone, they condition on the true label and are invariant to prevalence, whereas precision depends on $\\pi$ as well. This is the same phenomenon as Problem 7, Part 4: the test did not change, only the population did.",
             },
             {
-              p: "Two practical consequences. A model with excellent precision in a balanced development set can have terrible precision in deployment where the positive class is rare, with no change to the model. And ROC curves (TPR against FPR) are prevalence-invariant, whereas precision-recall curves are not — which is why PR curves are the more informative choice for rare-event detection, and ROC-AUC can look deceptively good there.",
+              p: "Two practical consequences. A model with excellent precision in a balanced development set can have terrible precision in deployment where the positive class is rare, with no change to the model. And ROC curves (TPR against FPR) are prevalence-invariant, whereas precision-recall curves are not, which is why PR curves are the more informative choice for rare-event detection, and ROC-AUC can look deceptively good there.",
             },
           ],
         },
@@ -2754,7 +2754,7 @@
             { p: "Macro-$F_1$ computes $F_1$ separately for each class, treating that class as positive and all others as negative, then takes the unweighted mean:" },
             { tex: "F_1^{\\text{macro}} = \\frac{1}{C}\\sum_{c=0}^{C-1} F_1^{(c)}." },
             {
-              p: "Micro-averaging instead pools the counts across classes first — summing all TP, FP, and FN — and computes a single $F_1$ from the totals. In single-label multiclass classification, micro-$F_1$ equals accuracy.",
+              p: "Micro-averaging instead pools the counts across classes first — summing all TP, FP, and FN, and computes a single $F_1$ from the totals. In single-label multiclass classification, micro-$F_1$ equals accuracy.",
             },
             {
               p: "The difference is the weighting. Micro-averaging weights each *example* equally, so large classes dominate. Macro-averaging weights each *class* equally, so a class with $20$ examples counts as much as one with $20{,}000$. A model that ignores a rare class entirely gets $F_1^{(c)} = 0$ for it, which drags the macro average down hard, while barely moving the micro average.",
@@ -2819,10 +2819,10 @@
       difficulty: "Medium",
       minutes: 45,
       overview: [
-        "Work out what k-nearest-neighbours costs, how k trades bias against variance, and why distances stop meaning anything in high dimensions.",
+        "Work out what k-nearest-neighbors costs, how k trades bias against variance, and why distances stop meaning anything in high dimensions.",
       ],
       setup: [
-        { p: "The $k$-nearest-neighbours classifier stores the training set and, for a query $x$, predicts the majority label among the $k$ training points closest to $x$ under a distance metric, usually Euclidean:" },
+        { p: "The $k$-nearest-neighbors classifier stores the training set and, for a query $x$, predicts the majority label among the $k$ training points closest to $x$ under a distance metric, usually Euclidean:" },
         { tex: "d(x, x') = \\lVert x - x' \\rVert_2 = \\sqrt{\\sum_{j=0}^{d-1}\\big(x_j - x'_j\\big)^2}." },
       ],
       parts: [
@@ -2845,7 +2845,7 @@
               p: "So the cost profile is exactly inverted from most models, which pay heavily once during training and then predict in $O(d)$. For a large deployment this is often disqualifying: $N = 10^6$ and $d = 1000$ means a billion floating-point operations per prediction.",
             },
             {
-              p: "Mitigations exist — KD-trees and ball trees give roughly $O(\\log N)$ queries in low dimensions, and approximate methods (locality-sensitive hashing, HNSW) scale to high dimensions — but KD-trees degrade to brute force once $d$ exceeds roughly $20$, for the reasons in Part 4. Reducing $d$ first, via PCA or a learned embedding, is usually the more effective move, and is what the official problem's hint about not using raw data is pointing at.",
+              p: "Mitigations exist — KD-trees and ball trees give roughly $O(\\log N)$ queries in low dimensions, and approximate methods (locality-sensitive hashing, HNSW) scale to high dimensions, but KD-trees degrade to brute force once $d$ exceeds roughly $20$, for the reasons in Part 4. Reducing $d$ first, via PCA or a learned embedding, is usually the more effective move, and is what the official problem's hint about not using raw data is pointing at.",
             },
           ],
         },
@@ -2858,7 +2858,7 @@
           ],
           answer: [
             {
-              p: "At $k = 1$ the prediction is the label of the single nearest training point. The decision boundary is maximally jagged, training error is exactly $0$ (each point is its own neighbour), and moving or relabelling one point changes the boundary in its whole neighbourhood. This is low bias, high variance — classic overfitting, and it is especially fragile to label noise, since a single mislabelled point creates a wrong region around itself.",
+              p: "At $k = 1$ the prediction is the label of the single nearest training point. The decision boundary is maximally jagged, training error is exactly $0$ (each point is its own neighbor), and moving or relabelling one point changes the boundary in its whole neighborhood. This is low bias, high variance — classic overfitting, and it is especially fragile to label noise, since a single mislabeled point creates a wrong region around itself.",
             },
             {
               p: "At $k = N$ every query averages over the entire training set, so the model predicts the global majority class for every input. The decision boundary vanishes and the classifier ignores $x$ entirely: maximum bias, zero variance.",
@@ -2867,7 +2867,7 @@
               p: "Increasing $k$ therefore smooths the boundary, monotonically trading variance for bias, and the total error of Problem 14, Part 1 is U-shaped in $k$. A common heuristic is $k \\approx \\sqrt{N}$, but the honest answer is to select $k$ by cross-validation.",
             },
             {
-              p: "Two practical notes: choose $k$ odd for binary problems to avoid ties, and consider distance weighting (weight each neighbour by $1/d$) which lets you take a larger $k$ for stability without letting far-away points vote as loudly as near ones.",
+              p: "Two practical notes: choose $k$ odd for binary problems to avoid ties, and consider distance weighting (weight each neighbor by $1/d$) which lets you take a larger $k$ for stability without letting far-away points vote as loudly as near ones.",
             },
           ],
         },
@@ -2876,7 +2876,7 @@
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
-            { p: "Consider $N$ points drawn uniformly from the unit hypercube $[0,1]^d$. To capture a fraction $r$ of the total volume, a hypercube-shaped neighbourhood must have edge length $e$ satisfying $e^d = r$." },
+            { p: "Consider $N$ points drawn uniformly from the unit hypercube $[0,1]^d$. To capture a fraction $r$ of the total volume, a hypercube-shaped neighborhood must have edge length $e$ satisfying $e^d = r$." },
             { p: "Compute $e$ for $r = 0.01$ when $d = 2$, $d = 10$, and $d = 100$, and explain what this says about locality in high dimensions." },
           ],
           answer: [
@@ -2885,10 +2885,10 @@
               tex: "d = 2: \\ e = 0.01^{1/2} = 0.1; \\qquad d = 10: \\ e = 0.01^{1/10} \\approx 0.631; \\qquad d = 100: \\ e = 0.01^{1/100} \\approx 0.955.",
             },
             {
-              p: "In two dimensions, capturing $1\\%$ of the data means looking within $10\\%$ of the range along each axis — genuinely local. In $100$ dimensions it means spanning $95.5\\%$ of the range along *every single axis*. The neighbourhood covering the nearest $1\\%$ of points is nearly the entire cube.",
+              p: "In two dimensions, capturing $1\\%$ of the data means looking within $10\\%$ of the range along each axis — genuinely local. In $100$ dimensions it means spanning $95.5\\%$ of the range along *every single axis*. The neighborhood covering the nearest $1\\%$ of points is nearly the entire cube.",
             },
             {
-              p: "This is the curse of dimensionality, and it destroys the premise kNN rests on. The method assumes that nearby points share a label because they are similar; in high dimensions \"nearby\" is no longer near, so the $k$ nearest neighbours are barely more informative about $x$ than a random sample would be.",
+              p: "This is the curse of dimensionality, and it destroys the premise kNN rests on. The method assumes that nearby points share a label because they are similar; in high dimensions \"nearby\" is no longer near, so the $k$ nearest neighbors are barely more informative about $x$ than a random sample would be.",
             },
             {
               p: "A second, related fact sharpens it. For fixed $N$, the ratio of the farthest to the nearest distance from a query tends to $1$ as $d$ grows,",
@@ -2914,13 +2914,13 @@
               p: "kNN compares points through a single Euclidean distance in which every feature contributes $(x_j - x'_j)^2$. Those contributions are in the features' own units, so a feature with a large numeric range dominates the sum regardless of its predictive value.",
             },
             {
-              p: "Concretely, suppose one feature is annual income (range $\\sim 10^5$) and another is years of education (range $\\sim 20$). A difference of $10^4$ dollars in income contributes $10^8$ to the squared distance, while the full span of education contributes at most $400$. Education is effectively invisible: the classifier is doing one-dimensional nearest-neighbour on income. Changing income from dollars to thousands of dollars would change every prediction, which shows the model is responding to unit choice rather than to data.",
+              p: "Concretely, suppose one feature is annual income (range $\\sim 10^5$) and another is years of education (range $\\sim 20$). A difference of $10^4$ dollars in income contributes $10^8$ to the squared distance, while the full span of education contributes at most $400$. Education is effectively invisible: the classifier is doing one-dimensional nearest-neighbor on income. Changing income from dollars to thousands of dollars would change every prediction, which shows the model is responding to unit choice rather than to data.",
             },
             {
               p: "Standardizing each feature to zero mean and unit variance (or min-max scaling to $[0,1]$) makes the contributions comparable, so the distance reflects the data rather than the measurement convention. As with regularization in Problem 12, Part 5, the scaler must be fitted on the training fold only.",
             },
             {
-              p: "Decision trees are immune because they never combine features. Each split tests one feature against one threshold, $x_j \\le t$, and any strictly monotonic transformation of $x_j$ maps the threshold along with it, leaving the induced partition — and therefore every prediction — unchanged. This invariance to monotone rescaling is one reason tree ensembles are so convenient on raw tabular data.",
+              p: "Decision trees are immune because they never combine features. Each split tests one feature against one threshold, $x_j \\le t$, and any strictly monotonic transformation of $x_j$ maps the threshold along with it, leaving the induced partition, and therefore every prediction, unchanged. This invariance to monotone rescaling is one reason tree ensembles are so convenient on raw tabular data.",
             },
           ],
         },
@@ -2929,7 +2929,7 @@
           kind: "mcq",
           requirement: "Reasoning is not required.",
           prompt: [
-            { p: "Which statement about the $1$-nearest-neighbour classifier is correct?" },
+            { p: "Which statement about the $1$-nearest-neighbor classifier is correct?" },
             {
               choices: [
                 "A. Its training error is zero, so it will generalize well.",
@@ -2942,7 +2942,7 @@
           ],
           answer: [
             {
-              p: "Evaluating $1$-NN on a training point returns that point itself as its own nearest neighbour (distance $0$), so it predicts that point's own label and the training error is identically zero — for any dataset, separable or not, even one with random labels.",
+              p: "Evaluating $1$-NN on a training point returns that point itself as its own nearest neighbor (distance $0$), so it predicts that point's own label and the training error is identically zero — for any dataset, separable or not, even one with random labels.",
             },
             {
               p: "That is exactly why the number is uninformative. A metric that is $0$ regardless of whether the data contain any signal cannot distinguish a good model from a memorizing one. A is the classic error: zero training error is evidence of memorization capacity, not of generalization. C is false in general (test error is typically much higher), and D is false since separability is irrelevant to memorization.",
@@ -2989,7 +2989,7 @@
               p: "Broadcasting assembles the three terms: the column vector $\\texttt{test\\_sq}$ stretches across columns, the row vector $\\texttt{train\\_sq}$ across rows, and the cross term is one matrix product. The whole $100 \\times 500$ block is computed in a single BLAS call rather than $50{,}000$ separate distance evaluations, which is typically two orders of magnitude faster than the equivalent loop.",
             },
             {
-              p: "Two details matter. The $\\texttt{np.maximum(D2, 0)}$ clip is not cosmetic: the expansion is a difference of similar-magnitude numbers, so catastrophic cancellation can produce values like $-10^{-13}$ for identical points, and a later $\\texttt{np.sqrt}$ would return $\\texttt{nan}$. And there is no need to take the square root at all if you only want the nearest neighbours — $\\sqrt{\\cdot}$ is monotonic, so ranking by squared distance gives the identical ordering and saves the operation.",
+              p: "Two details matter. The $\\texttt{np.maximum(D2, 0)}$ clip is not cosmetic: the expansion is a difference of similar-magnitude numbers, so catastrophic cancellation can produce values like $-10^{-13}$ for identical points, and a later $\\texttt{np.sqrt}$ would return $\\texttt{nan}$. And there is no need to take the square root at all if you only want the nearest neighbors — $\\sqrt{\\cdot}$ is monotonic, so ranking by squared distance gives the identical ordering and saves the operation.",
             },
             {
               p: "From here, $\\texttt{np.argpartition(D2, k, axis=1)[:, :k]}$ retrieves the $k$ nearest indices per test point in $O(N)$ rather than the $O(N\\log N)$ of a full sort.",
@@ -3062,7 +3062,7 @@
             { p: "Therefore" },
             { tex: "\\text{IG} = H(S) - H_{\\text{after}} = 1 - 0.7042 \\approx 0.296 \\text{ bits}." },
             {
-              p: "The split removes about $0.3$ bits of uncertainty per example. A tree-building algorithm evaluates this quantity for every feature and every candidate threshold and greedily takes the largest. Note the weighting by child size is essential: a split that isolates one example into a perfectly pure leaf achieves $H = 0$ there, but its weight $1/20$ makes its contribution negligible — which is what stops the criterion from being fooled by tiny pure fragments.",
+              p: "The split removes about $0.3$ bits of uncertainty per example. A tree-building algorithm evaluates this quantity for every feature and every candidate threshold and greedily takes the largest. Note the weighting by child size is essential: a split that isolates one example into a perfectly pure leaf achieves $H = 0$ there, but its weight $1/20$ makes its contribution negligible, which is what stops the criterion from being fooled by tiny pure fragments.",
             },
             { result: "$\\text{IG} \\approx 0.296$ bits." },
           ],
@@ -3110,7 +3110,7 @@
             { p: "Weighted child impurity is $0.6(0.375) + 0.4(0.21875) = 0.225 + 0.0875 = 0.3125$, so" },
             { tex: "\\text{Gini gain} = 0.5 - 0.3125 = 0.1875." },
             {
-              p: "The numerical value differs from the $0.296$ bits of Part 2 — the two criteria are on different scales, with Gini bounded by $1 - 1/C$ and entropy by $\\log_2 C$ — but both are maximized at the uniform distribution, both vanish on pure nodes, and both are strictly concave. In practice they select the same split the overwhelming majority of the time, and published comparisons find no consistent accuracy difference.",
+              p: "The numerical value differs from the $0.296$ bits of Part 2 — the two criteria are on different scales, with Gini bounded by $1 - 1/C$ and entropy by $\\log_2 C$, but both are maximized at the uniform distribution, both vanish on pure nodes, and both are strictly concave. In practice they select the same split the overwhelming majority of the time, and published comparisons find no consistent accuracy difference.",
             },
             {
               p: "The mild differences: Gini tends to isolate the largest class into a pure branch, while entropy slightly favours more balanced splits. Gini is also cheaper, needing no logarithm, which is why it is the default in scikit-learn's $\\texttt{DecisionTreeClassifier}$. Note $G$ is the first-order Taylor approximation of $H$ (in nats) around the uniform distribution, which explains the close agreement.",
@@ -3136,7 +3136,7 @@
             },
             { tex: "\\rho\\sigma^2 + \\frac{1 - \\rho}{B}\\sigma^2," },
             {
-              p: "so the gain depends on making the trees *decorrelated* — which is precisely what the random feature subsetting is for, and why it matters more than the bootstrap. Each tree keeps its low bias while the average sheds most of the variance. Gradient boosting attacks the problem from the opposite direction, combining many deliberately high-bias shallow trees to reduce bias instead.",
+              p: "so the gain depends on making the trees *decorrelated*, which is precisely what the random feature subsetting is for, and why it matters more than the bootstrap. Each tree keeps its low bias while the average sheds most of the variance. Gradient boosting attacks the problem from the opposite direction, combining many deliberately high-bias shallow trees to reduce bias instead.",
             },
           ],
         },
@@ -3248,7 +3248,7 @@
             },
             { p: "This stationary point is the global minimum for that cluster because $J_k$ is a sum of convex quadratics, with Hessian $2m_k I \\succ 0$, hence strictly convex." },
             {
-              p: "So the update step is not a heuristic — it is the exact minimizer of $J$ over $\\mu$ given $z$. Note this is where the squared Euclidean distance is load-bearing: with $\\ell_1$ distance the optimal centre would be the coordinatewise median (giving k-medians), and for a general metric there may be no closed form at all.",
+              p: "So the update step is not a heuristic. It is the exact minimizer of $J$ over $\\mu$ given $z$. Note this is where the squared Euclidean distance is load-bearing: with $\\ell_1$ distance the optimal centre would be the coordinatewise median (giving k-medians), and for a general metric there may be no closed form at all.",
             },
           ],
         },
@@ -3342,7 +3342,7 @@
           ],
           answer: [
             {
-              p: "Unsupervised learning discovers structure in inputs with no target variable. Option C provides only purchasing behaviour and asks for groups — exactly the k-means setting, where the cluster labels are outputs of the algorithm rather than inputs to it.",
+              p: "Unsupervised learning discovers structure in inputs with no target variable. Option C provides only purchasing behavior and asks for groups — exactly the k-means setting, where the cluster labels are outputs of the algorithm rather than inputs to it.",
             },
             {
               p: "Every other option names a label that is given during training: prices (A, regression), spam flags (B), diagnoses (D), and digit identities (E) are all supervised. The tell is the phrase \"without predefined labels\".",
@@ -3415,7 +3415,7 @@
         "Derive the first principal component two ways, by maximizing variance and by minimizing reconstruction error, then prove the two agree.",
       ],
       setup: [
-        { p: "Let $x_0, \\dots, x_{N-1} \\in \\mathbb{R}^d$ be data points that have already been centred, so $\\sum_n x_n = 0$. Collect them as the rows of $X \\in \\mathbb{R}^{N \\times d}$ and define the sample covariance" },
+        { p: "Let $x_0, \\dots, x_{N-1} \\in \\mathbb{R}^d$ be data points that have already been centered, so $\\sum_n x_n = 0$. Collect them as the rows of $X \\in \\mathbb{R}^{N \\times d}$ and define the sample covariance" },
         { tex: "C = \\frac{1}{N}X^\\top X \\in \\mathbb{R}^{d \\times d}." },
         { p: "A unit vector $w \\in \\mathbb{R}^d$ defines the projection $t_n = w^\\top x_n$ of each point onto the direction $w$." },
       ],
@@ -3505,7 +3505,7 @@
             { tex: "C = \\frac{1}{N}X^\\top X = \\frac{1}{N}V\\Sigma^2 V^\\top," },
             { p: "so the eigenvectors of $C$ are the right singular vectors $v_i$ of $X$, and the eigenvalues are $\\lambda_i = \\sigma_i^2/N$. The principal components are the columns of $V$; the projections (scores) are $XV = U\\Sigma$." },
             {
-              p: "Why the SVD is preferred: forming $X^\\top X$ squares the condition number, $\\kappa(X^\\top X) = \\kappa(X)^2$, exactly as in Problem 11, Part 7. Small singular values — precisely the trailing components — lose their precision entirely, and if $\\sigma_i$ falls below the square root of machine epsilon relative to $\\sigma_1$, the corresponding $\\lambda_i$ is numerically indistinguishable from zero. Rounding can even make it slightly negative, which is impossible for a true covariance eigenvalue and will break any code that takes a square root of it.",
+              p: "Why the SVD is preferred: forming $X^\\top X$ squares the condition number, $\\kappa(X^\\top X) = \\kappa(X)^2$, exactly as in Problem 11, Part 7. Small singular values, precisely the trailing components, lose their precision entirely, and if $\\sigma_i$ falls below the square root of machine epsilon relative to $\\sigma_1$, the corresponding $\\lambda_i$ is numerically indistinguishable from zero. Rounding can even make it slightly negative, which is impossible for a true covariance eigenvalue and will break any code that takes a square root of it.",
             },
             {
               p: "There is also a cost argument. Forming $C$ costs $O(Nd^2)$ and eigendecomposing it $O(d^3)$, which is prohibitive when $d \\gg N$ — for $10{,}000$-pixel images with $500$ samples, $C$ is $10^8$ entries. A thin or truncated SVD of $X$ avoids ever materializing $C$, and randomized SVD extracts the top $r$ components in $O(Ndr)$.",
@@ -3530,7 +3530,7 @@
           ],
           answer: [
             {
-              p: "UMAP builds a weighted graph of each point's nearest neighbours and then optimizes a low-dimensional layout whose neighbourhood graph matches it. Its objective is therefore about *who is near whom*, not about metric distances, so local structure is preserved at the expense of global geometry.",
+              p: "UMAP builds a weighted graph of each point's nearest neighbors and then optimizes a low-dimensional layout whose neighborhood graph matches it. Its objective is therefore about *who is near whom*, not about metric distances, so local structure is preserved at the expense of global geometry.",
             },
             {
               p: "The others are all false and each names a property of a different method. A is impossible in general — no dimension reduction can preserve all pairwise distances (that is classical MDS's goal, achieved only approximately). C describes PCA, which is linear; UMAP is explicitly nonlinear. D describes PCA and autoencoders; UMAP has no decoder and no reconstruction term. E is simply not a property of any of these.",
@@ -3624,7 +3624,7 @@
             },
             { tex: "\\text{Total} = 200{,}960 + 32{,}896 + 1{,}290 = 235{,}146." },
             {
-              p: "Note where the parameters live: the first layer holds $85\\%$ of them, purely because the input is wide. This is the standard motivation for convolutional layers on image input — weight sharing replaces that dense $784 \\times 256$ block with a handful of small kernels. Note also that the official paper's Part 1.3.1 asked for exactly this count \"ignoring the bias term\", so read the instruction carefully: dropping biases here would give $234{,}752$.",
+              p: "Note where the parameters live: the first layer holds $85\\%$ of them, purely because the input is wide. This is the standard motivation for convolutional layers on image input — weight sharing replaces that dense $784 \\times 256$ block with a handful of small kernels. The official paper's Part 1.3.1 asked for exactly this count \"ignoring the bias term\", so read the instruction carefully: dropping biases here would give $234{,}752$.",
             },
           ],
         },
@@ -3691,13 +3691,13 @@
               p: "With all weights equal, every unit in a hidden layer computes the identical function of the input, so all pre-activations $z^{(\\ell)}_i$ within a layer are equal. In the backward pass of Part 2, $\\delta^{(\\ell)} = \\big((W^{(\\ell+1)})^\\top\\delta^{(\\ell+1)}\\big)\\odot\\phi'(z^{(\\ell)})$ is then also identical across units, so every row of the gradient $\\delta^{(\\ell)}(a^{(\\ell-1)})^\\top$ is the same.",
             },
             {
-              p: "Gradient descent therefore applies the identical update to every unit, and the units stay identical forever. A layer of width $n_\\ell$ has the expressive power of a single unit no matter how long you train — this is the symmetry-breaking problem, and it is why the constant's value is irrelevant.",
+              p: "Gradient descent therefore applies the identical update to every unit, and the units stay identical forever. A layer of width $n_\\ell$ has the expressive power of a single unit no matter how long you train. This is the symmetry-breaking problem, and it is why the constant's value is irrelevant.",
             },
             {
               p: "The all-zeros case fails twice over: in addition to the symmetry, $a^{(\\ell)} = \\phi(0)$ is constant, so with $\\phi = \\tanh$ every activation is $0$ and the signal never propagates forward at all.",
             },
             {
-              p: "Random initialization breaks the symmetry, and Part 3 fixes the scale. Biases are the exception — they can safely be initialized to zero, because the weights already differ and that is enough to make the units distinct. Note that this argument applies per layer: it is the units *within* a layer that must be made distinguishable.",
+              p: "Random initialization breaks the symmetry, and Part 3 fixes the scale. Biases are the exception — they can safely be initialized to zero, because the weights already differ and that is enough to make the units distinct. This argument applies per layer: it is the units *within* a layer that must be made distinguishable.",
             },
           ],
         },
@@ -3722,7 +3722,7 @@
             { p: "Layer 2 computes the AND of the three indicators, which fires only when all three are $1$:" },
             { tex: "\\text{out} = \\Theta\\big( h_0 + h_1 + h_2 - 3 \\big)." },
             {
-              p: "Why gradient descent cannot train it: $\\Theta'(x) = 0$ for every $x \\ne 0$ and is undefined at $0$. In the backward recursion of Part 2, $\\delta^{(\\ell)}$ is multiplied elementwise by $\\phi'(z^{(\\ell)})$, so every gradient is identically zero and no weight ever moves. The loss surface is piecewise constant — flat everywhere, with jumps — so it carries no slope to descend.",
+              p: "Why gradient descent cannot train it: $\\Theta'(x) = 0$ for every $x \\ne 0$ and is undefined at $0$. In the backward recursion of Part 2, $\\delta^{(\\ell)}$ is multiplied elementwise by $\\phi'(z^{(\\ell)})$, so every gradient is identically zero and no weight ever moves. The loss surface is piecewise constant — flat everywhere, with jumps, so it carries no slope to descend.",
             },
             {
               p: "This is exactly why the official problem specifies inference only, with the weights set by hand and $\\texttt{requires\\_grad = False}$. It is also the historical reason sigmoid replaced the step function: a smooth surrogate with nonzero derivative is what makes backpropagation possible at all.",
