@@ -16,7 +16,6 @@
     filter: sectionId || "all",
     problemFilter: "all",
     problemPage: 1,
-    problemSourceFilter: params.get("source") || "all",
     problemTypeFilter: params.get("type") || "all",
     problemStatusFilter: params.get("status") || "all",
     problemModuleFilter: params.get("module") || "all",
@@ -30,10 +29,7 @@
     selectedModuleId: params.get("id") || "vectors-matrices",
     plannerTab: "module",
     plannerSearch: "",
-    selectedContestId: problemData.contests[0].id,
     appState: storage.loadState(),
-    contestInterval: null,
-    contestEndsAt: null,
   };
 
   const moduleLookup = new Map(content.modules.map((module) => [module.id, module]));
@@ -56,7 +52,6 @@
     sectionRoadmap: document.querySelector("#sectionRoadmap"),
     moduleReader: document.querySelector("#moduleReader"),
     problemSearch: document.querySelector("#problemSearch"),
-    problemSourceFilter: document.querySelector("#problemSourceFilter"),
     problemTypeFilter: document.querySelector("#problemTypeFilter"),
     problemStatusFilter: document.querySelector("#problemStatusFilter"),
     problemDifficultyFilter: document.querySelector("#problemDifficultyFilter"),
@@ -71,7 +66,6 @@
     searchFilterRow: document.querySelector("#searchFilterRow"),
     searchResults: document.querySelector("#searchResults"),
     searchEmptyState: document.querySelector("#searchEmptyState"),
-    contestArena: document.querySelector("#contestArena"),
     resourceGrid: document.querySelector("#resourceGrid"),
     seasonTimeline: document.querySelector("#seasonTimeline"),
     checklist: document.querySelector("#contestChecklist"),
@@ -102,16 +96,26 @@
     return `<a class="${active}" href="${localPath(path)}">${label}</a>`;
   }
 
+  // Feature flags: the Dashboard and Planner are hidden from the site for now.
+  // Their routes, renderers, and saved state are all still in place — flip a
+  // flag back to true to restore the nav entry. Both pages still render if you
+  // navigate to them directly.
+  //
+  // Hiding the Dashboard also means the brand logo in every page header points
+  // at the site root instead, and the splash "EXPLORE" button points at Round 1.
+  const SHOW_DASHBOARD = false;
+  const SHOW_PLANNER = false;
+
   function renderTopNav() {
     if (!els.navLinks) return;
     const guideActive = page === "planner" || page === "section";
-    const resourcesActive = page === "resources" || page === "contests" || page === "official";
+    const resourcesActive = page === "resources" || page === "mock" || page === "official";
     els.navLinks.innerHTML = `
-      ${navLink("dashboard/", "Dashboard", "dashboard")}
+      ${SHOW_DASHBOARD ? navLink("dashboard/", "Dashboard", "dashboard") : ""}
       <details class="nav-menu ${guideActive ? "active" : ""}">
         <summary>Guide</summary>
         <div class="nav-menu-panel">
-          ${navLink("planner/", "Planner", "planner")}
+          ${SHOW_PLANNER ? navLink("planner/", "Planner", "planner") : ""}
           ${navLink("round1/", "Round 1", sectionId === "round1" ? "section" : "round1")}
           ${navLink("round2/", "Round 2", sectionId === "round2" ? "section" : "round2")}
           ${navLink("camp/", "Camp", sectionId === "camp" ? "section" : "camp")}
@@ -122,10 +126,10 @@
       <details class="nav-menu ${resourcesActive ? "active" : ""}">
         <summary>Resources</summary>
         <div class="nav-menu-panel">
+          ${navLink("mock/", "Mock Arena", "mock")}
           ${navLink("resources/", "Resource Shelf", "resources")}
           ${navLink("official/", "Official Links", "official")}
-          ${navLink("contests/", "Contest Arena", "contests")}
-          ${navLink("planner/", "Planner", "planner")}
+          ${SHOW_PLANNER ? navLink("planner/", "Planner", "planner") : ""}
         </div>
       </details>
       ${navLink("contact/", "Contact Us", "contact")}
@@ -185,7 +189,6 @@
     const visible = problemData.problems.filter((problem) => {
       const module = moduleLookup.get(problem.moduleId);
       const matchesDifficulty = state.problemFilter === "all" || problem.difficulty === state.problemFilter;
-      const matchesSource = state.problemSourceFilter === "all" || problem.source === state.problemSourceFilter;
       // "Coding" / "Theory" are the two exclusive type tags every problem carries.
       const matchesType = state.problemTypeFilter === "all" || problem.tags.includes(state.problemTypeFilter);
       const matchesModule = state.problemModuleFilter === "all" || problem.moduleId === state.problemModuleFilter;
@@ -198,7 +201,6 @@
       }`.toLowerCase();
       return (
         matchesDifficulty &&
-        matchesSource &&
         matchesType &&
         matchesModule &&
         matchesSection &&
@@ -349,19 +351,6 @@
     }
     if (els.searchFilterRow) {
       els.searchFilterRow.innerHTML = renderers.renderSearchFilters(state.searchFilter);
-    }
-    if (els.problemSourceFilter) {
-      const sources = [...new Set(problemData.problems.map((problem) => problem.source))].sort();
-      els.problemSourceFilter.innerHTML =
-        `<option value="all">All sources</option>` +
-        sources
-          .map(
-            (source) =>
-              `<option value="${renderers.escapeHtml(source)}" ${
-                source === state.problemSourceFilter ? "selected" : ""
-              }>${renderers.escapeHtml(source)}</option>`,
-          )
-          .join("");
     }
     if (els.problemStatusFilter) {
       els.problemStatusFilter.value = state.problemStatusFilter;
@@ -576,12 +565,6 @@
     if (els.searchEmptyState) els.searchEmptyState.hidden = results.length > 0;
   }
 
-  function renderContest() {
-    if (!els.contestArena) return;
-    const contest = problemData.contests.find((item) => item.id === state.selectedContestId) || problemData.contests[0];
-    els.contestArena.innerHTML = renderers.renderContestArena(problemData.contests, contest, problemData.problems, state.appState);
-  }
-
   function renderStatic() {
     if (els.resourceGrid) els.resourceGrid.innerHTML = renderers.renderResources(siteData.resources);
     if (els.seasonTimeline) els.seasonTimeline.innerHTML = renderers.renderSeason(siteData.seasonPhases);
@@ -600,7 +583,6 @@
     renderModules();
     renderProblems();
     renderSearch();
-    renderContest();
   }
 
   function syncAppState(newState) {
@@ -627,27 +609,6 @@
       return;
     }
     window.open(problem.url, "_blank", "noopener");
-  }
-
-  function startContest(contestId) {
-    const contest = problemData.contests.find((item) => item.id === contestId);
-    if (!contest) return;
-    state.selectedContestId = contest.id;
-    state.contestEndsAt = Date.now() + contest.durationMinutes * 60 * 1000;
-    clearInterval(state.contestInterval);
-    state.contestInterval = setInterval(updateContestTimer, 250);
-    renderContest();
-    updateContestTimer();
-  }
-
-  function updateContestTimer() {
-    const timer = document.querySelector("#contestTimer");
-    if (!timer || !state.contestEndsAt) return;
-    const remaining = Math.max(0, state.contestEndsAt - Date.now());
-    const minutes = Math.floor(remaining / 60000);
-    const seconds = Math.floor((remaining % 60000) / 1000);
-    timer.textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-    if (remaining === 0) clearInterval(state.contestInterval);
   }
 
   document.addEventListener("click", (event) => {
@@ -780,19 +741,6 @@
       return;
     }
 
-    const contestSelect = event.target.closest("[data-select-contest]");
-    if (contestSelect) {
-      state.selectedContestId = contestSelect.dataset.selectContest;
-      renderContest();
-      return;
-    }
-
-    const contestStart = event.target.closest("[data-start-contest]");
-    if (contestStart) {
-      startContest(contestStart.dataset.startContest);
-      return;
-    }
-
   });
 
   document.addEventListener("change", (event) => {
@@ -802,12 +750,6 @@
     }
     if (event.target.matches("[data-problem-status]")) {
       syncAppState(storage.setProblemStatus(event.target.dataset.problemStatus, event.target.value));
-      return;
-    }
-    if (event.target.matches("#problemSourceFilter")) {
-      state.problemSourceFilter = event.target.value;
-      state.problemPage = 1;
-      renderProblems();
       return;
     }
     if (event.target.matches("#problemStatusFilter")) {

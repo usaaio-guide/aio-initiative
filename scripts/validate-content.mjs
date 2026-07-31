@@ -46,6 +46,8 @@ const expectedPages = [
   "module/index.html",
   "problems/index.html",
   "theory/index.html",
+  "mock/index.html",
+  "mock/run/index.html",
   "contests/index.html",
   "resources/index.html",
   "search/index.html",
@@ -167,7 +169,6 @@ theoryData.problems.forEach((problem) => {
     if (!part.id) errors.push(`${where}: missing id`);
     if (partIds.has(part.id)) errors.push(`${where}: duplicate part id`);
     partIds.add(part.id);
-    if (!Number.isInteger(part.points) || part.points <= 0) errors.push(`${where}: points must be a positive integer`);
     if (!part.requirement) errors.push(`${where}: missing grading instruction`);
     ["prompt", "answer"].forEach((field) => {
       if (!Array.isArray(part[field]) || !part[field].length) errors.push(`${where}: missing ${field} blocks`);

@@ -3,9 +3,9 @@
  * USAAIO papers use (see https://www.usaaio.org/past-problems).
  *
  * Conventions copied from the real 2026 Round 1 / Round 2 papers:
- *   - A problem is worth a stated number of points and is split into
- *     "Part N.M" (and sometimes "Part N.M.K") sub-parts, each with its own
- *     point value.
+ *   - A problem is split into sub-parts. Ids are stored as "<problem>.<part>"
+ *     so they are unique across the bank, but only the trailing number is
+ *     shown: part "3.1" is displayed and exported as "Part 1".
  *   - Every sub-part ends with an explicit grading instruction, e.g.
  *     "Reasoning is required." / "Reasoning is not required." /
  *     "A complete derivation is required." / "Coding is not allowed."
@@ -33,8 +33,7 @@
       difficulty: "Easy",
       minutes: 40,
       overview: [
-        "Almost every model in the syllabus reduces, somewhere inside, to projecting a data vector onto a direction and asking how much is left over. PCA, linear regression, and cosine similarity between embeddings are all the same two lines of algebra applied to different objects.",
-        "In this problem you work that algebra out by hand on a small example, prove the two facts that make it useful, and then write the vectorized NumPy that does it to a whole matrix at once.",
+        "Project a vector onto a direction by hand, prove the leftover residual is orthogonal to it, and write the same computation as vectorized NumPy.",
       ],
       setup: [
         {
@@ -50,7 +49,6 @@
       parts: [
         {
           id: "1.1",
-          points: 5,
           kind: "computation",
           requirement: "Reasoning is not required.",
           prompt: [
@@ -76,7 +74,6 @@
         },
         {
           id: "1.2",
-          points: 5,
           kind: "computation",
           requirement: "Reasoning is not required.",
           prompt: [
@@ -98,7 +95,6 @@
         },
         {
           id: "1.3",
-          points: 5,
           kind: "computation",
           requirement: "Reasoning is not required.",
           prompt: [
@@ -126,7 +122,6 @@
         },
         {
           id: "1.4",
-          points: 5,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -146,7 +141,6 @@
         },
         {
           id: "1.5",
-          points: 5,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -169,7 +163,6 @@
         },
         {
           id: "1.6",
-          points: 5,
           kind: "derivation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -190,7 +183,6 @@
         },
         {
           id: "1.7",
-          points: 5,
           kind: "computation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -212,7 +204,6 @@
         },
         {
           id: "1.8",
-          points: 5,
           kind: "explanation",
           requirement: "Reasoning is required. Coding is not needed.",
           prompt: [
@@ -234,7 +225,6 @@
         },
         {
           id: "1.9",
-          points: 5,
           kind: "coding",
           requirement: "Write one line of code. Do not use np.linalg, and do not use any loop.",
           prompt: [
@@ -264,8 +254,7 @@
       difficulty: "Medium",
       minutes: 45,
       overview: [
-        "A matrix is not a grid of numbers you memorize — it is a recipe for a linear map, and you can read the recipe off the map. This problem starts from a map described in words, recovers the matrix, and then takes it apart into the smallest possible pile of rank-one pieces.",
-        "That last step is the same move behind PCA, low-rank adapters (LoRA), and every embedding-compression trick in the syllabus: a matrix of rank $r$ never needs $mn$ numbers.",
+        "Recover a matrix from the linear map it performs, find its rank and null space, and split it into the fewest possible rank-one pieces.",
       ],
       setup: [
         { p: "Consider a matrix $A \\in \\mathbb{R}^{3 \\times 4}$. For any vector" },
@@ -276,7 +265,6 @@
       parts: [
         {
           id: "2.1",
-          points: 5,
           kind: "computation",
           requirement: "Reasoning is not required.",
           prompt: [{ p: "Compute $A$." }],
@@ -290,7 +278,6 @@
         },
         {
           id: "2.2",
-          points: 5,
           kind: "computation",
           requirement: "Reasoning is required.",
           prompt: [{ p: "Compute $\\operatorname{rank}(A)$." }],
@@ -302,7 +289,6 @@
         },
         {
           id: "2.3",
-          points: 5,
           kind: "computation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -319,7 +305,6 @@
         },
         {
           id: "2.4",
-          points: 10,
           kind: "derivation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -339,7 +324,6 @@
         },
         {
           id: "2.5",
-          points: 5,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -359,7 +343,6 @@
         },
         {
           id: "2.6",
-          points: 5,
           kind: "derivation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -377,7 +360,6 @@
         },
         {
           id: "2.7",
-          points: 5,
           kind: "mcq",
           requirement: "Reasoning is not required.",
           prompt: [
@@ -402,7 +384,6 @@
         },
         {
           id: "2.8",
-          points: 5,
           kind: "coding",
           requirement: "Do not use np.linalg, do not use the @ operator or .T, and do not use any loop.",
           prompt: [
@@ -438,8 +419,7 @@
       difficulty: "Medium",
       minutes: 45,
       overview: [
-        "Symmetric matrices are everywhere in machine learning: covariance matrices, Gram matrices of embeddings, Hessians of losses, and the similarity matrix $S = WW^\\top$ from the 2026 Round 1 paper are all symmetric. The spectral theorem says every one of them is secretly a diagonal matrix wearing a rotation.",
-        "This problem works the theorem out on a $2 \\times 2$ example small enough to do by hand, proves the orthogonality that makes it true, and finishes with the convergence rate of power iteration.",
+        "Diagonalize a small symmetric matrix by hand, prove its eigenvectors are orthogonal, and derive how fast power iteration converges.",
       ],
       setup: [
         { p: "Throughout, let" },
@@ -448,7 +428,6 @@
       parts: [
         {
           id: "3.1",
-          points: 5,
           kind: "computation",
           requirement: "Reasoning is not required.",
           prompt: [
@@ -464,7 +443,6 @@
         },
         {
           id: "3.2",
-          points: 5,
           kind: "computation",
           requirement: "Reasoning is required.",
           prompt: [{ p: "Compute unit eigenvectors $q_1$ and $q_2$ associated with $\\lambda_{\\max}$ and $\\lambda_{\\min}$." },],
@@ -478,7 +456,6 @@
         },
         {
           id: "3.3",
-          points: 5,
           kind: "derivation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -495,7 +472,6 @@
         },
         {
           id: "3.4",
-          points: 5,
           kind: "computation",
           requirement: "Reasoning is not required.",
           prompt: [
@@ -515,7 +491,6 @@
         },
         {
           id: "3.5",
-          points: 5,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -534,7 +509,6 @@
         },
         {
           id: "3.6",
-          points: 5,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -551,7 +525,6 @@
         },
         {
           id: "3.7",
-          points: 10,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -571,7 +544,6 @@
         },
         {
           id: "3.8",
-          points: 5,
           kind: "mcq",
           requirement: "Reasoning is not required.",
           prompt: [
@@ -606,8 +578,7 @@
       difficulty: "Hard",
       minutes: 55,
       overview: [
-        "The 2026 Round 1 paper spent fifteen parts on one idea: a token-similarity matrix $S = WW^\\top$ that looks like it needs $N^2$ numbers can be reconstructed almost exactly from $rN$ numbers, and the SVD tells you which $r$ directions to keep.",
-        "This problem rebuilds that argument from scratch — how the SVD of $W$ determines the eigendecomposition of $S$, why the Frobenius error has a closed form, and what the optimal truncation is.",
+        "Link the SVD of an embedding matrix to the eigenvalues of its similarity matrix, then derive the best low-rank approximation and its exact error.",
       ],
       setup: [
         { p: "Let $W \\in \\mathbb{R}^{N \\times d}$ with $N > d$, and suppose every row of $W$ has unit $\\ell_2$ norm. Define the similarity matrix" },
@@ -617,7 +588,6 @@
       parts: [
         {
           id: "4.1",
-          points: 5,
           kind: "derivation",
           requirement: "Reasoning is required. Coding is not needed.",
           prompt: [{ p: "Express $S$ in terms of $U$ and $\\Sigma$, and state the eigenvalues of $S$." }],
@@ -632,7 +602,6 @@
         },
         {
           id: "4.2",
-          points: 5,
           kind: "derivation",
           requirement: "Mathematical reasoning is required. Coding is not allowed.",
           prompt: [{ p: "Is $S$ invertible? Justify your answer." }],
@@ -647,7 +616,6 @@
         },
         {
           id: "4.3",
-          points: 5,
           kind: "computation",
           requirement: "Reasoning is not required." ,
           prompt: [{ p: "Because every row of $W$ is a unit vector, what is $\\operatorname{tr}(S)$, and what does that tell you about $\\sum_i \\sigma_i^2$?" }],
@@ -661,7 +629,6 @@
         },
         {
           id: "4.4",
-          points: 10,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -679,7 +646,6 @@
         },
         {
           id: "4.5",
-          points: 10,
           kind: "derivation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -701,7 +667,6 @@
         },
         {
           id: "4.6",
-          points: 5,
           kind: "mcq",
           requirement: "Reasoning is not required.",
           prompt: [
@@ -724,7 +689,6 @@
         },
         {
           id: "4.7",
-          points: 5,
           kind: "explanation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -743,7 +707,6 @@
         },
         {
           id: "4.8",
-          points: 5,
           kind: "coding",
           requirement: "You may use np.linalg.svd. Do not use any loop over the entries of S.",
           prompt: [
@@ -792,8 +755,7 @@
       difficulty: "Medium",
       minutes: 45,
       overview: [
-        "Every training loop is one gradient formula repeated a few million times. The 2026 Round 1 paper tested this directly: derive $\\frac{d}{dx}\\tanh x$ by hand, then implement the gradient of the mean squared error with no loops, no autograd, and no linear-algebra helpers.",
-        "This problem covers both halves — the scalar derivatives that appear inside activations, and the vector derivatives that appear outside them.",
+        "Differentiate tanh and the sigmoid, derive the gradient and Hessian of the mean squared error, then implement that gradient with no loops and no np.linalg.",
       ],
       setup: [
         { p: "Unless stated otherwise, $X \\in \\mathbb{R}^{N \\times d}$ is a data matrix whose $n$-th row is $X[n] \\in \\mathbb{R}^d$, $y \\in \\mathbb{R}^N$ is a label vector, and $\\theta \\in \\mathbb{R}^d$ is a parameter vector. Define the mean squared error" },
@@ -803,7 +765,6 @@
       parts: [
         {
           id: "5.1",
-          points: 5,
           kind: "derivation",
           requirement: "This is a math task. Reasoning is required.",
           prompt: [
@@ -823,7 +784,6 @@
         },
         {
           id: "5.2",
-          points: 5,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -845,7 +805,6 @@
         },
         {
           id: "5.3",
-          points: 5,
           kind: "derivation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -870,7 +829,6 @@
         },
         {
           id: "5.4",
-          points: 10,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -894,7 +852,6 @@
         },
         {
           id: "5.5",
-          points: 5,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -916,7 +873,6 @@
         },
         {
           id: "5.6",
-          points: 5,
           kind: "derivation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -937,7 +893,6 @@
         },
         {
           id: "5.7",
-          points: 5,
           kind: "mcq",
           requirement: "Reasoning is not required.",
           prompt: [
@@ -960,7 +915,6 @@
         },
         {
           id: "5.8",
-          points: 5,
           kind: "coding",
           requirement:
             "This is a coding task. You are not allowed to (1) import any additional libraries; (2) use autograd in PyTorch; (3) use any method in np.linalg, including @ and .T; (4) use any loop. You will receive 0 points if you violate any of these rules.",
@@ -1010,8 +964,7 @@
       difficulty: "Medium",
       minutes: 50,
       overview: [
-        "Softmax followed by cross-entropy is the last two layers of nearly every classifier in the syllabus, and the gradient of the pair collapses to something startlingly simple: $\\hat{p} - y$. That collapse is not a coincidence, and deriving it is a standard olympiad request.",
-        "This problem builds up to it through the Jacobian of the softmax, then covers the numerical-stability tricks that any working implementation needs.",
+        "Derive the softmax Jacobian, show that softmax with cross-entropy collapses to predicted minus actual, and write a softmax that cannot overflow.",
       ],
       setup: [
         { p: "Let $z \\in \\mathbb{R}^C$ be a vector of logits for $C$ classes. The softmax function produces" },
@@ -1022,7 +975,6 @@
       parts: [
         {
           id: "6.1",
-          points: 5,
           kind: "derivation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -1043,7 +995,6 @@
         },
         {
           id: "6.2",
-          points: 10,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -1065,7 +1016,6 @@
         },
         {
           id: "6.3",
-          points: 10,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -1090,7 +1040,6 @@
         },
         {
           id: "6.4",
-          points: 5,
           kind: "explanation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -1110,7 +1059,6 @@
         },
         {
           id: "6.5",
-          points: 5,
           kind: "derivation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -1131,7 +1079,6 @@
         },
         {
           id: "6.6",
-          points: 5,
           kind: "mcq",
           requirement: "Reasoning is not required.",
           prompt: [
@@ -1147,7 +1094,6 @@
         },
         {
           id: "6.7",
-          points: 5,
           kind: "coding",
           requirement: "Do not use scipy or any loop. Your implementation must not overflow.",
           prompt: [
@@ -1193,8 +1139,7 @@
       difficulty: "Easy",
       minutes: 45,
       overview: [
-        "Bayes' rule is named explicitly in the USAAIO syllabus, and it is the one piece of probability that most reliably produces answers people find counterintuitive. A test that is right 99% of the time can still be wrong most of the time it fires.",
-        "This problem works that computation carefully, then builds the Naive Bayes classifier on top of it and counts exactly what the naive assumption buys.",
+        "Apply Bayes' rule to a screening test, then build a Naive Bayes classifier and count what its independence assumption buys you.",
       ],
       setup: [
         { p: "A screening test for a disease $D$ has the following properties:" },
@@ -1209,7 +1154,6 @@
       parts: [
         {
           id: "7.1",
-          points: 5,
           kind: "mcq",
           requirement: "Reasoning is not required.",
           prompt: [
@@ -1230,7 +1174,6 @@
         },
         {
           id: "7.2",
-          points: 5,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -1251,7 +1194,6 @@
         },
         {
           id: "7.3",
-          points: 5,
           kind: "explanation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -1278,7 +1220,6 @@
         },
         {
           id: "7.4",
-          points: 5,
           kind: "computation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -1299,7 +1240,6 @@
         },
         {
           id: "7.5",
-          points: 5,
           kind: "derivation",
           requirement: "Reasoning is required. Coding is not needed.",
           prompt: [
@@ -1320,7 +1260,6 @@
         },
         {
           id: "7.6",
-          points: 5,
           kind: "computation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -1342,7 +1281,6 @@
         },
         {
           id: "7.7",
-          points: 5,
           kind: "explanation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -1369,7 +1307,6 @@
         },
         {
           id: "7.8",
-          points: 5,
           kind: "mcq",
           requirement: "Reasoning is not required.",
           prompt: [
@@ -1406,8 +1343,7 @@
       difficulty: "Medium",
       minutes: 45,
       overview: [
-        "Maximum likelihood is the bridge between probability and the loss functions you actually minimize. Once you can write down a likelihood, the loss is not a design choice — it is forced on you.",
-        "This problem derives the Gaussian and Bernoulli estimators from scratch, exposes the bias hiding in the variance estimate, and closes the loop by showing that least squares is maximum likelihood under Gaussian noise.",
+        "Derive the maximum likelihood estimators for a Gaussian and a Bernoulli, show the variance estimate is biased, and connect least squares to Gaussian noise.",
       ],
       setup: [
         { p: "Let $x_0, \\dots, x_{n-1}$ be i.i.d. samples from a distribution with mean $\\mu$ and variance $\\sigma^2$. Write the sample mean and the maximum-likelihood variance as" },
@@ -1418,7 +1354,6 @@
       parts: [
         {
           id: "8.1",
-          points: 5,
           kind: "mcq",
           requirement: "Reasoning is not required.",
           prompt: [
@@ -1435,7 +1370,6 @@
         },
         {
           id: "8.2",
-          points: 5,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -1460,7 +1394,6 @@
         },
         {
           id: "8.3",
-          points: 10,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -1490,7 +1423,6 @@
         },
         {
           id: "8.4",
-          points: 5,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -1516,7 +1448,6 @@
         },
         {
           id: "8.5",
-          points: 5,
           kind: "explanation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -1536,7 +1467,6 @@
         },
         {
           id: "8.6",
-          points: 5,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -1555,7 +1485,6 @@
         },
         {
           id: "8.7",
-          points: 5,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -1579,7 +1508,6 @@
         },
         {
           id: "8.8",
-          points: 5,
           kind: "coding",
           requirement: "Do not use np.var, np.std, or np.mean. Do not use any loop.",
           prompt: [
@@ -1622,8 +1550,7 @@
       difficulty: "Hard",
       minutes: 50,
       overview: [
-        "Hoeffding's inequality is named explicitly in the USAAIO syllabus, and it is the tool that turns \"my model scored 92% on the test set\" into a defensible claim about future data.",
-        "This problem applies the bound numerically, inverts it into a sample-size requirement, and then extends it with a union bound to explain why searching over more models demands more data.",
+        "Bound the gap between test error and true error, invert the bound to size a test set, then extend it with a union bound over many candidate models.",
       ],
       setup: [
         { p: "Hoeffding's inequality states that if $Z_0, \\dots, Z_{n-1}$ are i.i.d. with $Z_i \\in [0, 1]$ and mean $\\mu = \\mathbb{E}[Z_i]$, then for any $\\varepsilon > 0$," },
@@ -1633,7 +1560,6 @@
       parts: [
         {
           id: "9.1",
-          points: 5,
           kind: "computation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -1655,7 +1581,6 @@
         },
         {
           id: "9.2",
-          points: 5,
           kind: "computation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -1675,7 +1600,6 @@
         },
         {
           id: "9.3",
-          points: 10,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -1700,7 +1624,6 @@
         },
         {
           id: "9.4",
-          points: 5,
           kind: "explanation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -1723,7 +1646,6 @@
         },
         {
           id: "9.5",
-          points: 5,
           kind: "explanation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -1747,7 +1669,6 @@
         },
         {
           id: "9.6",
-          points: 5,
           kind: "mcq",
           requirement: "Reasoning is not required.",
           prompt: [
@@ -1774,7 +1695,6 @@
         },
         {
           id: "9.7",
-          points: 5,
           kind: "coding",
           requirement: "Do not use any explicit Python loop over the trials.",
           prompt: [
@@ -1823,8 +1743,7 @@
       difficulty: "Medium",
       minutes: 50,
       overview: [
-        "The syllabus lists convex optimization explicitly, and gradient descent is the one algorithm contestants are expected to reason about quantitatively rather than merely invoke.",
-        "This problem establishes what convexity guarantees, derives the exact range of step sizes that converge on a quadratic, and shows how the condition number sets the speed.",
+        "Prove a convex function has no bad local minima, derive the exact step sizes that converge on a quadratic, and tie the speed to the condition number.",
       ],
       setup: [
         { p: "A function $f : \\mathbb{R}^d \\to \\mathbb{R}$ is convex if for all $x, y$ and all $t \\in [0,1]$," },
@@ -1835,7 +1754,6 @@
       parts: [
         {
           id: "10.1",
-          points: 5,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [{ p: "Prove that for a convex $f$, every local minimum is a global minimum." }],
@@ -1855,7 +1773,6 @@
         },
         {
           id: "10.2",
-          points: 5,
           kind: "derivation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -1874,7 +1791,6 @@
         },
         {
           id: "10.3",
-          points: 10,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -1896,7 +1812,6 @@
         },
         {
           id: "10.4",
-          points: 5,
           kind: "derivation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -1922,7 +1837,6 @@
         },
         {
           id: "10.5",
-          points: 5,
           kind: "mcq",
           requirement: "Reasoning is not required.",
           prompt: [
@@ -1947,7 +1861,6 @@
         },
         {
           id: "10.6",
-          points: 5,
           kind: "explanation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -1978,8 +1891,7 @@
       difficulty: "Easy",
       minutes: 45,
       overview: [
-        "Least squares is the first model in the syllabus and the one whose solution you can write in closed form. That closed form is worth deriving carefully, because the same projection geometry underlies PCA, the hat matrix, and the residual analysis every contest write-up needs.",
-        "This problem derives the normal equations, proves the projection properties, and then fits a three-point dataset entirely by hand.",
+        "Derive the normal equations, prove the hat matrix is an orthogonal projection, and fit a three-point dataset entirely by hand.",
       ],
       setup: [
         { p: "Let $X \\in \\mathbb{R}^{N \\times d}$ and $y \\in \\mathbb{R}^N$. Ordinary least squares chooses" },
@@ -1989,7 +1901,6 @@
       parts: [
         {
           id: "11.1",
-          points: 5,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [{ p: "Derive the normal equations $X^\\top X \\hat{\\theta} = X^\\top y$ by setting the gradient of the objective to zero." }],
@@ -2009,7 +1920,6 @@
         },
         {
           id: "11.2",
-          points: 5,
           kind: "derivation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -2031,7 +1941,6 @@
         },
         {
           id: "11.3",
-          points: 5,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -2056,7 +1965,6 @@
         },
         {
           id: "11.4",
-          points: 5,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -2078,7 +1986,6 @@
         },
         {
           id: "11.5",
-          points: 5,
           kind: "mcq",
           requirement: "Reasoning is not required.",
           prompt: [
@@ -2098,7 +2005,6 @@
         },
         {
           id: "11.6",
-          points: 5,
           kind: "computation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -2124,7 +2030,6 @@
         },
         {
           id: "11.7",
-          points: 5,
           kind: "coding",
           requirement: "You may use np.linalg. Do not use scikit-learn and do not use any loop.",
           prompt: [
@@ -2169,8 +2074,7 @@
       difficulty: "Hard",
       minutes: 50,
       overview: [
-        "The 2026 Round 1 paper asked contestants to compare $\\ell_1$ and $\\ell_2$ regularized regression and say which produces more zero weights. Answering \"$\\ell_1$\" is worth one mark; being able to prove it is what the rest of the olympiad rewards.",
-        "This problem derives the ridge solution in closed form, reads it through the SVD to see shrinkage direction by direction, and then derives the soft-thresholding operator that makes Lasso coefficients exactly zero.",
+        "Derive the ridge solution and read it through the SVD, then derive the soft-thresholding rule that makes Lasso coefficients exactly zero.",
       ],
       setup: [
         { p: "With $X \\in \\mathbb{R}^{N \\times d}$ and $y \\in \\mathbb{R}^N$, the two regularized problems are" },
@@ -2182,7 +2086,6 @@
       parts: [
         {
           id: "12.1",
-          points: 5,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -2201,7 +2104,6 @@
         },
         {
           id: "12.2",
-          points: 10,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -2232,7 +2134,6 @@
         },
         {
           id: "12.3",
-          points: 10,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -2260,7 +2161,6 @@
         },
         {
           id: "12.4",
-          points: 5,
           kind: "mcq",
           requirement: "Reasoning is not required.",
           prompt: [
@@ -2285,7 +2185,6 @@
         },
         {
           id: "12.5",
-          points: 5,
           kind: "explanation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -2305,7 +2204,6 @@
         },
         {
           id: "12.6",
-          points: 5,
           kind: "explanation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -2325,7 +2223,6 @@
         },
         {
           id: "12.7",
-          points: 5,
           kind: "coding",
           requirement: "You may use np.linalg. Do not use scikit-learn and do not use any loop.",
           prompt: [
@@ -2378,8 +2275,7 @@
       difficulty: "Medium",
       minutes: 50,
       overview: [
-        "Logistic regression is the simplest model in the syllabus that has no closed-form solution, which makes it the standard vehicle for testing whether you can derive a gradient, check convexity, and reason about what the optimizer will actually do.",
-        "This problem derives the gradient and Hessian of the negative log-likelihood, proves convexity, and examines the one case where the optimum does not exist at all.",
+        "Derive the gradient and Hessian of logistic regression, prove the loss is convex, and show why perfectly separable data has no solution.",
       ],
       setup: [
         { p: "Given $X \\in \\mathbb{R}^{N \\times d}$ and labels $y_n \\in \\{0, 1\\}$, logistic regression models" },
@@ -2390,7 +2286,6 @@
       parts: [
         {
           id: "13.1",
-          points: 5,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -2410,7 +2305,6 @@
         },
         {
           id: "13.2",
-          points: 10,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [{ p: "Derive $\\nabla_\\theta L$ and express it in matrix form." }],
@@ -2431,7 +2325,6 @@
         },
         {
           id: "13.3",
-          points: 5,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -2454,7 +2347,6 @@
         },
         {
           id: "13.4",
-          points: 10,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -2478,7 +2370,6 @@
         },
         {
           id: "13.5",
-          points: 5,
           kind: "mcq",
           requirement: "Reasoning is not required.",
           prompt: [
@@ -2504,7 +2395,6 @@
         },
         {
           id: "13.6",
-          points: 5,
           kind: "coding",
           requirement: "Do not use scipy. Your implementation must not overflow or produce nan for large-magnitude inputs.",
           prompt: [
@@ -2515,7 +2405,8 @@
                 lines: ["import numpy as np", "", "t = np.array([-800.0, -1.0, 0.0, 1.0, 800.0])", "y = np.array([0.0, 1.0, 1.0, 0.0, 1.0])"],
               },
             },
-            { p: "Explain what goes wrong in the direct implementation $\\texttt{-y*np.log(sigmoid(t)) - (1-y)*np.log(1-sigmoid(t))}$, and write a stable version." },
+            { p: "Explain what goes wrong in the direct implementation below, and write a stable version." },
+            { code: { language: "python", lines: ["loss = -y * np.log(sigmoid(t)) - (1 - y) * np.log(1 - sigmoid(t))"] } },
           ],
           answer: [
             {
@@ -2550,8 +2441,7 @@
       difficulty: "Medium",
       minutes: 45,
       overview: [
-        "The bias-variance tradeoff is named in the syllabus and appeared as a multiple-choice question on the 2026 Round 1 paper. It is also the single most useful lens for debugging a model that is not working.",
-        "This problem derives the decomposition algebraically, then turns to the practical question of how to estimate the quantity it decomposes, including the leakage mistakes that make cross-validation lie to you.",
+        "Derive the bias-variance decomposition, then pick a sound cross-validation scheme and find the leak in a flawed one.",
       ],
       setup: [
         { p: "Assume data are generated as $y = f(x) + \\varepsilon$ with $\\mathbb{E}[\\varepsilon] = 0$, $\\operatorname{Var}[\\varepsilon] = \\sigma^2$, and $\\varepsilon$ independent of everything else." },
@@ -2561,7 +2451,6 @@
       parts: [
         {
           id: "14.1",
-          points: 10,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -2588,7 +2477,6 @@
         },
         {
           id: "14.2",
-          points: 5,
           kind: "mcq",
           requirement: "Reasoning is not required.",
           prompt: [
@@ -2618,7 +2506,6 @@
         },
         {
           id: "14.3",
-          points: 5,
           kind: "explanation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -2641,7 +2528,6 @@
         },
         {
           id: "14.4",
-          points: 5,
           kind: "explanation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -2666,7 +2552,6 @@
         },
         {
           id: "14.5",
-          points: 5,
           kind: "explanation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -2704,7 +2589,6 @@
         },
         {
           id: "14.6",
-          points: 5,
           kind: "explanation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -2735,8 +2619,7 @@
       difficulty: "Easy",
       minutes: 40,
       overview: [
-        "The 2026 Round 1 paper asked when $F_1$ is preferred over accuracy. The answer is short, but the reasoning behind it — and the arithmetic of the confusion matrix — is what lets you diagnose a classifier rather than just score it.",
-        "This problem works through a concrete confusion matrix, derives the relationships among the metrics, and connects them back to the Bayes computation of Problem 7.",
+        "Compute accuracy, precision, recall, and F1 from one confusion matrix, and show why accuracy is the wrong metric on imbalanced data.",
       ],
       setup: [
         { p: "A binary classifier is evaluated on $1000$ examples, producing the confusion matrix" },
@@ -2747,7 +2630,6 @@
       parts: [
         {
           id: "15.1",
-          points: 5,
           kind: "computation",
           requirement: "Reasoning is not required.",
           prompt: [
@@ -2769,7 +2651,6 @@
         },
         {
           id: "15.2",
-          points: 5,
           kind: "explanation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -2791,7 +2672,6 @@
         },
         {
           id: "15.3",
-          points: 5,
           kind: "computation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -2817,7 +2697,6 @@
         },
         {
           id: "15.4",
-          points: 5,
           kind: "mcq",
           requirement: "Reasoning is not required.",
           prompt: [
@@ -2844,7 +2723,6 @@
         },
         {
           id: "15.5",
-          points: 5,
           kind: "derivation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -2867,7 +2745,6 @@
         },
         {
           id: "15.6",
-          points: 5,
           kind: "explanation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -2889,7 +2766,6 @@
         },
         {
           id: "15.7",
-          points: 5,
           kind: "coding",
           requirement: "Do not use scikit-learn and do not use any loop.",
           prompt: [
@@ -2943,8 +2819,7 @@
       difficulty: "Medium",
       minutes: 45,
       overview: [
-        "The 2026 Round 1 paper set an entire $50$-point problem requiring kNN as the classifier, with the explicit hint that you should not apply it to raw data. Understanding why is the difference between a baseline score and a competitive one.",
-        "This problem examines what kNN actually computes, how $k$ trades bias for variance, and the geometric facts that make raw high-dimensional distances nearly useless.",
+        "Work out what k-nearest-neighbours costs, how k trades bias against variance, and why distances stop meaning anything in high dimensions.",
       ],
       setup: [
         { p: "The $k$-nearest-neighbours classifier stores the training set and, for a query $x$, predicts the majority label among the $k$ training points closest to $x$ under a distance metric, usually Euclidean:" },
@@ -2953,7 +2828,6 @@
       parts: [
         {
           id: "16.1",
-          points: 5,
           kind: "explanation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -2977,7 +2851,6 @@
         },
         {
           id: "16.2",
-          points: 5,
           kind: "explanation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -3000,7 +2873,6 @@
         },
         {
           id: "16.3",
-          points: 10,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -3032,7 +2904,6 @@
         },
         {
           id: "16.4",
-          points: 5,
           kind: "explanation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -3055,7 +2926,6 @@
         },
         {
           id: "16.5",
-          points: 5,
           kind: "mcq",
           requirement: "Reasoning is not required.",
           prompt: [
@@ -3085,7 +2955,6 @@
         },
         {
           id: "16.6",
-          points: 5,
           kind: "coding",
           requirement: "Do not use scikit-learn, do not use any loop, and do not use np.linalg.",
           prompt: [
@@ -3137,8 +3006,7 @@
       difficulty: "Medium",
       minutes: 45,
       overview: [
-        "Decision trees and ensemble learning are both named in the syllabus, and the quantity that drives tree construction — entropy — is the same one that reappears in cross-entropy loss and KL divergence.",
-        "This problem computes entropy and information gain by hand on a small split, proves the property that makes greedy splitting sound, and then examines why a single tree overfits and what ensembling does about it.",
+        "Compute entropy and information gain for a candidate split, prove the gain is never negative, and show how an ID column breaks the criterion.",
       ],
       setup: [
         { p: "For a node containing class proportions $p_0, \\dots, p_{C-1}$, define the entropy and the Gini impurity" },
@@ -3152,7 +3020,6 @@
       parts: [
         {
           id: "17.1",
-          points: 5,
           kind: "computation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -3176,7 +3043,6 @@
         },
         {
           id: "17.2",
-          points: 10,
           kind: "computation",
           requirement: "Reasoning is required.",
           prompt: [{ p: "Compute the information gain of the candidate split described above." }],
@@ -3203,7 +3069,6 @@
         },
         {
           id: "17.3",
-          points: 5,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [{ p: "Prove that information gain is always non-negative, and state when it equals zero." }],
@@ -3232,7 +3097,6 @@
         },
         {
           id: "17.4",
-          points: 5,
           kind: "computation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -3255,7 +3119,6 @@
         },
         {
           id: "17.5",
-          points: 5,
           kind: "explanation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -3279,7 +3142,6 @@
         },
         {
           id: "17.6",
-          points: 5,
           kind: "mcq",
           requirement: "Reasoning is not required.",
           prompt: [
@@ -3309,7 +3171,6 @@
         },
         {
           id: "17.7",
-          points: 5,
           kind: "coding",
           requirement: "Do not use scikit-learn. Do not use any loop over examples.",
           prompt: [
@@ -3357,8 +3218,7 @@
       difficulty: "Medium",
       minutes: 45,
       overview: [
-        "k-means clustering is named in the syllabus, and the 2026 Round 1 paper opened with a multiple-choice question asking contestants to recognize it as unsupervised learning. The interesting content is one level deeper: why the two alternating steps are guaranteed to terminate, and why they still find the wrong answer.",
-        "This problem proves the monotonicity that makes Lloyd's algorithm converge, works a small example by hand, and examines what the guarantee does and does not promise.",
+        "Prove both steps of Lloyd's algorithm decrease the distortion, run one iteration by hand, and explain why it still lands on the wrong clustering.",
       ],
       setup: [
         { p: "Given points $x_0, \\dots, x_{N-1} \\in \\mathbb{R}^d$, k-means seeks assignments $z_n \\in \\{0, \\dots, K-1\\}$ and centroids $\\mu_0, \\dots, \\mu_{K-1}$ minimizing the distortion" },
@@ -3374,7 +3234,6 @@
       parts: [
         {
           id: "18.1",
-          points: 5,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -3395,7 +3254,6 @@
         },
         {
           id: "18.2",
-          points: 10,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -3420,7 +3278,6 @@
         },
         {
           id: "18.3",
-          points: 5,
           kind: "explanation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -3443,7 +3300,6 @@
         },
         {
           id: "18.4",
-          points: 5,
           kind: "computation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -3470,7 +3326,6 @@
         },
         {
           id: "18.5",
-          points: 5,
           kind: "mcq",
           requirement: "Reasoning is not required.",
           prompt: [
@@ -3500,7 +3355,6 @@
         },
         {
           id: "18.6",
-          points: 5,
           kind: "coding",
           requirement: "Do not use scikit-learn. Do not use any loop over data points (a loop over the small number of iterations is fine).",
           prompt: [
@@ -3558,8 +3412,7 @@
       difficulty: "Hard",
       minutes: 50,
       overview: [
-        "PCA appears in the syllabus under unsupervised learning, and the 2026 Round 1 paper used it as the setting for a three-part problem on projections and residuals. It is also the one algorithm that ties together almost every other topic here: it is an eigenvalue problem, an SVD, a projection, and a least-squares fit, all at once.",
-        "This problem derives the first principal component two different ways and proves that they agree.",
+        "Derive the first principal component two ways, by maximizing variance and by minimizing reconstruction error, then prove the two agree.",
       ],
       setup: [
         { p: "Let $x_0, \\dots, x_{N-1} \\in \\mathbb{R}^d$ be data points that have already been centred, so $\\sum_n x_n = 0$. Collect them as the rows of $X \\in \\mathbb{R}^{N \\times d}$ and define the sample covariance" },
@@ -3569,7 +3422,6 @@
       parts: [
         {
           id: "19.1",
-          points: 5,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -3590,7 +3442,6 @@
         },
         {
           id: "19.2",
-          points: 10,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -3616,7 +3467,6 @@
         },
         {
           id: "19.3",
-          points: 10,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -3645,7 +3495,6 @@
         },
         {
           id: "19.4",
-          points: 5,
           kind: "derivation",
           requirement: "Reasoning is required. Coding is not needed.",
           prompt: [
@@ -3665,7 +3514,6 @@
         },
         {
           id: "19.5",
-          points: 5,
           kind: "mcq",
           requirement: "Reasoning is not required.",
           prompt: [
@@ -3695,7 +3543,6 @@
         },
         {
           id: "19.6",
-          points: 5,
           kind: "coding",
           requirement: "You may use np.linalg.svd. Do not use scikit-learn and do not use any loop.",
           prompt: [
@@ -3749,8 +3596,7 @@
       difficulty: "Hard",
       minutes: 55,
       overview: [
-        "The 2026 Round 1 paper devoted a $30$-point problem to building a multi-layer perceptron from scratch — counting parameters, deriving the initialization variance, and hand-setting weights so that a threshold network recognizes points inside a triangle.",
-        "This problem covers the same ground: the shapes and counts, the backward pass, the variance argument behind Xavier and He initialization, and what a network of threshold units can represent.",
+        "Count an MLP's parameters, derive the backpropagation recursions, and derive the weight initialization that keeps signal variance stable with depth.",
       ],
       setup: [
         { p: "Consider a fully connected network with $L$ layers. Layer $\\ell$ maps an input of width $n_{\\ell-1}$ to an output of width $n_\\ell$ by" },
@@ -3760,7 +3606,6 @@
       parts: [
         {
           id: "20.1",
-          points: 5,
           kind: "computation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -3785,7 +3630,6 @@
         },
         {
           id: "20.2",
-          points: 10,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -3811,7 +3655,6 @@
         },
         {
           id: "20.3",
-          points: 10,
           kind: "derivation",
           requirement: "A complete derivation is required.",
           prompt: [
@@ -3838,7 +3681,6 @@
         },
         {
           id: "20.4",
-          points: 5,
           kind: "explanation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -3861,7 +3703,6 @@
         },
         {
           id: "20.5",
-          points: 5,
           kind: "derivation",
           requirement: "Reasoning is required.",
           prompt: [
@@ -3890,7 +3731,6 @@
         },
         {
           id: "20.6",
-          points: 5,
           kind: "mcq",
           requirement: "Reasoning is not required.",
           prompt: [
@@ -3921,7 +3761,6 @@
         },
         {
           id: "20.7",
-          points: 5,
           kind: "coding",
           requirement: "Do not use torch.nn.Linear, and do not use autograd for the backward pass.",
           prompt: [

@@ -8,15 +8,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=JetBrains+Mono:wght@400;600&display=swap" />
-    <link rel="icon" type="image/svg+xml" href="../public/assets/logo.svg?v=20260730-cardtop" />
-    <link rel="stylesheet" href="../src/styles/main.css?v=20260730-cardtop" />
+    <link rel="icon" type="image/svg+xml" href="../public/assets/logo.svg?v=20260731-fixes" />
+    <link rel="stylesheet" href="../src/styles/main.css?v=20260731-fixes" />
   </head>
   <body data-page="resources" data-root="../">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <nav class="nav-shell" aria-label="Primary navigation">
-        <a class="brand" href="../dashboard/" aria-label="USAAIO Guide dashboard">
-          <img class="brand-mark" src="../public/assets/logo.svg?v=20260730-cardtop" alt="" aria-hidden="true" width="40" height="40" />
+        <a class="brand" href="../" aria-label="USAAIO Guide home">
+          <img class="brand-mark" src="../public/assets/logo.svg?v=20260731-fixes" alt="" aria-hidden="true" width="40" height="40" />
           <span><strong>USAAIO Guide</strong><small>AI Olympiad prep</small></span>
         </a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
@@ -52,12 +52,19 @@
           </section>
           <section class="split-section">
             <div class="panel accent-panel">
+              <!-- Planner is hidden for now (see SHOW_PLANNER in src/app.js). To restore it, swap the
+                   heading back to "Plan your path", uncomment the copy line and the Planner link below.
               <div class="section-heading compact">
                 <h2>Plan your path</h2>
               </div>
               <p class="muted-copy">Drag topics and problems into your own ordered plan, then work through it block by block.</p>
+              -->
+              <div class="section-heading compact">
+                <h2>Official information</h2>
+              </div>
+              <p class="muted-copy">Rules, dates, and the syllabus change year to year — check the official pages before you rely on anything here.</p>
               <div class="link-list">
-                <a href="../planner/"><span>Open the Planner</span><small>Drag-and-drop study planning, saved in this browser</small></a>
+                <!-- <a href="../planner/"><span>Open the Planner</span><small>Drag-and-drop study planning, saved in this browser</small></a> -->
                 <a href="../official/"><span>Official USAAIO pages</span><small>Rules, syllabus, past problems, and 2027 info</small></a>
               </div>
             </div>
@@ -86,13 +93,13 @@
       <div><strong>USAAIO Guide</strong><p>Facts last checked June 13, 2026.</p></div>
       <p><a href="../round1/">Start Round 1</a></p>
     </footer>
-    <script src="../content/ordering.js?v=20260730-cardtop" defer></script>
-    <script src="../content/catalog.js?v=20260730-cardtop" defer></script>
-    <script src="../content/lessons.js?v=20260730-cardtop" defer></script>
-    <script src="../content/problems.js?v=20260730-cardtop" defer></script>
-    <script src="../src/data/site-data.js?v=20260730-cardtop" defer></script>
-    <script src="../src/lib/progress.js?v=20260730-cardtop" defer></script>
-    <script src="../src/components/renderers.js?v=20260730-cardtop" defer></script>
-    <script src="../src/app.js?v=20260730-cardtop" defer></script>
+    <script src="../content/ordering.js?v=20260731-fixes" defer></script>
+    <script src="../content/catalog.js?v=20260731-fixes" defer></script>
+    <script src="../content/lessons.js?v=20260731-fixes" defer></script>
+    <script src="../content/problems.js?v=20260731-fixes" defer></script>
+    <script src="../src/data/site-data.js?v=20260731-fixes" defer></script>
+    <script src="../src/lib/progress.js?v=20260731-fixes" defer></script>
+    <script src="../src/components/renderers.js?v=20260731-fixes" defer></script>
+    <script src="../src/app.js?v=20260731-fixes" defer></script>
   </body>
 </html>

@@ -4,6 +4,10 @@
   const root = document.body.dataset.root || "";
   const params = new URLSearchParams(window.location.search);
   const notebookId = (params.get("nb") || "").replace(/[^a-z0-9-]/g, "");
+  // ?embed=1 is used by the Mock Arena, which frames this editor as its "Code"
+  // tab. It drops the site chrome AND strips the Solution cell, so a mock in
+  // progress cannot reach the answer through the IDE.
+  const EMBED = params.get("embed") === "1";
   const DRAFT_KEY = `usaaio-editor-draft-v2:${notebookId}`;
   const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
 
@@ -232,6 +236,13 @@
       type: cell.cell_type === "markdown" ? "markdown" : "code",
       source: Array.isArray(cell.source) ? cell.source.join("") : String(cell.source || ""),
     }));
+  }
+
+  // Same test renderCells() uses to spoiler-protect the solution, applied as a
+  // hard filter in embed mode. Also run over restored drafts, since a draft
+  // saved outside a mock still carries the cell.
+  function stripSolutions(list) {
+    return list.filter((cell) => !(cell.type === "markdown" && /^##\s+Solution\b/.test(cell.source.trim())));
   }
 
   /* -------------------------------- rendering ------------------------------ */
@@ -542,6 +553,13 @@
     document.title = `${meta.title || notebookId} | USAAIO Guide`;
 
     cells = loadDraft() || cellsFromNotebook(nb);
+    if (EMBED) {
+      document.body.classList.add("editor-embed");
+      // Code only. The Mock Arena renders the write-up in its own Statement
+      // tab, so repeating it here is noise — and dropping every markdown cell
+      // also removes the Solution, on top of the explicit guard.
+      cells = stripSolutions(cells).filter((cell) => cell.type === "code");
+    }
     if (els.toolbar) els.toolbar.hidden = false;
     if (els.note) els.note.hidden = false;
     renderCells();

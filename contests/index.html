@@ -2,68 +2,16 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <!-- The Contest Arena's fixed practice sets were replaced by the Mock Arena,
+         where you choose your own time limit and assemble your own set. The old
+         sets survive as one-click presets there. -->
+    <meta http-equiv="refresh" content="0; url=../mock/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Contest Arena | USAAIO Guide</title>
-    <meta name="description" content="Run timed USAAIO-style local practice sets and record checked problems." />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=JetBrains+Mono:wght@400;600&display=swap" />
-    <link rel="icon" type="image/svg+xml" href="../public/assets/logo.svg?v=20260730-cardtop" />
-    <link rel="stylesheet" href="../src/styles/main.css?v=20260730-cardtop" />
+    <title>Moved to Mock Arena | USAAIO Guide</title>
+    <link rel="canonical" href="../mock/" />
   </head>
-  <body data-page="contests" data-root="../">
-    <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header">
-      <nav class="nav-shell" aria-label="Primary navigation">
-        <a class="brand" href="../dashboard/" aria-label="USAAIO Guide dashboard">
-          <img class="brand-mark" src="../public/assets/logo.svg?v=20260730-cardtop" alt="" aria-hidden="true" width="40" height="40" />
-          <span><strong>USAAIO Guide</strong><small>AI Olympiad prep</small></span>
-        </a>
-        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
-          <span class="sr-only">Toggle navigation</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
-        </button>
-        <div class="nav-links" id="site-menu"></div>
-      </nav>
-    </header>
-    <main id="main">
-      <section class="page-hero compact" aria-labelledby="contests-title">
-        <div>
-          <p class="eyebrow">Contest Arena</p>
-          <h1 id="contests-title">Timed local practice sets.</h1>
-          <p>Start a timer, check completed problems, and record attempts in this browser.</p>
-        </div>
-        <a class="button button-primary" href="../problems/">Problem Bank</a>
-      </section>
-      <section class="page-shell">
-        <section class="split-section">
-          <div class="panel">
-            <div class="section-heading compact">
-              <h2>Practice sets</h2>
-            </div>
-            <div class="contest-arena" id="contestArena"></div>
-          </div>
-          <div class="panel">
-            <div class="section-heading compact">
-              <h2>Scratchpad</h2>
-            </div>
-            <textarea class="scratchpad" id="scratchpadInput" rows="16" placeholder="Record time splits, stuck points, shape bugs, and corrections..."></textarea>
-            <p class="helper-text" id="scratchpadSaved">Saved locally in this browser.</p>
-          </div>
-        </section>
-      </section>
-    </main>
-    <footer class="site-footer">
-      <div><strong>USAAIO Guide</strong><p>Record checked problems only after reviewing your work honestly.</p></div>
-      <p><a href="../dashboard/">View dashboard</a></p>
-    </footer>
-    <script src="../content/ordering.js?v=20260730-cardtop" defer></script>
-    <script src="../content/catalog.js?v=20260730-cardtop" defer></script>
-    <script src="../content/lessons.js?v=20260730-cardtop" defer></script>
-    <script src="../content/problems.js?v=20260730-cardtop" defer></script>
-    <script src="../src/data/site-data.js?v=20260730-cardtop" defer></script>
-    <script src="../src/lib/progress.js?v=20260730-cardtop" defer></script>
-    <script src="../src/components/renderers.js?v=20260730-cardtop" defer></script>
-    <script src="../src/app.js?v=20260730-cardtop" defer></script>
+  <body>
+    <p>The Contest Arena is now the <a href="../mock/">Mock Arena</a> — set your own time limit and build your own timed set.</p>
+    <script>window.location.replace("../mock/");</script>
   </body>
 </html>

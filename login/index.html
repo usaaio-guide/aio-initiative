@@ -2,13 +2,16 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="refresh" content="0; url=../dashboard/" />
+    <!-- Redirect stub for the removed sign-in route. This used to forward to
+         ../dashboard/, but the Dashboard is hidden for now (see SHOW_DASHBOARD
+         in src/app.js), so it forwards to the site root instead. -->
+    <meta http-equiv="refresh" content="0; url=../" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Moved to Dashboard | USAAIO Guide</title>
-    <link rel="canonical" href="../dashboard/" />
+    <title>Moved | USAAIO Guide</title>
+    <link rel="canonical" href="../" />
   </head>
   <body>
-    <p>Local sign-in was removed. Progress is tracked in this browser on the <a href="../dashboard/">Dashboard</a>.</p>
-    <script>window.location.replace("../dashboard/");</script>
+    <p>Local sign-in was removed. Progress is tracked in this browser — head back to the <a href="../">USAAIO Guide home page</a>.</p>
+    <script>window.location.replace("../");</script>
   </body>
 </html>

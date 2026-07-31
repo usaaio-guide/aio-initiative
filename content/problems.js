@@ -13,7 +13,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (pandas data cleaning + summary statistics). Every USAAIO notebook problem starts the same way: before you model anything, you check that the data actually says what you think it says. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Pandas data cleaning + summary statistics. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. The evaluation cell checks all three answers (floats are checked with a small tolerance). All three must be correct to pass."
       },
       {
@@ -29,7 +29,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (exploratory data analysis with pandas (correlation, group comparison)). USAAIO graders reward notebooks that *explain* their findings, not just print them. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Exploratory data analysis with pandas (correlation, group comparison). Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. The evaluation cell recomputes the ground truth and checks all three answers (floats with tolerance)."
       },
       {
@@ -45,7 +45,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (core Python: dicts, loops, comprehensions (no pandas)). Fast, correct plain-Python data wrangling is the skill that keeps you moving when a contest dataset arrives as raw records instead of a tidy table. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Core Python: dicts, loops, comprehensions (no pandas). Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. The evaluation cell recomputes the ground truth independently and checks all three answers."
       },
       {
@@ -61,7 +61,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (NumPy vector arithmetic: means, norms, broadcasting (no sklearn)). Dot products, norms, and broadcasting are the atoms of every model you will ever build. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "NumPy vector arithmetic: means, norms, broadcasting (no sklearn). Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
       },
       {
@@ -77,7 +77,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (power iteration (repeated matrix-vector products + normalization)). The dominant eigenvector of a matrix is the direction the transformation stretches the most — it is the idea behind PCA, PageRank, and spectral clustering. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Power iteration (repeated matrix-vector products + normalization). Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Eigenvalue must be within 0.1% of the truth and your eigenvector must satisfy |cosine similarity| > 0.999 with the true one."
       },
       {
@@ -93,7 +93,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (normal equations / `np.linalg.solve` (no sklearn estimators)). Before gradient descent, there was a closed form: the least-squares weights solve the normal equations (XᵀX)w = Xᵀy. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Normal equations / `np.linalg.solve` (no sklearn estimators). Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test R² must reach the target shown in the evaluation cell."
       },
       {
@@ -109,7 +109,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (chain rule on matrices; verify against finite differences). Backpropagation is just the chain rule organized so every quantity keeps a sensible shape. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Chain rule on matrices; verify against finite differences. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. The evaluation cell runs a central-difference gradient check on every parameter. Maximum relative error must be below 1e-4."
       },
       {
@@ -125,7 +125,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (Bayes' rule with Gaussian likelihoods and log-probabilities). Naive Bayes is Bayes' rule turned into a classifier: model each feature as an independent Gaussian per class, then pick the class with the highest posterior. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Bayes' rule with Gaussian likelihoods and log-probabilities. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
       },
       {
@@ -141,7 +141,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (batch gradient descent on MSE (no closed form, no sklearn)). Gradient descent is calculus in motion: compute the derivative of the loss with respect to each parameter, then step downhill. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Batch gradient descent on MSE (no closed form, no sklearn). Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test R² must reach the target shown in the evaluation cell."
       },
       {
@@ -157,7 +157,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (missing-value handling, type coercion, categorical encoding, scaling). Contest datasets are rarely clean: sentinel values, numbers stored as strings, inconsistent category labels. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Missing-value handling, type coercion, categorical encoding, scaling. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
       },
       {
@@ -173,7 +173,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (pandas groupby / value_counts / boolean masks (no Python loops over rows)). A 150,000-row event log is tiny for pandas and enormous for a Python for-loop. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Pandas groupby / value_counts / boolean masks (no Python loops over rows). Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. The evaluation cell recomputes the truth and checks all four answers."
       },
       {
@@ -189,7 +189,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (any classical scikit-learn model + a validation split). The core contest loop: establish a dumb baseline, then pick a sensible model family and beat that baseline convincingly. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Any classical scikit-learn model + a validation split. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
       },
       {
@@ -205,7 +205,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (ridge (L2-regularized) linear regression). With 120 training rows and 60 correlated features, plain least squares memorizes noise and falls apart on the test set. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Ridge (L2-regularized) linear regression. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test R² must reach the target shown in the evaluation cell."
       },
       {
@@ -221,7 +221,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (sigmoid + binary cross-entropy + your own gradient descent loop). Logistic regression is the \"hello world\" of learned classifiers, and deriving its gradient is a rite of passage: for binary cross-entropy the gradient is simply `Xᵀ(σ(Xw) − y) / n` — the same form as linear regression with the sigmoid slipped in. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Sigmoid + binary cross-entropy + your own gradient descent loop. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
       },
       {
@@ -237,7 +237,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (k-nearest neighbors with feature standardization (no sklearn)). k-NN has no training phase — the data *is* the model — which makes it brutally honest about your distance metric. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "K-nearest neighbors with feature standardization (no sklearn). Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
       },
       {
@@ -253,7 +253,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (decision tree with depth tuning (sklearn allowed)). A checkerboard label pattern (with unevenly sized cells) is impossible for a linear model (accuracy ≈ 50%) but natural for a decision tree, which can carve the plane into axis-aligned cells. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Decision tree with depth tuning (sklearn allowed). Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
       },
       {
@@ -269,7 +269,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (random forest (bagging + feature subsampling)). The label here depends on *interactions* — products and XOR-style combinations of a few features — buried among dozens of decoys, with some labels flipped. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Random forest (bagging + feature subsampling). Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
       },
       {
@@ -285,7 +285,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (gradient-boosted trees for regression). Gradient boosting fits trees to the *residuals* of everything fitted so far — each tree corrects the last one's mistakes. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Gradient-boosted trees for regression. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test R² must reach the target shown in the evaluation cell."
       },
       {
@@ -301,7 +301,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (a small multilayer perceptron (sklearn MLP or PyTorch)). Two interleaved spirals are the classic proof that you need *hidden layers*: no linear boundary, and no single-feature threshold, can separate them. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "A small multilayer perceptron (sklearn MLP or PyTorch). Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
       },
       {
@@ -317,7 +317,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (train/validation discipline + model-complexity selection). You get a *small* training set, a proper validation set, and a menu of model complexities that runs from underfit to badly overfit. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Train/validation discipline + model-complexity selection. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test R² must reach the target shown in the evaluation cell."
       },
       {
@@ -333,7 +333,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (full contest workflow: clean → validate → model → predict). This is a dress rehearsal in the style of an official Round 1 task: a moderately messy tabular dataset, a binary target, and nothing telling you which model to use. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Full contest workflow: clean → validate → model → predict. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
       },
       {
@@ -349,7 +349,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (momentum / Adam optimizer implemented from scratch). Vanilla gradient descent crawls through narrow curved valleys — the gradient points across the valley, not along it. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Momentum / Adam optimizer implemented from scratch. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. The evaluation cell checks that `f(w_opt) < 0.01` (plain GD with a safe learning rate stalls far above this)."
       },
       {
@@ -365,7 +365,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (softmax attention with a causal mask, implemented in NumPy). Attention is three matrix multiplies and a softmax: scores = QKᵀ/√d, mask out the future, softmax over keys, then weight V. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Softmax attention with a causal mask, implemented in NumPy. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Max absolute difference from the reference must be below 1e-6."
       },
       {
@@ -381,7 +381,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (multi-head reshaping + KV-head sharing (GQA) in NumPy). Multi-head attention runs several attentions in parallel by reshaping the model dimension into heads. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Multi-head reshaping + KV-head sharing (GQA) in NumPy. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Max absolute difference from the reference must be below 1e-6."
       },
       {
@@ -397,7 +397,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (low-rank latent compression of keys/values (DeepSeek-style MLA) in NumPy). MLA (used by DeepSeek) attacks the KV-cache problem differently from GQA: instead of sharing heads, it stores one small **latent vector per token** and re-expands it into full keys and values on the fly. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Low-rank latent compression of keys/values (DeepSeek-style MLA) in NumPy. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Max absolute difference from the reference must be below 1e-6."
       },
       {
@@ -413,7 +413,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (kernel feature maps (elu+1) and associativity of matrix products). Softmax attention costs O(n²) because it materializes an n×n weight matrix. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Kernel feature maps (elu+1) and associativity of matrix products. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Max absolute difference from the reference (computed the slow O(n²) way, which is mathematically identical) must be below 1e-8."
       },
       {
@@ -429,7 +429,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (iterative truncated-SVD imputation (soft-impute style)). Recommender systems guess missing ratings by assuming the ratings matrix is approximately low-rank. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Iterative truncated-SVD imputation (soft-impute style). Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. RMSE over the missing entries must be below 0.5 — mean-filling scores roughly 3, so the low-rank structure has to do the work."
       },
       {
@@ -445,7 +445,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (feature normalization / momentum / Adam for badly scaled problems). This regression problem has a condition number in the tens of thousands: some feature directions are 100× steeper than others, so a learning rate small enough to be stable is far too slow for the flat directions. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Feature normalization / momentum / Adam for badly scaled problems. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test R² must reach the target shown in the evaluation cell."
       },
       {
@@ -461,7 +461,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (PCA via eigendecomposition of the covariance matrix (no sklearn PCA)). The data lives in 100 dimensions, but its structure lives in about 10 — the rest is isotropic noise. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "PCA via eigendecomposition of the covariance matrix (no sklearn PCA). Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
       },
       {
@@ -477,7 +477,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (Lloyd's algorithm + k-means++-style restarts (no sklearn KMeans)). Lloyd's algorithm is two alternating steps: assign each point to its nearest centroid, then move each centroid to the mean of its points. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Lloyd's algorithm + k-means++-style restarts (no sklearn KMeans). Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Adjusted Rand Index vs the hidden truth must be ≥ 0.75."
       },
       {
@@ -493,7 +493,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (unsupervised anomaly detection (PCA reconstruction / IsolationForest / distances)). You operate a sensor network and 3% of the readings are faulty — but nobody labeled which ones. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Unsupervised anomaly detection (PCA reconstruction / IsolationForest / distances). Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. F1 score on the anomaly class must be ≥ 0.6."
       },
       {
@@ -509,7 +509,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (implementing convolution, ReLU, and max-pooling with NumPy). Before you trust `nn.Conv2d`, build it once: slide each kernel over the image, take the dot product at every location, apply ReLU, then downsample with 2×2 max-pooling. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Implementing convolution, ReLU, and max-pooling with NumPy. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. The evaluation cell computes the exact reference result with an independent implementation and requires agreement to within 1e-6."
       },
       {
@@ -525,7 +525,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (data augmentation (random shifts) for distribution shift). A model that only ever saw centered objects falls apart when the camera drifts. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Data augmentation (random shifts) for distribution shift. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
       },
       {
@@ -541,7 +541,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (implementing the sin/cos positional-encoding formula from the paper). Attention is permutation-invariant — without positional information a transformer cannot tell \"dog bites man\" from \"man bites dog\". Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Implementing the sin/cos positional-encoding formula from the paper. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Max absolute difference from the reference matrix must be below 1e-9."
       },
       {
@@ -557,7 +557,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (class imbalance handling + decision-threshold tuning for F1). With 5% positives, predicting \"all negative\" scores 95% accuracy and catches zero fraud — which is why this problem grades you on **F1 score** instead. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Class imbalance handling + decision-threshold tuning for F1. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. The evaluation cell reports precision, recall, and F1 on the test set; F1 must reach the target. Accuracy is shown only to make a point."
       },
       {
@@ -573,7 +573,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (an autoencoder (PyTorch) or linear bottleneck; score = reconstruction error). An autoencoder squeezed through a narrow bottleneck can only reconstruct what it has learned to represent — feed it something unlike its training data and the reconstruction error spikes. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "An autoencoder (PyTorch) or linear bottleneck; score = reconstruction error. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. ROC-AUC of your scores against the hidden flags must be ≥ 0.85."
       },
       {
@@ -589,7 +589,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (the perceptron learning rule, implemented from scratch). The perceptron is the ancestor of every neural network: predict with `sign(w·x + b)`, and whenever you misclassify, nudge the weights toward the mistake: `w += y·x`. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "The perceptron learning rule, implemented from scratch. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
       },
       {
@@ -605,7 +605,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (Pipeline + ColumnTransformer (imputation, encoding, scaling in one object)). Real sklearn craft is packaging every preprocessing step into a single `Pipeline` so that imputation and encoding are fit on training folds only — no leakage, no train/test mismatch bugs. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Pipeline + ColumnTransformer (imputation, encoding, scaling in one object). Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
       },
       {
@@ -621,7 +621,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (torch tensors, `nn.Sequential`, an optimizer, and a training loop). The PyTorch training loop — forward, loss, `backward()`, `step()`, `zero_grad()` — is the heartbeat of modern ML. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Torch tensors, `nn.Sequential`, an optimizer, and a training loop. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test R² must reach the target shown in the evaluation cell."
       },
       {
@@ -637,7 +637,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (time-boxed workflow: majority baseline → simple model → one upgrade). Contest scoring rewards a working submission over a brilliant idea that never runs. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Time-boxed workflow: majority baseline → simple model → one upgrade. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
       },
       {
@@ -653,7 +653,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (a NumPy MLP with hand-written forward and backward passes). Round 2 expects you to *write* backpropagation, not just call it. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "A NumPy MLP with hand-written forward and backward passes. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
       },
       {
@@ -669,7 +669,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (TF-IDF / bag-of-n-grams + linear classifier). Bag-of-words sentiment works until someone writes \"not good\". Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "TF-IDF / bag-of-n-grams + linear classifier. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
       },
       {
@@ -685,7 +685,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (entropy & mutual information estimation via histogram binning). Correlation only sees straight lines. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Entropy & mutual information estimation via histogram binning. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
       },
       {
@@ -701,7 +701,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (metric/contrastive embedding + nearest-neighbor classification). Contrastive learning doesn't predict labels directly — it learns an *embedding* where same-class points sit close together and different-class points are pushed apart. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Metric/contrastive embedding + nearest-neighbor classification. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
       },
       {
@@ -717,7 +717,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (a small ResNet-style CNN (residual blocks) in PyTorch). Residual connections let gradients skip through deep stacks, which is why every modern CNN is built from residual blocks. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "A small ResNet-style CNN (residual blocks) in PyTorch. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
       },
       {
@@ -733,7 +733,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (a small CNN (PyTorch) — or a well-tuned MLP — on synthetic images). Your model must recognize three shapes — filled squares, hollow diamonds, and plus-signs — drawn at random positions in noisy 16×16 images. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "A small CNN (PyTorch) — or a well-tuned MLP — on synthetic images. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
       },
       {
@@ -749,7 +749,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (causal language modeling on synthetic sequences (PyTorch), or careful context analysis). This synthetic language has a twist: the next token is determined (85% of the time) by the token **three positions back**, not the most recent one. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Causal language modeling on synthetic sequences (PyTorch), or careful context analysis. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell (~0.86 is optimal)."
       },
       {
@@ -765,7 +765,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (a small sequence model (transformer encoder / embedding pooling) in PyTorch). A transformer classifier has to aggregate evidence scattered across a sequence — here, literally counting: a sequence is positive exactly when the token `7` appears **three or more times** among its 20 tokens. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "A small sequence model (transformer encoder / embedding pooling) in PyTorch. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
       },
       {
@@ -781,7 +781,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (coordinate regression / detection on images). Detection is regression: instead of naming what is in the image, output *where* it is. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Coordinate regression / detection on images. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Mean Euclidean error over the test set must be below 1.5 pixels."
       },
       {
@@ -797,7 +797,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (the Expectation-Maximization algorithm with full covariances (NumPy)). A generative model asks: what process could have *produced* this data? Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "The Expectation-Maximization algorithm with full covariances (NumPy). Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Adjusted Rand Index vs the hidden truth must be ≥ 0.70."
       },
       {
@@ -813,7 +813,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (n-gram counts with backoff (or a tiny neural LM) at character level). Every generative language model — GPT included — is at heart a next-token predictor. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "N-gram counts with backoff (or a tiny neural LM) at character level. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Next-character accuracy must reach the target shown in the evaluation cell."
       },
       {
@@ -829,7 +829,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (cross-validation over model complexity (degree × regularization grid)). Bias–variance is not a slogan, it's a curve you can plot: as complexity grows, training error falls forever while cross-validation error falls, bottoms out, and climbs. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Cross-validation over model complexity (degree × regularization grid). Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test R² must reach the target shown in the evaluation cell."
       },
       {
@@ -845,7 +845,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (local (windowed) causal attention masks in NumPy). Mistral, Gemma, and most long-context models restrict attention to a sliding window: each token attends to itself and the previous W−1 tokens only, cutting cost from O(n²) to O(n·W). Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Local (windowed) causal attention masks in NumPy. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Max absolute difference from the reference must be below 1e-6."
       },
       {
@@ -861,7 +861,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (tabular Q-learning with epsilon-greedy exploration). Q-learning learns action values purely from experience: act, observe reward and next state, and pull `Q[s, a]` toward `r + γ·max Q[s', ·]`. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Tabular Q-learning with epsilon-greedy exploration. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. The evaluation cell runs your greedy policy for 300 fresh episodes and requires an average return ≥ 5.0 (the optimal policy scores ≈ 8; random scores ≈ −15)."
       },
       {
@@ -877,7 +877,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (feature fusion: combine image and tabular inputs in one model). Each sample is a product listing with a photo *and* a spec sheet, and the label needs **both**: it encodes the shape in the image and whether the specs pass a quality rule. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Feature fusion: combine image and tabular inputs in one model. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
       },
       {
@@ -893,7 +893,7 @@
               "Implementation",
               "Notebook"
           ],
-          "prompt": "Notebook problem (neighborhood feature propagation (the core GNN operation) + a classifier). The core GNN idea fits in one line: replace each node's features with an average over its neighborhood, and repeat. Open it to edit and run the notebook right in your browser (or download the .ipynb for Colab), write your solution in the marked cell, and run the evaluation cell to grade yourself.",
+          "prompt": "Neighborhood feature propagation (the core GNN operation) + a classifier. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
           "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
       },
       {
@@ -909,7 +909,7 @@
               "Multi-part",
               "Includes code"
           ],
-          "prompt": "Theory problem in the official USAAIO format: 9 parts worth 45 points total, each with its own grading instruction. Almost every model in the syllabus reduces, somewhere inside, to projecting a data vector onto a direction and asking how much is left over. PCA, linear regression, and cosine similarity between embeddings are all the same two lines of algebra applied to different objects. Reveal the worked solution one part at a time, or download the whole problem as an .ipynb.",
+          "prompt": "Project a vector onto a direction by hand, prove the leftover residual is orthogonal to it, and write the same computation as vectorized NumPy. 9 parts, each with its own grading instruction. Solutions revealed part by part.",
           "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
       },
       {
@@ -925,7 +925,7 @@
               "Multi-part",
               "Includes code"
           ],
-          "prompt": "Theory problem in the official USAAIO format: 8 parts worth 45 points total, each with its own grading instruction. A matrix is not a grid of numbers you memorize — it is a recipe for a linear map, and you can read the recipe off the map. This problem starts from a map described in words, recovers the matrix, and then takes it apart into the smallest possible pile of rank-one pieces. Reveal the worked solution one part at a time, or download the whole problem as an .ipynb.",
+          "prompt": "Recover a matrix from the linear map it performs, find its rank and null space, and split it into the fewest possible rank-one pieces. 8 parts, each with its own grading instruction. Solutions revealed part by part.",
           "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
       },
       {
@@ -940,7 +940,7 @@
               "Round 1",
               "Multi-part"
           ],
-          "prompt": "Theory problem in the official USAAIO format: 8 parts worth 45 points total, each with its own grading instruction. Symmetric matrices are everywhere in machine learning: covariance matrices, Gram matrices of embeddings, Hessians of losses, and the similarity matrix $S = WW^\\top$ from the 2026 Round 1 paper are all symmetric. The spectral theorem says every one of them is secretly a diagonal matrix wearing a rotation. Reveal the worked solution one part at a time, or download the whole problem as an .ipynb.",
+          "prompt": "Diagonalize a small symmetric matrix by hand, prove its eigenvectors are orthogonal, and derive how fast power iteration converges. 8 parts, each with its own grading instruction. Solutions revealed part by part.",
           "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
       },
       {
@@ -956,7 +956,7 @@
               "Multi-part",
               "Includes code"
           ],
-          "prompt": "Theory problem in the official USAAIO format: 8 parts worth 50 points total, each with its own grading instruction. The 2026 Round 1 paper spent fifteen parts on one idea: a token-similarity matrix $S = WW^\\top$ that looks like it needs $N^2$ numbers can be reconstructed almost exactly from $rN$ numbers, and the SVD tells you which $r$ directions to keep. Reveal the worked solution one part at a time, or download the whole problem as an .ipynb.",
+          "prompt": "Link the SVD of an embedding matrix to the eigenvalues of its similarity matrix, then derive the best low-rank approximation and its exact error. 8 parts, each with its own grading instruction. Solutions revealed part by part.",
           "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
       },
       {
@@ -972,7 +972,7 @@
               "Multi-part",
               "Includes code"
           ],
-          "prompt": "Theory problem in the official USAAIO format: 8 parts worth 45 points total, each with its own grading instruction. Every training loop is one gradient formula repeated a few million times. The 2026 Round 1 paper tested this directly: derive $\\frac{d}{dx}\\tanh x$ by hand, then implement the gradient of the mean squared error with no loops, no autograd, and no linear-algebra helpers. Reveal the worked solution one part at a time, or download the whole problem as an .ipynb.",
+          "prompt": "Differentiate tanh and the sigmoid, derive the gradient and Hessian of the mean squared error, then implement that gradient with no loops and no np.linalg. 8 parts, each with its own grading instruction. Solutions revealed part by part.",
           "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
       },
       {
@@ -988,7 +988,7 @@
               "Multi-part",
               "Includes code"
           ],
-          "prompt": "Theory problem in the official USAAIO format: 7 parts worth 45 points total, each with its own grading instruction. Softmax followed by cross-entropy is the last two layers of nearly every classifier in the syllabus, and the gradient of the pair collapses to something startlingly simple: $\\hat{p} - y$. That collapse is not a coincidence, and deriving it is a standard olympiad request. Reveal the worked solution one part at a time, or download the whole problem as an .ipynb.",
+          "prompt": "Derive the softmax Jacobian, show that softmax with cross-entropy collapses to predicted minus actual, and write a softmax that cannot overflow. 7 parts, each with its own grading instruction. Solutions revealed part by part.",
           "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
       },
       {
@@ -1003,7 +1003,7 @@
               "Round 1",
               "Multi-part"
           ],
-          "prompt": "Theory problem in the official USAAIO format: 8 parts worth 40 points total, each with its own grading instruction. Bayes' rule is named explicitly in the USAAIO syllabus, and it is the one piece of probability that most reliably produces answers people find counterintuitive. A test that is right 99% of the time can still be wrong most of the time it fires. Reveal the worked solution one part at a time, or download the whole problem as an .ipynb.",
+          "prompt": "Apply Bayes' rule to a screening test, then build a Naive Bayes classifier and count what its independence assumption buys you. 8 parts, each with its own grading instruction. Solutions revealed part by part.",
           "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
       },
       {
@@ -1019,7 +1019,7 @@
               "Multi-part",
               "Includes code"
           ],
-          "prompt": "Theory problem in the official USAAIO format: 8 parts worth 45 points total, each with its own grading instruction. Maximum likelihood is the bridge between probability and the loss functions you actually minimize. Once you can write down a likelihood, the loss is not a design choice — it is forced on you. Reveal the worked solution one part at a time, or download the whole problem as an .ipynb.",
+          "prompt": "Derive the maximum likelihood estimators for a Gaussian and a Bernoulli, show the variance estimate is biased, and connect least squares to Gaussian noise. 8 parts, each with its own grading instruction. Solutions revealed part by part.",
           "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
       },
       {
@@ -1035,7 +1035,7 @@
               "Multi-part",
               "Includes code"
           ],
-          "prompt": "Theory problem in the official USAAIO format: 7 parts worth 40 points total, each with its own grading instruction. Hoeffding's inequality is named explicitly in the USAAIO syllabus, and it is the tool that turns \"my model scored 92% on the test set\" into a defensible claim about future data. Reveal the worked solution one part at a time, or download the whole problem as an .ipynb.",
+          "prompt": "Bound the gap between test error and true error, invert the bound to size a test set, then extend it with a union bound over many candidate models. 7 parts, each with its own grading instruction. Solutions revealed part by part.",
           "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
       },
       {
@@ -1050,7 +1050,7 @@
               "Round 2",
               "Multi-part"
           ],
-          "prompt": "Theory problem in the official USAAIO format: 6 parts worth 35 points total, each with its own grading instruction. The syllabus lists convex optimization explicitly, and gradient descent is the one algorithm contestants are expected to reason about quantitatively rather than merely invoke. Reveal the worked solution one part at a time, or download the whole problem as an .ipynb.",
+          "prompt": "Prove a convex function has no bad local minima, derive the exact step sizes that converge on a quadratic, and tie the speed to the condition number. 6 parts, each with its own grading instruction. Solutions revealed part by part.",
           "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
       },
       {
@@ -1066,7 +1066,7 @@
               "Multi-part",
               "Includes code"
           ],
-          "prompt": "Theory problem in the official USAAIO format: 7 parts worth 35 points total, each with its own grading instruction. Least squares is the first model in the syllabus and the one whose solution you can write in closed form. That closed form is worth deriving carefully, because the same projection geometry underlies PCA, the hat matrix, and the residual analysis every contest write-up needs. Reveal the worked solution one part at a time, or download the whole problem as an .ipynb.",
+          "prompt": "Derive the normal equations, prove the hat matrix is an orthogonal projection, and fit a three-point dataset entirely by hand. 7 parts, each with its own grading instruction. Solutions revealed part by part.",
           "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
       },
       {
@@ -1082,7 +1082,7 @@
               "Multi-part",
               "Includes code"
           ],
-          "prompt": "Theory problem in the official USAAIO format: 7 parts worth 45 points total, each with its own grading instruction. The 2026 Round 1 paper asked contestants to compare $\\ell_1$ and $\\ell_2$ regularized regression and say which produces more zero weights. Answering \"$\\ell_1$\" is worth one mark; being able to prove it is what the rest of the olympiad rewards. Reveal the worked solution one part at a time, or download the whole problem as an .ipynb.",
+          "prompt": "Derive the ridge solution and read it through the SVD, then derive the soft-thresholding rule that makes Lasso coefficients exactly zero. 7 parts, each with its own grading instruction. Solutions revealed part by part.",
           "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
       },
       {
@@ -1098,7 +1098,7 @@
               "Multi-part",
               "Includes code"
           ],
-          "prompt": "Theory problem in the official USAAIO format: 6 parts worth 40 points total, each with its own grading instruction. Logistic regression is the simplest model in the syllabus that has no closed-form solution, which makes it the standard vehicle for testing whether you can derive a gradient, check convexity, and reason about what the optimizer will actually do. Reveal the worked solution one part at a time, or download the whole problem as an .ipynb.",
+          "prompt": "Derive the gradient and Hessian of logistic regression, prove the loss is convex, and show why perfectly separable data has no solution. 6 parts, each with its own grading instruction. Solutions revealed part by part.",
           "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
       },
       {
@@ -1113,7 +1113,7 @@
               "Round 2",
               "Multi-part"
           ],
-          "prompt": "Theory problem in the official USAAIO format: 6 parts worth 35 points total, each with its own grading instruction. The bias-variance tradeoff is named in the syllabus and appeared as a multiple-choice question on the 2026 Round 1 paper. It is also the single most useful lens for debugging a model that is not working. Reveal the worked solution one part at a time, or download the whole problem as an .ipynb.",
+          "prompt": "Derive the bias-variance decomposition, then pick a sound cross-validation scheme and find the leak in a flawed one. 6 parts, each with its own grading instruction. Solutions revealed part by part.",
           "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
       },
       {
@@ -1129,7 +1129,7 @@
               "Multi-part",
               "Includes code"
           ],
-          "prompt": "Theory problem in the official USAAIO format: 7 parts worth 35 points total, each with its own grading instruction. The 2026 Round 1 paper asked when $F_1$ is preferred over accuracy. The answer is short, but the reasoning behind it — and the arithmetic of the confusion matrix — is what lets you diagnose a classifier rather than just score it. Reveal the worked solution one part at a time, or download the whole problem as an .ipynb.",
+          "prompt": "Compute accuracy, precision, recall, and F1 from one confusion matrix, and show why accuracy is the wrong metric on imbalanced data. 7 parts, each with its own grading instruction. Solutions revealed part by part.",
           "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
       },
       {
@@ -1145,7 +1145,7 @@
               "Multi-part",
               "Includes code"
           ],
-          "prompt": "Theory problem in the official USAAIO format: 6 parts worth 35 points total, each with its own grading instruction. The 2026 Round 1 paper set an entire $50$-point problem requiring kNN as the classifier, with the explicit hint that you should not apply it to raw data. Understanding why is the difference between a baseline score and a competitive one. Reveal the worked solution one part at a time, or download the whole problem as an .ipynb.",
+          "prompt": "Work out what k-nearest-neighbours costs, how k trades bias against variance, and why distances stop meaning anything in high dimensions. 6 parts, each with its own grading instruction. Solutions revealed part by part.",
           "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
       },
       {
@@ -1161,7 +1161,7 @@
               "Multi-part",
               "Includes code"
           ],
-          "prompt": "Theory problem in the official USAAIO format: 7 parts worth 40 points total, each with its own grading instruction. Decision trees and ensemble learning are both named in the syllabus, and the quantity that drives tree construction — entropy — is the same one that reappears in cross-entropy loss and KL divergence. Reveal the worked solution one part at a time, or download the whole problem as an .ipynb.",
+          "prompt": "Compute entropy and information gain for a candidate split, prove the gain is never negative, and show how an ID column breaks the criterion. 7 parts, each with its own grading instruction. Solutions revealed part by part.",
           "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
       },
       {
@@ -1177,7 +1177,7 @@
               "Multi-part",
               "Includes code"
           ],
-          "prompt": "Theory problem in the official USAAIO format: 6 parts worth 35 points total, each with its own grading instruction. k-means clustering is named in the syllabus, and the 2026 Round 1 paper opened with a multiple-choice question asking contestants to recognize it as unsupervised learning. The interesting content is one level deeper: why the two alternating steps are guaranteed to terminate, and why they still find the wrong answer. Reveal the worked solution one part at a time, or download the whole problem as an .ipynb.",
+          "prompt": "Prove both steps of Lloyd's algorithm decrease the distortion, run one iteration by hand, and explain why it still lands on the wrong clustering. 6 parts, each with its own grading instruction. Solutions revealed part by part.",
           "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
       },
       {
@@ -1193,7 +1193,7 @@
               "Multi-part",
               "Includes code"
           ],
-          "prompt": "Theory problem in the official USAAIO format: 6 parts worth 40 points total, each with its own grading instruction. PCA appears in the syllabus under unsupervised learning, and the 2026 Round 1 paper used it as the setting for a three-part problem on projections and residuals. It is also the one algorithm that ties together almost every other topic here: it is an eigenvalue problem, an SVD, a projection, and a least-squares fit, all at once. Reveal the worked solution one part at a time, or download the whole problem as an .ipynb.",
+          "prompt": "Derive the first principal component two ways, by maximizing variance and by minimizing reconstruction error, then prove the two agree. 6 parts, each with its own grading instruction. Solutions revealed part by part.",
           "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
       },
       {
@@ -1209,7 +1209,7 @@
               "Multi-part",
               "Includes code"
           ],
-          "prompt": "Theory problem in the official USAAIO format: 7 parts worth 45 points total, each with its own grading instruction. The 2026 Round 1 paper devoted a $30$-point problem to building a multi-layer perceptron from scratch — counting parameters, deriving the initialization variance, and hand-setting weights so that a threshold network recognizes points inside a triangle. Reveal the worked solution one part at a time, or download the whole problem as an .ipynb.",
+          "prompt": "Count an MLP's parameters, derive the backpropagation recursions, and derive the weight initialization that keeps signal variance stable with depth. 7 parts, each with its own grading instruction. Solutions revealed part by part.",
           "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
       }
   ];

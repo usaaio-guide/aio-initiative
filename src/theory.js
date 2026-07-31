@@ -133,9 +133,8 @@
   }
 
   function partHeading(part) {
-    const points = `${part.points} Point${part.points === 1 ? "" : "s"}`;
     const title = part.title ? ` ${escapeHtml(part.title)}` : "";
-    return `Part ${escapeHtml(partLabel(part))}.${title} <span class="theory-part-points">(${escapeHtml(points)})</span>`;
+    return `Part ${escapeHtml(partLabel(part))}.${title}`;
   }
 
   function renderPart(part) {
@@ -159,7 +158,6 @@
 
   function render() {
     const module = moduleLookup.get(problem.moduleId);
-    const totalPoints = problem.parts.reduce((sum, part) => sum + (part.points || 0), 0);
     const appState = storage ? storage.loadState() : { problemStatus: {} };
     const complete = (appState.problemStatus || {})[problem.id] === "complete";
 
@@ -167,7 +165,7 @@
       <header class="theory-head">
         <a class="theory-back" href="${root}problems/">← Back to Problems</a>
         <p class="theory-kicker">Theory Problem${module ? ` · ${escapeHtml(module.title)}` : ""}</p>
-        <h1>${escapeHtml(problem.title)} <span class="theory-points">(${escapeHtml(totalPoints)} Points)</span></h1>
+        <h1>${escapeHtml(problem.title)}</h1>
         <div class="theory-meta">
           <span class="problem-chip difficulty-${escapeHtml(String(problem.difficulty).toLowerCase())}">${escapeHtml(problem.difficulty)}</span>
           <span class="theory-meta-chip">${escapeHtml(problem.parts.length)} parts</span>
@@ -310,18 +308,21 @@
     };
   }
 
+  // The export is a blank worksheet: prompts plus an empty cell to work in.
+  // Solutions stay on the page behind the per-part reveal buttons so the
+  // downloaded notebook can be attempted without the answers sitting in it.
   function buildNotebook() {
     const module = moduleLookup.get(problem.moduleId);
-    const totalPoints = problem.parts.reduce((sum, part) => sum + (part.points || 0), 0);
     const cells = [];
     cellSeq = 0;
 
     cells.push(
       markdownCell(
         [
-          `# ${problem.title} (${totalPoints} Points)`,
+          `# ${problem.title}`,
           `**Theory problem** · ${problem.difficulty}${module ? ` · ${module.title}` : ""} · ${problem.parts.length} parts`,
           "Answer each part in the cell that follows its heading. Following the official USAAIO submission format, every part's number appears in a text cell in bold section format, for example `# **Part 1**`.",
+          "Worked solutions are on the problem page, revealable one part at a time.",
           ...(problem.overview || []),
           ...blocksToMarkdown(problem.setup),
         ],
@@ -335,7 +336,7 @@
       cells.push(
         markdownCell(
           [
-            `# **Part ${label}** (${part.points} Point${part.points === 1 ? "" : "s"})`,
+            `# **Part ${label}**`,
             ...blocksToMarkdown(part.prompt),
             ...(part.requirement ? [`*${part.requirement}*`] : []),
           ],
@@ -348,13 +349,6 @@
       } else {
         cells.push(markdownCell([`*Your answer for Part ${label}:*`, ""], {}, `work-${label}`));
       }
-      cells.push(
-        markdownCell(
-          [`## Solution — Part ${label}`, ...blocksToMarkdown(part.answer)],
-          { usaaio_solution: true },
-          `solution-${label}`,
-        ),
-      );
     });
 
     return {
@@ -363,7 +357,7 @@
       metadata: {
         kernelspec: { display_name: "Python 3", language: "python", name: "python3" },
         language_info: { name: "python", version: "3.x" },
-        usaaio: { problem: problem.id, title: problem.title, type: "theory", points: totalPoints },
+        usaaio: { problem: problem.id, title: problem.title, type: "theory", parts: problem.parts.length },
       },
       cells,
     };

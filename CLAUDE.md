@@ -36,7 +36,7 @@ src/app.js            -> reads all of the above, drives the page
 
 There is no module system — later scripts depend on globals set by earlier ones, so this order must be preserved on every page. `src/app.js` is a single large IIFE that queries `document.body.dataset` (`page`, `root`, `section`) to decide what to render and wires up one delegated `click`/`change`/`submit` listener for the whole app rather than per-element handlers.
 
-All `<script>`/`<link>` tags across every HTML page share one cache-busting query string (currently `?v=20260730-cardtop`). When editing any JS/CSS asset, bump this string consistently across **all** HTML files (all files under the route folders plus `index.html`), or browsers/CDNs may serve stale cached versions.
+All `<script>`/`<link>` tags across every HTML page share one cache-busting query string (currently `?v=20260731-fixes`). When editing any JS/CSS asset, bump this string consistently across **all** HTML files (all files under the route folders plus `index.html`), or browsers/CDNs may serve stale cached versions.
 
 ### Route pages, not client-side routing
 
@@ -64,11 +64,15 @@ Every entry in `content/problems.js` carries exactly one type tag, `"Coding"` or
 - **Coding** problems are the 56 auto-graded notebooks. `url` is `/editor/?nb=<id>`, backed by `notebooks/<id>.ipynb`.
 - **Theory** problems are multi-part written problems in the format of the official USAAIO papers. `url` is `/theory/?id=<id>`, backed by an entry in **`content/theory.js`**.
 
-`content/theory.js` (`window.USAAIO_THEORY`) holds each problem's `overview`, `setup`, and `parts[]`. A part has `id` ("1.1"), `points`, `kind` (`derivation` / `computation` / `mcq` / `explanation` / `coding`), a `requirement` string (the official grading instruction, e.g. "Reasoning is required."), and `prompt`/`answer` arrays of content blocks — see the schema comment at the top of the file. Inline math uses `$...$`; display math is a `{ tex }` block.
+`content/theory.js` (`window.USAAIO_THEORY`) holds each problem's `overview`, `setup`, and `parts[]`. A part has `id`, `kind` (`derivation` / `computation` / `mcq` / `explanation` / `coding`), a `requirement` string (the official grading instruction, e.g. "Reasoning is required."), and `prompt`/`answer` arrays of content blocks — see the schema comment at the top of the file. Inline math uses `$...$`; display math is a `{ tex }` block.
+
+Part ids are stored as `"<problem>.<part>"` so they stay unique across the bank, but only the trailing number is displayed and exported: part `"3.1"` renders as "Part 1". There are no point values — this bank does not score.
 
 `content/theory.js` and `src/theory.js` load **only** on `theory/index.html` (which also loads KaTeX), the same way `src/editor.js` loads only on `editor/index.html` — they are page-specific and deliberately not part of the shared script sequence. `src/theory.js` renders the parts, drives the per-part reveal-answer buttons, and builds the `.ipynb` export whose text cells use the official `# **Part N.M**` heading convention.
 
-When adding a theory problem, add it to `content/theory.js` *and* register a matching entry in `content/problems.js` with the `Theory` tag and a `/theory/?id=<id>` url; `npm run validate` checks the two stay in sync, that every part has points/requirement/prompt/answer, and that `mcq` parts actually list choices.
+When adding a theory problem, add it to `content/theory.js` *and* register a matching entry in `content/problems.js` with the `Theory` tag and a `/theory/?id=<id>` url; `npm run validate` checks the two stay in sync, that every part has a requirement/prompt/answer, and that `mcq` parts actually list choices.
+
+The `.ipynb` export is a **blank worksheet** — prompts plus an empty cell per part, with no solutions. Answers live only on the page, behind the per-part reveal buttons.
 
 To add a new module: write the `.mdx` draft (use `docs/AI_Topic_Template.md`), add an entry to `catalog.js`, add the ID to the right chapter in `ordering.js`, add a lesson entry to `lessons.js`, optionally add a `problemBank/*.problems.json` file, then run `npm run validate`.
 

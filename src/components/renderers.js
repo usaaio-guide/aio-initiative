@@ -752,53 +752,6 @@
       .join("");
   }
 
-  function renderContestArena(contests, activeContest, problems, appState) {
-    const contest = activeContest || contests[0];
-    const contestTabs = contests
-      .map(
-        (item) => `
-          <button class="tab-button ${item.id === contest.id ? "active" : ""}" type="button" data-select-contest="${escapeHtml(item.id)}">
-            ${escapeHtml(item.title)}
-          </button>
-        `,
-      )
-      .join("");
-    const contestProblems = contest.problemIds.map((id) => problems.find((problem) => problem.id === id)).filter(Boolean);
-    return `
-      <div class="tab-list">${contestTabs}</div>
-      <div class="contest-card">
-        <div class="contest-head">
-          <div>
-            <h3>${escapeHtml(contest.title)}</h3>
-            <p>${escapeHtml(contest.description)}</p>
-          </div>
-          <span class="contest-timer" id="contestTimer">${escapeHtml(contest.durationMinutes)}:00</span>
-        </div>
-        <div class="contest-actions">
-          <button class="complete-button" type="button" data-start-contest="${escapeHtml(contest.id)}">Start Timer</button>
-        </div>
-        <ol class="contest-problems">
-          ${contestProblems
-            .map((problem) => {
-              const checked = appState.problemStatus[problem.id] === "complete" ? "checked" : "";
-              return `
-                <li>
-                  <label>
-                    <input type="checkbox" data-contest-check="${escapeHtml(problem.id)}" ${checked} />
-                    <span>
-                      <strong>${escapeHtml(problem.title)}</strong>
-                      ${escapeHtml(problem.difficulty)} - ${escapeHtml(problem.prompt)}
-                    </span>
-                  </label>
-                </li>
-              `;
-            })
-            .join("")}
-        </ol>
-      </div>
-    `;
-  }
-
   function renderResources(resources) {
     return resources
       .map(
@@ -856,7 +809,6 @@
     renderPager,
     renderProblemCards,
     renderSearchResults,
-    renderContestArena,
     renderResources,
     renderSeason,
     renderChecklist,
