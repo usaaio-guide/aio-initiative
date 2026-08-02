@@ -2465,6 +2465,141 @@ body[data-page="module"] {
   font-size: 1.02em;
 }
 
+/* Inline math sits inside a sentence, so it must not add line height. Before
+   KaTeX loads it shows the raw TeX in the fallback <code>. */
+.reader-math-inline > code {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+
+.reader-math-inline .katex {
+  font-size: 1em;
+}
+
+/* --- lesson blocks --------------------------------------------------------- */
+
+.reader-subhead {
+  margin: 2rem 0 0.85rem;
+  color: var(--ink);
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+h4.reader-subhead {
+  font-size: 0.94rem;
+  color: var(--ink-2);
+}
+
+.reader-section > .reader-subhead:first-of-type {
+  margin-top: 0.4rem;
+}
+
+.reader-block-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 1.05rem;
+}
+
+.reader-block-list li::marker {
+  color: var(--brand);
+  font-weight: 700;
+}
+
+.reader-quote {
+  margin: 0 0 1.05rem;
+  border-left: 3px solid var(--brand);
+  background: var(--surface-2);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 0.85rem 1.1rem;
+}
+
+.reader-quote p:last-child {
+  margin-bottom: 0;
+}
+
+/* Tables can be wider than the column, so they scroll inside their own wrapper
+   rather than pushing the page sideways. */
+.reader-table-wrap {
+  margin: 0 0 1.15rem;
+  overflow-x: auto;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+}
+
+.reader-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.reader-table th,
+.reader-table td {
+  padding: 0.6rem 0.85rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+
+.reader-table th {
+  color: var(--ink);
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--surface-2);
+}
+
+.reader-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.reader-answer {
+  margin: 0 0 1.4rem;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.reader-answer > summary {
+  cursor: pointer;
+  padding: 0.65rem 1rem;
+  color: var(--brand);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  list-style: none;
+}
+
+.reader-answer > summary::-webkit-details-marker {
+  display: none;
+}
+
+.reader-answer > summary::before {
+  content: "Show ";
+}
+
+.reader-answer[open] > summary::before {
+  content: "Hide ";
+}
+
+.reader-answer-body {
+  padding: 0.2rem 1.15rem 1rem;
+  border-top: 1px solid var(--line-soft);
+}
+
+.reader-answer-body > *:last-child {
+  margin-bottom: 0;
+}
+
+.module-list-more {
+  color: var(--muted);
+  font-style: italic;
+}
+
 /* --- code ------------------------------------------------------------------ */
 
 .reader-code-block {

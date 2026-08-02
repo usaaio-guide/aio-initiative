@@ -9,13 +9,14 @@ USAAIO Guide: a content-first, dependency-free static site for USA AI Olympiad p
 ## Commands
 
 ```bash
-npm run dev       # serve on http://127.0.0.1:4173 via python3 -m http.server (alias: npm run serve)
-npm run validate  # run scripts/validate-content.mjs (alias: npm run check)
+npm run dev            # serve on http://127.0.0.1:4173 via python3 -m http.server (alias: npm run serve)
+npm run build:content  # regenerate ordering.js/catalog.js/lessons.js from the module Markdown
+npm run validate       # run scripts/validate-content.mjs (alias: npm run check)
 ```
 
 There is no install step, no bundler, and no test suite beyond `validate-content.mjs`. You can also just open `index.html` directly in a browser, but route-relative links work more reliably through the local server.
 
-Always run `npm run validate` after touching anything under `content/` — it is the only automated check in this repo and it catches the most common mistakes (mismatched IDs, missing files, orphaned references).
+Always run `npm run build:content` after editing a module's Markdown, then `npm run validate` after touching anything under `content/` — validation is the only automated check in this repo and it catches the most common mistakes (mismatched IDs, missing files, orphaned references).
 
 ## Architecture
 
@@ -26,7 +27,7 @@ Every route page (e.g. `index.html`, `module/index.html`, `round1/index.html`) l
 ```
 content/ordering.js   -> window.USAAIO_ORDERING
 content/catalog.js    -> window.USAAIO_CONTENT
-content/lessons.js    -> window.USAAIO_LESSONS
+content/lessons.js    -> window.USAAIO_LESSONS   (only module/ and search/ — see below)
 content/problems.js   -> window.USAAIO_PROBLEMS
 src/data/site-data.js -> window.USAAIO_SITE_DATA
 src/lib/progress.js   -> window.USAAIO_PROGRESS
@@ -34,9 +35,11 @@ src/components/renderers.js -> window.USAAIO_RENDERERS
 src/app.js            -> reads all of the above, drives the page
 ```
 
-There is no module system — later scripts depend on globals set by earlier ones, so this order must be preserved on every page. `src/app.js` is a single large IIFE that queries `document.body.dataset` (`page`, `root`, `section`) to decide what to render and wires up one delegated `click`/`change`/`submit` listener for the whole app rather than per-element handlers.
+There is no module system — later scripts depend on globals set by earlier ones, so this order must be preserved on every page.
 
-All `<script>`/`<link>` tags across every HTML page share one cache-busting query string (currently `?v=20260731-sortdiff`). When editing any JS/CSS asset, bump this string consistently across **all** HTML files (all files under the route folders plus `index.html`), or browsers/CDNs may serve stale cached versions.
+`content/lessons.js` is the exception: it holds every lesson body (~2 MB) and is loaded **only** by `module/index.html` and `search/index.html`, the two pages that read it. `app.js` therefore treats `window.USAAIO_LESSONS` as optional. Do not add it back to the other pages. `src/app.js` is a single large IIFE that queries `document.body.dataset` (`page`, `root`, `section`) to decide what to render and wires up one delegated `click`/`change`/`submit` listener for the whole app rather than per-element handlers.
+
+All `<script>`/`<link>` tags across every HTML page share one cache-busting query string (currently `?v=20260802-modules36`). When editing any JS/CSS asset, bump this string consistently across **all** HTML files (all files under the route folders plus `index.html`), or browsers/CDNs may serve stale cached versions.
 
 ### Route pages, not client-side routing
 
@@ -47,15 +50,20 @@ Each top-level folder (`dashboard/`, `planner/`, `round1/`, `round2/`, `camp/`, 
 
 When adding a new route, copy the pattern of an existing sibling page (header/nav markup, script tag block, `data-*` attributes) rather than inventing a new structure.
 
-### Content pipeline: ordering -> catalog -> lessons -> problemBank
+### Content pipeline: Markdown is the source, the JS is generated
 
-Four things must stay in sync for a module to work, and `validate-content.mjs` enforces all of them:
+The 36 modules live as Markdown under `content/1_Round_1/`, `2_Round_2/`, `3_Camp/`, `4_Advanced/`, named `<stage>.<n>-<CODE>-<slug>.md` (e.g. `2.8-RP2-contrastive-learning.md`, module id `contrastive-learning`). See `content/README.md` for the required ten-section shape.
 
-1. **`content/ordering.js`** — the source of truth for stage (Round 1/2/Camp/Advanced) -> chapter -> module ID sequence. Determines nav order, prev/next links, and section pages.
-2. **`content/catalog.js`** — flat array of module metadata (`id`, `title`, `section`, `level`, `summary`, `outcomes`, `prerequisites`, `file` pointing at the `.mdx` path). Every ID here must appear exactly once in `ordering.js`.
-3. **`content/1_Round_1/…`, `2_Round_2/…`, `3_Camp/…`, `4_Advanced/…` `.mdx` files** — human-readable lesson drafts with YAML frontmatter (`id`, `title`, ...). The frontmatter `id` must match the catalog `id`. Note: the live site does **not** compile/render these MDX files at runtime (no MDX compiler is wired up) — they exist as authoring drafts/reference; the reader page actually renders structured data from `content/lessons.js`.
-4. **`content/lessons.js`** — structured per-module lesson content (`sections` with `title`/`body`/`keyIdeas`/`steps`/`code`) actually shown by the module reader UI and indexed by global search. Every module ID in the catalog needs a matching entry here.
-5. **`content/problemBank/*.problems.json`** — optional structured practice metadata per module (`MODULE_ID` + `practice[]`), validated against `problemBank/problems.schema.json`. Separate from `content/problems.js`, which holds the local practice-problem bank and contest presets used by `problems/` and `contests/`.
+`npm run build:content` (`scripts/build-content.mjs`) parses them and **overwrites** three files. Never hand-edit these:
+
+1. **`content/ordering.js`** — stage -> chapter -> module ID sequence. Drives nav order, prev/next links, and section pages. The chapter grouping itself (`Math Foundations`, `Classical Machine Learning`, ...) is declared in the `CHAPTERS` table at the top of `build-content.mjs`; the build fails if a module is in no chapter, in two, or in another stage's chapter.
+2. **`content/catalog.js`** — flat array of module metadata (`id`, `title`, `section`, `level`, `summary`, `outcomes`, `prerequisites`, `code`, `file`). `summary` comes from the `> **Goal:**` line, `outcomes` from the Learning Outcomes list, `prerequisites` from the Markdown links in the Prerequisites section.
+3. **`content/lessons.js`** — the nine reader sections per module. Each section is `{ id, title, blocks[] }`, where a block is exactly one of `p` (paragraph), `tex` (display math), `heading`, `list`, `olist`, `table`, `quote`, `code`, or `details` (a collapsible answer). `renderers.renderBlocks` renders them in order; `escapeHtml` runs on everything, then `$...$` spans, `**bold**`, `*italic*`, `` `code` `` and `[links](...)` are reintroduced. Inline and display math are emitted as `data-tex` placeholders and typeset by `renderReaderMath` in `app.js` once KaTeX has loaded.
+
+Hand-maintained alongside them:
+
+- **`content/problems.js`** — the practice-problem bank and contest presets used by `problems/` and `contests/`. Each entry's `moduleId` must name a module in the catalog, and its stage tag (`Round 1`/`Round 2`/`Camp`/`Advanced`) must match that module's stage.
+- **`content/problemBank/*.problems.json`** — optional structured practice metadata per module (`MODULE_ID` + `practice[]`), validated against `problemBank/problems.schema.json`.
 
 ### Two kinds of problems: Coding and Theory
 
@@ -74,7 +82,7 @@ When adding a theory problem, add it to `content/theory.js` *and* register a mat
 
 The `.ipynb` export is a **blank worksheet** — prompts plus an empty cell per part, with no solutions. Answers live only on the page, behind the per-part reveal buttons.
 
-To add a new module: write the `.mdx` draft (use `docs/AI_Topic_Template.md`), add an entry to `catalog.js`, add the ID to the right chapter in `ordering.js`, add a lesson entry to `lessons.js`, optionally add a `problemBank/*.problems.json` file, then run `npm run validate`.
+To add a new module: write the `.md` file in the right stage folder following the ten-section shape in `content/README.md`, add its id to a chapter in the `CHAPTERS` table in `scripts/build-content.mjs`, optionally add a `problemBank/*.problems.json` file, then run `npm run build:content && npm run validate`.
 
 ### Client-side state (`src/lib/progress.js`)
 

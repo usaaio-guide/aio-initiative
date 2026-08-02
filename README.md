@@ -89,13 +89,13 @@ See `docs/Project_Structure.md` for more detail.
 
 ## Content Workflow
 
-1. Add or edit an `.mdx` lesson in the correct `content/` section.
-2. Update `content/catalog.js` with metadata.
-3. Update `content/ordering.js` so the lesson appears in the guide map.
-4. Add a `.problems.json` file under `content/problemBank/` if needed.
+1. Add or edit the module's `.md` file in the correct `content/` stage folder.
+2. Add its id to a chapter in the `CHAPTERS` table in `scripts/build-content.mjs`.
+3. Add a `.problems.json` file under `content/problemBank/` if needed.
+4. Run `npm run build:content` to regenerate `ordering.js`, `catalog.js`, and `lessons.js`.
 5. Run `npm run validate`.
 
-Use `docs/AI_Topic_Template.md` for new lessons.
+`content/README.md` documents the ten-section shape every module follows; `docs/AI_Topic_Template.md` is a fuller worked template.
 
 ## Implemented Guide Functions
 

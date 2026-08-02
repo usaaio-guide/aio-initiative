@@ -1,126 +1,174 @@
 (function () {
   const SECTION_ORDERING = {
     "round1": {
-        "label": "Round 1",
-        "seoTitle": "Round 1 for USA AI Olympiad",
-        "description": "The math you need, then the classical models Round 1 keeps coming back to.",
-        "path": "content/1_Round_1",
-        "route": "round1/",
-        "chapters": [
-            {
-                "name": "Math Foundations",
-                "description": "Linear algebra, matrix calculus, calculus, and probability.",
-                "items": [
-                    "vectors-matrices",
-                    "linear-transformations-eigen",
-                    "matrix-calculus",
-                    "calculus-foundations",
-                    "probability-statistics"
-                ]
-            },
-            {
-                "name": "Classical Machine Learning",
-                "description": "The supervised models you are expected to derive and implement yourself, not just call.",
-                "items": [
-                    "linear-regression",
-                    "logistic-regression",
-                    "knn",
-                    "decision-trees"
-                ]
-            },
-            {
-                "name": "Neural Networks",
-                "description": "Working up from a single perceptron to a trained multi-layer network.",
-                "items": [
-                    "neural-networks"
-                ]
-            }
-        ]
+      "label": "Round 1",
+      "seoTitle": "Round 1 for USA AI Olympiad",
+      "description": "Python and the maths behind it, then the classical models Round 1 keeps coming back to.",
+      "path": "content/1_Round_1",
+      "route": "round1/",
+      "chapters": [
+        {
+          "name": "Programming and Tooling",
+          "description": "Vectorized Python, the data stack, and enough PyTorch to build on.",
+          "items": [
+            "programming-essentials",
+            "data-handling-visualization",
+            "pytorch-essentials"
+          ]
+        },
+        {
+          "name": "Math Foundations",
+          "description": "Linear algebra and the calculus you differentiate a loss with.",
+          "items": [
+            "linear-algebra",
+            "calculus-matrix-calculus"
+          ]
+        },
+        {
+          "name": "Probability and Statistics",
+          "description": "Random variables, estimation, and reading a number off a sample honestly.",
+          "items": [
+            "probability",
+            "statistics-sampling"
+          ]
+        },
+        {
+          "name": "Classical Machine Learning",
+          "description": "Features, the supervised models you derive by hand, and unsupervised grouping.",
+          "items": [
+            "data-processing-features",
+            "supervised-learning-foundations",
+            "kernel-tree-models",
+            "clustering"
+          ]
+        },
+        {
+          "name": "Neural Networks",
+          "description": "From one perceptron to a trained convolutional network.",
+          "items": [
+            "neural-networks",
+            "model-training",
+            "convolutional-neural-networks"
+          ]
+        }
+      ]
     },
     "round2": {
-        "label": "Round 2",
-        "seoTitle": "Round 2 for USAAIO",
-        "description": "Training and evaluating models properly, then unsupervised methods, attention, and convolutions.",
-        "path": "content/2_Round_2",
-        "route": "round2/",
-        "chapters": [
-            {
-                "name": "Optimization and Evaluation",
-                "description": "How training actually works, and how to show a result is real.",
-                "items": [
-                    "calculus-optimization",
-                    "model-evaluation"
-                ]
-            },
-            {
-                "name": "Unsupervised and Representation Learning",
-                "description": "Finding structure in data that has no labels: PCA, SVD, clustering, and autoencoders.",
-                "items": [
-                    "dimensionality-reduction",
-                    "clustering",
-                    "autoencoders-representation"
-                ]
-            },
-            {
-                "name": "Attention and Transformers",
-                "description": "Scaled dot-product attention, then the transformer block assembled around it.",
-                "items": [
-                    "attention-mechanisms",
-                    "transformer-fundamentals"
-                ]
-            },
-            {
-                "name": "Vision and Implementation",
-                "description": "Convolutional networks, and enough PyTorch to build them comfortably.",
-                "items": [
-                    "convolutional-neural-networks",
-                    "pytorch-basics"
-                ]
-            }
-        ]
+      "label": "Round 2",
+      "seoTitle": "Round 2 for USAAIO",
+      "description": "Decompositions and optimization, honest evaluation, and the first attention and representation-learning machinery.",
+      "path": "content/2_Round_2",
+      "route": "round2/",
+      "chapters": [
+        {
+          "name": "Math and Optimization",
+          "description": "Matrix decompositions, and how gradient descent actually converges.",
+          "items": [
+            "advanced-linear-algebra",
+            "optimization"
+          ]
+        },
+        {
+          "name": "Machine Learning Methods",
+          "description": "Compressing features, and proving a result is real rather than lucky.",
+          "items": [
+            "dimensionality-reduction",
+            "model-evaluation"
+          ]
+        },
+        {
+          "name": "Vision and Attention",
+          "description": "Detection and segmentation, then scaled dot-product attention.",
+          "items": [
+            "computer-vision-tasks",
+            "transformer-fundamentals"
+          ]
+        },
+        {
+          "name": "Representation Learning",
+          "description": "Learning useful features without labels, by reconstruction and by comparison.",
+          "items": [
+            "representation-learning",
+            "contrastive-learning"
+          ]
+        }
+      ]
     },
     "camp": {
-        "label": "Camp",
-        "seoTitle": "USAAIO Camp Preparation",
-        "description": "Backpropagation worked out by hand, the information theory behind the losses, and how text becomes numbers.",
-        "path": "content/3_Camp",
-        "route": "camp/",
-        "chapters": [
-            {
-                "name": "Deep Learning Theory",
-                "description": "Backpropagation derived layer by layer, plus the information theory sitting behind the losses.",
-                "items": [
-                    "backprop-mlp",
-                    "information-theory"
-                ]
-            },
-            {
-                "name": "Language",
-                "description": "Tokenization, embeddings, and treating text as statistics.",
-                "items": [
-                    "nlp-foundations"
-                ]
-            }
-        ]
+      "label": "Camp",
+      "seoTitle": "USAAIO Camp Preparation",
+      "description": "Language models, full transformer architectures, information theory, and the generative families built on top of them.",
+      "path": "content/3_Camp",
+      "route": "camp/",
+      "chapters": [
+        {
+          "name": "Language and Sequence Models",
+          "description": "Turning text into numbers, then modelling it with recurrence and transfer.",
+          "items": [
+            "nlp",
+            "sequence-models-transfer"
+          ]
+        },
+        {
+          "name": "Transformer Architectures",
+          "description": "The full encoder/decoder stack, and the attention variants layered onto it.",
+          "items": [
+            "transformer-architectures",
+            "advanced-attention"
+          ]
+        },
+        {
+          "name": "Information Theory and Generative Models",
+          "description": "Entropy and KL divergence, and the three generative families built on them.",
+          "items": [
+            "information-theory",
+            "generative-modeling",
+            "diffusion-models"
+          ]
+        },
+        {
+          "name": "Modern and Scientific Architectures",
+          "description": "Current vision backbones, and networks constrained by physics.",
+          "items": [
+            "modern-vision-architectures",
+            "physics-informed-neural-networks"
+          ]
+        }
+      ]
     },
     "advanced": {
-        "label": "Advanced",
-        "seoTitle": "Advanced USAAIO Topics",
-        "description": "Language modeling, and the three families of generative model: VAEs, GANs, and diffusion.",
-        "path": "content/4_Advanced",
-        "route": "advanced/",
-        "chapters": [
-            {
-                "name": "Generative AI",
-                "description": "Autoregressive language models, and generative models of images.",
-                "items": [
-                    "nlp-generative",
-                    "generative-modeling"
-                ]
-            }
-        ]
+      "label": "Advanced",
+      "seoTitle": "Advanced USAAIO Topics",
+      "description": "Why learning generalizes at all, plus the frontier architectures: efficient attention, multimodal models, graphs, and RL.",
+      "path": "content/4_Advanced",
+      "route": "advanced/",
+      "chapters": [
+        {
+          "name": "Statistical Learning Theory",
+          "description": "Bounds on generalization, and why overparameterized models still work.",
+          "items": [
+            "statistical-learning-theory"
+          ]
+        },
+        {
+          "name": "Frontier Architectures",
+          "description": "Sub-quadratic attention, cross-modal models, and learning on graphs.",
+          "items": [
+            "efficient-attention",
+            "multimodal-learning",
+            "graph-neural-networks"
+          ]
+        },
+        {
+          "name": "Reinforcement Learning",
+          "description": "Learning from reward instead of labels.",
+          "items": [
+            "reinforcement-learning"
+          ]
+        }
+      ]
     }
-};
+  };
 
   const sectionIds = Object.keys(SECTION_ORDERING);
   const moduleIdToSectionMap = {};

@@ -4,39 +4,71 @@ Use this template when adding a module under `content/`.
 
 Create two files when the module has practice material:
 
-- An `.mdx` lesson in the correct section folder.
+- A `.md` lesson in the correct stage folder, named `<stage>.<n>-<CODE>-<slug>.md`.
 - A matching `.problems.json` file in `content/problemBank/` if the module needs structured practice metadata.
 
-## MDX Module Template
+## Module Template
 
-```mdx
+The site parses these headings by name, so use them exactly and in this order.
+
+```markdown
+# 2.8 · RP2 — Topic Title Here
+
+> **Goal:** one sentence saying what you will be able to do. Becomes the summary.
+> **Stage:** Round 2
+
 ---
-id: module-id-here
-title: Topic Title Here
-author: Your Name
-description: One sentence summary for SEO and previews.
-prerequisites: ["optional-prereq-id"]
+
+## Learning Outcomes
+
+After this module you should be able to:
+
+1. State each outcome as a task, not a topic.
+
 ---
 
-## Why This Module Matters
+## Overview
 
-Start with a concrete contest or modeling reason the topic matters.
+What the topic is, where it sits, and why a contest cares.
 
-## Core Definitions
+## Prerequisites
 
-Introduce only the notation students need for the examples.
+- [1.5 PS1](../1_Round_1/1.5-PS1-probability.md): what you need from it.
+
+## Theory
+
+Definitions, derivations, proofs. Use `### 1. Sub-topic` headings. Inline math
+is `$...$`; display math is a `$$...$$` block.
+
+## Intuition
+
+The picture behind the algebra.
+
+## From-Scratch Implementation
+
+NumPy, no library shortcuts.
+
+## Library Usage
+
+The idiomatic scikit-learn / PyTorch version.
 
 ## Worked Example
 
-Use a small example that can be checked by hand before using a library.
+Small numbers, carried through by hand.
 
-## Implementation Pattern
+## Further Practice
 
-Show the notebook or Python pattern students should reuse.
+Extensions worth attempting.
 
 ## Practice Problems
 
-Add official links or custom drills in a matching problem-bank JSON file.
+**Problem 1 (topic).**
+The question.
+
+<details><summary>Answer</summary>
+
+The full solution.
+</details>
 ```
 
 ## Problem Bank Template
@@ -63,8 +95,7 @@ Add official links or custom drills in a matching problem-bank JSON file.
 
 ## Style Rules
 
-- Keep module IDs lowercase and hyphenated.
-- The MDX frontmatter `id` must match the catalog ID.
-- Add the module ID to `content/ordering.js`.
-- Add metadata to `content/catalog.js`.
-- Run `npm run validate` before submitting changes.
+- Keep module IDs lowercase and hyphenated; the id is the slug part of the filename.
+- Add the module id to a chapter in the `CHAPTERS` table in `scripts/build-content.mjs`.
+- Never hand-edit `content/ordering.js`, `content/catalog.js`, or `content/lessons.js` — they are generated.
+- Run `npm run build:content && npm run validate` before submitting changes.

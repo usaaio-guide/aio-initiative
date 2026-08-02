@@ -54,8 +54,8 @@
   }
 
   // The notebook filename lives in the problem's "?nb=" param and is NOT the
-  // moduleId — 32 of the 56 coding problems disagree (e.g. the "orientation"
-  // notebook belongs to the probability-statistics module).
+  // moduleId — most of the 56 coding problems disagree (e.g. the "orientation"
+  // notebook belongs to the data-handling-visualization module).
   function notebookId(problem) {
     const query = String(problem.url || "").split("?")[1] || "";
     const nb = new URLSearchParams(query).get("nb");

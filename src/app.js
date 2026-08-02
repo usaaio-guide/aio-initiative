@@ -1,7 +1,9 @@
 (function () {
   const content = window.USAAIO_CONTENT;
   const ordering = window.USAAIO_ORDERING;
-  const lessons = window.USAAIO_LESSONS.lessons;
+  // Full lesson bodies are large, so content/lessons.js is only loaded by the
+  // two pages that read them: the module reader and global search.
+  const lessons = (window.USAAIO_LESSONS || { lessons: {} }).lessons;
   const problemData = window.USAAIO_PROBLEMS;
   const siteData = window.USAAIO_SITE_DATA;
   const renderers = window.USAAIO_RENDERERS;
@@ -26,7 +28,7 @@
     problemSearch: params.get("q") || "",
     globalSearch: params.get("q") || "",
     searchFilter: params.get("type") || "all",
-    selectedModuleId: params.get("id") || "vectors-matrices",
+    selectedModuleId: params.get("id") || "programming-essentials",
     plannerTab: "module",
     plannerSearch: "",
     appState: storage.loadState(),
@@ -245,6 +247,56 @@
     return 0;
   }
 
+  // Flattening every lesson block on each keystroke is wasteful, so the plain
+  // text of a section is computed once and cached on the section object.
+  const lessonTextCache = new WeakMap();
+
+  function blockText(block) {
+    if (!block) return "";
+    if (block.p) return block.p;
+    if (block.heading) return block.heading;
+    if (block.tex) return block.tex;
+    if (Array.isArray(block.list)) return block.list.join(" ");
+    if (Array.isArray(block.olist)) return block.olist.join(" ");
+    if (Array.isArray(block.quote)) return block.quote.join(" ");
+    if (block.table) {
+      return [...(block.table.head || []), ...(block.table.rows || []).flat()].join(" ");
+    }
+    if (block.code) return Array.isArray(block.code.lines) ? block.code.lines.join(" ") : "";
+    if (block.details) return block.details.blocks.map(blockText).join(" ");
+    return "";
+  }
+
+  function lessonSectionText(section) {
+    const cached = lessonTextCache.get(section);
+    if (cached) return cached;
+    const legacy = [
+      Array.isArray(section.body) ? section.body.join(" ") : section.body || "",
+      Array.isArray(section.keyIdeas) ? section.keyIdeas.join(" ") : "",
+      Array.isArray(section.steps) ? section.steps.join(" ") : "",
+      section.code && Array.isArray(section.code.lines) ? section.code.lines.join(" ") : "",
+      section.note || "",
+    ].join(" ");
+    const text = `${section.title} ${(section.blocks || []).map(blockText).join(" ")} ${legacy}`.trim();
+    lessonTextCache.set(section, text);
+    return text;
+  }
+
+  // Search results show a plain-text preview, so the Markdown markers the
+  // reader would turn into emphasis, code, and math are stripped instead.
+  function plainText(text) {
+    return String(text || "")
+      .replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1")
+      .replace(/[*`$]/g, "")
+      .trim();
+  }
+
+  function lessonSectionExcerpt(section) {
+    const firstParagraph = (section.blocks || []).find((block) => block && block.p);
+    if (firstParagraph) return plainText(firstParagraph.p);
+    return Array.isArray(section.body) ? section.body[0] || "" : section.body || "";
+  }
+
   function buildSearchResults() {
     const query = state.globalSearch.trim().toLowerCase();
     const results = [];
@@ -269,18 +321,14 @@
       const module = moduleLookup.get(moduleId);
       if (!module) return;
       lesson.sections.forEach((section) => {
-        const sectionBody = Array.isArray(section.body) ? section.body.join(" ") : section.body || "";
-        const keyIdeas = Array.isArray(section.keyIdeas) ? section.keyIdeas.join(" ") : "";
-        const steps = Array.isArray(section.steps) ? section.steps.join(" ") : "";
-        const codeLines = section.code && Array.isArray(section.code.lines) ? section.code.lines.join(" ") : "";
-        const body = `${section.title} ${sectionBody} ${keyIdeas} ${steps} ${codeLines} ${section.note || ""} ${module.title}`;
+        const body = `${lessonSectionText(section)} ${module.title}`;
         const score = scoreSearchResult(query, `${module.title}: ${section.title}`, body);
         if (score) {
           results.push({
             type: "lesson",
             title: section.title,
             meta: module.title,
-            body: sectionBody,
+            body: lessonSectionExcerpt(section),
             href: `${localPath("module/")}?id=${encodeURIComponent(module.id)}#lesson-${encodeURIComponent(section.id)}`,
             score: Math.max(1, score - 5),
           });
@@ -488,12 +536,16 @@
 
   function renderReaderMath() {
     if (!window.katex || !els.moduleReader) return;
-    els.moduleReader.querySelectorAll(".reader-math-display[data-tex]").forEach((element) => {
-      window.katex.render(element.getAttribute("data-tex"), element, {
-        displayMode: true,
-        throwOnError: false,
+    const typeset = (selector, displayMode) => {
+      els.moduleReader.querySelectorAll(selector).forEach((element) => {
+        window.katex.render(element.getAttribute("data-tex"), element, {
+          displayMode,
+          throwOnError: false,
+        });
       });
-    });
+    };
+    typeset(".reader-math-display[data-tex]", true);
+    typeset(".reader-math-inline[data-tex]", false);
   }
 
   function renderReader() {

@@ -12,19 +12,56 @@ function loadBrowserGlobal(filePath, globalName) {
   return sandbox.window[globalName];
 }
 
-function readFrontmatter(filePath) {
-  const fullPath = path.join(repoRoot, filePath);
-  const source = fs.readFileSync(fullPath, "utf8");
-  const match = source.match(/^---\n([\s\S]*?)\n---/);
-  if (!match) return {};
+// Module Markdown files open with "# <n> · <CODE> — <title>" followed by a
+// "> **Goal:**" line; there is no YAML frontmatter.
+function readModuleHeader(filePath) {
+  const source = fs.readFileSync(path.join(repoRoot, filePath), "utf8");
+  const lines = source.split("\n");
+  const titleLine = lines.find((line) => line.startsWith("# ")) || "";
+  const match = titleLine.slice(2).match(/^([\d.]+)\s+·\s+([A-Z]{2}\d)\s+—\s+(.*)$/);
+  return {
+    title: match ? match[3] : "",
+    code: match ? match[2] : "",
+    goal: (lines.find((line) => line.startsWith("> **Goal:**")) || "").replace("> **Goal:**", "").trim(),
+    headings: lines.filter((line) => line.startsWith("## ")).map((line) => line.slice(3).trim()),
+  };
+}
 
-  return Object.fromEntries(
-    match[1]
-      .split("\n")
-      .map((line) => line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/))
-      .filter(Boolean)
-      .map((matchLine) => [matchLine[1], matchLine[2].replace(/^"|"$/g, "")]),
-  );
+// The ten sections every module must carry, in the order the reader expects.
+const REQUIRED_MODULE_SECTIONS = [
+  "Learning Outcomes",
+  "Overview",
+  "Prerequisites",
+  "Theory",
+  "Intuition",
+  "From-Scratch Implementation",
+  "Library Usage",
+  "Worked Example",
+  "Further Practice",
+  "Practice Problems",
+];
+
+const LESSON_BLOCK_KEYS = ["p", "tex", "heading", "list", "olist", "table", "quote", "code", "details"];
+
+function validateBlocks(blocks, where) {
+  if (!Array.isArray(blocks) || !blocks.length) {
+    errors.push(`${where}: expected a non-empty blocks array`);
+    return;
+  }
+  blocks.forEach((block, index) => {
+    const keys = LESSON_BLOCK_KEYS.filter((key) => block && block[key] !== undefined);
+    if (keys.length !== 1) {
+      errors.push(`${where} block ${index}: must carry exactly one of ${LESSON_BLOCK_KEYS.join("/")}`);
+      return;
+    }
+    if (block.table && !Array.isArray(block.table.rows)) {
+      errors.push(`${where} block ${index}: table is missing its rows`);
+    }
+    if (block.code && !Array.isArray(block.code.lines)) {
+      errors.push(`${where} block ${index}: code is missing its lines`);
+    }
+    if (block.details) validateBlocks(block.details.blocks, `${where} block ${index} (details)`);
+  });
 }
 
 const content = loadBrowserGlobal("content/catalog.js", "USAAIO_CONTENT");
@@ -76,13 +113,28 @@ content.modules.forEach((module) => {
     return;
   }
 
-  const frontmatter = readFrontmatter(module.file);
-  if (frontmatter.id !== module.id) {
-    errors.push(`Frontmatter id mismatch in ${module.file}: expected ${module.id}, found ${frontmatter.id || "none"}`);
+  const header = readModuleHeader(module.file);
+  if (!header.title) {
+    errors.push(`${module.file}: H1 must read "# <number> · <CODE> — <title>"`);
   }
-  if (!frontmatter.title) {
-    errors.push(`Missing frontmatter title in ${module.file}`);
+  if (!header.goal) {
+    errors.push(`${module.file}: missing the "> **Goal:**" line the summary is built from`);
   }
+  if (module.code !== header.code) {
+    errors.push(`${module.file}: catalog code ${module.code} does not match the H1 code ${header.code}`);
+  }
+  REQUIRED_MODULE_SECTIONS.forEach((heading) => {
+    if (!header.headings.includes(heading)) {
+      errors.push(`${module.file}: missing "## ${heading}" section`);
+    }
+  });
+
+  if (!module.outcomes.length) errors.push(`Module ${module.id} has no learning outcomes`);
+  module.prerequisites.forEach((prerequisiteId) => {
+    if (!content.modules.some((entry) => entry.id === prerequisiteId)) {
+      errors.push(`Module ${module.id} lists an unknown prerequisite: ${prerequisiteId}`);
+    }
+  });
 });
 
 const orderedIds = new Set();
@@ -112,10 +164,18 @@ moduleIds.forEach((moduleId) => {
   }
 });
 
-Object.keys(lessons.lessons).forEach((moduleId) => {
+Object.entries(lessons.lessons).forEach(([moduleId, lesson]) => {
   if (!moduleIds.has(moduleId)) {
     errors.push(`Lesson data references unknown module: ${moduleId}`);
   }
+  if (!Array.isArray(lesson.sections) || lesson.sections.length !== REQUIRED_MODULE_SECTIONS.length - 1) {
+    errors.push(`Lesson ${moduleId} should have ${REQUIRED_MODULE_SECTIONS.length - 1} reader sections`);
+    return;
+  }
+  lesson.sections.forEach((section) => {
+    if (!section.id || !section.title) errors.push(`Lesson ${moduleId} has a section without an id or title`);
+    validateBlocks(section.blocks, `Lesson ${moduleId} / ${section.id}`);
+  });
 });
 
 const problemIds = new Set();

@@ -15,6 +15,148 @@
       .replaceAll("'", "&#039;");
   }
 
+  /* ---------------------------- inline markdown ---------------------------- */
+
+  // Lesson text comes straight from the Markdown modules, so it carries inline
+  // math and a small amount of inline markup. Everything is escaped first and
+  // the markup is re-introduced afterwards, so content can never inject HTML.
+  //
+  // Math is emitted as a placeholder span carrying the TeX in a data attribute
+  // rather than being typeset here: KaTeX loads with `defer`, so it is usually
+  // not available at render time. app.js typesets these once it is.
+  function mathSpan(tex) {
+    return `<span class="reader-math-inline" data-tex="${escapeHtml(tex)}"><code>${escapeHtml(tex)}</code></span>`;
+  }
+
+  // A `$` preceded by a backslash is a literal dollar sign, not a delimiter.
+  function findClosingDollar(source, from) {
+    for (let i = from; i < source.length; i += 1) {
+      if (source[i] !== "$") continue;
+      if (i > 0 && source[i - 1] === "\\") continue;
+      return i;
+    }
+    return -1;
+  }
+
+  const INLINE_LINK = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+
+  function inlineMarkup(text, root) {
+    return escapeHtml(text)
+      .replaceAll("\\$", "$")
+      .replace(INLINE_LINK, (match, label, href) => {
+        const internal = href.startsWith("/");
+        const target = internal ? `${root || ""}${href.slice(1)}` : href;
+        const attrs = internal ? "" : ' target="_blank" rel="noopener"';
+        return `<a href="${target}"${attrs}>${label}</a>`;
+      })
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>");
+  }
+
+  // Math and code spans are lifted out behind placeholders before emphasis is
+  // applied, then put back afterwards. Doing it the other way round breaks the
+  // common case where emphasis wraps a formula or an identifier — the two `**`
+  // markers of "**`axis` is the axis that disappears.**" would land in separate
+  // segments and never pair up.
+  const MATH_TOKEN = "␟";
+  const CODE_TOKEN = "␞";
+  const TOKEN_PATTERN = new RegExp(`[${MATH_TOKEN}${CODE_TOKEN}](\\d+)[${MATH_TOKEN}${CODE_TOKEN}]`, "g");
+
+  function extractMath(source, formulas) {
+    let stripped = "";
+    let cursor = 0;
+    while (cursor < source.length) {
+      const open = findClosingDollar(source, cursor);
+      const close = open === -1 ? -1 : findClosingDollar(source, open + 1);
+      if (open === -1 || close === -1) {
+        stripped += source.slice(cursor);
+        break;
+      }
+      stripped += `${source.slice(cursor, open)}${MATH_TOKEN}${formulas.length}${MATH_TOKEN}`;
+      formulas.push({ math: source.slice(open + 1, close) });
+      cursor = close + 1;
+    }
+    return stripped;
+  }
+
+  function inline(text, root) {
+    const spans = [];
+    // Strip any stray placeholder characters so content cannot forge a token.
+    const source = String(text ?? "")
+      .replaceAll(MATH_TOKEN, "")
+      .replaceAll(CODE_TOKEN, "");
+
+    const stripped = source
+      .split("`")
+      .map((part, index) => {
+        if (index % 2 === 0) return extractMath(part, spans);
+        spans.push({ code: part });
+        return `${CODE_TOKEN}${spans.length - 1}${CODE_TOKEN}`;
+      })
+      .join("");
+
+    return inlineMarkup(stripped, root).replace(TOKEN_PATTERN, (match, index) => {
+      const span = spans[Number(index)];
+      return span.code === undefined ? mathSpan(span.math) : `<code>${escapeHtml(span.code)}</code>`;
+    });
+  }
+
+  /* ------------------------------ lesson blocks ---------------------------- */
+
+  function renderTable(table) {
+    const head = Array.isArray(table.head) ? table.head : [];
+    const rows = Array.isArray(table.rows) ? table.rows : [];
+    return `
+      <div class="reader-table-wrap">
+        <table class="reader-table">
+          ${head.length ? `<thead><tr>${head.map((cell) => `<th>${inline(cell)}</th>`).join("")}</tr></thead>` : ""}
+          <tbody>
+            ${rows
+              .map((row) => `<tr>${row.map((cell) => `<td>${inline(cell)}</td>`).join("")}</tr>`)
+              .join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderBlocks(blocks, root) {
+    if (!Array.isArray(blocks)) return "";
+    return blocks
+      .map((block) => {
+        if (!block) return "";
+        if (block.p) return `<p>${inline(block.p, root)}</p>`;
+        if (block.tex) {
+          return `<div class="reader-math-display" data-tex="${escapeHtml(block.tex)}"><code>${escapeHtml(block.tex)}</code></div>`;
+        }
+        if (block.heading) {
+          const tag = block.level === 4 ? "h4" : "h3";
+          return `<${tag} class="reader-subhead">${inline(block.heading, root)}</${tag}>`;
+        }
+        if (Array.isArray(block.list)) {
+          return `<ul class="reader-block-list">${block.list.map((item) => `<li>${inline(item, root)}</li>`).join("")}</ul>`;
+        }
+        if (Array.isArray(block.olist)) {
+          return `<ol class="reader-block-list">${block.olist.map((item) => `<li>${inline(item, root)}</li>`).join("")}</ol>`;
+        }
+        if (block.table) return renderTable(block.table);
+        if (Array.isArray(block.quote)) {
+          return `<blockquote class="reader-quote">${block.quote.map((line) => `<p>${inline(line, root)}</p>`).join("")}</blockquote>`;
+        }
+        if (block.code) return renderCodeBlock(block.code);
+        if (block.details) {
+          return `
+            <details class="reader-answer">
+              <summary>${escapeHtml(block.details.summary || "Answer")}</summary>
+              <div class="reader-answer-body">${renderBlocks(block.details.blocks, root)}</div>
+            </details>
+          `;
+        }
+        return "";
+      })
+      .join("");
+  }
+
   function statusOptions(current) {
     return Object.entries(STATUS_LABELS)
       .map(([value, label]) => `<option value="${value}" ${current === value ? "selected" : ""}>${label}</option>`)
@@ -158,7 +300,13 @@
       .join("");
   }
 
+  // Modules list seven or eight outcomes; a card only has room for a taste of
+  // them, so the rest are summarised. The reader page still shows every one.
+  const CARD_OUTCOME_LIMIT = 3;
+
   function renderModuleCard(module, sectionLabel, appState) {
+    const visibleOutcomes = module.outcomes.slice(0, CARD_OUTCOME_LIMIT);
+    const extraOutcomes = module.outcomes.length - visibleOutcomes.length;
     const prerequisites = module.prerequisites.length
       ? `<p class="module-prereq">Prereq: ${module.prerequisites.map(escapeHtml).join(", ")}</p>`
       : `<p class="module-prereq">Prereq: Start here</p>`;
@@ -171,7 +319,8 @@
         <h3>${escapeHtml(module.title)}</h3>
         <p>${escapeHtml(module.summary)}</p>
         <ul class="module-list">
-          ${module.outcomes.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
+          ${visibleOutcomes.map((item) => `<li>${inline(item)}</li>`).join("")}
+          ${extraOutcomes ? `<li class="module-list-more">+${escapeHtml(extraOutcomes)} more outcomes</li>` : ""}
         </ul>
         ${prerequisites}
         <div class="module-actions">
@@ -405,6 +554,7 @@
     return `
       <section class="reader-section" id="lesson-${escapeHtml(section.id)}">
         <h2>${escapeHtml(section.title)}</h2>
+        ${renderBlocks(section.blocks, root)}
         ${renderSectionBody(section.body)}
         ${renderSectionList(section.keyIdeas, "reader-key-list", false, "Key ideas")}
         ${renderSectionList(section.steps, "reader-steps", true, "Steps")}
@@ -482,8 +632,10 @@
         `;
       })
       .join("");
+    // Outcomes are authored alongside the lesson text, so they carry the same
+    // inline math and emphasis.
     const outcomes = module.outcomes
-      .map((outcome) => `<li>${escapeHtml(outcome)}</li>`)
+      .map((outcome) => `<li>${inline(outcome, context.root)}</li>`)
       .join("");
 
     const pageNav = `
@@ -808,6 +960,7 @@
   window.USAAIO_RENDERERS = {
     STATUS_LABELS,
     escapeHtml,
+    renderBlocks,
     renderFilterChips,
     renderSearchFilters,
     renderSectionProgress,

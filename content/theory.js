@@ -28,7 +28,7 @@
   const problems = [
     {
       id: "theory-vectors-norms-projections",
-      moduleId: "vectors-matrices",
+      moduleId: "linear-algebra",
       title: "Vectors, Norms, and Orthogonal Projection",
       difficulty: "Easy",
       minutes: 40,
@@ -249,7 +249,7 @@
 
     {
       id: "theory-matrix-linear-maps",
-      moduleId: "linear-transformations-eigen",
+      moduleId: "linear-algebra",
       title: "Matrices as Linear Maps, Rank, and Outer-Product Decomposition",
       difficulty: "Medium",
       minutes: 45,
@@ -414,7 +414,7 @@
 
     {
       id: "theory-eigen-spectral",
-      moduleId: "linear-transformations-eigen",
+      moduleId: "linear-algebra",
       title: "Eigenvalues, Eigenvectors, and the Spectral Theorem",
       difficulty: "Medium",
       minutes: 45,
@@ -573,7 +573,7 @@
 
     {
       id: "theory-svd-lowrank",
-      moduleId: "dimensionality-reduction",
+      moduleId: "advanced-linear-algebra",
       title: "SVD, the Frobenius Norm, and Optimal Low-Rank Approximation",
       difficulty: "Hard",
       minutes: 55,
@@ -750,7 +750,7 @@
 
     {
       id: "theory-matrix-calculus-gradients",
-      moduleId: "matrix-calculus",
+      moduleId: "calculus-matrix-calculus",
       title: "Matrix Calculus: Derivatives, Gradients, and Hessians",
       difficulty: "Medium",
       minutes: 45,
@@ -959,7 +959,7 @@
 
     {
       id: "theory-chain-rule-activations",
-      moduleId: "calculus-foundations",
+      moduleId: "calculus-matrix-calculus",
       title: "The Chain Rule, Softmax, and Cross-Entropy",
       difficulty: "Medium",
       minutes: 50,
@@ -1134,7 +1134,7 @@
 
     {
       id: "theory-probability-bayes",
-      moduleId: "probability-statistics",
+      moduleId: "probability",
       title: "Bayes' Rule, Conditional Independence, and Naive Bayes",
       difficulty: "Easy",
       minutes: 45,
@@ -1338,7 +1338,7 @@
 
     {
       id: "theory-expectation-mle",
-      moduleId: "probability-statistics",
+      moduleId: "statistics-sampling",
       title: "Expectation, Variance, and Maximum Likelihood",
       difficulty: "Medium",
       minutes: 45,
@@ -1545,7 +1545,7 @@
 
     {
       id: "theory-hoeffding-generalization",
-      moduleId: "probability-statistics",
+      moduleId: "statistical-learning-theory",
       title: "Hoeffding's Inequality and Generalization",
       difficulty: "Hard",
       minutes: 50,
@@ -1738,7 +1738,7 @@
 
     {
       id: "theory-convexity-gradient-descent",
-      moduleId: "calculus-optimization",
+      moduleId: "optimization",
       title: "Convexity, Gradient Descent, and Step Sizes",
       difficulty: "Medium",
       minutes: 50,
@@ -1886,7 +1886,7 @@
 
     {
       id: "theory-linear-regression-ols",
-      moduleId: "linear-regression",
+      moduleId: "supervised-learning-foundations",
       title: "Linear Regression: Normal Equations and Geometry",
       difficulty: "Easy",
       minutes: 45,
@@ -2069,7 +2069,7 @@
 
     {
       id: "theory-regularization-ridge-lasso",
-      moduleId: "linear-regression",
+      moduleId: "supervised-learning-foundations",
       title: "Ridge, Lasso, and Where Sparsity Comes From",
       difficulty: "Hard",
       minutes: 50,
@@ -2270,7 +2270,7 @@
 
     {
       id: "theory-logistic-regression-crossentropy",
-      moduleId: "logistic-regression",
+      moduleId: "supervised-learning-foundations",
       title: "Logistic Regression, Log-Odds, and Convexity",
       difficulty: "Medium",
       minutes: 50,
@@ -2436,7 +2436,7 @@
 
     {
       id: "theory-bias-variance-cv",
-      moduleId: "model-evaluation",
+      moduleId: "supervised-learning-foundations",
       title: "The Bias-Variance Decomposition and Cross-Validation",
       difficulty: "Medium",
       minutes: 45,
@@ -2814,7 +2814,7 @@
 
     {
       id: "theory-knn-curse",
-      moduleId: "knn",
+      moduleId: "supervised-learning-foundations",
       title: "k-Nearest Neighbors and the Curse of Dimensionality",
       difficulty: "Medium",
       minutes: 45,
@@ -3001,7 +3001,7 @@
 
     {
       id: "theory-decision-trees-entropy",
-      moduleId: "decision-trees",
+      moduleId: "kernel-tree-models",
       title: "Entropy, Information Gain, and Decision Trees",
       difficulty: "Medium",
       minutes: 45,
