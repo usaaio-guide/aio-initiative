@@ -50,7 +50,7 @@
       },
       {
           "id": "vectors-matrices-implementation-task",
-          "moduleId": "linear-algebra",
+          "moduleId": "vectors-norms-projection",
           "title": "Nearest-Centroid Classifier From Scratch",
           "source": "Custom",
           "difficulty": "Medium",
@@ -66,7 +66,7 @@
       },
       {
           "id": "linear-transformations-eigen-implementation-task",
-          "moduleId": "linear-algebra",
+          "moduleId": "matrices-eigenvalues",
           "title": "Power Iteration for the Dominant Eigenvector",
           "source": "Custom",
           "difficulty": "Medium",
@@ -82,7 +82,7 @@
       },
       {
           "id": "linear-algebra-implementation-task",
-          "moduleId": "linear-algebra",
+          "moduleId": "vectors-norms-projection",
           "title": "Least Squares by the Normal Equations",
           "source": "Custom",
           "difficulty": "Medium",
@@ -98,7 +98,7 @@
       },
       {
           "id": "matrix-calculus-implementation-task",
-          "moduleId": "calculus-matrix-calculus",
+          "moduleId": "matrix-calculus",
           "title": "Gradient Checking with Finite Differences",
           "source": "Custom",
           "difficulty": "Hard",
@@ -130,7 +130,7 @@
       },
       {
           "id": "calculus-foundations-implementation-task",
-          "moduleId": "calculus-matrix-calculus",
+          "moduleId": "calculus-for-learning",
           "title": "Curve Fitting with Gradient Descent",
           "source": "Custom",
           "difficulty": "Medium",
@@ -178,7 +178,7 @@
       },
       {
           "id": "classical-ml-overview-implementation-task",
-          "moduleId": "supervised-learning-foundations",
+          "moduleId": "linear-logistic-regression",
           "title": "Classical ML Baseline Practice",
           "source": "Custom",
           "difficulty": "Medium",
@@ -194,7 +194,7 @@
       },
       {
           "id": "linear-regression-implementation-task",
-          "moduleId": "supervised-learning-foundations",
+          "moduleId": "linear-logistic-regression",
           "title": "Ridge Regression Practice",
           "source": "Custom",
           "difficulty": "Medium",
@@ -210,7 +210,7 @@
       },
       {
           "id": "logistic-regression-implementation-task",
-          "moduleId": "supervised-learning-foundations",
+          "moduleId": "linear-logistic-regression",
           "title": "Logistic Regression by Gradient Descent",
           "source": "Custom",
           "difficulty": "Medium",
@@ -226,7 +226,7 @@
       },
       {
           "id": "knn-implementation-task",
-          "moduleId": "supervised-learning-foundations",
+          "moduleId": "knn-and-the-bias-variance-trade-off",
           "title": "k-Nearest Neighbors From Scratch",
           "source": "Custom",
           "difficulty": "Medium",
@@ -242,7 +242,7 @@
       },
       {
           "id": "decision-trees-implementation-task",
-          "moduleId": "kernel-tree-models",
+          "moduleId": "trees-and-ensembles",
           "title": "Decision Tree Classification Practice",
           "source": "Custom",
           "difficulty": "Medium",
@@ -258,7 +258,7 @@
       },
       {
           "id": "random-forests-implementation-task",
-          "moduleId": "kernel-tree-models",
+          "moduleId": "trees-and-ensembles",
           "title": "Random Forest Practice",
           "source": "Custom",
           "difficulty": "Medium",
@@ -274,7 +274,7 @@
       },
       {
           "id": "gradient-boosting-implementation-task",
-          "moduleId": "kernel-tree-models",
+          "moduleId": "trees-and-ensembles",
           "title": "Gradient Boosting Regression Practice",
           "source": "Custom",
           "difficulty": "Medium",
@@ -306,7 +306,7 @@
       },
       {
           "id": "model-training-implementation-task",
-          "moduleId": "model-training",
+          "moduleId": "regularization-and-normalization",
           "title": "Overfitting and Model Selection Practice",
           "source": "Custom",
           "difficulty": "Medium",
@@ -434,14 +434,14 @@
       },
       {
           "id": "advanced-optimization-implementation-task",
-          "moduleId": "optimization",
+          "moduleId": "optimizers-and-schedules",
           "title": "Ill-Conditioned Optimization Practice",
           "source": "Custom",
           "difficulty": "Hard",
           "url": "/editor/?nb=advanced-optimization",
           "tags": [
               "Coding",
-              "Round 2",
+              "Round 1",
               "Implementation",
               "Notebook"
           ],
@@ -450,7 +450,7 @@
       },
       {
           "id": "dimensionality-reduction-implementation-task",
-          "moduleId": "dimensionality-reduction",
+          "moduleId": "principal-component-analysis",
           "title": "PCA From Scratch",
           "source": "Custom",
           "difficulty": "Medium",
@@ -562,7 +562,7 @@
       },
       {
           "id": "autoencoders-representation-implementation-task",
-          "moduleId": "representation-learning",
+          "moduleId": "autoencoders-and-vaes",
           "title": "Autoencoder Anomaly Detection Practice",
           "source": "Custom",
           "difficulty": "Hard",
@@ -770,7 +770,7 @@
       },
       {
           "id": "advanced-computer-vision-implementation-task",
-          "moduleId": "computer-vision-tasks",
+          "moduleId": "object-detection",
           "title": "Object Localization Practice",
           "source": "Custom",
           "difficulty": "Hard",
@@ -818,7 +818,7 @@
       },
       {
           "id": "statistical-learning-implementation-task",
-          "moduleId": "supervised-learning-foundations",
+          "moduleId": "knn-and-the-bias-variance-trade-off",
           "title": "Bias-Variance and Cross-Validation Practice",
           "source": "Custom",
           "difficulty": "Very Hard",
@@ -850,7 +850,7 @@
       },
       {
           "id": "reinforcement-learning-implementation-task",
-          "moduleId": "reinforcement-learning",
+          "moduleId": "reinforcement-learning-foundations",
           "title": "Tabular Q-Learning Practice",
           "source": "Custom",
           "difficulty": "Very Hard",
@@ -898,7 +898,7 @@
       },
       {
           "id": "theory-vectors-norms-projections",
-          "moduleId": "linear-algebra",
+          "moduleId": "vectors-norms-projection",
           "title": "Vectors, Norms, and Orthogonal Projection",
           "source": "USAAIO-style",
           "difficulty": "Easy",
@@ -914,7 +914,7 @@
       },
       {
           "id": "theory-matrix-linear-maps",
-          "moduleId": "linear-algebra",
+          "moduleId": "matrices-eigenvalues",
           "title": "Matrices as Linear Maps, Rank, and Outer-Product Decomposition",
           "source": "USAAIO-style",
           "difficulty": "Medium",
@@ -930,7 +930,7 @@
       },
       {
           "id": "theory-eigen-spectral",
-          "moduleId": "linear-algebra",
+          "moduleId": "matrices-eigenvalues",
           "title": "Eigenvalues, Eigenvectors, and the Spectral Theorem",
           "source": "USAAIO-style",
           "difficulty": "Medium",
@@ -961,7 +961,7 @@
       },
       {
           "id": "theory-matrix-calculus-gradients",
-          "moduleId": "calculus-matrix-calculus",
+          "moduleId": "matrix-calculus",
           "title": "Matrix Calculus: Derivatives, Gradients, and Hessians",
           "source": "USAAIO-style",
           "difficulty": "Medium",
@@ -977,7 +977,7 @@
       },
       {
           "id": "theory-chain-rule-activations",
-          "moduleId": "calculus-matrix-calculus",
+          "moduleId": "calculus-for-learning",
           "title": "The Chain Rule, Softmax, and Cross-Entropy",
           "source": "USAAIO-style",
           "difficulty": "Medium",
@@ -1055,7 +1055,7 @@
       },
       {
           "id": "theory-linear-regression-ols",
-          "moduleId": "supervised-learning-foundations",
+          "moduleId": "linear-logistic-regression",
           "title": "Linear Regression: Normal Equations and Geometry",
           "source": "USAAIO-style",
           "difficulty": "Easy",
@@ -1071,7 +1071,7 @@
       },
       {
           "id": "theory-regularization-ridge-lasso",
-          "moduleId": "supervised-learning-foundations",
+          "moduleId": "linear-logistic-regression",
           "title": "Ridge, Lasso, and Where Sparsity Comes From",
           "source": "USAAIO-style",
           "difficulty": "Hard",
@@ -1087,7 +1087,7 @@
       },
       {
           "id": "theory-logistic-regression-crossentropy",
-          "moduleId": "supervised-learning-foundations",
+          "moduleId": "linear-logistic-regression",
           "title": "Logistic Regression, Log-Odds, and Convexity",
           "source": "USAAIO-style",
           "difficulty": "Medium",
@@ -1103,7 +1103,7 @@
       },
       {
           "id": "theory-bias-variance-cv",
-          "moduleId": "supervised-learning-foundations",
+          "moduleId": "knn-and-the-bias-variance-trade-off",
           "title": "The Bias-Variance Decomposition and Cross-Validation",
           "source": "USAAIO-style",
           "difficulty": "Medium",
@@ -1134,7 +1134,7 @@
       },
       {
           "id": "theory-knn-curse",
-          "moduleId": "supervised-learning-foundations",
+          "moduleId": "knn-and-the-bias-variance-trade-off",
           "title": "k-Nearest Neighbors and the Curse of Dimensionality",
           "source": "USAAIO-style",
           "difficulty": "Medium",
@@ -1150,7 +1150,7 @@
       },
       {
           "id": "theory-decision-trees-entropy",
-          "moduleId": "kernel-tree-models",
+          "moduleId": "trees-and-ensembles",
           "title": "Entropy, Information Gain, and Decision Trees",
           "source": "USAAIO-style",
           "difficulty": "Medium",
@@ -1182,7 +1182,7 @@
       },
       {
           "id": "theory-pca-variance",
-          "moduleId": "dimensionality-reduction",
+          "moduleId": "principal-component-analysis",
           "title": "PCA from Variance Maximization",
           "source": "USAAIO-style",
           "difficulty": "Hard",

@@ -17,16 +17,24 @@
           ]
         },
         {
-          "name": "Math Foundations",
-          "description": "Linear algebra and the calculus you differentiate a loss with.",
+          "name": "Linear Algebra",
+          "description": "Vectors and the geometry of a matrix, up to eigenvalues and the spectral theorem.",
           "items": [
-            "linear-algebra",
-            "calculus-matrix-calculus"
+            "vectors-norms-projection",
+            "matrices-eigenvalues"
+          ]
+        },
+        {
+          "name": "Calculus",
+          "description": "Derivatives, the chain rule, and differentiating the matrix expressions a loss is written in.",
+          "items": [
+            "calculus-for-learning",
+            "matrix-calculus"
           ]
         },
         {
           "name": "Probability and Statistics",
-          "description": "Random variables, estimation, and reading a number off a sample honestly.",
+          "description": "Random variables and expectation, then estimating a quantity and saying how sure you are.",
           "items": [
             "probability",
             "statistics-sampling"
@@ -34,20 +42,23 @@
         },
         {
           "name": "Classical Machine Learning",
-          "description": "Features, the supervised models you derive by hand, and unsupervised grouping.",
+          "description": "Features, the models you derive by hand, and how to tell whether one is any good.",
           "items": [
             "data-processing-features",
-            "supervised-learning-foundations",
-            "kernel-tree-models",
+            "linear-logistic-regression",
+            "knn-and-the-bias-variance-trade-off",
+            "support-vector-machines",
+            "trees-and-ensembles",
             "clustering"
           ]
         },
         {
           "name": "Neural Networks",
-          "description": "From one perceptron to a trained convolutional network.",
+          "description": "From one perceptron to a trained convolutional network, with the training machinery between.",
           "items": [
             "neural-networks",
-            "model-training",
+            "optimizers-and-schedules",
+            "regularization-and-normalization",
             "convolutional-neural-networks"
           ]
         }
@@ -61,7 +72,7 @@
       "route": "round2/",
       "chapters": [
         {
-          "name": "Math and Optimization",
+          "name": "Mathematics and Optimization",
           "description": "Matrix decompositions, and how gradient descent actually converges.",
           "items": [
             "advanced-linear-algebra",
@@ -69,26 +80,35 @@
           ]
         },
         {
-          "name": "Machine Learning Methods",
-          "description": "Compressing features, and proving a result is real rather than lucky.",
+          "name": "Dimensionality Reduction and Evaluation",
+          "description": "Compressing features linearly and nonlinearly, then proving a result is real.",
           "items": [
-            "dimensionality-reduction",
+            "principal-component-analysis",
+            "nonlinear-dimensionality-reduction",
             "model-evaluation"
           ]
         },
         {
-          "name": "Vision and Attention",
-          "description": "Detection and segmentation, then scaled dot-product attention.",
+          "name": "Computer Vision Tasks",
+          "description": "Finding objects and labelling pixels, with the metrics that grade both.",
           "items": [
-            "computer-vision-tasks",
+            "object-detection",
+            "segmentation-and-keypoints"
+          ]
+        },
+        {
+          "name": "Attention",
+          "description": "Scaled dot-product attention and the transformer block assembled around it.",
+          "items": [
             "transformer-fundamentals"
           ]
         },
         {
           "name": "Representation Learning",
-          "description": "Learning useful features without labels, by reconstruction and by comparison.",
+          "description": "Learning useful features without labels — by reconstruction, by transfer, and by comparison.",
           "items": [
-            "representation-learning",
+            "autoencoders-and-vaes",
+            "transfer-and-self-supervised-learning",
             "contrastive-learning"
           ]
         }
@@ -102,11 +122,12 @@
       "route": "camp/",
       "chapters": [
         {
-          "name": "Language and Sequence Models",
-          "description": "Turning text into numbers, then modelling it with recurrence and transfer.",
+          "name": "Language Models",
+          "description": "Turning text into numbers, modelling it with recurrence, then pretraining and adapting at scale.",
           "items": [
             "nlp",
-            "sequence-models-transfer"
+            "recurrent-sequence-models",
+            "pretraining-and-transfer-learning"
           ]
         },
         {
@@ -119,7 +140,7 @@
         },
         {
           "name": "Information Theory and Generative Models",
-          "description": "Entropy and KL divergence, and the three generative families built on them.",
+          "description": "Entropy and KL divergence, and the generative families built on them.",
           "items": [
             "information-theory",
             "generative-modeling",
@@ -151,19 +172,20 @@
           ]
         },
         {
+          "name": "Reinforcement Learning",
+          "description": "Learning from reward instead of labels, from MDPs up to preference optimization.",
+          "items": [
+            "reinforcement-learning-foundations",
+            "deep-reinforcement-learning"
+          ]
+        },
+        {
           "name": "Frontier Architectures",
           "description": "Sub-quadratic attention, cross-modal models, and learning on graphs.",
           "items": [
             "efficient-attention",
             "multimodal-learning",
             "graph-neural-networks"
-          ]
-        },
-        {
-          "name": "Reinforcement Learning",
-          "description": "Learning from reward instead of labels.",
-          "items": [
-            "reinforcement-learning"
           ]
         }
       ]

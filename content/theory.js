@@ -28,7 +28,7 @@
   const problems = [
     {
       id: "theory-vectors-norms-projections",
-      moduleId: "linear-algebra",
+      moduleId: "vectors-norms-projection",
       title: "Vectors, Norms, and Orthogonal Projection",
       difficulty: "Easy",
       minutes: 40,
@@ -249,7 +249,7 @@
 
     {
       id: "theory-matrix-linear-maps",
-      moduleId: "linear-algebra",
+      moduleId: "matrices-eigenvalues",
       title: "Matrices as Linear Maps, Rank, and Outer-Product Decomposition",
       difficulty: "Medium",
       minutes: 45,
@@ -414,7 +414,7 @@
 
     {
       id: "theory-eigen-spectral",
-      moduleId: "linear-algebra",
+      moduleId: "matrices-eigenvalues",
       title: "Eigenvalues, Eigenvectors, and the Spectral Theorem",
       difficulty: "Medium",
       minutes: 45,
@@ -750,7 +750,7 @@
 
     {
       id: "theory-matrix-calculus-gradients",
-      moduleId: "calculus-matrix-calculus",
+      moduleId: "matrix-calculus",
       title: "Matrix Calculus: Derivatives, Gradients, and Hessians",
       difficulty: "Medium",
       minutes: 45,
@@ -959,7 +959,7 @@
 
     {
       id: "theory-chain-rule-activations",
-      moduleId: "calculus-matrix-calculus",
+      moduleId: "calculus-for-learning",
       title: "The Chain Rule, Softmax, and Cross-Entropy",
       difficulty: "Medium",
       minutes: 50,
@@ -1886,7 +1886,7 @@
 
     {
       id: "theory-linear-regression-ols",
-      moduleId: "supervised-learning-foundations",
+      moduleId: "linear-logistic-regression",
       title: "Linear Regression: Normal Equations and Geometry",
       difficulty: "Easy",
       minutes: 45,
@@ -2069,7 +2069,7 @@
 
     {
       id: "theory-regularization-ridge-lasso",
-      moduleId: "supervised-learning-foundations",
+      moduleId: "linear-logistic-regression",
       title: "Ridge, Lasso, and Where Sparsity Comes From",
       difficulty: "Hard",
       minutes: 50,
@@ -2270,7 +2270,7 @@
 
     {
       id: "theory-logistic-regression-crossentropy",
-      moduleId: "supervised-learning-foundations",
+      moduleId: "linear-logistic-regression",
       title: "Logistic Regression, Log-Odds, and Convexity",
       difficulty: "Medium",
       minutes: 50,
@@ -2436,7 +2436,7 @@
 
     {
       id: "theory-bias-variance-cv",
-      moduleId: "supervised-learning-foundations",
+      moduleId: "knn-and-the-bias-variance-trade-off",
       title: "The Bias-Variance Decomposition and Cross-Validation",
       difficulty: "Medium",
       minutes: 45,
@@ -2814,7 +2814,7 @@
 
     {
       id: "theory-knn-curse",
-      moduleId: "supervised-learning-foundations",
+      moduleId: "knn-and-the-bias-variance-trade-off",
       title: "k-Nearest Neighbors and the Curse of Dimensionality",
       difficulty: "Medium",
       minutes: 45,
@@ -3001,7 +3001,7 @@
 
     {
       id: "theory-decision-trees-entropy",
-      moduleId: "kernel-tree-models",
+      moduleId: "trees-and-ensembles",
       title: "Entropy, Information Gain, and Decision Trees",
       difficulty: "Medium",
       minutes: 45,
@@ -3407,7 +3407,7 @@
 
     {
       id: "theory-pca-variance",
-      moduleId: "dimensionality-reduction",
+      moduleId: "principal-component-analysis",
       title: "PCA from Variance Maximization",
       difficulty: "Hard",
       minutes: 50,

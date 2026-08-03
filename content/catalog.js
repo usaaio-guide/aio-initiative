@@ -64,62 +64,106 @@
       ],
       "prerequisites": [
         "programming-essentials",
-        "calculus-matrix-calculus",
+        "matrix-calculus",
         "neural-networks"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/1_Round_1/1.12-PY3-pytorch-essentials.md",
+      "file": "content/1_Round_1/1.16-PY3-pytorch-essentials.md",
       "code": "PY3",
-      "number": "1.12"
+      "number": "1.16"
     },
     {
-      "id": "linear-algebra",
-      "title": "Linear Algebra (MA1)",
+      "id": "vectors-norms-projection",
+      "title": "Vectors, Norms, and Projection (MA1)",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
-      "summary": "Read, manipulate, and geometrically interpret vectors and matrices.",
+      "summary": "Measure length, angle, and similarity between vectors, and decompose one vector along another.",
       "outcomes": [
         "Compute dot products, norms, and distances by hand, and state what each measures geometrically.",
         "Prove the Cauchy–Schwarz inequality and use it to bound cosine similarity.",
         "Derive the orthogonal projection of a vector onto a line and show the residual is perpendicular.",
-        "Explain why matrix multiplication is defined as it is, by deriving it from function composition.",
-        "Read a matrix as a linear map, and identify the geometric action of a rotation, scaling, shear, or projection matrix from its entries.",
-        "Find eigenvalues via the characteristic polynomial and eigenvectors by solving $(A - \\lambda I)v = 0$.",
-        "Diagonalize a symmetric matrix and state the spectral theorem precisely.",
-        "Connect $\\det A$ and $\\operatorname{tr} A$ to the eigenvalues, and use both as checks on hand computation."
+        "Expand $\\lVert x-y\\rVert^2$ into dot products and use the result to compute all pairwise distances without a loop.",
+        "State when two vectors are orthogonal, and use the Pythagorean split $\\lVert x\\rVert^2 = \\lVert \\text{proj}\\rVert^2 + \\lVert \\text{residual}\\rVert^2$."
       ],
       "prerequisites": [
         "programming-essentials"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/1_Round_1/1.3-MA1-linear-algebra.md",
+      "file": "content/1_Round_1/1.3-MA1-vectors-norms-projection.md",
       "code": "MA1",
       "number": "1.3"
     },
     {
-      "id": "calculus-matrix-calculus",
-      "title": "Calculus and Matrix Calculus (MA2)",
+      "id": "matrices-eigenvalues",
+      "title": "Matrices, Determinants, and Eigenvalues (MA2)",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
-      "summary": "Differentiate scalar, vector, and matrix expressions, and derive backpropagation by hand.",
+      "summary": "Read a matrix as a transformation of space, and find the directions it only stretches.",
+      "outcomes": [
+        "Explain why matrix multiplication is defined as it is, by deriving it from function composition.",
+        "Read a matrix as a linear map, and identify the geometric action of a rotation, scaling, shear, or projection matrix from its entries.",
+        "Find eigenvalues via the characteristic polynomial and eigenvectors by solving $(A - \\lambda I)v = 0$.",
+        "Diagonalize a symmetric matrix and state the spectral theorem precisely.",
+        "Connect $\\det A$ and $\\operatorname{tr} A$ to the eigenvalues, and use both as checks on hand computation.",
+        "State what it means for a symmetric matrix to be positive definite, and check it from the eigenvalues."
+      ],
+      "prerequisites": [
+        "vectors-norms-projection",
+        "programming-essentials"
+      ],
+      "author": "USAAIO Guide Team",
+      "file": "content/1_Round_1/1.4-MA2-matrices-eigenvalues.md",
+      "code": "MA2",
+      "number": "1.4"
+    },
+    {
+      "id": "calculus-for-learning",
+      "title": "Calculus for Learning (MA3)",
+      "section": "round1",
+      "level": "Core",
+      "time": "1 week",
+      "summary": "Differentiate the functions models are built from, and prove why walking against the gradient is the fastest way down.",
       "outcomes": [
         "Differentiate the standard activation functions and express each derivative in terms of the function's own output.",
         "State the multivariable chain rule in both index and matrix form, and apply it through a composition of maps.",
         "Prove that the negative gradient is the steepest-descent direction among all unit directions.",
         "Compute Jacobians and Hessians, and predict their shapes from the shapes of the inputs and outputs.",
-        "Derive $\\nabla_w \\lVert y - Xw\\rVert^2$ and $\\nabla_w \\,\\text{(logistic NLL)}$ from first principles.",
-        "Derive the four backpropagation equations for an MLP and explain where each transpose comes from.",
-        "Verify any gradient numerically with central differences and know the right step size to use."
+        "Classify a stationary point as a minimum, maximum, or saddle from the eigenvalues of the Hessian."
       ],
       "prerequisites": [
-        "linear-algebra"
+        "vectors-norms-projection",
+        "matrices-eigenvalues"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/1_Round_1/1.4-MA2-calculus-matrix-calculus.md",
-      "code": "MA2",
-      "number": "1.4"
+      "file": "content/1_Round_1/1.5-MA3-calculus-for-learning.md",
+      "code": "MA3",
+      "number": "1.5"
+    },
+    {
+      "id": "matrix-calculus",
+      "title": "Matrix Calculus (MA4)",
+      "section": "round1",
+      "level": "Core",
+      "time": "1 week",
+      "summary": "Differentiate vector and matrix expressions, and derive backpropagation rather than memorizing it.",
+      "outcomes": [
+        "Derive $\\nabla_w \\lVert y - Xw\\rVert^2$ and $\\nabla_w \\,\\text{(logistic NLL)}$ from first principles.",
+        "Derive the four backpropagation equations for an MLP and explain where each transpose comes from.",
+        "Verify any gradient numerically with central differences and know the right step size to use.",
+        "Apply the core identities $\\nabla_x(a^\\top x)$, $\\nabla_x(x^\\top A x)$, and $\\nabla_A \\operatorname{tr}(A^\\top B)$ without re-deriving them.",
+        "Use shape checking to place every transpose correctly and to catch a wrong gradient before running it."
+      ],
+      "prerequisites": [
+        "calculus-for-learning",
+        "matrices-eigenvalues",
+        "vectors-norms-projection"
+      ],
+      "author": "USAAIO Guide Team",
+      "file": "content/1_Round_1/1.6-MA4-matrix-calculus.md",
+      "code": "MA4",
+      "number": "1.6"
     },
     {
       "id": "probability",
@@ -138,12 +182,12 @@
         "Recognise the Bernoulli, binomial, Gaussian, and categorical distributions and know which loss each induces."
       ],
       "prerequisites": [
-        "linear-algebra"
+        "matrices-eigenvalues"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/1_Round_1/1.5-PS1-probability.md",
+      "file": "content/1_Round_1/1.7-PS1-probability.md",
       "code": "PS1",
-      "number": "1.5"
+      "number": "1.7"
     },
     {
       "id": "statistics-sampling",
@@ -167,9 +211,9 @@
         "programming-essentials"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/1_Round_1/1.6-PS2-statistics-sampling.md",
+      "file": "content/1_Round_1/1.8-PS2-statistics-sampling.md",
       "code": "PS2",
-      "number": "1.6"
+      "number": "1.8"
     },
     {
       "id": "data-processing-features",
@@ -192,66 +236,111 @@
         "probability"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/1_Round_1/1.7-ML1-data-processing-features.md",
+      "file": "content/1_Round_1/1.9-ML1-data-processing-features.md",
       "code": "ML1",
-      "number": "1.7"
+      "number": "1.9"
     },
     {
-      "id": "supervised-learning-foundations",
-      "title": "Supervised Learning Foundations (ML2)",
+      "id": "linear-logistic-regression",
+      "title": "Linear and Logistic Regression (ML2)",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
-      "summary": "Understand the supervised-learning framework, then implement the core linear models.",
+      "summary": "State the supervised learning problem precisely, then derive the two linear models everything else is measured against.",
       "outcomes": [
         "State the supervised learning problem formally: hypothesis class, loss, risk, empirical risk.",
         "Derive the normal equations and prove the hat matrix is an orthogonal projection.",
         "Derive the logistic regression gradient and Hessian, and prove the loss is convex.",
         "Explain why separable data has no maximum-likelihood solution and what regularization does about it.",
-        "Implement kNN efficiently and explain how $k$ trades bias against variance.",
-        "Derive the bias–variance decomposition of expected squared prediction error.",
-        "Design a cross-validation scheme and explain why LOOCV is not automatically the best choice."
+        "Interpret a fitted coefficient, and state what $R^2$ does and does not tell you about a fit."
       ],
       "prerequisites": [
-        "linear-algebra",
-        "calculus-matrix-calculus",
-        "probability",
+        "matrix-calculus",
+        "vectors-norms-projection",
         "data-processing-features"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/1_Round_1/1.8-ML2-supervised-learning-foundations.md",
+      "file": "content/1_Round_1/1.10-ML2-linear-logistic-regression.md",
       "code": "ML2",
-      "number": "1.8"
+      "number": "1.10"
     },
     {
-      "id": "kernel-tree-models",
-      "title": "Kernel and Tree-Based Models (ML3)",
+      "id": "knn-and-the-bias-variance-trade-off",
+      "title": "kNN and the Bias–Variance Trade-off (ML3)",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
-      "summary": "The non-linear classical models that still win tabular competitions.",
+      "summary": "Predict from neighbours instead of parameters, and use the bias–variance decomposition to choose how complex a model should be.",
+      "outcomes": [
+        "Implement kNN efficiently and explain how $k$ trades bias against variance.",
+        "Derive the bias–variance decomposition of expected squared prediction error.",
+        "Design a cross-validation scheme and explain why LOOCV is not automatically the best choice.",
+        "Explain the curse of dimensionality and why it hurts distance-based methods specifically.",
+        "Say why every preprocessing step must be fitted inside the cross-validation loop rather than before it."
+      ],
+      "prerequisites": [
+        "linear-logistic-regression",
+        "vectors-norms-projection",
+        "probability",
+        "statistics-sampling"
+      ],
+      "author": "USAAIO Guide Team",
+      "file": "content/1_Round_1/1.11-ML3-knn-and-the-bias-variance-trade-off.md",
+      "code": "ML3",
+      "number": "1.11"
+    },
+    {
+      "id": "support-vector-machines",
+      "title": "Support Vector Machines (ML4)",
+      "section": "round1",
+      "level": "Core",
+      "time": "1 week",
+      "summary": "Find the widest separating margin, then reach nonlinearity through kernels without ever leaving the original space.",
       "outcomes": [
         "Derive the hard-margin SVM from the geometric margin, and explain why maximizing the margin is minimizing $\\lVert w\\rVert$.",
         "State the dual problem, identify the support vectors from the KKT conditions, and explain why the dual enables kernels.",
         "Define a valid (positive semidefinite) kernel and verify Mercer's condition for the polynomial and RBF kernels.",
+        "Explain the soft-margin formulation, say what $C$ trades off, and identify which points can be support vectors.",
+        "Explain why an SVM requires feature scaling when a decision tree does not."
+      ],
+      "prerequisites": [
+        "linear-logistic-regression",
+        "vectors-norms-projection",
+        "matrices-eigenvalues",
+        "matrix-calculus"
+      ],
+      "author": "USAAIO Guide Team",
+      "file": "content/1_Round_1/1.12-ML4-support-vector-machines.md",
+      "code": "ML4",
+      "number": "1.12"
+    },
+    {
+      "id": "trees-and-ensembles",
+      "title": "Trees and Ensembles (ML5)",
+      "section": "round1",
+      "level": "Core",
+      "time": "1 week",
+      "summary": "Split the feature space into boxes, then average or stack many trees into the models that still win tabular competitions.",
+      "outcomes": [
         "Compute entropy, Gini impurity, and information gain for a split by hand.",
         "Explain why a single deep tree overfits and how bagging reduces variance, with the correlation formula.",
         "Derive one round of gradient boosting as a functional gradient step.",
-        "Choose between random forests and boosting for a given problem and justify the choice."
+        "Choose between random forests and boosting for a given problem and justify the choice.",
+        "Explain the high-cardinality trap in information gain and how gain ratio corrects it."
       ],
       "prerequisites": [
-        "supervised-learning-foundations",
-        "linear-algebra",
-        "calculus-matrix-calculus"
+        "knn-and-the-bias-variance-trade-off",
+        "probability",
+        "data-processing-features"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/1_Round_1/1.9-ML3-kernel-tree-models.md",
-      "code": "ML3",
-      "number": "1.9"
+      "file": "content/1_Round_1/1.13-ML5-trees-and-ensembles.md",
+      "code": "ML5",
+      "number": "1.13"
     },
     {
       "id": "clustering",
-      "title": "Clustering (ML4)",
+      "title": "Clustering (ML6)",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -266,14 +355,14 @@
         "Compute a silhouette score by hand and explain why the elbow method is unreliable."
       ],
       "prerequisites": [
-        "linear-algebra",
+        "matrices-eigenvalues",
         "probability",
         "data-processing-features"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/1_Round_1/1.10-ML4-clustering.md",
-      "code": "ML4",
-      "number": "1.10"
+      "file": "content/1_Round_1/1.14-ML6-clustering.md",
+      "code": "ML6",
+      "number": "1.14"
     },
     {
       "id": "neural-networks",
@@ -292,43 +381,63 @@
         "State the universal approximation theorem precisely and explain what it does *not* promise."
       ],
       "prerequisites": [
-        "linear-algebra",
-        "calculus-matrix-calculus",
+        "matrices-eigenvalues",
+        "matrix-calculus",
         "probability",
-        "supervised-learning-foundations"
+        "linear-logistic-regression"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/1_Round_1/1.11-DL1-neural-networks.md",
+      "file": "content/1_Round_1/1.15-DL1-neural-networks.md",
       "code": "DL1",
-      "number": "1.11"
+      "number": "1.15"
     },
     {
-      "id": "model-training",
-      "title": "Model Training (DL2)",
+      "id": "optimizers-and-schedules",
+      "title": "Optimizers and Learning-Rate Schedules (DL2)",
       "section": "round1",
       "level": "Core",
-      "time": "1-2 weeks",
-      "summary": "Make a network that can fit actually fit, and then stop it overfitting.",
+      "time": "1 week",
+      "summary": "Derive the update rules that actually train networks — momentum, RMSProp, Adam — and the schedules that decide how far each step goes.",
       "outcomes": [
         "Derive the SGD, momentum, RMSProp, and Adam update rules and say what each term fixes.",
         "Explain Adam's bias correction and prove why it is needed.",
         "Compare batch sizes in terms of gradient noise, and state the linear scaling rule.",
         "Explain warmup and cosine decay, and when each matters.",
+        "Explain why dividing by $\\sqrt{\\hat v}$ makes the step size independent of a gradient's scale, and what $\\varepsilon$ protects against."
+      ],
+      "prerequisites": [
+        "neural-networks",
+        "matrix-calculus",
+        "probability"
+      ],
+      "author": "USAAIO Guide Team",
+      "file": "content/1_Round_1/1.17-DL2-optimizers-and-schedules.md",
+      "code": "DL2",
+      "number": "1.17"
+    },
+    {
+      "id": "regularization-and-normalization",
+      "title": "Regularization and Normalization (DL3)",
+      "section": "round1",
+      "level": "Core",
+      "time": "1 week",
+      "summary": "Stop a network memorizing its training set, keep its activations in a workable range, and read a loss curve for what went wrong.",
+      "outcomes": [
         "Prove that $\\ell_2$ regularization shrinks parameters geometrically, and distinguish it from decoupled weight decay.",
         "Derive the inverted-dropout scaling and state what dropout does at test time.",
         "Write the batch-norm forward pass and explain the train/eval asymmetry.",
-        "Read a loss curve and name the failure it shows."
+        "Read a loss curve and name the failure it shows.",
+        "Choose between batch norm and layer norm for a given architecture and justify the choice from how each computes its statistics."
       ],
       "prerequisites": [
-        "calculus-matrix-calculus",
-        "supervised-learning-foundations",
-        "neural-networks",
-        "pytorch-essentials"
+        "optimizers-and-schedules",
+        "knn-and-the-bias-variance-trade-off",
+        "neural-networks"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/1_Round_1/1.13-DL2-model-training.md",
-      "code": "DL2",
-      "number": "1.13"
+      "file": "content/1_Round_1/1.18-DL3-regularization-and-normalization.md",
+      "code": "DL3",
+      "number": "1.18"
     },
     {
       "id": "convolutional-neural-networks",
@@ -348,17 +457,17 @@
       ],
       "prerequisites": [
         "neural-networks",
-        "model-training",
+        "optimizers-and-schedules",
         "programming-essentials"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/1_Round_1/1.14-CV1-convolutional-neural-networks.md",
+      "file": "content/1_Round_1/1.19-CV1-convolutional-neural-networks.md",
       "code": "CV1",
-      "number": "1.14"
+      "number": "1.19"
     },
     {
       "id": "advanced-linear-algebra",
-      "title": "Advanced Linear Algebra (MA3)",
+      "title": "Advanced Linear Algebra (MA5)",
       "section": "round2",
       "level": "Core",
       "time": "1 week",
@@ -373,17 +482,17 @@
         "Explain the QR decomposition and why it beats the normal equations numerically."
       ],
       "prerequisites": [
-        "linear-algebra",
-        "supervised-learning-foundations"
+        "matrices-eigenvalues",
+        "linear-logistic-regression"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/2_Round_2/2.1-MA3-advanced-linear-algebra.md",
-      "code": "MA3",
+      "file": "content/2_Round_2/2.1-MA5-advanced-linear-algebra.md",
+      "code": "MA5",
       "number": "2.1"
     },
     {
       "id": "optimization",
-      "title": "Optimization (DL3)",
+      "title": "Optimization (DL4)",
       "section": "round2",
       "level": "Core",
       "time": "1-2 weeks",
@@ -399,45 +508,67 @@
         "Analyze SGD's noise and derive the noise floor at a constant step size."
       ],
       "prerequisites": [
-        "calculus-matrix-calculus",
-        "model-training",
+        "matrix-calculus",
+        "optimizers-and-schedules",
         "advanced-linear-algebra"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/2_Round_2/2.2-DL3-optimization.md",
-      "code": "DL3",
+      "file": "content/2_Round_2/2.2-DL4-optimization.md",
+      "code": "DL4",
       "number": "2.2"
     },
     {
-      "id": "dimensionality-reduction",
-      "title": "Dimensionality Reduction (ML6)",
+      "id": "principal-component-analysis",
+      "title": "Principal Component Analysis (ML7)",
       "section": "round2",
       "level": "Core",
-      "time": "1-2 weeks",
-      "summary": "PCA derived three ways, plus the nonlinear methods and when each is honest.",
+      "time": "1 week",
+      "summary": "Find the directions a dataset actually varies along, by two derivations that turn out to be the same one.",
       "outcomes": [
         "Derive PCA as variance maximization and prove the solution is the top eigenvector of the covariance.",
         "Derive PCA equivalently as reconstruction-error minimization, and show the two agree.",
         "Compute PCA via the SVD of the centred data matrix and explain why that is numerically preferred.",
         "Explain why centring is mandatory and scaling is a modelling choice.",
-        "Derive kernel PCA and state why the kernel matrix must be double-centred.",
-        "Explain t-SNE's objective, its asymmetric KL, and exactly which of its visual features are trustworthy.",
-        "State the Johnson–Lindenstrauss lemma and compute the dimension needed for a given distortion."
+        "Read an explained-variance curve and choose the number of components to keep, with a stated criterion."
       ],
       "prerequisites": [
-        "linear-algebra",
         "advanced-linear-algebra",
-        "kernel-tree-models",
+        "matrices-eigenvalues",
+        "vectors-norms-projection",
         "probability"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/2_Round_2/2.3-ML6-dimensionality-reduction.md",
-      "code": "ML6",
+      "file": "content/2_Round_2/2.3-ML7-principal-component-analysis.md",
+      "code": "ML7",
       "number": "2.3"
     },
     {
+      "id": "nonlinear-dimensionality-reduction",
+      "title": "Nonlinear Dimensionality Reduction (ML8)",
+      "section": "round2",
+      "level": "Core",
+      "time": "1 week",
+      "summary": "Reduce dimension when the structure is curved — kernel PCA, manifold learning, t-SNE — and know which of the resulting pictures you may believe.",
+      "outcomes": [
+        "Derive kernel PCA and state why the kernel matrix must be double-centred.",
+        "Explain t-SNE's objective, its asymmetric KL, and exactly which of its visual features are trustworthy.",
+        "State the Johnson–Lindenstrauss lemma and compute the dimension needed for a given distortion.",
+        "Explain what a manifold-learning method assumes about the data, and give a dataset where the assumption fails.",
+        "Choose between PCA, kernel PCA, t-SNE/UMAP, and a random projection for a stated goal, and justify the choice."
+      ],
+      "prerequisites": [
+        "principal-component-analysis",
+        "support-vector-machines",
+        "information-theory"
+      ],
+      "author": "USAAIO Guide Team",
+      "file": "content/2_Round_2/2.4-ML8-nonlinear-dimensionality-reduction.md",
+      "code": "ML8",
+      "number": "2.4"
+    },
+    {
       "id": "model-evaluation",
-      "title": "Model Evaluation (ML5)",
+      "title": "Model Evaluation (ML9)",
       "section": "round2",
       "level": "Core",
       "time": "1-2 weeks",
@@ -454,40 +585,62 @@
       ],
       "prerequisites": [
         "statistics-sampling",
-        "supervised-learning-foundations",
+        "linear-logistic-regression",
         "data-processing-features"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/2_Round_2/2.6-ML5-model-evaluation.md",
-      "code": "ML5",
-      "number": "2.6"
+      "file": "content/2_Round_2/2.5-ML9-model-evaluation.md",
+      "code": "ML9",
+      "number": "2.5"
     },
     {
-      "id": "computer-vision-tasks",
-      "title": "Computer Vision Tasks (CV2)",
+      "id": "object-detection",
+      "title": "Object Detection (CV2)",
       "section": "round2",
       "level": "Core",
-      "time": "1-2 weeks",
-      "summary": "Detection, segmentation, and the metrics that grade them.",
+      "time": "1 week",
+      "summary": "Find every object in an image and grade the result honestly, from IoU and NMS up to mean average precision.",
       "outcomes": [
         "Distinguish classification, localization, detection, and semantic/instance/panoptic segmentation by their output types.",
         "Compute IoU by hand and implement non-maximum suppression.",
         "Explain anchor boxes, the box parameterization, and why offsets are regressed rather than coordinates.",
         "Compute average precision from a ranked detection list and explain the interpolation convention.",
         "Derive focal loss and explain the class-imbalance problem it solves.",
-        "Explain the U-Net's skip connections and why segmentation needs them.",
-        "Compare Dice loss and cross-entropy, and say when each is right.",
-        "Explain transposed convolution and its checkerboard artefact."
+        "Explain what changes when the IoU threshold moves, and why COCO averages over a range of them."
       ],
       "prerequisites": [
         "convolutional-neural-networks",
-        "model-training",
-        "statistics-sampling"
+        "model-evaluation",
+        "regularization-and-normalization"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/2_Round_2/2.4-CV2-computer-vision-tasks.md",
+      "file": "content/2_Round_2/2.6-CV2-object-detection.md",
       "code": "CV2",
-      "number": "2.4"
+      "number": "2.6"
+    },
+    {
+      "id": "segmentation-and-keypoints",
+      "title": "Segmentation and Keypoints (CV3)",
+      "section": "round2",
+      "level": "Core",
+      "time": "1 week",
+      "summary": "Label every pixel rather than every object, and choose a loss that survives the class imbalance that comes with it.",
+      "outcomes": [
+        "Explain the U-Net's skip connections and why segmentation needs them.",
+        "Compare Dice loss and cross-entropy, and say when each is right.",
+        "Explain transposed convolution and its checkerboard artefact.",
+        "Compute the Dice coefficient and relate it algebraically to IoU.",
+        "Explain why keypoints are predicted as heatmaps rather than regressed as coordinates."
+      ],
+      "prerequisites": [
+        "object-detection",
+        "convolutional-neural-networks",
+        "information-theory"
+      ],
+      "author": "USAAIO Guide Team",
+      "file": "content/2_Round_2/2.7-CV3-segmentation-and-keypoints.md",
+      "code": "CV3",
+      "number": "2.7"
     },
     {
       "id": "transformer-fundamentals",
@@ -507,46 +660,69 @@
         "Compute the FLOPs and memory of attention and identify the quadratic bottleneck."
       ],
       "prerequisites": [
-        "linear-algebra",
-        "calculus-matrix-calculus",
+        "matrices-eigenvalues",
+        "matrix-calculus",
         "probability",
         "neural-networks"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/2_Round_2/2.5-TF1-transformer-fundamentals.md",
+      "file": "content/2_Round_2/2.8-TF1-transformer-fundamentals.md",
       "code": "TF1",
-      "number": "2.5"
+      "number": "2.8"
     },
     {
-      "id": "representation-learning",
-      "title": "Representation Learning (RP1)",
+      "id": "autoencoders-and-vaes",
+      "title": "Autoencoders and Variational Autoencoders (RP1)",
       "section": "round2",
       "level": "Core",
-      "time": "1-2 weeks",
-      "summary": "Learn features instead of designing them — autoencoders, embeddings, and transfer.",
+      "time": "1 week",
+      "summary": "Learn a compressed code by forcing a network to rebuild its own input, then make that code a distribution you can sample from.",
       "outcomes": [
         "Say what makes a representation good, in terms that can be measured.",
         "Prove that a linear autoencoder with squared loss recovers the PCA subspace.",
         "Explain why an undercomplete bottleneck is not the only way to force useful structure, and derive the denoising and sparse alternatives.",
         "Derive the VAE's ELBO and explain the reparameterization trick.",
-        "Explain the word2vec objective, negative sampling, and why the resulting space has linear analogy structure.",
-        "Design a transfer-learning protocol: what to freeze, what learning rate, and when fine-tuning beats linear probing.",
-        "Evaluate a representation with linear probes and explain what a probe does and does not prove."
+        "Explain posterior collapse, recognise it from the loss terms, and describe two fixes."
       ],
       "prerequisites": [
+        "principal-component-analysis",
         "neural-networks",
-        "dimensionality-reduction",
         "probability",
-        "transformer-fundamentals"
+        "information-theory"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/2_Round_2/2.7-RP1-representation-learning.md",
+      "file": "content/2_Round_2/2.9-RP1-autoencoders-and-vaes.md",
       "code": "RP1",
-      "number": "2.7"
+      "number": "2.9"
+    },
+    {
+      "id": "transfer-and-self-supervised-learning",
+      "title": "Transfer and Self-Supervised Learning (RP2)",
+      "section": "round2",
+      "level": "Core",
+      "time": "1 week",
+      "summary": "Reuse a model trained on someone else's data, and manufacture labels from unlabelled data when you have none of your own.",
+      "outcomes": [
+        "Explain the word2vec objective, negative sampling, and why the resulting space has linear analogy structure.",
+        "Design a transfer-learning protocol: what to freeze, what learning rate, and when fine-tuning beats linear probing.",
+        "Evaluate a representation with linear probes and explain what a probe does and does not prove.",
+        "Explain what a pretext task is, and say what makes a good one rather than a shortcut-prone one.",
+        "Count the trainable parameters a LoRA adapter adds and explain why it is a small fraction of the base model."
+      ],
+      "prerequisites": [
+        "autoencoders-and-vaes",
+        "convolutional-neural-networks",
+        "regularization-and-normalization",
+        "linear-logistic-regression"
+      ],
+      "author": "USAAIO Guide Team",
+      "file": "content/2_Round_2/2.10-RP2-transfer-and-self-supervised-learning.md",
+      "code": "RP2",
+      "number": "2.10"
     },
     {
       "id": "contrastive-learning",
-      "title": "Contrastive Learning (RP2)",
+      "title": "Contrastive Learning (RP3)",
       "section": "round2",
       "level": "Core",
       "time": "1-2 weeks",
@@ -562,15 +738,15 @@
         "Explain the alignment–uniformity decomposition of the contrastive loss."
       ],
       "prerequisites": [
-        "representation-learning",
+        "autoencoders-and-vaes",
         "probability",
         "convolutional-neural-networks",
-        "model-training"
+        "optimizers-and-schedules"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/2_Round_2/2.8-RP2-contrastive-learning.md",
-      "code": "RP2",
-      "number": "2.8"
+      "file": "content/2_Round_2/2.11-RP3-contrastive-learning.md",
+      "code": "RP3",
+      "number": "2.11"
     },
     {
       "id": "nlp",
@@ -591,7 +767,7 @@
       "prerequisites": [
         "probability",
         "transformer-fundamentals",
-        "representation-learning",
+        "autoencoders-and-vaes",
         "information-theory"
       ],
       "author": "USAAIO Guide Team",
@@ -600,31 +776,55 @@
       "number": "3.1"
     },
     {
-      "id": "sequence-models-transfer",
-      "title": "Sequence Models and Transfer Learning (NL2)",
+      "id": "recurrent-sequence-models",
+      "title": "Recurrent Sequence Models (NL2)",
       "section": "camp",
       "level": "Advanced",
-      "time": "1-2 weeks",
-      "summary": "RNNs and LSTMs, seq2seq with attention, and the BERT/GPT/T5 pretraining paradigm.",
+      "time": "1 week",
+      "summary": "Process a sequence one step at a time, understand exactly why the naive version fails, and see the two fixes that made it work.",
       "outcomes": [
         "Write the RNN recurrence and derive backpropagation through time.",
         "Prove why vanilla RNN gradients vanish or explode, in terms of the recurrent weight's spectral radius.",
         "Write the LSTM equations and explain how the cell state creates a gradient highway.",
         "Compare LSTM and GRU by gate count and parameter count.",
         "Derive Bahdanau attention and explain the bottleneck it removed.",
-        "Compare the masked-LM, causal-LM, and span-corruption pretraining objectives, and say which architecture each suits.",
-        "Explain in-context learning and choose between prompting, fine-tuning, and parameter-efficient adaptation."
+        "Explain why gradient clipping is essential for RNNs specifically, and what it does not fix."
       ],
       "prerequisites": [
-        "neural-networks",
-        "transformer-fundamentals",
         "nlp",
-        "representation-learning"
+        "neural-networks",
+        "matrices-eigenvalues",
+        "regularization-and-normalization"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/3_Camp/3.2-NL2-sequence-models-transfer.md",
+      "file": "content/3_Camp/3.2-NL2-recurrent-sequence-models.md",
       "code": "NL2",
       "number": "3.2"
+    },
+    {
+      "id": "pretraining-and-transfer-learning",
+      "title": "Pretraining and Transfer Learning (NL3)",
+      "section": "camp",
+      "level": "Advanced",
+      "time": "1 week",
+      "summary": "Understand what a pretraining objective makes a model become, and how to get a task out of it afterwards.",
+      "outcomes": [
+        "Compare the masked-LM, causal-LM, and span-corruption pretraining objectives, and say which architecture each suits.",
+        "Explain in-context learning and choose between prompting, fine-tuning, and parameter-efficient adaptation.",
+        "State the Chinchilla result and compute the compute-optimal model and dataset size for a given budget.",
+        "Explain what a power-law loss curve does and does not let you extrapolate.",
+        "Describe the evidence that in-context learning is task selection rather than learning, including the label-scrambling result."
+      ],
+      "prerequisites": [
+        "recurrent-sequence-models",
+        "nlp",
+        "transfer-and-self-supervised-learning",
+        "transformer-architectures"
+      ],
+      "author": "USAAIO Guide Team",
+      "file": "content/3_Camp/3.3-NL3-pretraining-and-transfer-learning.md",
+      "code": "NL3",
+      "number": "3.3"
     },
     {
       "id": "transformer-architectures",
@@ -646,13 +846,13 @@
       "prerequisites": [
         "transformer-fundamentals",
         "advanced-attention",
-        "sequence-models-transfer",
-        "model-training"
+        "recurrent-sequence-models",
+        "optimizers-and-schedules"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/3_Camp/3.6-TF2-transformer-architectures.md",
+      "file": "content/3_Camp/3.4-TF2-transformer-architectures.md",
       "code": "TF2",
-      "number": "3.6"
+      "number": "3.4"
     },
     {
       "id": "advanced-attention",
@@ -673,13 +873,13 @@
       ],
       "prerequisites": [
         "transformer-fundamentals",
-        "sequence-models-transfer",
+        "recurrent-sequence-models",
         "programming-essentials"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/3_Camp/3.3-TF3-advanced-attention.md",
+      "file": "content/3_Camp/3.5-TF3-advanced-attention.md",
       "code": "TF3",
-      "number": "3.3"
+      "number": "3.5"
     },
     {
       "id": "information-theory",
@@ -700,13 +900,13 @@
       ],
       "prerequisites": [
         "probability",
-        "calculus-matrix-calculus",
-        "supervised-learning-foundations"
+        "matrix-calculus",
+        "linear-logistic-regression"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/3_Camp/3.4-PS3-information-theory.md",
+      "file": "content/3_Camp/3.6-PS3-information-theory.md",
       "code": "PS3",
-      "number": "3.4"
+      "number": "3.6"
     },
     {
       "id": "generative-modeling",
@@ -728,13 +928,13 @@
       "prerequisites": [
         "probability",
         "information-theory",
-        "representation-learning",
+        "autoencoders-and-vaes",
         "nlp"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/3_Camp/3.7-GM1-generative-modeling.md",
+      "file": "content/3_Camp/3.8-GM1-generative-modeling.md",
       "code": "GM1",
-      "number": "3.7"
+      "number": "3.8"
     },
     {
       "id": "diffusion-models",
@@ -757,17 +957,17 @@
         "probability",
         "information-theory",
         "generative-modeling",
-        "representation-learning",
-        "computer-vision-tasks"
+        "autoencoders-and-vaes",
+        "object-detection"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/3_Camp/3.8-GM2-diffusion-models.md",
+      "file": "content/3_Camp/3.9-GM2-diffusion-models.md",
       "code": "GM2",
-      "number": "3.8"
+      "number": "3.9"
     },
     {
       "id": "modern-vision-architectures",
-      "title": "Modern Vision Architectures (CV3)",
+      "title": "Modern Vision Architectures (CV4)",
       "section": "camp",
       "level": "Advanced",
       "time": "1-2 weeks",
@@ -785,13 +985,13 @@
       "prerequisites": [
         "convolutional-neural-networks",
         "transformer-fundamentals",
-        "computer-vision-tasks",
-        "representation-learning"
+        "object-detection",
+        "autoencoders-and-vaes"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/3_Camp/3.5-CV3-modern-vision-architectures.md",
-      "code": "CV3",
-      "number": "3.5"
+      "file": "content/3_Camp/3.7-CV4-modern-vision-architectures.md",
+      "code": "CV4",
+      "number": "3.7"
     },
     {
       "id": "physics-informed-neural-networks",
@@ -811,15 +1011,15 @@
         "Describe neural operators and how they differ from PINNs."
       ],
       "prerequisites": [
-        "calculus-matrix-calculus",
+        "matrix-calculus",
         "pytorch-essentials",
-        "model-training",
+        "optimizers-and-schedules",
         "optimization"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/3_Camp/3.9-XT1-miscellaneous-pinns.md",
+      "file": "content/3_Camp/3.10-XT1-physics-informed-neural-networks.md",
       "code": "XT1",
-      "number": "3.9"
+      "number": "3.10"
     },
     {
       "id": "statistical-learning-theory",
@@ -841,13 +1041,62 @@
       "prerequisites": [
         "probability",
         "statistics-sampling",
-        "supervised-learning-foundations",
-        "kernel-tree-models"
+        "linear-logistic-regression",
+        "support-vector-machines"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/4_Advanced/4.1-PS4-statistical-learning.md",
+      "file": "content/4_Advanced/4.1-PS4-statistical-learning-theory.md",
       "code": "PS4",
       "number": "4.1"
+    },
+    {
+      "id": "reinforcement-learning-foundations",
+      "title": "Reinforcement Learning Foundations (RF1)",
+      "section": "advanced",
+      "level": "Advanced",
+      "time": "1 week",
+      "summary": "Formalize decision-making as an MDP, then learn values from experience alone with temporal-difference methods.",
+      "outcomes": [
+        "Define an MDP and state what the Markov property buys you.",
+        "Derive the Bellman expectation and optimality equations and prove the Bellman operator is a contraction.",
+        "Derive temporal-difference learning and explain the bias–variance trade against Monte Carlo.",
+        "Distinguish on-policy from off-policy and explain why Q-learning is off-policy and SARSA is not.",
+        "Explain maximization bias in Q-learning and how double Q-learning removes it."
+      ],
+      "prerequisites": [
+        "probability",
+        "knn-and-the-bias-variance-trade-off",
+        "optimization"
+      ],
+      "author": "USAAIO Guide Team",
+      "file": "content/4_Advanced/4.3-RF1-reinforcement-learning-foundations.md",
+      "code": "RF1",
+      "number": "4.3"
+    },
+    {
+      "id": "deep-reinforcement-learning",
+      "title": "Deep Reinforcement Learning and Policy Optimization (RF2)",
+      "section": "advanced",
+      "level": "Advanced",
+      "time": "1-2 weeks",
+      "summary": "Scale RL with function approximation, optimize a policy directly, and align a language model from human preferences.",
+      "outcomes": [
+        "Derive the policy gradient theorem and explain why a baseline reduces variance without adding bias.",
+        "Derive the PPO clipped objective and explain what the clip prevents.",
+        "Explain the exploration–exploitation trade and compare $\\varepsilon$-greedy, UCB, and entropy bonuses.",
+        "Describe the RLHF pipeline and derive DPO's reformulation.",
+        "Explain why DQN needs a replay buffer and a target network, and what fails without each."
+      ],
+      "prerequisites": [
+        "reinforcement-learning-foundations",
+        "optimizers-and-schedules",
+        "information-theory",
+        "pretraining-and-transfer-learning"
+      ],
+      "author": "USAAIO Guide Team",
+      "file": "content/4_Advanced/4.4-RF2-deep-reinforcement-learning.md",
+      "code": "RF2",
+      "number": "4.4"
     },
     {
       "id": "efficient-attention",
@@ -869,7 +1118,7 @@
       "prerequisites": [
         "transformer-fundamentals",
         "advanced-attention",
-        "kernel-tree-models",
+        "support-vector-machines",
         "advanced-linear-algebra"
       ],
       "author": "USAAIO Guide Team",
@@ -879,7 +1128,7 @@
     },
     {
       "id": "multimodal-learning",
-      "title": "Multimodal Learning (RP3)",
+      "title": "Multimodal Learning (RP4)",
       "section": "advanced",
       "level": "Advanced",
       "time": "2 weeks",
@@ -897,13 +1146,13 @@
       "prerequisites": [
         "contrastive-learning",
         "modern-vision-architectures",
-        "sequence-models-transfer",
+        "recurrent-sequence-models",
         "diffusion-models"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/4_Advanced/4.4-RP3-multimodal-learning.md",
-      "code": "RP3",
-      "number": "4.4"
+      "file": "content/4_Advanced/4.5-RP4-multimodal-learning.md",
+      "code": "RP4",
+      "number": "4.5"
     },
     {
       "id": "graph-neural-networks",
@@ -923,43 +1172,15 @@
         "Choose an architecture given the graph size, task level, and homophily."
       ],
       "prerequisites": [
-        "linear-algebra",
+        "matrices-eigenvalues",
         "convolutional-neural-networks",
         "transformer-fundamentals",
-        "model-training"
+        "optimizers-and-schedules"
       ],
       "author": "USAAIO Guide Team",
-      "file": "content/4_Advanced/4.5-XT2-graph-neural-networks.md",
+      "file": "content/4_Advanced/4.6-XT2-graph-neural-networks.md",
       "code": "XT2",
-      "number": "4.5"
-    },
-    {
-      "id": "reinforcement-learning",
-      "title": "Reinforcement Learning Fundamentals (RF1)",
-      "section": "advanced",
-      "level": "Advanced",
-      "time": "2 weeks",
-      "summary": "MDPs, Bellman equations, Q-learning, policy gradients, PPO — and RLHF.",
-      "outcomes": [
-        "Define an MDP and state what the Markov property buys you.",
-        "Derive the Bellman expectation and optimality equations and prove the Bellman operator is a contraction.",
-        "Derive temporal-difference learning and explain the bias–variance trade against Monte Carlo.",
-        "Distinguish on-policy from off-policy and explain why Q-learning is off-policy and SARSA is not.",
-        "Derive the policy gradient theorem and explain why a baseline reduces variance without adding bias.",
-        "Derive the PPO clipped objective and explain what the clip prevents.",
-        "Explain the exploration–exploitation trade and compare $\\varepsilon$-greedy, UCB, and entropy bonuses.",
-        "Describe the RLHF pipeline and derive DPO's reformulation."
-      ],
-      "prerequisites": [
-        "probability",
-        "model-training",
-        "information-theory",
-        "sequence-models-transfer"
-      ],
-      "author": "USAAIO Guide Team",
-      "file": "content/4_Advanced/4.3-RF1-reinforcement-learning.md",
-      "code": "RF1",
-      "number": "4.3"
+      "number": "4.6"
     }
   ];
 
