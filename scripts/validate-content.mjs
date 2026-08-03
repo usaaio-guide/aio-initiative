@@ -18,7 +18,7 @@ function readModuleHeader(filePath) {
   const source = fs.readFileSync(path.join(repoRoot, filePath), "utf8");
   const lines = source.split("\n");
   const titleLine = lines.find((line) => line.startsWith("# ")) || "";
-  const match = titleLine.slice(2).match(/^([\d.]+)\s+·\s+([A-Z]{2}\d)\s+—\s+(.*)$/);
+  const match = titleLine.slice(2).match(/^([\d.]+)\s+·\s+([A-Z]{2}\d{1,2})\s+—\s+(.*)$/);
   return {
     title: match ? match[3] : "",
     code: match ? match[2] : "",

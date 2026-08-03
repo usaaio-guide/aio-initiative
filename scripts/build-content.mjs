@@ -86,15 +86,28 @@ const CHAPTERS = {
       items: ["probability", "statistics-sampling"],
     },
     {
-      name: "Classical Machine Learning",
-      description: "Features, the models you derive by hand, and how to tell whether one is any good.",
+      name: "Supervised Learning",
+      description: "Features, and the labelled-data models you can derive by hand — one algorithm at a time.",
       items: [
         "data-processing-features",
-        "linear-logistic-regression",
-        "knn-and-the-bias-variance-trade-off",
+        "linear-regression",
+        "logistic-regression",
+        "k-nearest-neighbours",
+        "bias-variance-and-model-selection",
         "support-vector-machines",
-        "trees-and-ensembles",
-        "clustering",
+        "kernel-methods",
+        "decision-trees",
+        "ensemble-methods",
+      ],
+    },
+    {
+      name: "Unsupervised Learning",
+      description: "Four ways to find structure without labels, and how their assumptions differ.",
+      items: [
+        "k-means-clustering",
+        "gaussian-mixture-models",
+        "hierarchical-clustering",
+        "density-based-clustering",
       ],
     },
     {
@@ -102,86 +115,159 @@ const CHAPTERS = {
       description: "From one perceptron to a trained convolutional network, with the training machinery between.",
       items: [
         "neural-networks",
-        "optimizers-and-schedules",
-        "regularization-and-normalization",
+        "optimizers",
+        "learning-rate-schedules",
+        "regularization",
+        "normalization",
         "convolutional-neural-networks",
       ],
     },
   ],
   round2: [
     {
-      name: "Mathematics and Optimization",
-      description: "Matrix decompositions, and how gradient descent actually converges.",
-      items: ["advanced-linear-algebra", "optimization"],
+      name: "Matrix Decompositions",
+      description: "The SVD, and what a matrix's norms say about the numerical trouble it will cause.",
+      items: ["singular-value-decomposition", "matrix-norms-and-conditioning"],
     },
     {
-      name: "Dimensionality Reduction and Evaluation",
-      description: "Compressing features linearly and nonlinearly, then proving a result is real.",
-      items: ["principal-component-analysis", "nonlinear-dimensionality-reduction", "model-evaluation"],
+      name: "Optimization Theory",
+      description: "Convergence when the problem is convex, and what changes when it is neither convex nor exact.",
+      items: ["convex-optimization", "stochastic-and-nonconvex-optimization"],
+    },
+    {
+      name: "Dimensionality Reduction",
+      description: "Compressing features linearly, then in a kernel space, then on a curved manifold.",
+      items: ["principal-component-analysis", "kernel-pca", "manifold-learning-and-t-sne"],
+    },
+    {
+      name: "Model Evaluation",
+      description: "Grading a classifier, then asking whether its probabilities mean anything.",
+      items: ["classification-metrics", "calibration-and-regression-metrics"],
     },
     {
       name: "Computer Vision Tasks",
-      description: "Finding objects and labelling pixels, with the metrics that grade both.",
-      items: ["object-detection", "segmentation-and-keypoints"],
+      description: "Finding objects, labelling pixels, and locating parts — with the metrics that grade each.",
+      items: ["object-detection", "semantic-segmentation", "keypoint-estimation"],
     },
     {
       name: "Attention",
-      description: "Scaled dot-product attention and the transformer block assembled around it.",
-      items: ["transformer-fundamentals"],
+      description: "Scaled dot-product attention, and the transformer block assembled around it.",
+      items: ["attention-mechanisms", "transformer-block"],
     },
     {
       name: "Representation Learning",
       description: "Learning useful features without labels — by reconstruction, by transfer, and by comparison.",
-      items: ["autoencoders-and-vaes", "transfer-and-self-supervised-learning", "contrastive-learning"],
+      items: [
+        "autoencoders",
+        "variational-autoencoders",
+        "word-embeddings",
+        "transfer-learning",
+        "self-supervised-learning",
+        "contrastive-learning",
+        "non-contrastive-methods",
+      ],
     },
   ],
   camp: [
     {
-      name: "Language Models",
-      description: "Turning text into numbers, modelling it with recurrence, then pretraining and adapting at scale.",
-      items: ["nlp", "recurrent-sequence-models", "pretraining-and-transfer-learning"],
+      name: "Language Modelling",
+      description: "Turning text into tokens, then predicting the next one and choosing what to emit.",
+      items: ["tokenization", "language-modelling-and-decoding"],
+    },
+    {
+      name: "Recurrent Models",
+      description: "The sequential architectures transformers replaced, and the attention that grew out of them.",
+      items: ["recurrent-neural-networks", "lstm-and-gru", "sequence-to-sequence-attention"],
+    },
+    {
+      name: "Pretraining and Adaptation",
+      description: "What a large model is trained on, how it is adapted, and how performance scales with compute.",
+      items: ["pretraining-objectives", "fine-tuning-and-adaptation", "scaling-laws"],
     },
     {
       name: "Transformer Architectures",
-      description: "The full encoder/decoder stack, and the attention variants layered onto it.",
-      items: ["transformer-architectures", "advanced-attention"],
+      description: "Encoder, decoder, and encoder–decoder stacks, and the sparse routing layered onto them.",
+      items: ["transformer-architecture-families", "mixture-of-experts"],
     },
     {
-      name: "Information Theory and Generative Models",
-      description: "Entropy and KL divergence, and the generative families built on them.",
-      items: ["information-theory", "generative-modeling", "diffusion-models"],
+      name: "Attention at Scale",
+      description: "The engineering that makes long context affordable — caching, kernels, positions, sparsity.",
+      items: [
+        "kv-cache-and-attention-variants",
+        "flash-attention",
+        "rotary-and-positional-extrapolation",
+        "sparse-and-long-context-attention",
+      ],
     },
     {
-      name: "Modern and Scientific Architectures",
-      description: "Current vision backbones, and networks constrained by physics.",
-      items: ["modern-vision-architectures", "physics-informed-neural-networks"],
+      name: "Information Theory",
+      description: "Entropy, KL divergence, and the coding view of a loss function.",
+      items: ["information-theory"],
+    },
+    {
+      name: "Generative Models",
+      description: "The families of generative model, and diffusion in the detail it now deserves.",
+      items: [
+        "generative-model-families",
+        "generative-adversarial-networks",
+        "normalizing-flows",
+        "diffusion-models",
+        "diffusion-sampling-and-guidance",
+      ],
+    },
+    {
+      name: "Modern Vision",
+      description: "Transformers applied to images, hierarchical backbones, and vision without labels.",
+      items: ["vision-transformers", "hierarchical-vision-architectures", "self-supervised-vision"],
+    },
+    {
+      name: "Scientific Machine Learning",
+      description: "Networks constrained by physics, and networks that learn an operator rather than a function.",
+      items: ["physics-informed-neural-networks", "neural-operators"],
     },
   ],
   advanced: [
     {
       name: "Statistical Learning Theory",
       description: "Bounds on generalization, and why overparameterized models still work.",
-      items: ["statistical-learning-theory"],
+      items: ["pac-learning-and-vc-dimension", "rademacher-complexity-and-generalization"],
     },
     {
       name: "Reinforcement Learning",
       description: "Learning from reward instead of labels, from MDPs up to preference optimization.",
-      items: ["reinforcement-learning-foundations", "deep-reinforcement-learning"],
+      items: [
+        "markov-decision-processes",
+        "temporal-difference-learning",
+        "deep-q-networks",
+        "policy-gradient-methods",
+        "rlhf-and-preference-optimization",
+      ],
     },
     {
-      name: "Frontier Architectures",
-      description: "Sub-quadratic attention, cross-modal models, and learning on graphs.",
-      items: ["efficient-attention", "multimodal-learning", "graph-neural-networks"],
+      name: "Efficient Attention",
+      description: "Sub-quadratic alternatives to attention, and an honest account of which ones survived.",
+      items: ["linear-attention", "low-rank-attention", "state-space-models"],
+    },
+    {
+      name: "Multimodal Learning",
+      description: "Putting images and text in one space, then assembling a model that reasons over both.",
+      items: ["multimodal-alignment", "vision-language-models"],
+    },
+    {
+      name: "Graph Neural Networks",
+      description: "Message passing, its spectral derivation, and the theorems that bound what it can do.",
+      items: [
+        "message-passing-neural-networks",
+        "spectral-graph-networks",
+        "gnn-expressive-power-and-limits",
+      ],
     },
   ],
 };
 
 // Filenames encode "<number>-<subject code>-<slug>". The slug is the module id
 // except where a longer name reads better in the sidebar.
-const ID_OVERRIDES = {
-  "miscellaneous-pinns": "physics-informed-neural-networks",
-  "statistical-learning": "statistical-learning-theory",
-};
+const ID_OVERRIDES = {};
 
 /* ------------------------------ lesson shape ------------------------------ */
 
@@ -432,7 +518,7 @@ function parseModule(stage, filename, context) {
 
   const titleLine = lines.find((line) => line.startsWith("# "));
   if (!titleLine) throw new Error(`${filename}: no H1 title`);
-  const titleMatch = titleLine.slice(2).match(/^([\d.]+)\s+·\s+([A-Z]{2}\d)\s+—\s+(.*)$/);
+  const titleMatch = titleLine.slice(2).match(/^([\d.]+)\s+·\s+([A-Z]{2}\d{1,2})\s+—\s+(.*)$/);
   if (!titleMatch) throw new Error(`${filename}: H1 is not "<n> · <CODE> — <title>"`);
   const [, number, code, title] = titleMatch;
 
@@ -497,7 +583,7 @@ function parseModule(stage, filename, context) {
 /* ---------------------------------- build --------------------------------- */
 
 function moduleIdFor(filename) {
-  const match = filename.replace(/\.md$/, "").match(/^[\d.]+-[A-Z]{2}\d-(.*)$/);
+  const match = filename.replace(/\.md$/, "").match(/^[\d.]+-[A-Z]{2}\d{1,2}-(.*)$/);
   if (!match) throw new Error(`Cannot derive a module id from ${filename}`);
   return ID_OVERRIDES[match[1]] || match[1];
 }

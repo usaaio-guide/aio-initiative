@@ -39,7 +39,7 @@ There is no module system — later scripts depend on globals set by earlier one
 
 `content/lessons.js` is the exception: it holds every lesson body (~2 MB) and is loaded **only** by `module/index.html` and `search/index.html`, the two pages that read it. `app.js` therefore treats `window.USAAIO_LESSONS` as optional. Do not add it back to the other pages. `src/app.js` is a single large IIFE that queries `document.body.dataset` (`page`, `root`, `section`) to decide what to render and wires up one delegated `click`/`change`/`submit` listener for the whole app rather than per-element handlers.
 
-All `<script>`/`<link>` tags across every HTML page share one cache-busting query string (currently `?v=20260803-modules46`). When editing any JS/CSS asset, bump this string consistently across **all** HTML files (all files under the route folders plus `index.html`), or browsers/CDNs may serve stale cached versions.
+All `<script>`/`<link>` tags across every HTML page share one cache-busting query string (currently `?v=20260803-modules89`). When editing any JS/CSS asset, bump this string consistently across **all** HTML files (all files under the route folders plus `index.html`), or browsers/CDNs may serve stale cached versions.
 
 ### Route pages, not client-side routing
 
@@ -52,7 +52,7 @@ When adding a new route, copy the pattern of an existing sibling page (header/na
 
 ### Content pipeline: Markdown is the source, the JS is generated
 
-The 36 modules live as Markdown under `content/1_Round_1/`, `2_Round_2/`, `3_Camp/`, `4_Advanced/`, named `<stage>.<n>-<CODE>-<slug>.md` (e.g. `2.8-RP2-contrastive-learning.md`, module id `contrastive-learning`). See `content/README.md` for the required ten-section shape.
+The 89 modules live as Markdown under `content/1_Round_1/`, `2_Round_2/`, `3_Camp/`, `4_Advanced/`, named `<stage>.<n>-<CODE>-<slug>.md` (e.g. `2.20-RP6-contrastive-learning.md`, module id `contrastive-learning`). See `content/README.md` for the required ten-section shape.
 
 `npm run build:content` (`scripts/build-content.mjs`) parses them and **overwrites** three files. Never hand-edit these:
 

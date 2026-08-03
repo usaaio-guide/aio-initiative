@@ -178,7 +178,7 @@
       },
       {
           "id": "classical-ml-overview-implementation-task",
-          "moduleId": "linear-logistic-regression",
+          "moduleId": "linear-regression",
           "title": "Classical ML Baseline Practice",
           "source": "Custom",
           "difficulty": "Medium",
@@ -194,7 +194,7 @@
       },
       {
           "id": "linear-regression-implementation-task",
-          "moduleId": "linear-logistic-regression",
+          "moduleId": "linear-regression",
           "title": "Ridge Regression Practice",
           "source": "Custom",
           "difficulty": "Medium",
@@ -210,7 +210,7 @@
       },
       {
           "id": "logistic-regression-implementation-task",
-          "moduleId": "linear-logistic-regression",
+          "moduleId": "logistic-regression",
           "title": "Logistic Regression by Gradient Descent",
           "source": "Custom",
           "difficulty": "Medium",
@@ -226,7 +226,7 @@
       },
       {
           "id": "knn-implementation-task",
-          "moduleId": "knn-and-the-bias-variance-trade-off",
+          "moduleId": "k-nearest-neighbours",
           "title": "k-Nearest Neighbors From Scratch",
           "source": "Custom",
           "difficulty": "Medium",
@@ -242,7 +242,7 @@
       },
       {
           "id": "decision-trees-implementation-task",
-          "moduleId": "trees-and-ensembles",
+          "moduleId": "decision-trees",
           "title": "Decision Tree Classification Practice",
           "source": "Custom",
           "difficulty": "Medium",
@@ -258,7 +258,7 @@
       },
       {
           "id": "random-forests-implementation-task",
-          "moduleId": "trees-and-ensembles",
+          "moduleId": "ensemble-methods",
           "title": "Random Forest Practice",
           "source": "Custom",
           "difficulty": "Medium",
@@ -274,7 +274,7 @@
       },
       {
           "id": "gradient-boosting-implementation-task",
-          "moduleId": "trees-and-ensembles",
+          "moduleId": "ensemble-methods",
           "title": "Gradient Boosting Regression Practice",
           "source": "Custom",
           "difficulty": "Medium",
@@ -306,7 +306,7 @@
       },
       {
           "id": "model-training-implementation-task",
-          "moduleId": "regularization-and-normalization",
+          "moduleId": "bias-variance-and-model-selection",
           "title": "Overfitting and Model Selection Practice",
           "source": "Custom",
           "difficulty": "Medium",
@@ -322,7 +322,7 @@
       },
       {
           "id": "past-problems-implementation-task",
-          "moduleId": "model-evaluation",
+          "moduleId": "classification-metrics",
           "title": "End-to-End Tabular Contest Practice",
           "source": "Custom",
           "difficulty": "Hard",
@@ -338,7 +338,7 @@
       },
       {
           "id": "calculus-optimization-implementation-task",
-          "moduleId": "optimization",
+          "moduleId": "stochastic-and-nonconvex-optimization",
           "title": "Adam Optimizer From Scratch",
           "source": "Custom",
           "difficulty": "Hard",
@@ -354,7 +354,7 @@
       },
       {
           "id": "attention-mechanisms-implementation-task",
-          "moduleId": "transformer-fundamentals",
+          "moduleId": "attention-mechanisms",
           "title": "Scaled Dot-Product Attention with a Causal Mask",
           "source": "Custom",
           "difficulty": "Hard",
@@ -370,7 +370,7 @@
       },
       {
           "id": "mha-gqa-implementation-task",
-          "moduleId": "advanced-attention",
+          "moduleId": "kv-cache-and-attention-variants",
           "title": "Grouped-Query Attention Practice",
           "source": "Custom",
           "difficulty": "Hard",
@@ -386,14 +386,14 @@
       },
       {
           "id": "mla-implementation-task",
-          "moduleId": "efficient-attention",
+          "moduleId": "kv-cache-and-attention-variants",
           "title": "Multi-Head Latent Attention Practice",
           "source": "Custom",
           "difficulty": "Very Hard",
           "url": "/editor/?nb=mla",
           "tags": [
               "Coding",
-              "Advanced",
+              "Camp",
               "Implementation",
               "Notebook"
           ],
@@ -402,7 +402,7 @@
       },
       {
           "id": "linear-attention-round2-implementation-task",
-          "moduleId": "efficient-attention",
+          "moduleId": "linear-attention",
           "title": "Linear Attention Practice",
           "source": "Custom",
           "difficulty": "Very Hard",
@@ -418,7 +418,7 @@
       },
       {
           "id": "advanced-linear-algebra-implementation-task",
-          "moduleId": "advanced-linear-algebra",
+          "moduleId": "singular-value-decomposition",
           "title": "Matrix Completion with Truncated SVD",
           "source": "Custom",
           "difficulty": "Hard",
@@ -434,7 +434,7 @@
       },
       {
           "id": "advanced-optimization-implementation-task",
-          "moduleId": "optimizers-and-schedules",
+          "moduleId": "optimizers",
           "title": "Ill-Conditioned Optimization Practice",
           "source": "Custom",
           "difficulty": "Hard",
@@ -466,7 +466,7 @@
       },
       {
           "id": "clustering-implementation-task",
-          "moduleId": "clustering",
+          "moduleId": "k-means-clustering",
           "title": "k-Means From Scratch",
           "source": "Custom",
           "difficulty": "Medium",
@@ -482,7 +482,7 @@
       },
       {
           "id": "unsupervised-implementation-task",
-          "moduleId": "clustering",
+          "moduleId": "density-based-clustering",
           "title": "Unsupervised Anomaly Detection Practice",
           "source": "Custom",
           "difficulty": "Medium",
@@ -530,7 +530,7 @@
       },
       {
           "id": "transformer-fundamentals-implementation-task",
-          "moduleId": "transformer-fundamentals",
+          "moduleId": "transformer-block",
           "title": "Sinusoidal Positional Encoding Practice",
           "source": "Custom",
           "difficulty": "Medium",
@@ -546,7 +546,7 @@
       },
       {
           "id": "model-evaluation-implementation-task",
-          "moduleId": "model-evaluation",
+          "moduleId": "classification-metrics",
           "title": "Class Imbalance and F1 Optimization Practice",
           "source": "Custom",
           "difficulty": "Hard",
@@ -562,7 +562,7 @@
       },
       {
           "id": "autoencoders-representation-implementation-task",
-          "moduleId": "autoencoders-and-vaes",
+          "moduleId": "autoencoders",
           "title": "Autoencoder Anomaly Detection Practice",
           "source": "Custom",
           "difficulty": "Hard",
@@ -626,7 +626,7 @@
       },
       {
           "id": "contest-strategy-implementation-task",
-          "moduleId": "model-evaluation",
+          "moduleId": "classification-metrics",
           "title": "Contest Baseline Workflow Practice",
           "source": "Custom",
           "difficulty": "Medium",
@@ -658,7 +658,7 @@
       },
       {
           "id": "nlp-foundations-implementation-task",
-          "moduleId": "nlp",
+          "moduleId": "tokenization",
           "title": "TF-IDF Text Classification Practice",
           "source": "Custom",
           "difficulty": "Medium",
@@ -706,7 +706,7 @@
       },
       {
           "id": "modern-cnn-architectures-implementation-task",
-          "moduleId": "modern-vision-architectures",
+          "moduleId": "hierarchical-vision-architectures",
           "title": "Residual CNN Practice",
           "source": "Custom",
           "difficulty": "Hard",
@@ -738,7 +738,7 @@
       },
       {
           "id": "transformer-architectures-implementation-task",
-          "moduleId": "transformer-architectures",
+          "moduleId": "transformer-architecture-families",
           "title": "Causal Language Modeling Practice",
           "source": "Custom",
           "difficulty": "Hard",
@@ -754,7 +754,7 @@
       },
       {
           "id": "transformers-implementation-task",
-          "moduleId": "transformer-architectures",
+          "moduleId": "transformer-architecture-families",
           "title": "Transformer Sequence Classification Practice",
           "source": "Custom",
           "difficulty": "Hard",
@@ -786,7 +786,7 @@
       },
       {
           "id": "generative-modeling-implementation-task",
-          "moduleId": "clustering",
+          "moduleId": "gaussian-mixture-models",
           "title": "Gaussian Mixture EM Practice",
           "source": "Custom",
           "difficulty": "Very Hard",
@@ -802,7 +802,7 @@
       },
       {
           "id": "nlp-generative-implementation-task",
-          "moduleId": "nlp",
+          "moduleId": "language-modelling-and-decoding",
           "title": "Character-Level Language Model Practice",
           "source": "Custom",
           "difficulty": "Hard",
@@ -818,7 +818,7 @@
       },
       {
           "id": "statistical-learning-implementation-task",
-          "moduleId": "knn-and-the-bias-variance-trade-off",
+          "moduleId": "bias-variance-and-model-selection",
           "title": "Bias-Variance and Cross-Validation Practice",
           "source": "Custom",
           "difficulty": "Very Hard",
@@ -834,7 +834,7 @@
       },
       {
           "id": "efficient-attention-implementation-task",
-          "moduleId": "advanced-attention",
+          "moduleId": "sparse-and-long-context-attention",
           "title": "Sliding-Window Attention Practice",
           "source": "Custom",
           "difficulty": "Very Hard",
@@ -850,7 +850,7 @@
       },
       {
           "id": "reinforcement-learning-implementation-task",
-          "moduleId": "reinforcement-learning-foundations",
+          "moduleId": "temporal-difference-learning",
           "title": "Tabular Q-Learning Practice",
           "source": "Custom",
           "difficulty": "Very Hard",
@@ -866,7 +866,7 @@
       },
       {
           "id": "multimodal-learning-implementation-task",
-          "moduleId": "multimodal-learning",
+          "moduleId": "multimodal-alignment",
           "title": "Multimodal Feature Fusion Practice",
           "source": "Custom",
           "difficulty": "Very Hard",
@@ -882,7 +882,7 @@
       },
       {
           "id": "graph-neural-networks-implementation-task",
-          "moduleId": "graph-neural-networks",
+          "moduleId": "message-passing-neural-networks",
           "title": "Graph Message Passing Practice",
           "source": "Custom",
           "difficulty": "Very Hard",
@@ -945,7 +945,7 @@
       },
       {
           "id": "theory-svd-lowrank",
-          "moduleId": "advanced-linear-algebra",
+          "moduleId": "singular-value-decomposition",
           "title": "SVD, the Frobenius Norm, and Optimal Low-Rank Approximation",
           "source": "USAAIO-style",
           "difficulty": "Hard",
@@ -1024,7 +1024,7 @@
       },
       {
           "id": "theory-hoeffding-generalization",
-          "moduleId": "statistical-learning-theory",
+          "moduleId": "pac-learning-and-vc-dimension",
           "title": "Hoeffding's Inequality and Generalization",
           "source": "USAAIO-style",
           "difficulty": "Hard",
@@ -1040,7 +1040,7 @@
       },
       {
           "id": "theory-convexity-gradient-descent",
-          "moduleId": "optimization",
+          "moduleId": "convex-optimization",
           "title": "Convexity, Gradient Descent, and Step Sizes",
           "source": "USAAIO-style",
           "difficulty": "Medium",
@@ -1055,7 +1055,7 @@
       },
       {
           "id": "theory-linear-regression-ols",
-          "moduleId": "linear-logistic-regression",
+          "moduleId": "linear-regression",
           "title": "Linear Regression: Normal Equations and Geometry",
           "source": "USAAIO-style",
           "difficulty": "Easy",
@@ -1071,7 +1071,7 @@
       },
       {
           "id": "theory-regularization-ridge-lasso",
-          "moduleId": "linear-logistic-regression",
+          "moduleId": "linear-regression",
           "title": "Ridge, Lasso, and Where Sparsity Comes From",
           "source": "USAAIO-style",
           "difficulty": "Hard",
@@ -1087,7 +1087,7 @@
       },
       {
           "id": "theory-logistic-regression-crossentropy",
-          "moduleId": "linear-logistic-regression",
+          "moduleId": "logistic-regression",
           "title": "Logistic Regression, Log-Odds, and Convexity",
           "source": "USAAIO-style",
           "difficulty": "Medium",
@@ -1103,7 +1103,7 @@
       },
       {
           "id": "theory-bias-variance-cv",
-          "moduleId": "knn-and-the-bias-variance-trade-off",
+          "moduleId": "bias-variance-and-model-selection",
           "title": "The Bias-Variance Decomposition and Cross-Validation",
           "source": "USAAIO-style",
           "difficulty": "Medium",
@@ -1118,7 +1118,7 @@
       },
       {
           "id": "theory-classification-metrics",
-          "moduleId": "model-evaluation",
+          "moduleId": "classification-metrics",
           "title": "Confusion Matrices, Precision, Recall, and F1",
           "source": "USAAIO-style",
           "difficulty": "Easy",
@@ -1134,7 +1134,7 @@
       },
       {
           "id": "theory-knn-curse",
-          "moduleId": "knn-and-the-bias-variance-trade-off",
+          "moduleId": "k-nearest-neighbours",
           "title": "k-Nearest Neighbors and the Curse of Dimensionality",
           "source": "USAAIO-style",
           "difficulty": "Medium",
@@ -1150,7 +1150,7 @@
       },
       {
           "id": "theory-decision-trees-entropy",
-          "moduleId": "trees-and-ensembles",
+          "moduleId": "decision-trees",
           "title": "Entropy, Information Gain, and Decision Trees",
           "source": "USAAIO-style",
           "difficulty": "Medium",
@@ -1166,7 +1166,7 @@
       },
       {
           "id": "theory-kmeans-lloyd",
-          "moduleId": "clustering",
+          "moduleId": "k-means-clustering",
           "title": "k-Means, Lloyd's Algorithm, and Why It Converges",
           "source": "USAAIO-style",
           "difficulty": "Medium",

@@ -573,7 +573,7 @@
 
     {
       id: "theory-svd-lowrank",
-      moduleId: "advanced-linear-algebra",
+      moduleId: "singular-value-decomposition",
       title: "SVD, the Frobenius Norm, and Optimal Low-Rank Approximation",
       difficulty: "Hard",
       minutes: 55,
@@ -1545,7 +1545,7 @@
 
     {
       id: "theory-hoeffding-generalization",
-      moduleId: "statistical-learning-theory",
+      moduleId: "pac-learning-and-vc-dimension",
       title: "Hoeffding's Inequality and Generalization",
       difficulty: "Hard",
       minutes: 50,
@@ -1738,7 +1738,7 @@
 
     {
       id: "theory-convexity-gradient-descent",
-      moduleId: "optimization",
+      moduleId: "convex-optimization",
       title: "Convexity, Gradient Descent, and Step Sizes",
       difficulty: "Medium",
       minutes: 50,
@@ -1886,7 +1886,7 @@
 
     {
       id: "theory-linear-regression-ols",
-      moduleId: "linear-logistic-regression",
+      moduleId: "linear-regression",
       title: "Linear Regression: Normal Equations and Geometry",
       difficulty: "Easy",
       minutes: 45,
@@ -2069,7 +2069,7 @@
 
     {
       id: "theory-regularization-ridge-lasso",
-      moduleId: "linear-logistic-regression",
+      moduleId: "linear-regression",
       title: "Ridge, Lasso, and Where Sparsity Comes From",
       difficulty: "Hard",
       minutes: 50,
@@ -2270,7 +2270,7 @@
 
     {
       id: "theory-logistic-regression-crossentropy",
-      moduleId: "linear-logistic-regression",
+      moduleId: "logistic-regression",
       title: "Logistic Regression, Log-Odds, and Convexity",
       difficulty: "Medium",
       minutes: 50,
@@ -2436,7 +2436,7 @@
 
     {
       id: "theory-bias-variance-cv",
-      moduleId: "knn-and-the-bias-variance-trade-off",
+      moduleId: "bias-variance-and-model-selection",
       title: "The Bias-Variance Decomposition and Cross-Validation",
       difficulty: "Medium",
       minutes: 45,
@@ -2614,7 +2614,7 @@
 
     {
       id: "theory-classification-metrics",
-      moduleId: "model-evaluation",
+      moduleId: "classification-metrics",
       title: "Confusion Matrices, Precision, Recall, and F1",
       difficulty: "Easy",
       minutes: 40,
@@ -2814,7 +2814,7 @@
 
     {
       id: "theory-knn-curse",
-      moduleId: "knn-and-the-bias-variance-trade-off",
+      moduleId: "k-nearest-neighbours",
       title: "k-Nearest Neighbors and the Curse of Dimensionality",
       difficulty: "Medium",
       minutes: 45,
@@ -3001,7 +3001,7 @@
 
     {
       id: "theory-decision-trees-entropy",
-      moduleId: "trees-and-ensembles",
+      moduleId: "decision-trees",
       title: "Entropy, Information Gain, and Decision Trees",
       difficulty: "Medium",
       minutes: 45,
@@ -3213,7 +3213,7 @@
 
     {
       id: "theory-kmeans-lloyd",
-      moduleId: "clustering",
+      moduleId: "k-means-clustering",
       title: "k-Means, Lloyd's Algorithm, and Why It Converges",
       difficulty: "Medium",
       minutes: 45,

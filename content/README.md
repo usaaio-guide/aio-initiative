@@ -2,7 +2,7 @@
 
 This folder mirrors the content-first structure used by guide projects like USACO Guide and USAMO Guide.
 
-- `1_Round_1`, `2_Round_2`, `3_Camp`, and `4_Advanced` hold the 36 module documents in Markdown. **These are the source of truth.**
+- `1_Round_1`, `2_Round_2`, `3_Camp`, and `4_Advanced` hold the 89 module documents in Markdown. **These are the source of truth.**
 - `ordering.js`, `catalog.js`, and `lessons.js` are **generated** from those Markdown files by `npm run build:content`. Do not edit them by hand.
 - `problems.js` and `theory.js` are hand-maintained: the practice bank and the written-problem bank.
 - `problemBank` stores structured practice problem metadata.
