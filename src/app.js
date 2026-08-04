@@ -675,6 +675,45 @@
       return;
     }
 
+    // Copy a listing without its line numbers: the gutter lives in <b>, the
+    // source in <code>, so reading the <code> elements gives paste-ready text.
+    const copyButton = event.target.closest("[data-copy-code]");
+    if (copyButton) {
+      const block = copyButton.closest(".reader-code-block");
+      const source = block ? [...block.querySelectorAll("pre code")].map((line) => line.textContent).join("\n") : "";
+      const done = () => {
+        copyButton.textContent = "Copied";
+        window.setTimeout(() => {
+          copyButton.textContent = "Copy";
+        }, 1400);
+      };
+      // execCommand is the fallback for insecure origins and for browsers that
+      // refuse the async clipboard without a permission grant.
+      const legacyCopy = () => {
+        const scratch = document.createElement("textarea");
+        scratch.value = source;
+        scratch.setAttribute("readonly", "");
+        scratch.style.cssText = "position:fixed;top:-1000px;opacity:0";
+        document.body.appendChild(scratch);
+        scratch.select();
+        let ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch (error) {
+          ok = false;
+        }
+        scratch.remove();
+        if (ok) done();
+        else copyButton.textContent = "Press ⌘C";
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(source).then(done, legacyCopy);
+      } else {
+        legacyCopy();
+      }
+      return;
+    }
+
     const moduleButton = event.target.closest("[data-open-module]");
     if (moduleButton) {
       event.preventDefault();
