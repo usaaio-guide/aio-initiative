@@ -36,7 +36,7 @@
               "list": [
                 "Comfort with high-school algebra and summation notation.",
                 "Basic Python syntax: functions, loops, conditionals, lists, dicts.",
-                "No linear algebra required yet, though [1.5 MA2](/module/?id=matrices-eigenvalues) will re-derive many of these operations mathematically."
+                "No linear algebra required yet, though [1.5](/module/?id=matrices-eigenvalues) will re-derive many of these operations mathematically."
               ]
             }
           ]
@@ -310,7 +310,7 @@
               "p": "subtracts *first*, so the terms being squared are small and no cancellation occurs. This is why `np.var` uses the two-pass version."
             },
             {
-              "p": "**Overflow.** $e^{800}$ overflows a double ($\\approx 1.8 \\times 10^{308}$ maximum). Any softmax or log-sum-exp must subtract the max first — see [1.23 DL1](/module/?id=neural-networks)."
+              "p": "**Overflow.** $e^{800}$ overflows a double ($\\approx 1.8 \\times 10^{308}$ maximum). Any softmax or log-sum-exp must subtract the max first — see [1.23](/module/?id=neural-networks)."
             }
           ]
         },
@@ -415,7 +415,7 @@
               }
             },
             {
-              "p": "**When to use which.** `cdist` is well-optimised and correct; use it unless the problem forbids SciPy. `StandardScaler` matters because it *stores* $\\mu, \\sigma$ from training and reuses them at test time — doing this by hand is where data leakage creeps in ([1.10 ML1](/module/?id=data-processing-features)). Contest problems often ban these imports precisely to check that you can write §\"From-Scratch\" yourself, so practise both."
+              "p": "**When to use which.** `cdist` is well-optimised and correct; use it unless the problem forbids SciPy. `StandardScaler` matters because it *stores* $\\mu, \\sigma$ from training and reuses them at test time — doing this by hand is where data leakage creeps in ([1.10](/module/?id=data-processing-features)). Contest problems often ban these imports precisely to check that you can write §\"From-Scratch\" yourself, so practise both."
             }
           ]
         },
@@ -594,7 +594,7 @@
                     }
                   },
                   {
-                    "p": "Shape $(n,k)$. This is the assignment step of k-means ([1.19 ML10](/module/?id=k-means-clustering)), and doing it this way is the difference between k-means running in a second and running in a minute."
+                    "p": "Shape $(n,k)$. This is the assignment step of k-means ([1.19](/module/?id=k-means-clustering)), and doing it this way is the difference between k-means running in a second and running in a minute."
                   }
                 ]
               }
@@ -637,7 +637,7 @@
           "blocks": [
             {
               "list": [
-                "[1.1 PY1 — Programming Essentials](/module/?id=programming-essentials): arrays, broadcasting, vectorization.",
+                "[1.1 — Programming Essentials](/module/?id=programming-essentials): arrays, broadcasting, vectorization.",
                 "Comfort reading a table of numbers."
               ]
             }
@@ -855,7 +855,7 @@
             },
             {
               "list": [
-                "**Target balance.** For classification, the class proportions set your baseline. If the majority class is 95%, accuracy is a useless metric ([2.8 ML17](/module/?id=classification-metrics)).",
+                "**Target balance.** For classification, the class proportions set your baseline. If the majority class is 95%, accuracy is a useless metric ([2.8](/module/?id=classification-metrics)).",
                 "**Cardinality.** A column with $n_{\\text{unique}} = n$ is an identifier. Drop it, or a tree will split on it and memorise the training set.",
                 "**Correlation with the target.** A feature with $|\\rho| > 0.99$ is almost always leakage — something computed *after* the label was known.",
                 "**Skew.** Heavy right skew (income, counts) often benefits from $\\log(1+x)$, which also tames outliers."
@@ -884,7 +884,7 @@
               ]
             },
             {
-              "p": "The invariant that matters: **`fit` may only ever see training data.** Calling `fit_transform` on the test set re-learns $\\mu, \\sigma$ from test data, which leaks and inflates your score. A `Pipeline` enforces this automatically inside cross-validation, which is why it is the recommended default ([1.11 ML2](/module/?id=linear-regression))."
+              "p": "The invariant that matters: **`fit` may only ever see training data.** Calling `fit_transform` on the test set re-learns $\\mu, \\sigma$ from test data, which leaks and inflates your score. A `Pipeline` enforces this automatically inside cross-validation, which is why it is the recommended default ([1.11](/module/?id=linear-regression))."
             }
           ]
         },
@@ -1266,9 +1266,9 @@
           "blocks": [
             {
               "list": [
-                "[1.1 PY1](/module/?id=programming-essentials): NumPy arrays, broadcasting, views versus copies. The rules carry over almost unchanged.",
-                "[1.7 MA4](/module/?id=matrix-calculus): Jacobians and the chain rule.",
-                "[1.23 DL1](/module/?id=neural-networks): what the training loop is computing."
+                "[1.1](/module/?id=programming-essentials): NumPy arrays, broadcasting, views versus copies. The rules carry over almost unchanged.",
+                "[1.7](/module/?id=matrix-calculus): Jacobians and the chain rule.",
+                "[1.23](/module/?id=neural-networks): what the training loop is computing."
               ]
             }
           ]
@@ -1282,7 +1282,7 @@
               "level": 3
             },
             {
-              "p": "A tensor is a strided view over a flat buffer, exactly as in NumPy ([1.1 PY1](/module/?id=programming-essentials) §2), plus a `device` and a `requires_grad` flag."
+              "p": "A tensor is a strided view over a flat buffer, exactly as in NumPy ([1.1](/module/?id=programming-essentials) §2), plus a `device` and a `requires_grad` flag."
             },
             {
               "code": {
@@ -1451,7 +1451,7 @@
               }
             },
             {
-              "p": "An optimizer holds references to parameter tensors and their `.grad`, plus per-parameter state (momentum buffers, Adam's moment estimates). `opt.step()` applies the update in place under `no_grad`; `opt.zero_grad()` clears the gradients. Algorithms are covered in [1.24 DL2](/module/?id=optimizers) and [2.3 DL6](/module/?id=convex-optimization)."
+              "p": "An optimizer holds references to parameter tensors and their `.grad`, plus per-parameter state (momentum buffers, Adam's moment estimates). `opt.step()` applies the update in place under `no_grad`; `opt.zero_grad()` clears the gradients. Algorithms are covered in [1.24](/module/?id=optimizers) and [2.3](/module/?id=convex-optimization)."
             },
             {
               "p": "`opt.zero_grad(set_to_none=True)` is the default in modern versions: it sets `.grad = None` rather than zeroing, which skips a kernel launch and lets unused parameters be recognized."
@@ -1993,7 +1993,7 @@
                     "p": "(e) **Copy.** Advanced (fancy) indexing with a list cannot be expressed by strides in general, so it always materializes new memory."
                   },
                   {
-                    "p": "The rule carries over from NumPy unchanged ([1.1 PY1](/module/?id=programming-essentials) §2): basic indexing and shape metadata changes give views; fancy indexing and layout changes give copies."
+                    "p": "The rule carries over from NumPy unchanged ([1.1](/module/?id=programming-essentials) §2): basic indexing and shape metadata changes give views; fancy indexing and layout changes give copies."
                   }
                 ]
               }
@@ -2032,7 +2032,7 @@
               "list": [
                 "High-school algebra: solving linear equations and manipulating summations.",
                 "Comfort with $\\Sigma$-notation. If it feels shaky, review it before starting — every definition here is written that way first.",
-                "[1.1 PY1](/module/?id=programming-essentials): NumPy arrays and broadcasting, for the implementation section."
+                "[1.1](/module/?id=programming-essentials): NumPy arrays and broadcasting, for the implementation section."
               ]
             }
           ]
@@ -2126,7 +2126,7 @@
               "p": "*Proof of the middle inequality.* $\\lVert x\\rVert_1^2 = \\big(\\sum_i |x_i|\\big)^2 = \\sum_i x_i^2 + \\sum_{i\\neq j} |x_i||x_j| \\ge \\sum_i x_i^2 = \\lVert x\\rVert_2^2$, since every cross term is non-negative. Take square roots. $\\blacksquare$"
             },
             {
-              "p": "This ordering is why the $\\ell_1$ penalty is the \"expensive\" one and drives sparsity ([2.3 DL6](/module/?id=convex-optimization))."
+              "p": "This ordering is why the $\\ell_1$ penalty is the \"expensive\" one and drives sparsity ([2.3](/module/?id=convex-optimization))."
             },
             {
               "heading": "4. Cauchy–Schwarz",
@@ -2406,9 +2406,9 @@
           "blocks": [
             {
               "list": [
-                "[1.4 MA1](/module/?id=vectors-norms-projection): dot products, norms, and orthogonality — a matrix product is built out of dot products.",
+                "[1.4](/module/?id=vectors-norms-projection): dot products, norms, and orthogonality — a matrix product is built out of dot products.",
                 "Solving a $2\\times2$ linear system by hand, for finding eigenvectors.",
-                "[1.1 PY1](/module/?id=programming-essentials): NumPy indexing and matrix multiplication."
+                "[1.1](/module/?id=programming-essentials): NumPy indexing and matrix multiplication."
               ]
             }
           ]
@@ -2877,8 +2877,8 @@
             {
               "list": [
                 "Single-variable derivatives: the power, product, quotient, and chain rules.",
-                "[1.4 MA1](/module/?id=vectors-norms-projection): dot products and the Cauchy–Schwarz inequality, which the steepest-descent proof rests on.",
-                "[1.5 MA2](/module/?id=matrices-eigenvalues): eigenvalues, for classifying stationary points from the Hessian."
+                "[1.4](/module/?id=vectors-norms-projection): dot products and the Cauchy–Schwarz inequality, which the steepest-descent proof rests on.",
+                "[1.5](/module/?id=matrices-eigenvalues): eigenvalues, for classifying stationary points from the Hessian."
               ]
             }
           ]
@@ -2985,7 +2985,7 @@
               "tex": "f(x') \\approx f(x) - \\eta\\lVert\\nabla f\\rVert^2 < f(x)"
             },
             {
-              "p": "for small enough $\\eta$ — a guaranteed decrease whenever $\\nabla f \\neq 0$. \"Small enough\" is made precise in [2.3 DL6](/module/?id=convex-optimization)."
+              "p": "for small enough $\\eta$ — a guaranteed decrease whenever $\\nabla f \\neq 0$. \"Small enough\" is made precise in [2.3](/module/?id=convex-optimization)."
             },
             {
               "heading": "5. Second order: the Hessian",
@@ -3229,9 +3229,9 @@
           "blocks": [
             {
               "list": [
-                "[1.6 MA3](/module/?id=calculus-for-learning): the multivariable chain rule, gradients, and Jacobians.",
-                "[1.5 MA2](/module/?id=matrices-eigenvalues): matrix multiplication, transposes, and reading a matrix as a map.",
-                "[1.4 MA1](/module/?id=vectors-norms-projection): inner products and norms, since every loss here is one."
+                "[1.6](/module/?id=calculus-for-learning): the multivariable chain rule, gradients, and Jacobians.",
+                "[1.5](/module/?id=matrices-eigenvalues): matrix multiplication, transposes, and reading a matrix as a map.",
+                "[1.4](/module/?id=vectors-norms-projection): inner products and norms, since every loss here is one."
               ]
             }
           ]
@@ -3701,7 +3701,7 @@
               "p": "Every loss function in machine learning is a probabilistic statement in disguise. Squared error is the negative log-likelihood of Gaussian noise; cross-entropy is the negative log-likelihood of a categorical model; regularizers are log-priors. If you can read a loss as a likelihood, you can say what assumption it encodes and when that assumption breaks."
             },
             {
-              "p": "Probability also supplies the vocabulary for talking about generalization. A test score is a random variable; its variance tells you how much to trust it. Bias and variance are expectations over the draw of a training set. Concentration inequalities ([4.1 PS4](/module/?id=pac-learning-and-vc-dimension)) turn those expectations into guarantees."
+              "p": "Probability also supplies the vocabulary for talking about generalization. A test score is a random variable; its variance tells you how much to trust it. Bias and variance are expectations over the draw of a training set. Concentration inequalities ([4.1](/module/?id=pac-learning-and-vc-dimension)) turn those expectations into guarantees."
             },
             {
               "p": "This module builds the machinery: axioms, conditioning, Bayes, random variables, expectation and variance, and the joint behaviour of two variables. The emphasis throughout is on derivations you can reproduce, because contest problems ask for those rather than for recalled formulas."
@@ -3714,7 +3714,7 @@
           "blocks": [
             {
               "list": [
-                "[1.5 MA2 — Matrices, Determinants, and Eigenvalues](/module/?id=matrices-eigenvalues) for the covariance-matrix section.",
+                "[1.5 — Matrices, Determinants, and Eigenvalues](/module/?id=matrices-eigenvalues) for the covariance-matrix section.",
                 "Summation notation and basic integration."
               ]
             }
@@ -3791,7 +3791,7 @@
               "tex": "P(A_1,\\dots,A_n) = \\prod_{i=1}^n P(A_i \\mid A_1,\\dots,A_{i-1})."
             },
             {
-              "p": "That factorization is exactly what autoregressive language models compute ([3.9 TF3](/module/?id=transformer-architecture-families))."
+              "p": "That factorization is exactly what autoregressive language models compute ([3.9](/module/?id=transformer-architecture-families))."
             },
             {
               "p": "**Law of total probability.** If $\\{B_i\\}$ partitions $\\Omega$,"
@@ -3825,7 +3825,7 @@
               "tex": "P(D\\mid +) = \\frac{0.0099}{0.0594} = \\frac{1}{6} \\approx 16.7\\%."
             },
             {
-              "p": "Count it out over 10,000 people: 100 have the disease and 99 of them test positive; 9,900 do not and 495 of them test positive anyway. Of $99 + 495 = 594$ positives, only 99 are ill. The healthy group is 99 times larger, so even a 5% error rate on it produces five times more positives than the sick group produces in total. The identical structure explains why precision collapses on rare classes ([2.8 ML17](/module/?id=classification-metrics))."
+              "p": "Count it out over 10,000 people: 100 have the disease and 99 of them test positive; 9,900 do not and 495 of them test positive anyway. Of $99 + 495 = 594$ positives, only 99 are ill. The healthy group is 99 times larger, so even a 5% error rate on it produces five times more positives than the sick group produces in total. The identical structure explains why precision collapses on rare classes ([2.8](/module/?id=classification-metrics))."
             },
             {
               "heading": "4. Independence",
@@ -3894,7 +3894,7 @@
               "tex": "\\operatorname{Var}(X) = \\mathbb{E}[X^2 - 2\\mu X + \\mu^2] = \\mathbb{E}[X^2] - 2\\mu^2 + \\mu^2 = \\mathbb{E}[X^2] - \\mu^2 ."
             },
             {
-              "p": "Algebraically correct, numerically dangerous: when $\\mu$ is large relative to the spread, both terms are huge and nearly equal, and catastrophic cancellation destroys the answer ([1.1 PY1](/module/?id=programming-essentials))."
+              "p": "Algebraically correct, numerically dangerous: when $\\mu$ is large relative to the spread, both terms are huge and nearly equal, and catastrophic cancellation destroys the answer ([1.1](/module/?id=programming-essentials))."
             },
             {
               "p": "**Affine transformation.**"
@@ -3952,7 +3952,7 @@
               "tex": "a^\\top \\Sigma a = \\mathbb{E}\\big[(a^\\top(X-\\mu))^2\\big] = \\operatorname{Var}(a^\\top X) \\ge 0 ."
             },
             {
-              "p": "Its eigenvectors are the principal components ([2.5 ML14](/module/?id=principal-component-analysis)), and under a linear map, $\\operatorname{Cov}(AX) = A\\Sigma A^\\top$."
+              "p": "Its eigenvectors are the principal components ([2.5](/module/?id=principal-component-analysis)), and under a linear map, $\\operatorname{Cov}(AX) = A\\Sigma A^\\top$."
             },
             {
               "heading": "8. The distributions that matter",
@@ -4138,7 +4138,7 @@
               }
             },
             {
-              "p": "**The `ddof` trap.** `np.var` defaults to `ddof=0` (the maximum-likelihood estimator, dividing by $n$) while `pandas.Series.var` defaults to `ddof=1` (the unbiased estimator, dividing by $n-1$). Mixing the two silently changes your numbers; see [1.9 PS2](/module/?id=statistics-sampling) for why the correction exists."
+              "p": "**The `ddof` trap.** `np.var` defaults to `ddof=0` (the maximum-likelihood estimator, dividing by $n$) while `pandas.Series.var` defaults to `ddof=1` (the unbiased estimator, dividing by $n-1$). Mixing the two silently changes your numbers; see [1.9](/module/?id=statistics-sampling) for why the correction exists."
             }
           ]
         },
@@ -4355,7 +4355,7 @@
               "p": "Every number you report from data is an estimate, and an estimate without an uncertainty is an assertion. This module is about attaching honest error bars: knowing when a 2% accuracy difference is real and when it is noise, and knowing what a $p$-value actually claims."
             },
             {
-              "p": "The statistical content here does double duty. It is directly examinable — contest problems ask for confidence intervals and for the bias of an estimator — and it is the foundation for model evaluation ([2.8 ML17](/module/?id=classification-metrics)) and for the learning theory in [4.1 PS4](/module/?id=pac-learning-and-vc-dimension). The single most common mistake in a submission is reporting a validation score to four decimal places when the standard error is two percentage points."
+              "p": "The statistical content here does double duty. It is directly examinable — contest problems ask for confidence intervals and for the bias of an estimator — and it is the foundation for model evaluation ([2.8](/module/?id=classification-metrics)) and for the learning theory in [4.1](/module/?id=pac-learning-and-vc-dimension). The single most common mistake in a submission is reporting a validation score to four decimal places when the standard error is two percentage points."
             }
           ]
         },
@@ -4365,8 +4365,8 @@
           "blocks": [
             {
               "list": [
-                "[1.8 PS1 — Probability](/module/?id=probability): expectation, variance, the $\\sqrt n$ rule, the CLT.",
-                "[1.1 PY1](/module/?id=programming-essentials) for the simulation code."
+                "[1.8 — Probability](/module/?id=probability): expectation, variance, the $\\sqrt n$ rule, the CLT.",
+                "[1.1](/module/?id=programming-essentials) for the simulation code."
               ]
             }
           ]
@@ -4590,7 +4590,7 @@
               ]
             },
             {
-              "p": "This is the statistical content of \"do not tune on the test set\" ([2.8 ML17](/module/?id=classification-metrics))."
+              "p": "This is the statistical content of \"do not tune on the test set\" ([2.8](/module/?id=classification-metrics))."
             },
             {
               "heading": "8. The bootstrap",
@@ -4613,7 +4613,7 @@
               "p": "The justification is a plug-in argument: the empirical distribution $\\hat F_n$ approximates $F$, so sampling from $\\hat F_n$ approximates sampling from $F$. It needs $n$ reasonably large and the statistic to be smooth; it fails for extremes like the maximum, whose bootstrap distribution is degenerate."
             },
             {
-              "p": "Sampling with replacement leaves out about $(1-1/n)^n \\to e^{-1} \\approx 36.8\\%$ of the data in each replicate — the \"out-of-bag\" set that random forests reuse as free validation ([1.15 ML6](/module/?id=support-vector-machines))."
+              "p": "Sampling with replacement leaves out about $(1-1/n)^n \\to e^{-1} \\approx 36.8\\%$ of the data in each replicate — the \"out-of-bag\" set that random forests reuse as free validation ([1.15](/module/?id=support-vector-machines))."
             },
             {
               "heading": "9. Sampling designs",
@@ -5045,8 +5045,8 @@
           "blocks": [
             {
               "list": [
-                "[1.2 PY2 — Data Handling and Visualization](/module/?id=data-handling-visualization): pandas, groupby, EDA.",
-                "[1.8 PS1 — Probability](/module/?id=probability): mean, variance, distributions."
+                "[1.2 — Data Handling and Visualization](/module/?id=data-handling-visualization): pandas, groupby, EDA.",
+                "[1.8 — Probability](/module/?id=probability): mean, variance, distributions."
               ]
             }
           ]
@@ -5194,7 +5194,7 @@
               "p": "If income ranges over $10^5$ and years-of-education over $10^1$, then a \\$10,000 income gap contributes $10^8$ while the entire education range contributes at most $10^2$. Education is invisible; the model is doing one-dimensional nearest-neighbour on income. Worse, changing income's units changes every prediction, which means the model is responding to a measurement convention rather than to the data."
             },
             {
-              "p": "**Why scaling matters — the optimization argument.** For a quadratic loss with Hessian $H$, gradient descent converges at a rate governed by the condition number $\\kappa = \\lambda_{\\max}/\\lambda_{\\min}$ ([2.3 DL6](/module/?id=convex-optimization)). Features on wildly different scales produce a badly conditioned $H$ — an elongated valley — and the learning rate is capped by the steepest direction while progress is limited by the shallowest. Standardizing brings the axes to comparable curvature and can cut $\\kappa$ by orders of magnitude."
+              "p": "**Why scaling matters — the optimization argument.** For a quadratic loss with Hessian $H$, gradient descent converges at a rate governed by the condition number $\\kappa = \\lambda_{\\max}/\\lambda_{\\min}$ ([2.3](/module/?id=convex-optimization)). Features on wildly different scales produce a badly conditioned $H$ — an elongated valley — and the learning rate is capped by the steepest direction while progress is limited by the shallowest. Standardizing brings the axes to comparable curvature and can cut $\\kappa$ by orders of magnitude."
             },
             {
               "p": "**Why trees do not care.** A tree splits on $x_j \\le t$. Any strictly monotone transform $g$ maps the threshold along with the data, so the induced partition — and therefore every prediction — is unchanged. Scaling is a no-op for trees."
@@ -5277,7 +5277,7 @@
               "tex": "\\text{train} \\xrightarrow{\\text{fit}} \\text{model}, \\qquad\n\\text{validation} \\xrightarrow{\\text{select}} \\text{hyperparameters}, \\qquad\n\\text{test} \\xrightarrow{\\text{report, once}} \\text{score}."
             },
             {
-              "p": "The test set may be touched exactly once. Every look at it spends a little of its honesty ([1.9 PS2](/module/?id=statistics-sampling), multiple comparisons)."
+              "p": "The test set may be touched exactly once. Every look at it spends a little of its honesty ([1.9](/module/?id=statistics-sampling), multiple comparisons)."
             },
             {
               "table": {
@@ -5306,7 +5306,7 @@
               }
             },
             {
-              "p": "**Why stratify.** With a 1% positive class and a 100-row fold, the expected positive count is 1 and may well be 0, making the fold's metric undefined or meaningless. Stratification also reduces variance, by the decomposition in [1.9 PS2](/module/?id=statistics-sampling) §9."
+              "p": "**Why stratify.** With a 1% positive class and a 100-row fold, the expected positive count is 1 and may well be 0, making the fold's metric undefined or meaningless. Stratification also reduces variance, by the decomposition in [1.9](/module/?id=statistics-sampling) §9."
             },
             {
               "heading": "7. Feature engineering",
@@ -5761,9 +5761,9 @@
           "blocks": [
             {
               "list": [
-                "[1.7 MA4](/module/?id=matrix-calculus): differentiating $\\lVert y - Xw\\rVert^2$, derived there.",
-                "[1.4 MA1](/module/?id=vectors-norms-projection): orthogonal projection, which is what least squares *is*.",
-                "[1.10 ML1](/module/?id=data-processing-features): building a design matrix from raw features."
+                "[1.7](/module/?id=matrix-calculus): differentiating $\\lVert y - Xw\\rVert^2$, derived there.",
+                "[1.4](/module/?id=vectors-norms-projection): orthogonal projection, which is what least squares *is*.",
+                "[1.10](/module/?id=data-processing-features): building a design matrix from raw features."
               ]
             }
           ]
@@ -5795,7 +5795,7 @@
               "p": "The whole subject lives in the gap $R(\\hat f) - \\hat R_n(\\hat f)$. Making $\\mathcal{H}$ richer drives $\\hat R_n$ down and the gap up."
             },
             {
-              "p": "**Regression vs classification.** $y \\in \\mathbb{R}$ versus $y \\in \\{1,\\dots,C\\}$. The distinction is in the loss, and via [1.8 PS1](/module/?id=probability) each loss is a likelihood:"
+              "p": "**Regression vs classification.** $y \\in \\mathbb{R}$ versus $y \\in \\{1,\\dots,C\\}$. The distinction is in the loss, and via [1.8](/module/?id=probability) each loss is a likelihood:"
             },
             {
               "table": {
@@ -5854,7 +5854,7 @@
               "tex": "\\mathcal{L}(w) = \\lVert y - Xw\\rVert^2 ."
             },
             {
-              "p": "Expanding and differentiating (see [1.7 MA4](/module/?id=matrix-calculus) §7):"
+              "p": "Expanding and differentiating (see [1.7](/module/?id=matrix-calculus) §7):"
             },
             {
               "tex": "\\nabla_w\\mathcal{L} = -2X^\\top(y - Xw) = 0 \\;\\Longrightarrow\\; \\boxed{\\,X^\\top X\\,\\hat w = X^\\top y\\,}"
@@ -5923,7 +5923,7 @@
               "p": "always invertible for $\\lambda > 0$, since the eigenvalues of $X^\\top X$ shift up by $\\lambda$. In the eigenbasis of $X^\\top X$ the effect is explicit: the component of the solution along an eigenvector with eigenvalue $\\sigma_i^2$ is shrunk by the factor $\\sigma_i^2/(\\sigma_i^2 + \\lambda)$, so directions the data barely constrains are shrunk almost to nothing while well-determined directions are left alone."
             },
             {
-              "p": "Replacing $\\lVert w\\rVert^2$ with $\\lVert w\\rVert_1$ gives the **lasso**, whose solutions are sparse: the non-differentiable corner of the $\\ell_1$ ball at zero means the optimum frequently lands exactly on a coordinate axis. Both are taken up as general tools in [1.26 DL4](/module/?id=regularization). Either way the features must be scaled first, since the penalty treats every coefficient alike."
+              "p": "Replacing $\\lVert w\\rVert^2$ with $\\lVert w\\rVert_1$ gives the **lasso**, whose solutions are sparse: the non-differentiable corner of the $\\ell_1$ ball at zero means the optimum frequently lands exactly on a coordinate axis. Both are taken up as general tools in [1.26](/module/?id=regularization). Either way the features must be scaled first, since the penalty treats every coefficient alike."
             },
             {
               "heading": "6. Non-linearity without leaving the model",
@@ -6190,9 +6190,9 @@
           "blocks": [
             {
               "list": [
-                "[1.11 ML2](/module/?id=linear-regression): the supervised framework, empirical risk, and the linear score itself.",
-                "[1.7 MA4](/module/?id=matrix-calculus): the sigmoid and softmax gradients, derived there.",
-                "[1.8 PS1](/module/?id=probability): likelihood, and the Bernoulli distribution the loss comes from."
+                "[1.11](/module/?id=linear-regression): the supervised framework, empirical risk, and the linear score itself.",
+                "[1.7](/module/?id=matrix-calculus): the sigmoid and softmax gradients, derived there.",
+                "[1.8](/module/?id=probability): likelihood, and the Bernoulli distribution the loss comes from."
               ]
             }
           ]
@@ -6238,7 +6238,7 @@
               "tex": "\\mathcal{L}(w) = -\\sum_i \\big[y_i\\log p_i + (1-y_i)\\log(1-p_i)\\big],\n\\qquad\n\\nabla_w\\mathcal{L} = X^\\top(\\sigma(Xw) - y)."
             },
             {
-              "p": "Derived in [1.7 MA4](/module/?id=matrix-calculus) §8; the $p(1-p)$ from the sigmoid cancels against the $1/p$ from the log, leaving the same \"error times input\" shape as least squares."
+              "p": "Derived in [1.7](/module/?id=matrix-calculus) §8; the $p(1-p)$ from the sigmoid cancels against the $1/p$ from the log, leaving the same \"error times input\" shape as least squares."
             },
             {
               "p": "The cancellation is the whole reason for the pairing. Use squared error with a sigmoid instead and the gradient carries an extra $\\sigma'(z) = p(1-p)$ factor, which vanishes when $p$ is near 0 or 1 — including when the model is confidently *wrong*, exactly the case that most needs a large step."
@@ -6274,7 +6274,7 @@
               "level": 3
             },
             {
-              "p": "If some $w_0$ perfectly separates the classes, then scaling $w = cw_0$ drives every $p_i$ to the correct extreme and $\\mathcal{L}(cw_0)\\to0$ as $c\\to\\infty$. Since $\\mathcal{L} > 0$ strictly for finite $w$, the infimum is never attained: **no MLE exists** and $\\lVert w\\rVert$ diverges. Adding $\\lambda\\lVert w\\rVert^2$ makes the objective coercive and restores a unique finite solution — which, among all separating hyperplanes, is close to the maximum-margin one that [1.15 ML6](/module/?id=support-vector-machines) constructs directly."
+              "p": "If some $w_0$ perfectly separates the classes, then scaling $w = cw_0$ drives every $p_i$ to the correct extreme and $\\mathcal{L}(cw_0)\\to0$ as $c\\to\\infty$. Since $\\mathcal{L} > 0$ strictly for finite $w$, the infimum is never attained: **no MLE exists** and $\\lVert w\\rVert$ diverges. Adding $\\lambda\\lVert w\\rVert^2$ makes the objective coercive and restores a unique finite solution — which, among all separating hyperplanes, is close to the maximum-margin one that [1.15](/module/?id=support-vector-machines) constructs directly."
             },
             {
               "p": "Separability is common whenever $d \\ge n$, so this is a normal case, not an exotic one. In practice the symptoms are coefficients in the hundreds, an optimizer that never converges, and probabilities that are all 0 or 1."
@@ -6290,7 +6290,7 @@
               "tex": "p_c(x) = \\frac{e^{w_c^\\top x}}{\\sum_{c'} e^{w_{c'}^\\top x}},\n\\qquad\n\\nabla_{z}\\mathcal{L} = p - y,"
             },
             {
-              "p": "with $y$ the one-hot target ([1.7 MA4](/module/?id=matrix-calculus) §9). The same cancellation happens, which is why every classification network in this guide ends in softmax plus cross-entropy. Note the parameterization is redundant — adding a constant vector to every $w_c$ leaves $p$ unchanged — so the solution is unique only once a penalty is added or one class is fixed as the reference."
+              "p": "with $y$ the one-hot target ([1.7](/module/?id=matrix-calculus) §9). The same cancellation happens, which is why every classification network in this guide ends in softmax plus cross-entropy. Note the parameterization is redundant — adding a constant vector to every $w_c$ leaves $p$ unchanged — so the solution is unique only once a penalty is added or one class is fixed as the reference."
             },
             {
               "p": "The alternative for multiclass is one-vs-rest: $C$ independent binary models, whose scores need not be comparable and whose probabilities do not sum to one. Softmax is the principled choice when the classes are genuinely exclusive."
@@ -6300,7 +6300,7 @@
               "level": 3
             },
             {
-              "p": "`predict_proba` gives a probability; turning it into a decision requires a threshold, and 0.5 is a default, not a law. The right threshold depends on the relative cost of the two error types and on the class balance, and choosing it is the subject of [2.9 ML18](/module/?id=calibration-and-regression-metrics). Fitting the model and choosing the threshold are separate decisions, and conflating them is a common source of bad classifiers on imbalanced data."
+              "p": "`predict_proba` gives a probability; turning it into a decision requires a threshold, and 0.5 is a default, not a law. The right threshold depends on the relative cost of the two error types and on the class balance, and choosing it is the subject of [2.9](/module/?id=calibration-and-regression-metrics). Fitting the model and choosing the threshold are separate decisions, and conflating them is a common source of bad classifiers on imbalanced data."
             }
           ]
         },
@@ -6562,9 +6562,9 @@
           "blocks": [
             {
               "list": [
-                "[1.11 ML2](/module/?id=linear-regression): a parametric model to contrast against, and the supervised framework itself.",
-                "[1.4 MA1](/module/?id=vectors-norms-projection): the $\\lVert a-b\\rVert^2$ expansion, which is how kNN computes distances at speed.",
-                "[1.10 ML1](/module/?id=data-processing-features): scaling, without which distances are meaningless."
+                "[1.11](/module/?id=linear-regression): a parametric model to contrast against, and the supervised framework itself.",
+                "[1.4](/module/?id=vectors-norms-projection): the $\\lVert a-b\\rVert^2$ expansion, which is how kNN computes distances at speed.",
+                "[1.10](/module/?id=data-processing-features): scaling, without which distances are meaningless."
               ]
             }
           ]
@@ -6636,7 +6636,7 @@
               "p": "For $r = 0.01$: $e = 0.1$ in $d=2$, but $e = 0.63$ in $d=10$ and $e = 0.955$ in $d=100$. \"Local\" neighbourhoods span almost the entire range of every axis, so nearest neighbours are not near. Relatedly, the ratio of the farthest to the nearest distance tends to 1 as $d$ grows, so the ranking kNN depends on becomes noise."
             },
             {
-              "p": "The rescue is that real data rarely fills the cube: it concentrates near a much lower-dimensional manifold, which is why reducing dimension first ([2.5 ML14](/module/?id=principal-component-analysis)) restores meaningful distances."
+              "p": "The rescue is that real data rarely fills the cube: it concentrates near a much lower-dimensional manifold, which is why reducing dimension first ([2.5](/module/?id=principal-component-analysis)) restores meaningful distances."
             },
             {
               "heading": "6. What kNN guarantees",
@@ -6646,7 +6646,7 @@
               "p": "The Cover–Hart result says that as $n \\to \\infty$, the error rate of 1-NN is at most twice the Bayes error — the best any classifier could achieve on that distribution. It is a striking guarantee for a method that does no work at all, and it explains why kNN is a fair baseline: beating it by a wide margin is evidence that a model has found real structure. The catch is that \"as $n \\to \\infty$\" is doing heavy lifting, and the sample size needed grows exponentially in $d$ — the curse again, in a different costume."
             },
             {
-              "p": "**Scaling is mandatory** — see [1.10 ML1](/module/?id=data-processing-features) §3."
+              "p": "**Scaling is mandatory** — see [1.10](/module/?id=data-processing-features) §3."
             }
           ]
         },
@@ -6882,10 +6882,10 @@
           "blocks": [
             {
               "list": [
-                "[1.13 ML4](/module/?id=k-nearest-neighbours): a model whose complexity dial ($k$) is a single visible integer.",
-                "[1.8 PS1](/module/?id=probability): expectation and variance, which the decomposition is written in.",
-                "[1.9 PS2](/module/?id=statistics-sampling): sampling variability, for reading a cross-validation spread honestly.",
-                "[1.10 ML1](/module/?id=data-processing-features): splitting and leakage."
+                "[1.13](/module/?id=k-nearest-neighbours): a model whose complexity dial ($k$) is a single visible integer.",
+                "[1.8](/module/?id=probability): expectation and variance, which the decomposition is written in.",
+                "[1.9](/module/?id=statistics-sampling): sampling variability, for reading a cross-validation spread honestly.",
+                "[1.10](/module/?id=data-processing-features): splitting and leakage."
               ]
             }
           ]
@@ -7006,14 +7006,14 @@
               "level": 3
             },
             {
-              "p": "Nested CV is required when you both tune and report: an inner loop selects hyperparameters, an outer loop estimates performance. Reporting the best inner score as your performance estimate is a multiple-comparisons error ([1.9 PS2](/module/?id=statistics-sampling)) — you searched over configurations and reported the maximum of a noisy quantity, which is biased upward by roughly the spread of the search."
+              "p": "Nested CV is required when you both tune and report: an inner loop selects hyperparameters, an outer loop estimates performance. Reporting the best inner score as your performance estimate is a multiple-comparisons error ([1.9](/module/?id=statistics-sampling)) — you searched over configurations and reported the maximum of a noisy quantity, which is biased upward by roughly the spread of the search."
             },
             {
               "heading": "6. Where the classical picture is incomplete",
               "level": 3
             },
             {
-              "p": "The U-shaped curve is the right mental model for the models in this stage, but it is not the whole story. Very overparameterized models — networks with far more parameters than data points — often show a *second* descent in test error past the interpolation threshold, where the classical account predicts disaster. That phenomenon is taken up in [4.2 PS5](/module/?id=rademacher-complexity-and-generalization); for Round 1 purposes, the U-curve and the diagnostics above are what you use."
+              "p": "The U-shaped curve is the right mental model for the models in this stage, but it is not the whole story. Very overparameterized models — networks with far more parameters than data points — often show a *second* descent in test error past the interpolation threshold, where the classical account predicts disaster. That phenomenon is taken up in [4.2](/module/?id=rademacher-complexity-and-generalization); for Round 1 purposes, the U-curve and the diagnostics above are what you use."
             }
           ]
         },
@@ -7307,9 +7307,9 @@
           "blocks": [
             {
               "list": [
-                "[1.12 ML3](/module/?id=logistic-regression): linear decision boundaries and regularized losses.",
-                "[1.4 MA1](/module/?id=vectors-norms-projection): inner products, norms, distance from a point to a hyperplane.",
-                "[1.7 MA4](/module/?id=matrix-calculus): gradients and constrained optimization, for the Lagrangian and the KKT conditions."
+                "[1.12](/module/?id=logistic-regression): linear decision boundaries and regularized losses.",
+                "[1.4](/module/?id=vectors-norms-projection): inner products, norms, distance from a point to a hyperplane.",
+                "[1.7](/module/?id=matrix-calculus): gradients and constrained optimization, for the Lagrangian and the KKT conditions."
               ]
             }
           ]
@@ -7388,7 +7388,7 @@
               "tex": "f(x) = \\sum_i \\alpha_i y_i\\, x_i^\\top x + b"
             },
             {
-              "p": "touch the data only through $x_i^\\top x_j$. That is the opening for kernels, taken up in [1.16 ML7](/module/?id=kernel-methods)."
+              "p": "touch the data only through $x_i^\\top x_j$. That is the opening for kernels, taken up in [1.16](/module/?id=kernel-methods)."
             },
             {
               "p": "The bias is recovered from any support vector with $0 < \\alpha_i < C$: since $y_i(w^\\top x_i + b) = 1$ exactly there, $b = y_i - w^\\top x_i$. Averaging over all such points is the numerically sensible version."
@@ -7452,7 +7452,7 @@
               "tex": "\\ell_{\\text{hinge}}(m) = \\max(0, 1-m), \\qquad \\ell_{\\text{log}}(m) = \\log(1+e^{-m}), \\qquad m = y f(x)."
             },
             {
-              "p": "Hinge is exactly zero for $m \\ge 1$; log loss is positive everywhere. That is why the SVM solution is sparse and logistic regression's is not — a correctly classified point beyond the margin contributes literally nothing to the SVM objective, while it still contributes a small gradient to logistic regression. The price is that the SVM produces a score, not a probability: $f(x)$ has no calibrated meaning, and converting it to one requires a separate fit (Platt scaling, [2.9 ML18](/module/?id=calibration-and-regression-metrics))."
+              "p": "Hinge is exactly zero for $m \\ge 1$; log loss is positive everywhere. That is why the SVM solution is sparse and logistic regression's is not — a correctly classified point beyond the margin contributes literally nothing to the SVM objective, while it still contributes a small gradient to logistic regression. The price is that the SVM produces a score, not a probability: $f(x)$ has no calibrated meaning, and converting it to one requires a separate fit (Platt scaling, [2.9](/module/?id=calibration-and-regression-metrics))."
             },
             {
               "heading": "6. Scaling and cost",
@@ -7723,9 +7723,9 @@
           "blocks": [
             {
               "list": [
-                "[1.15 ML6](/module/?id=support-vector-machines): the dual, in which the data appears only as inner products.",
-                "[1.5 MA2](/module/?id=matrices-eigenvalues): positive semidefiniteness, which is exactly the condition a kernel must satisfy.",
-                "[1.4 MA1](/module/?id=vectors-norms-projection): inner products and the $\\lVert x-z\\rVert^2$ expansion."
+                "[1.15](/module/?id=support-vector-machines): the dual, in which the data appears only as inner products.",
+                "[1.5](/module/?id=matrices-eigenvalues): positive semidefiniteness, which is exactly the condition a kernel must satisfy.",
+                "[1.4](/module/?id=vectors-norms-projection): inner products and the $\\lVert x-z\\rVert^2$ expansion."
               ]
             }
           ]
@@ -7780,7 +7780,7 @@
               "tex": "e^{-\\lVert x-z\\rVert^2/2} = e^{-\\lVert x\\rVert^2/2}e^{-\\lVert z\\rVert^2/2}e^{x^\\top z} = e^{-\\lVert x\\rVert^2/2}e^{-\\lVert z\\rVert^2/2}\\sum_{k=0}^{\\infty}\\frac{(x^\\top z)^k}{k!},"
             },
             {
-              "p": "a sum over polynomial kernels of every degree. This is the same reason an exponential cannot be written as a finite feature map — the point revisited in linear attention ([4.8 TF9](/module/?id=linear-attention))."
+              "p": "a sum over polynomial kernels of every degree. This is the same reason an exponential cannot be written as a finite feature map — the point revisited in linear attention ([4.8](/module/?id=linear-attention))."
             },
             {
               "p": "**$\\gamma$ controls locality.** Large $\\gamma$ makes $K$ decay fast, so each support vector influences only its immediate neighbourhood — a wiggly boundary that overfits, and in the limit a lookup table. Small $\\gamma$ makes the kernel nearly constant over the data, and the model approaches a linear one. Because both $C$ and $\\gamma$ move the effective capacity, they must be tuned together on a 2-D grid rather than one at a time."
@@ -7871,7 +7871,7 @@
             {
               "list": [
                 "**Kernel ridge regression.** Dual ridge is $\\hat\\alpha = (K + \\lambda I)^{-1}y$ with prediction $f(x) = \\sum_i \\alpha_i K(x_i, x)$ — a closed form, nonlinear regression in one line.",
-                "**Kernel PCA.** Eigen-decompose the centred Gram matrix instead of the covariance ([2.6 ML15](/module/?id=kernel-pca)).",
+                "**Kernel PCA.** Eigen-decompose the centred Gram matrix instead of the covariance ([2.6](/module/?id=kernel-pca)).",
                 "**Gaussian processes.** The kernel becomes the covariance function of a prior over functions, giving predictions with error bars."
               ]
             },
@@ -7883,7 +7883,7 @@
               "p": "The Gram matrix is $n\\times n$: $O(n^2)$ memory and $O(n^2)$–$O(n^3)$ time. At $n = 10^5$ that is 80 GB in double precision before any arithmetic. Prediction is also not free — it costs one kernel evaluation per support vector."
             },
             {
-              "p": "Two escapes exist. **Nyström approximation** samples $m \\ll n$ columns and builds a rank-$m$ approximation to $K$; **random Fourier features** sample an explicit low-dimensional map $\\tilde\\phi$ whose inner products approximate the RBF kernel in expectation, converting the kernel model back into a linear one. Both trade exactness for linear scaling, and both reappear in the efficient-attention literature ([4.9 TF10](/module/?id=low-rank-attention)) with the same mathematics and different names."
+              "p": "Two escapes exist. **Nyström approximation** samples $m \\ll n$ columns and builds a rank-$m$ approximation to $K$; **random Fourier features** sample an explicit low-dimensional map $\\tilde\\phi$ whose inner products approximate the RBF kernel in expectation, converting the kernel model back into a linear one. Both trade exactness for linear scaling, and both reappear in the efficient-attention literature ([4.9](/module/?id=low-rank-attention)) with the same mathematics and different names."
             }
           ]
         },
@@ -8158,9 +8158,9 @@
           "blocks": [
             {
               "list": [
-                "[1.14 ML5](/module/?id=bias-variance-and-model-selection): the bias–variance picture, which is what pruning is negotiating.",
-                "[1.8 PS1](/module/?id=probability): expectation, and the Gibbs inequality behind the information-gain proof.",
-                "[1.10 ML1](/module/?id=data-processing-features): categorical encoding and why trees are unusually tolerant of raw features."
+                "[1.14](/module/?id=bias-variance-and-model-selection): the bias–variance picture, which is what pruning is negotiating.",
+                "[1.8](/module/?id=probability): expectation, and the Gibbs inequality behind the information-gain proof.",
+                "[1.10](/module/?id=data-processing-features): categorical encoding and why trees are unusually tolerant of raw features."
               ]
             }
           ]
@@ -8614,9 +8614,9 @@
           "blocks": [
             {
               "list": [
-                "[1.17 ML8](/module/?id=decision-trees): the base learner, and why it is unstable.",
-                "[1.14 ML5](/module/?id=bias-variance-and-model-selection): the decomposition that makes bagging and boosting different tools.",
-                "[1.8 PS1](/module/?id=probability): the variance of a sum of correlated variables."
+                "[1.17](/module/?id=decision-trees): the base learner, and why it is unstable.",
+                "[1.14](/module/?id=bias-variance-and-model-selection): the decomposition that makes bagging and boosting different tools.",
+                "[1.8](/module/?id=probability): the variance of a sum of correlated variables."
               ]
             }
           ]
@@ -9106,9 +9106,9 @@
           "blocks": [
             {
               "list": [
-                "[1.4 MA1](/module/?id=vectors-norms-projection): norms and squared distances.",
-                "[1.10 ML1](/module/?id=data-processing-features): scaling — mandatory here.",
-                "[1.13 ML4](/module/?id=k-nearest-neighbours): the same distance geometry, including the curse of dimensionality."
+                "[1.4](/module/?id=vectors-norms-projection): norms and squared distances.",
+                "[1.10](/module/?id=data-processing-features): scaling — mandatory here.",
+                "[1.13](/module/?id=k-nearest-neighbours): the same distance geometry, including the curse of dimensionality."
               ]
             }
           ]
@@ -9248,7 +9248,7 @@
             {
               "list": [
                 "**Adjusted Rand Index**: agreement of pair co-assignments, corrected so random labellings score 0; 1 is perfect.",
-                "**Normalized Mutual Information**: $\\text{NMI} = \\frac{2\\,I(U;V)}{H(U)+H(V)} \\in [0,1]$ — see [3.15 PS3](/module/?id=information-theory)."
+                "**Normalized Mutual Information**: $\\text{NMI} = \\frac{2\\,I(U;V)}{H(U)+H(V)} \\in [0,1]$ — see [3.15](/module/?id=information-theory)."
               ]
             },
             {
@@ -9639,9 +9639,9 @@
           "blocks": [
             {
               "list": [
-                "[1.19 ML10](/module/?id=k-means-clustering): the hard-assignment special case, and the shape assumptions it makes.",
-                "[1.8 PS1](/module/?id=probability): Gaussians, conditional probability, likelihood.",
-                "[1.5 MA2](/module/?id=matrices-eigenvalues): covariance matrices, positive definiteness, determinants."
+                "[1.19](/module/?id=k-means-clustering): the hard-assignment special case, and the shape assumptions it makes.",
+                "[1.8](/module/?id=probability): Gaussians, conditional probability, likelihood.",
+                "[1.5](/module/?id=matrices-eigenvalues): covariance matrices, positive definiteness, determinants."
               ]
             }
           ]
@@ -9720,7 +9720,7 @@
               "p": "The likelihood never decreases. $\\blacksquare$ (It can still converge to a local maximum.)"
             },
             {
-              "p": "This same decomposition, with $q$ restricted to a parametric family because the true posterior is intractable, is the variational autoencoder's objective ([2.16 RP2](/module/?id=variational-autoencoders))."
+              "p": "This same decomposition, with $q$ restricted to a parametric family because the true posterior is intractable, is the variational autoencoder's objective ([2.16](/module/?id=variational-autoencoders))."
             },
             {
               "heading": "4. k-means is hard-assignment EM",
@@ -10155,9 +10155,9 @@
           "blocks": [
             {
               "list": [
-                "[1.19 ML10](/module/?id=k-means-clustering): the within-cluster sum of squares Ward's criterion greedily minimizes.",
-                "[1.4 MA1](/module/?id=vectors-norms-projection): distances and norms.",
-                "[1.10 ML1](/module/?id=data-processing-features): scaling, since every linkage is stated in raw distances."
+                "[1.19](/module/?id=k-means-clustering): the within-cluster sum of squares Ward's criterion greedily minimizes.",
+                "[1.4](/module/?id=vectors-norms-projection): distances and norms.",
+                "[1.10](/module/?id=data-processing-features): scaling, since every linkage is stated in raw distances."
               ]
             }
           ]
@@ -10639,9 +10639,9 @@
           "blocks": [
             {
               "list": [
-                "[1.19 ML10](/module/?id=k-means-clustering): the centroid definition of a cluster, which this one replaces.",
-                "[1.13 ML4](/module/?id=k-nearest-neighbours): neighbourhood queries and the curse of dimensionality.",
-                "[1.10 ML1](/module/?id=data-processing-features): scaling, since $\\varepsilon$ is measured in feature units."
+                "[1.19](/module/?id=k-means-clustering): the centroid definition of a cluster, which this one replaces.",
+                "[1.13](/module/?id=k-nearest-neighbours): neighbourhood queries and the curse of dimensionality.",
+                "[1.10](/module/?id=data-processing-features): scaling, since $\\varepsilon$ is measured in feature units."
               ]
             }
           ]
@@ -10719,7 +10719,7 @@
               ]
             },
             {
-              "p": "**High dimension.** Choosing $\\varepsilon$ becomes hard for the reasons in [1.13 ML4](/module/?id=k-nearest-neighbours) §5: distances concentrate, so the gap between \"in a cluster\" and \"noise\" narrows toward nothing. Reduce dimension first."
+              "p": "**High dimension.** Choosing $\\varepsilon$ becomes hard for the reasons in [1.13](/module/?id=k-nearest-neighbours) §5: distances concentrate, so the gap between \"in a cluster\" and \"noise\" narrows toward nothing. Reduce dimension first."
             },
             {
               "p": "**Nested or touching clusters of similar density** are merged, because density connectivity has no notion of a boundary between two equally crowded regions."
@@ -11101,10 +11101,10 @@
           "blocks": [
             {
               "list": [
-                "[1.5 MA2](/module/?id=matrices-eigenvalues): matrix products, shapes.",
-                "[1.7 MA4](/module/?id=matrix-calculus): chain rule, Jacobians, the softmax derivative. That module derives BP1–BP4; here we use them.",
-                "[1.8 PS1](/module/?id=probability): variance of a sum, for the initialization argument.",
-                "[1.11 ML2](/module/?id=linear-regression): loss functions, overfitting."
+                "[1.5](/module/?id=matrices-eigenvalues): matrix products, shapes.",
+                "[1.7](/module/?id=matrix-calculus): chain rule, Jacobians, the softmax derivative. That module derives BP1–BP4; here we use them.",
+                "[1.8](/module/?id=probability): variance of a sum, for the initialization argument.",
+                "[1.11](/module/?id=linear-regression): loss functions, overfitting."
               ]
             }
           ]
@@ -11189,7 +11189,7 @@
               }
             },
             {
-              "p": "| ReLU | $\\max(0,z)$ | $\\mathbb{1}[z>0]$ | $[1.7 MA4 — Matrix Calculus](/module/?id=matrix-calculus) §4). Frameworks fuse the two for exactly this reason — it is both faster and numerically stabler than computing $\\log$ of a softmax output."
+              "p": "| ReLU | $\\max(0,z)$ | $\\mathbb{1}[z>0]$ | $[1.7 — Matrix Calculus](/module/?id=matrix-calculus) §4). Frameworks fuse the two for exactly this reason — it is both faster and numerically stabler than computing $\\log$ of a softmax output."
             },
             {
               "p": "**Cost.** The backward pass is two matrix multiplies per layer against the forward pass's one, so roughly $2\\times$ the forward cost. Crucially, this is independent of the number of parameters: one backward pass yields *all* partial derivatives. Finite differences would need $2P$ forward passes for $P$ parameters — for a 100k-parameter network, 200,000 times more work."
@@ -11282,7 +11282,7 @@
               ]
             },
             {
-              "p": "Optimizers, schedules, and regularization are [1.24 DL2](/module/?id=optimizers) and [2.3 DL6](/module/?id=convex-optimization)."
+              "p": "Optimizers, schedules, and regularization are [1.24](/module/?id=optimizers) and [2.3](/module/?id=convex-optimization)."
             }
           ]
         },
@@ -11395,7 +11395,7 @@
                   "",
                   "def grad_check(net, X, y, n_samples=20, eps=1e-5, seed=0):",
                   "    \"\"\"Central differences. eps ~ 1e-5 balances truncation O(eps^2) against",
-                  "    roundoff O(machine_eps/eps); see 1.6 MA4 for the optimal-epsilon argument.\"\"\"",
+                  "    roundoff O(machine_eps/eps); see 1.7 for the optimal-epsilon argument.\"\"\"",
                   "    rng = np.random.default_rng(seed)",
                   "    _, gW, _ = net.loss_and_grad(X, y)",
                   "    worst = 0.0",
@@ -11743,9 +11743,9 @@
           "blocks": [
             {
               "list": [
-                "[1.23 DL1](/module/?id=neural-networks): the training loop and where gradients come from.",
-                "[1.7 MA4](/module/?id=matrix-calculus): gradients of a loss with respect to parameter matrices.",
-                "[1.8 PS1](/module/?id=probability): expectation and variance, for reasoning about gradient noise and batch size."
+                "[1.23](/module/?id=neural-networks): the training loop and where gradients come from.",
+                "[1.7](/module/?id=matrix-calculus): gradients of a loss with respect to parameter matrices.",
+                "[1.8](/module/?id=probability): expectation and variance, for reasoning about gradient noise and batch size."
               ]
             }
           ]
@@ -11792,7 +11792,7 @@
               }
             },
             {
-              "p": "Minibatch is universal. The variance of the minibatch gradient is $\\sigma^2/B$ ([1.8 PS1](/module/?id=probability)), so the standard deviation falls as $1/\\sqrt B$ — **quadrupling the batch halves the noise**, which is a poor return on four times the compute. That diminishing return is why batch sizes plateau in the hundreds rather than growing without limit."
+              "p": "Minibatch is universal. The variance of the minibatch gradient is $\\sigma^2/B$ ([1.8](/module/?id=probability)), so the standard deviation falls as $1/\\sqrt B$ — **quadrupling the batch halves the noise**, which is a poor return on four times the compute. That diminishing return is why batch sizes plateau in the hundreds rather than growing without limit."
             },
             {
               "p": "The noise is not purely a cost. It helps escape saddle points, which dominate the critical points of high-dimensional non-convex surfaces (a critical point is a minimum only if all $d$ Hessian eigenvalues are positive, which is exponentially unlikely at random), and it biases the solution toward flatter minima, which tend to generalize better."
@@ -12122,7 +12122,7 @@
               }
             },
             {
-              "p": "The uncorrected steps are 3–5× too large and *growing*, because $m$ approaches its limit faster than $\\sqrt{v}$ does ($\\beta_1 = 0.9$ has a much shorter horizon than $\\beta_2 = 0.999$). It settles down only after a few thousand steps. This mismatch in horizons is the precise reason bias correction is not optional, and why warmup ([1.25 DL3](/module/?id=learning-rate-schedules)) is still helpful on top of it."
+              "p": "The uncorrected steps are 3–5× too large and *growing*, because $m$ approaches its limit faster than $\\sqrt{v}$ does ($\\beta_1 = 0.9$ has a much shorter horizon than $\\beta_2 = 0.999$). It settles down only after a few thousand steps. This mismatch in horizons is the precise reason bias correction is not optional, and why warmup ([1.25](/module/?id=learning-rate-schedules)) is still helpful on top of it."
             },
             {
               "p": "**Weight decay check.** With $\\eta = 0.1$, $\\lambda = 0.01$ and no gradient, AdamW gives $\\theta_t = (1 - 0.001)^t\\theta_0$. After 1000 steps: $0.999^{1000} = 0.3677 \\approx e^{-1}$, as the exponential form predicts. Plain Adam with the same $\\lambda$ would instead shrink this parameter by $\\eta\\lambda\\theta/(\\sqrt{\\hat v}+\\varepsilon)$, a rate that depends on the parameter's gradient history — the coupling AdamW removes."
@@ -12275,9 +12275,9 @@
           "blocks": [
             {
               "list": [
-                "[1.24 DL2](/module/?id=optimizers): the optimizers whose step size these schedules modulate, and Adam's early-step bias.",
-                "[1.23 DL1](/module/?id=neural-networks): the training loop the schedule is stepped inside.",
-                "[1.14 ML5](/module/?id=bias-variance-and-model-selection): choosing a hyperparameter honestly on validation data."
+                "[1.24](/module/?id=optimizers): the optimizers whose step size these schedules modulate, and Adam's early-step bias.",
+                "[1.23](/module/?id=neural-networks): the training loop the schedule is stepped inside.",
+                "[1.14](/module/?id=bias-variance-and-model-selection): choosing a hyperparameter honestly on validation data."
               ]
             }
           ]
@@ -12742,9 +12742,9 @@
           "blocks": [
             {
               "list": [
-                "[1.14 ML5](/module/?id=bias-variance-and-model-selection): the bias–variance trade-off — regularization is how you move along it.",
-                "[1.24 DL2](/module/?id=optimizers): the optimizer the regularizer is attached to, and why weight decay and $\\ell_2$ differ under Adam.",
-                "[1.23 DL1](/module/?id=neural-networks): forward and backward passes, since dropout inserts itself into both."
+                "[1.14](/module/?id=bias-variance-and-model-selection): the bias–variance trade-off — regularization is how you move along it.",
+                "[1.24](/module/?id=optimizers): the optimizer the regularizer is attached to, and why weight decay and $\\ell_2$ differ under Adam.",
+                "[1.23](/module/?id=neural-networks): forward and backward passes, since dropout inserts itself into both."
               ]
             }
           ]
@@ -12767,7 +12767,7 @@
               "p": "The multiplier $(1-\\eta\\lambda) < 1$ shrinks every parameter geometrically toward zero each step — hence \"decay\". With no gradient at all, $\\theta_t = (1-\\eta\\lambda)^t\\theta_0 \\to 0$ exponentially."
             },
             {
-              "p": "What it buys, in the linear case, is exactly the shrinkage of [1.11 ML2](/module/?id=linear-regression) §5: directions the data constrains weakly are pulled hardest toward zero. In a network the same intuition applies loosely — the penalty is a constant pull that the gradient must actively fight to keep any weight large."
+              "p": "What it buys, in the linear case, is exactly the shrinkage of [1.11](/module/?id=linear-regression) §5: directions the data constrains weakly are pulled hardest toward zero. In a network the same intuition applies loosely — the penalty is a constant pull that the gradient must actively fight to keep any weight large."
             },
             {
               "p": "**Decoupled weight decay (AdamW).** In Adam, the $\\ell_2$ term enters $g_t$ and is therefore divided by $\\sqrt{\\hat v_t}$ along with everything else — so parameters with large gradient magnitudes get *less* decay, which is backwards. AdamW applies the decay directly to the parameters instead:"
@@ -12818,14 +12818,14 @@
               "p": "It is a form of regularization because it limits how far $\\theta$ travels from its initialization: on a quadratic loss with gradient descent, stopping after $t$ steps is equivalent to an $\\ell_2$ penalty whose strength decreases with $t$, so \"train less\" and \"penalize more\" really are the same axis."
             },
             {
-              "p": "The pitfall is protocol. If you also select hyperparameters on the same validation set, the reported number is optimistic for the reasons in [1.14 ML5](/module/?id=bias-variance-and-model-selection) §5 — reserve a separate test set, or nest the selection."
+              "p": "The pitfall is protocol. If you also select hyperparameters on the same validation set, the reported number is optimistic for the reasons in [1.14](/module/?id=bias-variance-and-model-selection) §5 — reserve a separate test set, or nest the selection."
             },
             {
               "heading": "5. Regularization that adds information",
               "level": 3
             },
             {
-              "p": "**Data augmentation** is often the strongest of all, since it adds genuine information about the invariances the task should respect: a rotated cat is still a cat, and telling the model so is worth more than any penalty. Covered in [1.28 CV1](/module/?id=convolutional-neural-networks)."
+              "p": "**Data augmentation** is often the strongest of all, since it adds genuine information about the invariances the task should respect: a rotated cat is still a cat, and telling the model so is worth more than any penalty. Covered in [1.28](/module/?id=convolutional-neural-networks)."
             },
             {
               "p": "**Mixup** trains on convex combinations of pairs, $\\tilde x = \\alpha x_i + (1-\\alpha)x_j$ with the labels mixed identically, which flattens the model's behaviour between training points. **CutMix** pastes a patch of one image into another and mixes the labels by area."
@@ -13165,9 +13165,9 @@
           "blocks": [
             {
               "list": [
-                "[1.23 DL1](/module/?id=neural-networks): forward and backward passes, since normalization inserts itself into both.",
-                "[1.24 DL2](/module/?id=optimizers): why gradient magnitudes matter and what clipping protects.",
-                "[1.9 PS2](/module/?id=statistics-sampling): means and variances estimated from a sample, which is exactly what a batch is."
+                "[1.23](/module/?id=neural-networks): forward and backward passes, since normalization inserts itself into both.",
+                "[1.24](/module/?id=optimizers): why gradient magnitudes matter and what clipping protects.",
+                "[1.9](/module/?id=statistics-sampling): means and variances estimated from a sample, which is exactly what a batch is."
               ]
             }
           ]
@@ -13287,7 +13287,7 @@
               "level": 3
             },
             {
-              "p": "In a residual network the placement matters. **Post-norm** applies normalization after the residual addition, $x \\leftarrow \\text{Norm}(x + F(x))$; **pre-norm** applies it inside the branch, $x \\leftarrow x + F(\\text{Norm}(x))$. Pre-norm leaves a clean identity path from input to output, so gradients reach the early layers undiminished and deep stacks train without warmup tricks; post-norm often reaches slightly better final quality but is much harder to train deep. The trade-off is taken up in [3.9 TF3](/module/?id=transformer-architecture-families)."
+              "p": "In a residual network the placement matters. **Post-norm** applies normalization after the residual addition, $x \\leftarrow \\text{Norm}(x + F(x))$; **pre-norm** applies it inside the branch, $x \\leftarrow x + F(\\text{Norm}(x))$. Pre-norm leaves a clean identity path from input to output, so gradients reach the early layers undiminished and deep stacks train without warmup tricks; post-norm often reaches slightly better final quality but is much harder to train deep. The trade-off is taken up in [3.9](/module/?id=transformer-architecture-families)."
             },
             {
               "heading": "6. Gradient clipping",
@@ -13666,9 +13666,9 @@
           "blocks": [
             {
               "list": [
-                "[1.23 DL1](/module/?id=neural-networks): backpropagation, activations, initialization.",
-                "[1.24 DL2](/module/?id=optimizers): optimizers, batch norm, regularization.",
-                "[1.1 PY1](/module/?id=programming-essentials): strides — the `im2col` trick is pure stride manipulation."
+                "[1.23](/module/?id=neural-networks): backpropagation, activations, initialization.",
+                "[1.24](/module/?id=optimizers): optimizers, batch norm, regularization.",
+                "[1.1](/module/?id=programming-essentials): strides — the `im2col` trick is pure stride manipulation."
               ]
             }
           ]
@@ -13813,7 +13813,7 @@
               "tex": "\\frac{\\partial\\mathcal{L}}{\\partial K[u,v]} = \\sum_{i,j}\\frac{\\partial\\mathcal{L}}{\\partial Y[i,j]}\\,X[i+u,\\,j+v],"
             },
             {
-              "p": "a correlation of the input with the output gradient. Because the kernel is shared across all positions, its gradient **sums over every position** — the same fan-out summation as in [1.3 PY3](/module/?id=pytorch-essentials), just with a very large fan-out."
+              "p": "a correlation of the input with the output gradient. Because the kernel is shared across all positions, its gradient **sums over every position** — the same fan-out summation as in [1.3](/module/?id=pytorch-essentials), just with a very large fan-out."
             },
             {
               "p": "**Implementation: im2col.** Extract every $k\\times k\\times C_{\\text{in}}$ patch as a row of a matrix, so the convolution becomes one dense matrix multiply:"
@@ -13877,7 +13877,7 @@
               "tex": "\\frac{\\partial y}{\\partial x} = \\frac{\\partial F}{\\partial x} + I ."
             },
             {
-              "p": "The identity term guarantees a path along which the gradient passes **undiminished**, no matter how small $\\partial F/\\partial x$ becomes. Across $L$ blocks the gradient contains a term $\\prod_\\ell(I + \\partial F_\\ell/\\partial x)$, which expands into a sum over subsets of blocks — including the empty subset, which is the identity. So there is always a short path from the loss to every layer, and the vanishing-gradient product of [1.23 DL1](/module/?id=neural-networks) §3 no longer applies."
+              "p": "The identity term guarantees a path along which the gradient passes **undiminished**, no matter how small $\\partial F/\\partial x$ becomes. Across $L$ blocks the gradient contains a term $\\prod_\\ell(I + \\partial F_\\ell/\\partial x)$, which expands into a sum over subsets of blocks — including the empty subset, which is the identity. So there is always a short path from the loss to every layer, and the vanishing-gradient product of [1.23](/module/?id=neural-networks) §3 no longer applies."
             },
             {
               "p": "The other framing: the block only has to learn the *residual* $F(x) = y - x$. If the optimal map for a layer is close to the identity — which it often is, deep in a network — then driving $F$ to zero is far easier than driving a stack of weight layers to the identity. Before ResNets, a 56-layer plain CNN had *higher training error* than a 20-layer one, which is an optimization failure, not overfitting."
@@ -14007,7 +14007,7 @@
                   "class Conv2d:",
                   "    def __init__(self, cin, cout, k, stride=1, pad=0, seed=0):",
                   "        rng = np.random.default_rng(seed)",
-                  "        fan_in = cin * k * k                                # He init, as in 1.15 DL1",
+                  "        fan_in = cin * k * k                                # He init, as in 1.23",
                   "        self.W = rng.normal(0, np.sqrt(2.0 / fan_in), (cout, cin, k, k))",
                   "        self.b = np.zeros(cout)",
                   "        self.k, self.s, self.p = k, stride, pad",
@@ -14499,7 +14499,7 @@
                     "tex": "\\prod_{\\ell=1}^{L}\\Big(I + \\frac{\\partial F_\\ell}{\\partial x}\\Big),"
                   },
                   {
-                    "p": "which expands into a sum over all subsets of blocks. One term is the identity — the gradient reaching layer 1 unmodified. So no matter how small the $\\partial F_\\ell/\\partial x$ become, the total gradient cannot vanish; the exponential decay of [1.23 DL1](/module/?id=neural-networks) §3 requires *every* path to be attenuated, and the skip path is not."
+                    "p": "which expands into a sum over all subsets of blocks. One term is the identity — the gradient reaching layer 1 unmodified. So no matter how small the $\\partial F_\\ell/\\partial x$ become, the total gradient cannot vanish; the exponential decay of [1.23](/module/?id=neural-networks) §3 requires *every* path to be attenuated, and the skip path is not."
                   },
                   {
                     "p": "The second, complementary reason is the **degradation problem**: before ResNets, a 56-layer plain CNN had higher *training* error than a 20-layer one. That is not overfitting — it is an optimization failure, since the deeper net could in principle set the extra layers to the identity and match the shallower one. It cannot, because expressing the identity through a stack of nonlinear weight layers is hard. Rewriting the block as $F(x) + x$ makes the identity the default (just drive $F\\to0$, which weight decay does for free) and makes any other map the deviation. Fitting a small residual is much easier than fitting a near-identity map from scratch."
@@ -14554,7 +14554,7 @@
           "title": "Overview",
           "blocks": [
             {
-              "p": "[1.5 MA2](/module/?id=matrices-eigenvalues) covered eigendecomposition, which only exists for square matrices and only diagonalizes nicely for symmetric ones. The singular value decomposition removes both restrictions: **every** matrix, of any shape, has one. That universality is why it underlies PCA, low-rank compression, pseudoinverses, matrix completion, LoRA, and the standard analysis of numerical stability. The decomposition's content is a geometric claim: any linear map, however complicated it looks in coordinates, is a rotation followed by an axis-aligned stretch followed by another rotation. The stretch factors — the singular values — are the only part that says how much the matrix actually does, and sorting them turns the matrix into a ranked list of rank-one pieces. That ranking is what makes the SVD useful rather than merely elegant. Eckart–Young says that keeping the largest pieces and discarding the rest is not just a reasonable heuristic but provably the best rank-$k$ approximation in two different norms — an unusually strong guarantee, and the reason the same truncation shows up under a dozen different names across the field."
+              "p": "[1.5](/module/?id=matrices-eigenvalues) covered eigendecomposition, which only exists for square matrices and only diagonalizes nicely for symmetric ones. The singular value decomposition removes both restrictions: **every** matrix, of any shape, has one. That universality is why it underlies PCA, low-rank compression, pseudoinverses, matrix completion, LoRA, and the standard analysis of numerical stability. The decomposition's content is a geometric claim: any linear map, however complicated it looks in coordinates, is a rotation followed by an axis-aligned stretch followed by another rotation. The stretch factors — the singular values — are the only part that says how much the matrix actually does, and sorting them turns the matrix into a ranked list of rank-one pieces. That ranking is what makes the SVD useful rather than merely elegant. Eckart–Young says that keeping the largest pieces and discarding the rest is not just a reasonable heuristic but provably the best rank-$k$ approximation in two different norms — an unusually strong guarantee, and the reason the same truncation shows up under a dozen different names across the field."
             }
           ]
         },
@@ -14564,8 +14564,8 @@
           "blocks": [
             {
               "list": [
-                "[1.5 MA2](/module/?id=matrices-eigenvalues): eigenvalues, orthogonality, the spectral theorem, projections.",
-                "[1.11 ML2](/module/?id=linear-regression): the normal equations and the hat matrix."
+                "[1.5](/module/?id=matrices-eigenvalues): eigenvalues, orthogonality, the spectral theorem, projections.",
+                "[1.11](/module/?id=linear-regression): the normal equations and the hat matrix."
               ]
             }
           ]
@@ -14690,7 +14690,7 @@
               "p": "using $Bw = 0$ and $\\sigma_i \\ge \\sigma_{k+1}$ for $i \\le k+1$. $\\blacksquare$"
             },
             {
-              "p": "This is the theorem behind PCA ([2.5 ML14](/module/?id=principal-component-analysis)), image compression, latent semantic analysis, and LoRA. It says the greedy choice — keep the largest singular values — is not just reasonable but provably optimal, which is unusual."
+              "p": "This is the theorem behind PCA ([2.5](/module/?id=principal-component-analysis)), image compression, latent semantic analysis, and LoRA. It says the greedy choice — keep the largest singular values — is not just reasonable but provably optimal, which is unusual."
             },
             {
               "p": "**Energy captured.** The fraction of Frobenius energy retained by rank $k$ is"
@@ -14783,7 +14783,7 @@
                   "",
                   "def svd_via_eig(A, tol=1e-12):",
                   "    \"\"\"Educational only: forming A^T A squares the condition number, which is",
-                  "    exactly the mistake 2.2 MA6 warns about. Use np.linalg.svd in practice.\"\"\"",
+                  "    exactly the mistake 2.2 warns about. Use np.linalg.svd in practice.\"\"\"",
                   "    m, n = A.shape",
                   "    if m >= n:",
                   "        w, V = np.linalg.eigh(A.T @ A)          # ascending, orthonormal",
@@ -15118,9 +15118,9 @@
           "blocks": [
             {
               "list": [
-                "[2.1 MA5](/module/?id=singular-value-decomposition): singular values, in which every norm and the condition number are expressed.",
-                "[1.5 MA2](/module/?id=matrices-eigenvalues): orthogonality, the spectral theorem, projections.",
-                "[1.11 ML2](/module/?id=linear-regression): the normal equations, which this module argues against computing directly."
+                "[2.1](/module/?id=singular-value-decomposition): singular values, in which every norm and the condition number are expressed.",
+                "[1.5](/module/?id=matrices-eigenvalues): orthogonality, the spectral theorem, projections.",
+                "[1.11](/module/?id=linear-regression): the normal equations, which this module argues against computing directly."
               ]
             }
           ]
@@ -15440,7 +15440,7 @@
               "tex": "A = \\begin{bmatrix}3 & 0\\\\ 4 & 5\\end{bmatrix},"
             },
             {
-              "p": "whose singular values were computed in [2.1 MA5](/module/?id=singular-value-decomposition) as $\\sigma_1 = 3\\sqrt5 = 6.7082$ and $\\sigma_2 = \\sqrt5 = 2.2361$."
+              "p": "whose singular values were computed in [2.1](/module/?id=singular-value-decomposition) as $\\sigma_1 = 3\\sqrt5 = 6.7082$ and $\\sigma_2 = \\sqrt5 = 2.2361$."
             },
             {
               "p": "**Step 1 — the three norms.**"
@@ -15624,7 +15624,7 @@
           "title": "Overview",
           "blocks": [
             {
-              "p": "[1.24 DL2](/module/?id=optimizers) gave the update rules and the practical advice. This module supplies the reasons: why $\\eta = 1/L$ is the right step, why the condition number appears in every rate, and why momentum improves $\\kappa$ to $\\sqrt\\kappa$ and no further. The theory is developed for convex functions, and deep networks are not convex. It is still the right thing to learn, for two reasons. Near a minimum, every smooth function is approximately quadratic, so the convex analysis describes the endgame accurately. And every practical technique — momentum, adaptive scaling, warmup, clipping — was designed against a convex failure mode and is best understood that way. The genuinely non-convex parts, along with the effect of stochastic gradients, are taken up in the next module. Here everything is deterministic and the function curves the right way, which is what makes precise statements possible."
+              "p": "[1.24](/module/?id=optimizers) gave the update rules and the practical advice. This module supplies the reasons: why $\\eta = 1/L$ is the right step, why the condition number appears in every rate, and why momentum improves $\\kappa$ to $\\sqrt\\kappa$ and no further. The theory is developed for convex functions, and deep networks are not convex. It is still the right thing to learn, for two reasons. Near a minimum, every smooth function is approximately quadratic, so the convex analysis describes the endgame accurately. And every practical technique — momentum, adaptive scaling, warmup, clipping — was designed against a convex failure mode and is best understood that way. The genuinely non-convex parts, along with the effect of stochastic gradients, are taken up in the next module. Here everything is deterministic and the function curves the right way, which is what makes precise statements possible."
             }
           ]
         },
@@ -15634,9 +15634,9 @@
           "blocks": [
             {
               "list": [
-                "[1.7 MA4](/module/?id=matrix-calculus): gradients, Hessians, Taylor expansion.",
-                "[1.24 DL2](/module/?id=optimizers): the update rules themselves.",
-                "[2.2 MA6](/module/?id=matrix-norms-and-conditioning): eigenvalues and condition numbers."
+                "[1.7](/module/?id=matrix-calculus): gradients, Hessians, Taylor expansion.",
+                "[1.24](/module/?id=optimizers): the update rules themselves.",
+                "[2.2](/module/?id=matrix-norms-and-conditioning): eigenvalues and condition numbers."
               ]
             }
           ]
@@ -15702,7 +15702,7 @@
               "tex": "\\kappa = \\frac{L}{\\mu}"
             },
             {
-              "p": "is the **condition number** of the optimization problem — for a quadratic $f = \\frac12x^\\top Ax$ it is exactly $\\lambda_{\\max}/\\lambda_{\\min}$, the matrix condition number of [2.2 MA6](/module/?id=matrix-norms-and-conditioning)."
+              "p": "is the **condition number** of the optimization problem — for a quadratic $f = \\frac12x^\\top Ax$ it is exactly $\\lambda_{\\max}/\\lambda_{\\min}$, the matrix condition number of [2.2](/module/?id=matrix-norms-and-conditioning)."
             },
             {
               "p": "**Descent lemma.** If $f$ is $L$-smooth then"
@@ -15767,7 +15767,7 @@
               "p": "This is **linear** (geometric) convergence: $O(\\kappa\\log(1/\\varepsilon))$ iterations. The condition number multiplies the iteration count directly."
             },
             {
-              "p": "**Why conditioning hurts, concretely.** With $\\kappa = 1000$, each step shrinks the error along the flattest direction by a factor of $0.999$. Reaching $10^{-6}$ needs $\\log(10^{-6})/\\log(0.999) \\approx 13{,}800$ iterations. With $\\kappa=10$ the same accuracy takes 131. Meanwhile the *steep* directions are already converged after a handful of steps and are just oscillating — this is the ravine picture of [1.24 DL2](/module/?id=optimizers) §2, quantified."
+              "p": "**Why conditioning hurts, concretely.** With $\\kappa = 1000$, each step shrinks the error along the flattest direction by a factor of $0.999$. Reaching $10^{-6}$ needs $\\log(10^{-6})/\\log(0.999) \\approx 13{,}800$ iterations. With $\\kappa=10$ the same accuracy takes 131. Meanwhile the *steep* directions are already converged after a handful of steps and are just oscillating — this is the ravine picture of [1.24](/module/?id=optimizers) §2, quantified."
             },
             {
               "heading": "5. Acceleration",
@@ -15874,7 +15874,7 @@
               "p": "and the **KKT conditions** at an optimum are stationarity ($\\nabla_x\\mathcal{L}=0$), primal feasibility, dual feasibility ($\\alpha_i\\ge0$), and complementary slackness ($\\alpha_ig_i = 0$)."
             },
             {
-              "p": "Complementary slackness is the informative one: a constraint is either **active** ($g_i = 0$, with $\\alpha_i > 0$ measuring how much it binds) or **inactive** ($g_i<0$, forcing $\\alpha_i=0$). This is exactly the support-vector condition of [1.15 ML6](/module/?id=support-vector-machines) §3."
+              "p": "Complementary slackness is the informative one: a constraint is either **active** ($g_i = 0$, with $\\alpha_i > 0$ measuring how much it binds) or **inactive** ($g_i<0$, forcing $\\alpha_i=0$). This is exactly the support-vector condition of [1.15](/module/?id=support-vector-machines) §3."
             },
             {
               "p": "**Weak duality** always holds: the dual function $\\inf_x\\mathcal{L}(x,\\alpha)$ lower-bounds the primal optimum for every feasible $\\alpha$, which is what makes a dual solution a certificate. **Strong duality** — no gap — holds for convex problems under Slater's condition, which is why the SVM dual is solved instead of the primal, and why the kernel trick is available at all."
@@ -16170,7 +16170,7 @@
               }
             },
             {
-              "p": "**Rescaling instead.** Substituting $u_2 = 5x_2$ gives $f = \\frac12(x_1^2+u_2^2)$ with $\\kappa=1$, and GD converges in one step. This is what feature standardization ([1.10 ML1](/module/?id=data-processing-features)) does, and it is why scaling is not cosmetic: it changes $\\kappa$, which changes the iteration count."
+              "p": "**Rescaling instead.** Substituting $u_2 = 5x_2$ gives $f = \\frac12(x_1^2+u_2^2)$ with $\\kappa=1$, and GD converges in one step. This is what feature standardization ([1.10](/module/?id=data-processing-features)) does, and it is why scaling is not cosmetic: it changes $\\kappa$, which changes the iteration count."
             }
           ]
         },
@@ -16327,9 +16327,9 @@
           "blocks": [
             {
               "list": [
-                "[2.3 DL6](/module/?id=convex-optimization): convergence rates and the condition number, which the stochastic analysis perturbs.",
-                "[1.24 DL2](/module/?id=optimizers): minibatch gradients and their variance.",
-                "[1.9 PS2](/module/?id=statistics-sampling): sampling variance, which is what the noise term is."
+                "[2.3](/module/?id=convex-optimization): convergence rates and the condition number, which the stochastic analysis perturbs.",
+                "[1.24](/module/?id=optimizers): minibatch gradients and their variance.",
+                "[1.9](/module/?id=statistics-sampling): sampling variance, which is what the noise term is."
               ]
             }
           ]
@@ -16440,7 +16440,7 @@
               "level": 3
             },
             {
-              "p": "The optimizer does not merely find *a* minimum of the training loss — with more parameters than data there are infinitely many, and which one you get is determined by the algorithm. Gradient descent on separable logistic regression converges in direction to the maximum-margin solution; on a linear network it prefers low-rank solutions; SGD's noise prefers flat regions. None of this appears in the loss function, and much of the generalization behaviour of deep learning has to be explained by it rather than by explicit penalties. The theoretical side of this is [4.2 PS5](/module/?id=rademacher-complexity-and-generalization)."
+              "p": "The optimizer does not merely find *a* minimum of the training loss — with more parameters than data there are infinitely many, and which one you get is determined by the algorithm. Gradient descent on separable logistic regression converges in direction to the maximum-margin solution; on a linear network it prefers low-rank solutions; SGD's noise prefers flat regions. None of this appears in the loss function, and much of the generalization behaviour of deep learning has to be explained by it rather than by explicit penalties. The theoretical side of this is [4.2](/module/?id=rademacher-complexity-and-generalization)."
             }
           ]
         },
@@ -16788,10 +16788,10 @@
           "blocks": [
             {
               "list": [
-                "[2.1 MA5](/module/?id=singular-value-decomposition): the SVD and its relationship to eigendecomposition.",
-                "[1.5 MA2](/module/?id=matrices-eigenvalues): symmetric matrices, the spectral theorem, and eigenvalues as variances along axes.",
-                "[1.4 MA1](/module/?id=vectors-norms-projection): orthogonal projection and the Pythagorean split.",
-                "[1.8 PS1](/module/?id=probability): variance and covariance."
+                "[2.1](/module/?id=singular-value-decomposition): the SVD and its relationship to eigendecomposition.",
+                "[1.5](/module/?id=matrices-eigenvalues): symmetric matrices, the spectral theorem, and eigenvalues as variances along axes.",
+                "[1.4](/module/?id=vectors-norms-projection): orthogonal projection and the Pythagorean split.",
+                "[1.8](/module/?id=probability): variance and covariance."
               ]
             }
           ]
@@ -16883,7 +16883,7 @@
               "tex": "Z = XV_k = U_k\\Sigma_k ."
             },
             {
-              "p": "**Always use the SVD route.** Forming $X^\\top X$ squares the condition number ([2.1 MA5](/module/?id=singular-value-decomposition) §6), so an $X$ with $\\kappa = 10^8$ produces a covariance matrix that is numerically singular. The SVD of $X$ never forms the product. Every library does it this way."
+              "p": "**Always use the SVD route.** Forming $X^\\top X$ squares the condition number ([2.1](/module/?id=singular-value-decomposition) §6), so an $X$ with $\\kappa = 10^8$ produces a covariance matrix that is numerically singular. The SVD of $X$ never forms the product. Every library does it this way."
             },
             {
               "p": "**Eckart–Young connection.** The rank-$k$ reconstruction $XV_kV_k^\\top = U_k\\Sigma_kV_k^\\top$ is precisely the truncated SVD of $X$, which by Eckart–Young is the *optimal* rank-$k$ approximation in both Frobenius and spectral norm. So PCA is not just a reasonable heuristic — it is provably the best possible linear compression."
@@ -16907,7 +16907,7 @@
             {
               "list": [
                 "**Explained-variance threshold**: smallest $k$ with cumulative ratio $\\ge$ 0.90 or 0.95.",
-                "**Scree plot**: look for the elbow, with the same caveats as in [1.19 ML10](/module/?id=k-means-clustering).",
+                "**Scree plot**: look for the elbow, with the same caveats as in [1.19](/module/?id=k-means-clustering).",
                 "**Downstream cross-validation**: the only criterion that answers the question you actually care about.",
                 "**Parallel analysis**: keep components whose eigenvalue exceeds what a permuted version of the data produces."
               ]
@@ -17257,7 +17257,7 @@
           "title": "Overview",
           "blocks": [
             {
-              "p": "PCA can only find flat structure. If your data lies on a curved surface — a spiral, a rolled sheet, a set of images of one object under rotation — the best linear subspace cuts straight through the curve and mixes together points that are far apart along it. Kernel PCA is the most direct fix available: map the data into a feature space where the structure *is* linear, run ordinary PCA there, and never actually construct the space. It is exactly the trick from [1.16 ML7](/module/?id=kernel-methods), applied to an unsupervised problem, and the derivation follows the same route — write the algorithm in terms of inner products, then substitute a kernel wherever one appears. Two things make it awkward in practice, and both are worth knowing before you reach for it. Centring must be performed on the kernel matrix rather than on the data, using a formula that is easy to omit and silently wrong. And the whole method scales as $O(n^3)$, which is why the manifold and neighbour-graph methods of the next module, not kernel PCA, are what people actually run on large data."
+              "p": "PCA can only find flat structure. If your data lies on a curved surface — a spiral, a rolled sheet, a set of images of one object under rotation — the best linear subspace cuts straight through the curve and mixes together points that are far apart along it. Kernel PCA is the most direct fix available: map the data into a feature space where the structure *is* linear, run ordinary PCA there, and never actually construct the space. It is exactly the trick from [1.16](/module/?id=kernel-methods), applied to an unsupervised problem, and the derivation follows the same route — write the algorithm in terms of inner products, then substitute a kernel wherever one appears. Two things make it awkward in practice, and both are worth knowing before you reach for it. Centring must be performed on the kernel matrix rather than on the data, using a formula that is easy to omit and silently wrong. And the whole method scales as $O(n^3)$, which is why the manifold and neighbour-graph methods of the next module, not kernel PCA, are what people actually run on large data."
             }
           ]
         },
@@ -17267,9 +17267,9 @@
           "blocks": [
             {
               "list": [
-                "[2.5 ML14](/module/?id=principal-component-analysis): PCA, which this generalizes.",
-                "[1.16 ML7](/module/?id=kernel-methods): kernels and the requirement that a kernel matrix be positive semidefinite.",
-                "[1.5 MA2](/module/?id=matrices-eigenvalues): eigendecomposition of a symmetric matrix."
+                "[2.5](/module/?id=principal-component-analysis): PCA, which this generalizes.",
+                "[1.16](/module/?id=kernel-methods): kernels and the requirement that a kernel matrix be positive semidefinite.",
+                "[1.5](/module/?id=matrices-eigenvalues): eigendecomposition of a symmetric matrix."
               ]
             }
           ]
@@ -17362,7 +17362,7 @@
               "list": [
                 "**Nyström approximation** samples $m \\ll n$ landmark points, builds the $n\\times m$ kernel block, and produces an explicit $m$-dimensional feature map whose inner products approximate the kernel. Ordinary PCA on that map is a linear-time stand-in for kernel PCA.",
                 "**Random Fourier features** do the same for shift-invariant kernels by sampling frequencies rather than points.",
-                "**Autoencoders** ([2.15 RP1](/module/?id=autoencoders)) learn the nonlinear map instead of fixing it, scale to any $n$, and come with a decoder — which is why they have largely displaced kernel PCA for representation learning."
+                "**Autoencoders** ([2.15](/module/?id=autoencoders)) learn the nonlinear map instead of fixing it, scale to any $n$, and come with a decoder — which is why they have largely displaced kernel PCA for representation learning."
               ]
             },
             {
@@ -17745,9 +17745,9 @@
           "blocks": [
             {
               "list": [
-                "[2.5 ML14](/module/?id=principal-component-analysis): PCA, which every method here is a response to.",
-                "[2.6 ML15](/module/?id=kernel-pca): the first nonlinear generalization, and the Gram-matrix view.",
-                "[3.15 PS3](/module/?id=information-theory) is useful but not required: t-SNE's objective is a KL divergence."
+                "[2.5](/module/?id=principal-component-analysis): PCA, which every method here is a response to.",
+                "[2.6](/module/?id=kernel-pca): the first nonlinear generalization, and the Gram-matrix view.",
+                "[3.15](/module/?id=information-theory) is useful but not required: t-SNE's objective is a KL divergence."
               ]
             }
           ]
@@ -17780,7 +17780,7 @@
               "p": "**LLE** reconstructs each point from its neighbours as a linear combination, then finds the low-dimensional embedding preserving those same weights. Local, and cheaper than Isomap since it needs no all-pairs shortest paths. It assumes each neighbourhood is approximately flat, which is the same manifold assumption stated locally."
             },
             {
-              "p": "**Laplacian eigenmaps / spectral embedding** minimize $\\sum_{ij}w_{ij}\\lVert y_i-y_j\\rVert^2$ over the neighbour graph, so strongly connected points are pulled together; the solution is the bottom eigenvectors of the graph Laplacian. This is the direct ancestor of spectral clustering and of the graph-signal view in [4.14 XT5](/module/?id=spectral-graph-networks)."
+              "p": "**Laplacian eigenmaps / spectral embedding** minimize $\\sum_{ij}w_{ij}\\lVert y_i-y_j\\rVert^2$ over the neighbour graph, so strongly connected points are pulled together; the solution is the bottom eigenvectors of the graph Laplacian. This is the direct ancestor of spectral clustering and of the graph-signal view in [4.14](/module/?id=spectral-graph-networks)."
             },
             {
               "p": "All three share the same dependence on $k$: too small and the graph fragments, too large and unrelated regions get wired together. There is no way to choose it from the data alone."
@@ -17958,7 +17958,7 @@
               }
             },
             {
-              "p": "Default recipe: PCA for features and preprocessing; UMAP or t-SNE for a picture; autoencoders ([2.15 RP1](/module/?id=autoencoders)) when you need a learned nonlinear encoder with an inverse."
+              "p": "Default recipe: PCA for features and preprocessing; UMAP or t-SNE for a picture; autoencoders ([2.15](/module/?id=autoencoders)) when you need a learned nonlinear encoder with an inverse."
             }
           ]
         },
@@ -18287,9 +18287,9 @@
           "blocks": [
             {
               "list": [
-                "[1.12 ML3](/module/?id=logistic-regression): the scores these metrics are computed from.",
-                "[1.14 ML5](/module/?id=bias-variance-and-model-selection): validation protocol, on which every reported number depends.",
-                "[1.9 PS2](/module/?id=statistics-sampling): sampling variability, for judging whether a difference is real."
+                "[1.12](/module/?id=logistic-regression): the scores these metrics are computed from.",
+                "[1.14](/module/?id=bias-variance-and-model-selection): validation protocol, on which every reported number depends.",
+                "[1.9](/module/?id=statistics-sampling): sampling variability, for judging whether a difference is real."
               ]
             }
           ]
@@ -18450,7 +18450,7 @@
               "p": "with $r_i$ the rank of positive $i$ in the ascending sorted list of all scores."
             },
             {
-              "p": "**Consequences.** AUC depends only on the *ordering* of scores, so it is invariant to any monotone transformation — and therefore says nothing at all about calibration ([2.9 ML18](/module/?id=calibration-and-regression-metrics)). A model that outputs $p/1000$ for every example has identical AUC and is grossly miscalibrated."
+              "p": "**Consequences.** AUC depends only on the *ordering* of scores, so it is invariant to any monotone transformation — and therefore says nothing at all about calibration ([2.9](/module/?id=calibration-and-regression-metrics)). A model that outputs $p/1000$ for every example has identical AUC and is grossly miscalibrated."
             },
             {
               "heading": "5. ROC versus PR",
@@ -18946,9 +18946,9 @@
           "blocks": [
             {
               "list": [
-                "[2.8 ML17](/module/?id=classification-metrics): the confusion matrix and AUC, which measure ranking rather than probability.",
-                "[1.12 ML3](/module/?id=logistic-regression): the probabilities being calibrated, and cross-entropy as a proper scoring rule.",
-                "[1.14 ML5](/module/?id=bias-variance-and-model-selection): cross-validation, which every protocol here builds on."
+                "[2.8](/module/?id=classification-metrics): the confusion matrix and AUC, which measure ranking rather than probability.",
+                "[1.12](/module/?id=logistic-regression): the probabilities being calibrated, and cross-entropy as a proper scoring rule.",
+                "[1.14](/module/?id=bias-variance-and-model-selection): cross-validation, which every protocol here builds on."
               ]
             }
           ]
@@ -19079,7 +19079,7 @@
               "p": "**Stratify** on the label for imbalanced classification, so every fold contains positives."
             },
             {
-              "p": "**Multiple comparisons.** Trying 100 models and reporting the best validation score is a selection effect ([1.9 PS2](/module/?id=statistics-sampling)): the maximum of 100 noisy estimates is biased upward even if every model is identical. Use nested CV, or hold out a final test set that is touched exactly once."
+              "p": "**Multiple comparisons.** Trying 100 models and reporting the best validation score is a selection effect ([1.9](/module/?id=statistics-sampling)): the maximum of 100 noisy estimates is biased upward even if every model is identical. Use nested CV, or hold out a final test set that is touched exactly once."
             },
             {
               "p": "**Report uncertainty.** A single accuracy number on a 1000-example test set has a standard error of about $\\sqrt{0.25/1000} = 1.6$ percentage points, so a 0.5-point difference between two models is noise. Report confidence intervals — bootstrap or the Wilson interval — and use a paired test on the same test set."
@@ -19252,7 +19252,7 @@
           "title": "Worked Example",
           "blocks": [
             {
-              "p": "Continue the fraud detector of [2.8 ML17](/module/?id=classification-metrics): 10,000 transactions, 100 fraudulent. Threshold 1 flags 150 and catches 80; threshold 2 flags 400 and catches 95."
+              "p": "Continue the fraud detector of [2.8](/module/?id=classification-metrics): 10,000 transactions, 100 fraudulent. Threshold 1 flags 150 and catches 80; threshold 2 flags 400 and catches 95."
             },
             {
               "p": "**Step 1 — the two confusion matrices.**"
@@ -19394,7 +19394,7 @@
                     "p": "**3. Temporal leakage / distribution shift.** A random split trained on the future and tested on the past, or the data has simply drifted since the training window. *Test:* switch to `TimeSeriesSplit`; separately, compare feature distributions between the training data and recent production data (a KS test per feature, or train a classifier to distinguish them — if it succeeds, you have shift)."
                   },
                   {
-                    "p": "**4. Selection bias from multiple comparisons.** Dozens of configurations were tried and the best CV score reported, so the number is the maximum of many noisy estimates and is biased upward ([1.9 PS2](/module/?id=statistics-sampling)). *Test:* nested CV, or evaluate the chosen model once on a held-out set never used during development."
+                    "p": "**4. Selection bias from multiple comparisons.** Dozens of configurations were tried and the best CV score reported, so the number is the maximum of many noisy estimates and is biased upward ([1.9](/module/?id=statistics-sampling)). *Test:* nested CV, or evaluate the chosen model once on a held-out set never used during development."
                   },
                   {
                     "p": "A fifth worth checking: the **production population differs** from the training population — a different customer segment, a different device mix, a threshold applied to uncalibrated probabilities. Log the input distribution in production and compare, since accuracy monitoring needs labels that often arrive late or not at all."
@@ -19464,9 +19464,9 @@
           "blocks": [
             {
               "list": [
-                "[1.28 CV1](/module/?id=convolutional-neural-networks): convolutions, feature maps, and receptive fields.",
-                "[2.8 ML17](/module/?id=classification-metrics): precision, recall, and the precision–recall curve that AP integrates.",
-                "[1.26 DL4](/module/?id=regularization): training deep networks stably."
+                "[1.28](/module/?id=convolutional-neural-networks): convolutions, feature maps, and receptive fields.",
+                "[2.8](/module/?id=classification-metrics): precision, recall, and the precision–recall curve that AP integrates.",
+                "[1.26](/module/?id=regularization): training deep networks stably."
               ]
             }
           ]
@@ -19620,7 +19620,7 @@
               "olist": [
                 "**Scale invariance.** Dividing the centre offset by the anchor size means the same $t_x$ describes the same *relative* shift for a small and a large object, so one set of weights works at all scales.",
                 "**The log for size.** Widths are positive and multiplicative — halving and doubling should be equally sized errors. $\\log$ makes them symmetric ($\\log\\frac12 = -\\log2$) and lets the network output any real number without an activation constraint.",
-                "**Learning a residual.** The anchor is already a decent guess, so the network only learns a small correction, which is easier — the same argument as residual connections in [1.28 CV1](/module/?id=convolutional-neural-networks) §6."
+                "**Learning a residual.** The anchor is already a decent guess, so the network only learns a small correction, which is easier — the same argument as residual connections in [1.28](/module/?id=convolutional-neural-networks) §6."
               ]
             },
             {
@@ -20393,9 +20393,9 @@
           "blocks": [
             {
               "list": [
-                "[2.10 CV2](/module/?id=object-detection): the task taxonomy and IoU, which the Dice coefficient is closely related to.",
-                "[1.28 CV1](/module/?id=convolutional-neural-networks): convolutions, pooling, and what downsampling costs you.",
-                "[3.15 PS3](/module/?id=information-theory) is useful but not required: cross-entropy is derived there."
+                "[2.10](/module/?id=object-detection): the task taxonomy and IoU, which the Dice coefficient is closely related to.",
+                "[1.28](/module/?id=convolutional-neural-networks): convolutions, pooling, and what downsampling costs you.",
+                "[3.15](/module/?id=information-theory) is useful but not required: cross-entropy is derived there."
               ]
             }
           ]
@@ -20480,7 +20480,7 @@
               "p": "Dice ignores true negatives entirely, which is exactly why it survives extreme imbalance. It is also noisier for very small objects, since a few pixels swing it a lot. The standard practical choice is the **sum** of cross-entropy and Dice: CE provides smooth per-pixel gradients everywhere, Dice provides the imbalance robustness."
             },
             {
-              "p": "Two further options worth knowing. **Focal loss** downweights easy pixels by $(1-p_t)^\\gamma$, which is the detection fix ([2.10 CV2](/module/?id=object-detection)) applied per pixel. **Tversky loss** generalizes Dice with separate weights on false positives and false negatives, so you can express a preference for over- rather than under-segmenting — the usual choice in medical imaging, where missing a lesion is worse than flagging healthy tissue. **Boundary losses** weight pixels near an edge more heavily, since that is where the remaining error concentrates once the interior is correct."
+              "p": "Two further options worth knowing. **Focal loss** downweights easy pixels by $(1-p_t)^\\gamma$, which is the detection fix ([2.10](/module/?id=object-detection)) applied per pixel. **Tversky loss** generalizes Dice with separate weights on false positives and false negatives, so you can express a preference for over- rather than under-segmenting — the usual choice in medical imaging, where missing a lesion is worse than flagging healthy tissue. **Boundary losses** weight pixels near an edge more heavily, since that is where the remaining error concentrates once the interior is correct."
             },
             {
               "heading": "5. Dice and IoU are the same information",
@@ -20757,7 +20757,7 @@
                     "p": "Classification outputs a single label, so throwing away spatial resolution costs nothing — global average pooling discards *all* of it deliberately, and the network only needs to know *what*, never *where*."
                   },
                   {
-                    "p": "Segmentation needs both, and they conflict. Knowing that a region is \"road\" rather than \"sidewalk\" requires context, which requires a large receptive field, which requires downsampling ([1.28 CV1](/module/?id=convolutional-neural-networks) §3). But drawing the road's boundary to the pixel requires the resolution that downsampling destroyed. A $32\\times$-downsampled feature map has one value per $32\\times32$ input patch, so upsampling it can only produce boundaries accurate to about 32 pixels."
+                    "p": "Segmentation needs both, and they conflict. Knowing that a region is \"road\" rather than \"sidewalk\" requires context, which requires a large receptive field, which requires downsampling ([1.28](/module/?id=convolutional-neural-networks) §3). But drawing the road's boundary to the pixel requires the resolution that downsampling destroyed. A $32\\times$-downsampled feature map has one value per $32\\times32$ input patch, so upsampling it can only produce boundaries accurate to about 32 pixels."
                   },
                   {
                     "p": "Skip connections resolve this by concatenating each encoder feature map with the decoder map at matching resolution. The encoder's shallow layers still carry sharp, high-resolution edge information; the deep path carries the semantic decision. The decoder combines them: *what* from below, *where* from the side."
@@ -20822,9 +20822,9 @@
           "blocks": [
             {
               "list": [
-                "[2.11 CV3](/module/?id=semantic-segmentation): the encoder–decoder architecture heatmap heads are built on.",
-                "[1.28 CV1](/module/?id=convolutional-neural-networks): translation equivariance and what pooling discards.",
-                "[2.10 CV2](/module/?id=object-detection): the detection stage that a top-down pose pipeline runs first."
+                "[2.11](/module/?id=semantic-segmentation): the encoder–decoder architecture heatmap heads are built on.",
+                "[1.28](/module/?id=convolutional-neural-networks): translation equivariance and what pooling discards.",
+                "[2.10](/module/?id=object-detection): the detection stage that a top-down pose pipeline runs first."
               ]
             }
           ]
@@ -21180,7 +21180,7 @@
           "title": "Overview",
           "blocks": [
             {
-              "p": "Convolutions assume locality and translation equivariance. Recurrent networks assume sequential processing. Attention assumes neither: every position can read from every other position directly, and the network learns which connections matter from the data. The inductive bias is almost empty, which is why transformers need more data than CNNs on small problems and why they win on large ones. The mechanism itself is a soft dictionary lookup. Each position emits a **query** describing what it wants, every position offers a **key** describing what it has and a **value** carrying its content, and the output is a weighted average of values with weights given by query–key similarity. That is the entire idea. Everything else in this module is engineering around that one operation, and each piece exists because something specific breaks without it: the scaling factor keeps the softmax's gradient alive, the heads let several relations be tracked at once, and the mask has to be applied before the softmax rather than after or the output silently shrinks. The block that these are assembled into is [2.14 TF2](/module/?id=transformer-block)."
+              "p": "Convolutions assume locality and translation equivariance. Recurrent networks assume sequential processing. Attention assumes neither: every position can read from every other position directly, and the network learns which connections matter from the data. The inductive bias is almost empty, which is why transformers need more data than CNNs on small problems and why they win on large ones. The mechanism itself is a soft dictionary lookup. Each position emits a **query** describing what it wants, every position offers a **key** describing what it has and a **value** carrying its content, and the output is a weighted average of values with weights given by query–key similarity. That is the entire idea. Everything else in this module is engineering around that one operation, and each piece exists because something specific breaks without it: the scaling factor keeps the softmax's gradient alive, the heads let several relations be tracked at once, and the mask has to be applied before the softmax rather than after or the output silently shrinks. The block that these are assembled into is [2.14](/module/?id=transformer-block)."
             }
           ]
         },
@@ -21190,9 +21190,9 @@
           "blocks": [
             {
               "list": [
-                "[1.5 MA2](/module/?id=matrices-eigenvalues): matrix products, dot products as similarity.",
-                "[1.7 MA4](/module/?id=matrix-calculus): the softmax Jacobian $\\operatorname{diag}(p)-pp^\\top$.",
-                "[1.8 PS1](/module/?id=probability): variance of a sum of independent terms — this gives the $\\sqrt{d_k}$."
+                "[1.5](/module/?id=matrices-eigenvalues): matrix products, dot products as similarity.",
+                "[1.7](/module/?id=matrix-calculus): the softmax Jacobian $\\operatorname{diag}(p)-pp^\\top$.",
+                "[1.8](/module/?id=probability): variance of a sum of independent terms — this gives the $\\sqrt{d_k}$."
               ]
             }
           ]
@@ -21321,7 +21321,7 @@
               "p": "The trade: more heads means smaller $d_k$, so each head's representation is lower-rank and its attention pattern less expressive. Typical $d_k = 64$; $d_{\\text{model}} = 512$ with $h = 8$, or $4096$ with $h=32$."
             },
             {
-              "p": "Variants that shrink the key/value side — multi-query, grouped-query, and latent attention — exist to reduce inference memory rather than parameters, and are covered in [3.11 TF5](/module/?id=kv-cache-and-attention-variants)."
+              "p": "Variants that shrink the key/value side — multi-query, grouped-query, and latent attention — exist to reduce inference memory rather than parameters, and are covered in [3.11](/module/?id=kv-cache-and-attention-variants)."
             },
             {
               "heading": "5. Masking",
@@ -21347,7 +21347,7 @@
               "level": 3
             },
             {
-              "p": "The matrix $A$ is $n\\times m$ per head per layer. Computing it costs $2n^2d$ FLOPs and storing it for the backward pass costs $O(n^2)$ per head — which is the quadratic bottleneck that dominates long-context transformers, and the reason FlashAttention and the approximations of [4.8 TF9](/module/?id=linear-attention) exist. The full accounting is in [2.14 TF2](/module/?id=transformer-block) §5."
+              "p": "The matrix $A$ is $n\\times m$ per head per layer. Computing it costs $2n^2d$ FLOPs and storing it for the backward pass costs $O(n^2)$ per head — which is the quadratic bottleneck that dominates long-context transformers, and the reason FlashAttention and the approximations of [4.8](/module/?id=linear-attention) exist. The full accounting is in [2.14](/module/?id=transformer-block) §5."
             }
           ]
         },
@@ -21677,7 +21677,7 @@
                     "p": "That is wrong for almost every linguistic relation. An adjective needs to attend to its noun far more than the noun attends back; a pronoun needs to find its antecedent, not be found by it. Symmetric scores also make the \"previous token\" head impossible, since attending backwards would force equal attention forwards."
                   },
                   {
-                    "p": "**Tying $W^K = W^V$** forces the thing you match on to equal the thing you retrieve. A position could then not be *findable* by one property and *useful* for another — for instance, a token that should be located by its syntactic role but should contribute its semantic content. Empirically this is the less damaging of the two ties, and the low-rank variants in [3.11 TF5](/module/?id=kv-cache-and-attention-variants) share $K$ and $V$ machinery deliberately to save memory, accepting exactly this restriction."
+                    "p": "**Tying $W^K = W^V$** forces the thing you match on to equal the thing you retrieve. A position could then not be *findable* by one property and *useful* for another — for instance, a token that should be located by its syntactic role but should contribute its semantic content. Empirically this is the less damaging of the two ties, and the low-rank variants in [3.11](/module/?id=kv-cache-and-attention-variants) share $K$ and $V$ machinery deliberately to save memory, accepting exactly this restriction."
                   }
                 ]
               }
@@ -21714,9 +21714,9 @@
           "blocks": [
             {
               "list": [
-                "[2.13 TF1](/module/?id=attention-mechanisms): the attention operation this block is built around.",
-                "[1.23 DL1](/module/?id=neural-networks): MLPs and residual connections.",
-                "[1.27 DL5](/module/?id=normalization): LayerNorm and RMSNorm, and why batch statistics are unusable here."
+                "[2.13](/module/?id=attention-mechanisms): the attention operation this block is built around.",
+                "[1.23](/module/?id=neural-networks): MLPs and residual connections.",
+                "[1.27](/module/?id=normalization): LayerNorm and RMSNorm, and why batch statistics are unusable here."
               ]
             }
           ]
@@ -21770,7 +21770,7 @@
               "p": "**ALiBi** takes a different route: add a linear penalty $-m\\cdot|i-j|$ to the attention logits, with a per-head slope $m$. No embeddings at all, and it extrapolates well."
             },
             {
-              "p": "The context-extension techniques built on these — position interpolation, NTK-aware scaling, YaRN — are covered in [3.13 TF7](/module/?id=rotary-and-positional-extrapolation)."
+              "p": "The context-extension techniques built on these — position interpolation, NTK-aware scaling, YaRN — are covered in [3.13](/module/?id=rotary-and-positional-extrapolation)."
             },
             {
               "heading": "3. The block",
@@ -21802,7 +21802,7 @@
               "p": "The original paper used **post-norm**, $x + \\text{Sublayer}(x)$ then LayerNorm. Modern models use **pre-norm**, normalizing the input to the sublayer as written above."
             },
             {
-              "p": "The reason is gradient flow. With pre-norm, the residual stream is a clean sum $x + f_1(x) + f_2(\\cdot) + \\cdots$ with no normalization on the identity path, so the gradient reaches every layer undiminished, exactly as in [1.28 CV1](/module/?id=convolutional-neural-networks) §6. With post-norm, LayerNorm sits *on* the residual path and rescales the gradient at every layer, which compounds — deep post-norm transformers require careful warmup and often diverge without it. Pre-norm trains stably at 100+ layers with much less tuning. The cost is a slight quality loss, usually recovered by a final LayerNorm before the output head."
+              "p": "The reason is gradient flow. With pre-norm, the residual stream is a clean sum $x + f_1(x) + f_2(\\cdot) + \\cdots$ with no normalization on the identity path, so the gradient reaches every layer undiminished, exactly as in [1.28](/module/?id=convolutional-neural-networks) §6. With post-norm, LayerNorm sits *on* the residual path and rescales the gradient at every layer, which compounds — deep post-norm transformers require careful warmup and often diverge without it. Pre-norm trains stably at 100+ layers with much less tuning. The cost is a slight quality loss, usually recovered by a final LayerNorm before the output head."
             },
             {
               "p": "**LayerNorm, not BatchNorm.** LayerNorm normalizes across features within each token, so it is independent of batch size and of other sequence elements. BatchNorm would couple tokens across the batch and break at inference on a single sequence, and its running statistics do not make sense for variable-length input. **RMSNorm** drops the mean subtraction, keeping $x/\\text{RMS}(x)\\cdot\\gamma$ — cheaper and equally good, now standard."
@@ -21866,17 +21866,17 @@
               "tex": "8192^2\\times32\\times32\\times2\\text{ bytes} = 137\\text{ GB}."
             },
             {
-              "p": "FlashAttention avoids ever materializing it by tiling the computation and recomputing in the backward pass, reducing memory to $O(n)$ with no change to the result ([3.12 TF6](/module/?id=flash-attention)). Approximate methods that *do* change the result are [4.8 TF9](/module/?id=linear-attention)."
+              "p": "FlashAttention avoids ever materializing it by tiling the computation and recomputing in the backward pass, reducing memory to $O(n)$ with no change to the result ([3.12](/module/?id=flash-attention)). Approximate methods that *do* change the result are [4.8](/module/?id=linear-attention)."
             },
             {
-              "p": "**KV cache.** At autoregressive inference, keys and values for earlier tokens are reused, so cache them: generation cost per token drops from $O(n^2)$ to $O(n)$, at a memory cost of $2Lnhd_k$ elements. This cache, not the weights, is usually what limits serving batch size — the subject of [3.11 TF5](/module/?id=kv-cache-and-attention-variants)."
+              "p": "**KV cache.** At autoregressive inference, keys and values for earlier tokens are reused, so cache them: generation cost per token drops from $O(n^2)$ to $O(n)$, at a memory cost of $2Lnhd_k$ elements. This cache, not the weights, is usually what limits serving batch size — the subject of [3.11](/module/?id=kv-cache-and-attention-variants)."
             },
             {
               "heading": "6. Encoder, decoder, or both",
               "level": 3
             },
             {
-              "p": "The same block appears in three arrangements: encoder-only with bidirectional attention (BERT), decoder-only with a causal mask (GPT), and encoder–decoder with cross-attention between them (T5, the original translation model). The block is identical; only the masking and the wiring change. The families and their trade-offs are [3.9 TF3](/module/?id=transformer-architecture-families)."
+              "p": "The same block appears in three arrangements: encoder-only with bidirectional attention (BERT), decoder-only with a causal mask (GPT), and encoder–decoder with cross-attention between them (T5, the original translation model). The block is identical; only the masking and the wiring change. The families and their trade-offs are [3.9](/module/?id=transformer-architecture-families)."
             }
           ]
         },
@@ -22207,7 +22207,7 @@
                     "p": "**Remove attention** and every position is processed in isolation — the model becomes a per-token MLP with no access to context at all, which for language is a unigram model."
                   },
                   {
-                    "p": "**Remove the FFN** and the model becomes a stack of weighted averages with linear projections between them. Since a composition of convex combinations is another convex combination and the projections are linear, the stack collapses toward a linear map of the inputs — the same argument as [1.23 DL1](/module/?id=neural-networks) §2, with the softmax left as the only nonlinearity. Empirically, removing the FFN costs far more accuracy than its share of the parameters would suggest."
+                    "p": "**Remove the FFN** and the model becomes a stack of weighted averages with linear projections between them. Since a composition of convex combinations is another convex combination and the projections are linear, the stack collapses toward a linear map of the inputs — the same argument as [1.23](/module/?id=neural-networks) §2, with the softmax left as the only nonlinearity. Empirically, removing the FFN costs far more accuracy than its share of the parameters would suggest."
                   },
                   {
                     "p": "The FFN holds roughly $\\frac23$ of a transformer's parameters ($8d^2$ against attention's $4d^2$), which is worth knowing when deciding what to prune or quantize."
@@ -22312,9 +22312,9 @@
           "blocks": [
             {
               "list": [
-                "[2.5 ML14](/module/?id=principal-component-analysis): PCA, which the linear case reduces to exactly.",
-                "[2.1 MA5](/module/?id=singular-value-decomposition): Eckart–Young, which is the proof of that reduction.",
-                "[1.23 DL1](/module/?id=neural-networks): encoders and decoders are ordinary MLPs."
+                "[2.5](/module/?id=principal-component-analysis): PCA, which the linear case reduces to exactly.",
+                "[2.1](/module/?id=singular-value-decomposition): Eckart–Young, which is the proof of that reduction.",
+                "[1.23](/module/?id=neural-networks): encoders and decoders are ordinary MLPs."
               ]
             }
           ]
@@ -22366,7 +22366,7 @@
               "p": "**Theorem.** With $f(x) = W_ex$, $g(z) = W_dz$, both linear, and squared loss, the optimal $W_d W_e$ is the rank-$k$ orthogonal projection onto the top-$k$ principal subspace."
             },
             {
-              "p": "*Proof.* $W_dW_e$ has rank at most $k$, and minimizing $\\lVert X - XW_e^\\top W_d^\\top\\rVert_F^2$ over all rank-$k$ maps is exactly the Eckart–Young problem of [2.1 MA5](/module/?id=singular-value-decomposition) §3, whose solution is the truncated SVD, i.e. projection onto the top-$k$ right singular subspace of the centred $X$ — the PCA subspace. $\\blacksquare$"
+              "p": "*Proof.* $W_dW_e$ has rank at most $k$, and minimizing $\\lVert X - XW_e^\\top W_d^\\top\\rVert_F^2$ over all rank-$k$ maps is exactly the Eckart–Young problem of [2.1](/module/?id=singular-value-decomposition) §3, whose solution is the truncated SVD, i.e. projection onto the top-$k$ right singular subspace of the centred $X$ — the PCA subspace. $\\blacksquare$"
             },
             {
               "p": "**Important caveat:** the autoencoder recovers the *subspace*, not the PCA *basis*. Any invertible $A$ gives $W_e' = AW_e$, $W_d' = W_dA^{-1}$ with identical loss, so the learned axes are an arbitrary rotation and scaling of the principal components. They are not ordered, not orthogonal, and not individually interpretable. That is the price of dropping the explicit orthogonality constraint — and the reason a trained autoencoder's latent dimensions should never be read as factors."
@@ -22382,10 +22382,10 @@
               "tex": "\\mathcal{L} = \\mathbb{E}_{\\tilde x\\sim q(\\tilde x\\mid x)}\\big\\lVert x - g(f(\\tilde x))\\big\\rVert^2 ."
             },
             {
-              "p": "The identity is no longer a solution, since it would return the noise. The model must learn the structure that lets it fill in what was removed, which means learning the data manifold: the denoising function points from a corrupted point back toward the manifold, so the model is implicitly learning $\\nabla_x\\log p(x)$ — the score. That connection is exactly what diffusion models exploit ([3.19 GM4](/module/?id=diffusion-models))."
+              "p": "The identity is no longer a solution, since it would return the noise. The model must learn the structure that lets it fill in what was removed, which means learning the data manifold: the denoising function points from a corrupted point back toward the manifold, so the model is implicitly learning $\\nabla_x\\log p(x)$ — the score. That connection is exactly what diffusion models exploit ([3.19](/module/?id=diffusion-models))."
             },
             {
-              "p": "Corruption types: Gaussian noise, masking (dropout on the input), salt-and-pepper. **Masked autoencoders** (MAE) take this to an extreme, masking 75% of image patches, and produce excellent vision representations ([3.23 CV7](/module/?id=self-supervised-vision))."
+              "p": "Corruption types: Gaussian noise, masking (dropout on the input), salt-and-pepper. **Masked autoencoders** (MAE) take this to an extreme, masking 75% of image patches, and produce excellent vision representations ([3.23](/module/?id=self-supervised-vision))."
             },
             {
               "heading": "5. Sparse and contractive autoencoders",
@@ -22573,7 +22573,7 @@
           "title": "Worked Example",
           "blocks": [
             {
-              "p": "**Part A — the linear autoencoder recovers PCA.** Take the four points of [2.5 ML14](/module/?id=principal-component-analysis): $(2,1),(3,3),(4,3),(5,5)$, and $k=1$."
+              "p": "**Part A — the linear autoencoder recovers PCA.** Take the four points of [2.5](/module/?id=principal-component-analysis): $(2,1),(3,3),(4,3),(5,5)$, and $k=1$."
             },
             {
               "p": "PCA gave the top direction $w_1 = (0.6154, 0.7882)$ with $\\lambda_1 = 4.2282$ and a reconstruction error of $0.3153$."
@@ -22649,7 +22649,7 @@
                 "summary": "Answer",
                 "blocks": [
                   {
-                    "p": "With $f(x)=W_ex$ and $g(z)=W_dz$, the reconstruction is $\\hat X = XW_e^\\top W_d^\\top$, so the map applied to the data is $M = W_e^\\top W_d^\\top$ with $\\operatorname{rank}(M) \\le k$. Minimizing $\\lVert X_c - X_cM\\rVert_F^2$ over rank-$k$ $M$ is Eckart–Young ([2.1 MA5](/module/?id=singular-value-decomposition) §3): the optimum is $M = V_kV_k^\\top$, the projector onto the top-$k$ right singular subspace of the centred data, which is the PCA subspace. $\\blacksquare$"
+                    "p": "With $f(x)=W_ex$ and $g(z)=W_dz$, the reconstruction is $\\hat X = XW_e^\\top W_d^\\top$, so the map applied to the data is $M = W_e^\\top W_d^\\top$ with $\\operatorname{rank}(M) \\le k$. Minimizing $\\lVert X_c - X_cM\\rVert_F^2$ over rank-$k$ $M$ is Eckart–Young ([2.1](/module/?id=singular-value-decomposition) §3): the optimum is $M = V_kV_k^\\top$, the projector onto the top-$k$ right singular subspace of the centred data, which is the PCA subspace. $\\blacksquare$"
                   },
                   {
                     "p": "**Non-uniqueness:** for any invertible $A\\in\\mathbb{R}^{k\\times k}$, the pair $(AW_e,\\ W_dA^{-1})$ gives $W_dA^{-1}AW_e = W_dW_e$ — the same reconstruction and the same loss. So the learned latent basis is determined only up to an arbitrary invertible linear transformation. Consequences: the axes are not orthogonal, not scaled to the variance, not ordered by importance, and not individually interpretable. PCA's extra structure comes from the orthonormality constraint that the autoencoder does not impose."
@@ -22677,7 +22677,7 @@
                     "tex": "\\mathbb{E}[x\\mid\\tilde x] = \\tilde x + \\sigma^2\\nabla_{\\tilde x}\\log p(\\tilde x)"
                   },
                   {
-                    "p": "(Tweedie's formula), so training a denoiser is estimating the **score** $\\nabla\\log p$. That is exactly the quantity diffusion models learn ([3.19 GM4](/module/?id=diffusion-models)); a diffusion model is a denoising autoencoder trained at many noise levels at once. Masked autoencoders are the discrete-corruption version and are the strongest self-supervised vision pretraining method of this family."
+                    "p": "(Tweedie's formula), so training a denoiser is estimating the **score** $\\nabla\\log p$. That is exactly the quantity diffusion models learn ([3.19](/module/?id=diffusion-models)); a diffusion model is a denoising autoencoder trained at many noise levels at once. Masked autoencoders are the discrete-corruption version and are the strongest self-supervised vision pretraining method of this family."
                   }
                 ]
               }
@@ -22726,7 +22726,7 @@
           "title": "Overview",
           "blocks": [
             {
-              "p": "An autoencoder gives you a code per input and nothing else. Ask it to generate a new sample and there is no procedure: the codes sit wherever training scattered them, and the space between them decodes to nothing in particular. A variational autoencoder fixes that by making the bottleneck a *distribution*. The encoder outputs a mean and a variance rather than a point, and a KL term pulls every input's posterior toward the same standard normal prior. Because the posteriors overlap, the region between two codes must decode to something sensible, and sampling from the prior becomes a legitimate way to generate. The machinery that makes this trainable is worth learning for its own sake. The objective is the ELBO — the same lower bound that justified EM in [1.20 ML11](/module/?id=gaussian-mixture-models), now with the posterior approximated by a network because the exact one is intractable. And the reparameterization trick, which moves the randomness out of the path the gradient has to travel, is the standard technique for differentiating through a sampling step anywhere it appears."
+              "p": "An autoencoder gives you a code per input and nothing else. Ask it to generate a new sample and there is no procedure: the codes sit wherever training scattered them, and the space between them decodes to nothing in particular. A variational autoencoder fixes that by making the bottleneck a *distribution*. The encoder outputs a mean and a variance rather than a point, and a KL term pulls every input's posterior toward the same standard normal prior. Because the posteriors overlap, the region between two codes must decode to something sensible, and sampling from the prior becomes a legitimate way to generate. The machinery that makes this trainable is worth learning for its own sake. The objective is the ELBO — the same lower bound that justified EM in [1.20](/module/?id=gaussian-mixture-models), now with the posterior approximated by a network because the exact one is intractable. And the reparameterization trick, which moves the randomness out of the path the gradient has to travel, is the standard technique for differentiating through a sampling step anywhere it appears."
             }
           ]
         },
@@ -22736,9 +22736,9 @@
           "blocks": [
             {
               "list": [
-                "[2.15 RP1](/module/?id=autoencoders): the encoder–decoder architecture this modifies.",
-                "[1.20 ML11](/module/?id=gaussian-mixture-models): the ELBO decomposition, derived there for EM.",
-                "[3.15 PS3](/module/?id=information-theory) is useful but not required: KL divergence and its asymmetry."
+                "[2.15](/module/?id=autoencoders): the encoder–decoder architecture this modifies.",
+                "[1.20](/module/?id=gaussian-mixture-models): the ELBO decomposition, derived there for EM.",
+                "[3.15](/module/?id=information-theory) is useful but not required: KL divergence and its asymmetry."
               ]
             }
           ]
@@ -22759,7 +22759,7 @@
               "level": 3
             },
             {
-              "p": "Introduce an encoder $q_\\phi(z\\mid x)$ and use the ELBO decomposition of [1.20 ML11](/module/?id=gaussian-mixture-models) §3:"
+              "p": "Introduce an encoder $q_\\phi(z\\mid x)$ and use the ELBO decomposition of [1.20](/module/?id=gaussian-mixture-models) §3:"
             },
             {
               "tex": "\\log p_\\theta(x) = \\underbrace{\\mathbb{E}_{q_\\phi}\\!\\left[\\log\\frac{p_\\theta(x,z)}{q_\\phi(z\\mid x)}\\right]}_{\\text{ELBO}} + \\underbrace{\\text{KL}\\big(q_\\phi(z\\mid x)\\,\\Vert\\,p_\\theta(z\\mid x)\\big)}_{\\ge0} ."
@@ -22850,7 +22850,7 @@
               "level": 3
             },
             {
-              "p": "Compared with the other generative families ([3.16 GM1](/module/?id=generative-model-families)): VAEs give fast one-shot sampling, a usable encoder, and a likelihood bound, at the cost of blurry samples — the Gaussian likelihood's conditional mean averages over everything consistent with the code. GANs are sharper with no encoder or likelihood; diffusion models are sharper still with slow sampling."
+              "p": "Compared with the other generative families ([3.16](/module/?id=generative-model-families)): VAEs give fast one-shot sampling, a usable encoder, and a likelihood bound, at the cost of blurry samples — the Gaussian likelihood's conditional mean averages over everything consistent with the code. GANs are sharper with no encoder or likelihood; diffusion models are sharper still with slow sampling."
             },
             {
               "p": "Their most important current role is as the **latent space** of latent diffusion models: a VAE compresses images to a small grid, and the diffusion model operates there rather than in pixel space, which is what makes high-resolution image generation affordable."
@@ -23233,9 +23233,9 @@
           "blocks": [
             {
               "list": [
-                "[1.12 ML3](/module/?id=logistic-regression): the sigmoid and the binary cross-entropy used by negative sampling.",
-                "[1.4 MA1](/module/?id=vectors-norms-projection): dot products and cosine similarity.",
-                "[3.15 PS3](/module/?id=information-theory) is useful but not required: pointwise mutual information."
+                "[1.12](/module/?id=logistic-regression): the sigmoid and the binary cross-entropy used by negative sampling.",
+                "[1.4](/module/?id=vectors-norms-projection): dot products and cosine similarity.",
+                "[3.15](/module/?id=information-theory) is useful but not required: pointwise mutual information."
               ]
             }
           ]
@@ -23328,7 +23328,7 @@
               "p": "**Bias.** The vectors inherit whatever the corpus contains, including analogies of the form \"man is to computer programmer as woman is to homemaker\". Debiasing by projecting out a \"gender direction\" was proposed and later shown to hide the bias rather than remove it: the information remains recoverable from the geometry."
             },
             {
-              "p": "Contextual embeddings from transformers ([3.6 NL6](/module/?id=pretraining-objectives)) fix the first two by producing a different vector per occurrence, computed from the whole sentence. Static embeddings remain useful where you need one fixed vector per string — retrieval indexes, feature engineering, small models — and as the clearest example of representation learning there is."
+              "p": "Contextual embeddings from transformers ([3.6](/module/?id=pretraining-objectives)) fix the first two by producing a different vector per occurrence, computed from the whole sentence. Static embeddings remain useful where you need one fixed vector per string — retrieval indexes, feature engineering, small models — and as the clearest example of representation learning there is."
             }
           ]
         },
@@ -23673,7 +23673,7 @@
                     "p": "**2. Composition and word order.** \"The dog bit the man\" and \"the man bit the dog\" contain identical word vectors. Any model built on a bag of static embeddings must reconstruct the syntax itself; the embeddings supply none of it. Related: negation (\"not good\") and idiom (\"kick the bucket\") have no compositional derivation from their parts."
                   },
                   {
-                    "p": "**The replacement** is contextual embeddings from a transformer encoder ([3.6 NL6](/module/?id=pretraining-objectives)). Instead of a lookup table, the vector for a token is computed by attending over the whole sentence, so \"bank\" in \"river bank\" and \"bank account\" produce genuinely different vectors, and the representation of a token reflects its syntactic role. The cost is that you can no longer precompute a vector per word — you have to run the model — which is why static embeddings survive in retrieval indexes and low-latency systems."
+                    "p": "**The replacement** is contextual embeddings from a transformer encoder ([3.6](/module/?id=pretraining-objectives)). Instead of a lookup table, the vector for a token is computed by attending over the whole sentence, so \"bank\" in \"river bank\" and \"bank account\" produce genuinely different vectors, and the representation of a token reflects its syntactic role. The cost is that you can no longer precompute a vector per word — you have to run the model — which is why static embeddings survive in retrieval indexes and low-latency systems."
                   }
                 ]
               }
@@ -23710,9 +23710,9 @@
           "blocks": [
             {
               "list": [
-                "[2.15 RP1](/module/?id=autoencoders): what a learned representation is and how to evaluate it.",
-                "[1.26 DL4](/module/?id=regularization): overfitting on small data, which is the constraint driving every choice here.",
-                "[1.25 DL3](/module/?id=learning-rate-schedules): learning rates, which are the main knob."
+                "[2.15](/module/?id=autoencoders): what a learned representation is and how to evaluate it.",
+                "[1.26](/module/?id=regularization): overfitting on small data, which is the constraint driving every choice here.",
+                "[1.25](/module/?id=learning-rate-schedules): learning rates, which are the main knob."
               ]
             }
           ]
@@ -23767,7 +23767,7 @@
               }
             },
             {
-              "p": "The ordering is by trainable parameters, and the choice is essentially a bias–variance decision ([1.14 ML5](/module/?id=bias-variance-and-model-selection)): more trainable parameters fit the target task better and overfit a small target set faster."
+              "p": "The ordering is by trainable parameters, and the choice is essentially a bias–variance decision ([1.14](/module/?id=bias-variance-and-model-selection)): more trainable parameters fit the target task better and overfit a small target set faster."
             },
             {
               "heading": "3. Learning rates and forgetting",
@@ -24157,9 +24157,9 @@
           "blocks": [
             {
               "list": [
-                "[2.15 RP1](/module/?id=autoencoders): denoising and masked reconstruction, which are pretext tasks.",
-                "[2.18 RP4](/module/?id=transfer-learning): what happens to the representation afterwards.",
-                "[2.17 RP3](/module/?id=word-embeddings): the first widely used self-supervised objective."
+                "[2.15](/module/?id=autoencoders): denoising and masked reconstruction, which are pretext tasks.",
+                "[2.18](/module/?id=transfer-learning): what happens to the representation afterwards.",
+                "[2.17](/module/?id=word-embeddings): the first widely used self-supervised objective."
               ]
             }
           ]
@@ -24221,7 +24221,7 @@
                   [
                     "Contrastive view agreement",
                     "any",
-                    "augmentation invariance ([2.20 RP6](/module/?id=contrastive-learning))"
+                    "augmentation invariance ([2.20](/module/?id=contrastive-learning))"
                   ]
                 ]
               }
@@ -24251,7 +24251,7 @@
             },
             {
               "list": [
-                "**Text.** Next-token prediction (GPT) and masked-token prediction (BERT) are both self-supervised, both scale, and both produce representations that transfer to essentially every language task. The details of the two objectives are [3.6 NL6](/module/?id=pretraining-objectives).",
+                "**Text.** Next-token prediction (GPT) and masked-token prediction (BERT) are both self-supervised, both scale, and both produce representations that transfer to essentially every language task. The details of the two objectives are [3.6](/module/?id=pretraining-objectives).",
                 "**Vision.** Masked autoencoders mask 75% of patches and reconstruct pixels; the high mask ratio is what makes the task non-trivial, since images are far more redundant than text."
               ]
             },
@@ -24509,7 +24509,7 @@
               "p": "The linear/$k$-NN gap is the informative one. A linear probe can *choose* which directions to use and can ignore the rest; $k$-NN cannot, since Euclidean distance weights every direction equally. A 28-point gap says that most of the variance in the representation is along directions irrelevant to the class — plausibly a style, lighting, or augmentation-related factor that dominates the norm."
             },
             {
-              "p": "The practical consequence: this representation is usable with a trained head and unusable for retrieval or clustering. If retrieval is the goal, whiten the features, or train with an objective that shapes the metric directly ([2.20 RP6](/module/?id=contrastive-learning)) rather than one that merely makes the classes linearly separable."
+              "p": "The practical consequence: this representation is usable with a trained head and unusable for retrieval or clustering. If retrieval is the goal, whiten the features, or train with an objective that shapes the metric directly ([2.20](/module/?id=contrastive-learning)) rather than one that merely makes the classes linearly separable."
             },
             {
               "p": "**Part D — few-shot as the honest test.** Same encoder, linear probes fitted on different label budgets:"
@@ -24655,7 +24655,7 @@
           "title": "Overview",
           "blocks": [
             {
-              "p": "Reconstruction-based objectives ask a model to rebuild its input, which forces it to spend capacity on details — exact pixel values, exact wording — that carry little meaning. Contrastive learning asks a different question: given two views of the same thing and a pile of other things, which pairs go together? Answering that requires representing whatever is shared between the two views and not shared with anything else, which is exactly the content. And because the views are generated by augmentation, *you* choose what counts as the same thing. Crop and recolour an image and you have declared that position and colour are irrelevant; the model will duly discard them. The mechanics are a softmax over similarities, which is ordinary cross-entropy in disguise, with two knobs that matter enormously: the number of negatives, which sets how hard the discrimination is, and the temperature, which decides whether the gradient goes to the single hardest negative or spreads across all of them. The methods that avoid negatives entirely are [2.21 RP7](/module/?id=non-contrastive-methods)."
+              "p": "Reconstruction-based objectives ask a model to rebuild its input, which forces it to spend capacity on details — exact pixel values, exact wording — that carry little meaning. Contrastive learning asks a different question: given two views of the same thing and a pile of other things, which pairs go together? Answering that requires representing whatever is shared between the two views and not shared with anything else, which is exactly the content. And because the views are generated by augmentation, *you* choose what counts as the same thing. Crop and recolour an image and you have declared that position and colour are irrelevant; the model will duly discard them. The mechanics are a softmax over similarities, which is ordinary cross-entropy in disguise, with two knobs that matter enormously: the number of negatives, which sets how hard the discrimination is, and the temperature, which decides whether the gradient goes to the single hardest negative or spreads across all of them. The methods that avoid negatives entirely are [2.21](/module/?id=non-contrastive-methods)."
             }
           ]
         },
@@ -24665,9 +24665,9 @@
           "blocks": [
             {
               "list": [
-                "[2.19 RP5](/module/?id=self-supervised-learning): pretext tasks and how representations are evaluated.",
-                "[1.12 ML3](/module/?id=logistic-regression): softmax and cross-entropy, which InfoNCE is.",
-                "[1.28 CV1](/module/?id=convolutional-neural-networks): augmentation."
+                "[2.19](/module/?id=self-supervised-learning): pretext tasks and how representations are evaluated.",
+                "[1.12](/module/?id=logistic-regression): softmax and cross-entropy, which InfoNCE is.",
+                "[1.28](/module/?id=convolutional-neural-networks): augmentation."
               ]
             }
           ]
@@ -24747,7 +24747,7 @@
               "level": 3
             },
             {
-              "p": "**The failure both must avoid.** $f(x) = c$ for all $x$ makes every positive pair perfectly similar. Any objective that only rewards positive agreement has this as a global optimum, and gradient descent finds it quickly. Negatives are the mechanism here; the alternatives are [2.21 RP7](/module/?id=non-contrastive-methods)."
+              "p": "**The failure both must avoid.** $f(x) = c$ for all $x$ makes every positive pair perfectly similar. Any objective that only rewards positive agreement has this as a global optimum, and gradient descent finds it quickly. Negatives are the mechanism here; the alternatives are [2.21](/module/?id=non-contrastive-methods)."
             },
             {
               "p": "**SimCLR.** Two augmented views of each of $N$ images give $2N$ embeddings; for each, the other view is the positive and the remaining $2N-2$ are negatives. The denominator's negatives are what prevent collapse: a constant encoder makes *all* similarities equal to 1, so the softmax is uniform and the loss is $\\log(2N-1)$, far above the achievable minimum. Performance depends strongly on batch size (4096 or 8192 in the paper) precisely because that sets $K$."
@@ -24793,7 +24793,7 @@
             {
               "list": [
                 "**Random crop plus colour distortion** is by far the strongest pair, and neither alone works well.",
-                "**Crop alone fails** because two crops of the same image share their colour histogram, so the model can match views on colour statistics without learning anything about content — a shortcut, exactly as in the pretext tasks of [2.19 RP5](/module/?id=self-supervised-learning) §2. Colour jitter destroys the shortcut.",
+                "**Crop alone fails** because two crops of the same image share their colour histogram, so the model can match views on colour statistics without learning anything about content — a shortcut, exactly as in the pretext tasks of [2.19](/module/?id=self-supervised-learning) §2. Colour jitter destroys the shortcut.",
                 "**Stronger augmentation helps contrastive learning more than supervised learning**, because the difficulty of the pretext task is what determines how much must be understood to solve it."
               ]
             },
@@ -24823,7 +24823,7 @@
               "p": "**Prompt engineering measurably matters.** \"a photo of a {}\" beats the bare class name by several points on ImageNet, because captions in the training data are sentences, not bare nouns. Ensembling 80 prompt templates adds another point or two."
             },
             {
-              "p": "**Limits.** CLIP is weak at counting, at spatial relations, and at fine-grained distinctions absent from web captions. It inherits the biases of internet text–image pairs. And its \"zero-shot\" evaluation is only zero-shot with respect to the *target* dataset. The multimodal architecture space it opened is [4.11 RP8](/module/?id=multimodal-alignment)."
+              "p": "**Limits.** CLIP is weak at counting, at spatial relations, and at fine-grained distinctions absent from web captions. It inherits the biases of internet text–image pairs. And its \"zero-shot\" evaluation is only zero-shot with respect to the *target* dataset. The multimodal architecture space it opened is [4.11](/module/?id=multimodal-alignment)."
             },
             {
               "heading": "8. Practical notes",
@@ -25219,7 +25219,7 @@
                     ]
                   },
                   {
-                    "p": "Evidence for the pragmatic reading: BYOL and SimSiam use **zero** negatives and match or beat SimCLR ([2.21 RP7](/module/?id=non-contrastive-methods)), which the MI bound cannot explain at all."
+                    "p": "Evidence for the pragmatic reading: BYOL and SimSiam use **zero** negatives and match or beat SimCLR ([2.21](/module/?id=non-contrastive-methods)), which the MI bound cannot explain at all."
                   }
                 ]
               }
@@ -25312,9 +25312,9 @@
           "blocks": [
             {
               "list": [
-                "[2.20 RP6](/module/?id=contrastive-learning): the contrastive objective these methods dispense with.",
-                "[1.20 ML11](/module/?id=gaussian-mixture-models): EM, which SimSiam's alternation resembles.",
-                "[1.27 DL5](/module/?id=normalization): batch normalization, whose role in BYOL was debated for a year."
+                "[2.20](/module/?id=contrastive-learning): the contrastive objective these methods dispense with.",
+                "[1.20](/module/?id=gaussian-mixture-models): EM, which SimSiam's alternation resembles.",
+                "[1.27](/module/?id=normalization): batch normalization, whose role in BYOL was debated for a year."
               ]
             }
           ]
@@ -25406,7 +25406,7 @@
               "p": "SimSiam strips BYOL further: no momentum encoder, just predictor plus stop-gradient — the target branch is the online network itself, detached. It still does not collapse, which isolates the stop-gradient as the essential ingredient."
             },
             {
-              "p": "The paper's interpretation is that the alternation resembles an expectation-maximization procedure ([1.20 ML11](/module/?id=gaussian-mixture-models) §3), with the stop-gradient marking the \"hold this fixed\" step: one variable is optimized while the other is treated as a constant, then the roles alternate. Under that reading the predictor is approximating an expectation over augmentations that the exact algorithm would compute."
+              "p": "The paper's interpretation is that the alternation resembles an expectation-maximization procedure ([1.20](/module/?id=gaussian-mixture-models) §3), with the stop-gradient marking the \"hold this fixed\" step: one variable is optimized while the other is treated as a constant, then the roles alternate. Under that reading the predictor is approximating an expectation over augmentations that the exact algorithm would compute."
             },
             {
               "p": "SimSiam is also notably robust to batch size — it works at 256, where SimCLR degrades badly — which follows directly from having no negatives whose count depends on the batch."
@@ -25465,7 +25465,7 @@
               "list": [
                 "**Effective rank** of the embedding covariance. Healthy representations use most dimensions; a collapsed one has rank 0 or 1.",
                 "**Per-dimension standard deviation across the batch**, normalized by the embedding norm. SimSiam's paper reports this directly; a healthy run sits near $1/\\sqrt d$, a collapsed one at zero.",
-                "**Alignment and uniformity** ([2.20 RP6](/module/?id=contrastive-learning) §5): collapse shows as near-zero alignment loss with the worst possible uniformity score of 0.",
+                "**Alignment and uniformity** ([2.20](/module/?id=contrastive-learning) §5): collapse shows as near-zero alignment loss with the worst possible uniformity score of 0.",
                 "**A $k$-NN probe** every few epochs. It needs no training and catches collapse immediately."
               ]
             }
@@ -25779,7 +25779,7 @@
                     "list": [
                       "**SimSiam's ablation** is the key experiment: removing momentum still works, removing the predictor collapses, removing the stop-gradient collapses. That isolates stop-gradient + predictor as the load-bearing pair.",
                       "**BatchNorm in the projector** was initially proposed as the real mechanism, on the theory that it implicitly contrasts each example against the batch mean — a hidden negative. Richardson et al. and Fetterman/Albrecht then showed BYOL works with group normalization plus weight standardization, so BatchNorm is sufficient but not necessary.",
-                      "**SimSiam's EM interpretation:** the alternation resembles the E and M steps of [1.20 ML11](/module/?id=gaussian-mixture-models) §3, with the stop-gradient marking which variable is held fixed."
+                      "**SimSiam's EM interpretation:** the alternation resembles the E and M steps of [1.20](/module/?id=gaussian-mixture-models) §3, with the stop-gradient marking which variable is held fixed."
                     ]
                   },
                   {
@@ -25854,9 +25854,9 @@
           "blocks": [
             {
               "list": [
-                "[2.17 RP3](/module/?id=word-embeddings): what happens to a token once it has been produced.",
-                "[1.8 PS1](/module/?id=probability): frequencies and counts.",
-                "[2.14 TF2](/module/?id=transformer-block): the sequence length these units determine, and its quadratic cost."
+                "[2.17](/module/?id=word-embeddings): what happens to a token once it has been produced.",
+                "[1.8](/module/?id=probability): frequencies and counts.",
+                "[2.14](/module/?id=transformer-block): the sequence length these units determine, and its quadratic cost."
               ]
             }
           ]
@@ -25951,7 +25951,7 @@
               "level": 3
             },
             {
-              "p": "**WordPiece** (BERT) merges the pair maximizing the likelihood of the training data rather than raw frequency, i.e. it maximizes $\\frac{P(xy)}{P(x)P(y)}$ — the same pointwise mutual information that appears in [2.17 RP3](/module/?id=word-embeddings). It prefers pairs that co-occur more than chance rather than pairs that are merely common, so \"th\" (frequent but not surprising) loses to a rarer but tighter pairing."
+              "p": "**WordPiece** (BERT) merges the pair maximizing the likelihood of the training data rather than raw frequency, i.e. it maximizes $\\frac{P(xy)}{P(x)P(y)}$ — the same pointwise mutual information that appears in [2.17](/module/?id=word-embeddings). It prefers pairs that co-occur more than chance rather than pairs that are merely common, so \"th\" (frequent but not surprising) loses to a rarer but tighter pairing."
             },
             {
               "p": "**SentencePiece** treats the input as a raw byte stream including spaces (marking them `▁`), so it needs no pretokenizer and works on languages without whitespace — Chinese, Japanese, Thai. It also supports a **unigram** model, which starts from a large vocabulary and prunes it by likelihood, and which can produce several segmentations of the same string with probabilities. That enables **subword regularization**: sample a different segmentation each epoch as a form of augmentation."
@@ -26491,9 +26491,9 @@
           "blocks": [
             {
               "list": [
-                "[3.1 NL1](/module/?id=tokenization): the units this distribution is over.",
-                "[1.8 PS1](/module/?id=probability): conditional probability, the chain rule, expectation.",
-                "[3.15 PS3](/module/?id=information-theory) is a useful companion for cross-entropy, though this module states what it needs."
+                "[3.1](/module/?id=tokenization): the units this distribution is over.",
+                "[1.8](/module/?id=probability): conditional probability, the chain rule, expectation.",
+                "[3.15](/module/?id=information-theory) is a useful companion for cross-entropy, though this module states what it needs."
               ]
             }
           ]
@@ -26609,7 +26609,7 @@
               "tex": "p_i = \\frac{\\exp(z_i/T)}{\\sum_j\\exp(z_j/T)} ."
             },
             {
-              "p": "$T\\to0$ approaches greedy; $T=1$ is the raw distribution; $T>1$ flattens toward uniform. This is the same mechanism as the temperature in [2.20 RP6](/module/?id=contrastive-learning)."
+              "p": "$T\\to0$ approaches greedy; $T=1$ is the raw distribution; $T>1$ flattens toward uniform. This is the same mechanism as the temperature in [2.20](/module/?id=contrastive-learning)."
             },
             {
               "p": "**Top-$k$.** Restrict to the $k$ most probable tokens and renormalize. Simple, but $k$ is fixed while the distribution's sharpness is not: after \"the capital of France is\" the distribution is nearly one-hot and $k=50$ admits 49 wrong answers; after \"I went to the\" it is broad and $k=50$ may be too restrictive."
@@ -27195,7 +27195,7 @@
           "title": "Overview",
           "blocks": [
             {
-              "p": "A recurrent network is the most direct thing you can build for sequences: maintain a hidden state, update it with each new input, and use it to predict. The same weights apply at every step, so one parameter set handles any length — the temporal analogue of a convolution's translation sharing. That elegance comes with a defect that took twenty years to fix properly. Training requires unrolling the recurrence into a network as deep as the sequence is long, and the gradient across that depth is a product of $T$ Jacobians. A product of matrices either shrinks exponentially or grows exponentially, and only a knife-edge that gradient descent will not stay on avoids both. The consequences are asymmetric in a way worth understanding. Exploding gradients are loud and fixable by clipping. Vanishing gradients are silent: training proceeds, the loss falls, and the model simply never learns anything that depends on information from more than a few dozen steps back. That asymmetry is why the fix had to be architectural, which is [3.4 NL4](/module/?id=lstm-and-gru)."
+              "p": "A recurrent network is the most direct thing you can build for sequences: maintain a hidden state, update it with each new input, and use it to predict. The same weights apply at every step, so one parameter set handles any length — the temporal analogue of a convolution's translation sharing. That elegance comes with a defect that took twenty years to fix properly. Training requires unrolling the recurrence into a network as deep as the sequence is long, and the gradient across that depth is a product of $T$ Jacobians. A product of matrices either shrinks exponentially or grows exponentially, and only a knife-edge that gradient descent will not stay on avoids both. The consequences are asymmetric in a way worth understanding. Exploding gradients are loud and fixable by clipping. Vanishing gradients are silent: training proceeds, the loss falls, and the model simply never learns anything that depends on information from more than a few dozen steps back. That asymmetry is why the fix had to be architectural, which is [3.4](/module/?id=lstm-and-gru)."
             }
           ]
         },
@@ -27205,9 +27205,9 @@
           "blocks": [
             {
               "list": [
-                "[1.23 DL1](/module/?id=neural-networks): backpropagation, which BPTT is a special case of.",
-                "[1.27 DL5](/module/?id=normalization): gradient clipping, the fix for the exploding half.",
-                "[1.5 MA2](/module/?id=matrices-eigenvalues): spectral radius, which governs the decay rate."
+                "[1.23](/module/?id=neural-networks): backpropagation, which BPTT is a special case of.",
+                "[1.27](/module/?id=normalization): gradient clipping, the fix for the exploding half.",
+                "[1.5](/module/?id=matrices-eigenvalues): spectral radius, which governs the decay rate."
               ]
             }
           ]
@@ -27266,7 +27266,7 @@
               "level": 3
             },
             {
-              "p": "**Exploding gradients are easy to fix**: clip the global norm ([1.27 DL5](/module/?id=normalization) §6), which rescales without changing direction. The signal is intact; it is merely too large, and dividing by its norm recovers it."
+              "p": "**Exploding gradients are easy to fix**: clip the global norm ([1.27](/module/?id=normalization) §6), which rescales without changing direction. The signal is intact; it is merely too large, and dividing by its norm recovers it."
             },
             {
               "p": "**Vanishing gradients are not** — you cannot rescale a signal that has already been destroyed by underflow, because the *relative* contributions of distant steps have vanished, not just the magnitude. Multiplying the whole gradient by $10^5$ would scale up the recent contributions equally, leaving the ratio unchanged."
@@ -27295,7 +27295,7 @@
               "level": 3
             },
             {
-              "p": "Transformers replaced them for almost everything, but recurrence retains one structural advantage: **constant memory per step at inference**, and $O(T)$ total cost rather than $O(T^2)$. A transformer's KV cache grows with the sequence; an RNN's state does not. That is exactly the property state-space models ([4.10 XT3](/module/?id=state-space-models)) recover with a parallelizable training procedure, which is why recurrence has quietly returned in a new form."
+              "p": "Transformers replaced them for almost everything, but recurrence retains one structural advantage: **constant memory per step at inference**, and $O(T)$ total cost rather than $O(T^2)$. A transformer's KV cache grows with the sequence; an RNN's state does not. That is exactly the property state-space models ([4.10](/module/?id=state-space-models)) recover with a parallelizable training procedure, which is why recurrence has quietly returned in a new form."
             }
           ]
         },
@@ -27672,9 +27672,9 @@
           "blocks": [
             {
               "list": [
-                "[3.3 NL3](/module/?id=recurrent-neural-networks): the vanishing-gradient result these cells exist to fix.",
-                "[1.28 CV1](/module/?id=convolutional-neural-networks): residual connections, which the cell path is an instance of.",
-                "[1.12 ML3](/module/?id=logistic-regression): the sigmoid, which every gate is."
+                "[3.3](/module/?id=recurrent-neural-networks): the vanishing-gradient result these cells exist to fix.",
+                "[1.28](/module/?id=convolutional-neural-networks): residual connections, which the cell path is an instance of.",
+                "[1.12](/module/?id=logistic-regression): the sigmoid, which every gate is."
               ]
             }
           ]
@@ -27716,7 +27716,7 @@
               "tex": "\\frac{\\partial c_t}{\\partial c_k} = \\prod_{i=k+1}^{t}f_i \\approx 1 \\quad\\text{when all } f_i\\approx1 ."
             },
             {
-              "p": "This is exactly the residual-connection argument of [1.28 CV1](/module/?id=convolutional-neural-networks) §6: put an identity path in and the gradient survives arbitrary depth. The LSTM's contribution is that the identity is *gated*, so the network can also choose to forget — which a plain residual cannot."
+              "p": "This is exactly the residual-connection argument of [1.28](/module/?id=convolutional-neural-networks) §6: put an identity path in and the gradient survives arbitrary depth. The LSTM's contribution is that the identity is *gated*, so the network can also choose to forget — which a plain residual cannot."
             },
             {
               "p": "Two things to notice. The path is elementwise, so there is no matrix multiplication along it and hence no spectral radius to worry about. And $f_t \\le 1$ always, so the LSTM cannot explode along this path either — the gated identity bounds the gradient from above as well as below."
@@ -27774,7 +27774,7 @@
               "p": "**The state is still a fixed-size bottleneck.** Everything about the first $t$ tokens must fit in $d_h$ numbers, and gating decides what to keep rather than expanding the capacity. On tasks needing precise recall of many distinct facts, the LSTM runs out of room."
             },
             {
-              "p": "**Computation is still sequential.** $c_t$ depends on $c_{t-1}$, so training cannot be parallelized across time and GPU utilization stays low. That is what transformers changed, and what state-space models ([4.10 XT3](/module/?id=state-space-models)) recover by finding a recurrence expressible as a parallel scan."
+              "p": "**Computation is still sequential.** $c_t$ depends on $c_{t-1}$, so training cannot be parallelized across time and GPU utilization stays low. That is what transformers changed, and what state-space models ([4.10](/module/?id=state-space-models)) recover by finding a recurrence expressible as a parallel scan."
             }
           ]
         },
@@ -27937,7 +27937,7 @@
               "tex": "\\frac{\\partial c_{100}}{\\partial c_0} = 0.95^{100} = 5.92\\times10^{-3},"
             },
             {
-              "p": "which is $223\\times$ larger than the RNN's $2.66\\times10^{-5}$ at $\\rho = 0.9$ from [3.3 NL3](/module/?id=recurrent-neural-networks)."
+              "p": "which is $223\\times$ larger than the RNN's $2.66\\times10^{-5}$ at $\\rho = 0.9$ from [3.3](/module/?id=recurrent-neural-networks)."
             },
             {
               "p": "With $f_t = 0.99$:"
@@ -28170,7 +28170,7 @@
           "title": "Overview",
           "blocks": [
             {
-              "p": "Classification maps a sequence to a label; translation, summarization, and dialogue map a sequence to another sequence, of a different and unknown length. The encoder–decoder architecture is the answer: one recurrent network reads the source into a state, another generates the target from it. The original version compressed the entire source into a single fixed vector, and the symptom of that was measurable — translation quality degraded sharply with source length, exactly as an information bottleneck predicts. Bahdanau's fix was to let the decoder look back at *every* encoder state at every output step, weighting them by a learned relevance score. That mechanism is the direct ancestor of everything in [2.13 TF1](/module/?id=attention-mechanisms). It was invented as a patch on a recurrent model, and within three years someone asked what would happen if you kept the attention and threw away the recurrence. The answer was the transformer, and this module is where its central idea appears for the first time, still attached to the architecture it was designed to rescue."
+              "p": "Classification maps a sequence to a label; translation, summarization, and dialogue map a sequence to another sequence, of a different and unknown length. The encoder–decoder architecture is the answer: one recurrent network reads the source into a state, another generates the target from it. The original version compressed the entire source into a single fixed vector, and the symptom of that was measurable — translation quality degraded sharply with source length, exactly as an information bottleneck predicts. Bahdanau's fix was to let the decoder look back at *every* encoder state at every output step, weighting them by a learned relevance score. That mechanism is the direct ancestor of everything in [2.13](/module/?id=attention-mechanisms). It was invented as a patch on a recurrent model, and within three years someone asked what would happen if you kept the attention and threw away the recurrence. The answer was the transformer, and this module is where its central idea appears for the first time, still attached to the architecture it was designed to rescue."
             }
           ]
         },
@@ -28180,9 +28180,9 @@
           "blocks": [
             {
               "list": [
-                "[3.4 NL4](/module/?id=lstm-and-gru): the recurrent cells the encoder and decoder are built from.",
-                "[2.13 TF1](/module/?id=attention-mechanisms): the mechanism this module derives in its original form.",
-                "[3.2 NL2](/module/?id=language-modelling-and-decoding): decoding, which the decoder half is doing."
+                "[3.4](/module/?id=lstm-and-gru): the recurrent cells the encoder and decoder are built from.",
+                "[2.13](/module/?id=attention-mechanisms): the mechanism this module derives in its original form.",
+                "[3.2](/module/?id=language-modelling-and-decoding): decoding, which the decoder half is doing."
               ]
             }
           ]
@@ -28209,7 +28209,7 @@
               "p": "The original seq2seq compresses the entire source sentence into one fixed vector $c = h_T^{\\text{enc}}$ and decodes from it. For a 50-word sentence into a 512-dimensional vector, information is necessarily lost, and BLEU degraded sharply with source length — the empirical signature of the bottleneck."
             },
             {
-              "p": "The failure has a second aspect worth naming: the *first* source word must survive the entire encoder pass to influence the last output word, so the bottleneck compounds the vanishing-gradient problem of [3.3 NL3](/module/?id=recurrent-neural-networks). Reversing the source sentence was an early hack that helped precisely because it moved the words that get translated first closer to the decoder."
+              "p": "The failure has a second aspect worth naming: the *first* source word must survive the entire encoder pass to influence the last output word, so the bottleneck compounds the vanishing-gradient problem of [3.3](/module/?id=recurrent-neural-networks). Reversing the source sentence was an early hack that helped precisely because it moved the words that get translated first closer to the decoder."
             },
             {
               "heading": "3. Bahdanau (additive) attention",
@@ -28228,7 +28228,7 @@
               "p": "The decoder can now look at any source position at any output step. No fixed-size summary is required, because the encoder's entire output sequence remains available — the \"state\" the decoder reads from grows with the source rather than being compressed into it."
             },
             {
-              "p": "This was the original attention mechanism and the direct ancestor of [2.13 TF1](/module/?id=attention-mechanisms); the transformer's contribution was to drop the recurrence and keep only the attention. Mapping the notation: $s_{t-1}$ is the query, $h_j$ are the keys *and* the values (Bahdanau does not separate them), and $\\alpha_{tj}$ is the attention matrix."
+              "p": "This was the original attention mechanism and the direct ancestor of [2.13](/module/?id=attention-mechanisms); the transformer's contribution was to drop the recurrence and keep only the attention. Mapping the notation: $s_{t-1}$ is the query, $h_j$ are the keys *and* the values (Bahdanau does not separate them), and $\\alpha_{tj}$ is the attention matrix."
             },
             {
               "heading": "4. Additive versus dot-product scoring",
@@ -28238,7 +28238,7 @@
               "p": "Bahdanau scores with a small MLP, $v^\\top\\tanh(W_1s + W_2h)$; Luong uses $s^\\top W h$ (general) or a plain $s^\\top h$ (dot). The two perform comparably in accuracy."
             },
             {
-              "p": "Dot-product wins on hardware. Additive scoring requires a separate small MLP evaluation per (query, key) pair — a loop over pairs that does not batch into a single matmul. Dot-product scoring for all pairs is exactly one matrix multiplication $QK^\\top$, which is the single operation GPUs are built to do. That is why transformers use it, with the $\\sqrt{d_k}$ scaling that the variance argument of [2.13 TF1](/module/?id=attention-mechanisms) §3 requires."
+              "p": "Dot-product wins on hardware. Additive scoring requires a separate small MLP evaluation per (query, key) pair — a loop over pairs that does not batch into a single matmul. Dot-product scoring for all pairs is exactly one matrix multiplication $QK^\\top$, which is the single operation GPUs are built to do. That is why transformers use it, with the $\\sqrt{d_k}$ scaling that the variance argument of [2.13](/module/?id=attention-mechanisms) §3 requires."
             },
             {
               "heading": "5. Teacher forcing and exposure bias",
@@ -28268,7 +28268,7 @@
               "p": "Two extensions matter for what follows. **Copy and pointer mechanisms** let the decoder emit a source token directly rather than choosing from the vocabulary — essential for names, numbers, and rare words in summarization. And **coverage** tracks the cumulative attention each source position has received, penalizing repetition and omission, which was the standard fix for the \"translate the same phrase twice, drop another\" failure."
             },
             {
-              "p": "The larger consequence is architectural. Once the decoder attends to all encoder states, the encoder's recurrence is doing less and less work: its job is only to produce contextualized states, which self-attention can do directly and in parallel. Removing the recurrence gives [2.14 TF2](/module/?id=transformer-block)."
+              "p": "The larger consequence is architectural. Once the decoder attends to all encoder states, the encoder's recurrence is doing less and less work: its job is only to produce contextualized states, which self-attention can do directly and in parallel. Removing the recurrence gives [2.14](/module/?id=transformer-block)."
             }
           ]
         },
@@ -28406,7 +28406,7 @@
               }
             },
             {
-              "p": "The `masked_fill` on the padding positions is the same requirement as in [2.13 TF1](/module/?id=attention-mechanisms) §5 and is the most common bug here: without it the decoder attends to padding, which is a constant vector, and the model learns to use it as a bias term that behaves differently at inference."
+              "p": "The `masked_fill` on the padding positions is the same requirement as in [2.13](/module/?id=attention-mechanisms) §5 and is the most common bug here: without it the decoder attends to padding, which is a constant vector, and the model learns to use it as a bias term that behaves differently at inference."
             }
           ]
         },
@@ -28510,7 +28510,7 @@
                     "p": "No compression is needed, because all encoder states remain available and the decoder selects among them. Translation quality stopped degrading with length."
                   },
                   {
-                    "p": "**The connection to the transformer:** this *is* attention, in the notation of [2.13 TF1](/module/?id=attention-mechanisms) — $s_{t-1}$ is the query, the $h_j$ are keys and values (Bahdanau does not separate them), $\\alpha$ is the attention matrix. The transformer made three changes: replace additive scoring with scaled dot-product (one matmul, GPU-friendly), separate keys from values (so a position can be findable by one property and useful for another), and **remove the recurrence entirely**, applying attention within the source and within the target as well as between them. Once the decoder attends to every encoder state, the encoder's sequential processing is doing little work — and dropping it is what made parallel training, and hence scale, possible."
+                    "p": "**The connection to the transformer:** this *is* attention, in the notation of [2.13](/module/?id=attention-mechanisms) — $s_{t-1}$ is the query, the $h_j$ are keys and values (Bahdanau does not separate them), $\\alpha$ is the attention matrix. The transformer made three changes: replace additive scoring with scaled dot-product (one matmul, GPU-friendly), separate keys from values (so a position can be findable by one property and useful for another), and **remove the recurrence entirely**, applying attention within the source and within the target as well as between them. Once the decoder attends to every encoder state, the encoder's sequential processing is doing little work — and dropping it is what made parallel training, and hence scale, possible."
                   }
                 ]
               }
@@ -28534,7 +28534,7 @@
                   {
                     "olist": [
                       "**Scheduled sampling** — feed the model's own prediction with probability ramping from 0 to ~0.25. Directly targets the gap, and is cheap. Criticized on the grounds that it optimizes an inconsistent objective (the model is trained to predict token $t$ given a prefix that may be wrong, without being told what the right prefix was), and gains are modest.",
-                      "**Sequence-level training** — optimize the evaluation metric directly with REINFORCE or minimum-risk training, so the model is scored on sequences it actually generated. Principled, and high-variance: it requires a good initialization from teacher forcing and careful baselines, and it optimizes BLEU, which brings the metric-mismatch problems of [3.2 NL2](/module/?id=language-modelling-and-decoding) §5.",
+                      "**Sequence-level training** — optimize the evaluation metric directly with REINFORCE or minimum-risk training, so the model is scored on sequences it actually generated. Principled, and high-variance: it requires a good initialization from teacher forcing and careful baselines, and it optimizes BLEU, which brings the metric-mismatch problems of [3.2](/module/?id=language-modelling-and-decoding) §5.",
                       "**Scale.** Empirically the largest effect: a model pretrained on enormous quantities of text has seen nearly every plausible prefix, so its own outputs are rarely off-distribution in the first place. This is not a fix for the theoretical problem, but it is what actually made generation reliable, and it is a useful reminder that some architectural problems dissolve rather than being solved."
                     ]
                   }
@@ -28573,9 +28573,9 @@
           "blocks": [
             {
               "list": [
-                "[3.2 NL2](/module/?id=language-modelling-and-decoding): the causal objective, in its own right.",
-                "[2.19 RP5](/module/?id=self-supervised-learning): pretext tasks and the criterion a good one must meet.",
-                "[2.14 TF2](/module/?id=transformer-block): the encoder/decoder arrangements these objectives use."
+                "[3.2](/module/?id=language-modelling-and-decoding): the causal objective, in its own right.",
+                "[2.19](/module/?id=self-supervised-learning): pretext tasks and the criterion a good one must meet.",
+                "[2.14](/module/?id=transformer-block): the encoder/decoder arrangements these objectives use."
               ]
             }
           ]
@@ -28665,7 +28665,7 @@
               "p": "Only 15% of positions produce a loss under MLM, so it needs roughly 4–8× more compute than causal LM for the same amount of learning signal. Every forward pass costs the same either way; the difference is entirely in how many predictions that pass yields."
             },
             {
-              "p": "Raising the mask ratio does not straightforwardly fix this. At 40% masking the remaining context is thin enough that many masked tokens are genuinely unpredictable, so the extra targets carry little information — and the model learns to hedge rather than to represent. The 15% figure is an empirical optimum for text; for images, where redundancy is far higher, the optimum is 75% ([2.19 RP5](/module/?id=self-supervised-learning) §3)."
+              "p": "Raising the mask ratio does not straightforwardly fix this. At 40% masking the remaining context is thin enough that many masked tokens are genuinely unpredictable, so the extra targets carry little information — and the model learns to hedge rather than to represent. The 15% figure is an empirical optimum for text; for images, where redundancy is far higher, the optimum is 75% ([2.19](/module/?id=self-supervised-learning) §3)."
             },
             {
               "p": "**ELECTRA** is the interesting response: instead of predicting masked tokens, a small generator proposes replacements and the main model classifies *every* position as original or replaced. Signal density returns to 100%, and it matches BERT's quality at a quarter of the compute."
@@ -28716,7 +28716,7 @@
               "p": "**Signal density is the hidden efficiency term.** Two objectives can look equally reasonable and differ sixfold in how much they teach per unit of compute, purely because one scores every position and the other scores a seventh of them. When comparing pretraining methods, the first question is how many predictions a forward pass produces."
             },
             {
-              "p": "**80/10/10 is three fixes wearing one hat.** Most of the time you mask, because that is the task. Sometimes you leave the token alone, so the model cannot get lazy about unmasked positions. Sometimes you corrupt it, so the model cannot simply copy what it sees. Each fraction blocks a specific shortcut, which is exactly how a good pretext task is built ([2.19 RP5](/module/?id=self-supervised-learning) §2)."
+              "p": "**80/10/10 is three fixes wearing one hat.** Most of the time you mask, because that is the task. Sometimes you leave the token alone, so the model cannot get lazy about unmasked positions. Sometimes you corrupt it, so the model cannot simply copy what it sees. Each fraction blocks a specific shortcut, which is exactly how a good pretext task is built ([2.19](/module/?id=self-supervised-learning) §2)."
             }
           ]
         },
@@ -28961,7 +28961,7 @@
                     "p": "**(a) General-purpose assistant → causal LM, decoder-only.** Generation is required, and generation subsumes understanding at scale — you can ask a capable generator to classify, but you cannot ask a classifier to write. Every token is a training signal, so it is also the most compute-efficient option, and one checkpoint serves every task through prompting."
                   },
                   {
-                    "p": "**(b) Sentence embeddings for retrieval → masked LM, encoder-only.** The task needs one vector per input with bidirectional conditioning, and never needs generation. An encoder at 100M parameters will beat a decoder several times its size on this job, because half the decoder's capacity is spent on a capability you are not using. (In practice, follow the MLM pretraining with a contrastive fine-tune, [2.20 RP6](/module/?id=contrastive-learning).)"
+                    "p": "**(b) Sentence embeddings for retrieval → masked LM, encoder-only.** The task needs one vector per input with bidirectional conditioning, and never needs generation. An encoder at 100M parameters will beat a decoder several times its size on this job, because half the decoder's capacity is spent on a capability you are not using. (In practice, follow the MLM pretraining with a contrastive fine-tune, [2.20](/module/?id=contrastive-learning).)"
                   },
                   {
                     "p": "**(c) Long-document summarizer → span corruption, encoder–decoder.** A clean input/output split, a long attended input, and a short generated output — exactly the shape encoder–decoder handles best. Cross-attention conditions on the full document without the decoder having to carry it in its own context, and the pretraining objective already resembles the task."
@@ -29026,9 +29026,9 @@
           "blocks": [
             {
               "list": [
-                "[3.6 NL6](/module/?id=pretraining-objectives): what the model learned before you touched it.",
-                "[2.18 RP4](/module/?id=transfer-learning): fine-tuning strategy and LoRA, in their general form.",
-                "[3.2 NL2](/module/?id=language-modelling-and-decoding): decoding, since prompting is generation."
+                "[3.6](/module/?id=pretraining-objectives): what the model learned before you touched it.",
+                "[2.18](/module/?id=transfer-learning): fine-tuning strategy and LoRA, in their general form.",
+                "[3.2](/module/?id=language-modelling-and-decoding): decoding, since prompting is generation."
               ]
             }
           ]
@@ -29042,7 +29042,7 @@
               "level": 3
             },
             {
-              "p": "Update all weights on the target task. Best quality when you have thousands of labelled examples; requires storing a full model per task, and risks catastrophic forgetting at high learning rates ([2.18 RP4](/module/?id=transfer-learning) §3)."
+              "p": "Update all weights on the target task. Best quality when you have thousands of labelled examples; requires storing a full model per task, and risks catastrophic forgetting at high learning rates ([2.18](/module/?id=transfer-learning) §3)."
             },
             {
               "p": "For a decoder-only model the modern form is **supervised fine-tuning (SFT)**: format each example as a prompt–response pair, and train with the ordinary causal objective while masking the loss on the prompt tokens. There is no new head and no new architecture — the task is expressed entirely in the text."
@@ -29100,7 +29100,7 @@
               "p": "Instruction tuning teaches the format; preference optimization teaches which of two acceptable responses people prefer — helpfulness, tone, refusal behaviour, and length."
             },
             {
-              "p": "**RLHF** trains a reward model on pairwise human comparisons, then optimizes the policy against it with PPO ([4.7 RF5](/module/?id=rlhf-and-preference-optimization)), with a KL penalty toward the SFT model to stop it drifting into degenerate text that the reward model happens to score highly."
+              "p": "**RLHF** trains a reward model on pairwise human comparisons, then optimizes the policy against it with PPO ([4.7](/module/?id=rlhf-and-preference-optimization)), with a KL penalty toward the SFT model to stop it drifting into degenerate text that the reward model happens to score highly."
             },
             {
               "p": "**DPO** reformulates this as a direct classification loss on preference pairs, with no separate reward model and no RL loop — algebraically equivalent under the same assumptions, and far simpler to run."
@@ -29147,7 +29147,7 @@
               }
             },
             {
-              "p": "**Parameter-efficient methods** — LoRA, adapters, prefix tuning — are covered in [2.18 RP4](/module/?id=transfer-learning) §5."
+              "p": "**Parameter-efficient methods** — LoRA, adapters, prefix tuning — are covered in [2.18](/module/?id=transfer-learning) §5."
             },
             {
               "p": "**Retrieval** belongs in this table too, and is often the right answer when the gap is *knowledge* rather than *behaviour*. Fine-tuning is a poor way to teach facts: it is expensive, it is hard to update, and the model may still hallucinate. Putting the documents in the context instead is cheaper, auditable, and correct by construction when retrieval succeeds."
@@ -29554,9 +29554,9 @@
           "blocks": [
             {
               "list": [
-                "[3.6 NL6](/module/?id=pretraining-objectives): the objective whose loss is being scaled.",
-                "[3.2 NL2](/module/?id=language-modelling-and-decoding): perplexity and cross-entropy, the quantity on the $y$-axis.",
-                "[2.14 TF2](/module/?id=transformer-block): the FLOP accounting behind $C \\approx 6ND$."
+                "[3.6](/module/?id=pretraining-objectives): the objective whose loss is being scaled.",
+                "[3.2](/module/?id=language-modelling-and-decoding): perplexity and cross-entropy, the quantity on the $y$-axis.",
+                "[2.14](/module/?id=transformer-block): the FLOP accounting behind $C \\approx 6ND$."
               ]
             }
           ]
@@ -30072,7 +30072,7 @@
           "title": "Overview",
           "blocks": [
             {
-              "p": "The transformer block of [2.14 TF2](/module/?id=transformer-block) is a specification; a model that trains at scale is that specification plus a dozen choices that each fix a specific problem. This module is those choices. Some are structural: which of the three attention arrangements to use, and hence what the model can do. Decoder-only won that argument decisively, for reasons that come down to signal density and simplicity rather than to any representational advantage. The rest are the details that separate a block that trains to 100 layers from one that diverges — where the normalization sits, what kind it is, what shape the feed-forward layer takes. Each traces to something concrete, and the parameter and FLOP accounting at the end is what turns all of it into a budget."
+              "p": "The transformer block of [2.14](/module/?id=transformer-block) is a specification; a model that trains at scale is that specification plus a dozen choices that each fix a specific problem. This module is those choices. Some are structural: which of the three attention arrangements to use, and hence what the model can do. Decoder-only won that argument decisively, for reasons that come down to signal density and simplicity rather than to any representational advantage. The rest are the details that separate a block that trains to 100 layers from one that diverges — where the normalization sits, what kind it is, what shape the feed-forward layer takes. Each traces to something concrete, and the parameter and FLOP accounting at the end is what turns all of it into a budget."
             }
           ]
         },
@@ -30082,9 +30082,9 @@
           "blocks": [
             {
               "list": [
-                "[2.14 TF2](/module/?id=transformer-block): the block being refined here.",
-                "[3.6 NL6](/module/?id=pretraining-objectives): the objectives that pair with each family.",
-                "[1.27 DL5](/module/?id=normalization): LayerNorm and RMSNorm, and where a norm sits relative to a residual."
+                "[2.14](/module/?id=transformer-block): the block being refined here.",
+                "[3.6](/module/?id=pretraining-objectives): the objectives that pair with each family.",
+                "[1.27](/module/?id=normalization): LayerNorm and RMSNorm, and where a norm sits relative to a residual."
               ]
             }
           ]
@@ -30144,7 +30144,7 @@
             },
             {
               "olist": [
-                "**Signal density.** Causal LM produces a training target at every position; MLM at 15% ([3.6 NL6](/module/?id=pretraining-objectives) §3). Roughly 6× more learning per forward pass.",
+                "**Signal density.** Causal LM produces a training target at every position; MLM at 15% ([3.6](/module/?id=pretraining-objectives) §3). Roughly 6× more learning per forward pass.",
                 "**Generation is free.** The objective *is* generation, so no architectural addition is needed, and any task expressible as text completion is available by prompting.",
                 "**Simplicity.** One stack, one attention type, one objective — which matters enormously for scaling infrastructure."
               ]
@@ -30169,7 +30169,7 @@
               "tex": "x_L = x_0 + \\sum_{\\ell=1}^{L}f_\\ell\\big(\\text{LN}(x_{\\ell-1})\\big),\n\\qquad\n\\frac{\\partial x_L}{\\partial x_0} = I + \\sum_\\ell\\frac{\\partial f_\\ell}{\\partial x_0},"
             },
             {
-              "p": "so there is an identity path from the loss to every layer, exactly as in [1.28 CV1](/module/?id=convolutional-neural-networks) §6."
+              "p": "so there is an identity path from the loss to every layer, exactly as in [1.28](/module/?id=convolutional-neural-networks) §6."
             },
             {
               "p": "With post-norm, the LayerNorm sits **on** the residual path:"
@@ -30178,7 +30178,7 @@
               "tex": "\\frac{\\partial x_\\ell}{\\partial x_{\\ell-1}} = \\frac{\\partial\\text{LN}}{\\partial u}\\Big(I + \\frac{\\partial f_\\ell}{\\partial x_{\\ell-1}}\\Big),"
             },
             {
-              "p": "and $\\partial\\text{LN}/\\partial u$ has a factor $1/\\sigma$. Composing $L$ of these multiplies $L$ Jacobians, and the product drifts from 1 — which is the vanishing/exploding problem of [3.3 NL3](/module/?id=recurrent-neural-networks) §3 all over again."
+              "p": "and $\\partial\\text{LN}/\\partial u$ has a factor $1/\\sigma$. Composing $L$ of these multiplies $L$ Jacobians, and the product drifts from 1 — which is the vanishing/exploding problem of [3.3](/module/?id=recurrent-neural-networks) §3 all over again."
             },
             {
               "p": "**Why post-norm needs warmup.** At initialization the gradient at the deepest layers is disproportionately large. Adam's per-coordinate normalization then makes a full-size step in a direction that is not yet informative, and the model is pushed somewhere the LayerNorm statistics are wrong, from which it may not recover. Warmup keeps the early steps small until the gradients are meaningful. Pre-norm removes the need — it trains without warmup at 100+ layers, though warmup still helps."
@@ -30228,7 +30228,7 @@
               "p": "With $\\phi = \\text{Swish}(z) = z\\sigma(\\beta z)$ this is **SwiGLU**, used by PaLM, LLaMA, and most current models."
             },
             {
-              "p": "**Why gating helps.** The multiplicative interaction lets one path *control* the other — a data-dependent gate, in the same spirit as the LSTM's gates ([3.4 NL4](/module/?id=lstm-and-gru) §1). A plain FFN can only apply a fixed nonlinearity; a gated one can suppress or pass features conditionally. Shazeer's ablation found consistent gains across tasks, with the honest caveat in the paper that the reason is not well understood."
+              "p": "**Why gating helps.** The multiplicative interaction lets one path *control* the other — a data-dependent gate, in the same spirit as the LSTM's gates ([3.4](/module/?id=lstm-and-gru) §1). A plain FFN can only apply a fixed nonlinearity; a gated one can suppress or pass features conditionally. Shazeer's ablation found consistent gains across tasks, with the honest caveat in the paper that the reason is not well understood."
             },
             {
               "p": "**The $2/3$ rule.** A gated FFN needs **three** matrices ($W_1$, $W_3$ up; $W_2$ down) where a plain one needs two. To keep the parameter count fixed, scale the hidden width:"
@@ -30253,7 +30253,7 @@
               "tex": "\\text{Embeddings: } Vd \\quad(\\text{plus } Vd \\text{ for an untied output head})"
             },
             {
-              "tex": "\\text{Attention per layer: } 4d^2 \\quad(\\text{MHA; less with GQA, } [3.11\\ \\text{TF5}])"
+              "tex": "\\text{Attention per layer: } 4d^2 \\quad(\\text{MHA; less with GQA, } [3.11])"
             },
             {
               "tex": "\\text{FFN per layer: } 2dd_{\\text{ff}} \\text{ (plain) or } 3dd_{\\text{ff}} \\text{ (gated)}"
@@ -30313,7 +30313,7 @@
               }
             },
             {
-              "p": "Every choice traces to something specific: pre-norm for gradient flow, RMSNorm for cost, GQA for the KV cache ([3.11 TF5](/module/?id=kv-cache-and-attention-variants)), RoPE for relative position and extrapolation ([3.13 TF7](/module/?id=rotary-and-positional-extrapolation)), SwiGLU for quality, no biases for stability, the final norm to fix pre-norm's magnitude drift."
+              "p": "Every choice traces to something specific: pre-norm for gradient flow, RMSNorm for cost, GQA for the KV cache ([3.11](/module/?id=kv-cache-and-attention-variants)), RoPE for relative position and extrapolation ([3.13](/module/?id=rotary-and-positional-extrapolation)), SwiGLU for quality, no biases for stability, the final norm to fix pre-norm's magnitude drift."
             }
           ]
         },
@@ -30500,7 +30500,7 @@
               "tex": "\\frac{7.9\\times10^{22}}{4\\times10^{14}} = 1.98\\times10^{8}\\text{ seconds} = 2290 \\text{ GPU-days},"
             },
             {
-              "p": "so about 3 days on 768 GPUs. The Chinchilla-optimal size for that budget would have been $\\sqrt{C/120} = 2.6\\times10^{10}$ — a 26B model on 520B tokens. The 7B/2T choice is deliberately over-trained for cheaper inference ([3.8 NL8](/module/?id=scaling-laws) §4)."
+              "p": "so about 3 days on 768 GPUs. The Chinchilla-optimal size for that budget would have been $\\sqrt{C/120} = 2.6\\times10^{10}$ — a 26B model on 520B tokens. The 7B/2T choice is deliberately over-trained for cheaper inference ([3.8](/module/?id=scaling-laws) §4)."
             },
             {
               "p": "**Part D — post-norm's gradient, and why warmup.** Take a 24-layer post-norm model where each LayerNorm's Jacobian contributes a factor with expected magnitude $0.9$ (a typical value early in training, when activations are not yet well scaled)."
@@ -30601,7 +30601,7 @@
                     "p": "**Why warmup.** Early in training the gradient magnitudes across depth are badly imbalanced. Adam normalizes per coordinate, so a small gradient still yields a full-size step — a large move in a direction estimated from almost no signal. That pushes the model into a region where the LayerNorm statistics are wrong, and post-norm models frequently do not recover. Warmup keeps the steps small until the gradient estimates are meaningful."
                   },
                   {
-                    "p": "Pre-norm largely removes the imbalance, so it trains at 100+ layers without warmup — though warmup is still used, because Adam's second-moment estimate is unreliable early regardless of the architecture ([1.25 DL3](/module/?id=learning-rate-schedules) §3)."
+                    "p": "Pre-norm largely removes the imbalance, so it trains at 100+ layers without warmup — though warmup is still used, because Adam's second-moment estimate is unreliable early regardless of the architecture ([1.25](/module/?id=learning-rate-schedules) §3)."
                   }
                 ]
               }
@@ -30703,9 +30703,9 @@
           "blocks": [
             {
               "list": [
-                "[3.9 TF3](/module/?id=transformer-architecture-families): the feed-forward layer being replaced, and the parameter accounting.",
-                "[3.8 NL8](/module/?id=scaling-laws): why parameters and compute are separate budgets.",
-                "[1.12 ML3](/module/?id=logistic-regression): softmax, which the router is."
+                "[3.9](/module/?id=transformer-architecture-families): the feed-forward layer being replaced, and the parameter accounting.",
+                "[3.8](/module/?id=scaling-laws): why parameters and compute are separate budgets.",
+                "[1.12](/module/?id=logistic-regression): softmax, which the router is."
               ]
             }
           ]
@@ -31200,7 +31200,7 @@
           "title": "Overview",
           "blocks": [
             {
-              "p": "Training a transformer is a compute problem; serving one is a memory problem, and the memory in question is usually not the weights. The weights are loaded once and shared across every request in the batch. The key–value cache belongs to a single conversation, grows with every token that conversation produces, and must be held for its whole lifetime. At realistic batch sizes the cache exceeds the weights, and it is what determines how many users a machine can serve. That single fact drove the last several years of attention-variant design: multi-query attention, grouped-query attention, and multi-head latent attention are all answers to \"how do we store less per token?\" rather than \"how do we compute faster?\". The variants differ in what they share. MQA collapses all heads onto one key–value pair and loses measurable quality. GQA shares within groups and recovers essentially all of it. MLA compresses keys and values into a low-rank latent and decompresses on the fly, trading a little compute for a much smaller cache. Knowing which is which — and that they are not interchangeable with the multi-head attention of [2.13 TF1](/module/?id=attention-mechanisms) — is the substance of this module."
+              "p": "Training a transformer is a compute problem; serving one is a memory problem, and the memory in question is usually not the weights. The weights are loaded once and shared across every request in the batch. The key–value cache belongs to a single conversation, grows with every token that conversation produces, and must be held for its whole lifetime. At realistic batch sizes the cache exceeds the weights, and it is what determines how many users a machine can serve. That single fact drove the last several years of attention-variant design: multi-query attention, grouped-query attention, and multi-head latent attention are all answers to \"how do we store less per token?\" rather than \"how do we compute faster?\". The variants differ in what they share. MQA collapses all heads onto one key–value pair and loses measurable quality. GQA shares within groups and recovers essentially all of it. MLA compresses keys and values into a low-rank latent and decompresses on the fly, trading a little compute for a much smaller cache. Knowing which is which — and that they are not interchangeable with the multi-head attention of [2.13](/module/?id=attention-mechanisms) — is the substance of this module."
             }
           ]
         },
@@ -31210,9 +31210,9 @@
           "blocks": [
             {
               "list": [
-                "[2.13 TF1](/module/?id=attention-mechanisms): multi-head attention, which these are variants of.",
-                "[3.2 NL2](/module/?id=language-modelling-and-decoding): autoregressive decoding, which is what makes a cache useful.",
-                "[3.9 TF3](/module/?id=transformer-architecture-families): the model dimensions the cache formula depends on."
+                "[2.13](/module/?id=attention-mechanisms): multi-head attention, which these are variants of.",
+                "[3.2](/module/?id=language-modelling-and-decoding): autoregressive decoding, which is what makes a cache useful.",
+                "[3.9](/module/?id=transformer-architecture-families): the model dimensions the cache formula depends on."
               ]
             }
           ]
@@ -31355,7 +31355,7 @@
             {
               "list": [
                 "**Cache quantization.** Storing K and V in int8 or fp8 halves or quarters the cache at a small quality cost — and it is orthogonal to GQA and MLA, so the savings multiply.",
-                "**Cache eviction.** Drop tokens judged unimportant, keeping a sliding window plus the attention sinks of [3.14 TF8](/module/?id=sparse-and-long-context-attention). Bounds memory at fixed quality loss."
+                "**Cache eviction.** Drop tokens judged unimportant, keeping a sliding window plus the attention sinks of [3.14](/module/?id=sparse-and-long-context-attention). Bounds memory at fixed quality loss."
               ]
             }
           ]
@@ -31747,7 +31747,7 @@
           "title": "Overview",
           "blocks": [
             {
-              "p": "Attention's reputation as the expensive part of a transformer is half right. The arithmetic is quadratic, but on modern hardware the arithmetic is not what costs — the data movement is. A GPU can perform roughly 150 floating-point operations in the time it takes to fetch a single number from main memory, and standard attention spends its time writing an $n\\times n$ matrix out to memory, reading it back for the softmax, writing it again, and reading it once more. FlashAttention removes all of that traffic by never forming the matrix. It processes the scores in tiles small enough to live in on-chip SRAM, and it maintains the softmax incrementally so that no global pass over the scores is ever needed. The result is a 2–4× speedup and a drop from $O(n^2)$ to $O(n)$ memory, with **numerically identical output**. That last point is what separates this module from everything in [4.8 TF9](/module/?id=linear-attention): FlashAttention is a better implementation of the same function, not an approximation of it, so there is no quality trade-off to weigh."
+              "p": "Attention's reputation as the expensive part of a transformer is half right. The arithmetic is quadratic, but on modern hardware the arithmetic is not what costs — the data movement is. A GPU can perform roughly 150 floating-point operations in the time it takes to fetch a single number from main memory, and standard attention spends its time writing an $n\\times n$ matrix out to memory, reading it back for the softmax, writing it again, and reading it once more. FlashAttention removes all of that traffic by never forming the matrix. It processes the scores in tiles small enough to live in on-chip SRAM, and it maintains the softmax incrementally so that no global pass over the scores is ever needed. The result is a 2–4× speedup and a drop from $O(n^2)$ to $O(n)$ memory, with **numerically identical output**. That last point is what separates this module from everything in [4.8](/module/?id=linear-attention): FlashAttention is a better implementation of the same function, not an approximation of it, so there is no quality trade-off to weigh."
             }
           ]
         },
@@ -31757,9 +31757,9 @@
           "blocks": [
             {
               "list": [
-                "[2.13 TF1](/module/?id=attention-mechanisms): the attention operation being reimplemented.",
-                "[1.1 PY1](/module/?id=programming-essentials): memory layout and why data movement costs.",
-                "[2.14 TF2](/module/?id=transformer-block) §5: the $O(n^2)$ memory this removes."
+                "[2.13](/module/?id=attention-mechanisms): the attention operation being reimplemented.",
+                "[1.1](/module/?id=programming-essentials): memory layout and why data movement costs.",
+                "[2.14](/module/?id=transformer-block) §5: the $O(n^2)$ memory this removes."
               ]
             }
           ]
@@ -31890,10 +31890,10 @@
               "p": "**The result is numerically identical** (up to floating-point associativity) to standard attention. This is worth emphasizing: FlashAttention is not an approximation and involves no quality trade-off. It changes the order of operations and the memory traffic, nothing else."
             },
             {
-              "p": "That makes it categorically different from the methods in [4.8 TF9](/module/?id=linear-attention) and [4.9 TF10](/module/?id=low-rank-attention), all of which compute a *different* function that approximates attention. Those require an accuracy argument; this one requires only a correctness proof. When comparing long-context methods, the first question to ask is which category a method is in — several papers claiming to \"beat quadratic attention\" are compared against an unfused baseline that FlashAttention alone would have beaten without approximating anything."
+              "p": "That makes it categorically different from the methods in [4.8](/module/?id=linear-attention) and [4.9](/module/?id=low-rank-attention), all of which compute a *different* function that approximates attention. Those require an accuracy argument; this one requires only a correctness proof. When comparing long-context methods, the first question to ask is which category a method is in — several papers claiming to \"beat quadratic attention\" are compared against an unfused baseline that FlashAttention alone would have beaten without approximating anything."
             },
             {
-              "p": "**A systems parallel: PagedAttention.** The same thinking applied to the KV cache rather than the score matrix — allocate in pages, eliminate fragmentation, share prefixes ([3.11 TF5](/module/?id=kv-cache-and-attention-variants) §5). Neither changes the mathematics; both change the throughput by more than any architectural change of the period."
+              "p": "**A systems parallel: PagedAttention.** The same thinking applied to the KV cache rather than the score matrix — allocate in pages, eliminate fragmentation, share prefixes ([3.11](/module/?id=kv-cache-and-attention-variants) §5). Neither changes the mathematics; both change the throughput by more than any architectural change of the period."
             }
           ]
         },
@@ -32237,7 +32237,7 @@
                     ]
                   },
                   {
-                    "p": "The honest summary of the period is that exact-but-better-implemented beat approximate-but-asymptotically-cheaper across the board, and that the approximations that survived did so by changing the architecture ([4.10 XT3](/module/?id=state-space-models)) rather than by approximating attention."
+                    "p": "The honest summary of the period is that exact-but-better-implemented beat approximate-but-asymptotically-cheaper across the board, and that the approximations that survived did so by changing the architecture ([4.10](/module/?id=state-space-models)) rather than by approximating attention."
                   }
                 ]
               }
@@ -32264,7 +32264,7 @@
           "title": "Overview",
           "blocks": [
             {
-              "p": "Attention is permutation equivariant, so position has to be supplied. The additive encodings of [2.14 TF2](/module/?id=transformer-block) do it by adding a vector to each token's embedding, which works and has an awkward property: what the attention score actually needs is the *relative* offset between two positions, and an additive absolute encoding only supplies it indirectly. Rotary position embedding fixes that exactly. Rotate each query and key by an angle proportional to its position, and the dot product between them depends on the difference of the angles — so relative position falls out of the algebra rather than being learned from absolute inputs. That single property is why RoPE became universal. The second half of the module is about what happens past the trained context. Rotations at unseen positions are out of distribution, and a model trained at 4k typically produces incoherent output at 8k. The fixes — position interpolation, NTK-aware scaling, YaRN — all exploit the same structural fact: RoPE's high-frequency dimensions encode local position and must not be disturbed, while its low-frequency dimensions encode global position and are where the extra range has to come from."
+              "p": "Attention is permutation equivariant, so position has to be supplied. The additive encodings of [2.14](/module/?id=transformer-block) do it by adding a vector to each token's embedding, which works and has an awkward property: what the attention score actually needs is the *relative* offset between two positions, and an additive absolute encoding only supplies it indirectly. Rotary position embedding fixes that exactly. Rotate each query and key by an angle proportional to its position, and the dot product between them depends on the difference of the angles — so relative position falls out of the algebra rather than being learned from absolute inputs. That single property is why RoPE became universal. The second half of the module is about what happens past the trained context. Rotations at unseen positions are out of distribution, and a model trained at 4k typically produces incoherent output at 8k. The fixes — position interpolation, NTK-aware scaling, YaRN — all exploit the same structural fact: RoPE's high-frequency dimensions encode local position and must not be disturbed, while its low-frequency dimensions encode global position and are where the extra range has to come from."
             }
           ]
         },
@@ -32274,9 +32274,9 @@
           "blocks": [
             {
               "list": [
-                "[2.14 TF2](/module/?id=transformer-block): positional encodings and RoPE's definition.",
-                "[2.13 TF1](/module/?id=attention-mechanisms): the dot product RoPE modifies.",
-                "[1.4 MA1](/module/?id=vectors-norms-projection): rotations and inner products."
+                "[2.14](/module/?id=transformer-block): positional encodings and RoPE's definition.",
+                "[2.13](/module/?id=attention-mechanisms): the dot product RoPE modifies.",
+                "[1.4](/module/?id=vectors-norms-projection): rotations and inner products."
               ]
             }
           ]
@@ -32857,9 +32857,9 @@
           "blocks": [
             {
               "list": [
-                "[3.12 TF6](/module/?id=flash-attention): the exact-attention baseline these approximate.",
-                "[3.11 TF5](/module/?id=kv-cache-and-attention-variants): the cache that eviction bounds.",
-                "[1.28 CV1](/module/?id=convolutional-neural-networks): receptive fields, which stacked windows reproduce."
+                "[3.12](/module/?id=flash-attention): the exact-attention baseline these approximate.",
+                "[3.11](/module/?id=kv-cache-and-attention-variants): the cache that eviction bounds.",
+                "[1.28](/module/?id=convolutional-neural-networks): receptive fields, which stacked windows reproduce."
               ]
             }
           ]
@@ -32879,7 +32879,7 @@
               "p": "**Sliding window** (local): each position attends to $w$ neighbours. Cost $O(nw)$ instead of $O(n^2)$."
             },
             {
-              "p": "The key property: **stacking windows grows the receptive field linearly in depth**, exactly like convolutions ([1.28 CV1](/module/?id=convolutional-neural-networks) §3). After $L$ layers with window $w$ (attending $w/2$ each side), the effective field is"
+              "p": "The key property: **stacking windows grows the receptive field linearly in depth**, exactly like convolutions ([1.28](/module/?id=convolutional-neural-networks) §3). After $L$ layers with window $w$ (attending $w/2$ each side), the effective field is"
             },
             {
               "tex": "r = 1 + L(w-1) \\quad\\text{for a symmetric window, or } L\\cdot w \\text{ for a causal one.}"
@@ -33359,9 +33359,9 @@
           "blocks": [
             {
               "list": [
-                "[1.8 PS1](/module/?id=probability): distributions, expectation, independence, conditional probability.",
-                "[1.7 MA4](/module/?id=matrix-calculus): convexity for Jensen's inequality.",
-                "[1.11 ML2](/module/?id=linear-regression): the loss functions this module reinterprets."
+                "[1.8](/module/?id=probability): distributions, expectation, independence, conditional probability.",
+                "[1.7](/module/?id=matrix-calculus): convexity for Jensen's inequality.",
+                "[1.11](/module/?id=linear-regression): the loss functions this module reinterprets."
               ]
             }
           ]
@@ -33484,13 +33484,13 @@
             },
             {
               "olist": [
-                "**Maximum likelihood.** Minimizing cross-entropy is maximizing $\\prod_i p(y_i\\mid x_i)$ — the standard statistical criterion ([1.8 PS1](/module/?id=probability)).",
+                "**Maximum likelihood.** Minimizing cross-entropy is maximizing $\\prod_i p(y_i\\mid x_i)$ — the standard statistical criterion ([1.8](/module/?id=probability)).",
                 "**KL minimization.** $H(p,q) = H(p) + D_{\\text{KL}}(p\\Vert q)$, and $H(p)$ is fixed by the data, so minimizing cross-entropy is exactly minimizing $D_{\\text{KL}}(p_{\\text{data}}\\Vert p_{\\text{model}})$.",
                 "**Coding.** It is the expected number of bits to transmit the true labels using the model's code. A model that assigns 0.9 to the truth costs $-\\log_2 0.9 = 0.152$ bits; one that assigns 0.01 costs $6.644$ bits."
               ]
             },
             {
-              "p": "**Why not squared error on probabilities?** Cross-entropy's gradient with respect to the logits is $p - y$ ([1.7 MA4](/module/?id=matrix-calculus) §9), which is large exactly when the model is confidently wrong. Squared error paired with a sigmoid gives a gradient containing $\\sigma'(z) = \\sigma(1-\\sigma)$, which **vanishes** when $\\sigma\\to0$ or $1$ — so a confidently wrong prediction produces almost no gradient and the model cannot correct itself. Cross-entropy is the loss whose gradient does not die at the point you most need it."
+              "p": "**Why not squared error on probabilities?** Cross-entropy's gradient with respect to the logits is $p - y$ ([1.7](/module/?id=matrix-calculus) §9), which is large exactly when the model is confidently wrong. Squared error paired with a sigmoid gives a gradient containing $\\sigma'(z) = \\sigma(1-\\sigma)$, which **vanishes** when $\\sigma\\to0$ or $1$ — so a confidently wrong prediction produces almost no gradient and the model cannot correct itself. Cross-entropy is the loss whose gradient does not die at the point you most need it."
             },
             {
               "heading": "4. Forward and reverse KL",
@@ -33582,13 +33582,13 @@
               "tex": "\\text{PMI}(x,y) = \\log\\frac{p(x,y)}{p(x)p(y)},"
             },
             {
-              "p": "positive when $x$ and $y$ co-occur more than chance. This is the quantity word2vec implicitly factorizes ([2.15 RP1](/module/?id=autoencoders) §5), and the reason word-vector analogies are linear."
+              "p": "positive when $x$ and $y$ co-occur more than chance. This is the quantity word2vec implicitly factorizes ([2.15](/module/?id=autoencoders) §5), and the reason word-vector analogies are linear."
             },
             {
               "p": "**Mutual information versus correlation.** Correlation detects *linear* dependence only. For $X\\sim\\text{Uniform}(-1,1)$ and $Y=X^2$, the correlation is exactly 0 while $I(X;Y)$ is large — $Y$ determines $|X|$ completely. Mutual information catches every kind of dependence, which is why it is the right general-purpose measure and why it is hard to estimate from samples."
             },
             {
-              "p": "**Estimation is the practical problem.** In high dimensions, MI estimates from finite samples are badly biased and have high variance, and the standard variational bounds (MINE, InfoNCE) are loose — InfoNCE saturates at $\\log(K+1)$ ([2.20 RP6](/module/?id=contrastive-learning) §2). Treat any reported MI in high dimensions with suspicion."
+              "p": "**Estimation is the practical problem.** In high dimensions, MI estimates from finite samples are badly biased and have high variance, and the standard variational bounds (MINE, InfoNCE) are loose — InfoNCE saturates at $\\log(K+1)$ ([2.20](/module/?id=contrastive-learning) §2). Treat any reported MI in high dimensions with suspicion."
             },
             {
               "heading": "6. The data-processing inequality",
@@ -33613,7 +33613,7 @@
               "p": "**What it means: post-processing cannot create information.** Every layer of a network can only lose information about the input, never gain it. A representation $z = f(x)$ satisfies $I(z;y)\\le I(x;y)$ — the features can never be more informative about the label than the raw input was."
             },
             {
-              "p": "This sounds like it makes representation learning pointless, and the resolution is important: the goal is not to *preserve* information but to make it **accessible**. The raw pixels contain everything, but not in a form a linear classifier can use. A good representation discards nuisance information and reorganizes what remains so a simple model can exploit it. That is a computational statement, not an information-theoretic one — which is exactly why linear probes ([2.15 RP1](/module/?id=autoencoders) §8) are the right evaluation."
+              "p": "This sounds like it makes representation learning pointless, and the resolution is important: the goal is not to *preserve* information but to make it **accessible**. The raw pixels contain everything, but not in a form a linear classifier can use. A good representation discards nuisance information and reorganizes what remains so a simple model can exploit it. That is a computational statement, not an information-theoretic one — which is exactly why linear probes ([2.15](/module/?id=autoencoders) §8) are the right evaluation."
             },
             {
               "heading": "7. Source coding",
@@ -33660,7 +33660,7 @@
               "p": "The **IB theory of deep learning** (Tishby) claimed that training has two phases — a fitting phase where $I(Z;Y)$ rises, then a much longer compression phase where $I(X;Z)$ falls — and that the compression phase explains generalization. It is an appealing story, and it has been substantially challenged: the observed compression depends on using saturating activations (it largely disappears with ReLU), MI in deterministic continuous networks is technically infinite so the measured quantity depends entirely on the binning used, and networks generalize fine without a visible compression phase. Know the framework and know the criticism; do not present it as settled."
             },
             {
-              "p": "The **variational information bottleneck** is the practical descendant, and it is a $\\beta$-VAE ([2.15 RP1](/module/?id=autoencoders) §4) with a supervised term."
+              "p": "The **variational information bottleneck** is the practical descendant, and it is a $\\beta$-VAE ([2.15](/module/?id=autoencoders) §4) with a supervised term."
             }
           ]
         },
@@ -33831,7 +33831,7 @@
                   "",
                   "",
                   "def normalized_mi(P, base=2):",
-                  "    \"\"\"2 I / (H(X) + H(Y)) in [0, 1] -- the clustering metric of 1.14 ML6.\"\"\"",
+                  "    \"\"\"2 I / (H(X) + H(Y)) in [0, 1] -- the clustering metric of 1.15.\"\"\"",
                   "    P = np.asarray(P, float); P = P / P.sum()",
                   "    hx, hy = entropy(P.sum(1), base), entropy(P.sum(0), base)",
                   "    return 2 * mutual_information(P, base) / max(hx + hy, 1e-12)",
@@ -34262,7 +34262,7 @@
                     "p": "Predicting $p=0.99$ when $y=0$ gives $2(0.99)(0.99)(0.01) = 0.0196$ — **fifty times smaller**, precisely when the error is largest."
                   },
                   {
-                    "p": "**Why this matters.** The $\\sigma'$ factor vanishes at both saturated ends, so a confidently wrong unit produces almost no gradient and cannot correct itself. Training stalls in exactly the situation you most need it to move. Cross-entropy's $\\log$ cancels the sigmoid's $p(1-p)$ ([1.7 MA4](/module/?id=matrix-calculus) §8), leaving a clean error signal."
+                    "p": "**Why this matters.** The $\\sigma'$ factor vanishes at both saturated ends, so a confidently wrong unit produces almost no gradient and cannot correct itself. Training stalls in exactly the situation you most need it to move. Cross-entropy's $\\log$ cancels the sigmoid's $p(1-p)$ ([1.7](/module/?id=matrix-calculus) §8), leaving a clean error signal."
                   },
                   {
                     "p": "There is a second reason: squared error on probabilities implies Gaussian noise on a bounded quantity, which is the wrong likelihood. The Bernoulli likelihood *is* cross-entropy."
@@ -34303,7 +34303,7 @@
                     ]
                   },
                   {
-                    "p": "The relevant quantity is not $I(z;y)$ but something like \"$I(z;y)$ extractable by a model of bounded complexity\" — which is exactly what a linear probe measures ([2.15 RP1](/module/?id=autoencoders) §8). Information theory bounds what is there; representation learning is about what is reachable."
+                    "p": "The relevant quantity is not $I(z;y)$ but something like \"$I(z;y)$ extractable by a model of bounded complexity\" — which is exactly what a linear probe measures ([2.15](/module/?id=autoencoders) §8). Information theory bounds what is there; representation learning is about what is reachable."
                   }
                 ]
               }
@@ -34331,7 +34331,7 @@
                     "p": "**Is that a contradiction?** No. Shannon's figure came from human prediction experiments with limited context, and it is an estimate of a quantity that depends on how much context you condition on. A model using thousands of tokens of context has strictly more to work with, so it can legitimately go lower."
                   },
                   {
-                    "p": "**Why BPB rather than perplexity.** Perplexity depends on the tokenizer — a character-level model has much lower per-token perplexity than a word-level one with no implication about quality ([3.1 NL1](/module/?id=tokenization) §2). Bits per *byte* normalizes by the actual data, so it is comparable across tokenizations and even across modalities. It is also directly meaningful: it is what an arithmetic coder using this model would actually achieve."
+                    "p": "**Why BPB rather than perplexity.** Perplexity depends on the tokenizer — a character-level model has much lower per-token perplexity than a word-level one with no implication about quality ([3.1](/module/?id=tokenization) §2). Bits per *byte* normalizes by the actual data, so it is comparable across tokenizations and even across modalities. It is also directly meaningful: it is what an arithmetic coder using this model would actually achieve."
                   }
                 ]
               }
@@ -34368,9 +34368,9 @@
           "blocks": [
             {
               "list": [
-                "[2.16 RP2](/module/?id=variational-autoencoders): VAEs, one of the families.",
-                "[3.2 NL2](/module/?id=language-modelling-and-decoding): autoregressive modelling, another.",
-                "[3.15 PS3](/module/?id=information-theory): KL divergence, which several objectives are."
+                "[2.16](/module/?id=variational-autoencoders): VAEs, one of the families.",
+                "[3.2](/module/?id=language-modelling-and-decoding): autoregressive modelling, another.",
+                "[3.15](/module/?id=information-theory): KL divergence, which several objectives are."
               ]
             }
           ]
@@ -34449,7 +34449,7 @@
               "level": 3
             },
             {
-              "p": "Factor by the chain rule ([1.8 PS1](/module/?id=probability)):"
+              "p": "Factor by the chain rule ([1.8](/module/?id=probability)):"
             },
             {
               "tex": "p(x) = \\prod_{i=1}^{d}p(x_i\\mid x_{<i})."
@@ -34471,7 +34471,7 @@
               "level": 3
             },
             {
-              "p": "Derived in [2.16 RP2](/module/?id=variational-autoencoders). The ELBO:"
+              "p": "Derived in [2.16](/module/?id=variational-autoencoders). The ELBO:"
             },
             {
               "tex": "\\mathcal{L} = \\mathbb{E}_{q_\\phi(z\\mid x)}\\big[\\log p_\\theta(x\\mid z)\\big] - D_{\\text{KL}}\\big(q_\\phi(z\\mid x)\\,\\Vert\\,p(z)\\big)."
@@ -34481,8 +34481,8 @@
             },
             {
               "olist": [
-                "**The likelihood term is usually a Gaussian**, so $\\log p(x\\mid z) \\propto -\\lVert x-\\hat x\\rVert^2$. Squared error's optimum is the **conditional mean**, and averaging over all plausible images consistent with a latent gives a blur. This is the same fact as \"the constant minimizing MSE is the mean\" ([2.9 ML18](/module/?id=calibration-and-regression-metrics) §5).",
-                "**Forward KL is mode-covering** ([3.15 PS3](/module/?id=information-theory) §4). Maximum likelihood penalizes missing mass, so the model spreads out over everything rather than committing — including regions between modes where no data lives.",
+                "**The likelihood term is usually a Gaussian**, so $\\log p(x\\mid z) \\propto -\\lVert x-\\hat x\\rVert^2$. Squared error's optimum is the **conditional mean**, and averaging over all plausible images consistent with a latent gives a blur. This is the same fact as \"the constant minimizing MSE is the mean\" ([2.9](/module/?id=calibration-and-regression-metrics) §5).",
+                "**Forward KL is mode-covering** ([3.15](/module/?id=information-theory) §4). Maximum likelihood penalizes missing mass, so the model spreads out over everything rather than committing — including regions between modes where no data lives.",
                 "**The bound is loose.** $\\log p(x) = \\text{ELBO} + D_{\\text{KL}}(q\\Vert p(z\\mid x))$, and the gap is the posterior approximation error. Optimizing a loose bound is not optimizing the likelihood."
               ]
             },
@@ -35010,9 +35010,9 @@
           "blocks": [
             {
               "list": [
-                "[3.16 GM1](/module/?id=generative-model-families): where GANs sit among the families, and how they are evaluated.",
-                "[3.15 PS3](/module/?id=information-theory): KL and Jensen–Shannon divergence.",
-                "[2.4 DL7](/module/?id=stochastic-and-nonconvex-optimization): why a two-player optimization is harder than a one-player one."
+                "[3.16](/module/?id=generative-model-families): where GANs sit among the families, and how they are evaluated.",
+                "[3.15](/module/?id=information-theory): KL and Jensen–Shannon divergence.",
+                "[2.4](/module/?id=stochastic-and-nonconvex-optimization): why a two-player optimization is harder than a one-player one."
               ]
             }
           ]
@@ -35086,7 +35086,7 @@
               "p": "Early in training $D$ easily rejects $G$'s output, so $D(G(z))\\approx0$ and $\\log(1-D(G(z)))$ is flat — its gradient vanishes exactly when the generator is worst. The standard fix is the **non-saturating** loss: instead of minimizing $\\log(1-D(G(z)))$, **maximize** $\\log D(G(z))$. Same fixed point, strong gradient when $D(G(z))$ is small."
             },
             {
-              "p": "This is the same structural issue as pairing a sigmoid with squared error ([1.12 ML3](/module/?id=logistic-regression) §3): a loss whose gradient dies precisely where the model is most wrong. The non-saturating form is not a different game in equilibrium, only a different path to it."
+              "p": "This is the same structural issue as pairing a sigmoid with squared error ([1.12](/module/?id=logistic-regression) §3): a loss whose gradient dies precisely where the model is most wrong. The non-saturating form is not a different game in equilibrium, only a different path to it."
             },
             {
               "heading": "5. Mode collapse",
@@ -35561,9 +35561,9 @@
           "blocks": [
             {
               "list": [
-                "[3.16 GM1](/module/?id=generative-model-families): where flows sit among the families.",
-                "[1.7 MA4](/module/?id=matrix-calculus): Jacobians and determinants.",
-                "[1.8 PS1](/module/?id=probability): densities and change of variables in one dimension."
+                "[3.16](/module/?id=generative-model-families): where flows sit among the families.",
+                "[1.7](/module/?id=matrix-calculus): Jacobians and determinants.",
+                "[1.8](/module/?id=probability): densities and change of variables in one dimension."
               ]
             }
           ]
@@ -36061,7 +36061,7 @@
           "title": "Overview",
           "blocks": [
             {
-              "p": "A diffusion model is built on a deliberately unremarkable idea: destroy an image by adding noise in many small steps, and train a network to undo one step. Because each step is small, undoing it is a tractable regression problem — and because the corruption is Gaussian, the whole forward process collapses into a single closed form that lets you jump to any noise level in one shot. That closed form is what makes training a three-line loop with no adversary, no sequential rollout, and no bound to tighten. The model sees a noisy image and a timestep and predicts the noise; the loss is squared error. It is the most stable training procedure of any generative family, and that stability is most of why diffusion displaced GANs. The theory underneath connects three literatures that were developed separately. Predicting the noise is, up to a scale factor, estimating the score $\\nabla_x\\log p$ — so denoising diffusion and score-based generative modelling are the same algorithm. And both are discretizations of a stochastic differential equation whose deterministic counterpart, the probability-flow ODE, provides exact likelihoods and the fast samplers of [3.20 GM5](/module/?id=diffusion-sampling-and-guidance)."
+              "p": "A diffusion model is built on a deliberately unremarkable idea: destroy an image by adding noise in many small steps, and train a network to undo one step. Because each step is small, undoing it is a tractable regression problem — and because the corruption is Gaussian, the whole forward process collapses into a single closed form that lets you jump to any noise level in one shot. That closed form is what makes training a three-line loop with no adversary, no sequential rollout, and no bound to tighten. The model sees a noisy image and a timestep and predicts the noise; the loss is squared error. It is the most stable training procedure of any generative family, and that stability is most of why diffusion displaced GANs. The theory underneath connects three literatures that were developed separately. Predicting the noise is, up to a scale factor, estimating the score $\\nabla_x\\log p$ — so denoising diffusion and score-based generative modelling are the same algorithm. And both are discretizations of a stochastic differential equation whose deterministic counterpart, the probability-flow ODE, provides exact likelihoods and the fast samplers of [3.20](/module/?id=diffusion-sampling-and-guidance)."
             }
           ]
         },
@@ -36071,9 +36071,9 @@
           "blocks": [
             {
               "list": [
-                "[3.16 GM1](/module/?id=generative-model-families): the family taxonomy and the trilemma this sits in.",
-                "[2.15 RP1](/module/?id=autoencoders): denoising autoencoders and Tweedie's formula.",
-                "[2.16 RP2](/module/?id=variational-autoencoders): the ELBO, which the objective is a special case of."
+                "[3.16](/module/?id=generative-model-families): the family taxonomy and the trilemma this sits in.",
+                "[2.15](/module/?id=autoencoders): denoising autoencoders and Tweedie's formula.",
+                "[2.16](/module/?id=variational-autoencoders): the ELBO, which the objective is a special case of."
               ]
             }
           ]
@@ -36247,7 +36247,7 @@
               "tex": "\\frac{dx}{dt} = f(x,t) - \\tfrac12g(t)^2\\nabla_x\\log p_t(x),"
             },
             {
-              "p": "which gives exact likelihoods (via the instantaneous change-of-variables formula) and lets you use any off-the-shelf ODE solver — the basis of DPM-Solver and the fast samplers of [3.20 GM5](/module/?id=diffusion-sampling-and-guidance)."
+              "p": "which gives exact likelihoods (via the instantaneous change-of-variables formula) and lets you use any off-the-shelf ODE solver — the basis of DPM-Solver and the fast samplers of [3.20](/module/?id=diffusion-sampling-and-guidance)."
             },
             {
               "heading": "6. Parameterization choices",
@@ -36264,7 +36264,7 @@
               ]
             },
             {
-              "p": "**The architecture** is almost always a U-Net ([2.11 CV3](/module/?id=semantic-segmentation)) with self-attention at the lower resolutions and a timestep embedding injected into every block — or, increasingly, a transformer over patches (DiT), which scales better."
+              "p": "**The architecture** is almost always a U-Net ([2.11](/module/?id=semantic-segmentation)) with self-attention at the lower resolutions and a timestep embedding injected into every block — or, increasingly, a transformer over patches (DiT), which scales better."
             }
           ]
         },
@@ -36711,9 +36711,9 @@
           "blocks": [
             {
               "list": [
-                "[3.19 GM4](/module/?id=diffusion-models): the forward process, the objective, and the score identity.",
-                "[3.15 PS3](/module/?id=information-theory): mode-seeking versus mode-covering, which guidance trades between.",
-                "[2.16 RP2](/module/?id=variational-autoencoders): the VAE that latent diffusion runs inside."
+                "[3.19](/module/?id=diffusion-models): the forward process, the objective, and the score identity.",
+                "[3.15](/module/?id=information-theory): mode-seeking versus mode-covering, which guidance trades between.",
+                "[2.16](/module/?id=variational-autoencoders): the VAE that latent diffusion runs inside."
               ]
             }
           ]
@@ -36742,7 +36742,7 @@
               "p": "**Determinism buys two things.** The map from noise to image is a bijection, so you can **invert** an image to its latent and edit it (DDIM inversion is how image-editing pipelines work). And interpolating in the noise space gives smooth semantic interpolation between images, which stochastic sampling does not."
             },
             {
-              "p": "**Faster still:** DPM-Solver and friends treat the probability-flow ODE with a higher-order solver, reaching good samples in 10–20 steps. **Consistency models** and **progressive distillation** train a student to jump directly, reaching 1–4 steps — which finally attacks diffusion's corner of the generative trilemma ([3.16 GM1](/module/?id=generative-model-families) §5)."
+              "p": "**Faster still:** DPM-Solver and friends treat the probability-flow ODE with a higher-order solver, reaching good samples in 10–20 steps. **Consistency models** and **progressive distillation** train a student to jump directly, reaching 1–4 steps — which finally attacks diffusion's corner of the generative trilemma ([3.16](/module/?id=generative-model-families) §5)."
             },
             {
               "heading": "2. Conditioning and guidance",
@@ -36780,7 +36780,7 @@
               ]
             },
             {
-              "p": "Typical $w = 7.5$ for Stable Diffusion, 1.5–4 for class-conditional models. The trade is direct: higher $w$ gives better prompt adherence and higher visual quality, and lower diversity plus oversaturated colours. It is a mode-seeking knob ([3.15 PS3](/module/?id=information-theory) §4)."
+              "p": "Typical $w = 7.5$ for Stable Diffusion, 1.5–4 for class-conditional models. The trade is direct: higher $w$ gives better prompt adherence and higher visual quality, and lower diversity plus oversaturated colours. It is a mode-seeking knob ([3.15](/module/?id=information-theory) §4)."
             },
             {
               "p": "**Cost:** two forward passes per step, conditional and unconditional. In practice they are batched together, so it is roughly 2× the compute."
@@ -36834,7 +36834,7 @@
               "p": "**The premise** is that the perceptually important content lives in a much lower-dimensional space, and the VAE's job is to strip the imperceptible high-frequency detail so the diffusion model can spend its capacity on semantics. The VAE is trained with a perceptual plus adversarial loss (not pixel MSE) precisely so that its reconstructions are sharp."
             },
             {
-              "p": "**The architecture** is a U-Net ([2.11 CV3](/module/?id=semantic-segmentation)) with:"
+              "p": "**The architecture** is a U-Net ([2.11](/module/?id=semantic-segmentation)) with:"
             },
             {
               "list": [
@@ -36858,7 +36858,7 @@
                 "**Image-to-image.** Encode an input image, add noise to an intermediate timestep, and denoise from there. The strength parameter is which timestep you start from — a direct trade between fidelity to the input and freedom to change it.",
                 "**Inpainting.** At each step, replace the known region with a correctly-noised version of the original, so the model only generates in the masked area.",
                 "**ControlNet.** A trainable copy of the encoder takes a conditioning image (edges, depth, pose) and injects features into the frozen model via zero-initialized convolutions — so the added branch starts as a no-op and cannot damage the base model.",
-                "**LoRA and textual inversion.** Adapt the model to a specific subject or style with a small number of parameters ([2.18 RP4](/module/?id=transfer-learning))."
+                "**LoRA and textual inversion.** Adapt the model to a specific subject or style with a small number of parameters ([2.18](/module/?id=transfer-learning))."
               ]
             }
           ]
@@ -37295,7 +37295,7 @@
                   {
                     "olist": [
                       "**Discard only the imperceptible.** The premise is that most of an image's dimensionality is high-frequency texture that no viewer distinguishes, and that semantics live in a much smaller space. The encoder must compress aggressively while preserving everything the diffusion model needs to represent.",
-                      "**Decode sharply.** A VAE trained with pixel-space MSE produces blurry reconstructions ([3.16 GM1](/module/?id=generative-model-families) §3), which would cap the whole system's quality no matter how good the diffusion model is. So it is trained with a **perceptual loss** (LPIPS) plus an **adversarial loss** — the GAN discriminator's job here is precisely to make reconstructions sharp."
+                      "**Decode sharply.** A VAE trained with pixel-space MSE produces blurry reconstructions ([3.16](/module/?id=generative-model-families) §3), which would cap the whole system's quality no matter how good the diffusion model is. So it is trained with a **perceptual loss** (LPIPS) plus an **adversarial loss** — the GAN discriminator's job here is precisely to make reconstructions sharp."
                     ]
                   },
                   {
@@ -37326,7 +37326,7 @@
           "title": "Overview",
           "blocks": [
             {
-              "p": "A Vision Transformer does the least imaginative thing possible: cut the image into squares, flatten them, and feed the sequence to a language-model architecture. No convolutions, no pooling, no notion that the squares form a grid beyond a position embedding. That it works at all is the interesting part, and *when* it works is the more useful lesson. A convolutional network is born knowing that features are local and that a detector applies equally everywhere — assumptions that are true of images and free of charge. A ViT knows neither and must infer both from data, so below roughly ten million images the CNN's prior is worth more than the transformer's flexibility, and above a hundred million the flexibility wins. The cost structure is the other thing to have straight. Attention is quadratic in the patch count, and the patch count is quadratic in resolution, so plain ViT is quartic in image size — which rules it out for dense prediction and is the reason the hierarchical variants of [3.22 CV6](/module/?id=hierarchical-vision-architectures) exist."
+              "p": "A Vision Transformer does the least imaginative thing possible: cut the image into squares, flatten them, and feed the sequence to a language-model architecture. No convolutions, no pooling, no notion that the squares form a grid beyond a position embedding. That it works at all is the interesting part, and *when* it works is the more useful lesson. A convolutional network is born knowing that features are local and that a detector applies equally everywhere — assumptions that are true of images and free of charge. A ViT knows neither and must infer both from data, so below roughly ten million images the CNN's prior is worth more than the transformer's flexibility, and above a hundred million the flexibility wins. The cost structure is the other thing to have straight. Attention is quadratic in the patch count, and the patch count is quadratic in resolution, so plain ViT is quartic in image size — which rules it out for dense prediction and is the reason the hierarchical variants of [3.22](/module/?id=hierarchical-vision-architectures) exist."
             }
           ]
         },
@@ -37336,9 +37336,9 @@
           "blocks": [
             {
               "list": [
-                "[2.13 TF1](/module/?id=attention-mechanisms): attention and multi-head attention.",
-                "[2.14 TF2](/module/?id=transformer-block): the block, positional encoding, and the cost table.",
-                "[1.28 CV1](/module/?id=convolutional-neural-networks): the inductive biases being given up."
+                "[2.13](/module/?id=attention-mechanisms): attention and multi-head attention.",
+                "[2.14](/module/?id=transformer-block): the block, positional encoding, and the cost table.",
+                "[1.28](/module/?id=convolutional-neural-networks): the inductive biases being given up."
               ]
             }
           ]
@@ -37377,7 +37377,7 @@
               "level": 3
             },
             {
-              "p": "A CNN builds in two assumptions ([1.28 CV1](/module/?id=convolutional-neural-networks) §2): **locality** (a feature depends on a small window) and **translation equivariance** (the same detector applies everywhere). Both are true of images, and both are free — the model does not have to learn them."
+              "p": "A CNN builds in two assumptions ([1.28](/module/?id=convolutional-neural-networks) §2): **locality** (a feature depends on a small window) and **translation equivariance** (the same detector applies everywhere). Both are true of images, and both are free — the model does not have to learn them."
             },
             {
               "p": "A ViT has neither. Attention is permutation-equivariant, so without position embeddings it does not even know the patches form a grid; and every layer can attend globally, so nothing enforces locality. Everything a CNN knows a priori, a ViT must infer from data."
@@ -37440,7 +37440,7 @@
               "p": "Doubling resolution from 224 to 448 quadruples $N$ (196 → 784) and multiplies attention cost by 16. A CNN's cost is only quadratic in resolution. This is why plain ViT is impractical for dense prediction, where you need high resolution, and why hierarchical variants exist."
             },
             {
-              "p": "Per-layer FLOPs (from [2.14 TF2](/module/?id=transformer-block) §5): $\\approx 24ND^2 + 4N^2D$, with the crossover at $N = 6D$. For ViT-Base ($D=768$), that is $N = 4608$ patches — far above 196 — so at standard resolution **ViT is dominated by the projections and MLP, not by attention**. The quadratic term only bites at high resolution."
+              "p": "Per-layer FLOPs (from [2.14](/module/?id=transformer-block) §5): $\\approx 24ND^2 + 4N^2D$, with the crossover at $N = 6D$. For ViT-Base ($D=768$), that is $N = 4608$ patches — far above 196 — so at standard resolution **ViT is dominated by the projections and MLP, not by attention**. The quadratic term only bites at high resolution."
             },
             {
               "heading": "5. Fine-tuning at a different resolution",
@@ -37461,7 +37461,7 @@
             },
             {
               "list": [
-                "**Registers.** Trained ViTs develop high-norm artefact tokens in uninformative background patches, which corrupt attention maps. Adding a few extra learnable tokens that carry no output gives the model somewhere to put that state, and the artefacts disappear — the same phenomenon as the attention sinks of [3.14 TF8](/module/?id=sparse-and-long-context-attention).",
+                "**Registers.** Trained ViTs develop high-norm artefact tokens in uninformative background patches, which corrupt attention maps. Adding a few extra learnable tokens that carry no output gives the model somewhere to put that state, and the artefacts disappear — the same phenomenon as the attention sinks of [3.14](/module/?id=sparse-and-long-context-attention).",
                 "**Better patch embeddings.** A small convolutional stem instead of a single strided convolution improves stability and early-training behaviour measurably.",
                 "**Scaling refinements.** QK-normalization, sandwich norms, and other stability measures matter enormously past ViT-Huge, where plain pre-norm training becomes unreliable."
               ]
@@ -37830,7 +37830,7 @@
                     "p": "Dense prediction needs resolution by definition. Segmenting an object boundary to the pixel requires feature maps at or near the input resolution, and detection of small objects requires the same. At 896 pixels, $N = 3136$ and attention is 256× its cost at 224, now dominating the model entirely."
                   },
                   {
-                    "p": "**Hence the hierarchical variants** ([3.22 CV6](/module/?id=hierarchical-vision-architectures)): window attention makes the cost linear in $N$, and patch merging provides the multi-scale feature pyramid that detection and segmentation heads require and that plain ViT does not produce at all."
+                    "p": "**Hence the hierarchical variants** ([3.22](/module/?id=hierarchical-vision-architectures)): window attention makes the cost linear in $N$, and patch merging provides the multi-scale feature pyramid that detection and segmentation heads require and that plain ViT does not produce at all."
                   }
                 ]
               }
@@ -37867,9 +37867,9 @@
           "blocks": [
             {
               "list": [
-                "[3.21 CV5](/module/?id=vision-transformers): the ViT this modifies, and its cost problem.",
-                "[1.28 CV1](/module/?id=convolutional-neural-networks): the convolutional priors being reintroduced.",
-                "[2.11 CV3](/module/?id=semantic-segmentation): why dense prediction needs multi-scale features."
+                "[3.21](/module/?id=vision-transformers): the ViT this modifies, and its cost problem.",
+                "[1.28](/module/?id=convolutional-neural-networks): the convolutional priors being reintroduced.",
+                "[2.11](/module/?id=semantic-segmentation): why dense prediction needs multi-scale features."
               ]
             }
           ]
@@ -37902,14 +37902,14 @@
               "p": "The shift creates ragged windows at the edges. Swin handles them by **cyclic shifting** the feature map (a `torch.roll`) so all windows are full size, then masking the attention to prevent patches that are now adjacent but were originally on opposite edges from attending to each other. This keeps the batched computation regular, which is worth more than the alternative of padding."
             },
             {
-              "p": "The receptive-field arithmetic is the same as for stacked convolutions ([3.14 TF8](/module/?id=sparse-and-long-context-attention) §1): each pair of layers extends the reach by about one window, so a deep stack sees the whole image."
+              "p": "The receptive-field arithmetic is the same as for stacked convolutions ([3.14](/module/?id=sparse-and-long-context-attention) §1): each pair of layers extends the reach by about one window, so a deep stack sees the whole image."
             },
             {
               "heading": "3. Hierarchy",
               "level": 3
             },
             {
-              "p": "Patch merging concatenates $2\\times2$ neighbouring patches and projects, halving resolution and doubling channels at each of four stages — exactly the CNN design rule of [1.28 CV1](/module/?id=convolutional-neural-networks). This gives multi-scale feature maps, which detection and segmentation heads need and plain ViT does not provide."
+              "p": "Patch merging concatenates $2\\times2$ neighbouring patches and projects, halving resolution and doubling channels at each of four stages — exactly the CNN design rule of [1.28](/module/?id=convolutional-neural-networks). This gives multi-scale feature maps, which detection and segmentation heads need and plain ViT does not provide."
             },
             {
               "p": "The stage resolutions for a $224\\times224$ input with patch size 4 are $56\\times56 \\to 28\\times28 \\to 14\\times14 \\to 7\\times7$, matching a ResNet's stride-4 through stride-32 pyramid — which is precisely why an FPN detection head can be attached unchanged."
@@ -38460,9 +38460,9 @@
           "blocks": [
             {
               "list": [
-                "[2.15 RP1](/module/?id=autoencoders): denoising autoencoders, which MAE is an extreme case of.",
-                "[2.21 RP7](/module/?id=non-contrastive-methods): self-distillation and collapse, which DINO is an instance of.",
-                "[3.21 CV5](/module/?id=vision-transformers): the ViT being pretrained."
+                "[2.15](/module/?id=autoencoders): denoising autoencoders, which MAE is an extreme case of.",
+                "[2.21](/module/?id=non-contrastive-methods): self-distillation and collapse, which DINO is an instance of.",
+                "[3.21](/module/?id=vision-transformers): the ViT being pretrained."
               ]
             }
           ]
@@ -38489,7 +38489,7 @@
               ]
             },
             {
-              "p": "MAE is a denoising autoencoder ([2.15 RP1](/module/?id=autoencoders) §4) with a very aggressive corruption. It gives excellent **fine-tuning** performance and comparatively weak **linear-probe** performance, because pixel reconstruction keeps low-level detail that is not linearly separable by class."
+              "p": "MAE is a denoising autoencoder ([2.15](/module/?id=autoencoders) §4) with a very aggressive corruption. It gives excellent **fine-tuning** performance and comparatively weak **linear-probe** performance, because pixel reconstruction keeps low-level detail that is not linearly separable by class."
             },
             {
               "p": "Two implementation details matter. The reconstruction target is usually **normalized** per patch (subtract the patch mean, divide by its standard deviation), which removes the trivial part of the problem and improves the features. And masking is *random* per image rather than structured — block masking works but is harder and does not help."
@@ -38589,9 +38589,9 @@
             },
             {
               "list": [
-                "**Contrastive methods** (SimCLR, MoCo) predate both and are covered in [2.20 RP6](/module/?id=contrastive-learning). They need large batches or a queue, and are now generally outperformed by DINO-style self-distillation at the same compute.",
+                "**Contrastive methods** (SimCLR, MoCo) predate both and are covered in [2.20](/module/?id=contrastive-learning). They need large batches or a queue, and are now generally outperformed by DINO-style self-distillation at the same compute.",
                 "**CLIP** is self-supervised with respect to labels but uses paired text, so it is a different setting — and it produces features aligned with language, which no image-only method does.",
-                "**Evaluation** should always report at least a linear probe and a $k$-NN probe ([2.19 RP5](/module/?id=self-supervised-learning) §4). Methods that look similar on one frequently differ by 20 points on the other, and the gap tells you what kind of features you have."
+                "**Evaluation** should always report at least a linear probe and a $k$-NN probe ([2.19](/module/?id=self-supervised-learning) §4). Methods that look similar on one frequently differ by 20 points on the other, and the gap tells you what kind of features you have."
               ]
             }
           ]
@@ -38794,7 +38794,7 @@
               "p": "**Part B — the encoder saving.** A $224\\times224$ image with $P=16$ gives $N=196$ patches. MAE's encoder sees $0.25(196) = 49$."
             },
             {
-              "p": "Encoder cost scales with the token count for the projections and MLP and with its square for attention. At $N=49$ versus $N=196$: the MLP term is 4× cheaper and the attention term 16× cheaper, so overall roughly **4× cheaper per forward pass** (recall from [3.21 CV5](/module/?id=vision-transformers) that attention is only 6% of the cost at these sizes)."
+              "p": "Encoder cost scales with the token count for the projections and MLP and with its square for attention. At $N=49$ versus $N=196$: the MLP term is 4× cheaper and the attention term 16× cheaper, so overall roughly **4× cheaper per forward pass** (recall from [3.21](/module/?id=vision-transformers) that attention is only 6% of the cost at these sizes)."
             },
             {
               "p": "The decoder does see all 196 positions, but it is small — 8 layers at $D=512$ against the encoder's 12 at $D=768$, so about a fifth of the encoder's cost — and it is thrown away afterwards. Net pretraining speedup: 3–4×, which is a large part of why MAE became the default masked method."
@@ -38939,7 +38939,7 @@
                     ]
                   },
                   {
-                    "p": "Either mechanism alone fails: sharpening without centring collapses onto one dimension, centring without sharpening goes uniform. Together they hold the representation between the two failure modes. Plus the stop-gradient and EMA teacher inherited from the BYOL family ([2.21 RP7](/module/?id=non-contrastive-methods)), and multi-crop, which makes the task \"predict the whole from a part\"."
+                    "p": "Either mechanism alone fails: sharpening without centring collapses onto one dimension, centring without sharpening goes uniform. Together they hold the representation between the two failure modes. Plus the stop-gradient and EMA teacher inherited from the BYOL family ([2.21](/module/?id=non-contrastive-methods)), and multi-crop, which makes the task \"predict the whole from a part\"."
                   },
                   {
                     "p": "**Why better frozen features.** The objective is agreement between two views of the same image under aggressive augmentation. The only thing that survives a change of crop, scale, and colour is *what the image is of*, so the representation is forced to encode semantics and to discard texture, exact position, and colour."
@@ -39013,10 +39013,10 @@
           "blocks": [
             {
               "list": [
-                "[1.7 MA4](/module/?id=matrix-calculus): partial derivatives, the chain rule, Hessians.",
-                "[1.3 PY3](/module/?id=pytorch-essentials): autograd, and specifically differentiating with respect to *inputs*.",
-                "[1.24 DL2](/module/?id=optimizers): multi-term losses, optimizers, L-BFGS.",
-                "[2.3 DL6](/module/?id=convex-optimization): conditioning, and why competing objectives are hard."
+                "[1.7](/module/?id=matrix-calculus): partial derivatives, the chain rule, Hessians.",
+                "[1.3](/module/?id=pytorch-essentials): autograd, and specifically differentiating with respect to *inputs*.",
+                "[1.24](/module/?id=optimizers): multi-term losses, optimizers, L-BFGS.",
+                "[2.3](/module/?id=convex-optimization): conditioning, and why competing objectives are hard."
               ]
             }
           ]
@@ -39162,7 +39162,7 @@
               "level": 3
             },
             {
-              "p": "**Adam then L-BFGS** is the standard recipe. Adam for a few thousand iterations to get into a good basin, then L-BFGS to converge sharply. L-BFGS is unusually effective here because the problem is **full-batch and deterministic** — the collocation points can be held fixed, so there is no minibatch noise, and quasi-Newton methods work exactly as their theory predicts ([2.3 DL6](/module/?id=convex-optimization) §5). This is one of the few settings in modern deep learning where L-BFGS beats Adam decisively."
+              "p": "**Adam then L-BFGS** is the standard recipe. Adam for a few thousand iterations to get into a good basin, then L-BFGS to converge sharply. L-BFGS is unusually effective here because the problem is **full-batch and deterministic** — the collocation points can be held fixed, so there is no minibatch noise, and quasi-Newton methods work exactly as their theory predicts ([2.3](/module/?id=convex-optimization) §5). This is one of the few settings in modern deep learning where L-BFGS beats Adam decisively."
             },
             {
               "p": "**Adaptive collocation.** Resample points where the residual is largest (RAR: residual-based adaptive refinement), concentrating effort where the solution is hard. The analogue of mesh refinement, and it helps substantially on problems with localized features."
@@ -39828,7 +39828,7 @@
                   },
                   {
                     "list": [
-                      "**Finite differences** on the network introduce truncation error $O(h^2)$ and roundoff $O(\\epsilon/h^2)$ for second derivatives, so the achievable accuracy is limited to about $\\epsilon^{1/2}\\approx10^{-8}$ even with an optimal $h$ ([1.7 MA4](/module/?id=matrix-calculus)). They also require a grid, defeating the mesh-free property.",
+                      "**Finite differences** on the network introduce truncation error $O(h^2)$ and roundoff $O(\\epsilon/h^2)$ for second derivatives, so the achievable accuracy is limited to about $\\epsilon^{1/2}\\approx10^{-8}$ even with an optimal $h$ ([1.7](/module/?id=matrix-calculus)). They also require a grid, defeating the mesh-free property.",
                       "**Symbolic differentiation** of a deep network produces an expression that grows exponentially with depth."
                     ]
                   },
@@ -39963,9 +39963,9 @@
           "blocks": [
             {
               "list": [
-                "[3.24 XT1](/module/?id=physics-informed-neural-networks): PDE residuals, and the one-problem-at-a-time limitation this addresses.",
-                "[1.7 MA4](/module/?id=matrix-calculus): partial derivatives and the chain rule.",
-                "[1.28 CV1](/module/?id=convolutional-neural-networks): convolution and its frequency-domain equivalent."
+                "[3.24](/module/?id=physics-informed-neural-networks): PDE residuals, and the one-problem-at-a-time limitation this addresses.",
+                "[1.7](/module/?id=matrix-calculus): partial derivatives and the chain rule.",
+                "[1.28](/module/?id=convolutional-neural-networks): convolution and its frequency-domain equivalent."
               ]
             }
           ]
@@ -40065,7 +40065,7 @@
               "p": "**Physics-informed neural operators** combine both, adding a PDE residual to the operator's training loss, which reduces the data requirement — sometimes to zero for the residual-only case, at the cost of inheriting the PINN's optimization difficulties."
             },
             {
-              "p": "**Graph neural operators** replace the FFT with message passing on a mesh, which handles irregular geometries the FNO's uniform grid cannot ([4.13 XT4](/module/?id=message-passing-neural-networks)). **Transformer-based operators** use attention as the global kernel, trading the FFT's speed for flexibility."
+              "p": "**Graph neural operators** replace the FFT with message passing on a mesh, which handles irregular geometries the FNO's uniform grid cannot ([4.13](/module/?id=message-passing-neural-networks)). **Transformer-based operators** use attention as the global kernel, trading the FFT's speed for flexibility."
             },
             {
               "p": "**The honest limits.** Neural operators interpolate within the distribution of training instances and extrapolate poorly outside it — a model trained on Reynolds numbers up to 1000 should not be trusted at 5000. They provide no error bound, unlike a classical solver with a convergence guarantee. And they inherit the resolution limits of their truncation, so fine-scale phenomena absent from the training data will be absent from the predictions."
@@ -40529,7 +40529,7 @@
           "title": "Overview",
           "blocks": [
             {
-              "p": "Empirical risk minimization ([1.11 ML2](/module/?id=linear-regression) §1) minimizes training error and hopes test error follows. Statistical learning theory is the study of when that hope is justified, and it produces a specific shape of answer:"
+              "p": "Empirical risk minimization ([1.11](/module/?id=linear-regression) §1) minimizes training error and hopes test error follows. Statistical learning theory is the study of when that hope is justified, and it produces a specific shape of answer:"
             },
             {
               "tex": "\\text{test error} \\le \\text{train error} + \\text{complexity penalty}."
@@ -40545,9 +40545,9 @@
           "blocks": [
             {
               "list": [
-                "[1.8 PS1](/module/?id=probability): expectation, variance, independence, concentration.",
-                "[1.9 PS2](/module/?id=statistics-sampling): estimators, confidence intervals, multiple comparisons.",
-                "[1.14 ML5](/module/?id=bias-variance-and-model-selection): ERM, bias–variance, cross-validation."
+                "[1.8](/module/?id=probability): expectation, variance, independence, concentration.",
+                "[1.9](/module/?id=statistics-sampling): estimators, confidence intervals, multiple comparisons.",
+                "[1.14](/module/?id=bias-variance-and-model-selection): ERM, bias–variance, cross-validation."
               ]
             }
           ]
@@ -40607,7 +40607,7 @@
               "tex": "|\\hat R_n(h)-R(h)| \\le \\sqrt{\\frac{\\ln(2/\\delta)}{2n}} ."
             },
             {
-              "p": "**But this is not enough.** ERM chooses $\\hat h$ *after* seeing the data, so $\\hat h$ depends on the sample and the indicators are no longer independent of the choice. The bound does not apply to the selected hypothesis — the same selection effect as multiple comparisons in [1.9 PS2](/module/?id=statistics-sampling)."
+              "p": "**But this is not enough.** ERM chooses $\\hat h$ *after* seeing the data, so $\\hat h$ depends on the sample and the indicators are no longer independent of the choice. The bound does not apply to the selected hypothesis — the same selection effect as multiple comparisons in [1.9](/module/?id=statistics-sampling)."
             },
             {
               "heading": "3. Finite hypothesis classes",
@@ -40736,7 +40736,7 @@
               "p": "**What it does not mean.** It does not say all algorithms are equally good *in practice*, because we do not face a uniform distribution over all functions. Real-world targets are smooth, compositional, hierarchical, and translation-invariant, and algorithms encoding those assumptions do better on them. NFL says the bias must exist; it says nothing about whether a particular bias is well matched to reality."
             },
             {
-              "p": "**Concretely:** a CNN's locality and translation equivariance ([1.28 CV1](/module/?id=convolutional-neural-networks) §2) are an inductive bias. They make it better on images and worse on data with no spatial structure. That trade is required, not incidental."
+              "p": "**Concretely:** a CNN's locality and translation equivariance ([1.28](/module/?id=convolutional-neural-networks) §2) are an inductive bias. They make it better on images and worse on data with no spatial structure. That trade is required, not incidental."
             },
             {
               "heading": "7. What this does not explain",
@@ -40746,7 +40746,7 @@
               "p": "Everything above measures the *hypothesis class*. Deep networks break that framing entirely: a network with more parameters than training examples can fit random labels perfectly, so its VC dimension exceeds the sample size and the bound of §5 exceeds 1 — a vacuous statement about a probability. Yet the same network generalizes."
             },
             {
-              "p": "That failure, and the modern replacements for it, are [4.2 PS5](/module/?id=rademacher-complexity-and-generalization)."
+              "p": "That failure, and the modern replacements for it, are [4.2](/module/?id=rademacher-complexity-and-generalization)."
             }
           ]
         },
@@ -41177,9 +41177,9 @@
           "blocks": [
             {
               "list": [
-                "[4.1 PS4](/module/?id=pac-learning-and-vc-dimension): PAC bounds, VC dimension, and the framework being extended.",
-                "[1.15 ML6](/module/?id=support-vector-machines): margins, which the margin bound formalizes.",
-                "[2.4 DL7](/module/?id=stochastic-and-nonconvex-optimization): flat minima and implicit bias, which the modern bounds measure."
+                "[4.1](/module/?id=pac-learning-and-vc-dimension): PAC bounds, VC dimension, and the framework being extended.",
+                "[1.15](/module/?id=support-vector-machines): margins, which the margin bound formalizes.",
+                "[2.4](/module/?id=stochastic-and-nonconvex-optimization): flat minima and implicit bias, which the modern bounds measure."
               ]
             }
           ]
@@ -41246,7 +41246,7 @@
             },
             {
               "list": [
-                "A **large-margin** classifier generalizes well even from a rich class. This is the theoretical justification for SVMs ([1.15 ML6](/module/?id=support-vector-machines) §2): maximizing the margin directly minimizes the bound.",
+                "A **large-margin** classifier generalizes well even from a rich class. This is the theoretical justification for SVMs ([1.15](/module/?id=support-vector-machines) §2): maximizing the margin directly minimizes the bound.",
                 "It explains why an overparameterized network can generalize: what matters is how confidently it separates the data, not how many weights it has.",
                 "For linear separators with margin $\\gamma$ and data in a ball of radius $R$, the effective dimension is $\\min(d, R^2/\\gamma^2)$ — **independent of the ambient dimension** when the margin is large. That is why kernel methods work in infinite-dimensional feature spaces."
               ]
@@ -41283,7 +41283,7 @@
             },
             {
               "list": [
-                "**Classical regime:** error falls, then rises — the U-shaped bias–variance curve of [1.14 ML5](/module/?id=bias-variance-and-model-selection) §2.",
+                "**Classical regime:** error falls, then rises — the U-shaped bias–variance curve of [1.14](/module/?id=bias-variance-and-model-selection) §2.",
                 "**Interpolation threshold** at roughly $\\#\\text{parameters} = \\#\\text{samples}$: test error **peaks**, because there is exactly one interpolating solution and it is forced to be wild.",
                 "**Overparameterized regime:** error falls **again**, often below the classical minimum."
               ]
@@ -41309,7 +41309,7 @@
               "tex": "\\mathbb{E}_{h\\sim Q}[R(h)] \\le \\mathbb{E}_{h\\sim Q}[\\hat R_n(h)] + \\sqrt{\\frac{D_{\\text{KL}}(Q\\Vert P)+\\ln\\frac{2\\sqrt n}{\\delta}}{2(n-1)}} ."
             },
             {
-              "p": "With $Q$ a Gaussian around the found weights, this yields the **only non-vacuous bounds** currently known for real networks (Dziugaite and Roy). The intuition it captures: a solution in a *flat* basin tolerates a wide $Q$, giving a small KL to the prior, hence a small bound. That is a formalization of why flat minima generalize ([2.4 DL7](/module/?id=stochastic-and-nonconvex-optimization) §5)."
+              "p": "With $Q$ a Gaussian around the found weights, this yields the **only non-vacuous bounds** currently known for real networks (Dziugaite and Roy). The intuition it captures: a solution in a *flat* basin tolerates a wide $Q$, giving a small KL to the prior, hence a small bound. That is a formalization of why flat minima generalize ([2.4](/module/?id=stochastic-and-nonconvex-optimization) §5)."
             },
             {
               "list": [
@@ -41544,7 +41544,7 @@
               "tex": "R(A) \\le 0 + 0.1265 + 0.1288 = 0.2553, \\qquad R(B) \\le 0 + 6.325 + 0.129 > 1 \\text{ (vacuous)} ."
             },
             {
-              "p": "**Same class, same training error, same parameter count — and a 50× difference in the guarantee, entirely from the margin.** This is why maximizing the margin is the SVM's objective ([1.15 ML6](/module/?id=support-vector-machines) §2), and why margin distributions are the standard modern lens on why deep networks generalize."
+              "p": "**Same class, same training error, same parameter count — and a 50× difference in the guarantee, entirely from the margin.** This is why maximizing the margin is the SVM's objective ([1.15](/module/?id=support-vector-machines) §2), and why margin distributions are the standard modern lens on why deep networks generalize."
             },
             {
               "p": "**Effective dimension.** For A, $R^2/\\gamma^2 = 1/0.25 = 4$; for B, $1/0.0001 = 10{,}000$. In an ambient dimension of, say, 5000, classifier A behaves as if it lived in **4 dimensions** while B is limited by the ambient 5000. That independence from the ambient dimension is what makes kernel methods in infinite-dimensional spaces sensible."
@@ -41803,9 +41803,9 @@
           "blocks": [
             {
               "list": [
-                "[1.8 PS1](/module/?id=probability): expectation, conditional probability, Markov chains.",
-                "[2.3 DL6](/module/?id=convex-optimization): fixed points and contraction mappings.",
-                "[1.5 MA2](/module/?id=matrices-eigenvalues): linear systems, for policy evaluation."
+                "[1.8](/module/?id=probability): expectation, conditional probability, Markov chains.",
+                "[2.3](/module/?id=convex-optimization): fixed points and contraction mappings.",
+                "[1.5](/module/?id=matrices-eigenvalues): linear systems, for policy evaluation."
               ]
             }
           ]
@@ -41910,7 +41910,7 @@
               "p": "**Policy iteration** alternates policy evaluation (solve the linear system for $V^\\pi$) with greedy policy improvement; it converges in finitely many iterations because there are finitely many policies and each is strictly better. Evaluation costs $O(|\\mathcal{S}|^3)$ if solved exactly, or a few sweeps if solved iteratively (**modified policy iteration**, the practical compromise)."
             },
             {
-              "p": "**Which to use.** Policy iteration usually needs far fewer iterations — often under ten — but each is more expensive. Value iteration is simpler and is what the model-free algorithms of [4.4 RF2](/module/?id=temporal-difference-learning) generalize."
+              "p": "**Which to use.** Policy iteration usually needs far fewer iterations — often under ten — but each is more expensive. Value iteration is simpler and is what the model-free algorithms of [4.4](/module/?id=temporal-difference-learning) generalize."
             },
             {
               "p": "**The policy improvement theorem** is what makes policy iteration work: if $\\pi'$ is greedy with respect to $V^\\pi$, then $V^{\\pi'}(s)\\ge V^\\pi(s)$ for every $s$, with strict improvement somewhere unless $\\pi$ is already optimal. Monotone improvement over a finite set terminates."
@@ -41920,7 +41920,7 @@
               "level": 3
             },
             {
-              "p": "Everything above assumes you **know** $P$ and $R$. That is the planning problem, and it is solved. Reinforcement learning proper begins when you do not: the agent must estimate values from experience, which is [4.4 RF2](/module/?id=temporal-difference-learning), and then handle state spaces too large to enumerate, which is [4.5 RF3](/module/?id=deep-q-networks)."
+              "p": "Everything above assumes you **know** $P$ and $R$. That is the planning problem, and it is solved. Reinforcement learning proper begins when you do not: the agent must estimate values from experience, which is [4.4](/module/?id=temporal-difference-learning), and then handle state spaces too large to enumerate, which is [4.5](/module/?id=deep-q-networks)."
             },
             {
               "p": "The other assumption worth naming is that a **scalar reward** captures what you want. Specifying it correctly is the hardest part of applying RL in practice — reward hacking, where the agent maximizes the stated objective in a way that defeats its purpose, is the standard failure and has no formal solution."
@@ -42058,7 +42058,7 @@
                   "V, pi, iters = value_iteration(P, R, gamma=0.99)",
                   "",
                   "# Most real environments do NOT expose P and R -- which is where model-free",
-                  "# methods start (4.4 RF2). Check before assuming you can plan.",
+                  "# methods start (4.4). Check before assuming you can plan.",
                   "hasattr(env.unwrapped, \"P\")"
                 ]
               }
@@ -42294,13 +42294,13 @@
                   },
                   {
                     "olist": [
-                      "**The state space is too large to enumerate.** Chess has $10^{47}$ states; a camera image has $256^{3\\times224\\times224}$. A sweep over all states is impossible regardless of whether $P$ is known, which forces function approximation ([4.5 RF3](/module/?id=deep-q-networks)).",
+                      "**The state space is too large to enumerate.** Chess has $10^{47}$ states; a camera image has $256^{3\\times224\\times224}$. A sweep over all states is impossible regardless of whether $P$ is known, which forces function approximation ([4.5](/module/?id=deep-q-networks)).",
                       "**Experience is expensive.** A robot cannot try every action from every state, so the agent must decide *what to try* — the exploration problem, which planning does not have because a model can be queried freely.",
                       "**Data is on-policy by default.** The agent generates its own training distribution, and that distribution shifts as it improves — a feedback loop with no analogue in supervised learning."
                     ]
                   },
                   {
-                    "p": "**What survives from this module.** Everything, structurally. TD learning ([4.4 RF2](/module/?id=temporal-difference-learning)) is value iteration with the expectation replaced by a sample; Q-learning is the optimality operator applied to one transition at a time; and the contraction argument is what underlies their convergence proofs in the tabular case. The formalism does not change — only the access to it does."
+                    "p": "**What survives from this module.** Everything, structurally. TD learning ([4.4](/module/?id=temporal-difference-learning)) is value iteration with the expectation replaced by a sample; Q-learning is the optimality operator applied to one transition at a time; and the contraction argument is what underlies their convergence proofs in the tabular case. The formalism does not change — only the access to it does."
                   }
                 ]
               }
@@ -42337,9 +42337,9 @@
           "blocks": [
             {
               "list": [
-                "[4.3 RF1](/module/?id=markov-decision-processes): value functions, the Bellman equations, and the contraction argument.",
-                "[1.14 ML5](/module/?id=bias-variance-and-model-selection): the bias–variance trade-off, which TD versus MC is an instance of.",
-                "[2.4 DL7](/module/?id=stochastic-and-nonconvex-optimization): stochastic approximation and step-size conditions."
+                "[4.3](/module/?id=markov-decision-processes): value functions, the Bellman equations, and the contraction argument.",
+                "[1.14](/module/?id=bias-variance-and-model-selection): the bias–variance trade-off, which TD versus MC is an instance of.",
+                "[2.4](/module/?id=stochastic-and-nonconvex-optimization): stochastic approximation and step-size conditions."
               ]
             }
           ]
@@ -42387,7 +42387,7 @@
               "p": "**Which wins.** TD usually, and by a lot. The bias vanishes as the estimates improve, while the variance reduction is permanent — and TD can learn from incomplete episodes, which matters in continuing tasks."
             },
             {
-              "p": "**Convergence.** For tabular TD(0) with a fixed policy and step sizes satisfying the Robbins–Monro conditions ($\\sum\\alpha_t = \\infty$, $\\sum\\alpha_t^2<\\infty$, [2.4 DL7](/module/?id=stochastic-and-nonconvex-optimization) §3), $V\\to V^\\pi$ with probability 1. The proof is a stochastic-approximation argument on top of the contraction of [4.3 RF1](/module/?id=markov-decision-processes)."
+              "p": "**Convergence.** For tabular TD(0) with a fixed policy and step sizes satisfying the Robbins–Monro conditions ($\\sum\\alpha_t = \\infty$, $\\sum\\alpha_t^2<\\infty$, [2.4](/module/?id=stochastic-and-nonconvex-optimization) §3), $V\\to V^\\pi$ with probability 1. The proof is a stochastic-approximation argument on top of the contraction of [4.3](/module/?id=markov-decision-processes)."
             },
             {
               "heading": "3. SARSA and Q-learning",
@@ -42449,7 +42449,7 @@
               ]
             },
             {
-              "p": "The deep-RL versions — count-based bonuses, curiosity, random network distillation — are covered in [4.5 RF3](/module/?id=deep-q-networks)."
+              "p": "The deep-RL versions — count-based bonuses, curiosity, random network distillation — are covered in [4.5](/module/?id=deep-q-networks)."
             },
             {
               "heading": "6. Maximization bias",
@@ -42905,9 +42905,9 @@
           "blocks": [
             {
               "list": [
-                "[4.4 RF2](/module/?id=temporal-difference-learning): Q-learning, off-policy learning, and maximization bias.",
-                "[1.28 CV1](/module/?id=convolutional-neural-networks): the convolutional network that reads the pixels.",
-                "[1.26 DL4](/module/?id=regularization): why correlated samples break SGD."
+                "[4.4](/module/?id=temporal-difference-learning): Q-learning, off-policy learning, and maximization bias.",
+                "[1.28](/module/?id=convolutional-neural-networks): the convolutional network that reads the pixels.",
+                "[1.26](/module/?id=regularization): why correlated samples break SGD."
               ]
             }
           ]
@@ -42927,7 +42927,7 @@
               "olist": [
                 "**Correlated samples.** Consecutive transitions are highly correlated, violating the i.i.d. assumption behind SGD. **Fix: a replay buffer** — store transitions and sample uniformly. Only valid because Q-learning is off-policy.",
                 "**A moving target.** The target $r+\\gamma\\max_{a'}Q_\\theta(s',a')$ uses the same parameters being updated, so chasing it is unstable. **Fix: a target network** $Q_{\\theta^-}$, a periodically-copied snapshot.",
-                "**Overestimation.** The maximization bias of [4.4 RF2](/module/?id=temporal-difference-learning) §6. **Fix: double DQN**, $r + \\gamma Q_{\\theta^-}(s',\\arg\\max_{a'}Q_\\theta(s',a'))$ — the online network selects, the target network evaluates."
+                "**Overestimation.** The maximization bias of [4.4](/module/?id=temporal-difference-learning) §6. **Fix: double DQN**, $r + \\gamma Q_{\\theta^-}(s',\\arg\\max_{a'}Q_\\theta(s',a'))$ — the online network selects, the target network evaluates."
               ]
             },
             {
@@ -43490,9 +43490,9 @@
           "blocks": [
             {
               "list": [
-                "[4.3 RF1](/module/?id=markov-decision-processes): value functions and the advantage.",
-                "[4.5 RF3](/module/?id=deep-q-networks): the value-based alternative these are contrasted with.",
-                "[2.4 DL7](/module/?id=stochastic-and-nonconvex-optimization): variance of stochastic gradient estimators."
+                "[4.3](/module/?id=markov-decision-processes): value functions and the advantage.",
+                "[4.5](/module/?id=deep-q-networks): the value-based alternative these are contrasted with.",
+                "[2.4](/module/?id=stochastic-and-nonconvex-optimization): variance of stochastic gradient estimators."
               ]
             }
           ]
@@ -44113,7 +44113,7 @@
                     "p": "**(b) Real robot arm → SAC.** Two requirements decide it. Continuous 7-dimensional actions rule out value-based argmax methods entirely. And physical interaction is expensive — perhaps one step per second — so the method must be **off-policy** and reuse every transition. SAC is off-policy, sample-efficient, and its entropy objective makes it unusually robust to hyperparameters, which matters when each run costs days. TD3 is the main alternative."
                   },
                   {
-                    "p": "**(c) Language model preferences → PPO** (or DPO, which removes RL altogether). The action space is the vocabulary at each step, the \"episode\" is one response, and the reward comes from a learned preference model. PPO's KL constraint to the reference policy is essential here — it is what prevents reward hacking, where the policy finds gibberish that the reward model scores highly. This is [4.7 RF5](/module/?id=rlhf-and-preference-optimization)."
+                    "p": "**(c) Language model preferences → PPO** (or DPO, which removes RL altogether). The action space is the vocabulary at each step, the \"episode\" is one response, and the reward comes from a learned preference model. PPO's KL constraint to the reference policy is essential here — it is what prevents reward hacking, where the policy finds gibberish that the reward model scores highly. This is [4.7](/module/?id=rlhf-and-preference-optimization)."
                   },
                   {
                     "p": "**(d) Continuous control, tight wall clock → PPO.** Samples are cheap in simulation and can be collected from hundreds of parallel environments; what is scarce is wall-clock time and tuning effort. PPO's on-policy inefficiency is irrelevant when you can run 512 environments at once, and its robustness means it works at the first attempt. SAC would need fewer environment steps and more wall-clock time per step, which is the wrong trade here."
@@ -44153,9 +44153,9 @@
           "blocks": [
             {
               "list": [
-                "[4.6 RF4](/module/?id=policy-gradient-methods): PPO, the clipped objective, and the KL constraint.",
-                "[3.7 NL7](/module/?id=fine-tuning-and-adaptation): supervised fine-tuning, which is the pipeline's first stage.",
-                "[3.15 PS3](/module/?id=information-theory): KL divergence and its asymmetry."
+                "[4.6](/module/?id=policy-gradient-methods): PPO, the clipped objective, and the KL constraint.",
+                "[3.7](/module/?id=fine-tuning-and-adaptation): supervised fine-tuning, which is the pipeline's first stage.",
+                "[3.15](/module/?id=information-theory): KL divergence and its asymmetry."
               ]
             }
           ]
@@ -44761,9 +44761,9 @@
           "blocks": [
             {
               "list": [
-                "[2.13 TF1](/module/?id=attention-mechanisms): attention and the cost table.",
-                "[1.16 ML7](/module/?id=kernel-methods): kernels, feature maps, and the RBF kernel's infinite dimension.",
-                "[3.12 TF6](/module/?id=flash-attention): the exact baseline these methods must beat."
+                "[2.13](/module/?id=attention-mechanisms): attention and the cost table.",
+                "[1.16](/module/?id=kernel-methods): kernels, feature maps, and the RBF kernel's infinite dimension.",
+                "[3.12](/module/?id=flash-attention): the exact baseline these methods must beat."
               ]
             }
           ]
@@ -44811,13 +44811,13 @@
               "tex": "S_i = S_{i-1} + \\phi(k_i)v_i^\\top, \\qquad z_i = z_{i-1} + \\phi(k_i), \\qquad \\text{out}_i = \\frac{\\phi(q_i)^\\top S_i}{\\phi(q_i)^\\top z_i} ."
             },
             {
-              "p": "**The state is a fixed-size $d'\\times d_v$ matrix**, independent of sequence length. Generation is $O(1)$ per token with $O(1)$ memory — no KV cache at all. Compare a transformer's $O(n)$ per token and $O(n)$ cache ([3.11 TF5](/module/?id=kv-cache-and-attention-variants) §1). At $n = 100{,}000$ that is a transformative difference in serving cost."
+              "p": "**The state is a fixed-size $d'\\times d_v$ matrix**, independent of sequence length. Generation is $O(1)$ per token with $O(1)$ memory — no KV cache at all. Compare a transformer's $O(n)$ per token and $O(n)$ cache ([3.11](/module/?id=kv-cache-and-attention-variants) §1). At $n = 100{,}000$ that is a transformative difference in serving cost."
             },
             {
               "p": "**Feature maps.** Katharopoulos et al. used $\\phi(x) = \\text{elu}(x)+1$, which is simple and positive (needed to keep the denominator from vanishing). Others use $\\text{ReLU}$ or learned maps."
             },
             {
-              "p": "**The trade this makes explicit.** A transformer's cache grows without bound and can therefore retrieve anything it has seen. A linear-attention state is a fixed matrix, so the past is *compressed* into $d'\\times d_v$ numbers and information must be discarded. That is the same trade an RNN makes ([3.3 NL3](/module/?id=recurrent-neural-networks) §1), and the same reason it fails on precise recall."
+              "p": "**The trade this makes explicit.** A transformer's cache grows without bound and can therefore retrieve anything it has seen. A linear-attention state is a fixed matrix, so the past is *compressed* into $d'\\times d_v$ numbers and information must be discarded. That is the same trade an RNN makes ([3.3](/module/?id=recurrent-neural-networks) §1), and the same reason it fails on precise recall."
             },
             {
               "heading": "3. Why exact linearization is impossible",
@@ -44839,7 +44839,7 @@
               "p": "Suppose for contradiction that $\\exp(q^\\top k) = \\phi(q)^\\top\\phi(k)$ with $\\phi:\\mathbb{R}^d\\to\\mathbb{R}^D$ finite. Then for any $n$ points, the Gram matrix $K_{ij} = \\exp(q_i^\\top q_j)$ would have rank at most $D$. But the exponential kernel is strictly positive definite: for distinct points its Gram matrix has **full rank** $n$, for every $n$. Taking $n > D$ gives a contradiction. $\\blacksquare$"
             },
             {
-              "p": "This is the same fact as the RBF kernel's infinite-dimensional feature map ([1.16 ML7](/module/?id=kernel-methods) §3) — and it means every linear-attention method is **necessarily an approximation**, not a reformulation."
+              "p": "This is the same fact as the RBF kernel's infinite-dimensional feature map ([1.16](/module/?id=kernel-methods) §3) — and it means every linear-attention method is **necessarily an approximation**, not a reformulation."
             },
             {
               "heading": "4. Performer and random features",
@@ -44874,7 +44874,7 @@
               "level": 3
             },
             {
-              "p": "The attention distribution is no longer a softmax, so it cannot be sharp. A softmax can put 99% of its mass on one position; linear attention's implicit distribution is much flatter, so precise retrieval — \"find the token that said X\" — degrades badly. This is the concrete reason linear attention underperforms on tasks needing exact recall, and induction heads ([3.14 TF8](/module/?id=sparse-and-long-context-attention) §4) are exactly such a task."
+              "p": "The attention distribution is no longer a softmax, so it cannot be sharp. A softmax can put 99% of its mass on one position; linear attention's implicit distribution is much flatter, so precise retrieval — \"find the token that said X\" — degrades badly. This is the concrete reason linear attention underperforms on tasks needing exact recall, and induction heads ([3.14](/module/?id=sparse-and-long-context-attention) §4) are exactly such a task."
             },
             {
               "p": "The mechanism is a rank bound. With a $d'$-dimensional feature map, the implicit attention matrix $\\phi(Q)\\phi(K)^\\top$ has rank at most $d'$. A one-hot attention pattern — every query attending to a different single key — is a permutation matrix of rank $n$. So for $n > d'$ the pattern is not representable, and the model must blur."
@@ -44892,7 +44892,7 @@
             {
               "list": [
                 "**RetNet** adds an exponential decay to the state update, $S_i = \\gamma S_{i-1} + \\phi(k_i)v_i^\\top$, giving three equivalent forms (recurrent, parallel, chunked) and a controllable memory horizon.",
-                "**GLA and gated variants** make the decay input-dependent, which is the selectivity that [4.10 XT3](/module/?id=state-space-models) shows to be essential.",
+                "**GLA and gated variants** make the decay input-dependent, which is the selectivity that [4.10](/module/?id=state-space-models) shows to be essential.",
                 "**DeltaNet** replaces the additive state update with a delta rule that can *overwrite* rather than only accumulate, which fixes a specific capacity failure of the additive form."
               ]
             },
@@ -45085,7 +45085,7 @@
               "p": "The true attention matrix is a $1024\\times1024$ permutation matrix, of **rank 1024**. Linear attention's implicit matrix is $\\phi(Q)\\phi(K)^\\top$ with $\\phi(Q)\\in\\mathbb{R}^{1024\\times64}$, so its rank is at most **64**."
             },
             {
-              "p": "By Eckart–Young ([2.1 MA5](/module/?id=singular-value-decomposition) §3), the best rank-64 approximation to a $1024\\times1024$ permutation matrix has Frobenius error"
+              "p": "By Eckart–Young ([2.1](/module/?id=singular-value-decomposition) §3), the best rank-64 approximation to a $1024\\times1024$ permutation matrix has Frobenius error"
             },
             {
               "tex": "\\sqrt{\\sum_{i>64}\\sigma_i^2} = \\sqrt{1024-64} = 31.0"
@@ -45294,9 +45294,9 @@
           "blocks": [
             {
               "list": [
-                "[4.8 TF9](/module/?id=linear-attention): the other family of approximations, and the exactness distinction.",
-                "[2.1 MA5](/module/?id=singular-value-decomposition): low-rank approximation, Eckart–Young, and the Nyström method.",
-                "[3.12 TF6](/module/?id=flash-attention): the exact baseline that redefined the comparison."
+                "[4.8](/module/?id=linear-attention): the other family of approximations, and the exactness distinction.",
+                "[2.1](/module/?id=singular-value-decomposition): low-rank approximation, Eckart–Young, and the Nyström method.",
+                "[3.12](/module/?id=flash-attention): the exact baseline that redefined the comparison."
               ]
             }
           ]
@@ -45350,7 +45350,7 @@
               "p": "The pseudo-inverse $A_{kk}^{+}$ is computed by an iterative method, since it is only $m\\times m$."
             },
             {
-              "p": "**What landmarks buy over a learned projection.** The landmarks are computed *from the input* at each forward pass, so nothing is tied to a fixed $n$, and the approximation adapts to the actual content rather than to a projection learned once during training. That is also the classical Nyström method's advantage in kernel approximation ([1.16 ML7](/module/?id=kernel-methods) §7), and it is the same mathematics."
+              "p": "**What landmarks buy over a learned projection.** The landmarks are computed *from the input* at each forward pass, so nothing is tied to a fixed $n$, and the approximation adapts to the actual content rather than to a projection learned once during training. That is also the classical Nyström method's advantage in kernel approximation ([1.16](/module/?id=kernel-methods) §7), and it is the same mathematics."
             },
             {
               "heading": "3. Hashing and other families",
@@ -45370,7 +45370,7 @@
             },
             {
               "list": [
-                "**Longformer / BigBird** are sparse patterns rather than approximations of the full matrix — covered in [3.14 TF8](/module/?id=sparse-and-long-context-attention) §1.",
+                "**Longformer / BigBird** are sparse patterns rather than approximations of the full matrix — covered in [3.14](/module/?id=sparse-and-long-context-attention) §1.",
                 "**Synthesizer** dispenses with content-based attention entirely, learning the attention weights as parameters. Surprisingly competitive on some tasks, which says something uncomfortable about how much of attention is content-dependent.",
                 "**Clustered attention** groups queries by similarity and computes one attention row per cluster — the dual of Reformer's key-side bucketing."
               ]
@@ -45398,7 +45398,7 @@
               "level": 3
             },
             {
-              "p": "The efficient-attention literature was competing against a *naive* $O(n^2)$ implementation that materializes the score matrix. **FlashAttention** is 2–4× faster and uses $O(n)$ memory, **exactly** ([3.12 TF6](/module/?id=flash-attention))."
+              "p": "The efficient-attention literature was competing against a *naive* $O(n^2)$ implementation that materializes the score matrix. **FlashAttention** is 2–4× faster and uses $O(n)$ memory, **exactly** ([3.12](/module/?id=flash-attention))."
             },
             {
               "p": "So a method that was 2× faster than the naive baseline is now *slower* than the exact one, and it approximates. The memory argument — the original motivation for most of these methods — also evaporated, since FlashAttention's memory is already linear."
@@ -45409,7 +45409,7 @@
             {
               "list": [
                 "**Exact and better-implemented** methods (FlashAttention, PagedAttention) — universally adopted.",
-                "**Architectural changes** rather than attention approximations — state-space models ([4.10 XT3](/module/?id=state-space-models)) and modern linear attention, which change what the model *is* rather than approximating what it was.",
+                "**Architectural changes** rather than attention approximations — state-space models ([4.10](/module/?id=state-space-models)) and modern linear attention, which change what the model *is* rather than approximating what it was.",
                 "**Sparse patterns with a structural justification** — sliding windows in Mistral, which are cheap, causal, and easy to reason about."
               ]
             },
@@ -45585,7 +45585,7 @@
                   "# What is actually used at long context today:",
                   "#   - FlashAttention (exact)",
                   "#   - sliding-window attention (Mistral)",
-                  "#   - state-space / modern linear attention (4.10 XT3)"
+                  "#   - state-space / modern linear attention (4.10)"
                 ]
               }
             },
@@ -45633,7 +45633,7 @@
               }
             },
             {
-              "p": "**The claim is true on average and false where it matters.** The diffuse heads — the majority — are genuinely low rank, which is why the papers' spectral plots look convincing. The previous-token and induction heads are near-permutation matrices of nearly full rank, and those are exactly the heads implementing in-context learning ([3.14 TF8](/module/?id=sparse-and-long-context-attention) §4)."
+              "p": "**The claim is true on average and false where it matters.** The diffuse heads — the majority — are genuinely low rank, which is why the papers' spectral plots look convincing. The previous-token and induction heads are near-permutation matrices of nearly full rank, and those are exactly the heads implementing in-context learning ([3.14](/module/?id=sparse-and-long-context-attention) §4)."
             },
             {
               "p": "A rank-64 approximation therefore preserves most of the model and destroys a specific capability, which perplexity barely registers and an induction probe reveals immediately."
@@ -45645,7 +45645,7 @@
               "tex": "\\frac{\\sqrt{\\sum_{i>64}\\sigma_i^2}}{\\sqrt{\\sum_i\\sigma_i^2}} = \\sqrt{1 - 0.19} = 0.90 ."
             },
             {
-              "p": "**Ninety per cent of the matrix is unrepresentable at rank 64**, by the optimal approximation ([2.1 MA5](/module/?id=singular-value-decomposition) §3). Linformer's learned projection, Nyström's landmarks, and every other rank-64 scheme are bounded by this — they cannot do better than the SVD, and they all do somewhat worse."
+              "p": "**Ninety per cent of the matrix is unrepresentable at rank 64**, by the optimal approximation ([2.1](/module/?id=singular-value-decomposition) §3). Linformer's learned projection, Nyström's landmarks, and every other rank-64 scheme are bounded by this — they cannot do better than the SVD, and they all do somewhat worse."
             },
             {
               "p": "That single calculation, which costs one forward pass, would have predicted the failure of an entire literature on retrieval-heavy tasks."
@@ -45933,9 +45933,9 @@
           "blocks": [
             {
               "list": [
-                "[3.3 NL3](/module/?id=recurrent-neural-networks): the RNN's vanishing gradients and its parallelism problem.",
-                "[4.8 TF9](/module/?id=linear-attention): the fixed-size-state idea, in its attention form.",
-                "[3.12 TF6](/module/?id=flash-attention): the memory-hierarchy reasoning Mamba's kernel reuses."
+                "[3.3](/module/?id=recurrent-neural-networks): the RNN's vanishing gradients and its parallelism problem.",
+                "[4.8](/module/?id=linear-attention): the fixed-size-state idea, in its attention form.",
+                "[3.12](/module/?id=flash-attention): the memory-hierarchy reasoning Mamba's kernel reuses."
               ]
             }
           ]
@@ -45983,7 +45983,7 @@
               ]
             },
             {
-              "p": "**This resolves the RNN's fundamental problem.** An RNN is fast at inference and unparallelizable at training ([3.3 NL3](/module/?id=recurrent-neural-networks) §2); a transformer is parallel at training and expensive at inference. A state-space model gets both, because linearity lets the recurrence be rewritten as a convolution."
+              "p": "**This resolves the RNN's fundamental problem.** An RNN is fast at inference and unparallelizable at training ([3.3](/module/?id=recurrent-neural-networks) §2); a transformer is parallel at training and expensive at inference. A state-space model gets both, because linearity lets the recurrence be rewritten as a convolution."
             },
             {
               "p": "**Why linearity is essential.** A nonlinear recurrence $h_t = \\sigma(Ah_{t-1}+Bx_t)$ cannot be unrolled into a fixed kernel, because $\\sigma$ does not commute with the sum — every term would depend on all the previous ones through the nonlinearity. Linearity is what buys the parallel form, and the model recovers expressiveness by stacking linear SSM layers with pointwise nonlinearities between them."
@@ -46018,10 +46018,10 @@
               "tex": "B_t = \\text{Linear}_B(x_t), \\qquad C_t = \\text{Linear}_C(x_t), \\qquad \\Delta_t = \\text{softplus}\\big(\\text{Linear}_\\Delta(x_t)\\big)."
             },
             {
-              "p": "Now the model gates content-dependently, which is what attention does. Reading the parameters: $\\Delta_t$ large means \"this token matters, update the state substantially\"; $\\Delta_t$ small means \"skip this one\". It is a learned, per-token, per-channel forget gate — the LSTM's idea ([3.4 NL4](/module/?id=lstm-and-gru) §2) in a form that still parallelizes."
+              "p": "Now the model gates content-dependently, which is what attention does. Reading the parameters: $\\Delta_t$ large means \"this token matters, update the state substantially\"; $\\Delta_t$ small means \"skip this one\". It is a learned, per-token, per-channel forget gate — the LSTM's idea ([3.4](/module/?id=lstm-and-gru) §2) in a form that still parallelizes."
             },
             {
-              "p": "**But input-dependent parameters destroy the convolutional view** — the kernel is no longer fixed, so there is no single $\\bar K$ to FFT. Mamba's answer is a hardware-aware **parallel scan**: the recurrence $h_t = \\bar A_th_{t-1}+\\bar B_tx_t$ is an associative operation, so a prefix-scan computes all $h_t$ in $O(\\log n)$ depth with $O(n)$ work. The implementation keeps the state in SRAM and never materializes it in HBM — the same memory-hierarchy insight as FlashAttention ([3.12 TF6](/module/?id=flash-attention) §4)."
+              "p": "**But input-dependent parameters destroy the convolutional view** — the kernel is no longer fixed, so there is no single $\\bar K$ to FFT. Mamba's answer is a hardware-aware **parallel scan**: the recurrence $h_t = \\bar A_th_{t-1}+\\bar B_tx_t$ is an associative operation, so a prefix-scan computes all $h_t$ in $O(\\log n)$ depth with $O(n)$ work. The implementation keeps the state in SRAM and never materializes it in HBM — the same memory-hierarchy insight as FlashAttention ([3.12](/module/?id=flash-attention) §4)."
             },
             {
               "heading": "5. Results and hybrids",
@@ -46328,7 +46328,7 @@
               "p": "The RNN's 16,384-step critical path is what killed it; every other row has depth under 15. That is the entire reason recurrence became viable again."
             },
             {
-              "p": "**Part C — why a random $A$ fails.** Take $\\bar A$ with spectral radius $\\rho = 0.9$. The kernel's $i$-th entry is proportional to $\\rho^i$, so the contribution of a token 100 steps back is $0.9^{100} = 2.7\\times10^{-5}$ — the same exponential forgetting as a vanilla RNN ([3.3 NL3](/module/?id=recurrent-neural-networks) §3)."
+              "p": "**Part C — why a random $A$ fails.** Take $\\bar A$ with spectral radius $\\rho = 0.9$. The kernel's $i$-th entry is proportional to $\\rho^i$, so the contribution of a token 100 steps back is $0.9^{100} = 2.7\\times10^{-5}$ — the same exponential forgetting as a vanilla RNN ([3.3](/module/?id=recurrent-neural-networks) §3)."
             },
             {
               "p": "**HiPPO-LegS** instead sets $A_{nk} = -\\sqrt{(2n+1)(2k+1)}$ for $n>k$ and $-(n+1)$ on the diagonal, derived so that $h_t$ holds the Legendre coefficients of the best polynomial approximation to $x_{0:t}$ under a uniform measure over all of history."
@@ -46457,7 +46457,7 @@
                     "p": "**What S4 lacks.** Its $A$, $B$, $C$, and $\\Delta$ are fixed parameters, identical for every token. So the state's dynamics do not depend on the *content* being processed: filler updates the state exactly as much as a name does. The model cannot decide to remember one thing and discard another."
                   },
                   {
-                    "p": "**Why that is fatal for language.** The **selective copying** task — reproduce a few marked tokens from among random filler — requires exactly that decision, and S4 scores at chance. So does induction (\"having seen A followed by B, predict B after the next A\"), which is the mechanism behind in-context learning ([3.14 TF8](/module/?id=sparse-and-long-context-attention) §4). Attention handles both trivially, because its weights are computed from content."
+                    "p": "**Why that is fatal for language.** The **selective copying** task — reproduce a few marked tokens from among random filler — requires exactly that decision, and S4 scores at chance. So does induction (\"having seen A followed by B, predict B after the next A\"), which is the mechanism behind in-context learning ([3.14](/module/?id=sparse-and-long-context-attention) §4). Attention handles both trivially, because its weights are computed from content."
                   },
                   {
                     "p": "**What Mamba adds.** Make $B$, $C$, and $\\Delta$ functions of the input:"
@@ -46534,9 +46534,9 @@
           "blocks": [
             {
               "list": [
-                "[2.20 RP6](/module/?id=contrastive-learning): InfoNCE, the temperature, and CLIP's construction.",
-                "[3.21 CV5](/module/?id=vision-transformers): ViT patch embeddings, the image tower.",
-                "[2.13 TF1](/module/?id=attention-mechanisms): cross-attention, and what queries reading from keys buys."
+                "[2.20](/module/?id=contrastive-learning): InfoNCE, the temperature, and CLIP's construction.",
+                "[3.21](/module/?id=vision-transformers): ViT patch embeddings, the image tower.",
+                "[2.13](/module/?id=attention-mechanisms): cross-attention, and what queries reading from keys buys."
               ]
             }
           ]
@@ -46583,7 +46583,7 @@
               "p": "The distinction matters because **alignment does not require fusion**. CLIP never lets image and text interact — each is encoded independently and only a dot product joins them. That is what makes it scale to billions of pairs and support precomputed retrieval indices. It is also why CLIP cannot answer \"is the cup to the left of the book?\": the two representations never meet in a way that could compare their internal structure."
             },
             {
-              "p": "Confusing the three is the most common design error in multimodal work. This module covers alignment; fusion and translation are [4.12 RP9](/module/?id=vision-language-models)."
+              "p": "Confusing the three is the most common design error in multimodal work. This module covers alignment; fusion and translation are [4.12](/module/?id=vision-language-models)."
             },
             {
               "heading": "2. Fusion strategies",
@@ -46659,7 +46659,7 @@
               "tex": "\\mathcal{L} = \\tfrac12\\big(\\mathcal{L}_{i\\to t} + \\mathcal{L}_{t\\to i}\\big),"
             },
             {
-              "p": "with a learned temperature parameterized as $\\log(1/\\tau)$ and clipped, to keep it from collapsing ([2.20 RP6](/module/?id=contrastive-learning) §5)."
+              "p": "with a learned temperature parameterized as $\\log(1/\\tau)$ and clipped, to keep it from collapsing ([2.20](/module/?id=contrastive-learning) §5)."
             },
             {
               "p": "The symmetry matters: a one-directional loss lets one encoder degenerate, since only the other side's ranking is constrained."
@@ -46736,7 +46736,7 @@
                   ],
                   [
                     "Anything requiring reasoning over both",
-                    "not alignment — see [4.12 RP9](/module/?id=vision-language-models)"
+                    "not alignment — see [4.12](/module/?id=vision-language-models)"
                   ]
                 ]
               }
@@ -47244,10 +47244,10 @@
           "blocks": [
             {
               "list": [
-                "[4.11 RP8](/module/?id=multimodal-alignment): alignment versus fusion, cross-attention, CLIP as a frozen backbone.",
-                "[2.18 RP4](/module/?id=transfer-learning): freezing, adapters, and LoRA.",
-                "[3.7 NL7](/module/?id=fine-tuning-and-adaptation): instruction tuning.",
-                "[3.19 GM4](/module/?id=diffusion-models), [3.20 GM5](/module/?id=diffusion-sampling-and-guidance): conditioning and classifier-free guidance, for the generation section."
+                "[4.11](/module/?id=multimodal-alignment): alignment versus fusion, cross-attention, CLIP as a frozen backbone.",
+                "[2.18](/module/?id=transfer-learning): freezing, adapters, and LoRA.",
+                "[3.7](/module/?id=fine-tuning-and-adaptation): instruction tuning.",
+                "[3.19](/module/?id=diffusion-models), [3.20](/module/?id=diffusion-sampling-and-guidance): conditioning and classifier-free guidance, for the generation section."
               ]
             }
           ]
@@ -47348,10 +47348,10 @@
               "p": "**Text-to-image, two families.**"
             },
             {
-              "p": "**Autoregressive over discrete codes.** Tokenize the image with a VQ-VAE ([3.16 GM1](/module/?id=generative-model-families) §3), then model the code sequence with a transformer conditioned on text. A $256^2$ image becomes $32\\times32 = 1024$ tokens — a 192× reduction from 196,608 pixels, which is what makes it tractable. DALL·E 1, Parti."
+              "p": "**Autoregressive over discrete codes.** Tokenize the image with a VQ-VAE ([3.16](/module/?id=generative-model-families) §3), then model the code sequence with a transformer conditioned on text. A $256^2$ image becomes $32\\times32 = 1024$ tokens — a 192× reduction from 196,608 pixels, which is what makes it tractable. DALL·E 1, Parti."
             },
             {
-              "p": "**Diffusion with cross-attention conditioning.** Run diffusion in a VAE latent space, inject text by cross-attention at every U-Net block, and use classifier-free guidance for prompt adherence ([3.20 GM5](/module/?id=diffusion-sampling-and-guidance) §3). Stable Diffusion, DALL·E 2/3, Imagen."
+              "p": "**Diffusion with cross-attention conditioning.** Run diffusion in a VAE latent space, inject text by cross-attention at every U-Net block, and use classifier-free guidance for prompt adherence ([3.20](/module/?id=diffusion-sampling-and-guidance) §3). Stable Diffusion, DALL·E 2/3, Imagen."
             },
             {
               "p": "Diffusion won on quality, and the reason is instructive: image tokens have **no canonical order**, so the raster-scan factorization an autoregressive model requires is an arbitrary and unhelpful assumption. Diffusion refines the whole image jointly at every step."
@@ -47370,7 +47370,7 @@
               "p": "The model learns to use one modality and ignore the other, because one is easier or more predictive. A VQA model answering \"what colour is the banana?\" with \"yellow\" without looking at the (blue) banana is using the language prior alone."
             },
             {
-              "p": "**Why it happens.** The language prior is genuinely predictive, so the optimizer finds it first; once the loss is low there is little gradient pressure to learn the harder visual pathway. It is a shortcut in the same sense as a pretext-task shortcut ([2.19 RP5](/module/?id=self-supervised-learning) §5)."
+              "p": "**Why it happens.** The language prior is genuinely predictive, so the optimizer finds it first; once the loss is low there is little gradient pressure to learn the harder visual pathway. It is a shortcut in the same sense as a pretext-task shortcut ([2.19](/module/?id=self-supervised-learning) §5)."
             },
             {
               "p": "**Detection:** ablate one modality at test time. If performance barely drops, that modality was not being used. **This is the single most useful diagnostic in multimodal work** and should be run routinely."
@@ -47433,7 +47433,7 @@
               }
             },
             {
-              "p": "**The default recipe** for a new task with a modest budget: freeze a strong vision encoder (SigLIP or DINOv2) and a strong LLM, train an MLP connector on your data, then instruction-tune the LLM with LoRA ([2.18 RP4](/module/?id=transfer-learning) §5). It is cheap, it works, and it is what almost every open VLM does."
+              "p": "**The default recipe** for a new task with a modest budget: freeze a strong vision encoder (SigLIP or DINOv2) and a strong LLM, train an MLP connector on your data, then instruction-tune the LLM with LoRA ([2.18](/module/?id=transfer-learning) §5). It is cheap, it works, and it is what almost every open VLM does."
             }
           ]
         },
@@ -48010,9 +48010,9 @@
           "blocks": [
             {
               "list": [
-                "[1.28 CV1](/module/?id=convolutional-neural-networks): convolution, receptive fields, inductive bias.",
-                "[2.13 TF1](/module/?id=attention-mechanisms): attention — GAT is attention masked by the adjacency matrix.",
-                "[1.14 ML5](/module/?id=bias-variance-and-model-selection): validation splits and leakage."
+                "[1.28](/module/?id=convolutional-neural-networks): convolution, receptive fields, inductive bias.",
+                "[2.13](/module/?id=attention-mechanisms): attention — GAT is attention masked by the adjacency matrix.",
+                "[1.14](/module/?id=bias-variance-and-model-selection): validation splits and leakage."
               ]
             }
           ]
@@ -48035,7 +48035,7 @@
               "p": "**Permutation invariance is the essential constraint.** A graph has no canonical node ordering, so if $P$ is a permutation matrix the model must satisfy $f(PX, PAP^\\top) = Pf(X,A)$. Any aggregator depending on the *order* of neighbours violates this, which rules out concatenation and RNN-style aggregation without an ordering convention — and forces $\\bigoplus$ to be a function of a **multiset**."
             },
             {
-              "p": "**Receptive field.** After $L$ layers, node $v$'s representation depends on its $L$-hop neighbourhood. Exactly the CNN picture ([1.28 CV1](/module/?id=convolutional-neural-networks) §3), with one crucial difference: the neighbourhood **grows exponentially**. In a graph with average degree $d$ it holds roughly $d^L$ nodes — at $d=10$, $L=4$ reaches 10,000."
+              "p": "**Receptive field.** After $L$ layers, node $v$'s representation depends on its $L$-hop neighbourhood. Exactly the CNN picture ([1.28](/module/?id=convolutional-neural-networks) §3), with one crucial difference: the neighbourhood **grows exponentially**. In a graph with average degree $d$ it holds roughly $d^L$ nodes — at $d=10$, $L=4$ reaches 10,000."
             },
             {
               "heading": "2. GCN",
@@ -48061,7 +48061,7 @@
               ]
             },
             {
-              "p": "The formula is not arbitrary — it is the endpoint of a spectral derivation, given in [4.14 XT5](/module/?id=spectral-graph-networks)."
+              "p": "The formula is not arbitrary — it is the endpoint of a spectral derivation, given in [4.14](/module/?id=spectral-graph-networks)."
             },
             {
               "heading": "3. GraphSAGE",
@@ -48093,7 +48093,7 @@
               "tex": "\\alpha_{vu} = \\frac{\\exp\\big(\\text{LeakyReLU}(a^\\top[Wh_v\\Vert Wh_u])\\big)}{\\sum_{k\\in\\mathcal{N}(v)}\\exp\\big(\\text{LeakyReLU}(a^\\top[Wh_v\\Vert Wh_k])\\big)},\n\\qquad\nh_v' = \\sigma\\Big(\\sum_u\\alpha_{vu}Wh_u\\Big)."
             },
             {
-              "p": "This is [2.13 TF1](/module/?id=attention-mechanisms)'s attention restricted to the graph's edges — **the mask *is* the adjacency matrix**. Multi-head is used for the same reason as in a transformer. Cost is $O(|E|d)$ rather than $O(n^2d)$, so the graph's sparsity is what makes it affordable."
+              "p": "This is [2.13](/module/?id=attention-mechanisms)'s attention restricted to the graph's edges — **the mask *is* the adjacency matrix**. Multi-head is used for the same reason as in a transformer. Cost is $O(|E|d)$ rather than $O(n^2d)$, so the graph's sparsity is what makes it affordable."
             },
             {
               "p": "GAT's advantage over GCN is that the aggregation weights are learned from content rather than fixed by degree, which helps when some neighbours are far more relevant than others."
@@ -48106,7 +48106,7 @@
               "tex": "h_v^{(\\ell+1)} = \\text{MLP}\\Big((1+\\varepsilon)h_v^{(\\ell)} + \\sum_{u\\in\\mathcal{N}(v)}h_u^{(\\ell)}\\Big)."
             },
             {
-              "p": "Designed to be **maximally expressive** among message-passing networks. The sum aggregator and the MLP are both essential and $\\varepsilon$ (learned or fixed) distinguishes the node from its neighbours — the argument for each is in [4.15 XT6](/module/?id=gnn-expressive-power-and-limits) §2."
+              "p": "Designed to be **maximally expressive** among message-passing networks. The sum aggregator and the MLP are both essential and $\\varepsilon$ (learned or fixed) distinguishes the node from its neighbours — the argument for each is in [4.15](/module/?id=gnn-expressive-power-and-limits) §2."
             },
             {
               "heading": "6. Tasks, evaluation, and homophily",
@@ -48151,7 +48151,7 @@
               "p": "**The evaluation trap.** In the transductive setting, message passing lets **test node features** influence training node representations even when the test labels are hidden. That is legitimate in the transductive framing but makes the reported number an over-estimate of inductive performance — and the two are frequently conflated. If you intend to deploy on new graphs, evaluate inductively."
             },
             {
-              "p": "**Splitting is also dangerous.** A random node split leaves test nodes adjacent to training nodes, so a model can often succeed by copying a neighbour's label. Report on standard splits, and prefer a structural split (by connected component, or by time) when deployment demands it — the graph version of grouped-data leakage ([1.14 ML5](/module/?id=bias-variance-and-model-selection) §6)."
+              "p": "**Splitting is also dangerous.** A random node split leaves test nodes adjacent to training nodes, so a model can often succeed by copying a neighbour's label. Report on standard splits, and prefer a structural split (by connected component, or by time) when deployment demands it — the graph version of grouped-data leakage ([1.14](/module/?id=bias-variance-and-model-selection) §6)."
             },
             {
               "p": "**Homophily** is the tendency of connected nodes to share labels:"
@@ -48258,7 +48258,7 @@
                   "",
                   "",
                   "def gcn_layer(H, A_norm, W, activation=None):",
-                  "    \"\"\"A first-order localized spectral filter -- see 4.14 XT5 for where the",
+                  "    \"\"\"A first-order localized spectral filter -- see 4.14 for where the",
                   "    formula comes from.\"\"\"",
                   "    out = A_norm @ H @ W",
                   "    return out if activation is None else activation(out)",
@@ -48282,7 +48282,7 @@
                   "",
                   "",
                   "def gat_layer(H, A, W, a, leaky=0.2):",
-                  "    \"\"\"Attention masked by the ADJACENCY MATRIX -- 2.13 TF1's mechanism",
+                  "    \"\"\"Attention masked by the ADJACENCY MATRIX -- 2.13's mechanism",
                   "    restricted to the graph's edges. O(|E|d), so sparsity is what makes it",
                   "    affordable.\"\"\"",
                   "    Hw = H @ W",
@@ -48297,7 +48297,7 @@
                   "",
                   "def gin_layer(H, A, mlp_fn, eps=0.0):",
                   "    \"\"\"SUM aggregation plus an MLP -- the two ingredients needed for maximal",
-                  "    expressiveness among MPNNs (4.15 XT6).\"\"\"",
+                  "    expressiveness among MPNNs (4.15).\"\"\"",
                   "    return mlp_fn((1 + eps) * H + np.asarray(A) @ H)",
                   "",
                   "",
@@ -48375,7 +48375,7 @@
               }
             },
             {
-              "p": "Two habits worth forming. **Measure homophily before choosing an architecture** — one line, and on a heterophilic graph a plain GCN can lose to an MLP that ignores the edges entirely, so always benchmark against that MLP. And **do not stack layers by reflex**: a plain GCN peaks at 2–3 layers and degrades after, for reasons given in [4.15 XT6](/module/?id=gnn-expressive-power-and-limits) §3."
+              "p": "Two habits worth forming. **Measure homophily before choosing an architecture** — one line, and on a heterophilic graph a plain GCN can lose to an MLP that ignores the edges entirely, so always benchmark against that MLP. And **do not stack layers by reflex**: a plain GCN peaks at 2–3 layers and degrades after, for reasons given in [4.15](/module/?id=gnn-expressive-power-and-limits) §3."
             }
           ]
         },
@@ -48608,7 +48608,7 @@
                     "p": "This forces $\\bigoplus$ to be a function of a **multiset** — the collection of neighbour messages *without* order. Sum, mean, and max qualify. Concatenation does not (it depends on the order you list neighbours in), nor does feeding neighbours to an RNN, unless you first impose an ordering convention, which reintroduces an arbitrary choice the graph does not supply."
                   },
                   {
-                    "p": "**The consequence is felt in expressive power:** because the aggregator sees only a multiset, the choice among sum, mean, and max determines what the network can distinguish, which is the subject of [4.15 XT6](/module/?id=gnn-expressive-power-and-limits)."
+                    "p": "**The consequence is felt in expressive power:** because the aggregator sees only a multiset, the choice among sum, mean, and max determines what the network can distinguish, which is the subject of [4.15](/module/?id=gnn-expressive-power-and-limits)."
                   }
                 ]
               }
@@ -48710,9 +48710,9 @@
           "blocks": [
             {
               "list": [
-                "[1.5 MA2](/module/?id=matrices-eigenvalues): eigendecomposition, symmetric matrices, spectra.",
-                "[2.1 MA5](/module/?id=singular-value-decomposition): spectral decompositions and low-rank structure.",
-                "[4.13 XT4](/module/?id=message-passing-neural-networks): the GCN layer, stated but not derived."
+                "[1.5](/module/?id=matrices-eigenvalues): eigendecomposition, symmetric matrices, spectra.",
+                "[2.1](/module/?id=singular-value-decomposition): spectral decompositions and low-rank structure.",
+                "[4.13](/module/?id=message-passing-neural-networks): the GCN layer, stated but not derived."
               ]
             }
           ]
@@ -48829,14 +48829,14 @@
               "p": "**So a GCN is a first-order localized spectral filter**, and its apparent simplicity is the endpoint of that derivation rather than an arbitrary choice. Every symbol has a reason: self-loops keep a node's own features, symmetric normalization bounds the spectrum, and the shared $W$ is the graph analogue of a convolution's weight sharing."
             },
             {
-              "p": "**What was given up.** $K=1$ means one hop per layer, so reaching further requires depth — and depth on a graph brings over-smoothing ([4.15 XT6](/module/?id=gnn-expressive-power-and-limits) §3). ChebNet at $K=3$ reaches three hops in one layer without that cost, and it is sometimes the better choice for exactly this reason, despite being less used."
+              "p": "**What was given up.** $K=1$ means one hop per layer, so reaching further requires depth — and depth on a graph brings over-smoothing ([4.15](/module/?id=gnn-expressive-power-and-limits) §3). ChebNet at $K=3$ reaches three hops in one layer without that cost, and it is sometimes the better choice for exactly this reason, despite being less used."
             },
             {
               "heading": "5. Spectral methods beyond the GCN",
               "level": 3
             },
             {
-              "p": "**Laplacian positional encodings.** Append the $k$ smallest non-trivial eigenvectors of $L$ as node features. These are the graph's smoothest non-constant signals, and they encode global position in a way message passing cannot compute locally. Cheap, and it lifts a model above the 1-WL expressiveness bound ([4.15 XT6](/module/?id=gnn-expressive-power-and-limits) §2) — the standard first move for graph transformers."
+              "p": "**Laplacian positional encodings.** Append the $k$ smallest non-trivial eigenvectors of $L$ as node features. These are the graph's smoothest non-constant signals, and they encode global position in a way message passing cannot compute locally. Cheap, and it lifts a model above the 1-WL expressiveness bound ([4.15](/module/?id=gnn-expressive-power-and-limits) §2) — the standard first move for graph transformers."
             },
             {
               "p": "**The sign ambiguity.** Eigenvectors are determined only up to sign (and up to rotation within an eigenspace when eigenvalues repeat), so $v$ and $-v$ are equally valid. Naively appending them makes the model's output depend on an arbitrary choice made by the eigensolver. Fixes: random sign flipping during training as an augmentation, or a sign-invariant network (SignNet) that processes $f(v) + f(-v)$."
@@ -49150,7 +49150,7 @@
               "p": "A degree-3 filter therefore touches 7 nodes per row on the ring and costs $3\\times$ a sparse matrix–vector product — against $O(n^2)$ dense for the exact version, with no eigendecomposition at all."
             },
             {
-              "p": "**Part D — the derivation, step by step.** On the path $1-2-3$ from [4.13 XT4](/module/?id=message-passing-neural-networks), with $D^{-1/2}AD^{-1/2}$ written $S_0$:"
+              "p": "**Part D — the derivation, step by step.** On the path $1-2-3$ from [4.13](/module/?id=message-passing-neural-networks), with $D^{-1/2}AD^{-1/2}$ written $S_0$:"
             },
             {
               "p": "**Step 1 — ChebNet at $K=1$, $\\lambda_{\\max}=2$.** $\\tilde L = L - I = -S_0$, so"
@@ -49168,7 +49168,7 @@
               "p": "**Step 4 — renormalize.** $\\hat A = A+I$, $\\hat d = (2,3,2)$, and $\\hat D^{-1/2}\\hat A\\hat D^{-1/2}$ has eigenvalues $(1,\\ 0.5,\\ -0.1667)$ — **spectral radius exactly 1**. Stacking is now stable: the top component is preserved rather than amplified, and everything else decays."
             },
             {
-              "p": "**That is the entire content of the renormalization trick**, and it is why the self-loop is inside the normalization rather than added afterwards. Note the cost: the spectral radius is exactly 1, so repeated application converges to the top eigenvector — stability bought at the price of over-smoothing, which is the subject of [4.15 XT6](/module/?id=gnn-expressive-power-and-limits) §3."
+              "p": "**That is the entire content of the renormalization trick**, and it is why the self-loop is inside the normalization rather than added afterwards. Note the cost: the spectral radius is exactly 1, so repeated application converges to the top eigenvector — stability bought at the price of over-smoothing, which is the subject of [4.15](/module/?id=gnn-expressive-power-and-limits) §3."
             },
             {
               "p": "**Part E — one ChebNet layer versus three GCN layers.** Both reach 3 hops. On a node-classification benchmark with long-range dependencies:"
@@ -49434,9 +49434,9 @@
           "blocks": [
             {
               "list": [
-                "[4.13 XT4](/module/?id=message-passing-neural-networks): the message-passing framework and the standard layers.",
-                "[4.14 XT5](/module/?id=spectral-graph-networks): the Laplacian spectrum, and eigenvectors as features.",
-                "[1.23 DL1](/module/?id=neural-networks): universal approximation, for GIN's MLP."
+                "[4.13](/module/?id=message-passing-neural-networks): the message-passing framework and the standard layers.",
+                "[4.14](/module/?id=spectral-graph-networks): the Laplacian spectrum, and eigenvectors as features.",
+                "[1.23](/module/?id=neural-networks): universal approximation, for GIN's MLP."
               ]
             }
           ]
@@ -49501,7 +49501,7 @@
               ]
             },
             {
-              "p": "**2. An MLP** after aggregation, which by universal approximation ([1.23 DL1](/module/?id=neural-networks) §5) can represent the injective function the hash requires — sum alone is injective, but the composition with a learned map must preserve that."
+              "p": "**2. An MLP** after aggregation, which by universal approximation ([1.23](/module/?id=neural-networks) §5) can represent the injective function the hash requires — sum alone is injective, but the composition with a learned map must preserve that."
             },
             {
               "tex": "h_v^{(\\ell+1)} = \\text{MLP}\\Big((1+\\varepsilon)h_v^{(\\ell)} + \\sum_{u\\in\\mathcal{N}(v)}h_u^{(\\ell)}\\Big),"
@@ -49521,7 +49521,7 @@
             {
               "list": [
                 "**$k$-WL** generalizations operate on $k$-tuples and are strictly more expressive — at $O(n^k)$ cost.",
-                "**Positional/structural encodings**: Laplacian eigenvectors ([4.14 XT5](/module/?id=spectral-graph-networks) §5), random-walk statistics, or precomputed substructure counts. Cheap, effective, and it fixes the ring-counting problem directly.",
+                "**Positional/structural encodings**: Laplacian eigenvectors ([4.14](/module/?id=spectral-graph-networks) §5), random-walk statistics, or precomputed substructure counts. Cheap, effective, and it fixes the ring-counting problem directly.",
                 "**Random node features** break symmetry and provably increase expressiveness, at the cost of determinism.",
                 "**Subgraph GNNs** run a GNN on many perturbed copies (each with one node deleted) and aggregate.",
                 "**Graph transformers** use full attention over all node pairs plus a structural encoding, escaping the WL hierarchy entirely at $O(n^2)$."
@@ -49551,7 +49551,7 @@
             },
             {
               "list": [
-                "**Residual connections** ($h^{(\\ell+1)} = h^{(\\ell)} + \\text{MPNN}(\\cdot)$) — the same fix as [1.28 CV1](/module/?id=convolutional-neural-networks) §6, working for the same reason.",
+                "**Residual connections** ($h^{(\\ell+1)} = h^{(\\ell)} + \\text{MPNN}(\\cdot)$) — the same fix as [1.28](/module/?id=convolutional-neural-networks) §6, working for the same reason.",
                 "**Initial residuals** (GCNII): $h^{(\\ell+1)} = (1-\\alpha)Sh^{(\\ell)} + \\alpha h^{(0)}$, keeping a fixed fraction of the input at every layer. This provably prevents convergence to the dominant eigenvector, and GCNII trains at 64 layers.",
                 "**PairNorm** and related normalizations that explicitly preserve the pairwise distance between representations.",
                 "**Jumping knowledge**: concatenate all layers' outputs, so early unsmoothed representations remain available.",
@@ -49890,7 +49890,7 @@
             {
               "olist": [
                 "**Precompute ring counts as node features.** Trivial, and it solves this case exactly.",
-                "**Laplacian positional encodings.** The hexagon's spectrum is $(0,1,1,3,3,4)$ and two triangles give $(0,0,3,3,3,3)$ — **immediately distinguishable**, since the zero-eigenvalue multiplicity counts connected components ([4.14 XT5](/module/?id=spectral-graph-networks) §1).",
+                "**Laplacian positional encodings.** The hexagon's spectrum is $(0,1,1,3,3,4)$ and two triangles give $(0,0,3,3,3,3)$ — **immediately distinguishable**, since the zero-eigenvalue multiplicity counts connected components ([4.14](/module/?id=spectral-graph-networks) §1).",
                 "**A graph transformer** with full attention plus structural encodings, escaping the WL hierarchy at $O(n^2)$."
               ]
             },

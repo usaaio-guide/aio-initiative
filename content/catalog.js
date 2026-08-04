@@ -2,7 +2,7 @@
   const modules = [
     {
       "id": "programming-essentials",
-      "title": "Programming Essentials (PY1)",
+      "title": "Programming Essentials",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -24,7 +24,7 @@
     },
     {
       "id": "data-handling-visualization",
-      "title": "Data Handling and Visualization (PY2)",
+      "title": "Data Handling and Visualization",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -48,7 +48,7 @@
     },
     {
       "id": "pytorch-essentials",
-      "title": "PyTorch Essentials (PY3)",
+      "title": "PyTorch Essentials",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -74,7 +74,7 @@
     },
     {
       "id": "vectors-norms-projection",
-      "title": "Vectors, Norms, and Projection (MA1)",
+      "title": "Vectors, Norms, and Projection",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -96,7 +96,7 @@
     },
     {
       "id": "matrices-eigenvalues",
-      "title": "Matrices, Determinants, and Eigenvalues (MA2)",
+      "title": "Matrices, Determinants, and Eigenvalues",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -120,7 +120,7 @@
     },
     {
       "id": "calculus-for-learning",
-      "title": "Calculus for Learning (MA3)",
+      "title": "Calculus for Learning",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -143,7 +143,7 @@
     },
     {
       "id": "matrix-calculus",
-      "title": "Matrix Calculus (MA4)",
+      "title": "Matrix Calculus",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -167,7 +167,7 @@
     },
     {
       "id": "probability",
-      "title": "Probability (PS1)",
+      "title": "Probability",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -191,7 +191,7 @@
     },
     {
       "id": "statistics-sampling",
-      "title": "Statistics and Sampling (PS2)",
+      "title": "Statistics and Sampling",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -217,7 +217,7 @@
     },
     {
       "id": "data-processing-features",
-      "title": "Data Processing and Features (ML1)",
+      "title": "Data Processing and Features",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -242,7 +242,7 @@
     },
     {
       "id": "linear-regression",
-      "title": "Linear Regression (ML2)",
+      "title": "Linear Regression",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -266,7 +266,7 @@
     },
     {
       "id": "logistic-regression",
-      "title": "Logistic Regression (ML3)",
+      "title": "Logistic Regression",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -290,7 +290,7 @@
     },
     {
       "id": "k-nearest-neighbours",
-      "title": "k-Nearest Neighbours (ML4)",
+      "title": "k-Nearest Neighbours",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -314,7 +314,7 @@
     },
     {
       "id": "bias-variance-and-model-selection",
-      "title": "Bias, Variance, and Model Selection (ML5)",
+      "title": "Bias, Variance, and Model Selection",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -339,7 +339,7 @@
     },
     {
       "id": "support-vector-machines",
-      "title": "Support Vector Machines (ML6)",
+      "title": "Support Vector Machines",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -363,7 +363,7 @@
     },
     {
       "id": "kernel-methods",
-      "title": "Kernel Methods (ML7)",
+      "title": "Kernel Methods",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -387,7 +387,7 @@
     },
     {
       "id": "decision-trees",
-      "title": "Decision Trees (ML8)",
+      "title": "Decision Trees",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -411,7 +411,7 @@
     },
     {
       "id": "ensemble-methods",
-      "title": "Ensemble Methods (ML9)",
+      "title": "Ensemble Methods",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -435,7 +435,7 @@
     },
     {
       "id": "k-means-clustering",
-      "title": "k-Means Clustering (ML10)",
+      "title": "k-Means Clustering",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -459,7 +459,7 @@
     },
     {
       "id": "gaussian-mixture-models",
-      "title": "Gaussian Mixture Models (ML11)",
+      "title": "Gaussian Mixture Models",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -483,7 +483,7 @@
     },
     {
       "id": "hierarchical-clustering",
-      "title": "Hierarchical Clustering (ML12)",
+      "title": "Hierarchical Clustering",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -507,7 +507,7 @@
     },
     {
       "id": "density-based-clustering",
-      "title": "Density-Based Clustering (ML13)",
+      "title": "Density-Based Clustering",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -531,7 +531,7 @@
     },
     {
       "id": "neural-networks",
-      "title": "Neural Networks (DL1)",
+      "title": "Neural Networks",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -558,7 +558,7 @@
     },
     {
       "id": "optimizers",
-      "title": "Optimizers (DL2)",
+      "title": "Optimizers",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -582,7 +582,7 @@
     },
     {
       "id": "learning-rate-schedules",
-      "title": "Learning-Rate Schedules (DL3)",
+      "title": "Learning-Rate Schedules",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -606,7 +606,7 @@
     },
     {
       "id": "regularization",
-      "title": "Regularization (DL4)",
+      "title": "Regularization",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -630,7 +630,7 @@
     },
     {
       "id": "normalization",
-      "title": "Normalization (DL5)",
+      "title": "Normalization",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -654,7 +654,7 @@
     },
     {
       "id": "convolutional-neural-networks",
-      "title": "Convolutional Neural Networks (CV1)",
+      "title": "Convolutional Neural Networks",
       "section": "round1",
       "level": "Core",
       "time": "1-2 weeks",
@@ -680,7 +680,7 @@
     },
     {
       "id": "singular-value-decomposition",
-      "title": "The Singular Value Decomposition (MA5)",
+      "title": "The Singular Value Decomposition",
       "section": "round2",
       "level": "Core",
       "time": "1 week",
@@ -703,7 +703,7 @@
     },
     {
       "id": "matrix-norms-and-conditioning",
-      "title": "Matrix Norms and Conditioning (MA6)",
+      "title": "Matrix Norms and Conditioning",
       "section": "round2",
       "level": "Core",
       "time": "1 week",
@@ -727,7 +727,7 @@
     },
     {
       "id": "convex-optimization",
-      "title": "Convex Optimization (DL6)",
+      "title": "Convex Optimization",
       "section": "round2",
       "level": "Core",
       "time": "1 week",
@@ -753,7 +753,7 @@
     },
     {
       "id": "stochastic-and-nonconvex-optimization",
-      "title": "Stochastic and Non-Convex Optimization (DL7)",
+      "title": "Stochastic and Non-Convex Optimization",
       "section": "round2",
       "level": "Core",
       "time": "1 week",
@@ -777,7 +777,7 @@
     },
     {
       "id": "principal-component-analysis",
-      "title": "Principal Component Analysis (ML14)",
+      "title": "Principal Component Analysis",
       "section": "round2",
       "level": "Core",
       "time": "1 week",
@@ -802,7 +802,7 @@
     },
     {
       "id": "kernel-pca",
-      "title": "Kernel PCA (ML15)",
+      "title": "Kernel PCA",
       "section": "round2",
       "level": "Core",
       "time": "1 week",
@@ -826,7 +826,7 @@
     },
     {
       "id": "manifold-learning-and-t-sne",
-      "title": "Manifold Learning and t-SNE (ML16)",
+      "title": "Manifold Learning and t-SNE",
       "section": "round2",
       "level": "Core",
       "time": "1 week",
@@ -850,7 +850,7 @@
     },
     {
       "id": "classification-metrics",
-      "title": "Classification Metrics (ML17)",
+      "title": "Classification Metrics",
       "section": "round2",
       "level": "Core",
       "time": "1 week",
@@ -874,7 +874,7 @@
     },
     {
       "id": "calibration-and-regression-metrics",
-      "title": "Calibration, Thresholds, and Regression Metrics (ML18)",
+      "title": "Calibration, Thresholds, and Regression Metrics",
       "section": "round2",
       "level": "Core",
       "time": "1 week",
@@ -898,7 +898,7 @@
     },
     {
       "id": "object-detection",
-      "title": "Object Detection (CV2)",
+      "title": "Object Detection",
       "section": "round2",
       "level": "Core",
       "time": "1 week",
@@ -923,7 +923,7 @@
     },
     {
       "id": "semantic-segmentation",
-      "title": "Semantic Segmentation (CV3)",
+      "title": "Semantic Segmentation",
       "section": "round2",
       "level": "Core",
       "time": "1 week",
@@ -947,7 +947,7 @@
     },
     {
       "id": "keypoint-estimation",
-      "title": "Keypoint Estimation (CV4)",
+      "title": "Keypoint Estimation",
       "section": "round2",
       "level": "Core",
       "time": "1 week",
@@ -971,7 +971,7 @@
     },
     {
       "id": "attention-mechanisms",
-      "title": "Attention Mechanisms (TF1)",
+      "title": "Attention Mechanisms",
       "section": "round2",
       "level": "Core",
       "time": "1 week",
@@ -995,7 +995,7 @@
     },
     {
       "id": "transformer-block",
-      "title": "The Transformer Block (TF2)",
+      "title": "The Transformer Block",
       "section": "round2",
       "level": "Core",
       "time": "1 week",
@@ -1019,7 +1019,7 @@
     },
     {
       "id": "autoencoders",
-      "title": "Autoencoders (RP1)",
+      "title": "Autoencoders",
       "section": "round2",
       "level": "Core",
       "time": "1 week",
@@ -1043,7 +1043,7 @@
     },
     {
       "id": "variational-autoencoders",
-      "title": "Variational Autoencoders (RP2)",
+      "title": "Variational Autoencoders",
       "section": "round2",
       "level": "Core",
       "time": "1 week",
@@ -1067,7 +1067,7 @@
     },
     {
       "id": "word-embeddings",
-      "title": "Word Embeddings (RP3)",
+      "title": "Word Embeddings",
       "section": "round2",
       "level": "Core",
       "time": "1 week",
@@ -1091,7 +1091,7 @@
     },
     {
       "id": "transfer-learning",
-      "title": "Transfer Learning (RP4)",
+      "title": "Transfer Learning",
       "section": "round2",
       "level": "Core",
       "time": "1 week",
@@ -1115,7 +1115,7 @@
     },
     {
       "id": "self-supervised-learning",
-      "title": "Self-Supervised Learning (RP5)",
+      "title": "Self-Supervised Learning",
       "section": "round2",
       "level": "Core",
       "time": "1 week",
@@ -1139,7 +1139,7 @@
     },
     {
       "id": "contrastive-learning",
-      "title": "Contrastive Learning (RP6)",
+      "title": "Contrastive Learning",
       "section": "round2",
       "level": "Core",
       "time": "1-2 weeks",
@@ -1163,7 +1163,7 @@
     },
     {
       "id": "non-contrastive-methods",
-      "title": "Non-Contrastive Methods (RP7)",
+      "title": "Non-Contrastive Methods",
       "section": "round2",
       "level": "Core",
       "time": "1 week",
@@ -1187,7 +1187,7 @@
     },
     {
       "id": "tokenization",
-      "title": "Tokenization (NL1)",
+      "title": "Tokenization",
       "section": "camp",
       "level": "Advanced",
       "time": "1 week",
@@ -1211,7 +1211,7 @@
     },
     {
       "id": "language-modelling-and-decoding",
-      "title": "Language Modelling and Decoding (NL2)",
+      "title": "Language Modelling and Decoding",
       "section": "camp",
       "level": "Advanced",
       "time": "1-2 weeks",
@@ -1235,7 +1235,7 @@
     },
     {
       "id": "recurrent-neural-networks",
-      "title": "Recurrent Neural Networks (NL3)",
+      "title": "Recurrent Neural Networks",
       "section": "camp",
       "level": "Advanced",
       "time": "1 week",
@@ -1259,7 +1259,7 @@
     },
     {
       "id": "lstm-and-gru",
-      "title": "LSTM and GRU (NL4)",
+      "title": "LSTM and GRU",
       "section": "camp",
       "level": "Advanced",
       "time": "1 week",
@@ -1283,7 +1283,7 @@
     },
     {
       "id": "sequence-to-sequence-attention",
-      "title": "Sequence-to-Sequence and Attention (NL5)",
+      "title": "Sequence-to-Sequence and Attention",
       "section": "camp",
       "level": "Advanced",
       "time": "1 week",
@@ -1307,7 +1307,7 @@
     },
     {
       "id": "pretraining-objectives",
-      "title": "Pretraining Objectives (NL6)",
+      "title": "Pretraining Objectives",
       "section": "camp",
       "level": "Advanced",
       "time": "1 week",
@@ -1331,7 +1331,7 @@
     },
     {
       "id": "fine-tuning-and-adaptation",
-      "title": "Fine-Tuning and Adaptation (NL7)",
+      "title": "Fine-Tuning and Adaptation",
       "section": "camp",
       "level": "Advanced",
       "time": "1 week",
@@ -1355,7 +1355,7 @@
     },
     {
       "id": "scaling-laws",
-      "title": "Scaling Laws (NL8)",
+      "title": "Scaling Laws",
       "section": "camp",
       "level": "Advanced",
       "time": "1 week",
@@ -1379,7 +1379,7 @@
     },
     {
       "id": "transformer-architecture-families",
-      "title": "Transformer Architecture Families (TF3)",
+      "title": "Transformer Architecture Families",
       "section": "camp",
       "level": "Advanced",
       "time": "1 week",
@@ -1403,7 +1403,7 @@
     },
     {
       "id": "mixture-of-experts",
-      "title": "Mixture of Experts (TF4)",
+      "title": "Mixture of Experts",
       "section": "camp",
       "level": "Advanced",
       "time": "1 week",
@@ -1427,7 +1427,7 @@
     },
     {
       "id": "kv-cache-and-attention-variants",
-      "title": "KV Cache and Attention Variants (TF5)",
+      "title": "KV Cache and Attention Variants",
       "section": "camp",
       "level": "Advanced",
       "time": "1 week",
@@ -1451,7 +1451,7 @@
     },
     {
       "id": "flash-attention",
-      "title": "FlashAttention (TF6)",
+      "title": "FlashAttention",
       "section": "camp",
       "level": "Advanced",
       "time": "1 week",
@@ -1475,7 +1475,7 @@
     },
     {
       "id": "rotary-and-positional-extrapolation",
-      "title": "Rotary Embeddings and Positional Extrapolation (TF7)",
+      "title": "Rotary Embeddings and Positional Extrapolation",
       "section": "camp",
       "level": "Advanced",
       "time": "1 week",
@@ -1499,7 +1499,7 @@
     },
     {
       "id": "sparse-and-long-context-attention",
-      "title": "Sparse and Long-Context Attention (TF8)",
+      "title": "Sparse and Long-Context Attention",
       "section": "camp",
       "level": "Advanced",
       "time": "1 week",
@@ -1523,7 +1523,7 @@
     },
     {
       "id": "information-theory",
-      "title": "Information Theory (PS3)",
+      "title": "Information Theory",
       "section": "camp",
       "level": "Advanced",
       "time": "1-2 weeks",
@@ -1550,7 +1550,7 @@
     },
     {
       "id": "generative-model-families",
-      "title": "Generative Model Families (GM1)",
+      "title": "Generative Model Families",
       "section": "camp",
       "level": "Advanced",
       "time": "1 week",
@@ -1574,7 +1574,7 @@
     },
     {
       "id": "generative-adversarial-networks",
-      "title": "Generative Adversarial Networks (GM2)",
+      "title": "Generative Adversarial Networks",
       "section": "camp",
       "level": "Advanced",
       "time": "1 week",
@@ -1598,7 +1598,7 @@
     },
     {
       "id": "normalizing-flows",
-      "title": "Normalizing Flows (GM3)",
+      "title": "Normalizing Flows",
       "section": "camp",
       "level": "Advanced",
       "time": "1 week",
@@ -1622,7 +1622,7 @@
     },
     {
       "id": "diffusion-models",
-      "title": "Diffusion Models (GM4)",
+      "title": "Diffusion Models",
       "section": "camp",
       "level": "Advanced",
       "time": "1 week",
@@ -1646,7 +1646,7 @@
     },
     {
       "id": "diffusion-sampling-and-guidance",
-      "title": "Diffusion Sampling and Guidance (GM5)",
+      "title": "Diffusion Sampling and Guidance",
       "section": "camp",
       "level": "Advanced",
       "time": "1 week",
@@ -1670,7 +1670,7 @@
     },
     {
       "id": "vision-transformers",
-      "title": "Vision Transformers (CV5)",
+      "title": "Vision Transformers",
       "section": "camp",
       "level": "Advanced",
       "time": "1 week",
@@ -1694,7 +1694,7 @@
     },
     {
       "id": "hierarchical-vision-architectures",
-      "title": "Hierarchical Vision Architectures (CV6)",
+      "title": "Hierarchical Vision Architectures",
       "section": "camp",
       "level": "Advanced",
       "time": "1 week",
@@ -1718,7 +1718,7 @@
     },
     {
       "id": "self-supervised-vision",
-      "title": "Self-Supervised Vision (CV7)",
+      "title": "Self-Supervised Vision",
       "section": "camp",
       "level": "Advanced",
       "time": "1 week",
@@ -1742,7 +1742,7 @@
     },
     {
       "id": "physics-informed-neural-networks",
-      "title": "Physics-Informed Neural Networks (XT1)",
+      "title": "Physics-Informed Neural Networks",
       "section": "camp",
       "level": "Advanced",
       "time": "1-2 weeks",
@@ -1770,7 +1770,7 @@
     },
     {
       "id": "neural-operators",
-      "title": "Neural Operators (XT2)",
+      "title": "Neural Operators",
       "section": "camp",
       "level": "Advanced",
       "time": "1 week",
@@ -1794,7 +1794,7 @@
     },
     {
       "id": "pac-learning-and-vc-dimension",
-      "title": "PAC Learning and VC Dimension (PS4)",
+      "title": "PAC Learning and VC Dimension",
       "section": "advanced",
       "level": "Advanced",
       "time": "1 week",
@@ -1818,7 +1818,7 @@
     },
     {
       "id": "rademacher-complexity-and-generalization",
-      "title": "Rademacher Complexity and Modern Generalization (PS5)",
+      "title": "Rademacher Complexity and Modern Generalization",
       "section": "advanced",
       "level": "Advanced",
       "time": "1 week",
@@ -1842,7 +1842,7 @@
     },
     {
       "id": "markov-decision-processes",
-      "title": "Markov Decision Processes (RF1)",
+      "title": "Markov Decision Processes",
       "section": "advanced",
       "level": "Advanced",
       "time": "1 week",
@@ -1866,7 +1866,7 @@
     },
     {
       "id": "temporal-difference-learning",
-      "title": "Temporal-Difference Learning (RF2)",
+      "title": "Temporal-Difference Learning",
       "section": "advanced",
       "level": "Advanced",
       "time": "1 week",
@@ -1890,7 +1890,7 @@
     },
     {
       "id": "deep-q-networks",
-      "title": "Deep Q-Networks (RF3)",
+      "title": "Deep Q-Networks",
       "section": "advanced",
       "level": "Advanced",
       "time": "1 week",
@@ -1914,7 +1914,7 @@
     },
     {
       "id": "policy-gradient-methods",
-      "title": "Policy Gradient Methods (RF4)",
+      "title": "Policy Gradient Methods",
       "section": "advanced",
       "level": "Advanced",
       "time": "1 week",
@@ -1938,7 +1938,7 @@
     },
     {
       "id": "rlhf-and-preference-optimization",
-      "title": "RLHF and Preference Optimization (RF5)",
+      "title": "RLHF and Preference Optimization",
       "section": "advanced",
       "level": "Advanced",
       "time": "1 week",
@@ -1962,7 +1962,7 @@
     },
     {
       "id": "linear-attention",
-      "title": "Linear Attention (TF9)",
+      "title": "Linear Attention",
       "section": "advanced",
       "level": "Advanced",
       "time": "1 week",
@@ -1986,7 +1986,7 @@
     },
     {
       "id": "low-rank-attention",
-      "title": "Low-Rank and Hashing Attention (TF10)",
+      "title": "Low-Rank and Hashing Attention",
       "section": "advanced",
       "level": "Advanced",
       "time": "1 week",
@@ -2010,7 +2010,7 @@
     },
     {
       "id": "state-space-models",
-      "title": "State-Space Models (XT3)",
+      "title": "State-Space Models",
       "section": "advanced",
       "level": "Advanced",
       "time": "1 week",
@@ -2034,7 +2034,7 @@
     },
     {
       "id": "multimodal-alignment",
-      "title": "Multimodal Alignment (RP8)",
+      "title": "Multimodal Alignment",
       "section": "advanced",
       "level": "Advanced",
       "time": "1 week",
@@ -2058,7 +2058,7 @@
     },
     {
       "id": "vision-language-models",
-      "title": "Vision–Language Models (RP9)",
+      "title": "Vision–Language Models",
       "section": "advanced",
       "level": "Advanced",
       "time": "1-2 weeks",
@@ -2083,7 +2083,7 @@
     },
     {
       "id": "message-passing-neural-networks",
-      "title": "Message-Passing Neural Networks (XT4)",
+      "title": "Message-Passing Neural Networks",
       "section": "advanced",
       "level": "Advanced",
       "time": "1 week",
@@ -2107,7 +2107,7 @@
     },
     {
       "id": "spectral-graph-networks",
-      "title": "Spectral Graph Networks (XT5)",
+      "title": "Spectral Graph Networks",
       "section": "advanced",
       "level": "Advanced",
       "time": "1 week",
@@ -2131,7 +2131,7 @@
     },
     {
       "id": "gnn-expressive-power-and-limits",
-      "title": "Expressive Power and the Limits of GNNs (XT6)",
+      "title": "Expressive Power and the Limits of GNNs",
       "section": "advanced",
       "level": "Advanced",
       "time": "1-2 weeks",

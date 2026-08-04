@@ -564,7 +564,7 @@ function parseModule(stage, filename, context) {
   return {
     module: {
       id: context.idByFilename.get(filename),
-      title: `${title} (${code})`,
+      title,
       section: stage.id,
       level: stage.level,
       time,
