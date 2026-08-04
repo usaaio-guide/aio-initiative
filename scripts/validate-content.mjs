@@ -168,8 +168,12 @@ Object.entries(lessons.lessons).forEach(([moduleId, lesson]) => {
   if (!moduleIds.has(moduleId)) {
     errors.push(`Lesson data references unknown module: ${moduleId}`);
   }
-  if (!Array.isArray(lesson.sections) || lesson.sections.length !== REQUIRED_MODULE_SECTIONS.length - 1) {
-    errors.push(`Lesson ${moduleId} should have ${REQUIRED_MODULE_SECTIONS.length - 1} reader sections`);
+  // Two of the required headings never become reader sections: "Learning
+  // Outcomes" is lifted into the catalog, and "Practice Problems" is replaced
+  // on the module page by that module's slice of the problemset.
+  const READER_SECTION_COUNT = REQUIRED_MODULE_SECTIONS.length - 2;
+  if (!Array.isArray(lesson.sections) || lesson.sections.length !== READER_SECTION_COUNT) {
+    errors.push(`Lesson ${moduleId} should have ${READER_SECTION_COUNT} reader sections`);
     return;
   }
   lesson.sections.forEach((section) => {

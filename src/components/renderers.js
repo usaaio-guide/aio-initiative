@@ -553,6 +553,58 @@
     return `<div class="reader-similar-stack">${cards}</div>`;
   }
 
+  // The module's slice of the problemset, as a table: source, problem, type,
+  // difficulty, tags. There is deliberately no status column -- tracking lives
+  // on the dashboard, not here.
+  function renderModuleProblems(moduleId, problems, root) {
+    const mine = problems
+      .filter((problem) => problem.moduleId === moduleId)
+      .sort((a, b) => difficultyRank(a.difficulty) - difficultyRank(b.difficulty));
+    if (!mine.length) {
+      return `
+        <p class="reader-problems-empty">
+          No problems are filed against this module yet.
+          <a href="${escapeHtml(`${root || ""}problems/`)}">Browse the full problemset →</a>
+        </p>
+      `;
+    }
+    const rows = mine
+      .map((problem) => {
+        const isInternalLink = Boolean(problem.url) && problem.url.startsWith("/");
+        const href = isInternalLink ? `${root || ""}${problem.url.slice(1)}` : problem.url || "#";
+        const external = Boolean(problem.url) && !isInternalLink;
+        const difficultyClass = `difficulty-${escapeHtml(String(problem.difficulty).toLowerCase().replace(/\s+/g, "-"))}`;
+        const type = problem.tags.includes("Theory") ? "Theory" : "Coding";
+        // Type and stage are shown in their own columns already, so the tag
+        // cell keeps only what it adds.
+        const rest = problem.tags.filter(
+          (tag) => !["Coding", "Theory", "Round 1", "Round 2", "Camp", "Advanced"].includes(tag),
+        );
+        return `
+          <tr>
+            <td class="reader-problems-source">${escapeHtml(problem.source)}</td>
+            <td>
+              <a class="reader-problems-link" href="${escapeHtml(href)}"${external ? ' target="_blank" rel="noopener"' : ""}>${escapeHtml(problem.title)}</a>
+              <span class="reader-problems-type type-${type.toLowerCase()}">${escapeHtml(type)}</span>
+            </td>
+            <td><span class="problem-chip ${difficultyClass}">${escapeHtml(problem.difficulty)}</span></td>
+            <td class="reader-problems-tags">${rest.map((tag) => escapeHtml(tag)).join(", ")}</td>
+          </tr>
+        `;
+      })
+      .join("");
+    return `
+      <div class="reader-table-wrap">
+        <table class="reader-table reader-problems">
+          <thead>
+            <tr><th>Source</th><th>Problem</th><th>Difficulty</th><th>Tags</th></tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
   function renderLessonSection(section, problemLookup, root) {
     const anchor = `lesson-${escapeHtml(section.id)}`;
     return `
@@ -582,12 +634,16 @@
     // starts rather than as body section two.
     const prereqSection = lesson.sections.find((entry) => entry.id === "prerequisites");
     const bodySections = lesson.sections.filter((entry) => entry.id !== "prerequisites");
-    const toc = bodySections
+    const toc = `${bodySections
       .map((section) => `<a href="#lesson-${escapeHtml(section.id)}">${escapeHtml(section.title)}</a>`)
-      .join("");
-    const sections = bodySections
+      .join("")}<a href="#lesson-problems">Problems</a>`;
+    const sections = `${bodySections
       .map((section) => renderLessonSection(section, problemLookup, context.root))
-      .join("");
+      .join("")}
+      <section class="reader-section" id="lesson-problems">
+        <h2>Problems<a class="reader-anchor" href="#lesson-problems" aria-label="Link to Problems">#</a></h2>
+        ${renderModuleProblems(module.id, context.problems, context.root)}
+      </section>`;
     // In prose a bare "1.11" reads as a cross-reference, but in the
     // prerequisites box the reader wants to know what the module is called, so
     // number-only labels are swapped for the target's title.

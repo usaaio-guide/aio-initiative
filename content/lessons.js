@@ -9,8 +9,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -475,131 +474,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (broadcasting shapes).** For each pair, give the broadcast result shape or state that it fails: (a) $(5,1,3)$ and $(4,3)$  (b) $(2,3)$ and $(3,2)$  (c) $(8,1,6,1)$ and $(7,1,5)$  (d) $(3,)$ and $(3,1)$"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "(a) $(5,4,3)$ — B pads to $(1,4,3)$. (b) Fails — right-aligned, $3 \\neq 2$ and neither is 1. (c) $(8,7,6,5)$ — B pads to $(1,7,1,5)$; each axis has a 1 to stretch. (d) $(3,3)$ — A pads to $(1,3)$, giving $(1,3)$ vs $(3,1)$, both stretch. This one surprises people: it is an outer-product shape, not elementwise."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (the keepdims trap).** `X` has shape $(4,4)$. A student writes `X / X.sum(axis=1)` intending to make each row sum to 1. The code runs without error and the result is wrong. Explain precisely what it computed, and give the fix."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "`X.sum(axis=1)` has shape $(4,)$, which right-aligns against the **column** axis. So NumPy divided every row elementwise by the vector of *row sums*, i.e. entry $(i,j)$ became $x_{ij} / r_j$ where $r_j$ is the sum of row $j$ — mixing row $j$'s total into column $j$. It only ran because the array is square; for $(4,5)$ it would have raised. Fix: `X / X.sum(axis=1, keepdims=True)`, or `X / X.sum(axis=1)[:, None]`."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (views and copies).**"
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "a = np.arange(12).reshape(3, 4)",
-                  "b = a[:, 1:3]",
-                  "c = a[:, [1, 2]]",
-                  "b[0, 0] = -1",
-                  "c[1, 1] = -2"
-                ]
-              }
-            },
-            {
-              "p": "What are the values of `a[0,1]` and `a[1,2]` afterwards?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "`a[0,1] == -1` and `a[1,2] == 6` (unchanged). Basic slicing gives `b` as a view onto `a`, so writing through it mutates `a`. Integer-array indexing gives `c` as a copy, so writing to it does not."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 4 (derive the identity).** Starting from $\\lVert a-b\\rVert^2 = (a-b)^\\top(a-b)$, derive the matrix form $D = \\lVert x_i\\rVert^2 - 2XY^\\top + \\lVert y_j\\rVert^2$, stating the shape of each term and which axis it broadcasts along. Then explain why $D$ can come out negative and what that implies for computing $\\sqrt{D}$."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Expand: $(a-b)^\\top(a-b) = a^\\top a - a^\\top b - b^\\top a + b^\\top b = \\lVert a\\rVert^2 - 2a^\\top b + \\lVert b\\rVert^2$, using $a^\\top b = b^\\top a$ for real vectors. Setting $a = x_i$, $b = y_j$ and collecting over all $(i,j)$: the term $x_i^\\top y_j$ is entry $(i,j)$ of $XY^\\top$, shape $(n,m)$; $\\lVert x_i\\rVert^2$ depends only on $i$, so it is a $(n,1)$ column broadcast across columns; $\\lVert y_j \\rVert^2$ is a $(1,m)$ row broadcast down rows."
-                  },
-                  {
-                    "p": "Negativity: the three terms are computed in floating point and, for $x_i \\approx y_j$, are individually much larger than their difference. Catastrophic cancellation can leave a result of order $-10^{-13}$ instead of 0. Since $\\sqrt{\\text{negative}} = $ `nan`, clip with `np.maximum(D, 0)` before any square root — or avoid the root entirely, since it is monotonic and preserves nearest-neighbour rankings."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 5 (memory).** You must compute the $n \\times m$ distance matrix for $n = m = 20{,}000$, $d = 128$, in `float64`. (a) How much memory does the broadcasting approach `(X[:,None,:] - Y[None,:,:])**2` need for its intermediate? (b) How much does the expansion need? (c) Suggest a strategy if even (b) does not fit."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "(a) The intermediate has $n \\cdot m \\cdot d = 20000 \\cdot 20000 \\cdot 128 = 5.12\\times10^{10}$ entries, at 8 bytes each $\\approx 410$ GB. Hopeless. (b) Only the $(n,m)$ output plus the two norm vectors: $4\\times10^8 \\cdot 8 \\approx 3.2$ GB. Feasible on a large machine. (c) Chunk over rows: process 1000 rows of $X$ at a time against all of $Y$, giving $1000 \\times 20000 \\times 8 = 160$ MB per block, and either write each block out or reduce it immediately (e.g. keep only the $k$ smallest per row with `argpartition`). Reducing inside the loop means you never hold the full matrix."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 6 (vectorize a loop).** Rewrite without any Python loop, and state the resulting shape:"
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "out = np.zeros((n, k))",
-                  "for i in range(n):",
-                  "    for c in range(k):",
-                  "        out[i, c] = np.sum((X[i] - centroids[c]) ** 2)"
-                ]
-              }
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "This is exactly the pairwise squared-distance matrix between `X (n,d)` and `centroids (k,d)`:"
-                  },
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "out = (X**2).sum(1)[:, None] - 2 * X @ centroids.T + (centroids**2).sum(1)[None, :]",
-                        "out = np.maximum(out, 0.0)"
-                      ]
-                    }
-                  },
-                  {
-                    "p": "Shape $(n,k)$. This is the assignment step of k-means ([1.19](/module/?id=k-means-clustering)), and doing it this way is the difference between k-means running in a second and running in a minute."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -612,8 +486,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -1139,99 +1012,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (`loc` vs `iloc`).** `df` has index `[10, 11, 12, 13]`. What does `df.loc[10:12]` return, and what does `df.iloc[0:2]` return?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "`df.loc[10:12]` returns **three** rows (labels 10, 11, 12) — `loc` slices are inclusive of the endpoint. `df.iloc[0:2]` returns **two** rows (positions 0 and 1, i.e. labels 10 and 11) — `iloc` follows normal Python half-open slicing."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (agg vs transform).** `df` has 1,000 rows and a `city` column with 20 distinct values. Give the output shape of each, and say which one you would assign back as a new column: (a) `df.groupby(\"city\").price.mean()` (b) `df.groupby(\"city\").price.transform(\"mean\")`"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "(a) shape $(20,)$, indexed by city — a summary, one row per group. (b) shape $(1000,)$, sharing `df`'s index — each row carries its own city's mean. Only (b) can be assigned directly as a column. Assigning (a) would align on the index and produce mostly `NaN`, since `df`'s index is row numbers, not city names."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (the mask trap).** Why does `df[df.a > 0 and df.b > 0]` raise `ValueError: The truth value of a Series is ambiguous`, and what is the correct expression?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "`and` is a Python keyword that calls `bool()` on its operands. `bool()` of a multi-element Series is undefined — should it be true if *any* element is, or *all*? — so pandas raises rather than guess. Use the elementwise operator with parentheses: `df[(df.a > 0) & (df.b > 0)]`. Parentheses are required because `&` has higher precedence than `>`."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 4 (leakage).** You are predicting whether a loan defaults. The data has a column `recovery_amount` with $\\rho = 0.94$ against the target and 88% missing. Should you use it? Justify."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "No. A recovery amount only exists *after* a default has occurred, so it is a consequence of the label, not a predictor of it. The 88% missingness is the tell: it is populated only for the defaulted minority. Including it would give a near-perfect validation score and a worthless model, since at prediction time the field is always empty. The correct move is to drop it — and to check every other column for the same \"recorded after the outcome\" property."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 5 (sentinels).** `df.temperature.isna().sum()` returns 0, but `df.temperature.describe()` shows `min = -999.0` and the 1st percentile is `-999.0`. What has happened, and what is the fix?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Missing readings were encoded with the sentinel `-999.0` rather than `NaN`, so `isna` reports none. Treated as real data they will wreck any mean, standard deviation, or distance computation. Fix: `df.temperature = df.temperature.replace(-999.0, np.nan)`, then decide on imputation and add a `temperature_was_missing` indicator. Check every numeric column for the same pattern — `describe()` on the whole frame, scanning for implausible extremes, is the fastest way."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 6 (vectorized grouping).** Given `keys = np.array([2,0,2,1,0,2])` and `vals = np.array([5.,1.,7.,3.,2.,9.])`, compute the per-key means using only `np.unique` and `np.bincount`, showing intermediate arrays."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "`np.unique(keys, return_inverse=True)` gives `uniq = [0,1,2]` and `inv = [2,0,2,1,0,2]` (here `inv` equals `keys` because the keys are already $0,1,2$)."
-                  },
-                  {
-                    "p": "`np.bincount(inv, weights=vals)` sums by group: group 0 gets $1+2 = 3$, group 1 gets $3$, group 2 gets $5+7+9 = 21$, so `sums = [3., 3., 21.]`."
-                  },
-                  {
-                    "p": "`np.bincount(inv)` gives `counts = [2, 1, 3]`."
-                  },
-                  {
-                    "p": "Means: $[3/2,\\; 3/1,\\; 21/3] = [1.5,\\; 3.0,\\; 7.0]$."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -1244,8 +1024,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -1858,147 +1637,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (reverse mode).** Explain why reverse-mode differentiation is used for training and forward mode is not, in terms of Jacobian dimensions."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "For $f:\\mathbb{R}^n\\to\\mathbb{R}^m$ with Jacobian $J\\in\\mathbb{R}^{m\\times n}$:"
-                  },
-                  {
-                    "list": [
-                      "Forward mode computes $Jv$ per sweep; recovering all of $J$ takes $n$ sweeps (one per input).",
-                      "Reverse mode computes $v^\\top J$ per sweep; recovering all of $J$ takes $m$ sweeps (one per output)."
-                    ]
-                  },
-                  {
-                    "p": "Training minimizes a **scalar** loss, so $m=1$ and $n$ is the parameter count — often $10^6$ to $10^{11}$. Reverse mode needs one sweep; forward mode would need $n$. The ratio is the parameter count."
-                  },
-                  {
-                    "p": "The cost is memory: reverse mode must store every intermediate activation until the backward pass consumes it, whereas forward mode propagates derivatives alongside values and stores nothing extra. Forward mode is preferable when $n \\ll m$ — for example differentiating a many-output simulation with respect to two or three scalar parameters."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (zero_grad).** What exactly goes wrong if `opt.zero_grad()` is omitted? Why is the accumulation behaviour the default?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "`.backward()` **adds** into `.grad` rather than overwriting. Without clearing, at step $k$ the parameter's `.grad` holds $\\sum_{i=1}^{k}g_i$, the sum of every minibatch gradient so far. The update becomes $\\theta \\leftarrow \\theta - \\eta\\sum_i g_i$, so the effective step size grows roughly linearly with the step count. Training usually looks normal briefly and then diverges — commonly misread as \"learning rate too high\"."
-                  },
-                  {
-                    "p": "Accumulation is the default because it is genuinely useful: **gradient accumulation** lets you simulate a large batch on limited memory by running several microbatches, calling `backward()` on each, and stepping once. It is also required for correctness inside a single graph whenever a tensor feeds multiple consumers, since the multivariate chain rule sums over paths — the two uses share one mechanism."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (train/eval).** A model with dropout and batch norm reports 94% training accuracy and 71% validation accuracy. The validation loop is missing `model.eval()`. Explain both layers' misbehaviour."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Dropout** stays active, so at validation a random $p$ fraction of units is zeroed on every forward pass. Predictions become noisy and systematically worse, and re-running validation gives a different number each time. Some of the 23-point gap is this, not genuine overfitting."
-                  },
-                  {
-                    "p": "**BatchNorm** normalizes using the *current batch's* statistics rather than the running estimates. Two problems follow. First, predictions become batch-dependent: the same example scores differently depending on what it was batched with, and a batch of size 1 is degenerate. Second — and worse — the running-mean and running-variance buffers are still being updated in train mode, so **validation data leaks into the model's parameters**. Subsequent training epochs then start from statistics contaminated by the validation set, invalidating it as a clean estimate."
-                  },
-                  {
-                    "p": "The fix is `model.eval()` plus `torch.no_grad()`; `eval()` alone does not stop the graph from being built."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 4 (fan-out).** In the worked example, $\\bar x = 4$ arose from contributions $-12$ and $+16$. State the rule being applied and what would break with `=` instead of `+=`."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "The multivariate chain rule: if $x$ influences $f$ through several intermediate variables $u_1,\\dots,u_k$, then"
-                  },
-                  {
-                    "tex": "\\frac{\\partial f}{\\partial x} = \\sum_{j=1}^{k}\\frac{\\partial f}{\\partial u_j}\\frac{\\partial u_j}{\\partial x}."
-                  },
-                  {
-                    "p": "Here $x$ reaches $f$ via $u = xy$ (contributing $4\\cdot(-3) = -12$) and via $v = x^2$ (contributing $4\\cdot 4 = 16$), summing to 4."
-                  },
-                  {
-                    "p": "With `=` instead of `+=`, each backward call would overwrite rather than add, so the answer would be whichever path happened to run last: $-12$ or $16$. Both are wrong, and neither raises an error — the gradient is simply incorrect, training slowly diverges from what the loss dictates, and there is nothing to debug against. This is exactly why the toy engine above uses `+=` in every `_backward`, and why PyTorch's `.grad` accumulates."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 5 (memory leak).** `total_loss += loss` inside a training loop causes memory to grow until it OOMs. Explain, and give two fixes."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "`loss` is a tensor with `grad_fn`, so it holds a reference to the entire computation graph for that batch — including every intermediate activation. Adding it to `total_loss` creates a new tensor whose graph references the old one, so after $k$ batches you are holding $k$ complete graphs. Memory grows linearly with the number of batches and never falls, because nothing is eligible for garbage collection."
-                  },
-                  {
-                    "p": "Fixes:"
-                  },
-                  {
-                    "olist": [
-                      "`total_loss += loss.item()` — extracts a Python float, dropping the reference. The standard idiom.",
-                      "`total_loss += loss.detach()` — keeps a tensor (useful if you want to stay on-GPU and avoid the synchronization that `.item()` forces) but cuts it out of the graph."
-                    ]
-                  },
-                  {
-                    "p": "Both work; `.item()` is more common, `.detach()` is faster in a tight loop because it does not force a device synchronization."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 6 (views).** `x = torch.randn(4, 6)`. Which of these succeed, and which return views? (a) `x.view(6,4)`; (b) `x.t().view(6,4)`; (c) `x.t().reshape(6,4)`; (d) `x[:, ::2]`; (e) `x[[0,2]]`."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "(a) **Succeeds, view.** `x` is contiguous with 24 elements, and $6\\times4 = 24$."
-                  },
-                  {
-                    "p": "(b) **Fails.** `x.t()` has shape $(6,4)$ but strides $(1,6)$ — non-contiguous. `view` requires the requested shape to be expressible with the existing strides and raises `RuntimeError: view size is not compatible...`. Note the shape is already $(6,4)$, so the *shape* is fine; it is the memory layout that is not."
-                  },
-                  {
-                    "p": "(c) **Succeeds, copy.** `reshape` falls back to `contiguous().view(...)` when a view is impossible, silently allocating new memory. Convenient, but it hides the cost."
-                  },
-                  {
-                    "p": "(d) **View.** Basic slicing with a step adjusts stride and offset — shape $(4,3)$, stride $(6,2)$. No data moves."
-                  },
-                  {
-                    "p": "(e) **Copy.** Advanced (fancy) indexing with a list cannot be expressed by strides in general, so it always materializes new memory."
-                  },
-                  {
-                    "p": "The rule carries over from NumPy unchanged ([1.1](/module/?id=programming-essentials) §2): basic indexing and shape metadata changes give views; fancy indexing and layout changes give copies."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -2011,8 +1649,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -2327,54 +1964,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (dot products and angles).** Let $x = (2,-1,2)^\\top$, $y = (1,2,2)^\\top$. Compute $x^\\top y$, $\\lVert x\\rVert$, $\\lVert y\\rVert$, and the angle between them."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "$x^\\top y = 2 - 2 + 4 = 4$. $\\lVert x\\rVert = \\sqrt{4+1+4} = 3$, $\\lVert y\\rVert = \\sqrt{1+4+4}=3$. $\\cos\\theta = 4/9 \\approx 0.444$, so $\\theta = \\arccos(4/9) \\approx 63.6°$."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (reading a matrix).** $A = \\begin{bmatrix} 0 & -1 \\\\ 1 & 0\\end{bmatrix}$. Where do $e_1$ and $e_2$ land? What transformation is this? What are $\\det A$ and its eigenvalues?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Columns are the images: $Ae_1 = (0,1)^\\top$, $Ae_2 = (-1,0)^\\top$. So $e_1$ goes to $e_2$ and $e_2$ goes to $-e_1$: a $90°$ counterclockwise rotation. $\\det A = 0\\cdot0 - (-1)(1) = 1$ — area preserved, orientation preserved, as a rotation must."
-                  },
-                  {
-                    "p": "Characteristic polynomial: $\\lambda^2 + 1 = 0$, so $\\lambda = \\pm i$. No real eigenvalues, and geometrically that is obvious: a $90°$ rotation leaves *no* real direction pointing the same way."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (projection).** Project $x = (1,5,-1)^\\top$ onto $v = (2,1,-2)^\\top$. Give the projection, the residual, and verify Pythagoras."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "$v^\\top x = 2 + 5 + 2 = 9$, $v^\\top v = 4+1+4 = 9$, so $c = 1$ and $p = v = (2,1,-2)^\\top$. Residual $r = x - p = (-1, 4, 1)^\\top$. Check $v^\\top r = -2 + 4 - 2 = 0$ ✓. Pythagoras: $\\lVert x\\rVert^2 = 1+25+1 = 27$; $\\lVert p\\rVert^2 + \\lVert r\\rVert^2 = 9 + (1+16+1) = 9 + 18 = 27$ ✓."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -2387,8 +1976,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -2784,67 +2372,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (eigen by hand).** Find the eigenvalues and unit eigenvectors of $A = \\begin{bmatrix}2 & 1\\\\ 1 & 2\\end{bmatrix}$, verify with trace and determinant, and write $A = Q\\Lambda Q^\\top$."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "$\\det(A-\\lambda I) = (2-\\lambda)^2 - 1 = \\lambda^2 - 4\\lambda + 3 = (\\lambda-3)(\\lambda-1)$, so $\\lambda = 3, 1$. Checks: $\\operatorname{tr}A = 4 = 3+1$ ✓, $\\det A = 3 = 3\\cdot1$ ✓. $\\lambda=3$: $\\begin{bmatrix}-1&1\\\\1&-1\\end{bmatrix}v=0 \\Rightarrow v = \\tfrac1{\\sqrt2}(1,1)^\\top$. $\\lambda=1$: $\\begin{bmatrix}1&1\\\\1&1\\end{bmatrix}v=0 \\Rightarrow v = \\tfrac1{\\sqrt2}(1,-1)^\\top$. $Q = \\tfrac1{\\sqrt2}\\begin{bmatrix}1&1\\\\1&-1\\end{bmatrix}$, $\\Lambda = \\operatorname{diag}(3,1)$."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (why the definition).** Explain, without appealing to convention, why $(AB)_{ij} = \\sum_\\ell A_{i\\ell}B_{\\ell j}$ rather than the elementwise product. Then explain why $(AB)^\\top = B^\\top A^\\top$."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Matrices represent linear maps, and $AB$ must represent \"apply $B$, then apply $A$\". Computing $(A(Bx))_i = \\sum_\\ell A_{i\\ell}(Bx)_\\ell = \\sum_\\ell A_{i\\ell}\\sum_j B_{\\ell j}x_j = \\sum_j\\big(\\sum_\\ell A_{i\\ell}B_{\\ell j}\\big)x_j$ shows the bracketed sum *is* the $(i,j)$ entry of the composed map. The elementwise product corresponds to no composition and is not even defined unless the shapes match exactly."
-                  },
-                  {
-                    "p": "For the transpose: $((AB)^\\top)_{ij} = (AB)_{ji} = \\sum_\\ell A_{j\\ell}B_{\\ell i} = \\sum_\\ell (B^\\top)_{i\\ell}(A^\\top)_{\\ell j} = (B^\\top A^\\top)_{ij}$. The order reverses because composition reverses when you read the maps backwards."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (rank and null space).** $A = \\begin{bmatrix} 1 & 2 & 3 \\\\ 2 & 4 & 6\\end{bmatrix}$. Find $\\operatorname{rank}(A)$, a basis for $\\mathcal{N}(A)$, and verify rank–nullity."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Row 2 is $2\\times$ row 1, so there is one independent row: $\\operatorname{rank}(A) = 1$. Null space: $x_1 + 2x_2 + 3x_3 = 0$, a plane in $\\mathbb{R}^3$, so $\\dim\\mathcal{N}(A) = 2$. A basis: set $(x_2,x_3) = (1,0)$ giving $(-2,1,0)^\\top$, and $(0,1)$ giving $(-3,0,1)^\\top$. Rank–nullity: $1 + 2 = 3 = n$ ✓."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 4 (spectral theorem in use).** $S$ is symmetric with eigenvalues $4$ and $-1$. Is $S$ positive definite? Compute $\\det S$, $\\operatorname{tr}S$, and the eigenvalues of $S + 3I$ and of $S^2$."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Not positive definite — one eigenvalue is negative, so there is a direction $v$ with $v^\\top S v = -\\lVert v\\rVert^2 < 0$. $\\det S = 4 \\cdot (-1) = -4$; $\\operatorname{tr}S = 3$. $S + 3I$ shifts every eigenvalue by 3 (same eigenvectors, since $(S+3I)v = (\\lambda+3)v$): eigenvalues $7$ and $2$ — now positive definite. This shift is exactly what ridge regularization does. $S^2$ has eigenvalues $\\lambda^2$: $16$ and $1$. Both positive, as they must be, since $x^\\top S^2 x = \\lVert Sx\\rVert^2 \\ge 0$."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -2857,8 +2384,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -3153,51 +2679,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (activation derivatives).** Give $\\sigma'$, $\\tanh'$, and $\\operatorname{ReLU}'$ in terms of the function's own output where possible, and state the maximum value of each."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "$\\sigma' = \\sigma(1-\\sigma)$, max $1/4$ at $x=0$. $\\tanh' = 1 - \\tanh^2$, max $1$ at $x=0$. $\\operatorname{ReLU}' = \\mathbb{1}[x>0]$, max $1$; not expressible in terms of the output alone at $x = 0$ (undefined there, conventionally taken as 0). Writing derivatives in terms of the cached output is why backward passes are cheap: no exponentials are recomputed."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (chain rule evaluation).** $L = g(f(w))$ with $f(w) = 3$, $f'(w) = -2$, $g'(3) = 0.5$, $g'(w) = 7$. Find $dL/dw$."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "$dL/dw = g'(f(w))\\cdot f'(w) = g'(3)\\cdot(-2) = 0.5 \\times (-2) = -1$. The value $g'(w) = 7$ is a distractor: $g'$ must be evaluated at the *inner function's output*, not at $w$. This is exactly why the backward pass needs cached activations."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (shapes).** $F:\\mathbb{R}^4\\to\\mathbb{R}^3$ has Jacobian $J$, and $g:\\mathbb{R}^3\\to\\mathbb{R}$ has gradient $\\nabla g$. Give the shape of $J$, $\\nabla g$, and $\\nabla_x(g\\circ F)$, and the expression that produces the last."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "$J \\in \\mathbb{R}^{3\\times4}$, $\\nabla g\\in\\mathbb{R}^{3}$, and $\\nabla_x(g\\circ F) = J^\\top\\nabla g \\in \\mathbb{R}^{4}$ — same shape as the input $x$, as every gradient must be. Note $J\\nabla g$ is not even conformable, which is a quick way to remember where the transpose goes."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -3210,8 +2691,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -3600,83 +3080,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (derive the OLS gradient).** Derive $\\nabla_w\\lVert y - Xw\\rVert^2$ two ways — by expansion and by the chain rule — and give the Hessian. State the condition for a unique minimizer."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "*Expansion.* $\\lVert y-Xw\\rVert^2 = y^\\top y - 2y^\\top Xw + w^\\top X^\\top X w$. Using $\\nabla(a^\\top w) = a$ and $\\nabla(w^\\top Aw) = 2Aw$ for symmetric $A$: $\\nabla = -2X^\\top y + 2X^\\top Xw = -2X^\\top(y-Xw)$."
-                  },
-                  {
-                    "p": "*Chain rule.* $r = y - Xw$, $\\mathcal{L} = r^\\top r$, $\\nabla_r = 2r$, $J_{r\\to w} = -X$, so $\\nabla_w = -X^\\top(2r)$ ✓."
-                  },
-                  {
-                    "p": "Hessian $2X^\\top X \\succeq 0$, so the problem is convex. The minimizer is unique iff $X^\\top X$ is invertible, i.e. iff $X$ has full column rank — equivalently $Xz = 0 \\Rightarrow z = 0$."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (softmax + cross-entropy).** Prove $\\nabla_z\\mathcal{L} = p - y$ for one-hot $y$, and explain why the same loss paired with MSE instead trains far more slowly on confidently-wrong examples."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "The proof is §9: apply $\\partial p_i/\\partial z_j = p_i(\\delta_{ij}-p_j)$, multiply by $-y_i/p_i$ and sum; the $p_i$ cancels, leaving $-y_j + p_j\\sum_i y_i = p_j - y_j$."
-                  },
-                  {
-                    "p": "With MSE the $1/p_i$ from the log is absent, so the Jacobian survives: $\\nabla_z = (\\operatorname{diag}(p)-pp^\\top)\\cdot 2(p-y)$. If the true class $c$ has $p_c \\approx 0$ (confidently wrong), the factor $p_c(1-p_c)\\approx 0$ kills the gradient exactly when the error is largest. Cross-entropy instead gives $p_c - 1 \\approx -1$, a full-strength signal."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (backprop by hand).** For the worked example above, recompute $\\partial\\mathcal{L}/\\partial W^{(1)}$ if the hidden pre-activations had been $z^{(1)} = (1,-1)^\\top$ instead. What changes and why?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "ReLU zeroes the second unit: $a^{(1)} = (1,0)^\\top$, and $\\phi'(z^{(1)}) = (1,0)^\\top$."
-                  },
-                  {
-                    "p": "The forward pass changes ($z^{(2)} = W^{(2)}(1,0)^\\top = (1,0)^\\top$, so $p = \\text{softmax}(1,0) \\approx (0.731, 0.269)$, $\\delta^{(2)} \\approx (-0.269, 0.269)$), but the structural point is the backward one: $\\delta^{(1)} = \\big((W^{(2)})^\\top\\delta^{(2)}\\big)\\odot(1,0)^\\top$ has a **zero second component**, so the entire second row of $\\partial\\mathcal{L}/\\partial W^{(1)}$ is zero. A unit that is off contributes no gradient to its incoming weights. If it stays off for every input, those weights never update — the dying-ReLU failure mode."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 4 (gradient checking).** Your analytic gradient and a central-difference estimate at $\\varepsilon = 10^{-5}$ differ with relative error $3\\times10^{-3}$. Give three plausible causes and how to distinguish them."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "olist": [
-                      "**A genuine bug** — most likely. Check *which* components disagree: if only the bias rows are wrong, you have summed over the wrong axis; if everything is off by a constant factor, you have forgotten the $1/n$ batch average.",
-                      "**A non-differentiable point.** With ReLU, if some $z_j$ is within $\\varepsilon$ of 0, the two perturbed evaluations straddle the kink and the finite difference is meaningless. Test with tanh instead; if the error vanishes, this was it.",
-                      "**Float32.** Round-off swamps the difference. Rerun in float64; a genuine bug persists, precision noise does not."
-                    ]
-                  },
-                  {
-                    "p": "$3\\times10^{-3}$ is far above the $\\sim10^{-7}$ you should see, so cause 1 is the presumption until excluded."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -3689,8 +3092,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -4217,120 +3619,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (Bayes).** 1% of a population has a disease. A test has 95% sensitivity and 90% specificity. Given a positive test, what is $P(\\text{disease})$?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "$P(+\\mid D) = 0.95$; specificity 0.90 means $P(+\\mid\\neg D) = 0.10$."
-                  },
-                  {
-                    "p": "$P(+) = 0.95(0.01) + 0.10(0.99) = 0.0095 + 0.099 = 0.1085$."
-                  },
-                  {
-                    "p": "$P(D\\mid+) = 0.0095/0.1085 \\approx 0.0876$, about **8.8%**. Despite a good-sounding test, most positives are false, because the healthy group is 99× larger."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (variance algebra).** $\\mathbb{E}[X] = 4$, $\\operatorname{Var}(X) = 9$. Find $\\mathbb{E}[3X-2]$, $\\operatorname{Var}(3X-2)$, and $\\mathbb{E}[X^2]$."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "$\\mathbb{E}[3X-2] = 3(4)-2 = 10$. $\\operatorname{Var}(3X-2) = 9\\operatorname{Var}(X) = 81$ — the shift is irrelevant, the scale squares. $\\mathbb{E}[X^2] = \\operatorname{Var}(X) + \\mathbb{E}[X]^2 = 9 + 16 = 25$."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (independence).** Give an example of two events that are dependent but conditionally independent given a third, and one that is independent but conditionally dependent. State which causal structure each corresponds to."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "*Dependent, conditionally independent:* two symptoms of one disease. They co-occur marginally because both are caused by the disease; conditioned on disease status they are independent. Structure: **common cause** (a fork). Conditioning on the cause removes the association."
-                  },
-                  {
-                    "p": "*Independent, conditionally dependent:* two independent fair coins $A,B$ with $C = A\\oplus B$. Given $C$, knowing $A$ determines $B$. Structure: **common effect** (a collider). Conditioning on the effect creates association — \"explaining away\"."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 4 (standard error).** A validation set of 400 examples gives 82% accuracy. Estimate the standard error, and state whether a rival model scoring 84% is meaningfully better."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Accuracy is a mean of Bernoulli indicators with $p \\approx 0.82$, so $\\sigma = \\sqrt{p(1-p)} = \\sqrt{0.1476} \\approx 0.384$ and"
-                  },
-                  {
-                    "tex": "\\text{SE} = \\sigma/\\sqrt n = 0.384/20 \\approx 0.019, \\text{ i.e. } 1.9\\%."
-                  },
-                  {
-                    "p": "A 2-point gap is about one standard error, so no — it is well within noise. A rough 95% interval is $82\\% \\pm 3.8\\%$. To resolve a 2-point difference reliably you would need roughly $(2)^2 = 4\\times$ the data, or a paired test on the same examples, which cancels much of the shared variance."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 5 (zero correlation, total dependence).** Construct $X, Y$ with $\\rho = 0$ but $Y$ a deterministic function of $X$. Prove $\\rho = 0$."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Take $X\\sim\\text{Uniform}(-1,1)$ and $Y = X^2$. Then $\\mathbb{E}[X] = 0$ by symmetry, and"
-                  },
-                  {
-                    "tex": "\\operatorname{Cov}(X,Y) = \\mathbb{E}[XY] - \\mathbb{E}[X]\\mathbb{E}[Y] = \\mathbb{E}[X^3] - 0 = \\int_{-1}^{1}\\frac{x^3}{2}dx = 0,"
-                  },
-                  {
-                    "p": "since $x^3$ is odd on a symmetric interval. So $\\rho = 0$, yet $Y$ is fully determined by $X$. Correlation only detects *linear* association; always plot the data."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 6 (loss from likelihood).** Show that assuming Laplace noise, $p(\\varepsilon) \\propto e^{-|\\varepsilon|/b}$, yields mean absolute error rather than squared error, and say when you would prefer it."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "The log-likelihood of $n$ i.i.d. observations is"
-                  },
-                  {
-                    "tex": "\\log L = -n\\log(2b) - \\frac1b\\sum_i |y_i - f(x_i)|,"
-                  },
-                  {
-                    "p": "so maximizing it minimizes $\\sum_i|y_i - f(x_i)|$, i.e. MAE."
-                  },
-                  {
-                    "p": "The Laplace density has heavier tails than the Gaussian, so a large residual is less surprising and therefore less heavily penalised — $|\\varepsilon|$ grows linearly where $\\varepsilon^2$ grows quadratically. Prefer MAE when outliers are genuine data rather than errors you want the model to chase. This is the same reasoning that makes the median (the MAE minimizer) more robust than the mean (the MSE minimizer)."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -4343,8 +3631,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -4909,108 +4196,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (bias of the MLE variance).** Prove $\\mathbb{E}\\big[\\frac1n\\sum_i (X_i-\\bar X)^2\\big] = \\frac{n-1}{n}\\sigma^2$ and explain the $n-1$ as degrees of freedom."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Write $d_i = X_i - \\mu$, $\\bar d = \\bar X - \\mu$. Then $\\sum_i (X_i - \\bar X)^2 = \\sum_i d_i^2 - n\\bar d^2$ (expand and use $\\sum d_i = n\\bar d$). Taking expectations with $\\mathbb{E}[d_i^2] = \\sigma^2$ and $\\mathbb{E}[\\bar d^2] = \\sigma^2/n$ gives $n\\sigma^2 - \\sigma^2 = (n-1)\\sigma^2$; divide by $n$."
-                  },
-                  {
-                    "p": "Degrees of freedom: the residuals satisfy $\\sum_i(X_i - \\bar X) = 0$, one exact constraint, so they live in an $(n-1)$-dimensional subspace. You spent one degree of freedom estimating the mean, and dividing by the number of remaining free directions is what restores unbiasedness."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (interpreting a CI).** A 95% CI for accuracy is $[0.81, 0.87]$. Which of these are correct? (a) There is a 95% probability the true accuracy is in $[0.81,0.87]$. (b) 95% of test examples fall in this range. (c) If the experiment were repeated many times, about 95% of the intervals would contain the true accuracy. (d) The true accuracy is 0.84."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Only **(c)**. (a) is the standard misinterpretation: the true accuracy is a fixed number and this interval is fixed once computed, so the probability is 0 or 1. The 95% describes the *procedure*. (b) confuses a CI for the mean with a prediction interval for individual observations. (d) 0.84 is the point estimate, i.e. the most likely value, but the interval exists precisely because it might be wrong."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (sample size).** How many test examples do you need to estimate an accuracy near 0.9 to within $\\pm1$ percentage point at 95% confidence?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "tex": "n \\ge \\frac{z^2p(1-p)}{\\varepsilon^2} = \\frac{(1.96)^2(0.9)(0.1)}{(0.01)^2} = \\frac{3.8416 \\times 0.09}{0.0001} = 3457.4,"
-                  },
-                  {
-                    "p": "so about **3,458 examples**. Note the quadratic cost: $\\pm0.5$ points would need roughly 13,800."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 4 (multiple comparisons).** You test 40 hyperparameter configurations, each with a $t$-test at $\\alpha = 0.05$, and find 3 significant. Should you be impressed?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "No. Under the global null the expected number of false positives is $40 \\times 0.05 = 2$, and"
-                  },
-                  {
-                    "tex": "P(\\text{at least one}) = 1 - 0.95^{40} = 1 - 0.129 = 0.871."
-                  },
-                  {
-                    "p": "Finding 3 is barely above what pure noise produces. Options: Bonferroni (test at $0.05/40 = 0.00125$), Benjamini–Hochberg for FDR control, or — best — validate the three survivors on a fresh held-out set. This is the formal version of \"do not tune against your test set\"."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 5 (paired vs unpaired).** Two models are scored on the same 1,000 examples. Explain why a paired test is more powerful, and when an unpaired test would be the right choice instead."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Per-example difficulty is a large shared source of variance: hard examples are hard for both models. The unpaired test must absorb that variance into its denominator, whereas the paired test looks only at per-example differences $d_i$, in which the shared difficulty cancels. Formally $\\operatorname{Var}(\\bar A - \\bar B) = \\operatorname{Var}(\\bar A) + \\operatorname{Var}(\\bar B) - 2\\operatorname{Cov}$, and the models' scores are strongly positively correlated, so the covariance term shrinks the variance a lot."
-                  },
-                  {
-                    "p": "Use an unpaired test when the two samples genuinely are different items — e.g. comparing performance on two different datasets, or two disjoint user groups — because then there are no pairs to form."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 6 (bootstrap).** You have 200 predictions and want a CI for the F1 score, which has no simple sampling distribution. Describe the procedure, and say what could go wrong if the positive class has only 6 members."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Resample 200 (prediction, label) pairs with replacement, recompute F1, repeat $B = 10{,}000$ times, and take the 2.5th and 97.5th percentiles of the replicates."
-                  },
-                  {
-                    "p": "With only 6 positives, each resample contains a Binomial$(200, 6/200)$ number of them — sometimes 0, in which case recall and F1 are undefined or 0. The bootstrap distribution becomes lumpy and discrete, driven by how many of those 6 points were drawn, and the resulting interval is wide and unreliable. Mitigations: stratified bootstrap (resample positives and negatives separately to preserve the count), report the raw confusion matrix alongside, and treat the interval as indicative only."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -5023,8 +4208,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -5617,119 +4801,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (leakage).** Name the leak in each and give the fix. (a) `StandardScaler().fit_transform(X)` before `train_test_split`. (b) Selecting the 20 features most correlated with $y$ on the full dataset, then cross-validating. (c) Predicting customer churn using `cancellation_reason`. (d) A random 80/20 split of daily stock returns."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "(a) Test rows contribute to $\\mu,\\sigma$. Fit the scaler inside a `Pipeline` so it refits per fold. (b) Feature selection saw every label, so the \"best\" features are partly chosen by test noise. This can produce good CV scores on pure noise. Move selection inside the CV loop. (c) The field only exists after churn, so it is a consequence of the label. Drop it. (d) Temporal leakage: the model trains on future days to predict past ones. Use forward chaining — train on a prefix, validate on the following block."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (scaling and trees).** Explain why kNN needs scaling but a decision tree does not. Then say whether a *linear* model needs it, and under what condition the answer changes."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "kNN combines all features into one Euclidean distance, so a feature with a large numeric range dominates the sum regardless of relevance; changing its units changes predictions. A tree splits one feature at a time on $x_j \\le t$, and any strictly monotone rescaling moves the threshold with the data, leaving the partition — and hence predictions — identical."
-                  },
-                  {
-                    "p": "Unregularized linear regression does *not* need scaling: the coefficients absorb the units and the fit is equivalent. It matters as soon as you add an $\\ell_1$ or $\\ell_2$ penalty, because the penalty $\\lVert w\\rVert$ treats all coefficients on one scale while coefficients carry the inverse units of their features. Then the units you happened to measure in determine how hard each feature is penalized. Gradient descent also converges faster on standardized features regardless of regularization, via the condition number."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (imputation).** A column is 30% missing, and rows with the value missing default at 3× the base rate. Which mechanism is this, and what should you do?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Missingness is associated with the target, so it is MAR at best and quite possibly MNAR (if the value itself drives whether it was recorded). Either way it is **not** MCAR, so dropping those rows would bias the sample and discard the signal."
-                  },
-                  {
-                    "p": "Do two things: impute the value (median, or a model-based imputation conditioned on observed columns), **and** add a `was_missing` indicator. The indicator is the important half here — the fact of missingness carries a 3× effect and is likely a stronger predictor than any imputed value. Fit the imputer on the training split only."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 4 (target encoding).** Level $c$ has $n_c = 2$ with mean target 1.0; the global mean is 0.3. Compute the smoothed encoding for $m = 0, 5, 20$ and comment."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "$\\text{enc}(c) = \\dfrac{n_c\\bar y_c + m\\bar y}{n_c + m}$."
-                  },
-                  {
-                    "list": [
-                      "$m=0$: $\\frac{2(1.0)}{2} = 1.0$ — no shrinkage; the two rows encode their own labels.",
-                      "$m=5$: $\\frac{2(1.0)+5(0.3)}{7} = \\frac{3.5}{7} = 0.5$.",
-                      "$m=20$: $\\frac{2 + 6}{22} = \\frac{8}{22} = 0.364$ — nearly the global mean."
-                    ]
-                  },
-                  {
-                    "p": "As $m$ grows, rare levels are pulled toward the global mean while common levels (large $n_c$) keep their own mean. That is exactly the desired behaviour: trust a level's statistic in proportion to how much evidence supports it. Even so, $m > 0$ alone is not sufficient — out-of-fold computation is still required, since the encoding for a row is otherwise partly built from that row's own label."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 5 (cyclic features).** Hour-of-day is encoded as an integer 0–23. Why does this hurt a linear model or kNN, and what is the fix?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "The integer encoding says hours 23 and 0 are 23 apart when they are actually adjacent, and it imposes a linear relationship between hour and target that is rarely real. A distance-based model will treat 11pm and midnight as maximally dissimilar."
-                  },
-                  {
-                    "p": "Fix: map to the unit circle, $\\big(\\sin\\frac{2\\pi t}{24}, \\cos\\frac{2\\pi t}{24}\\big)$. Then hour 23 and hour 0 are close in Euclidean distance, and the representation is periodic by construction. Trees are less affected, since they can carve the integer range into intervals, but they still need two splits to isolate a wrap-around region that the cyclic encoding handles in one."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 6 (split design).** A dataset has 10,000 chest X-rays from 2,000 patients (about 5 each), with a 3% positive rate, collected over three years. Design the split and justify each choice."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Three constraints interact:"
-                  },
-                  {
-                    "olist": [
-                      "**Group by patient.** Images of the same patient must not straddle the split, or the model can score well by recognising the patient. Use `GroupKFold` / `GroupShuffleSplit` on patient ID.",
-                      "**Stratify by label.** At 3% positive, a random fold of 1,000 images expects only 30 positives and could get far fewer. Use a stratified group split (e.g. `StratifiedGroupKFold`) so each fold keeps roughly 3%.",
-                      "**Consider time.** If the intended deployment is on future patients, hold out the most recent period as the test set rather than sampling randomly, so the estimate reflects distribution drift in equipment and protocols."
-                    ]
-                  },
-                  {
-                    "p": "A defensible design: group-and-stratify for cross-validation on the first two years, and a chronologically held-out final year as the single-use test set. Report the positive count per fold, not just the rate."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -5742,8 +4813,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -6102,63 +5172,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (normal equations).** Derive $X^\\top X\\hat w = X^\\top y$ and state the condition for a unique solution. What is the solution set when it fails?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Expand $\\lVert y-Xw\\rVert^2 = y^\\top y - 2y^\\top Xw + w^\\top X^\\top Xw$ and set the gradient $-2X^\\top y + 2X^\\top Xw$ to zero. The Hessian $2X^\\top X \\succeq 0$ makes the problem convex, so this stationary point is a global minimum."
-                  },
-                  {
-                    "p": "Unique iff $X^\\top X$ is invertible, i.e. $X$ has full column rank. When it fails, the solution set is $\\hat w + \\mathcal{N}(X)$, an affine subspace. All members give identical predictions $X\\hat w$ and identical residuals — the fit is unique even though the coefficients are not."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (projection).** Prove $H = X(X^\\top X)^{-1}X^\\top$ is idempotent and symmetric, and use that to show $\\lVert y\\rVert^2 = \\lVert\\hat y\\rVert^2 + \\lVert r\\rVert^2$."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Symmetry: $H^\\top = X\\big((X^\\top X)^{-1}\\big)^\\top X^\\top = H$ since $X^\\top X$ is symmetric and so is its inverse. Idempotence: $H^2 = X(X^\\top X)^{-1}(X^\\top X)(X^\\top X)^{-1}X^\\top = X(X^\\top X)^{-1}X^\\top = H$."
-                  },
-                  {
-                    "p": "Then $\\hat y = Hy$ and $r = (I-H)y$ are orthogonal, because $\\hat y^\\top r = y^\\top H^\\top (I - H) y = y^\\top(H - H^2)y = 0$. Pythagoras on $y = \\hat y + r$ gives the decomposition, which is exactly the identity $\\text{TSS} = \\text{ESS} + \\text{RSS}$ once $y$ is centred."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 ($R^2$).** A model gains a new feature of pure random noise. What happens to training $R^2$, and what happens to test $R^2$? What should you use instead?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Training $R^2$ **cannot decrease** — the larger column space contains the old one, so the projection is at least as close, and with probability 1 a random column is not in the old span and $R^2$ strictly increases. That is why training $R^2$ can never justify adding a feature."
-                  },
-                  {
-                    "p": "Test $R^2$ typically **falls**, since the fitted coefficient on noise is nonzero and transfers nothing. On test data $R^2$ can go negative, which means the model is worse than the constant $\\bar y$ computed on the training set."
-                  },
-                  {
-                    "p": "Use a held-out or cross-validated estimate, or a criterion that charges for parameters (adjusted $R^2$, AIC, BIC). Adjusted $R^2 = 1 - (1-R^2)\\frac{n-1}{n-d-1}$ is the cheapest fix but still weak; cross-validation is the honest one."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -6171,8 +5184,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -6474,63 +5486,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (odds).** A logistic model has $w_j = -0.7$ for a standardized feature. Interpret it. What is the change in probability if the current $p$ is 0.5? If it is 0.95?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "A one-standard-deviation increase in feature $j$ multiplies the odds by $e^{-0.7} = 0.497$, roughly halving them, holding other features fixed."
-                  },
-                  {
-                    "p": "The probability change is not constant: $\\partial p/\\partial x_j = w_j p(1-p)$. At $p=0.5$: $-0.7(0.25) = -0.175$, a large move. At $p=0.95$: $-0.7(0.0475) = -0.033$, much smaller. This is why odds ratios, not probability differences, are the natural unit for reporting logistic coefficients."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (separability).** Prove that unregularized logistic regression has no finite MLE on separable data, and explain what $\\ell_2$ regularization changes."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Suppose $w_0$ separates: $w_0^\\top x_i > 0$ when $y_i=1$ and $< 0$ when $y_i = 0$. Take $w = cw_0$. As $c\\to\\infty$, each $z_i = cw_0^\\top x_i \\to \\pm\\infty$ with the correct sign, so $p_i \\to y_i$ and every term of $\\mathcal{L}$ tends to 0. But $\\mathcal{L} > 0$ for every finite $w$, since each $p_i\\in(0,1)$ strictly. So the infimum 0 is approached and never attained — the optimizer drives $\\lVert w\\rVert\\to\\infty$."
-                  },
-                  {
-                    "p": "Adding $\\lambda\\lVert w\\rVert^2$ makes the objective coercive ($\\to\\infty$ as $\\lVert w\\rVert\\to\\infty$) and strictly convex, so a unique finite minimizer exists. Among the infinitely many separating hyperplanes, the penalty selects a small-norm one, which is close to the maximum-margin solution an SVM would pick."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (why not squared error).** Write the gradient of $\\frac12(\\sigma(w^\\top x) - y)^2$ with respect to $w$ and identify the term that cross-entropy removes. What goes wrong when the model is confidently wrong?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "tex": "\\nabla_w \\tfrac12(p-y)^2 = (p - y)\\,p(1-p)\\,x ."
-                  },
-                  {
-                    "p": "Cross-entropy gives $(p-y)x$; the extra factor is $\\sigma'(z) = p(1-p)$."
-                  },
-                  {
-                    "p": "Take $y = 1$ and $p = 0.001$ — as wrong as possible. Cross-entropy sees an error of $-0.999$ and takes a full step. Squared error multiplies it by $p(1-p) \\approx 0.001$, producing a gradient a thousand times smaller: the update is almost zero precisely where the model most needs to move. The squared-error surface is also non-convex in $w$ for this model, so it can have local minima, while cross-entropy cannot."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -6543,8 +5498,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -6797,60 +5751,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (cost).** You have $n = 10^6$ training points in $d = 128$ dimensions and must answer $10^4$ queries. Estimate the number of floating-point multiplications for brute-force kNN, and say what changes if you first project to $d = 16$ with PCA."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "The distance matrix is a $10^4 \\times 128$ by $128 \\times 10^6$ product: $10^4 \\times 10^6 \\times 128 = 1.28 \\times 10^{12}$ multiplications, plus the selection pass. That is minutes on a CPU, seconds on a GPU, for a model that \"requires no training\"."
-                  },
-                  {
-                    "p": "Projecting to $d = 16$ divides the multiplication count by 8, giving $1.6 \\times 10^{11}$. It also shrinks memory from 128 to 16 floats per point, and — usually more importantly — makes the distances themselves more meaningful by discarding directions that were mostly noise."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (curse of dimensionality).** In $d$ dimensions, what fraction of the range along each axis must a hypercube span to capture 1% of uniform data, for $d = 2, 10, 50$? What does this say about kNN?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "$e = r^{1/d}$ with $r = 0.01$: $d=2$: $e = 0.1$; $d=10$: $e = 0.01^{0.1} = 0.631$; $d=50$: $e = 0.01^{0.02} = 0.912$."
-                  },
-                  {
-                    "p": "In 50 dimensions, capturing the nearest 1% of the data requires spanning 91% of the range along *every* axis. The neighbourhood is not local in any meaningful sense, so the premise of kNN — that nearby points share labels — no longer holds. The rescue is that real data rarely fills the cube; it concentrates near a much lower-dimensional manifold, so projecting first (PCA, an embedding) restores meaningful distances."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (ties and weighting).** With four neighbours at distances $0.1, 0.2, 3.0, 3.1$ and labels $1, 1, 0, 0$, give the unweighted and the $1/d$-weighted predictions. Which do you trust, and why?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Unweighted, the vote is 2–2: a tie, resolved arbitrarily. Weighted, class 1 scores $1/0.1 + 1/0.2 = 15$ and class 0 scores $1/3.0 + 1/3.1 \\approx 0.66$, so the prediction is **1** by a factor of more than 20."
-                  },
-                  {
-                    "p": "The weighted answer is the one to trust. The two class-1 neighbours are essentially at the query point, while the class-0 neighbours are thirty times farther away and were only included because $k$ was set to 4. Unweighted voting treats \"adjacent\" and \"across the room\" as equal evidence, which is exactly the failure mode weighting exists to fix."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -6863,8 +5763,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -7225,57 +6124,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (bias–variance).** For each, say whether it mainly reduces bias or variance: (a) more training data, (b) more features, (c) stronger $\\ell_2$, (d) increasing $k$ in kNN, (e) bagging."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "(a) **Variance.** More data makes the fit less sensitive to the particular sample; bias, which comes from the model class, is unchanged. (b) **Bias** down (a richer class can represent more), variance up. (c) **Variance** down, bias up — that is precisely the trade regularization makes. (d) **Variance** down, bias up: averaging more neighbours smooths the decision boundary. (e) **Variance.** Averaging $B$ models with pairwise correlation $\\rho$ gives variance $\\rho\\sigma^2 + \\frac{1-\\rho}{B}\\sigma^2$; bias is unchanged, which is why bagging pairs with deliberately low-bias base learners like deep trees."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (LOOCV shortcut).** Explain why $\\text{LOOCV} = \\frac1n\\sum_i \\big(\\frac{r_i}{1-H_{ii}}\\big)^2$ holds for least squares, at least intuitively, and what a large $H_{ii}$ signifies."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "$H_{ii}$ is the **leverage** of point $i$: how much its own observed value influences its own fitted value, since $\\hat y_i = \\sum_j H_{ij}y_j$. Removing point $i$ and refitting changes the prediction there, and the algebra of the rank-one update shows the leave-one-out residual is exactly $r_i/(1-H_{ii})$ — the in-sample residual inflated by how much the point was pulling the fit toward itself."
-                  },
-                  {
-                    "p": "Large $H_{ii}$ (near 1) means a high-leverage point: the fit passes close to it *because* it is there, so the in-sample residual badly understates the out-of-sample error. Note $\\sum_i H_{ii} = \\operatorname{tr}H = \\operatorname{rank}(X) = d$, so average leverage is $d/n$."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (protocol).** A colleague tries 40 hyperparameter configurations with 5-fold CV, reports the best mean score of 0.912, and ships. The fold standard deviation for that configuration was 0.03. What is wrong, and what should they have reported?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "They reported the maximum of 40 noisy estimates as if it were an unbiased estimate of performance. With a fold spread of 0.03, the standard error of each mean is roughly $0.03/\\sqrt5 \\approx 0.013$, and the maximum of 40 such estimates sits well above the true value of the configuration that produced it — the same multiple-comparisons effect that inflates the smallest $p$-value out of 40 tests."
-                  },
-                  {
-                    "p": "The fix is nested CV: an inner loop over the 40 configurations chooses hyperparameters, an outer loop scores the *whole selection procedure* on folds that played no part in the choice. Report the outer estimate, with its spread. As a cheaper alternative, hold out a genuine test set that is touched exactly once."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -7288,8 +6136,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -7632,66 +6479,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (margin).** Show that maximizing the geometric margin is equivalent to minimizing $\\lVert w\\rVert^2$, and explain why the constraint is $\\ge 1$ rather than $\\ge$ some other constant."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "The geometric margin is $\\gamma = \\min_i y_i(w^\\top x_i+b)/\\lVert w\\rVert$. The hyperplane is unchanged if $(w,b)\\to(cw,cb)$, so $\\gamma$ is invariant to scale while the *functional* margin $\\min_i y_i(w^\\top x_i+b)$ is not. We may therefore fix the scale arbitrarily; choosing the functional margin to equal 1 gives $\\gamma = 1/\\lVert w\\rVert$, so maximizing $\\gamma$ is minimizing $\\lVert w\\rVert$, and squaring (monotone for $\\lVert w\\rVert \\ge 0$) makes the objective a smooth convex quadratic."
-                  },
-                  {
-                    "p": "The constant 1 is arbitrary — any $c>0$ rescales $w$ by $c$ and changes nothing about the resulting hyperplane. 1 is chosen because it makes the algebra clean."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (support vectors).** After fitting, 12 of 500 points have $\\alpha_i > 0$. What happens to the boundary if you delete (a) a point with $\\alpha_i = 0$, (b) a support vector?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "(a) **Nothing.** Since $w = \\sum_i\\alpha_iy_ix_i$, a point with $\\alpha_i = 0$ contributes nothing, and it satisfies its constraint strictly, so removing it does not change the feasible optimum. You could delete all 488 such points and refit to the identical boundary."
-                  },
-                  {
-                    "p": "(b) The boundary generally **moves**. Support vectors are exactly the active constraints; removing one relaxes the problem and usually widens the margin."
-                  },
-                  {
-                    "p": "This sparsity is the SVM's defining property: the model is determined by a small subset of the data, which makes prediction cheap and makes the method robust to distant points."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (the role of $C$).** As $C \\to 0$, what does the soft-margin solution converge to? As $C\\to\\infty$ on separable data? Which regime produces more support vectors?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "As $C \\to 0$ the penalty on violations vanishes, so the objective is dominated by $\\tfrac12\\lVert w\\rVert^2$ and is minimized by $w \\to 0$: the model degenerates to a constant predictor with an infinitely wide, useless margin. Every point ends up inside the margin, so every point is a (bounded) support vector."
-                  },
-                  {
-                    "p": "As $C\\to\\infty$ on separable data, no violation is affordable, and the solution converges to the hard-margin SVM — typically a handful of support vectors sitting exactly on the margin."
-                  },
-                  {
-                    "p": "So **small $C$ gives more support vectors**, which is a useful diagnostic: if `n_support_` is close to $n$, $C$ is too small (or $\\gamma$ is badly chosen for a kernel SVM), and both training and prediction will be slow for no benefit."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -7704,8 +6491,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -8064,69 +6850,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (kernel validity).** Is $K(x,z) = \\lVert x - z\\rVert^2$ a valid kernel? Justify."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "No. Take $n=2$ with $x_1 = 0$, $x_2 = 1$ in $\\mathbb{R}$: the Gram matrix is $\\begin{bmatrix}0 & 1\\\\ 1& 0\\end{bmatrix}$, whose eigenvalues are $\\pm1$. A negative eigenvalue means not PSD, so Mercer's condition fails."
-                  },
-                  {
-                    "p": "Intuitively, a kernel must measure *similarity* (large when close), while squared distance is a dissimilarity (large when far). The Gaussian $e^{-\\gamma\\lVert x-z\\rVert^2}$ turns it into a valid similarity."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (feature map).** Write the explicit feature map for $K(x,z) = (x^\\top z + 1)^2$ with $x \\in \\mathbb{R}^2$, and count its components. How many would the degree-3 version have?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "tex": "(x^\\top z + 1)^2 = (x_1z_1 + x_2z_2)^2 + 2(x_1z_1+x_2z_2) + 1,"
-                  },
-                  {
-                    "p": "so"
-                  },
-                  {
-                    "tex": "\\phi(x) = \\big(x_1^2,\\ \\sqrt2 x_1x_2,\\ x_2^2,\\ \\sqrt2 x_1,\\ \\sqrt2 x_2,\\ 1\\big),"
-                  },
-                  {
-                    "p": "six components: all monomials of degree $\\le 2$, which is $\\binom{2+2}{2} = 6$. The $c=1$ term is exactly what pulls in the lower-degree monomials that $c=0$ omits."
-                  },
-                  {
-                    "p": "At degree 3 in $p=2$: $\\binom{2+3}{3} = 10$ components. In general $\\binom{p+d}{d}$, which for $p=100, d=3$ is over 176,000 — computed by one dot product and a cube."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (choosing $\\gamma$).** Your RBF SVM gets 100% training accuracy and 55% test accuracy on a balanced binary problem, with `n_support_` equal to almost the whole training set. Which hyperparameter is wrong, in which direction, and why does the support-vector count give it away?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "$\\gamma$ is far too **large**. With a large $\\gamma$ each kernel bump is narrower than the spacing between points, so $K(x_i, x_j) \\approx 0$ for $i \\ne j$ and $K \\approx I$. Every training point then needs its own support vector to be classified correctly — hence the near-total support-vector count — and at any test point away from the training data all kernel values are essentially zero, so the prediction falls back to the bias term. That is exactly the observed pattern: perfect memorization plus chance-level generalization."
-                  },
-                  {
-                    "p": "The fix is to reduce $\\gamma$ toward $1/(p\\operatorname{Var}(X))$ and re-tune $C$ alongside it. The support-vector fraction is the diagnostic to watch: a healthy RBF SVM uses a modest fraction of the data, and a fraction near 1 means the kernel width has collapsed (or, at the other extreme, that $C$ is far too small)."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -8139,8 +6862,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -8507,82 +7229,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (information gain).** A node has 100 examples, 60 positive. A split yields (40 pos, 10 neg) and (20 pos, 30 neg). Compute the information gain in bits."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Parent: $p = 0.6$, $H = -0.6\\log_2 0.6 - 0.4\\log_2 0.4 = 0.6(0.7370) + 0.4(1.3219) = 0.4422 + 0.5288 = 0.9710$."
-                  },
-                  {
-                    "p": "Left (50 examples, $p = 0.8$): $H = -0.8\\log_2 0.8 - 0.2\\log_2 0.2 = 0.8(0.3219)+0.2(2.3219) = 0.2575+0.4644 = 0.7219$."
-                  },
-                  {
-                    "p": "Right (50 examples, $p = 0.4$): $H = 0.9710$ (same as the parent by symmetry of $0.4$ and $0.6$)."
-                  },
-                  {
-                    "p": "Weighted: $0.5(0.7219) + 0.5(0.9710) = 0.8464$."
-                  },
-                  {
-                    "p": "$\\text{IG} = 0.9710 - 0.8464 = 0.1245$ bits. A modest split — the right child is no purer than the parent."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (why gain is non-negative).** Prove $\\text{IG} \\ge 0$ and state exactly when equality holds. Why does this mean the greedy criterion cannot decide to stop?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "With $w_k = |S_k|/|S|$ and $p_c = \\sum_k w_k p_{c|k}$,"
-                  },
-                  {
-                    "tex": "\\text{IG} = \\sum_k w_k \\sum_c p_{c|k}\\log_2\\frac{p_{c|k}}{p_c} = \\sum_k w_k D_{\\text{KL}}(p_{\\cdot|k}\\Vert p) \\ge 0,"
-                  },
-                  {
-                    "p": "each KL term being non-negative by Gibbs' inequality. Equality holds iff $p_{\\cdot|k} = p$ for every child with $w_k > 0$ — that is, iff the split is uninformative about the label."
-                  },
-                  {
-                    "p": "Since gain is never negative, \"the best available split\" always looks like a non-loss, and on continuous features an exactly-zero gain is a measure-zero coincidence. Growth therefore continues until the data runs out, which is why the stopping rule has to come from outside the criterion: a depth cap, a leaf-size floor, or a complexity penalty."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (invariance).** A colleague standardizes every feature before fitting a decision tree and reports that the accuracy changed. What are the possible explanations?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "A split $x_j \\le t$ is invariant under any strictly increasing transform of $x_j$: standardizing maps the same rows to the same side of the correspondingly transformed threshold, so the tree structure and predictions should be identical. A genuine change therefore points to something else:"
-                  },
-                  {
-                    "list": [
-                      "**Tie-breaking randomness.** With equal-gain candidate splits, the implementation picks one at random; a different `random_state` (or none) changes the tree.",
-                      "**Numerical resolution.** Standardizing can merge values that were distinct in the original units (or separate values that were equal), changing the candidate threshold set at the margin.",
-                      "**Something else in the pipeline** — an imputer whose output depends on scale, or a variance-threshold selector."
-                    ]
-                  },
-                  {
-                    "p": "None of these is a reason to scale. The correct conclusion is that scaling did no work and introduced a difference for uninteresting reasons."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -8595,8 +7241,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -9002,79 +7647,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (bagging variance).** $B = 100$ trees each have variance 1 and pairwise correlation $\\rho = 0.5$. What is the ensemble variance? What if you decorrelate to $\\rho = 0.1$? What if instead you raise $B$ to 1000 at $\\rho = 0.5$?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "$\\operatorname{Var} = \\rho\\sigma^2 + \\frac{1-\\rho}{B}\\sigma^2$."
-                  },
-                  {
-                    "list": [
-                      "$\\rho=0.5$, $B=100$: $0.5 + 0.005 = 0.505$.",
-                      "$\\rho=0.1$, $B=100$: $0.1 + 0.009 = 0.109$ — a **4.6× reduction**.",
-                      "$\\rho=0.5$, $B=1000$: $0.5 + 0.0005 = 0.5005$ — essentially no improvement."
-                    ]
-                  },
-                  {
-                    "p": "Ten times more trees bought nothing; decorrelating bought almost everything. This is exactly why random forests subsample features at each split, and why that matters more than the bootstrap."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (boosting).** Show that gradient boosting with squared loss fits each new tree to the current residuals, and explain what the shrinkage $\\nu$ does."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "With $\\ell(y,F) = \\tfrac12(y-F)^2$, the negative functional gradient at example $i$ is"
-                  },
-                  {
-                    "tex": "-\\frac{\\partial\\ell}{\\partial F(x_i)} = y_i - F_{m-1}(x_i),"
-                  },
-                  {
-                    "p": "which is exactly the residual. Fitting $h_m$ to those targets by least squares is \"fit the next tree to what is still wrong\"."
-                  },
-                  {
-                    "p": "Shrinkage takes a step of $\\nu h_m$ rather than the full $h_m$. Smaller $\\nu$ means each tree corrects only part of the error, so more rounds are needed, but the ensemble explores a smoother path and generalizes better — the same regularizing effect as a small learning rate in gradient descent. The standard trade is $\\nu \\approx 0.01$–$0.1$ with $M$ chosen by early stopping; $\\nu$ and $M$ are coupled, so tune them together."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (which family).** For each situation, choose a random forest or gradient boosting and justify it: (a) 300 rows, 40 features, and one afternoon; (b) 2 million rows and a tuning budget; (c) you must report a validation estimate without holding data out; (d) predictions must be produced in under a millisecond on CPU."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "(a) **Random forest.** With 300 rows the variance term dominates and boosting's extra capacity mostly buys overfitting; a forest also needs almost no tuning, which matters given the budget."
-                  },
-                  {
-                    "p": "(b) **Boosting**, specifically a histogram-based implementation. At two million rows the bias term is what limits you, boosting's sequential correction addresses exactly that, and the tuning budget is what boosting requires to pay off."
-                  },
-                  {
-                    "p": "(c) **Random forest**, for the out-of-bag estimate: each row is scored by the ~37% of trees that never saw it, giving a validation number for free. Boosting has no equivalent, since every round sees every row."
-                  },
-                  {
-                    "p": "(d) **Boosting**, usually. A tuned booster reaches a given accuracy with a few hundred depth-6 trees, while a forest may need hundreds of deep ones; inference cost is the total number of nodes traversed, and shallow-and-few beats deep-and-many. If latency is truly critical, distil either into a single small model."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -9087,8 +7659,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -9526,88 +8097,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (convergence).** Prove that Lloyd's algorithm terminates, and explain precisely why this does not imply it finds the global optimum."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Both steps are exact minimizations of $J$ over one block of variables holding the other fixed: the assignment step minimizes over $\\{c_i\\}$ given $\\{\\mu_k\\}$ (choose the nearest centroid for each point independently), and the update step minimizes over $\\{\\mu_k\\}$ given $\\{c_i\\}$ (the mean is the least-squares minimizer). So $J$ is non-increasing."
-                  },
-                  {
-                    "p": "$J$ is determined by the partition, and there are finitely many partitions of $n$ points into $K$ groups. A non-increasing sequence taking finitely many values must eventually stop changing; once $J$ is constant across an iteration the assignment is unchanged and the algorithm has terminated."
-                  },
-                  {
-                    "p": "This is **coordinate descent**, and coordinate descent on a non-convex objective converges to a point that is optimal along each coordinate block separately — not to a global optimum. The k-means objective is non-convex in the joint variables (the partition is discrete), so different initializations reach different fixed points. The worked example above shows one start reaching $J=5.17$ and another $J=28.75$."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (k-means++).** Why weight by $D(x)^2$ rather than $D(x)$ or by picking the farthest point deterministically?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Deterministic farthest-point** always picks the most extreme outlier, since an outlier is by definition far from everything. With several outliers you spend all your centroids on them."
-                  },
-                  {
-                    "p": "**$D(x)^1$** weighting spreads seeds too weakly: probability grows only linearly with distance, so points in the already-covered dense region still collect a lot of total probability mass and duplicate seeds are common."
-                  },
-                  {
-                    "p": "**$D(x)^2$** matches the objective — $J$ is a sum of *squared* distances, so a point contributing $D^2$ to the current cost is chosen with probability proportional to exactly its contribution. Points that hurt most are most likely to be fixed. This alignment is what makes the $8(\\ln K+2)$ approximation proof work, and the randomness keeps a single extreme outlier from being chosen with certainty."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (silhouette).** Points $\\{1,2,4,8,9\\}$ are clustered as $\\{1,2,4\\}$ and $\\{8,9\\}$. Compute $s(2)$ and $s(8)$."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "For $x=2$ in $\\{1,2,4\\}$: $a(2) = \\frac{|2-1|+|2-4|}{2} = \\frac{1+2}{2} = 1.5$; $b(2) = \\frac{|2-8|+|2-9|}{2} = \\frac{6+7}{2} = 6.5$; $s(2) = \\frac{6.5-1.5}{6.5} = 0.7692$."
-                  },
-                  {
-                    "p": "For $x=8$ in $\\{8,9\\}$: $a(8) = |8-9| = 1$; $b(8) = \\frac{|8-1|+|8-2|+|8-4|}{3} = \\frac{7+6+4}{3} = 5.6667$; $s(8) = \\frac{5.6667-1}{5.6667} = 0.8235$."
-                  },
-                  {
-                    "p": "Both are comfortably positive, so both points sit well inside their clusters. $x=8$ scores higher because its own cluster is tighter, even though $x=2$ is further from the rival cluster in absolute terms — the score is a *ratio*, so tightness and separation trade off."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 4 (unequal clusters).** One cluster contains 1000 points in a tight ball; a second contains 50 points spread over a region ten times wider, some distance away. With $K=2$, what does k-means do, and why?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "It frequently splits the **large tight cluster in two** and merges the sparse cluster's near half into one of the halves — or, with luck, assigns the sparse cluster's far members correctly and its near members wrongly."
-                  },
-                  {
-                    "p": "The reason is that $J$ counts total squared distance, and 1000 points each contributing a little can outweigh 50 points each contributing a lot. Cutting the big ball in half removes a large amount of total squared distance; representing the sparse cluster properly removes less. The objective is doing exactly what it was told."
-                  },
-                  {
-                    "p": "Fixes: a Gaussian mixture with per-component covariances (which can model the sparse cluster's spread), a density method (which does not care about sizes at all), or reweighting the points if you genuinely want equal influence per group."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -9620,8 +8109,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -10033,97 +8521,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (EM monotonicity).** State the ELBO decomposition and use it to prove the GMM log-likelihood never decreases under EM."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "For any $q(z)$:"
-                  },
-                  {
-                    "tex": "\\log p(x\\mid\\theta) = \\mathcal{F}(q,\\theta) + D_{\\text{KL}}\\big(q(z)\\Vert p(z\\mid x,\\theta)\\big), \\qquad \\mathcal{F}(q,\\theta)=\\mathbb{E}_q\\Big[\\log\\tfrac{p(x,z\\mid\\theta)}{q(z)}\\Big]."
-                  },
-                  {
-                    "p": "E step at $\\theta^{(t)}$: set $q^{(t)}=p(z\\mid x,\\theta^{(t)})$, so KL $=0$ and $\\mathcal{F}(q^{(t)},\\theta^{(t)}) = \\log p(x\\mid\\theta^{(t)})$."
-                  },
-                  {
-                    "p": "M step: $\\theta^{(t+1)} = \\arg\\max_\\theta \\mathcal{F}(q^{(t)},\\theta)$, hence $\\mathcal{F}(q^{(t)},\\theta^{(t+1)}) \\ge \\mathcal{F}(q^{(t)},\\theta^{(t)})$."
-                  },
-                  {
-                    "p": "Then, using KL $\\ge 0$ at the new parameters,"
-                  },
-                  {
-                    "tex": "\\log p(x\\mid\\theta^{(t+1)}) \\ge \\mathcal{F}(q^{(t)},\\theta^{(t+1)}) \\ge \\mathcal{F}(q^{(t)},\\theta^{(t)}) = \\log p(x\\mid\\theta^{(t)}). \\ \\blacksquare"
-                  },
-                  {
-                    "p": "Monotonicity plus boundedness above (when the likelihood is bounded — not guaranteed for unconstrained GMMs, see the singularity issue) gives convergence of the likelihood sequence, though not necessarily to a global maximum."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (k-means as a GMM limit).** Show that a GMM with $\\Sigma_k = \\sigma^2I$ and equal mixing weights reduces to k-means as $\\sigma^2\\to0$."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "With $\\pi_k = 1/K$ and $\\Sigma_k = \\sigma^2I$, the normalizing constants cancel in the responsibility:"
-                  },
-                  {
-                    "tex": "\\gamma_{ik} = \\frac{\\exp\\big(-\\lVert x_i-\\mu_k\\rVert^2/2\\sigma^2\\big)}{\\sum_j\\exp\\big(-\\lVert x_i-\\mu_j\\rVert^2/2\\sigma^2\\big)}."
-                  },
-                  {
-                    "p": "This is $\\operatorname{softmax}$ of $-\\lVert x_i-\\mu_k\\rVert^2$ at temperature $\\sigma^2$. Let $k^\\ast$ be the nearest centroid and divide numerator and denominator by the $k^\\ast$ term:"
-                  },
-                  {
-                    "tex": "\\gamma_{ik} = \\frac{\\exp\\big(-(\\delta_k - \\delta_{k^\\ast})/2\\sigma^2\\big)}{\\sum_j \\exp\\big(-(\\delta_j-\\delta_{k^\\ast})/2\\sigma^2\\big)}, \\quad \\delta_k = \\lVert x_i-\\mu_k\\rVert^2 ."
-                  },
-                  {
-                    "p": "Every exponent for $k\\ne k^\\ast$ has $\\delta_k - \\delta_{k^\\ast} > 0$ (assuming no tie), so those terms $\\to 0$ as $\\sigma^2\\to0^+$, leaving $\\gamma_{ik^\\ast}\\to1$ and $\\gamma_{ik}\\to0$ otherwise — the hard k-means assignment."
-                  },
-                  {
-                    "p": "The M step then becomes $\\mu_k = \\frac{1}{|C_k|}\\sum_{i\\in C_k}x_i$, the k-means update. So k-means is the zero-temperature, spherical, equal-weight limit of EM for a GMM."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (parameter counting).** For $d = 50$ and $K = 5$, count the free parameters under `full`, `diag`, and `spherical` covariances. With $n = 1000$ samples, which are usable?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Means contribute $Kd = 250$ in every case, and the weights contribute $K-1 = 4$."
-                  },
-                  {
-                    "list": [
-                      "**full**: $5 \\times \\frac{50\\times51}{2} = 6375$ covariance parameters, total **6629**.",
-                      "**diag**: $5 \\times 50 = 250$, total **504**.",
-                      "**spherical**: $5 \\times 1 = 5$, total **259**."
-                    ]
-                  },
-                  {
-                    "p": "With $n = 1000$ points in 50 dimensions, the full model has more parameters than data values ($nd = 50{,}000$ scalars, but only 1000 independent observations from which to estimate a $50\\times50$ covariance per component — roughly 200 points each). Each component's sample covariance would be near-singular, so the fit either fails or is held together entirely by `reg_covar`."
-                  },
-                  {
-                    "p": "**diag** is the practical choice here, **spherical** if $K$ must grow. The general rule: full covariances need $n_k \\gg d$ points per component, and $d^2/2$ parameters is a lot to ask of a few hundred samples."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -10136,8 +8533,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -10538,76 +8934,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (linkage shapes).** Two clusters are long parallel stripes 1 unit apart, each 20 units long. Which linkages recover them, and which cut them crosswise?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Single** and **average** (weakly) recover the stripes: single linkage joins each stripe internally through chains of near-neighbours long before the 1-unit gap becomes the smallest remaining distance — although with a gap that narrow, single linkage will eventually bridge the stripes too, so the result is sensitive to the exact spacing."
-                  },
-                  {
-                    "p": "**Complete** and **Ward** cut them crosswise. Complete linkage measures the farthest pair, so a full stripe has diameter 20 while a crosswise half-and-half group has diameter about 10 — the compact-looking merge wins. Ward is minimizing within-cluster SSE, and two crosswise blocks have lower total SSE than two long stripes, exactly as k-means would find."
-                  },
-                  {
-                    "p": "The lesson is that \"which clustering is correct\" is not a property of the data alone: complete and Ward are answering a well-posed question about compactness, and the stripes are simply not the answer to that question."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (Ward's prefactor).** Two singletons 4 units apart and two 50-point clusters whose centroids are also 4 units apart. Compute both Ward merge costs and interpret the ratio."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Singletons: $\\frac{1\\cdot1}{1+1}(4^2) = \\frac{16}{2} = 8$."
-                  },
-                  {
-                    "p": "Two 50-point clusters: $\\frac{50\\cdot50}{100}(4^2) = 25 \\times 16 = 400$."
-                  },
-                  {
-                    "p": "The ratio is 50: the same centroid separation is fifty times as expensive when the clusters are large. The reason is that the merge moves 100 points away from their own centre rather than 2, and SSE counts every one."
-                  },
-                  {
-                    "p": "This is why Ward trees are balanced. Early in the run everything merges cheaply; as clusters grow, further merges must clear a rising bar, so no single cluster snowballs the way it does under single linkage."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (cost).** You have 200,000 points in 30 dimensions and want a dendrogram. What goes wrong, and what would you do instead?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "The distance matrix has $\\binom{200000}{2} \\approx 2\\times10^{10}$ entries — 80 GB in float32, and the naive merge loop is $O(n^3)$ on top of that. Neither the memory nor the time is available."
-                  },
-                  {
-                    "p": "Three practical routes:"
-                  },
-                  {
-                    "olist": [
-                      "**Micro-clustering first.** Run minibatch k-means with $K = 2000$, then cluster those centroids hierarchically ($2000^2$ distances is trivial). You keep the tree over the coarse structure and lose the within-micro-cluster detail.",
-                      "**Connectivity constraints.** Supply a $k$-nearest-neighbour graph so only adjacent clusters may merge. Cost drops to roughly $O(n\\log n)$, and the result is exactly what you want for spatial or image data.",
-                      "**Single linkage via the MST.** If single linkage is acceptable, a minimum spanning tree can be built without materializing the full distance matrix, and the dendrogram follows from it directly. This is what HDBSCAN does internally."
-                    ]
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -10620,8 +8946,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -10990,83 +9315,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (core, border, noise).** With $\\varepsilon = 2$ and $\\texttt{minPts} = 4$ on the points $(0, 1, 2, 3, 10, 11, 12)$, classify every point and give the final labels."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Neighbour counts within distance 2, including self:"
-                  },
-                  {
-                    "list": [
-                      "$0$: $\\{0,1,2\\}$ → 3, not core.",
-                      "$1$: $\\{0,1,2,3\\}$ → 4, **core**.",
-                      "$2$: $\\{0,1,2,3\\}$ → 4, **core**.",
-                      "$3$: $\\{1,2,3\\}$ → 3, not core.",
-                      "$10$: $\\{10,11,12\\}$ → 3, not core.",
-                      "$11$: $\\{10,11,12\\}$ → 3, not core.",
-                      "$12$: $\\{10,11,12\\}$ → 3, not core."
-                    ]
-                  },
-                  {
-                    "p": "Expanding from core point 1 gives cluster 0 = $\\{0,1,2,3\\}$, with $0$ and $3$ as border points. The second group contains no core point at all, so $10, 11, 12$ are **noise**."
-                  },
-                  {
-                    "p": "Labels: $(0,0,0,0,-1,-1,-1)$. The lesson is that $\\texttt{minPts}=4$ is too demanding for a three-point group — the parameter sets a minimum cluster density *and* an implicit minimum size."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (choosing an algorithm).** For each dataset, choose k-means, GMM, hierarchical, or DBSCAN, and justify: (a) two interlocking crescents; (b) three overlapping elliptical Gaussians with different orientations; (c) 5 million points, roughly spherical groups; (d) 200 gene-expression profiles where you want to see structure at multiple scales."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "(a) **DBSCAN.** The crescents are non-convex and their centroids nearly coincide, so any centroid-based method fails. Density connectivity follows the arcs. (Spectral clustering also works.)"
-                  },
-                  {
-                    "p": "(b) **GMM with full covariances.** Elliptical and oriented means each cluster needs its own covariance matrix; k-means implicitly assumes spherical and equal-sized, so it would cut the ellipses in the wrong places. Overlap also argues for soft assignments."
-                  },
-                  {
-                    "p": "(c) **k-means** (or minibatch k-means). $O(nKd)$ per iteration scales; hierarchical needs an $O(n^2)$ distance matrix — 25 trillion entries here — and DBSCAN's neighbour queries get expensive without a spatial index. The spherical assumption is satisfied."
-                  },
-                  {
-                    "p": "(d) **Hierarchical, average or Ward linkage.** $n=200$ makes the $O(n^2)$ cost trivial, and the dendrogram is exactly the multi-scale view asked for: cutting at different heights shows structure at different granularities without committing to a $K$."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (border ambiguity).** Explain why DBSCAN's core points and noise labels are deterministic but its border labels are not, and describe a way to make the whole output deterministic."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Whether a point is core depends only on its own neighbourhood count, which is a property of the data. Whether a point is noise depends on it being neither core nor within $\\varepsilon$ of any core point — also order-independent. So both are fixed before any expansion runs."
-                  },
-                  {
-                    "p": "A border point, by definition, is within $\\varepsilon$ of at least one core point but is not core itself. If it is within reach of core points belonging to two different clusters, whichever cluster is expanded first claims it. Nothing in the definition breaks the tie, so the answer depends on iteration order."
-                  },
-                  {
-                    "p": "To make it deterministic, assign each border point to the cluster of its **nearest** core point, breaking remaining ties by index — this is the DBSCAN\\* convention, which alternatively just labels all border points as noise and clusters only the cores. HDBSCAN adopts the latter, which is one reason its output is reproducible."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -11079,8 +9327,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -11578,140 +9825,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (collapse).** Prove that a network with no activations is equivalent to a single linear layer, and state one further limitation beyond expressiveness."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "By induction. Base case: one affine layer is affine. Step: if the first $k$ layers compute $W'x+b'$, then layer $k+1$ computes $W_{k+1}(W'x+b')+b_{k+1} = (W_{k+1}W')x + (W_{k+1}b'+b_{k+1})$, again affine. So the whole stack equals a single affine map $W_L\\cdots W_1 x + b'$."
-                  },
-                  {
-                    "p": "The further limitation: $\\operatorname{rank}(W_L\\cdots W_1) \\le \\min_\\ell \\operatorname{rank}(W_\\ell) \\le \\min_\\ell d_\\ell$. A narrow hidden layer therefore imposes a **rank constraint** the equivalent single layer would not have — so the deep linear network is not merely equal to linear regression, it can be strictly less expressive. It is also strictly harder to optimize: the loss is non-convex in the individual $W_\\ell$ even though it is convex in the product."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (vanishing gradients).** A 12-layer network uses sigmoid throughout. Bound the ratio of the layer-1 gradient magnitude to the layer-12 gradient magnitude, ignoring the weight matrices."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "BP2 introduces a factor $\\sigma'(z^{(\\ell)})$ at every layer traversed backwards. From layer 12 to layer 1 that is 11 factors. Since $\\sigma'(z) = \\sigma(1-\\sigma) \\le 1/4$, with equality only at $z=0$:"
-                  },
-                  {
-                    "tex": "\\frac{\\lVert\\delta^{(1)}\\rVert}{\\lVert\\delta^{(12)}\\rVert} \\le \\left(\\tfrac14\\right)^{11}\\prod\\lVert W\\rVert \\approx 2.4\\times10^{-7}\\prod\\lVert W\\rVert ."
-                  },
-                  {
-                    "p": "Even with perfectly scaled weights (each $\\lVert W\\rVert \\approx 1$), the first layer's gradient is at most about $2.4\\times10^{-7}$ of the last layer's — and this is the *best* case, since $z=0$ everywhere is required to attain $1/4$. In practice the units saturate and the true ratio is orders of magnitude smaller."
-                  },
-                  {
-                    "p": "With ReLU the per-layer factor is exactly 1 wherever the unit is active, so no attenuation compounds and the ratio is governed purely by the weight matrices — which is what He initialization is designed to keep near 1."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (He initialization).** Derive $\\operatorname{Var}(w) = 2/n_{\\text{in}}$ for ReLU networks, and state what breaks if you use $1/n_{\\text{in}}$ in a 20-layer network."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "For $z = \\sum_{i=1}^{n_{\\text{in}}}w_ia_i$ with independent, zero-mean $w_i$:"
-                  },
-                  {
-                    "tex": "\\operatorname{Var}(z) = n_{\\text{in}}\\operatorname{Var}(w)\\,\\mathbb{E}[a^2]."
-                  },
-                  {
-                    "p": "For ReLU, $a = \\max(0,z_{\\text{prev}})$. If $z_{\\text{prev}}$ is symmetric about 0, then $\\mathbb{E}[a^2] = \\mathbb{E}[\\max(0,z)^2] = \\tfrac12\\mathbb{E}[z^2] = \\tfrac12\\operatorname{Var}(z_{\\text{prev}})$ — the negative half contributes nothing."
-                  },
-                  {
-                    "p": "So $\\operatorname{Var}(z) = \\tfrac12 n_{\\text{in}}\\operatorname{Var}(w)\\operatorname{Var}(z_{\\text{prev}})$, and preservation requires $\\tfrac12 n_{\\text{in}}\\operatorname{Var}(w) = 1$, i.e. $\\operatorname{Var}(w) = 2/n_{\\text{in}}$."
-                  },
-                  {
-                    "p": "With $1/n_{\\text{in}}$ instead, each layer halves the variance. After 20 layers the signal variance is scaled by $2^{-20} \\approx 10^{-6}$, so activations at the output are around $10^{-3}$ of their input scale. The logits are essentially constant, the gradients are correspondingly tiny, and training stalls — not because of a bug but because the forward signal has been attenuated into the noise floor."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 4 (backprop cost).** A network has $P = 2\\times10^6$ parameters and a forward pass costs $C$. Compare the cost of backpropagation with the cost of central-difference finite differences."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Backprop:** roughly $2C$ (each layer's backward pass does two matrix multiplies against the forward pass's one), for a total of about $3C$ including the forward pass. This is independent of $P$ — one backward sweep yields every partial derivative."
-                  },
-                  {
-                    "p": "**Finite differences:** two forward passes per parameter, so $2PC = 4\\times10^6 C$."
-                  },
-                  {
-                    "p": "The ratio is about $1.3\\times10^6$. If backprop takes 1 millisecond, finite differences take about 22 minutes — for a *single* gradient step. Finite differences are useful only as a correctness check on a handful of randomly sampled coordinates, which is exactly how `grad_check` above uses them."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 5 (universal approximation).** The theorem says one hidden layer suffices. Why is depth used anyway? Give the strongest argument."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "The theorem is an existence statement with no width bound; achieving accuracy $\\varepsilon$ can require $N$ exponential in the input dimension."
-                  },
-                  {
-                    "p": "The strongest argument for depth is the **depth separation** results: there exist functions computable by a depth-$k$ network with $O(n)$ units that require $\\Omega(2^n)$ units at depth $k-1$. Composition is exponentially more parameter-efficient than width for the class of functions that are themselves compositional. The standard example is a function with $2^n$ oscillations, which $n$ layers can build by repeated folding but a shallow network must represent one bump at a time."
-                  },
-                  {
-                    "p": "Two supporting arguments: (i) real data is hierarchical — pixels to edges to textures to parts to objects — so a compositional architecture matches the structure of the problem and needs less data to specify the right function; (ii) empirically, deep networks optimize *and* generalize better than shallow ones of matched parameter count, which no approximation theorem addresses since both concern the training procedure, not the hypothesis class."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 6 (dying ReLU).** What is a dying ReLU, why can it not recover, and what fixes it?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "A unit is dead when $z = w^\\top a + b < 0$ for **every** input in the dataset. Then $\\sigma'(z) = 0$ always, so by BP2 its $\\delta$ is identically zero, and by BP3/BP4 the gradients on $w$ and $b$ are zero too. The parameters never change, so $z$ never changes, so the unit stays dead. It is an absorbing state."
-                  },
-                  {
-                    "p": "Causes: a learning rate large enough that one update pushes $b$ strongly negative, or a large negative bias initialization."
-                  },
-                  {
-                    "p": "Fixes:"
-                  },
-                  {
-                    "list": [
-                      "**Leaky ReLU** ($\\sigma'(z) = \\alpha \\approx 0.01$ for $z<0$) or **ELU/GELU**, all of which have nonzero gradient on the negative side, so a dead unit still receives a signal and can revive.",
-                      "**Lower the learning rate**, or clip gradients.",
-                      "**Proper initialization** (He) so pre-activations start centred near 0.",
-                      "**Batch normalization**, which recentres $z$ each step and makes it very unlikely a unit is negative for the entire dataset."
-                    ]
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -11724,8 +9837,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -12143,107 +10255,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (momentum).** With $\\beta = 0.9$ and a constant gradient $g$, what does the velocity converge to? What is the practical implication of switching momentum on?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "$v_t = \\beta v_{t-1} + g$, so at the fixed point $v^\\ast = \\beta v^\\ast + g$, giving"
-                  },
-                  {
-                    "tex": "v^\\ast = \\frac{g}{1-\\beta} = 10g ."
-                  },
-                  {
-                    "p": "The effective step size along a consistent direction is $10\\times$ the plain-SGD step. So switching momentum on without changing $\\eta$ multiplies your effective learning rate by ten and usually diverges. The correct move is to divide $\\eta$ by roughly $1/(1-\\beta)$ when adding momentum, then re-tune."
-                  },
-                  {
-                    "p": "The transient matters too: reaching the fixed point takes about $1/(1-\\beta) = 10$ steps, so momentum has a memory of roughly ten batches — long enough to average out minibatch noise, short enough to react to genuine curvature changes."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (bias correction).** Prove $\\mathbb{E}[m_t] = (1-\\beta_1^t)\\bar g$ and compute the correction factor at $t=1,10,100$ for $\\beta_1 = 0.9$ and $\\beta_2 = 0.999$."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Unrolling $m_t = \\beta_1 m_{t-1} + (1-\\beta_1)g_t$ from $m_0 = 0$:"
-                  },
-                  {
-                    "tex": "m_t = (1-\\beta_1)\\sum_{i=1}^{t}\\beta_1^{t-i}g_i ."
-                  },
-                  {
-                    "p": "Taking expectations with $\\mathbb{E}[g_i] = \\bar g$ and summing the geometric series:"
-                  },
-                  {
-                    "tex": "\\mathbb{E}[m_t] = \\bar g(1-\\beta_1)\\cdot\\frac{1-\\beta_1^t}{1-\\beta_1} = \\bar g(1-\\beta_1^t). \\ \\blacksquare"
-                  },
-                  {
-                    "p": "Correction factors $1-\\beta^t$:"
-                  },
-                  {
-                    "table": {
-                      "head": [
-                        "$t$",
-                        "$\\beta=0.9$",
-                        "$\\beta=0.999$"
-                      ],
-                      "rows": [
-                        [
-                          "1",
-                          "0.1",
-                          "0.001"
-                        ],
-                        [
-                          "10",
-                          "0.6513",
-                          "0.00996"
-                        ],
-                        [
-                          "100",
-                          "0.99997",
-                          "0.0952"
-                        ]
-                      ]
-                    }
-                  },
-                  {
-                    "p": "The first moment is essentially corrected by $t=100$; the second moment is still off by a factor of 10 at that point and needs a few thousand steps. That asymmetry — $m$ converging much faster than $v$ — is why the *uncorrected* ratio $m/\\sqrt{v}$ initially grows rather than being uniformly wrong, as the worked example shows."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (decoupled decay).** Two parameters have the same value but very different gradient histories: $\\sqrt{\\hat v_a} = 10$ and $\\sqrt{\\hat v_b} = 0.01$. Compare the shrinkage each receives under Adam with $\\ell_2$ and under AdamW, and say which behaviour a regularizer should have."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Under **Adam with $\\ell_2$**, the decay term $\\lambda\\theta$ is added to the gradient and then divided by $\\sqrt{\\hat v}+\\varepsilon$. Parameter $a$ is shrunk at rate $\\eta\\lambda\\theta/10$ and parameter $b$ at rate $\\eta\\lambda\\theta/0.01$ — a thousand-fold difference. The parameter with large gradients, which is usually the one doing real work, is decayed *least*; the quiet parameter is crushed."
-                  },
-                  {
-                    "p": "Under **AdamW**, both are shrunk by exactly $\\eta\\lambda\\theta$, independent of gradient history."
-                  },
-                  {
-                    "p": "A weight penalty is a statement about the model's complexity: all weights of a given magnitude should be pulled toward zero equally. That is AdamW's behaviour, which is why decoupling both improved results and made $\\lambda$ transferable between models. It also means $\\lambda$ values from Adam papers cannot be reused directly in AdamW."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -12256,8 +10267,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -12638,79 +10648,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (warmup).** Give the two independent reasons warmup helps, and say which one still applies when using plain SGD with momentum."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Reason 1 — cold optimizer statistics.** Adam's second moment $v_t$ is an exponential average that has seen only $t$ samples. Bias correction removes the systematic underestimate, but the *variance* of an average over three gradients is enormous, so the per-coordinate scaling $1/\\sqrt{\\hat v}$ can be wildly wrong for individual coordinates and produce huge steps."
-                  },
-                  {
-                    "p": "**Reason 2 — uninformative gradients.** A randomly initialized network's gradients reflect the initialization more than the data. Large steps along them move the parameters far for no reason, and can push units into saturated or dead regimes that later training cannot undo."
-                  },
-                  {
-                    "p": "With SGD + momentum, reason 1 does not apply — there is no per-coordinate scaling to be uncertain about. Reason 2 still does, which is why large-batch SGD training (where the peak rate is large) still uses warmup, while small-batch SGD at a modest rate usually does not need it."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (linear scaling).** You train at batch 128 with $\\eta = 10^{-3}$ over 20,000 steps. You now have 8 GPUs and use batch 1024. What learning rate, how many steps, and what else changes?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Rate:** $8 \\times 10^{-3}$ by the linear scaling rule (or $\\sqrt8 \\times 10^{-3} \\approx 2.8\\times10^{-3}$ under the square-root rule, which is the safer starting point for Adam)."
-                  },
-                  {
-                    "p": "**Steps:** 2500, since the same number of epochs now takes an eighth as many batches. Every schedule length — warmup, decay horizon — must be restated in the new step count, not copied over."
-                  },
-                  {
-                    "p": "**Also changes:**"
-                  },
-                  {
-                    "list": [
-                      "Warmup becomes essential and should be a larger *fraction* of training, since the peak rate is eight times higher and there are eight times fewer steps to recover from a bad start.",
-                      "Batch normalization statistics are computed per device unless you use synchronized BN, so the effective normalization batch may still be 128.",
-                      "Regularization needs revisiting: fewer steps means fewer opportunities for weight decay to act, and the gradient noise that was providing implicit regularization has fallen by $\\sqrt8$."
-                    ]
-                  },
-                  {
-                    "p": "If accuracy still lags after all this, you may be past the critical batch size for the problem, where larger batches stop buying anything."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (diagnosis).** A run's training loss drops for 200 steps, then stays exactly flat for the remaining 20,000 while the learning rate is logged as $2\\times10^{-9}$. What happened, and what is the fix?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "The schedule was stepped at the wrong frequency — almost certainly `scheduler.step()` called once per batch for a scheduler configured per epoch (or `T_max` set to the number of epochs while stepping per batch). The whole decay ran to completion inside the first few hundred steps, leaving the rate at essentially zero for the rest of training."
-                  },
-                  {
-                    "p": "The give-away is that the loss is *exactly* flat rather than noisy-flat: with a non-zero rate, minibatch noise alone would keep the loss wobbling."
-                  },
-                  {
-                    "p": "The fix is to match the stepping frequency to the scheduler: `OneCycleLR` and any scheduler whose `total_steps` counts batches must be stepped per batch; `StepLR`, `CosineAnnealingLR` with `T_max=epochs`, and `ReduceLROnPlateau` are stepped per epoch (the last one after computing validation loss). Logging `get_last_lr()` every few hundred steps makes this class of bug immediately visible instead of costing a full training run."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -12723,8 +10660,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -13057,83 +10993,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (dropout).** Derive the inverted-dropout scaling and explain why the alternative (scale at test time) is worse in practice."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Let $r \\sim \\text{Bernoulli}(1-p)$ be the keep indicator, and $\\tilde a = \\frac{r}{1-p}a$. Then"
-                  },
-                  {
-                    "tex": "\\mathbb{E}[\\tilde a] = \\frac{a}{1-p}\\mathbb{E}[r] = \\frac{a}{1-p}(1-p) = a,"
-                  },
-                  {
-                    "p": "so the expected activation matches the no-dropout value and every downstream layer sees the right scale. Test time is then a plain forward pass."
-                  },
-                  {
-                    "p": "The alternative, **classical dropout**, zeroes without scaling at train time and multiplies all activations by $(1-p)$ at test time. It is mathematically equivalent in expectation, but worse in practice for three reasons: the test-time path differs from the train-time path, so the model you deploy is not the model you trained; the scaling must be applied at every dropout layer at inference, which is easy to omit and silently wrong; and changing $p$ requires changing inference code. Inverted dropout confines all the machinery to training, which is why every framework uses it."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (diagnosis).** Train loss falls to 0.01, validation loss bottoms at 0.4 by epoch 8 and rises to 0.9 by epoch 40. Diagnose and give four fixes in order of expected value."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Classic **overfitting**: the model has capacity to memorize the training set and is doing so past epoch 8. The validation minimum at epoch 8 is where the useful learning stopped."
-                  },
-                  {
-                    "p": "In order:"
-                  },
-                  {
-                    "olist": [
-                      "**Early stopping** — restore the epoch-8 checkpoint. Costs nothing, recovers the 0.4 immediately, and should be in place regardless.",
-                      "**Data augmentation** — usually the largest real gain, because it adds genuine information about invariances rather than merely constraining the model.",
-                      "**More data**, if obtainable. Nothing else scales as reliably.",
-                      "**Explicit regularization** — weight decay, dropout, or a smaller model. Effective, but each needs tuning and each buys less than the first three."
-                    ]
-                  },
-                  {
-                    "p": "Do *not* start by reducing the learning rate or training longer; both make the problem worse. Note also that the model can clearly fit, so there is no optimization bug to chase — the \"overfit one batch\" check would pass."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 ($\\ell_1$ versus $\\ell_2$).** Two features have identical predictive value and are perfectly correlated. What does $\\ell_2$ do to their coefficients, and what does $\\ell_1$ do? Which behaviour do you want, and when?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**$\\ell_2$ splits the weight evenly.** For a fixed total effect $w_1 + w_2 = c$, the penalty $w_1^2 + w_2^2$ is minimized at $w_1 = w_2 = c/2$, since the squared penalty is strictly convex. Both features are kept at half strength."
-                  },
-                  {
-                    "p": "**$\\ell_1$ picks one arbitrarily.** The penalty $|w_1| + |w_2| = c$ for *any* non-negative split, so the penalty cannot distinguish them, and the solution is determined by numerical accident — a different random seed or solver can give a different feature. Small perturbations to the data flip the choice."
-                  },
-                  {
-                    "p": "Which you want depends on the goal. For **prediction**, $\\ell_2$'s averaging is more stable and usually scores better. For **feature selection** with genuinely redundant measurements — say, dropping half your sensors — $\\ell_1$'s willingness to zero one out is exactly the point, though you must not read the survivor as \"the important one\"."
-                  },
-                  {
-                    "p": "The elastic net exists for precisely this case: the $\\ell_2$ component restores the even split among correlated features while the $\\ell_1$ component still zeroes out the irrelevant ones."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -13146,8 +11005,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -13554,81 +11412,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (batch norm).** Why must batch norm behave differently at test time? What breaks if it does not?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "At training, BN normalizes by the current batch's mean and variance. At test time this is unacceptable for two reasons:"
-                  },
-                  {
-                    "olist": [
-                      "**Predictions would depend on batch composition.** The same input would score differently depending on which other examples it was batched with — and with batch size 1, the variance is 0 and the output is exactly $\\beta$ regardless of the input.",
-                      "**The running statistics would be corrupted.** In train mode BN updates its running buffers, so passing validation or test data through updates the model's state with data it should never influence — a genuine leak that invalidates the evaluation and contaminates subsequent training."
-                    ]
-                  },
-                  {
-                    "p": "The fix is the running estimates, accumulated during training via $\\mu_{\\text{run}} \\leftarrow (1-m)\\mu_{\\text{run}} + m\\mu_B$, and frozen at eval. `model.eval()` is what switches the mode; forgetting it is silent, since the loss merely looks a little worse rather than erroring."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (choosing a norm).** For each, choose a normalization layer and justify it: (a) a ResNet trained with batch 256 on one GPU; (b) a transformer language model; (c) an object detector trained with 2 images per GPU; (d) a model that must run identically for a single input and inside a batch."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "(a) **BatchNorm.** Batch 256 gives well-estimated statistics, and BN's mild regularizing noise is a genuine benefit in convolutional vision models. This is the setting BN was designed for."
-                  },
-                  {
-                    "p": "(b) **LayerNorm** (or RMSNorm). Sequences vary in length, batch composition should not affect any token's representation, and inference frequently runs one sequence at a time. LayerNorm is batch-independent and needs no running statistics."
-                  },
-                  {
-                    "p": "(c) **GroupNorm.** Two images per device makes BN's variance estimate nearly worthless, and detection models are trained at exactly these batch sizes because of image resolution. GroupNorm with 32 groups is the standard answer; `SyncBatchNorm` is the alternative if the devices can communicate cheaply."
-                  },
-                  {
-                    "p": "(d) **Anything except BatchNorm.** Only BN's output depends on the other members of the batch. If exact batch-invariance is a requirement — as in most serving paths and in any test you want to be reproducible — LayerNorm, GroupNorm, or RMSNorm all satisfy it by construction. BN satisfies it only in eval mode, and only once its running statistics have converged."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (clipping).** Your transformer's loss is stable for 2000 steps and then jumps to NaN. The logged gradient norm was around 0.8 throughout and 4,000,000 on the step before the jump. What happened, and what are the two fixes?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "One batch produced an enormous gradient — typically a numerically extreme input (a very long sequence, a degenerate token, a division by a near-zero value in the data pipeline) — and the resulting update moved the weights far outside the range where the forward pass is finite. The next forward pass overflows, producing `inf`, and the subsequent `inf - inf` or `0 * inf` gives NaN. Once NaN enters the weights, every later step is NaN, which is why the loss never recovers."
-                  },
-                  {
-                    "p": "Two fixes, and you want both:"
-                  },
-                  {
-                    "olist": [
-                      "**Global-norm gradient clipping** at $\\tau = 1.0$. With the logged norm of $4\\times10^6$, the update would have been scaled by $2.5\\times10^{-7}$, leaving the weights essentially untouched — the bad batch does nothing instead of destroying the run.",
-                      "**Find the batch.** Clipping stops the damage but does not explain it. Log the index of any batch whose pre-clip norm exceeds, say, 100× the running median, and inspect it: usually there is a data bug (an empty sequence, an unnormalized image, a label out of range) that will also be hurting quality in less visible ways."
-                    ]
-                  },
-                  {
-                    "p": "Lowering the learning rate is not a fix here — it delays the explosion rather than preventing it, since the gradient was six orders of magnitude out."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -13641,8 +11424,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -14332,207 +12114,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (shapes).** Input $224\\times224\\times3$. Conv $7\\times7$, 64 filters, stride 2, padding 3, then max-pool $3\\times3$ stride 2 padding 1. Give the output shape, parameter count, and conv FLOPs."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Conv:** $H_{\\text{out}} = \\lfloor(224 + 6 - 7)/2\\rfloor + 1 = \\lfloor111.5\\rfloor + 1 = 111 + 1 = 112$. Output $112\\times112\\times64$."
-                  },
-                  {
-                    "p": "**Params:** $7^2(3)(64) + 64 = 9408 + 64 = 9{,}472$."
-                  },
-                  {
-                    "p": "**FLOPs:** $2(112)(112)(49)(3)(64) = 236{,}027{,}904 \\approx 236$ MFLOPs."
-                  },
-                  {
-                    "p": "**Pool:** $\\lfloor(112 + 2 - 3)/2\\rfloor + 1 = \\lfloor55.5\\rfloor + 1 = 56$. Output $56\\times56\\times64$, no parameters."
-                  },
-                  {
-                    "p": "This is exactly the ResNet stem. Note the asymmetry: 9,472 parameters but 236 MFLOPs — at high resolution the cost is dominated by spatial positions, not by the parameter count."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (receptive field).** Compute the receptive field after: conv $3\\times3$ s1, conv $3\\times3$ s1, pool $2\\times2$ s2, conv $3\\times3$ s1, conv $3\\times3$ s1, pool $2\\times2$ s2, conv $3\\times3$ s1."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Using $r \\mathrel{+}= (k-1)\\cdot\\text{jump}$, then $\\text{jump} \\mathrel{*}= s$:"
-                  },
-                  {
-                    "table": {
-                      "head": [
-                        "Layer",
-                        "$k$",
-                        "jump",
-                        "$r$ after"
-                      ],
-                      "rows": [
-                        [
-                          "conv3",
-                          "3",
-                          "1",
-                          "$1+2 = 3$"
-                        ],
-                        [
-                          "conv3",
-                          "3",
-                          "1",
-                          "$3+2 = 5$"
-                        ],
-                        [
-                          "pool2 s2",
-                          "2",
-                          "1",
-                          "$5+1 = 6$ (jump → 2)"
-                        ],
-                        [
-                          "conv3",
-                          "3",
-                          "2",
-                          "$6+4 = 10$"
-                        ],
-                        [
-                          "conv3",
-                          "3",
-                          "2",
-                          "$10+4 = 14$"
-                        ],
-                        [
-                          "pool2 s2",
-                          "2",
-                          "2",
-                          "$14+2 = 16$ (jump → 4)"
-                        ],
-                        [
-                          "conv3",
-                          "3",
-                          "4",
-                          "$16+8 = 24$"
-                        ]
-                      ]
-                    }
-                  },
-                  {
-                    "p": "**$r = 24$.** The last conv alone added 8 pixels, four times what the first one added, purely because two stride-2 layers preceded it. Growth is linear within a resolution stage and the increment doubles at each downsample — which is why deep networks reach global context in a few dozen layers rather than hundreds."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (parameter saving).** Compare a $3\\times3$ conv (64→64 channels) on a $56\\times56$ feature map with a fully connected layer between the same tensors."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Conv:** $9(64)(64) + 64 = 36{,}928$ parameters."
-                  },
-                  {
-                    "p": "**Dense:** input and output are each $56\\cdot56\\cdot64 = 200{,}704$ values, so a full connection is $200{,}704^2 + 200{,}704 \\approx 4.03\\times10^{10}$ parameters — 40 billion, about 161 GB in float32."
-                  },
-                  {
-                    "p": "The ratio is roughly $1.1\\times10^6$."
-                  },
-                  {
-                    "p": "Two distinct wins. **Locality** cuts each output's inputs from 200,704 to $9\\times64 = 576$. **Weight sharing** then reuses one $576$-parameter filter at all $56^2 = 3{,}136$ positions instead of learning a separate one per position. Sharing is the larger factor, and it also buys sample efficiency: the filter is trained by every position in every image, so it sees thousands of times more examples than an unshared one would."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 4 (equivariance).** Prove convolution is translation equivariant. Why does a CNN classifier still need pooling, and in what sense is the resulting invariance imperfect?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Proof.** Let $(T_\\delta X)[i,j] = X[i-\\delta_1,j-\\delta_2]$. Then"
-                  },
-                  {
-                    "tex": "f(T_\\delta X)[i,j] = \\sum_{u,v}(T_\\delta X)[i+u,j+v]K[u,v] = \\sum_{u,v}X[i-\\delta_1+u,\\,j-\\delta_2+v]K[u,v] = f(X)[i-\\delta_1,j-\\delta_2],"
-                  },
-                  {
-                    "p": "which is $T_\\delta f(X)[i,j]$. $\\blacksquare$"
-                  },
-                  {
-                    "p": "Equivariance means the feature map *shifts with* the input. Classification needs **invariance** — the same label regardless of position — so something must collapse the spatial dimension. Pooling does this locally and global average pooling does it completely."
-                  },
-                  {
-                    "p": "The invariance is imperfect for two reasons. Strided pooling samples on a coarse grid, so a one-pixel input shift can change which element wins a max and produce a genuinely different feature vector; CNN predictions are measurably unstable under single-pixel shifts. And padding breaks equivariance at the borders, since the boundary is a fixed position in the image. Blur-before-subsample (anti-aliased downsampling) reduces the first effect substantially."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 5 (residuals).** Why do residual connections make very deep networks trainable? Include the derivative."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "A residual block computes $y = F(x) + x$, so"
-                  },
-                  {
-                    "tex": "\\frac{\\partial y}{\\partial x} = \\frac{\\partial F}{\\partial x} + I ."
-                  },
-                  {
-                    "p": "Backpropagating through $L$ blocks multiplies these together:"
-                  },
-                  {
-                    "tex": "\\prod_{\\ell=1}^{L}\\Big(I + \\frac{\\partial F_\\ell}{\\partial x}\\Big),"
-                  },
-                  {
-                    "p": "which expands into a sum over all subsets of blocks. One term is the identity — the gradient reaching layer 1 unmodified. So no matter how small the $\\partial F_\\ell/\\partial x$ become, the total gradient cannot vanish; the exponential decay of [1.23](/module/?id=neural-networks) §3 requires *every* path to be attenuated, and the skip path is not."
-                  },
-                  {
-                    "p": "The second, complementary reason is the **degradation problem**: before ResNets, a 56-layer plain CNN had higher *training* error than a 20-layer one. That is not overfitting — it is an optimization failure, since the deeper net could in principle set the extra layers to the identity and match the shallower one. It cannot, because expressing the identity through a stack of nonlinear weight layers is hard. Rewriting the block as $F(x) + x$ makes the identity the default (just drive $F\\to0$, which weight decay does for free) and makes any other map the deviation. Fitting a small residual is much easier than fitting a near-identity map from scratch."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 6 (augmentation).** Choose augmentations for: (a) handwritten digits; (b) natural-scene photographs; (c) satellite imagery; (d) medical X-rays. Justify each inclusion and exclusion."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**(a) Digits.** Small rotations ($\\pm10°$), small translations, mild elastic distortion, slight scaling. **No horizontal flip** — a mirrored 2 is not a 2, and 6/9 confusion makes large rotations harmful too. Elastic distortion mimics genuine handwriting variation and is the classic MNIST augmentation."
-                  },
-                  {
-                    "p": "**(b) Natural scenes.** Random resized crop, horizontal flip, colour jitter, and optionally mixup/CutMix. All valid: photographs are left–right symmetric in aggregate, objects appear at many scales and positions, and lighting genuinely varies. **No vertical flip** — upside-down scenes essentially never occur, so it teaches an invariance the test distribution does not have."
-                  },
-                  {
-                    "p": "**(c) Satellite.** Both flips *and* 90° rotations, since overhead imagery has **no canonical orientation** — the full dihedral group of 8 symmetries is valid. Also brightness and contrast jitter for atmospheric variation. Avoid aggressive scale jitter if ground sample distance is meaningful for the task."
-                  },
-                  {
-                    "p": "**(d) X-rays.** Small rotations ($\\pm5$–$10°$) and translations for patient positioning, mild brightness and contrast for exposure differences. **No horizontal flip** — anatomy is not left–right symmetric, and mirroring a chest X-ray creates dextrocardia, a rare real condition, so flipping teaches the model to ignore a genuinely diagnostic asymmetry. Avoid heavy colour or intensity distortion, since intensity encodes tissue density and is diagnostic information rather than nuisance variation."
-                  },
-                  {
-                    "p": "The general rule: augment with transformations that produce inputs the model could genuinely encounter at test time, and only those."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -14545,8 +12126,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -14996,97 +12576,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (existence).** Sketch a proof that every real matrix has an SVD, and explain why this beats eigendecomposition."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "$A^\\top A$ is symmetric and positive semidefinite ($x^\\top A^\\top Ax = \\lVert Ax\\rVert^2 \\ge 0$), so the spectral theorem gives an orthonormal eigenbasis $\\{v_i\\}$ with $\\lambda_i \\ge 0$. Set $\\sigma_i = \\sqrt{\\lambda_i}$; for $\\sigma_i>0$ define $u_i = Av_i/\\sigma_i$, which are orthonormal because $u_i^\\top u_j = v_i^\\top A^\\top Av_j/(\\sigma_i\\sigma_j) = \\lambda_j\\delta_{ij}/(\\sigma_i\\sigma_j) = \\delta_{ij}$. Extend $\\{u_i\\}$ to a basis of $\\mathbb{R}^m$. Then $Av_i = \\sigma_iu_i$ for every $i$, i.e. $AV = U\\Sigma$, so $A = U\\Sigma V^\\top$."
-                  },
-                  {
-                    "p": "Advantages over eigendecomposition: it exists for **every** matrix including non-square ones; the factors are always **real** (eigenvalues of a real matrix can be complex); the singular vectors are always **orthonormal** (eigenvectors need not be, unless the matrix is symmetric); and the singular values are always **non-negative and ordered**, which makes truncation meaningful. The two coincide for symmetric positive semidefinite matrices."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (Eckart–Young).** $A$ has singular values $10, 8, 3, 1, 0.5$. Give the best rank-2 approximation error in both norms, and the fraction of energy retained."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Spectral:** $\\lVert A-A_2\\rVert_2 = \\sigma_3 = 3$."
-                  },
-                  {
-                    "p": "**Frobenius:** $\\sqrt{\\sigma_3^2+\\sigma_4^2+\\sigma_5^2} = \\sqrt{9+1+0.25} = \\sqrt{10.25} = 3.2016$."
-                  },
-                  {
-                    "p": "**Energy:** $\\sum\\sigma_i^2 = 100+64+9+1+0.25 = 174.25$; retained $= (100+64)/174.25 = 164/174.25 = 0.9412$, so **94.1%**."
-                  },
-                  {
-                    "p": "The gap between $\\sigma_2 = 8$ and $\\sigma_3 = 3$ is where the spectrum drops sharply, so rank 2 is the natural truncation here. Going to rank 3 would retain $173/174.25 = 99.3\\%$ for one more component — whether that is worth it depends on the storage budget, but the elbow is clearly at 2 or 3."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (pseudoinverse).** $A$ is $5\\times3$ with rank 2. Describe the solution set of $\\min_x\\lVert Ax-b\\rVert$ and identify which one $A^{+}b$ returns."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Rank 2 with 3 columns means $\\dim\\mathcal{N}(A) = 3-2 = 1$. The residual $\\lVert Ax-b\\rVert$ depends on $x$ only through $Ax$, and adding any $z\\in\\mathcal{N}(A)$ leaves $Ax$ unchanged. So the solution set is a **line**:"
-                  },
-                  {
-                    "tex": "\\{x^\\ast + tv_3 : t\\in\\mathbb{R}\\},"
-                  },
-                  {
-                    "p": "where $v_3$ spans the null space (the right singular vector with $\\sigma_3 = 0$). All of these give identical predictions and identical residuals."
-                  },
-                  {
-                    "p": "$A^{+}b$ returns the point on that line closest to the origin — the **minimum-norm** solution, the one with zero component along $v_3$. Geometrically it is the orthogonal projection of the solution line onto the row space. This is the sensible default: among equally good fits it picks the least extreme coefficients, which is also the most stable under perturbation of the data."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 4 (compression).** A $1000\\times800$ matrix is approximated at rank 50. Compute the storage ratio and say when this is worthwhile."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Original: $1000\\times800 = 800{,}000$ numbers."
-                  },
-                  {
-                    "p": "Rank-50: $U_{50}$ is $1000\\times50 = 50{,}000$, $V_{50}$ is $800\\times50 = 40{,}000$, plus 50 singular values, giving $90{,}050$."
-                  },
-                  {
-                    "p": "Ratio $= 90{,}050/800{,}000 = 0.1126$, so **8.9× compression**."
-                  },
-                  {
-                    "p": "Worthwhile when the spectrum decays fast enough that $\\sum_{i>50}\\sigma_i^2$ is a small fraction of the total — check the energy curve before committing. The break-even rank, where the SVD stops saving anything, is $k^\\ast = mn/(m+n+1) = 800{,}000/1801 \\approx 444$; beyond that the \"compressed\" form is larger than the original."
-                  },
-                  {
-                    "p": "The other consideration is that rank-50 form also makes the *matrix–vector product* cheaper: $O(k(m+n)) = 90{,}000$ operations instead of $O(mn) = 800{,}000$, a benefit that matters more than storage in iterative algorithms."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -15099,8 +12588,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -15528,81 +13016,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (conditioning).** $A$ has $\\sigma_{\\max} = 10^3$, $\\sigma_{\\min} = 10^{-3}$. How many correct digits do you expect from solving $Ax=b$ in double precision? What if you form $A^\\top A$ first?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "$\\kappa(A) = 10^3/10^{-3} = 10^6$. Double precision carries about 16 digits, and the rule is that you lose $\\log_{10}\\kappa$ of them:"
-                  },
-                  {
-                    "tex": "16 - 6 = 10 \\text{ correct digits}."
-                  },
-                  {
-                    "p": "Forming $A^\\top A$ gives $\\kappa(A^\\top A) = \\kappa(A)^2 = 10^{12}$, so:"
-                  },
-                  {
-                    "tex": "16 - 12 = 4 \\text{ correct digits}."
-                  },
-                  {
-                    "p": "You destroyed six digits of accuracy purely by choosing a bad formula, and nothing about the computation will warn you. With $\\kappa(A) = 10^8$ — routine for unscaled design matrices — the normal equations give $\\kappa = 10^{16}$ and **zero** correct digits, while QR on $A$ directly still gives 8. This is the concrete reason `np.linalg.lstsq` exists."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (QR versus normal equations).** Explain in one paragraph, with the key inequality, why QR is preferred, and say when the normal equations are nonetheless acceptable."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "The normal equations require forming $A^\\top A$, whose singular values are $\\sigma_i^2$, so $\\kappa(A^\\top A) = \\kappa(A)^2$. Since the relative error in a linear solve is bounded by $\\kappa\\cdot\\epsilon_{\\text{mach}}$, squaring the condition number halves the number of correct digits — a problem that was solvable at $\\kappa(A) = 10^8$ becomes numerically meaningless at $\\kappa = 10^{16}$. QR factors $A$ itself and solves the triangular system $Rx = Q^\\top b$, so the error is governed by $\\kappa(A)$, not its square. The cost is comparable ($2mn^2$ versus $mn^2$), so the extra stability is nearly free."
-                  },
-                  {
-                    "p": "The normal equations are acceptable when $A$ is well conditioned (say $\\kappa < 10^3$, which scaling your features usually achieves), when $m \\gg n$ so that the $mn^2$ versus $2mn^2$ difference actually matters, or when you need $A^\\top A$ anyway — for instance to add a ridge penalty, where $(A^\\top A + \\lambda I)$ has condition number $(\\sigma_1^2+\\lambda)/(\\sigma_n^2+\\lambda)$, which the regularizer has already brought under control."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (norms).** A $100\\times100$ matrix has 40 singular values equal to 2 and the rest equal to $10^{-6}$. Give all three norms, the condition number, and the numerical rank."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Frobenius:** $\\sqrt{40(4) + 60(10^{-12})} = \\sqrt{160 + 6\\times10^{-11}} = 12.649$."
-                  },
-                  {
-                    "p": "**Spectral:** $\\sigma_1 = 2$."
-                  },
-                  {
-                    "p": "**Nuclear:** $40(2) + 60(10^{-6}) = 80.00006$."
-                  },
-                  {
-                    "p": "**Condition number:** $2/10^{-6} = 2\\times10^6$ — solvable, but with about 10 correct digits rather than 16."
-                  },
-                  {
-                    "p": "**Numerical rank:** with the usual tolerance $\\max(m,n)\\epsilon\\sigma_1 = 100 \\times 2.2\\times10^{-16} \\times 2 = 4.4\\times10^{-14}$, the small values at $10^{-6}$ are comfortably above it, so the numerical rank is **100**, not 40."
-                  },
-                  {
-                    "p": "That last point is the one worth internalizing: \"numerically rank 40\" is a judgement about which singular values are signal and which are noise, and it depends on knowing the noise level in the data, not on a default tolerance. If the matrix entries are known to only 4 decimal places, treating everything below $10^{-4}$ as zero is the defensible choice, and then the rank is 40."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -15615,8 +13028,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -16189,113 +13601,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (step size).** Derive the optimal step size from the descent lemma and the divergence threshold. What happens exactly at $\\eta = 2/L$?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "The descent lemma with $y = x-\\eta\\nabla f(x)$ gives"
-                  },
-                  {
-                    "tex": "f(x^+) \\le f(x) - \\eta\\Big(1-\\frac{L\\eta}{2}\\Big)\\lVert\\nabla f\\rVert^2 ."
-                  },
-                  {
-                    "p": "Maximize the decrease $\\eta - L\\eta^2/2$: derivative $1-L\\eta = 0$, so $\\eta^\\ast = 1/L$, giving a guaranteed drop of $\\frac{1}{2L}\\lVert\\nabla f\\rVert^2$."
-                  },
-                  {
-                    "p": "The guarantee is positive whenever $1 - L\\eta/2 > 0$, i.e. $\\eta < 2/L$."
-                  },
-                  {
-                    "p": "**At exactly $\\eta = 2/L$** the guaranteed decrease is zero. On a quadratic the multiplier along the top eigendirection is $1 - \\eta L = -1$, so that coordinate **oscillates forever with constant magnitude** — it neither converges nor diverges, flipping sign every step. All other coordinates still converge, so the loss settles at a nonzero plateau determined entirely by the stuck coordinate. Above $2/L$ the multiplier has magnitude $>1$ and the iterates blow up geometrically."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (conditioning).** A quadratic has $\\lambda\\in[0.1, 100]$. Give $\\kappa$, the optimal $\\eta$, the per-step contraction, and the iterations to reduce error by $10^6$, for GD and for Nesterov."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "$\\kappa = 100/0.1 = 1000$. $\\eta^\\ast = 1/L = 0.01$."
-                  },
-                  {
-                    "p": "**GD:** contraction $1 - 1/\\kappa = 0.999$ per step. Iterations for $10^{-6}$:"
-                  },
-                  {
-                    "tex": "T = \\frac{\\ln 10^{-6}}{\\ln 0.999} = \\frac{-13.816}{-0.0010005} = 13{,}809 ."
-                  },
-                  {
-                    "p": "**Nesterov:** contraction $1 - 1/\\sqrt\\kappa = 1 - 1/31.62 = 0.96838$."
-                  },
-                  {
-                    "tex": "T = \\frac{-13.816}{\\ln 0.96838} = \\frac{-13.816}{-0.032131} = 430 ."
-                  },
-                  {
-                    "p": "A **32× speedup**, matching $\\sqrt{\\kappa} = 31.6$. Nesterov's lower bound says no first-order method can do better on this class, so the remaining gap to Newton's single step is the price of not using curvature."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (Newton).** Why does Newton's method converge quadratically, and why is it not used for deep networks? Give three reasons for the second."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Quadratic convergence.** Newton minimizes the exact second-order Taylor model. The error in that model is $O(\\lVert x-x^\\ast\\rVert^3)$ in the function, hence $O(\\lVert x-x^\\ast\\rVert^2)$ in the gradient, so the residual error after a step is proportional to the *square* of the error before: $\\lVert x_{t+1}-x^\\ast\\rVert \\le C\\lVert x_t-x^\\ast\\rVert^2$. The number of correct digits doubles each iteration."
-                  },
-                  {
-                    "p": "**Why not for deep learning:**"
-                  },
-                  {
-                    "olist": [
-                      "**Memory.** The Hessian is $P\\times P$. At $P = 10^7$ that is $10^{14}$ entries, about 400 TB in float32 — not storable, let alone invertible.",
-                      "**Cost.** Inverting or factoring costs $O(P^3)$ per step, versus $O(P)$ for a gradient step.",
-                      "**Indefiniteness.** In a non-convex landscape the Hessian has negative eigenvalues at most critical points. The step $-H^{-1}g$ then points *uphill* along those directions, so Newton actively converges to saddle points rather than escaping them. This is a correctness problem, not just a cost one, and it is why the practical variants (Gauss–Newton, K-FAC) all use PSD approximations."
-                    ]
-                  },
-                  {
-                    "p": "A fourth, for completeness: stochastic gradients make the curvature estimate unreliable, which is why L-BFGS also fails in the minibatch setting."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 4 (acceleration limits).** Momentum improves the rate from $\\kappa$ to $\\sqrt\\kappa$. Why can no first-order method do better, and what would you have to give up to beat it?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Nesterov's lower bound: for any method whose iterates satisfy $x_t \\in x_0 + \\text{span}\\{\\nabla f(x_0),\\dots,\\nabla f(x_{t-1})\\}$ — which covers GD, momentum, conjugate gradient, and every practical first-order scheme — there exists an $L$-smooth $\\mu$-strongly convex function on which"
-                  },
-                  {
-                    "tex": "f(x_T)-f^\\ast \\ \\ge\\ c\\Big(\\frac{\\sqrt\\kappa-1}{\\sqrt\\kappa+1}\\Big)^{2T}\\big(f(x_0)-f^\\ast\\big)."
-                  },
-                  {
-                    "p": "The construction is a \"chain\" quadratic whose Hessian is tridiagonal, so each gradient evaluation reveals information about only one new coordinate. After $T$ gradients the method has learned about $T$ coordinates at most and cannot do better than a Chebyshev polynomial's approximation error on the spectrum — which is exactly the $\\sqrt\\kappa$ rate. Acceleration attains it, so it is optimal, not merely good."
-                  },
-                  {
-                    "p": "To beat it you must leave the class: use **curvature** (Newton, quasi-Newton — Newton is $\\kappa$-free but costs $O(P^3)$), or exploit **structure** the general bound cannot assume (sparsity, finite-sum structure via variance reduction such as SVRG, which achieves $O((n+\\kappa)\\log\\frac1\\varepsilon)$ for a sum of $n$ terms), or accept **randomization** with a weaker guarantee. There is no free lunch within the first-order class."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -16308,8 +13613,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -16688,75 +13992,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (SGD noise floor).** Explain why constant-step-size SGD does not converge, state the Robbins–Monro conditions, and say why $\\eta_t = \\eta_0/\\sqrt t$ fails them."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Each SGD step is $\\theta - \\eta(\\nabla f + \\xi)$ with $\\mathbb{E}[\\xi]=0$, $\\operatorname{Var}(\\xi) = \\sigma^2/B$. Near the optimum the systematic term $\\nabla f\\to0$ while the noise term does not, so the iterate performs a random walk with a restoring force. The stationary distribution has"
-                  },
-                  {
-                    "tex": "\\mathbb{E}[f(\\theta)] - f^\\ast \\approx \\frac{\\eta L\\sigma^2}{2\\mu B},"
-                  },
-                  {
-                    "p": "a constant floor proportional to $\\eta$ and inversely proportional to $B$. Halving $\\eta$ halves the floor, which is exactly the step-shaped drop you see when a schedule decays the rate."
-                  },
-                  {
-                    "p": "**Robbins–Monro:** $\\sum_t\\eta_t = \\infty$ and $\\sum_t\\eta_t^2 < \\infty$. The first ensures the total distance the iterates can travel is unbounded, so any starting point can reach the optimum. The second ensures the accumulated noise variance $\\propto\\sum\\eta_t^2$ is finite, so the random walk does not wander away."
-                  },
-                  {
-                    "p": "$\\eta_t = \\eta_0/\\sqrt t$ gives $\\sum 1/\\sqrt t = \\infty$ ✓ but $\\sum 1/t = \\infty$ ✗ — the harmonic series diverges, so the accumulated noise is unbounded and exact convergence is not guaranteed. $\\eta_t = \\eta_0/t$ satisfies both ($\\sum1/t = \\infty$, $\\sum1/t^2 = \\pi^2/6 < \\infty$), but decays so fast that practical progress stalls, which is why real schedules trade the guarantee for speed."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (saddles).** Why are saddle points, not local minima, the main obstacle in high dimensions? What escapes them?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "At a critical point, the Hessian's $d$ eigenvalues determine the type: all positive is a minimum, all negative a maximum, mixed a saddle. Treating the signs as roughly independent, a minimum requires $d$ coin flips to all land the same way — probability $\\sim2^{-d}$. At $d=10^6$ that is zero for practical purposes, so virtually every critical point is a saddle."
-                  },
-                  {
-                    "p": "Random matrix theory sharpens this: the fraction of negative eigenvalues at a critical point correlates with its loss, so high-loss critical points have many escape directions and low-loss ones have few. The empirical consequence is that local minima found by SGD are of broadly **similar quality**, and the classic worry about \"getting stuck in a bad local minimum\" is largely a low-dimensional intuition."
-                  },
-                  {
-                    "p": "The real cost of a saddle is a **plateau**: the gradient is near zero in every direction, so deterministic GD crawls, potentially for a very long time. What escapes it is **noise** — SGD's stochastic gradient has a component along the negative-curvature direction, and once displaced slightly, the negative curvature amplifies the displacement exponentially. Momentum also helps by carrying velocity through the flat region. This is one of the clearest cases where SGD's noise is a feature."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (flatness).** State the flat-minima argument for generalization and the standard objection to it. Does the objection mean SAM cannot work?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**The argument.** The test loss surface is a perturbed version of the training loss surface. If the training minimum is flat, a small horizontal shift of the surface still leaves you at a low value; if it is sharp, the same shift lands you up the wall. So flat minima should generalize better, and empirically they largely do."
-                  },
-                  {
-                    "p": "**The objection.** Sharpness is not invariant to reparameterization. For a ReLU network, scaling layer $i$'s weights by $c$ and layer $i+1$'s by $1/c$ leaves the function — and hence both the training and test loss for every input — completely unchanged, while multiplying Hessian eigenvalues by powers of $c$. So one can make any minimum arbitrarily \"sharp\" or \"flat\" without changing anything that matters. A quantity that can be altered without changing the function cannot, on its own, explain a property of the function."
-                  },
-                  {
-                    "p": "**Does that sink SAM?** No, for two reasons. First, SAM does not merely measure sharpness — it *optimizes* an objective, $\\max_{\\lVert\\varepsilon\\rVert\\le\\rho}\\mathcal{L}(\\theta+\\varepsilon)$, and that objective is a genuine upper bound on the loss under bounded parameter perturbation, which is a meaningful thing to minimize whatever it is called. Second, the perturbation is applied in the parameterization you are actually training in, so the scale-invariance loophole is not available to the optimizer mid-run. The honest position is that SAM works reliably in practice and that \"because it finds flat minima\" is a description rather than a proof."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -16769,8 +14004,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -17120,122 +14354,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (two derivations).** Prove that maximizing projected variance and minimizing reconstruction error give the same components."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Let $P = W_kW_k^\\top$ be the orthogonal projection onto $\\operatorname{span}(W_k)$, with $W_k^\\top W_k = I_k$. For centred data, $Px_i$ and $x_i - Px_i$ are orthogonal, so Pythagoras gives"
-                  },
-                  {
-                    "tex": "\\lVert x_i\\rVert^2 = \\lVert Px_i\\rVert^2 + \\lVert x_i - Px_i\\rVert^2 ."
-                  },
-                  {
-                    "p": "Summing over $i$:"
-                  },
-                  {
-                    "tex": "\\underbrace{\\sum_i\\lVert x_i\\rVert^2}_{\\text{constant in } W_k} = \\underbrace{\\sum_i\\lVert Px_i\\rVert^2}_{\\text{projected variance}} + \\underbrace{\\sum_i\\lVert x_i-Px_i\\rVert^2}_{\\text{reconstruction error}} ."
-                  },
-                  {
-                    "p": "The left side does not depend on $W_k$, so maximizing the first term on the right is exactly minimizing the second. Both are therefore solved by the same $W_k$: the top-$k$ eigenvectors of $S$. $\\blacksquare$"
-                  },
-                  {
-                    "p": "The identification requires centring — without it, $\\sum_i\\lVert Px_i\\rVert^2$ is a second moment rather than a variance, and the two objectives come apart."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (centring).** Data is clustered tightly around $(100,100)$ with covariance $\\operatorname{diag}(1, 4)$. What does PCA return with and without centring?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Centred:** covariance $\\operatorname{diag}(1,4)$, so the first component is $(0,1)$ with $\\lambda_1 = 4$ and the second is $(1,0)$ with $\\lambda_2 = 1$. Explained variance ratio $0.8/0.2$ — the correct answer, describing the actual spread."
-                  },
-                  {
-                    "p": "**Uncentred:** the second-moment matrix is $S + \\bar x\\bar x^\\top = \\begin{bmatrix}1&0\\\\0&4\\end{bmatrix} + \\begin{bmatrix}10^4&10^4\\\\10^4&10^4\\end{bmatrix}$. The rank-one term has eigenvalue $2\\times10^4$ along $(1,1)/\\sqrt2$ and dwarfs everything else, so the first component is essentially $(0.707,0.707)$ with eigenvalue $\\approx 2.0002\\times10^4$ and captures $99.99\\%$ of the \"variance\"."
-                  },
-                  {
-                    "p": "That component describes **the offset of the cloud from the origin**, which is a fact about your coordinate system, not about your data. All real structure has been pushed into the second component. This is why every implementation centres, and why `TruncatedSVD` (which does not) is a different operation with a different name."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (choosing k).** Eigenvalues are $50, 30, 12, 5, 2, 1$. Give $k$ for 90% and 95% explained variance, and comment on the scree structure."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Total $= 100$. Cumulative ratios:"
-                  },
-                  {
-                    "table": {
-                      "head": [
-                        "$k$",
-                        "$\\lambda_k$",
-                        "cumulative"
-                      ],
-                      "rows": [
-                        [
-                          "1",
-                          "50",
-                          "0.50"
-                        ],
-                        [
-                          "2",
-                          "30",
-                          "0.80"
-                        ],
-                        [
-                          "3",
-                          "12",
-                          "0.92"
-                        ],
-                        [
-                          "4",
-                          "5",
-                          "0.97"
-                        ],
-                        [
-                          "5",
-                          "2",
-                          "0.99"
-                        ],
-                        [
-                          "6",
-                          "1",
-                          "1.00"
-                        ]
-                      ]
-                    }
-                  },
-                  {
-                    "p": "**90% → $k=3$. 95% → $k=4$.**"
-                  },
-                  {
-                    "p": "The scree structure: the drops $50\\to30\\to12$ are large and $12\\to5\\to2\\to1$ is a slow tail. The elbow is at $k=3$, which agrees with the 90% criterion. Components 4–6 together hold 8% of the variance and are plausibly noise."
-                  },
-                  {
-                    "p": "But note that neither criterion answers the real question. If a downstream classifier depends on a low-variance direction — and it can, since variance is not the same as discriminative power — dropping it costs accuracy despite the 92% figure. Cross-validating $k$ against the downstream metric is the only way to know."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -17248,8 +14366,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -17639,81 +14756,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (centring).** Why can kernel PCA not centre the data before computing the kernel? Derive the double-centring formula from the definition."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Because the operation you need is subtracting the mean of $\\phi(x_i)$, and $\\phi$ is never evaluated — for the RBF kernel it is infinite-dimensional, so there is no vector to subtract. (Centring the *inputs* $x_i$ is a different operation entirely and does not centre their images: $\\phi$ is nonlinear, so $\\phi(\\bar x) \\ne \\overline{\\phi(x)}$.)"
-                  },
-                  {
-                    "p": "Write $\\bar\\phi = \\frac1n\\sum_k\\phi(x_k)$ and expand:"
-                  },
-                  {
-                    "tex": "\\begin{aligned}\n\\langle\\phi(x_i)-\\bar\\phi,\\ \\phi(x_j)-\\bar\\phi\\rangle\n&= K_{ij} - \\tfrac1n\\sum_k K_{kj} - \\tfrac1n\\sum_k K_{ik} + \\tfrac1{n^2}\\sum_{k,l}K_{kl}.\n\\end{aligned}"
-                  },
-                  {
-                    "p": "The four terms are exactly $K - \\mathbf{1}_nK - K\\mathbf{1}_n + \\mathbf{1}_nK\\mathbf{1}_n$ in matrix form, with $\\mathbf{1}_n$ the all-$\\frac1n$ matrix. Equivalently $\\tilde K = HKH$ with the centring matrix $H = I - \\frac1n\\mathbf{1}\\mathbf{1}^\\top$, and since $H$ is symmetric idempotent, this is a projection applied on both sides."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (limits of $\\gamma$).** What does kernel PCA return as $\\gamma\\to\\infty$ and as $\\gamma\\to0$ for an RBF kernel? What does that tell you about how to choose $\\gamma$?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**As $\\gamma\\to\\infty$:** $K \\to I$, since $e^{-\\gamma d^2}\\to0$ for every $i\\ne j$ and equals 1 on the diagonal. After centring, $\\tilde K = H I H = H$, whose eigenvalues are 1 with multiplicity $n-1$ and 0 once. Every component is equally important and none of them describes structure — the method has memorized the points as mutually unrelated."
-                  },
-                  {
-                    "p": "**As $\\gamma\\to0$:** $K_{ij} = e^{-\\gamma d_{ij}^2} \\approx 1 - \\gamma d_{ij}^2$, so $\\tilde K \\approx -\\gamma H D H$ where $D$ is the squared-distance matrix. But $-\\frac12 HDH$ is precisely the Gram matrix of the centred *inputs*, so kernel PCA converges to classical MDS on Euclidean distances, which is linear PCA."
-                  },
-                  {
-                    "p": "**Consequence:** $\\gamma$ interpolates between \"linear PCA\" and \"no structure at all\", so the useful value is strictly interior and must be chosen. The practical guides are the eigenvalue spectrum (look for a gap, not a flat plateau), the mean off-diagonal kernel value (should be neither near 0 nor near 1), and cross-validation on whatever consumes the components."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (the pre-image problem).** You project a noisy image onto the top 20 kernel-PCA components and want to reconstruct a denoised image. Why is this harder than with linear PCA, and what do implementations actually do?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "With linear PCA the reconstruction is $\\hat x = \\bar x + \\sum_m z_m u_m$, an explicit formula, because the components live in the same space as the data."
-                  },
-                  {
-                    "p": "With kernel PCA the reconstruction lives in feature space: $\\hat\\phi = \\bar\\phi + \\sum_m z_m v_m$. To get an image back you need a $z$ with $\\phi(z) = \\hat\\phi$ — a **pre-image**. The image of $\\phi$ is a curved $d$-dimensional surface inside a much larger (possibly infinite-dimensional) space, and $\\hat\\phi$ is a point in the ambient space that will generally not lie on that surface. So an exact pre-image usually **does not exist**."
-                  },
-                  {
-                    "p": "What implementations do:"
-                  },
-                  {
-                    "olist": [
-                      "**Approximate optimization.** Minimize $\\lVert\\phi(z)-\\hat\\phi\\rVert^2$ over $z$, which for the RBF kernel reduces to a fixed-point iteration $z \\leftarrow \\frac{\\sum_i \\gamma_i e^{-\\gamma\\lVert z-x_i\\rVert^2}x_i}{\\sum_i \\gamma_i e^{-\\gamma\\lVert z-x_i\\rVert^2}}$ — a weighted average of training points, non-convex, sensitive to initialization.",
-                      "**Learn the inverse.** scikit-learn's `fit_inverse_transform=True` fits a kernel ridge regression from the components back to the original inputs, which is simple and works reasonably but is a separate model rather than a true inverse."
-                    ]
-                  },
-                  {
-                    "p": "The cleaner answer for any application that genuinely needs reconstruction is an autoencoder, which has a decoder by construction."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -17726,8 +14768,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -18178,84 +15219,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (t-SNE).** A t-SNE plot shows three clusters: A and B adjacent, C far away. What can you conclude?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**You can conclude:** each of A, B, C contains points that are genuine near-neighbours in the original space. That is what the KL objective optimizes, and it is the only thing t-SNE is trying to get right."
-                  },
-                  {
-                    "p": "**You cannot conclude** that A and B are more similar to each other than to C. Inter-cluster distances in a t-SNE plot are not meaningful: the asymmetric KL heavily penalizes placing *nearby* points far apart ($p$ large, $q$ small) but barely penalizes placing *distant* points close together ($p$ small, $q$ large). The layout of clusters relative to one another is largely determined by initialization and optimization dynamics."
-                  },
-                  {
-                    "p": "**You also cannot conclude** anything from the relative *sizes* of the blobs — t-SNE's per-point adaptive bandwidth expands dense clusters and compresses sparse ones — nor be confident in the count of three, since the number of apparent clusters changes with perplexity, and t-SNE produces visually convincing clusters even on uniform random noise."
-                  },
-                  {
-                    "p": "**To check:** re-run at perplexity 5, 30, and 50 and with several seeds, and only trust what is stable. To answer \"are A and B closer than C?\", compute the actual distances between the cluster centroids in the original space, or use a method that preserves global structure (PCA, MDS, or UMAP with a large `n_neighbors`)."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (JL).** You have 1,000,000 points in $\\mathbb{R}^{10{,}000}$ and want distances preserved to 10%. What target dimension does the JL bound give? What is remarkable about the answer?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Using $k \\ge \\frac{4\\ln n}{\\varepsilon^2/2 - \\varepsilon^3/3}$ with $n = 10^6$, $\\varepsilon = 0.1$:"
-                  },
-                  {
-                    "tex": "\\ln(10^6) = 13.8155, \\qquad \\frac{0.01}{2} - \\frac{0.001}{3} = 0.005 - 0.000333 = 0.004667 ."
-                  },
-                  {
-                    "tex": "k \\ge \\frac{4(13.8155)}{0.004667} = \\frac{55.262}{0.004667} = 11{,}842 ."
-                  },
-                  {
-                    "p": "**Remarkable feature 1:** $k$ does not depend on $d = 10{,}000$ at all. The same bound applies if the original dimension were a billion."
-                  },
-                  {
-                    "p": "**Remarkable feature 2 (a caveat here):** at $d = 10{,}000$ the bound gives $k = 11{,}842 > d$, so it is vacuous for this problem — JL only helps when $d$ is very large relative to $\\log n$. Loosening to $\\varepsilon = 0.3$ gives $k \\ge \\frac{55.262}{0.045-0.009} = 1{,}536$, a genuine 6.5× reduction."
-                  },
-                  {
-                    "p": "**Remarkable feature 3:** the map is a *random* matrix. No data is examined, no optimization is run, and the guarantee holds with high probability for any point set. That is a much stronger statement than PCA makes — but PCA, which does look at the data, typically achieves far better compression in practice by exploiting the structure JL ignores."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (method choice).** Choose a method and justify: (a) 500 features to 50 as classifier input; (b) visualizing 10,000 single cells; (c) unrolling a curved 2-D manifold in $\\mathbb{R}^{100}$; (d) 1,000,000 features, need speed above all."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**(a) PCA.** You need a `transform` for new data, the output must be a meaningful feature space, and the reduction is modest. Standardize first, choose $k$ by cross-validating the downstream classifier rather than by an explained-variance threshold. (A linear autoencoder is the same subspace with more work; a nonlinear one is worth trying if PCA underperforms.)"
-                  },
-                  {
-                    "p": "**(b) UMAP**, or t-SNE. Visualization is exactly their purpose; UMAP is faster at $n=10^4$, preserves more global structure, and supports `transform` for later samples. Run PCA to ~50 dimensions first. Check several `n_neighbors`/perplexity values and remember that inter-cluster distances are not interpretable."
-                  },
-                  {
-                    "p": "**(c) Isomap.** Geodesic distances are precisely what unrolls a curved manifold, and PCA cannot — a Swiss roll's principal components describe the ambient orientation, not the surface. Check that the $k$-NN graph is connected and that no short-circuit edge bridges two sheets; if $n$ is large, LLE is cheaper."
-                  },
-                  {
-                    "p": "**(d) Random projection.** JL needs no training and no data pass beyond one matrix multiply, cost $O(ndk)$ with a tiny constant, and it works on sparse input. PCA at $d = 10^6$ is expensive even with randomized SVD. Accept that you keep distances but not structure — if you later need structure, run PCA on the projected data, which is a standard two-stage recipe."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -18268,8 +15231,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -18785,136 +15747,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (imbalance).** 1000 examples, 10 positive. A model predicts all negative. Give accuracy, precision, recall, $F_1$, balanced accuracy, and MCC."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "$TP=0$, $FP=0$, $FN=10$, $TN=990$."
-                  },
-                  {
-                    "list": [
-                      "**Accuracy** $= 990/1000 = 0.990$.",
-                      "**Precision** $= 0/0$ — undefined; scikit-learn reports 0 with a warning.",
-                      "**Recall** $= 0/10 = 0$.",
-                      "**$F_1$** $= 0$.",
-                      "**Balanced accuracy** $= (0 + 1)/2 = 0.5$.",
-                      "**MCC** $= \\frac{0(990)-0(10)}{\\sqrt{0\\cdot10\\cdot990\\cdot1000}} = \\frac{0}{0}$ — undefined, conventionally 0."
-                    ]
-                  },
-                  {
-                    "p": "Accuracy says 99% and everything else says the model is worthless. Balanced accuracy giving exactly 0.5 and MCC giving 0 is the correct behaviour: both are chance-corrected, so a constant predictor scores what random guessing deserves. Report MCC or balanced accuracy alongside accuracy whenever the classes are imbalanced."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (harmonic mean).** Model A has $P=0.9$, $R=0.1$. Model B has $P=0.5$, $R=0.5$. Compare arithmetic and harmonic means and say which comparison is right."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Arithmetic:** A $= 0.5$, B $= 0.5$ — tied."
-                  },
-                  {
-                    "p": "**Harmonic ($F_1$):** A $= \\frac{2(0.9)(0.1)}{1.0} = 0.18$; B $= \\frac{2(0.25)}{1.0} = 0.5$. B wins by nearly 3×."
-                  },
-                  {
-                    "p": "The harmonic mean is right for this purpose. Both precision and recall are individually gameable — predict everything positive and recall is 1, predict only your single most confident case and precision is 1 — so a useful summary must refuse to reward a model that sacrifices one entirely. The harmonic mean is dominated by the smaller value, which is exactly that refusal. Model A finds only 10% of the positives; that it is accurate when it does speak is not much consolation."
-                  },
-                  {
-                    "p": "The caveat: A might still be the better model if precision is what you need. If a false positive is catastrophic and missing cases is cheap, use $F_{0.5}$, which weights precision more: $F_{0.5}(A) = 1.25(0.09)/(0.25(0.9)+0.1) = 0.1125/0.325 = 0.346$ versus $F_{0.5}(B) = 0.5$. B still wins, but the gap narrows. The general point is that $\\beta$ encodes your cost ratio and should be chosen, not defaulted to 1."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (AUC).** Scores $(0.9,0.8,0.7,0.6,0.5)$ with labels $(1,0,1,1,0)$. Compute AUC by rank and verify by counting pairs."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "$n_+ = 3$ (scores 0.9, 0.7, 0.6), $n_- = 2$ (scores 0.8, 0.5)."
-                  },
-                  {
-                    "p": "**Ranks ascending:** $0.5\\to1$, $0.6\\to2$, $0.7\\to3$, $0.8\\to4$, $0.9\\to5$. Positive ranks: $5, 3, 2$, sum $= 10$."
-                  },
-                  {
-                    "tex": "\\text{AUC} = \\frac{10 - \\frac{3(4)}{2}}{3\\times2} = \\frac{10-6}{6} = \\frac46 = 0.6667 ."
-                  },
-                  {
-                    "p": "**By pairs** (6 total):"
-                  },
-                  {
-                    "table": {
-                      "head": [
-                        "",
-                        "$0.8^-$",
-                        "$0.5^-$"
-                      ],
-                      "rows": [
-                        [
-                          "$0.9^+$",
-                          "✓",
-                          "✓"
-                        ],
-                        [
-                          "$0.7^+$",
-                          "✗",
-                          "✓"
-                        ],
-                        [
-                          "$0.6^+$",
-                          "✗",
-                          "✓"
-                        ]
-                      ]
-                    }
-                  },
-                  {
-                    "p": "4 of 6 ✓, so AUC $= 4/6 = 0.6667$ ✓."
-                  },
-                  {
-                    "p": "Reading: pick a random fraud and a random legitimate transaction, and this model ranks them correctly two thirds of the time. The single negative at 0.8 sitting above two positives is what costs it — one misplaced negative high in the ranking damages AUC more than several at the bottom."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 4 (ROC versus PR).** 1,000,000 negatives, 100 positives. A model catches 90 positives with 900 false positives. Compute FPR, recall, precision, and say which curve to report."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "tex": "\\text{Recall} = \\frac{90}{100} = 0.90, \\qquad \\text{FPR} = \\frac{900}{1{,}000{,}000} = 0.0009, \\qquad \\text{Precision} = \\frac{90}{990} = 0.0909 ."
-                  },
-                  {
-                    "p": "On the ROC curve this is the point $(0.0009, 0.90)$ — essentially the top-left corner, implying a near-perfect classifier. On the PR curve it is $(0.90, 0.091)$, which says **91% of your alerts are false**."
-                  },
-                  {
-                    "p": "Both are correct arithmetic. The difference is the denominator: FPR divides by the million negatives, so 900 mistakes vanish; precision divides by the 990 alerts, where the same 900 dominate."
-                  },
-                  {
-                    "p": "**Report PR.** The user's experience is the alert queue, and the PR curve measures it. The PR baseline is the positive rate, $100/1{,}000{,}100 \\approx 0.0001$, so a precision of 0.091 is about 910× better than random — genuinely good work, but it is honest about the workload it creates. ROC-AUC would be near 1.0 for this model and near 1.0 for a much worse one, giving no ability to discriminate between them."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -18927,8 +15759,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -19325,114 +16156,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (threshold).** A false negative costs \\$1000, a false positive \\$50. Give the optimal threshold and explain what it requires."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Predict positive when the expected cost of doing so is lower:"
-                  },
-                  {
-                    "tex": "(1-p)C_{FP} < p\\,C_{FN} \\;\\Longrightarrow\\; C_{FP} < p(C_{FN}+C_{FP}) \\;\\Longrightarrow\\; p^\\ast = \\frac{C_{FP}}{C_{FP}+C_{FN}} = \\frac{50}{1050} = 0.0476 ."
-                  },
-                  {
-                    "p": "So flag anything with predicted probability above **4.76%**, not 50%. The asymmetry is a factor of ten in cost and produces a factor of ten in threshold."
-                  },
-                  {
-                    "p": "**What it requires:** the model's output must be a **calibrated probability**. The derivation multiplies $p$ by a dollar cost, which is meaningless unless $p$ is a real probability. A typical over-confident deep network that reports 0.20 when the true rate is 0.05 would already exceed the threshold, so you would flag far too much; one that under-reports would flag too little."
-                  },
-                  {
-                    "p": "**Procedure:** calibrate on validation data (temperature scaling first, isotonic if you have enough data), verify with a reliability diagram and ECE, then apply the formula. If calibration is not achievable, choose the threshold empirically by minimizing the actual dollar cost on the validation set — which is what the formula approximates anyway, and is robust to miscalibration."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (calibration versus ranking).** Model A has AUC 0.95 and ECE 0.18. Model B has AUC 0.88 and ECE 0.02. Which do you deploy, and does the answer depend on the use case?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "It depends entirely on the use case, and the two numbers are measuring different things."
-                  },
-                  {
-                    "p": "**If the output is a ranked queue** — show an analyst the 100 most suspicious transactions, or retrieve the top 20 documents — then only the ordering matters and **A wins**. Its probabilities being inflated is irrelevant because nothing multiplies them."
-                  },
-                  {
-                    "p": "**If the output is a decision made by thresholding on cost**, or a probability shown to a human, or an input to a downstream expected-value calculation, then A's ECE of 0.18 means its stated probabilities are off by 18 points on average, and every cost calculation built on them is wrong. **B is the safer deployment.**"
-                  },
-                  {
-                    "p": "**But the right answer is usually neither:** calibrate A. Temperature scaling cannot change A's ranking, so it keeps AUC 0.95 while typically cutting ECE by an order of magnitude. Fit $T$ on a validation set, verify with a reliability diagram, and you have a model that dominates B on both axes. The only reason to prefer B outright is if you have no validation data to calibrate with."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (protocol).** A model scores 0.94 AUC in cross-validation and 0.71 in production. Give four plausible causes and how to test each."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**1. Leakage.** A feature encoded the target, or preprocessing (scaling, imputation, target encoding) was fitted on the whole dataset before splitting. *Test:* rebuild the pipeline so every fit happens inside the fold (`Pipeline` + `cross_val_score`), and inspect the top features for anything that could not be known at prediction time."
-                  },
-                  {
-                    "p": "**2. Grouped data split randomly.** Rows from the same patient, user, or session landed on both sides, so the model recognized the group rather than learning the pattern. *Test:* re-run with `GroupKFold` on the correct grouping key and see whether the score falls to ~0.71."
-                  },
-                  {
-                    "p": "**3. Temporal leakage / distribution shift.** A random split trained on the future and tested on the past, or the data has simply drifted since the training window. *Test:* switch to `TimeSeriesSplit`; separately, compare feature distributions between the training data and recent production data (a KS test per feature, or train a classifier to distinguish them — if it succeeds, you have shift)."
-                  },
-                  {
-                    "p": "**4. Selection bias from multiple comparisons.** Dozens of configurations were tried and the best CV score reported, so the number is the maximum of many noisy estimates and is biased upward ([1.9](/module/?id=statistics-sampling)). *Test:* nested CV, or evaluate the chosen model once on a held-out set never used during development."
-                  },
-                  {
-                    "p": "A fifth worth checking: the **production population differs** from the training population — a different customer segment, a different device mix, a threshold applied to uncalibrated probabilities. Log the input distribution in production and compare, since accuracy monitoring needs labels that often arrive late or not at all."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 4 (regression metrics).** A delivery-time model is evaluated at RMSE 12 minutes, MAE 4 minutes, and $R^2$ 0.55. What do these three numbers together tell you, and what would you check next?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**RMSE far above MAE** is the informative part. If errors were roughly normal, RMSE would be about $1.25\\times$ MAE; here it is $3\\times$. That gap can only come from a **heavy tail**: a small number of predictions are wrong by an enormous amount, and they dominate the squared error while barely moving the absolute error."
-                  },
-                  {
-                    "p": "**MAE of 4 minutes** says the typical delivery is predicted well — this is a usable model for the median case."
-                  },
-                  {
-                    "p": "**$R^2$ of 0.55** says it explains a bit over half the variance of delivery time. Whether that is good depends entirely on how variable delivery times are; on its own the number is not comparable to any other dataset's."
-                  },
-                  {
-                    "p": "**What to check next:**"
-                  },
-                  {
-                    "olist": [
-                      "**Plot the error distribution and the largest residuals.** Are the tail cases a distinct population — a particular region, time of day, or order type — that deserves its own model or its own feature?",
-                      "**Decide which statistic you want.** If the product promises a typical estimate, train on MAE and stop being penalized for the tail. If the product needs the expected total time across many deliveries, the mean is correct and the tail matters.",
-                      "**Produce intervals, not points.** Quantile regression at $\\tau = 0.1$ and $0.9$ gives an 80% interval, which for a heavy-tailed target is far more useful to a user than any single number.",
-                      "**Check for a systematic component** — plot residual against predicted value. A funnel shape means the error scales with the prediction, which argues for modelling $\\log(\\text{time})$ instead."
-                    ]
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -19445,8 +16168,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -20151,217 +16873,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (IoU).** Boxes $(0,0,10,10)$ and $(5,5,15,15)$. Compute IoU and Dice. At what shift does IoU fall below 0.5?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Intersection: $x$ from 5 to 10, $y$ from 5 to 10, so $5\\times5 = 25$. Areas $100$ each; union $= 200-25 = 175$."
-                  },
-                  {
-                    "tex": "\\text{IoU} = 25/175 = 0.1429, \\qquad \\text{Dice} = 2(25)/200 = 0.25 ."
-                  },
-                  {
-                    "p": "Check the identity: $2(0.1429)/(1.1429) = 0.25$ ✓."
-                  },
-                  {
-                    "p": "For a diagonal shift of $s$ on $10\\times10$ boxes, the intersection is $(10-s)^2$ and the union is $200-(10-s)^2$. Setting IoU $=0.5$:"
-                  },
-                  {
-                    "tex": "\\frac{(10-s)^2}{200-(10-s)^2} = 0.5 \\;\\Longrightarrow\\; 2(10-s)^2 = 200 - (10-s)^2 \\;\\Longrightarrow\\; (10-s)^2 = \\frac{200}{3} = 66.67,"
-                  },
-                  {
-                    "p": "so $10-s = 8.165$ and $s = 1.835$. A diagonal shift of under **1.84 pixels** (out of 10) keeps IoU above 0.5 — the threshold is stricter than it sounds."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (NMS).** Why is NMS run per class, and what is its failure mode? How does Soft-NMS address it?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Per class** because a high-IoU overlap between boxes of *different* classes is usually correct, not duplicated: a person standing in front of a car genuinely produces two heavily-overlapping boxes with different labels, and class-agnostic NMS would delete one of them. Running independently per class means only same-class duplicates compete."
-                  },
-                  {
-                    "p": "**Failure mode:** in crowded scenes, two distinct same-class objects can overlap above the threshold — two people standing close together, cars in traffic — and NMS deletes the lower-scoring one as a duplicate. Lowering the threshold makes this worse; raising it lets true duplicates through. There is no threshold that handles both."
-                  },
-                  {
-                    "p": "**Soft-NMS** replaces deletion with score decay, $s_i \\leftarrow s_ie^{-\\text{IoU}^2/\\sigma}$. A box with IoU 0.7 against the winner keeps $e^{-0.49/0.5} = 0.375$ of its score rather than being removed. If its original score was high — as it would be for a genuinely distinct object — it survives the decay and can still be reported; if it was a duplicate with a marginal score, the decay pushes it below the reporting threshold. The decision is made by the confidence rather than by a hard geometric rule."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (box parameterization).** Why regress $t_w = \\log(w/w_a)$ rather than $w$ directly, or $w/w_a$?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Not $w$ directly:** the target scale depends on object size, so the network would need different behaviour for a 20-pixel and a 400-pixel box, and the loss would be dominated by large objects. The prediction would also have to be constrained positive."
-                  },
-                  {
-                    "p": "**Not $w/w_a$ directly:** the ratio is scale-free but *asymmetric*. Halving gives $0.5$ and doubling gives $2.0$ — errors of $0.5$ and $1.0$ from the identity, so a squared loss penalizes over-prediction twice as hard as the equally-wrong under-prediction. It is also still constrained to be positive, so the network needs an activation."
-                  },
-                  {
-                    "p": "**With $\\log$:** halving gives $-0.693$ and doubling gives $+0.693$ — symmetric, as they should be, since size errors are naturally multiplicative. The output is unconstrained, so a plain linear layer works. And the decode $w = w_ae^{t_w}$ is automatically positive for any real $t_w$, so no invalid box can be produced."
-                  },
-                  {
-                    "p": "The same reasoning explains dividing the centre offsets by $w_a$ and $h_a$: it makes the target scale-invariant, so one set of weights handles all object sizes."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 4 (AP).** Ranked detections against 5 ground-truth boxes: TP, TP, FP, TP, FP, TP. Compute AP."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "table": {
-                      "head": [
-                        "Rank",
-                        "TP?",
-                        "cum TP",
-                        "cum FP",
-                        "$P$",
-                        "$R$"
-                      ],
-                      "rows": [
-                        [
-                          "1",
-                          "✓",
-                          "1",
-                          "0",
-                          "1.0000",
-                          "0.2"
-                        ],
-                        [
-                          "2",
-                          "✓",
-                          "2",
-                          "0",
-                          "1.0000",
-                          "0.4"
-                        ],
-                        [
-                          "3",
-                          "✗",
-                          "2",
-                          "1",
-                          "0.6667",
-                          "0.4"
-                        ],
-                        [
-                          "4",
-                          "✓",
-                          "3",
-                          "1",
-                          "0.7500",
-                          "0.6"
-                        ],
-                        [
-                          "5",
-                          "✗",
-                          "3",
-                          "2",
-                          "0.6000",
-                          "0.6"
-                        ],
-                        [
-                          "6",
-                          "✓",
-                          "4",
-                          "2",
-                          "0.6667",
-                          "0.8"
-                        ]
-                      ]
-                    }
-                  },
-                  {
-                    "p": "Interpolate right to left: $p_{\\text{interp}}(0.8) = 0.6667$; $p_{\\text{interp}}(0.6) = \\max(0.75, 0.6, 0.6667) = 0.75$; $p_{\\text{interp}}(0.4) = 1.0$; $p_{\\text{interp}}(0.2) = 1.0$."
-                  },
-                  {
-                    "tex": "\\text{AP} = 0.2(1.0) + 0.2(1.0) + 0.2(0.75) + 0.2(0.6667) = 0.2+0.2+0.15+0.1333 = 0.6833 ."
-                  },
-                  {
-                    "p": "Recall caps at 0.8 because one ground-truth box was never detected — that missing 0.2 of recall is an unrecoverable loss of at most 0.2 AP, and it is the largest single contributor here."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 5 (focal loss).** Derive the weight ratio between an easy example at $p_t = 0.95$ and a hard one at $p_t = 0.25$, for $\\gamma = 0, 1, 2, 5$."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "The focal weight is $(1-p_t)^\\gamma$, so the ratio of hard to easy is $\\left(\\frac{0.75}{0.05}\\right)^\\gamma = 15^\\gamma$."
-                  },
-                  {
-                    "table": {
-                      "head": [
-                        "$\\gamma$",
-                        "easy weight",
-                        "hard weight",
-                        "ratio"
-                      ],
-                      "rows": [
-                        [
-                          "0",
-                          "1",
-                          "1",
-                          "1 (plain CE)"
-                        ],
-                        [
-                          "1",
-                          "0.05",
-                          "0.75",
-                          "15"
-                        ],
-                        [
-                          "2",
-                          "0.0025",
-                          "0.5625",
-                          "225"
-                        ],
-                        [
-                          "5",
-                          "$3.1\\times10^{-7}$",
-                          "0.2373",
-                          "759,375"
-                        ]
-                      ]
-                    }
-                  },
-                  {
-                    "p": "At $\\gamma=0$ focal loss *is* cross-entropy. At $\\gamma = 2$ the hard example carries 225× the relative weight it would under CE, which is enough to overcome a $10^4{:}1$ imbalance when combined with the fact that most negatives are much easier than $p_t=0.95$."
-                  },
-                  {
-                    "p": "$\\gamma = 5$ over-corrects: the easy examples are effectively deleted, so the model receives no signal confirming that background *is* background, and it starts producing false positives. RetinaNet's $\\gamma=2$ was chosen empirically as the balance point, and performance is fairly flat between 1 and 3."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -20374,8 +16885,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -20741,56 +17251,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (U-Net).** Why do skip connections matter for segmentation but not for classification? What breaks without them?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Classification outputs a single label, so throwing away spatial resolution costs nothing — global average pooling discards *all* of it deliberately, and the network only needs to know *what*, never *where*."
-                  },
-                  {
-                    "p": "Segmentation needs both, and they conflict. Knowing that a region is \"road\" rather than \"sidewalk\" requires context, which requires a large receptive field, which requires downsampling ([1.28](/module/?id=convolutional-neural-networks) §3). But drawing the road's boundary to the pixel requires the resolution that downsampling destroyed. A $32\\times$-downsampled feature map has one value per $32\\times32$ input patch, so upsampling it can only produce boundaries accurate to about 32 pixels."
-                  },
-                  {
-                    "p": "Skip connections resolve this by concatenating each encoder feature map with the decoder map at matching resolution. The encoder's shallow layers still carry sharp, high-resolution edge information; the deep path carries the semantic decision. The decoder combines them: *what* from below, *where* from the side."
-                  },
-                  {
-                    "p": "**Without them**, U-Net still produces recognizable segmentations — the classes are right — but the boundaries are blurred and displaced by several pixels, and thin structures (vessels, wires, cell membranes) disappear entirely. On the biomedical tasks U-Net was designed for, this is the difference between usable and not, which is why the architecture is named after the shape those connections make."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (choosing a loss).** For each, choose cross-entropy, Dice, their sum, or Tversky, and justify: (a) 20-class street-scene segmentation with balanced classes; (b) a tumour occupying 0.3% of a CT volume; (c) a task where a missed lesion is ten times worse than a false alarm; (d) a model whose interiors are correct but whose boundaries are consistently two pixels off."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**(a) Cross-entropy.** With roughly balanced classes, per-pixel CE gives smooth well-conditioned gradients everywhere and there is no imbalance for Dice to fix. Adding Dice costs little but buys little."
-                  },
-                  {
-                    "p": "**(b) CE + Dice.** At 0.3% positive, CE alone can reach a low loss while never predicting the class; Dice alone is extremely noisy, because the denominator is a few hundred voxels and a handful of pixels swings it. The sum gets smooth gradients from CE and a signal that actually notices the tumour from Dice — this is the standard medical-imaging default for exactly this reason."
-                  },
-                  {
-                    "p": "**(c) Tversky with $\\beta > \\alpha$**, say $\\alpha = 0.3, \\beta = 0.7$. The asymmetry is the point: the loss charges more for a false negative than a false positive, which is the stated cost structure. Dice ($\\alpha = \\beta = 0.5$) treats them equally and would under-segment relative to what you want."
-                  },
-                  {
-                    "p": "**(d) A boundary-weighted loss**, added to whatever you already use. The interior is solved, so the remaining error lives entirely on the edges, and a loss that weights every pixel equally spends almost all its gradient on pixels that are already correct. Weighting by distance to the nearest boundary — or adding a Hausdorff-style term — puts the gradient where the error is."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -20803,8 +17263,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -21114,51 +17573,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (formulation).** Give three reasons heatmap prediction beats coordinate regression, and one situation where regression is nonetheless the right choice."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "olist": [
-                      "**It matches the backbone.** Convolution is translation-equivariant, so \"is there a wrist at this pixel?\" is answered naturally per position, while absolute coordinates must be reconstructed by a dense layer that has to undo the equivariance.",
-                      "**It degrades gracefully and reports confidence.** A slightly diffuse peak is still nearly right, and the peak height is a usable per-joint confidence. Regression outputs a point with no attached uncertainty.",
-                      "**It represents ambiguity honestly.** Two plausible positions give two peaks; regression gives their average, which is often a position the joint cannot occupy."
-                    ]
-                  },
-                  {
-                    "p": "**When regression wins:** when inference cost or memory dominates. A heatmap head produces $K$ full-resolution maps and must upsample to make them; a regression head is a single dense layer. On a phone, for a face-tracking model running at 60 fps with 68 landmarks, the heatmap tensor alone can exceed the budget. Modern compromises — soft-argmax over a low-resolution heatmap, or regression from heatmap-pretrained features — exist precisely to get most of the accuracy at the regression head's cost."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (metrics).** Why does OKS use a different $\\kappa$ per joint, and what would go wrong with a single threshold for all joints?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "$\\kappa_i$ is calibrated to **human annotator disagreement** on joint $i$. When several annotators label the same image, they place the eyes within a pixel or two of each other and the wrists several pixels apart — hips and ankles are worse still, because the anatomical point is inside the body and must be inferred."
-                  },
-                  {
-                    "p": "With a single threshold, one of two things goes wrong. Set it tight enough for eyes and every model is penalized on wrists for errors smaller than the label noise, so the metric is measuring annotation variance rather than model quality and cannot distinguish good models from great ones. Set it loose enough for wrists and facial landmarks become free — every model scores near 1 on them, and the metric stops rewarding the precision that face applications actually need."
-                  },
-                  {
-                    "p": "The per-joint constant makes the tolerance proportional to the irreducible uncertainty, so every joint contributes comparably informative signal. It is the same idea as normalizing a residual by its standard error, and it is why OKS-based AP is comparable across joint types in a way raw pixel distance is not."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -21171,8 +17585,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -21586,103 +17999,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (scaling).** Derive the $\\sqrt{d_k}$ factor and explain precisely what fails without it. Why not divide by $d_k$?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Model $q_i, k_i$ as independent with mean 0 and variance 1. Then $q\\cdot k = \\sum_{i=1}^{d_k}q_ik_i$ has"
-                  },
-                  {
-                    "tex": "\\mathbb{E}[q\\cdot k] = 0, \\qquad \\operatorname{Var}(q\\cdot k) = \\sum_i \\operatorname{Var}(q_ik_i) = \\sum_i \\mathbb{E}[q_i^2]\\mathbb{E}[k_i^2] = d_k,"
-                  },
-                  {
-                    "p": "so the standard deviation is $\\sqrt{d_k}$. Dividing by $\\sqrt{d_k}$ restores unit variance."
-                  },
-                  {
-                    "p": "**What fails:** at $d_k=64$ the logits have std 8, so typical gaps are 10–20 and the softmax is effectively a hard argmax. Its Jacobian is $\\operatorname{diag}(p)-pp^\\top$, which at a one-hot $p$ is the zero matrix to numerical precision. The gradient with respect to the *scores* vanishes, so $W^Q$ and $W^K$ receive no signal and the model can never learn to change where it attends. The forward pass is unaffected — only learning dies, which makes it hard to diagnose."
-                  },
-                  {
-                    "p": "**Not $d_k$:** dividing by $d_k$ would give the logits variance $1/d_k$, so as $d_k$ grows the logits shrink toward zero and the softmax becomes *uniform*. Attention would then average all positions equally regardless of content — the opposite failure, equally useless. $\\sqrt{d_k}$ is the unique scaling that holds the variance at 1 independent of head width."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (multi-head).** $d_{\\text{model}} = 512$. Compare $h=1$ and $h=8$: parameter count, expressiveness, cost."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Parameters.** $h=1$: $d_k = 512$, four matrices of $512\\times512$, so $4(512^2) = 1{,}048{,}576$. $h=8$: $d_k = 64$, eight heads of $512\\times64$ per projection type $= 512\\times512$ total per type, so again $4(512^2) = 1{,}048{,}576$."
-                  },
-                  {
-                    "p": "**Identical.** Splitting into heads costs nothing."
-                  },
-                  {
-                    "p": "**Expressiveness.** $h=1$ produces one attention distribution per query — one relation at a time, over a full-rank 512-dimensional key space. $h=8$ produces eight distributions, so eight relations simultaneously, but each in a rank-64 subspace. The trade is *number of patterns* against *richness of each pattern*, and empirically the first matters more up to $d_k \\approx 64$, below which head quality degrades."
-                  },
-                  {
-                    "p": "**Cost.** The same FLOPs — the head split is a reshape, not extra computation. Memory is higher for $h=8$ because each head stores its own $n\\times n$ attention matrix, so attention-map memory scales linearly in $h$. At long context this is what forces FlashAttention."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (masking).** Why is the causal mask applied as $-\\infty$ before the softmax rather than by zeroing weights after? Show the difference numerically."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Softmax normalizes over whatever it is given. Masking *before* means the disallowed terms contribute $e^{-\\infty}=0$ to the denominator, so the surviving weights renormalize and sum to 1. Masking *after* removes terms from a sum that already included them, so the row sums to less than 1 and the output is a shrunken average."
-                  },
-                  {
-                    "p": "From the worked example, row 2 has unmasked scores $(0, 0.7071, 0.7071)$ and softmax $(0.1978, 0.4011, 0.4011)$."
-                  },
-                  {
-                    "p": "**Mask before:** scores $(0, 0.7071, -\\infty)$, exponentials $(1, 2.0281, 0)$, sum $3.0281$, weights $(0.3302, 0.6698, 0)$, output $0.3302(1,2)+0.6698(3,4) = (2.3395, 3.3395)$."
-                  },
-                  {
-                    "p": "**Zero after:** weights $(0.1978, 0.4011, 0)$ summing to $0.5989$, output $(1.4011, 2.0000)$ — **shrunk by 40%**."
-                  },
-                  {
-                    "p": "Worse, the shrinkage depends on the position index: token 1 would be scaled by its single surviving weight, token $n$ by nearly 1. The activation magnitudes would then encode position in a way the model never asked for, and LayerNorm would partially but not cleanly undo it. It is a real bug, not a scaling nuisance."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 4 (the three projections).** What breaks if you tie $W^Q = W^K$? What breaks if you tie $W^K = W^V$?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Tying $W^Q = W^K$** makes the score matrix symmetric: $s_{ij} = (xW)_i\\cdot(xW)_j = s_{ji}$. So the model can only express mutual relations — if token $i$ attends strongly to token $j$, then $j$ must attend strongly to $i$ by the same amount (before the row-wise softmax, which does break exact symmetry of the weights but not of the underlying scores)."
-                  },
-                  {
-                    "p": "That is wrong for almost every linguistic relation. An adjective needs to attend to its noun far more than the noun attends back; a pronoun needs to find its antecedent, not be found by it. Symmetric scores also make the \"previous token\" head impossible, since attending backwards would force equal attention forwards."
-                  },
-                  {
-                    "p": "**Tying $W^K = W^V$** forces the thing you match on to equal the thing you retrieve. A position could then not be *findable* by one property and *useful* for another — for instance, a token that should be located by its syntactic role but should contribute its semantic content. Empirically this is the less damaging of the two ties, and the low-rank variants in [3.11](/module/?id=kv-cache-and-attention-variants) share $K$ and $V$ machinery deliberately to save memory, accepting exactly this restriction."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -21695,8 +18011,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -22153,134 +18468,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (positional encoding).** Why is positional information required at all, and what does the sinusoidal scheme buy over learned embeddings?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Why required.** Self-attention is permutation equivariant: if $P$ is a permutation matrix, then $\\text{Attn}(PX) = P\\,\\text{Attn}(X)$, because $QK^\\top$ becomes $PQK^\\top P^\\top$ and the softmax and the $V$ multiplication commute with the permutation the same way. So the representation of each token is a function of the *multiset* of tokens, not the sequence. \"dog bites man\" and \"man bites dog\" are indistinguishable."
-                  },
-                  {
-                    "p": "**Sinusoidal advantages:**"
-                  },
-                  {
-                    "olist": [
-                      "**Extrapolation.** It is a fixed function of position, defined for any index, so nothing structurally prevents processing sequences longer than those seen in training. Learned absolute embeddings have no entry for position 5000 if trained to 2048.",
-                      "**Relative position is linear.** $PE_{pos+k} = M_kPE_{pos}$ for a rotation matrix $M_k$ depending only on $k$, so \"shift by $k$\" is a linear map the attention weights can learn to detect.",
-                      "**No parameters.**"
-                    ]
-                  },
-                  {
-                    "p": "**Learned advantages:** slightly better in-distribution fit, since the model chooses the representation rather than being handed one."
-                  },
-                  {
-                    "p": "In practice both have been superseded by **RoPE**, which gets relative position exactly (the dot product $\\tilde q_m^\\top\\tilde k_n$ depends on $n-m$ alone, by $R_a^\\top R_b = R_{b-a}$) rather than approximately, and extends to long contexts far better."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (block design).** Why does the transformer alternate attention and a feed-forward layer? What does each contribute, and what fails if you remove either?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "They do two orthogonal things, and a transformer needs both."
-                  },
-                  {
-                    "p": "**Attention mixes across positions.** It is the only component that lets information move between tokens. But its output is $\\sum_j A_{ij}v_j$ with $A_{ij}\\ge0$ summing to 1 — a **convex combination** of the value vectors. It can select, weight, and blend, but it can never produce a vector outside the convex hull of the values, and it applies no per-token nonlinearity."
-                  },
-                  {
-                    "p": "**The FFN mixes across features.** Applied identically and independently at each position, it is where nonlinear transformation happens: expand to $4d$, apply GELU, project back. Interpretability work suggests it also acts as a key-value memory, with the first matrix's rows detecting patterns and the second's columns writing associated content into the residual stream."
-                  },
-                  {
-                    "p": "**Remove attention** and every position is processed in isolation — the model becomes a per-token MLP with no access to context at all, which for language is a unigram model."
-                  },
-                  {
-                    "p": "**Remove the FFN** and the model becomes a stack of weighted averages with linear projections between them. Since a composition of convex combinations is another convex combination and the projections are linear, the stack collapses toward a linear map of the inputs — the same argument as [1.23](/module/?id=neural-networks) §2, with the softmax left as the only nonlinearity. Empirically, removing the FFN costs far more accuracy than its share of the parameters would suggest."
-                  },
-                  {
-                    "p": "The FFN holds roughly $\\frac23$ of a transformer's parameters ($8d^2$ against attention's $4d^2$), which is worth knowing when deciding what to prune or quantize."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (cost).** $n = 2048$, $d = 768$, 12 layers, 12 heads. Compute attention versus FFN FLOPs per layer, and the attention-matrix memory in fp16."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Projections** ($Q,K,V,O$): $8nd^2 = 8(2048)(768^2) = 9.664\\times10^9$."
-                  },
-                  {
-                    "p": "**Attention** ($QK^\\top$ and $AV$): $4n^2d = 4(2048^2)(768) = 1.288\\times10^{10}$."
-                  },
-                  {
-                    "p": "**FFN** ($d_{\\text{ff}} = 4d$): $16nd^2 = 16(2048)(768^2) = 1.933\\times10^{10}$."
-                  },
-                  {
-                    "p": "Total per layer $\\approx 4.19\\times10^{10}$, of which attention is **31%**."
-                  },
-                  {
-                    "p": "**Crossover:** attention exceeds the projections+FFN when $4n^2d > 24nd^2$, i.e. $n > 6d = 4608$. At $n = 2048$ we are below it, consistent with the 31%."
-                  },
-                  {
-                    "p": "**Memory:** the $n\\times n$ matrix per head per layer in fp16:"
-                  },
-                  {
-                    "tex": "2048^2\\times12\\times12\\times2\\text{ bytes} = 1.21\\times10^9 = 1.21\\text{ GB}."
-                  },
-                  {
-                    "p": "Per sequence. At batch 8 that is 9.7 GB just for attention maps, which is why FlashAttention — which never materializes them, computing the softmax in tiles and recomputing on the backward pass — is not an optimization but a requirement at this scale."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 4 (pre-norm).** Write the gradient of the loss with respect to the input of layer 1 in a pre-norm and a post-norm stack of $L$ layers, and explain which one needs warmup."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Pre-norm.** The stream is $x_{\\ell+1} = x_\\ell + f_\\ell(\\text{LN}(x_\\ell))$, so"
-                  },
-                  {
-                    "tex": "\\frac{\\partial x_L}{\\partial x_1} = \\prod_{\\ell=1}^{L-1}\\Big(I + \\frac{\\partial f_\\ell}{\\partial x_\\ell}\\Big)."
-                  },
-                  {
-                    "p": "Every factor contains an identity term, so the gradient has a path that is multiplied by exactly 1 at each layer. Even if every $\\partial f_\\ell/\\partial x_\\ell$ is small, the gradient reaching layer 1 is close to the gradient at the output."
-                  },
-                  {
-                    "p": "**Post-norm.** The stream is $x_{\\ell+1} = \\text{LN}(x_\\ell + f_\\ell(x_\\ell))$, so"
-                  },
-                  {
-                    "tex": "\\frac{\\partial x_L}{\\partial x_1} = \\prod_{\\ell=1}^{L-1} J^{\\text{LN}}_\\ell\\Big(I + \\frac{\\partial f_\\ell}{\\partial x_\\ell}\\Big),"
-                  },
-                  {
-                    "p": "with a LayerNorm Jacobian on the identity path at every layer. $J^{\\text{LN}}$ scales by roughly $1/\\sigma_\\ell$, and those factors compound: $L$ of them multiply to something that can be far from 1 in either direction."
-                  },
-                  {
-                    "p": "**Consequence.** Post-norm's early-training gradients are badly scaled, which is why it needs a warmup period during which the learning rate is small enough that the badly scaled updates do no damage, and why deep post-norm stacks diverge without one. Pre-norm trains at 100+ layers with much less care. The residual cost of pre-norm is that the output magnitude grows with depth (nothing normalizes the accumulated stream), which is why a final LayerNorm is added before the output head."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -22293,8 +18480,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -22636,75 +18822,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (linear autoencoder).** Prove that a linear autoencoder with squared loss recovers the PCA subspace, and explain in what sense the solution is not unique."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "With $f(x)=W_ex$ and $g(z)=W_dz$, the reconstruction is $\\hat X = XW_e^\\top W_d^\\top$, so the map applied to the data is $M = W_e^\\top W_d^\\top$ with $\\operatorname{rank}(M) \\le k$. Minimizing $\\lVert X_c - X_cM\\rVert_F^2$ over rank-$k$ $M$ is Eckart–Young ([2.1](/module/?id=singular-value-decomposition) §3): the optimum is $M = V_kV_k^\\top$, the projector onto the top-$k$ right singular subspace of the centred data, which is the PCA subspace. $\\blacksquare$"
-                  },
-                  {
-                    "p": "**Non-uniqueness:** for any invertible $A\\in\\mathbb{R}^{k\\times k}$, the pair $(AW_e,\\ W_dA^{-1})$ gives $W_dA^{-1}AW_e = W_dW_e$ — the same reconstruction and the same loss. So the learned latent basis is determined only up to an arbitrary invertible linear transformation. Consequences: the axes are not orthogonal, not scaled to the variance, not ordered by importance, and not individually interpretable. PCA's extra structure comes from the orthonormality constraint that the autoencoder does not impose."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (denoising).** Why does a denoising autoencoder learn more useful features than a plain one at the same width? What does it connect to?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "A plain autoencoder's objective is minimized by the identity whenever capacity allows, and an overcomplete or high-capacity model can approximate the identity even through a nominal bottleneck (encoding information in the low-order bits of a few activations). Reconstruction alone therefore does not force any understanding of the data."
-                  },
-                  {
-                    "p": "Denoising removes that escape. The target is the *clean* $x$ while the input is a corrupted $\\tilde x$, so copying the input returns the noise and scores badly. To reconstruct $x$ the model must know which variations are signal and which are corruption — that is, where the data manifold lies and in which direction to project a perturbed point back onto it."
-                  },
-                  {
-                    "p": "**The connection:** for Gaussian corruption of variance $\\sigma^2$, the optimal denoiser satisfies"
-                  },
-                  {
-                    "tex": "\\mathbb{E}[x\\mid\\tilde x] = \\tilde x + \\sigma^2\\nabla_{\\tilde x}\\log p(\\tilde x)"
-                  },
-                  {
-                    "p": "(Tweedie's formula), so training a denoiser is estimating the **score** $\\nabla\\log p$. That is exactly the quantity diffusion models learn ([3.19](/module/?id=diffusion-models)); a diffusion model is a denoising autoencoder trained at many noise levels at once. Masked autoencoders are the discrete-corruption version and are the strongest self-supervised vision pretraining method of this family."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (choosing a variant).** For each goal, choose plain, denoising, sparse, or contractive, and justify: (a) compress images for a latent diffusion model; (b) find human-interpretable features inside a language model's activations; (c) pretrain a vision encoder with no labels; (d) detect anomalous sensor readings."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**(a) Plain (undercomplete), with a perceptual or adversarial loss.** The job is faithful compression to a smaller grid, not semantic feature discovery, and the decoder must invert well. Reconstruction quality is the actual objective here, so nothing needs to be added — though a small KL or vector-quantization term is usually included to keep the latent distribution well behaved for the diffusion model that follows."
-                  },
-                  {
-                    "p": "**(b) Sparse, and heavily overcomplete.** The hypothesis being tested is that activations are a superposition of many more features than there are dimensions; a sparse overcomplete code is precisely the tool for recovering such a superposition. Reconstruction keeps the code faithful, the sparsity penalty is what makes individual units correspond to single features."
-                  },
-                  {
-                    "p": "**(c) Denoising, in its masked form.** Masked autoencoding at a high mask ratio is the strongest member of this family for vision pretraining, because filling in 75% of an image requires modelling structure rather than copying. A plain autoencoder at the same width learns far less useful features."
-                  },
-                  {
-                    "p": "**(d) Plain or denoising, judged by reconstruction error.** Train on clean data only, then flag inputs the model reconstructs badly — an outlier is by construction off the manifold the decoder has learned. Denoising helps if the normal data is itself noisy, since it prevents the model from learning to reproduce that noise and thereby flagging nothing."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -22717,8 +18834,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -23102,106 +19218,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (reparameterization).** Explain why $\\nabla_\\phi\\mathbb{E}_{q_\\phi}[f(z)]$ cannot be computed directly and how reparameterization fixes it."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "The expectation is over a distribution whose *parameters* are what you are differentiating with respect to:"
-                  },
-                  {
-                    "tex": "\\nabla_\\phi\\int q_\\phi(z)f(z)\\,dz = \\int f(z)\\nabla_\\phi q_\\phi(z)\\,dz,"
-                  },
-                  {
-                    "p": "which is not an expectation under $q_\\phi$, so a Monte Carlo sample of $z$ gives no unbiased estimate of it. Concretely, in code, `z = sample(Normal(mu, sigma))` is not a differentiable function of `mu` — sampling is a black box with no derivative."
-                  },
-                  {
-                    "p": "**Reparameterization** writes $z = \\mu_\\phi + \\sigma_\\phi\\odot\\varepsilon$ with $\\varepsilon\\sim\\mathcal{N}(0,I)$ fixed and parameter-free. Then"
-                  },
-                  {
-                    "tex": "\\nabla_\\phi\\mathbb{E}_{\\varepsilon}\\big[f(\\mu_\\phi+\\sigma_\\phi\\varepsilon)\\big] = \\mathbb{E}_\\varepsilon\\big[\\nabla_\\phi f(\\mu_\\phi+\\sigma_\\phi\\varepsilon)\\big],"
-                  },
-                  {
-                    "p": "because the distribution being averaged over no longer depends on $\\phi$. The gradient passes through ordinary arithmetic: $\\partial z/\\partial\\mu = 1$ and $\\partial z/\\partial\\sigma = \\varepsilon$."
-                  },
-                  {
-                    "p": "**Versus REINFORCE**, which uses $\\nabla_\\phi\\mathbb{E}[f] = \\mathbb{E}[f(z)\\nabla_\\phi\\log q_\\phi(z)]$ — also unbiased, requires no reparameterizable distribution, and works for discrete $z$. But its variance is typically orders of magnitude higher, because it multiplies the whole function value by a score rather than propagating a derivative. That variance gap is why VAEs train easily and score-function-based latent-variable models generally do not, and why discrete latents need tricks like Gumbel-softmax."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (VAE KL).** Compute the KL for a 2-D latent with $\\mu = (2, 0)$, $\\sigma = (0.5, 3)$. Which dimension contributes more, and what does that tell you?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "$\\text{KL} = \\frac12\\sum_j(\\mu_j^2 + \\sigma_j^2 - \\log\\sigma_j^2 - 1)$."
-                  },
-                  {
-                    "p": "**Dimension 1:** $\\mu^2 = 4$, $\\sigma^2 = 0.25$, $\\log\\sigma^2 = \\log0.25 = -1.3863$."
-                  },
-                  {
-                    "tex": "4 + 0.25 + 1.3863 - 1 = 4.6363 ."
-                  },
-                  {
-                    "p": "**Dimension 2:** $\\mu^2 = 0$, $\\sigma^2 = 9$, $\\log\\sigma^2 = \\log 9 = 2.1972$."
-                  },
-                  {
-                    "tex": "0 + 9 - 2.1972 - 1 = 5.8028 ."
-                  },
-                  {
-                    "tex": "\\text{KL} = \\tfrac12(4.6363 + 5.8028) = \\tfrac12(10.4391) = 5.2195 \\text{ nats}."
-                  },
-                  {
-                    "p": "**Dimension 2 contributes more** (5.80 versus 4.64), which is initially surprising since its mean is exactly at the prior's. The reason is that the penalty $\\sigma^2 - \\log\\sigma^2 - 1$ grows roughly *linearly* in $\\sigma^2$ for large $\\sigma$, so $\\sigma = 3$ costs 5.80 on its own, while dimension 1's displaced mean costs 4 and its narrow $\\sigma = 0.5$ adds only 0.64."
-                  },
-                  {
-                    "p": "What this tells you: the KL penalizes an over-dispersed posterior about as hard as a displaced one. A posterior much wider than the prior is as much of a mismatch as one shifted away from it — both mean the encoder is not producing codes that look like prior samples, which is what breaks sampling and interpolation. Note also that $\\sigma^2 - \\log\\sigma^2 - 1$ is minimized at exactly $\\sigma^2 = 1$ where it equals 0, so the prior is the unique zero-cost posterior."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (collapse).** A VAE's KL term falls to 0.4 nats total across 32 latent dimensions after 2000 steps, and samples from the prior all look like the dataset average. Diagnose and give three fixes."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Diagnosis: posterior collapse.** A total KL of 0.4 nats across 32 dimensions means the posterior is essentially the prior for every input, so $z$ carries almost no information about $x$. Confirm it by computing the variance of $\\mu$ across a batch per dimension — a collapsed model has near-zero variance in nearly every coordinate, i.e. almost no active units."
-                  },
-                  {
-                    "p": "Because the latent is uninformative, the decoder has learned the best $x$-independent output it can, which is the dataset mean. That is exactly what the samples show."
-                  },
-                  {
-                    "p": "**Three fixes:**"
-                  },
-                  {
-                    "olist": [
-                      "**KL annealing.** Set $\\beta = 0$ for the first several thousand steps and ramp to 1. Early on there is no pressure to match the prior, so the model learns to use the latent; by the time the KL term switches on, the reconstruction gradient is strong enough to resist collapse.",
-                      "**Free bits.** Replace the KL with $\\sum_j\\max(\\text{KL}_j, \\lambda)$ for a floor of about 0.05–0.5 nats per dimension. The gradient of the KL term vanishes for any dimension already at the floor, so no dimension is ever pushed from \"a little information\" to \"none\".",
-                      "**Weaken the decoder.** If the decoder is autoregressive or otherwise able to model $x$ unaided, it will — collapse is the optimizer finding a genuinely better ELBO. Restrict its capacity, apply word or patch dropout to its inputs, or feed $z$ at every layer rather than only at the start."
-                    ]
-                  },
-                  {
-                    "p": "A fourth, if the goal is representation rather than generation: switch to a $\\beta < 1$, or to a VQ-VAE, whose discrete latent cannot collapse in the same way."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -23214,8 +19230,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -23592,93 +19607,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (word analogies).** Why does $v_{\\text{king}} - v_{\\text{man}} + v_{\\text{woman}} \\approx v_{\\text{queen}}$ hold? What does it require of the objective?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Skip-gram with negative sampling implicitly factorizes the shifted PMI matrix (Levy and Goldberg 2014):"
-                  },
-                  {
-                    "tex": "u_w^\\top v_c \\approx \\text{PMI}(w,c) - \\log k = \\log\\frac{P(w,c)}{P(w)P(c)} - \\log k ."
-                  },
-                  {
-                    "p": "Consider a relation such as gender. For a context word $c$, the ratio"
-                  },
-                  {
-                    "tex": "\\frac{P(c\\mid\\text{king})}{P(c\\mid\\text{man})}"
-                  },
-                  {
-                    "p": "is approximately the same as $\\frac{P(c\\mid\\text{queen})}{P(c\\mid\\text{woman})}$ — both capture \"royal versus ordinary\", with gender cancelling. Since the embedding dot products approximate logs of these probabilities, an equality of *ratios* becomes an equality of *differences*:"
-                  },
-                  {
-                    "tex": "v_{\\text{king}} - v_{\\text{man}} \\approx v_{\\text{queen}} - v_{\\text{woman}},"
-                  },
-                  {
-                    "p": "which rearranges to the analogy. GloVe makes this explicit by designing its objective around co-occurrence ratios directly."
-                  },
-                  {
-                    "p": "**What it requires:** that the objective be (approximately) linear in log-probability space. Any embedding trained to make dot products approximate log co-occurrence statistics will show this structure; an embedding trained on raw counts, or with a strongly nonlinear readout, will not."
-                  },
-                  {
-                    "p": "**Caveats worth knowing:** the standard analogy evaluation excludes the three input words from the answer candidates, which flatters it — without that exclusion, the nearest vector is frequently one of the inputs. And the relation holds far better for frequent words and for syntactic relations than for rare words or subtle semantic ones."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (negative sampling).** Write the negative-sampling objective, explain what it replaces, and say why the model still produces useful vectors despite no longer defining a probability distribution."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "tex": "\\log\\sigma(u_o^\\top v_c) + \\sum_{i=1}^{k}\\mathbb{E}_{w_i\\sim P_n}\\big[\\log\\sigma(-u_{w_i}^\\top v_c)\\big]."
-                  },
-                  {
-                    "p": "It replaces the full softmax $p(o\\mid c) = e^{u_o^\\top v_c}/\\sum_w e^{u_w^\\top v_c}$, whose denominator costs $O(|V|)$ per example."
-                  },
-                  {
-                    "p": "The reformulation is a **binary classification**: is this (centre, context) pair real, or was the context drawn from the noise distribution? That is logistic regression with $k$ negatives per positive, costing $O(k)$."
-                  },
-                  {
-                    "p": "**Why the vectors are still useful.** The optimum of the negative-sampling objective is known in closed form: the score $u_w^\\top v_c$ converges to $\\text{PMI}(w,c) - \\log k$. So although no normalization is ever computed and the outputs are not probabilities, the learned dot products still encode exactly the co-occurrence statistic that carries the meaning. The probabilities were only ever a means of getting there — and since the deliverable is the embedding matrix, not a language model, losing them costs nothing."
-                  },
-                  {
-                    "p": "The practical caveat: because there is no normalization, the scores are not comparable across centre words, and you cannot use a word2vec model to score sequences. If you need that, train a language model."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (limits).** Give two things static word embeddings cannot represent, and say what the modern replacement does differently."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**1. Polysemy.** One vector per word type means \"bank\" gets a single vector that is a frequency-weighted average of the river sense and the finance sense. It is close to neither, and no downstream model can recover which sense was intended, because the information was destroyed at lookup time."
-                  },
-                  {
-                    "p": "**2. Composition and word order.** \"The dog bit the man\" and \"the man bit the dog\" contain identical word vectors. Any model built on a bag of static embeddings must reconstruct the syntax itself; the embeddings supply none of it. Related: negation (\"not good\") and idiom (\"kick the bucket\") have no compositional derivation from their parts."
-                  },
-                  {
-                    "p": "**The replacement** is contextual embeddings from a transformer encoder ([3.6](/module/?id=pretraining-objectives)). Instead of a lookup table, the vector for a token is computed by attending over the whole sentence, so \"bank\" in \"river bank\" and \"bank account\" produce genuinely different vectors, and the representation of a token reflects its syntactic role. The cost is that you can no longer precompute a vector per word — you have to run the model — which is why static embeddings survive in retrieval indexes and low-latency systems."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -23691,8 +19619,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -24057,75 +19984,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (transfer strategy).** For each, choose linear probe / partial fine-tune / full fine-tune / LoRA and justify: (a) 200 labelled medical images, ImageNet backbone; (b) 500,000 labelled images, same domain as pretraining; (c) 50 separate downstream tasks, one 7B language model; (d) evaluating whether a self-supervised method learned good features."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**(a) 200 medical images → linear probe, or partial fine-tune of the last block.** With 200 examples, full fine-tuning of 25M parameters will memorize and catastrophically forget. Start with a linear probe as the baseline; if it underperforms, unfreeze only the last block with a low learning rate and strong augmentation. The domain gap (natural photographs to radiographs) reduces transfer quality, so consider a domain-specific pretrained backbone if one exists — the gap is often more limiting than the data size."
-                  },
-                  {
-                    "p": "**(b) 500k in-domain images → full fine-tune.** Plenty of data to update every parameter without overfitting, and in-domain means the pretrained features are already close, so fine-tuning converges fast and reaches the best accuracy. Use discriminative learning rates and a short warmup. (At this scale, training from scratch is also viable but will take longer to reach the same point.)"
-                  },
-                  {
-                    "p": "**(c) 50 tasks on one 7B model → LoRA.** Full fine-tuning would mean 50 separate 7B checkpoints — roughly 700 GB in fp16. LoRA at $r=8$ gives per-task adapters of a few megabytes over one shared frozen backbone, and adapters can be swapped at serving time or merged into $W$ for zero added latency. This is the case LoRA was designed for."
-                  },
-                  {
-                    "p": "**(d) Evaluating a self-supervised method → linear probe** (plus a $k$-NN probe). The point is to measure what the *representation* contains, so the encoder must stay frozen; fine-tuning would measure the initialization's usefulness, which is a different and much weaker claim. Report both linear and $k$-NN: the linear probe measures linear accessibility, the $k$-NN probe measures metric structure with no training at all."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (LoRA's assumption).** State the assumption LoRA rests on, describe a task where it should fail, and say how you would detect the failure."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**The assumption:** the weight *update* required to adapt a pretrained model to a new task has low intrinsic rank, even though $W$ itself is full rank. Formally, $\\Delta W \\approx BA$ with $r \\ll d$ loses little."
-                  },
-                  {
-                    "p": "**Where it should fail:** when the target task requires a capability the base model does not have at all, rather than a redirection of capabilities it does. Adapting an English language model to a language it has never seen, or teaching a vision model a genuinely new modality (spectrograms, point clouds), needs new features rather than a reweighting of existing ones — and new features are not a low-rank perturbation. Continued pretraining on a large corpus, which changes the model broadly, is likewise the wrong shape for LoRA."
-                  },
-                  {
-                    "p": "**How to detect it:** sweep $r$. If accuracy is flat from $r=4$ to $r=64$, the low-rank assumption holds comfortably and $r=4$ is enough. If accuracy climbs steadily with $r$ and has not plateaued by $r=64$, the update is not low-rank and you are underfitting — switch to full fine-tuning, or to LoRA on more modules (adding the feed-forward layers, not just attention). A second signal: compare against a full fine-tune on a subset of the data. If full fine-tuning at 10% of the data beats LoRA at 100%, the bottleneck is rank, not data."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (forgetting).** You fine-tune a general-purpose model on a narrow task and its performance on everything else collapses. Give three mitigations and say what each costs."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**1. Lower learning rate and fewer epochs.** The cheapest fix: at $10^{-5}$ for 3 epochs instead of $10^{-3}$ for 20, the weights simply do not travel far enough to destroy anything. Cost: possibly a point or two of target accuracy, and it does not help if the target task genuinely needs a large change."
-                  },
-                  {
-                    "p": "**2. Freeze most of the model — or use LoRA.** If only 0.4% of parameters can move, 99.6% of the pretrained function is preserved by construction, and with LoRA you can even discard the adapter to recover the original model exactly. Cost: less capacity for the target task, which matters when the target set is large."
-                  },
-                  {
-                    "p": "**3. Penalize distance from the pretrained weights (L2-SP), or replay source data.** $\\lambda\\lVert\\theta - \\theta_0\\rVert^2$ makes drift explicitly expensive; elastic weight consolidation weights the penalty by each parameter's importance to the source task (its Fisher information). Mixing a fraction of source-task data into every batch is the blunter and often more effective version. Cost: a hyperparameter to tune, and for replay, access to the source data plus the compute to process it."
-                  },
-                  {
-                    "p": "Which to choose depends on whether you need the source capability *at deployment*. If you do, replay or LoRA-with-swappable-adapters; if you only fear having damaged something you cannot measure, the low-learning-rate fix is usually enough."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -24138,8 +19996,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -24562,78 +20419,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (pretext design).** You propose training a vision encoder by predicting the JPEG quality setting of an image. Will it produce good representations? What criterion does it fail?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**No.** It fails the criterion that the task must be solvable *only* by understanding the content."
-                  },
-                  {
-                    "p": "JPEG quality is recoverable from block-boundary artefacts and from the high-frequency spectrum of the image — both low-level statistics computable from a small patch of pixels with no notion of what the image depicts. A network will learn a handful of frequency filters, score near-perfectly on the pretext task, and have learned nothing transferable."
-                  },
-                  {
-                    "p": "The general test to apply before running the experiment: *could a shallow model with a tiny receptive field solve this?* If yes, the task will not force semantic understanding. Rotation prediction passes this test (you must recognize the object to know its orientation) on object-centric photographs and fails it on textures. Masked prediction passes it robustly, because filling a large hole cannot be done from local statistics."
-                  },
-                  {
-                    "p": "A related diagnostic after the fact: if pretext accuracy is very high very quickly, be suspicious. Genuine semantic tasks stay hard."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (evaluation).** A method reports 76% linear-probe accuracy and 39% $k$-NN accuracy. Another reports 71% and 68%. Which would you use for image retrieval, and which for a classification head?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Retrieval → the second (71/68).** Retrieval ranks by distance in the embedding space, so what matters is whether the metric is meaningful — exactly what the $k$-NN probe measures. The first method's 39% says its distances are dominated by directions irrelevant to the class, so nearest neighbours will be similar in lighting or style rather than in content."
-                  },
-                  {
-                    "p": "**Classification head → the first (76/39), probably.** A trained linear head selects the useful directions and discards the rest, so it can exploit information the metric buries. 76% is the better number under that protocol."
-                  },
-                  {
-                    "p": "**But check two things before committing.** First, the probes' hyperparameters — a 5-point linear-probe gap can vanish under a weight-decay sweep. Second, the label budget: run a few-shot probe. The first method's advantage may depend on having many labels to fit the head with, and at five shots per class the second method's cleaner metric structure often wins."
-                  },
-                  {
-                    "p": "**And consider whitening.** Applying a whitening transform to the first representation frequently recovers most of the $k$-NN gap, since the problem is usually a few high-variance nuisance directions rather than missing information. If that works, you get both numbers from one model."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (masking).** Why does masked language modelling use a 15% mask ratio while masked image modelling uses 75%? Give the underlying quantity."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "The underlying quantity is **redundancy** — how predictable a masked element is from its unmasked neighbours without any semantic understanding."
-                  },
-                  {
-                    "p": "**Text is information-dense.** Tokens are discrete, and adjacent tokens do not determine each other: given \"the capital of France is [MASK]\", no local statistic supplies \"Paris\". Masking 15% already produces a hard task, and masking much more removes so much context that the remaining tokens do not constrain the answer either — the task becomes not hard but ill-posed."
-                  },
-                  {
-                    "p": "**Images are highly redundant.** Natural images are smooth almost everywhere, so a $16\\times16$ patch is well approximated by interpolating its neighbours. At a 15% mask ratio a model can reach a low reconstruction error by learning a blur, which teaches it nothing. At 75%, the chance that all four neighbours of a masked patch survive is $0.25^4 = 0.4\\%$, so interpolation has nothing to work with and the model must infer content."
-                  },
-                  {
-                    "p": "**The general rule:** set the mask ratio so that the task is not solvable by local statistics but remains solvable at all. Empirically that lands near 15% for text, 75% for images, and around 50% for video (which is redundant across time as well as space, so more can be removed)."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -24646,8 +20431,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -25158,129 +20942,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (temperature).** Similarities to negatives are $(0.8, 0.5, 0.1, -0.3)$. Compute the softmax weights at $\\tau = 0.05$ and $\\tau = 1.0$, and interpret."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**At $\\tau = 0.05$:** logits $(16, 10, 2, -6)$. Shift by 16: $(1,\\ e^{-6},\\ e^{-14},\\ e^{-22})= (1,\\ 2.479\\times10^{-3},\\ 8.32\\times10^{-7},\\ 2.74\\times10^{-10})$. Sum $= 1.002480$. Weights:"
-                  },
-                  {
-                    "tex": "(0.99753,\\ 2.473\\times10^{-3},\\ 8.30\\times10^{-7},\\ 2.7\\times10^{-10})."
-                  },
-                  {
-                    "p": "**99.75% of the gradient goes to the single hardest negative.**"
-                  },
-                  {
-                    "p": "**At $\\tau = 1.0$:** logits $(0.8, 0.5, 0.1, -0.3)$. Shift by 0.8: $(1,\\ 0.740818,\\ 0.496585,\\ 0.332871)$. Sum $= 2.570274$. Weights:"
-                  },
-                  {
-                    "tex": "(0.3891,\\ 0.2882,\\ 0.1932,\\ 0.1295)."
-                  },
-                  {
-                    "p": "Nearly uniform."
-                  },
-                  {
-                    "p": "**Interpretation.** $\\tau$ selects what you learn from. Small $\\tau$ is automatic hard-negative mining: strong separation pressure exactly where the model is most confused, which speeds learning of fine distinctions. But the hardest negative is also the most likely to be a *false* negative (genuinely the same class), so at $\\tau = 0.05$ you spend essentially all your gradient possibly pushing apart two things that belong together, and training is unstable. Large $\\tau$ treats all negatives alike, which is stable and safe but learns slowly and produces weaker separation. The standard 0.07–0.1 is the empirical compromise; note also the $1/\\tau$ prefactor on the whole gradient, so $\\tau$ must be retuned alongside the learning rate."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (InfoNCE bound).** State the mutual-information bound and explain why it argues for more negatives — and why the argument is weaker than it appears."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "tex": "I(z;z^+) \\ \\ge\\ \\log(K+1) - \\mathcal{L}_{\\text{InfoNCE}} ."
-                  },
-                  {
-                    "p": "**The argument for more negatives:** the bound's ceiling is $\\log(K+1)$, so with few negatives you cannot certify much mutual information no matter how good the encoder. Going from $K=15$ to $K=65{,}535$ raises the ceiling from 2.77 to 11.09 nats. This is the standard theoretical justification for SimCLR's 8192 batch and MoCo's 65,536 queue."
-                  },
-                  {
-                    "p": "**Why it is weaker than it appears:**"
-                  },
-                  {
-                    "olist": [
-                      "**The ceiling is far below the truth.** An image carries far more than 16 bits of information about its other view, so even $K = 65{,}535$ leaves the bound extremely loose. A loose lower bound being raised does not mean the quantity itself improved.",
-                      "**A tighter bound is not the objective.** Later work (Tschannen et al.) showed that InfoNCE's success correlates poorly with the actual mutual information achieved, and that encoders with *higher* estimated MI can have *worse* representations.",
-                      "**The real benefit is task difficulty.** More negatives make the discrimination problem harder, so superficial features stop sufficing and the encoder must represent content. That is an empirical claim about optimization, not an information-theoretic one.",
-                      "**Returns diminish and false negatives grow.** In an $N$-image ImageNet batch, roughly $N/1000$ share the anchor's class, so at $N = 8192$ about eight negatives are semantically positive."
-                    ]
-                  },
-                  {
-                    "p": "Evidence for the pragmatic reading: BYOL and SimSiam use **zero** negatives and match or beat SimCLR ([2.21](/module/?id=non-contrastive-methods)), which the MI bound cannot explain at all."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (augmentations).** Why does random cropping alone fail, and why is colour jitter the necessary partner? What does this generalize to?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Two crops of the same image share their **colour histogram** — same lighting, same palette, same white balance — while crops of different images generally do not. So the model can match positive pairs by comparing average colour statistics, which requires no understanding of content whatsoever. It is a shortcut: the pretext task is solvable without learning what you wanted."
-                  },
-                  {
-                    "p": "**Colour jitter destroys the shortcut** by randomizing brightness, contrast, saturation, and hue independently for each view. Now the shared colour statistics are gone and the only remaining shared property is *what the image is of*, so the model is forced to represent content. Random grayscale (p=0.2) removes the shortcut even more completely."
-                  },
-                  {
-                    "p": "Conversely, colour jitter *alone* also fails: without cropping, both views are the whole image at the same position, and matching them is nearly trivial."
-                  },
-                  {
-                    "p": "**The generalization:** in any self-supervised objective, ask what the *cheapest* way to solve the task is. If a low-level statistic suffices, the model will find it and learn nothing. The jigsaw pretext task was shortcut by matching edge continuity at patch boundaries (fixed by adding gaps) and by JPEG chromatic aberration (fixed by jittering colour channels)."
-                  },
-                  {
-                    "p": "**And the corollary:** the augmentations define the invariances, so they must match the downstream task. Colour jitter is exactly wrong if you are classifying bird species by plumage — you would be training the model to discard the label."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 4 (CLIP).** Describe CLIP's training objective and zero-shot procedure. Why does the prompt wording change accuracy?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Training.** Two encoders produce embeddings for a batch of $N$ (image, caption) pairs. Compute the $N\\times N$ matrix of scaled cosine similarities and apply cross-entropy along **both** axes, with the diagonal as the correct class in each direction:"
-                  },
-                  {
-                    "tex": "\\mathcal{L} = \\tfrac12\\big(\\text{CE}_{\\text{row}} + \\text{CE}_{\\text{col}}\\big)."
-                  },
-                  {
-                    "p": "Symmetry is required: a one-directional loss lets the unconstrained encoder degenerate. Each example gets $N-1$ negatives, and at $N = 32{,}768$ that is over a billion negative pairs per step."
-                  },
-                  {
-                    "p": "**Zero-shot.** For target classes $\\{c_j\\}$, build prompts, encode them once, and classify each image by the nearest prompt embedding. No gradient step is taken on the target dataset — the text encoder supplies a classifier for any class you can name."
-                  },
-                  {
-                    "p": "**Why the prompt matters.** The text encoder was trained on web *captions*, which are sentences, so its embedding space is shaped around sentence-like inputs. A bare class name like \"dog\" is out of that distribution and lands in a poorly-modelled region. \"a photo of a dog\" matches the training distribution and gives a better-placed embedding — worth several points on ImageNet."
-                  },
-                  {
-                    "p": "Prompts also disambiguate. \"boxer\" is a breed, a fighter, or underwear; \"a photo of a boxer, a type of dog\" resolves it. And task-specific framing helps: \"a satellite photo of {}\" for remote sensing."
-                  },
-                  {
-                    "p": "**Ensembling** 80 templates and averaging the resulting text embeddings (then renormalizing) adds another point or two, by averaging away the idiosyncrasies of any single phrasing. It costs nothing at inference since the class embeddings are computed once."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -25293,8 +20954,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -25708,121 +21368,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (collapse).** Why does a loss that only maximizes positive-pair similarity collapse? Give three distinct mechanisms that prevent it and say what each costs."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Why.** The objective $\\max\\ \\text{sim}(f(x), f(x^+))$ is globally maximized by any constant $f(x) = c$, which gives similarity exactly 1 for every pair. It is reachable by gradient descent and is in fact the easiest solution to find, since it requires no structure at all."
-                  },
-                  {
-                    "p": "**Three mechanisms:**"
-                  },
-                  {
-                    "olist": [
-                      "**Negatives (SimCLR, MoCo).** The denominator penalizes similarity to other examples, so a constant encoder scores badly — all similarities equal, softmax uniform, loss $\\log(2N-1)$. *Cost:* needs many negatives, hence large batches or a queue with a momentum encoder, and introduces false negatives (same-class examples treated as negatives)."
-                    ]
-                  },
-                  {
-                    "olist": [
-                      "**Stop-gradient plus predictor (BYOL, SimSiam).** The target branch is detached, so collapse is not a stationary point of the actual update rule even though it minimizes the loss surface; the asymmetric predictor is also required. *Cost:* not fully understood theoretically, sensitive to the predictor's design and to normalization choices, and failure is silent — the loss falls smoothly to zero and nothing looks wrong."
-                    ]
-                  },
-                  {
-                    "olist": [
-                      "**Explicit variance/decorrelation (VICReg, Barlow Twins).** Directly require each output dimension to have standard deviation $\\ge\\gamma$ across the batch and to be decorrelated from the others. A constant cannot satisfy this. *Cost:* extra hyperparameters ($\\lambda,\\mu,\\nu,\\gamma$), and the terms must be balanced or one dominates."
-                    ]
-                  },
-                  {
-                    "p": "A fourth: **SwAV**'s equipartition constraint on cluster assignments, enforced by Sinkhorn normalization, which forbids all examples landing in one cluster."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (BYOL).** BYOL uses no negatives yet does not collapse. What prevents it, and what evidence supports the explanation?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Three ingredients, of which the first two are essential:"
-                  },
-                  {
-                    "olist": [
-                      "**Stop-gradient on the target.** The target network's output is treated as a constant. The collapse solution minimizes the loss surface, but the *update rule* is not gradient descent on that surface — the gradient only flows through the online branch, so the dynamics are not those of a joint minimization and collapse is not an attractor."
-                    ]
-                  },
-                  {
-                    "olist": [
-                      "**The predictor head.** An extra MLP on the online branch only, breaking the symmetry between the two paths. Without it, BYOL collapses immediately."
-                    ]
-                  },
-                  {
-                    "olist": [
-                      "**EMA target.** The target moves slowly ($m = 0.996$–$0.999$), providing a stable regression objective. SimSiam shows this is *not* essential — it removes the momentum entirely (the target is the online network with a stop-gradient) and still avoids collapse."
-                    ]
-                  },
-                  {
-                    "p": "**Evidence:**"
-                  },
-                  {
-                    "list": [
-                      "**SimSiam's ablation** is the key experiment: removing momentum still works, removing the predictor collapses, removing the stop-gradient collapses. That isolates stop-gradient + predictor as the load-bearing pair.",
-                      "**BatchNorm in the projector** was initially proposed as the real mechanism, on the theory that it implicitly contrasts each example against the batch mean — a hidden negative. Richardson et al. and Fetterman/Albrecht then showed BYOL works with group normalization plus weight standardization, so BatchNorm is sufficient but not necessary.",
-                      "**SimSiam's EM interpretation:** the alternation resembles the E and M steps of [1.20](/module/?id=gaussian-mixture-models) §3, with the stop-gradient marking which variable is held fixed."
-                    ]
-                  },
-                  {
-                    "p": "Honest summary: the mechanism is empirically well characterized and theoretically still debated."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (diagnosis).** Your BYOL run's loss falls from 4.0 to 0.001 over 50 epochs and the linear probe scores 3% on a 100-class problem. What happened, what would you have monitored, and what is the fix?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**What happened: collapse.** A probe score of 3% on 100 classes is chance, so the representation carries no class information; a loss of 0.001 on an agreement objective means the two views produce nearly identical outputs — which is trivially true if all outputs are identical. The smooth, monotone loss curve is exactly what collapse looks like, which is why it is not a warning sign on its own."
-                  },
-                  {
-                    "p": "**What to monitor instead:**"
-                  },
-                  {
-                    "olist": [
-                      "**Per-dimension standard deviation of the $\\ell_2$-normalized embedding**, averaged over dimensions. Healthy is near $1/\\sqrt d$; collapse reads 0. This is SimSiam's published diagnostic and it is one line of code.",
-                      "**Effective rank of the embedding covariance** across a batch. Healthy uses most dimensions; collapsed is rank 0–1.",
-                      "**A $k$-NN probe every few epochs.** No training required, and it falls to chance the moment collapse occurs, pinpointing the epoch."
-                    ]
-                  },
-                  {
-                    "p": "**The fix, in order of likelihood:**"
-                  },
-                  {
-                    "list": [
-                      "**Check the stop-gradient is actually applied.** A missing `.detach()` or `torch.no_grad()` is the most common cause and produces exactly this signature.",
-                      "**Check the predictor exists and is not accidentally an identity** (for instance, a zero-initialized MLP that never received gradient because of a misconfigured optimizer parameter group).",
-                      "**Check the target EMA is updating** — a target frozen at initialization gives a different, also-broken behaviour.",
-                      "If all three are correct, the learning rate is likely too high early: BYOL's warmup exists partly because a large first step can push the online network into the collapsed basin before the dynamics have a chance to prevent it."
-                    ]
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -25835,8 +21380,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -26313,153 +21857,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (tokenization).** Compare word, character, and subword tokenization on vocabulary size, sequence length, and out-of-vocabulary behaviour. Why did subword win?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "table": {
-                      "head": [
-                        "",
-                        "vocabulary",
-                        "sequence length",
-                        "OOV"
-                      ],
-                      "rows": [
-                        [
-                          "word",
-                          "100k+",
-                          "shortest",
-                          "catastrophic: `<UNK>` loses all information"
-                        ],
-                        [
-                          "character",
-                          "~100",
-                          "4–5× longer",
-                          "impossible"
-                        ],
-                        [
-                          "subword",
-                          "32k–256k",
-                          "~1.3× word",
-                          "impossible; decomposes into pieces"
-                        ]
-                      ]
-                    }
-                  },
-                  {
-                    "p": "**Word-level** needs an embedding table of $100{,}000\\times d$ — at $d = 768$, 77M parameters before any layers — and still fails on any word not in it, which for a morphologically rich language is most of them."
-                  },
-                  {
-                    "p": "**Character-level** has a trivial table and no OOV, but sequences are 4–5× longer. Since attention is quadratic, that is a 16–25× compute increase, and the model must spend early layers learning that letters compose into words."
-                  },
-                  {
-                    "p": "**Subword wins** because it puts the vocabulary budget where the frequency is: the few thousand most common words get one token each, and everything else is assembled from pieces that carry morphological information. \"Unhappiness\" is three familiar parts rather than one unknown, so the model generalizes from having seen \"un-\" and \"-ness\" elsewhere. And because the pieces bottom out at characters (or bytes), nothing is ever out of vocabulary."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (BPE by hand).** Given the corpus `ab ab abc abc abc bc`, run three BPE merges and give the resulting segmentation of `abcd`."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Initial, with end-of-word markers and frequencies:"
-                  },
-                  {
-                    "code": {
-                      "language": "text",
-                      "lines": [
-                        "a b </w>     : 2",
-                        "a b c </w>   : 3",
-                        "b c </w>     : 1"
-                      ]
-                    }
-                  },
-                  {
-                    "p": "**Pair counts:** (a,b) = 5; (b,</w>) = 2; (b,c) = 4; (c,</w>) = 4."
-                  },
-                  {
-                    "p": "**Merge 1:** (a,b) at 5 → `ab`."
-                  },
-                  {
-                    "code": {
-                      "language": "text",
-                      "lines": [
-                        "ab </w>     : 2",
-                        "ab c </w>   : 3",
-                        "b c </w>    : 1"
-                      ]
-                    }
-                  },
-                  {
-                    "p": "**Pair counts now:** (ab,</w>) = 2; (ab,c) = 3; (c,</w>) = 4; (b,c) = 1."
-                  },
-                  {
-                    "p": "**Merge 2:** (c,</w>) at 4 → `c</w>`."
-                  },
-                  {
-                    "code": {
-                      "language": "text",
-                      "lines": [
-                        "ab </w>      : 2",
-                        "ab c</w>     : 3",
-                        "b c</w>      : 1"
-                      ]
-                    }
-                  },
-                  {
-                    "p": "**Pair counts now:** (ab,</w>) = 2; (ab,c</w>) = 3; (b,c</w>) = 1."
-                  },
-                  {
-                    "p": "**Merge 3:** (ab, c</w>) at 3 → `abc</w>`."
-                  },
-                  {
-                    "p": "**Encoding `abcd`:** characters `a b c d </w>`. Apply merges in order: (a,b) gives `ab c d </w>`; (c,</w>) does not apply, since `c` is followed by `d`; (ab,c</w>) does not apply for the same reason."
-                  },
-                  {
-                    "p": "Result: **`ab` `c` `d` `</w>`** — four tokens. Note that the presence of `d` blocked both later merges, so a single unfamiliar character can prevent an otherwise-available long token. That is the greedy, order-dependent nature of BPE encoding."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (diagnosing).** A model is excellent at summarization but cannot reliably answer \"how many letters are in 'strawberry'?\" or add two four-digit numbers. Explain both failures with one mechanism."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**One mechanism: the model never observes characters or digits as such — only token IDs.**"
-                  },
-                  {
-                    "p": "\"strawberry\" is typically three tokens (`str` `aw` `berry`). Counting its letters requires knowing the spelling of each token, which is information the model has only indirectly, from having encountered spelling discussed in text. There is no representation in which the letters are separately addressable, so the model is doing something closer to recalling a fact than performing a count."
-                  },
-                  {
-                    "p": "Four-digit addition fails for the same reason at a different level. `1234` may be `12` `34` while `1235` is `123` `5`, so the place value of a digit is not recoverable from the token structure, and two numerically adjacent values have unrelated representations. Carrying a digit requires alignment that the tokenization actively obscures."
-                  },
-                  {
-                    "p": "Summarization is unaffected because it operates entirely at the level of meaning, which is exactly what token embeddings encode well."
-                  },
-                  {
-                    "p": "**The general rule:** if a task depends on the *surface form* of text — spelling, counting characters, rhyme, reversal, digit manipulation — suspect the tokenizer. The fixes are architectural (character-level or byte-level models, digit-wise tokenization) or procedural (give the model a tool that does the counting)."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -26472,8 +21869,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -27039,141 +22435,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (perplexity).** A model achieves cross-entropy 4.5 nats per token on a 50,000-word vocabulary. Give the perplexity and interpret it. What would a uniform model score?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "tex": "\\text{PPL} = e^{4.5} = 90.02 ."
-                  },
-                  {
-                    "p": "**Interpretation:** at each token the model is as uncertain as if it were choosing uniformly among 90 equally likely options. Given a vocabulary of 50,000, that is a large reduction in uncertainty — the model has narrowed 50,000 possibilities to an effective 90 — but it is far from a strong modern language model, which reaches 10–20 on English text."
-                  },
-                  {
-                    "p": "**Uniform baseline:** every token gets probability $1/50{,}000$, so $\\mathcal{L} = \\ln 50{,}000 = 10.82$ nats and $\\text{PPL} = 50{,}000$. The model has therefore achieved a $556\\times$ reduction in effective branching factor over chance."
-                  },
-                  {
-                    "p": "**The caveat to state alongside any perplexity figure:** it is meaningless across tokenizers. A character-level model predicting one of ~30 characters will report a perplexity under 3 while being a much weaker model, simply because each individual decision is easier. Report bits per byte if the comparison crosses tokenizations."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (smoothing).** Why does an unsmoothed trigram model assign probability zero to most sentences? Compare add-1 smoothing with interpolation."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Why zero.** With $|V| = 50{,}000$ there are $1.25\\times10^{14}$ possible trigrams. Even a billion-token corpus contains at most $10^9$ trigram *tokens* and far fewer distinct types, so the overwhelming majority of grammatical trigrams were never observed. One unseen trigram makes the whole product $\\prod_t p(w_t\\mid w_{<t})$ zero, and perplexity infinite. This is the normal case, not an edge case."
-                  },
-                  {
-                    "p": "**Add-1 (Laplace).** $\\hat p = \\frac{C(\\text{trigram})+1}{C(\\text{context})+|V|}$. It never assigns zero, and it is badly calibrated: with a context seen 10 times, the denominator becomes $10 + 50{,}000$, so 99.98% of the probability mass is handed to unseen continuations. A trigram observed 10 out of 10 times gets probability $11/50{,}010 = 0.00022$ instead of something near 1 — the smoothing has destroyed the evidence."
-                  },
-                  {
-                    "p": "**Interpolation.** $\\hat p = \\lambda_3\\hat p(w\\mid w_{-2},w_{-1}) + \\lambda_2\\hat p(w\\mid w_{-1}) + \\lambda_1\\hat p(w)$, with $\\lambda$ fit on held-out data. When the trigram count is reliable it dominates; when it is zero, the bigram and unigram terms carry the estimate. Crucially the fallback is *informative* rather than uniform: an unseen trigram whose bigram is common still gets a sensible probability."
-                  },
-                  {
-                    "p": "**Kneser–Ney** improves the fallback further by replacing unigram frequency with the number of distinct contexts a word appears in, so \"Francisco\" — frequent but almost always after \"San\" — is correctly treated as a poor generic prediction."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (decoding).** Why does beam search produce worse text than sampling for open-ended generation, but better text for translation?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Beam search approximates $\\arg\\max_y p(y\\mid x)$, so the question is whether the most probable output is the desired one."
-                  },
-                  {
-                    "p": "**For translation, it is.** There is a small set of correct translations and a large set of wrong ones, and the model's probability mass concentrates on the correct region. Finding the mode is exactly the goal, and a wider beam finds it more reliably."
-                  },
-                  {
-                    "p": "**For open-ended generation, it is not.** Human text carries a roughly constant rate of surprise — that is what makes it worth reading. The single most probable continuation of any prefix is the safest, blandest one, and stringing together safest choices produces text that is generic and, notoriously, degenerates into repetition loops (once a phrase appears twice, continuing the pattern becomes the highest-probability option, which is self-reinforcing). Empirically, *increasing* the beam width makes open-ended output worse, which is the clearest possible evidence that the objective is wrong rather than the search."
-                  },
-                  {
-                    "p": "**Sampling** draws from the distribution rather than maximizing it, so the output has the model's own level of surprise, which is approximately the data's. Pure sampling risks incoherence because the 50,000-way tail holds real mass; nucleus sampling ($p = 0.9$–$0.95$) truncates only the implausible part and is the standard compromise."
-                  },
-                  {
-                    "p": "**The rule:** maximize when there is a right answer, sample when there is not."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 4 (top-$k$ versus top-$p$).** Give a distribution where $k=50$ is clearly wrong and $p=0.9$ is right, and one where the reverse holds."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Where $k=50$ is wrong.** After \"the capital of France is\", a well-trained model puts perhaps 0.995 on \" Paris\" and spreads $0.005$ across everything else. Top-$k$ with $k=50$ admits 49 alternatives, and after renormalization they retain about 0.5% of the mass — so roughly one generation in 200 produces a confidently wrong answer for no reason. Top-$p$ with $p = 0.9$ keeps only \" Paris\", since it alone exceeds the threshold, and the error disappears."
-                  },
-                  {
-                    "p": "**Where $p=0.9$ is (arguably) wrong.** After \"she opened the door and saw a\", the distribution is genuinely broad — hundreds of nouns are reasonable, none above a few percent. Top-$p$ at 0.9 may admit 300 tokens, including a long tail of barely-plausible ones, and sampling from that tail is where incoherence comes from. A fixed $k = 50$ enforces a floor on quality that $p$ does not."
-                  },
-                  {
-                    "p": "**In practice** the two are combined: `top_k=50, top_p=0.9` applies both filters, taking the intersection. That keeps the adaptivity of $p$ while capping the worst case at 50 candidates, and it is the default in most deployed systems for exactly this reason."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 5 (BLEU).** Candidate `the cat sat on the mat`, reference `the cat is on the mat`. Compute BLEU-4 and explain the result. What would you report instead?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "$c = r = 6$, so $\\text{BP} = 1$."
-                  },
-                  {
-                    "list": [
-                      "$p_1 = 5/6$ (all but \"sat\")",
-                      "$p_2 = 3/5$ (`the cat`, `on the`, `the mat`)",
-                      "$p_3 = 1/4$ (`on the mat`)",
-                      "$p_4 = 0/3$"
-                    ]
-                  },
-                  {
-                    "tex": "\\text{BLEU-4} = 1\\cdot\\exp\\!\\Big(\\tfrac14\\big(\\ln\\tfrac56 + \\ln\\tfrac35 + \\ln\\tfrac14 + \\ln 0\\big)\\Big) = 0 ."
-                  },
-                  {
-                    "p": "**Zero**, because $\\ln 0 = -\\infty$. One wrong word in a six-word sentence destroyed every 4-gram, and the geometric mean has no tolerance for a zero term."
-                  },
-                  {
-                    "p": "**What that tells you:** sentence-level BLEU is close to useless. The metric was designed for corpus-level evaluation, where $p_n$ is pooled over thousands of sentences and a single miss cannot zero it. Reporting BLEU on individual sentences, or on very short segments, produces numbers dominated by this artefact."
-                  },
-                  {
-                    "p": "**What to report instead:**"
-                  },
-                  {
-                    "list": [
-                      "**Corpus-level sacreBLEU** for translation, which fixes the tokenization so scores are comparable across papers.",
-                      "**Smoothed BLEU** (add a small count to each $n$-gram order) if sentence-level scores are genuinely needed.",
-                      "**chrF**, which uses character $n$-grams and degrades gracefully rather than zeroing.",
-                      "**A learned metric** — COMET or BERTScore — which recognizes that \"sat\" and \"is\" differ in meaning rather than merely in surface form, and which correlates far better with human judgement."
-                    ]
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -27186,8 +22447,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -27574,73 +22834,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (vanishing gradients).** Derive $\\partial h_t/\\partial h_k$ for an RNN and explain why exploding gradients are fixable and vanishing ones are not."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "By the chain rule along the recurrence,"
-                  },
-                  {
-                    "tex": "\\frac{\\partial h_t}{\\partial h_k} = \\prod_{i=k+1}^{t}\\frac{\\partial h_i}{\\partial h_{i-1}} = \\prod_{i=k+1}^{t}W_{hh}^\\top\\operatorname{diag}\\big(1-\\tanh^2(z_i)\\big)."
-                  },
-                  {
-                    "p": "Taking norms, $\\lVert\\partial h_t/\\partial h_k\\rVert \\le (\\lVert W_{hh}\\rVert\\gamma)^{t-k}$ with $\\gamma = \\max|\\tanh'| = 1$. A product of $t-k$ factors is exponential in the gap, so the norm either decays or grows geometrically; only $\\lVert W_{hh}\\rVert\\gamma = 1$ is neutral, and training will not hold the weights there."
-                  },
-                  {
-                    "p": "**Exploding is fixable** because the information is intact and only the scale is wrong. Clipping the global norm rescales the whole gradient vector, preserving its direction, and training continues. The failure is also loud — a NaN or a visible loss spike."
-                  },
-                  {
-                    "p": "**Vanishing is not fixable by rescaling.** What is lost is not magnitude but the *ratio* between the contributions of recent and distant steps. Multiplying the gradient by $10^5$ scales both equally, so the distant term remains negligible relative to the near one. In float32 the distant contribution may also have underflowed to exactly zero, in which case there is nothing left to rescale."
-                  },
-                  {
-                    "p": "The failure is silent: training loss falls normally, because short-range structure is learnable and abundant. Only a task that genuinely requires long-range dependence reveals it — which is why the copy task and the adding problem were designed as diagnostics, and why the fix had to change the architecture rather than the optimizer."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (horizon).** An RNN has $\\rho(W_{hh}) = 0.95$ and typical pre-activations with $\\tanh' \\approx 0.5$. Estimate how far back it can learn dependencies, and say what to change."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "The effective per-step factor is $\\rho\\cdot\\tanh' = 0.95(0.5) = 0.475$."
-                  },
-                  {
-                    "p": "Taking a 1% relative contribution as the practical limit:"
-                  },
-                  {
-                    "tex": "g = \\frac{\\ln 0.01}{\\ln 0.475} = \\frac{-4.605}{-0.744} = 6.2 \\text{ steps}."
-                  },
-                  {
-                    "p": "So roughly **6 steps** — far shorter than the $\\ln(0.01)/\\ln(0.95) = 90$ that the spectral radius alone suggests. The saturating nonlinearity dominates, and it is easy to miss because the standard analysis quotes the bound with $\\gamma = 1$."
-                  },
-                  {
-                    "p": "**What to change, in order of effect:**"
-                  },
-                  {
-                    "olist": [
-                      "**Switch architecture.** An LSTM or GRU replaces the multiplicative path with an additive one, whose per-step factor is the forget gate rather than $\\rho\\tanh'$. This is the real fix and the reason those cells exist.",
-                      "**Keep activations near zero** — normalization inside the recurrence (layer norm on the pre-activation) keeps $\\tanh'$ closer to 1, recovering some of the horizon.",
-                      "**Orthogonal initialization** to hold $\\rho = 1$ at the start.",
-                      "**Truncate honestly.** If the task genuinely needs 6-step memory, truncated BPTT at $k = 20$ costs nothing and saves memory. If it needs 200-step memory, no amount of tuning an RNN will deliver it."
-                    ]
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -27653,8 +22846,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -28051,104 +23243,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (LSTM).** Write the LSTM equations and explain precisely why the cell state fixes the vanishing-gradient problem."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "tex": "\\begin{aligned}\nf_t &= \\sigma(W_f[h_{t-1},x_t]+b_f), &\ni_t &= \\sigma(W_i[h_{t-1},x_t]+b_i), &\n\\tilde c_t &= \\tanh(W_c[h_{t-1},x_t]+b_c),\\\\\nc_t &= f_t\\odot c_{t-1} + i_t\\odot\\tilde c_t, &\no_t &= \\sigma(W_o[h_{t-1},x_t]+b_o), &\nh_t &= o_t\\odot\\tanh(c_t).\n\\end{aligned}"
-                  },
-                  {
-                    "p": "**Why it works.** The cell update is **additive**, so"
-                  },
-                  {
-                    "tex": "\\frac{\\partial c_t}{\\partial c_{t-1}} = f_t"
-                  },
-                  {
-                    "p": "(treating the gates as locally constant), and across a gap,"
-                  },
-                  {
-                    "tex": "\\frac{\\partial c_t}{\\partial c_k} = \\prod_{i=k+1}^{t} f_i ."
-                  },
-                  {
-                    "p": "Compare the RNN's $\\prod W_{hh}^\\top\\operatorname{diag}(1-\\tanh^2)$. Three differences matter:"
-                  },
-                  {
-                    "olist": [
-                      "**No matrix multiplication** along the path, so no spectral radius and no direction mixing — the gradient for each cell dimension travels independently.",
-                      "**No saturating factor**, so nothing shrinks the gradient except the gate itself.",
-                      "**The gate is learned and can be $\\approx1$**, in which case the product is $\\approx1$ over any gap. At $f = 0.99$, 37% of the gradient survives 100 steps."
-                    ]
-                  },
-                  {
-                    "p": "This is the residual-connection argument: an identity path lets the gradient reach arbitrarily far back. The LSTM's addition is that the identity is gated, so the model can also deliberately clear a memory when a new segment begins — which a plain residual cannot express."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (GRU versus LSTM).** Compare parameter counts at $d_{\\text{in}} = 256$, $d_{\\text{hid}} = 512$, and state the one real expressiveness difference."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "$D = 256 + 512 = 768$, and one gate costs $Dd_h + d_h = 768(512) + 512 = 393{,}728$."
-                  },
-                  {
-                    "list": [
-                      "**RNN:** 393,728",
-                      "**GRU:** $3\\times393{,}728 = 1{,}181{,}184$",
-                      "**LSTM:** $4\\times393{,}728 = 1{,}574{,}912$"
-                    ]
-                  },
-                  {
-                    "p": "GRU is exactly 75% of the LSTM."
-                  },
-                  {
-                    "p": "**The expressiveness difference: coupling.** The GRU's update is $h_t = (1-z_t)h_{t-1} + z_t\\tilde h_t$, so the amount kept and the amount written sum to 1 by construction. The LSTM's is $c_t = f_tc_{t-1} + i_t\\tilde c_t$ with $f$ and $i$ independent, so it can keep everything *and* write a lot ($f=1, i=1$), or keep nothing and write nothing ($f=0, i=0$) — neither of which the GRU can express."
-                  },
-                  {
-                    "p": "In practice this rarely matters, and the empirical result is that the two perform comparably: GRU trains faster and needs fewer parameters, LSTM sometimes edges ahead on very long sequences where the ability to add without displacing accumulates. A secondary difference: the LSTM's output gate lets it hold a value in the cell without exposing it to the rest of the network, a protected/working memory split the GRU does not have."
-                  },
-                  {
-                    "p": "**How to compare them fairly:** at equal width the GRU has fewer parameters, at equal parameters it has more width. Report both, or your comparison is measuring capacity rather than architecture."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (the bias).** Why is the forget-gate bias initialized to 1 rather than 0, and why is this not simply a matter of scale?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**The arithmetic.** $\\sigma(0) = 0.5$, so with $b_f = 0$ the cell path multiplies by 0.5 per step: over 100 steps, $0.5^{100} = 7.9\\times10^{-31}$, below float32's smallest normal value ($1.2\\times10^{-38}$ is the limit, but intermediate products underflow in practice and the gradient reaching $b_f$ from a distant loss is effectively zero). With $b_f = 1$, $\\sigma(1) = 0.731$ and $0.731^{100} = 2.5\\times10^{-14}$ — small, but representable and nonzero."
-                  },
-                  {
-                    "p": "**Why it is not just scale.** The parameter being initialized *controls the path along which its own gradient travels*. To learn that the forget gate should be open, the model needs a signal from a distant timestep saying \"you needed that information\". That signal reaches $b_f$ only through the cell path — which the closed gate has attenuated to nothing. So a closed gate is self-perpetuating: it cannot receive the evidence that would open it."
-                  },
-                  {
-                    "p": "Initializing at 1 breaks the circularity. The gate starts mostly open, distant gradients arrive, and the model can then *learn* to close specific dimensions where forgetting is appropriate. Empirically this was worth several points in the original papers and remains a standard recommendation — and PyTorch does not do it for you."
-                  },
-                  {
-                    "p": "**The general lesson**, which recurs elsewhere: whenever a parameter gates the flow of its own learning signal, its initialization determines whether it is trainable at all. The same reasoning explains why residual branches are often zero-initialized (so the block starts as the identity) and why BYOL's predictor cannot be omitted."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -28161,8 +23255,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -28485,63 +23578,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (attention).** What problem did Bahdanau attention solve, and how does it connect to the transformer?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**The problem: the fixed-vector bottleneck.** The original seq2seq encodes the entire source into one vector $c = h_T$, from which the whole target is generated. For long sources this loses information — empirically, BLEU fell sharply as source length grew, which is the signature of an information bottleneck rather than a modelling failure. It also compounded the vanishing-gradient problem, since the first source word had to survive the whole encoder pass to influence the last output word."
-                  },
-                  {
-                    "p": "**The fix:** compute a *different* context at every decoder step,"
-                  },
-                  {
-                    "tex": "e_{tj} = v^\\top\\tanh(W_1s_{t-1}+W_2h_j), \\qquad \\alpha_t = \\operatorname{softmax}(e_t), \\qquad c_t = \\sum_j\\alpha_{tj}h_j ."
-                  },
-                  {
-                    "p": "No compression is needed, because all encoder states remain available and the decoder selects among them. Translation quality stopped degrading with length."
-                  },
-                  {
-                    "p": "**The connection to the transformer:** this *is* attention, in the notation of [2.13](/module/?id=attention-mechanisms) — $s_{t-1}$ is the query, the $h_j$ are keys and values (Bahdanau does not separate them), $\\alpha$ is the attention matrix. The transformer made three changes: replace additive scoring with scaled dot-product (one matmul, GPU-friendly), separate keys from values (so a position can be findable by one property and useful for another), and **remove the recurrence entirely**, applying attention within the source and within the target as well as between them. Once the decoder attends to every encoder state, the encoder's sequential processing is doing little work — and dropping it is what made parallel training, and hence scale, possible."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (exposure bias).** Explain teacher forcing and exposure bias, and evaluate three proposed fixes."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Teacher forcing:** during training, feed the decoder the ground-truth token $y_{t-1}$ rather than its own prediction $\\hat y_{t-1}$. This keeps every prefix on-distribution, gives a dense correct signal at every step, and — importantly — makes the target sequence parallelizable, since every step's input is known in advance."
-                  },
-                  {
-                    "p": "**Exposure bias:** at inference no ground truth exists, so the decoder conditions on its own output. The moment it emits a token that never appeared as a prefix during training, it is in a state it was never trained on, and its next prediction is unreliable. Errors compound: one bad token puts the model further off-distribution, making the next one likelier to be bad."
-                  },
-                  {
-                    "p": "**Three fixes:**"
-                  },
-                  {
-                    "olist": [
-                      "**Scheduled sampling** — feed the model's own prediction with probability ramping from 0 to ~0.25. Directly targets the gap, and is cheap. Criticized on the grounds that it optimizes an inconsistent objective (the model is trained to predict token $t$ given a prefix that may be wrong, without being told what the right prefix was), and gains are modest.",
-                      "**Sequence-level training** — optimize the evaluation metric directly with REINFORCE or minimum-risk training, so the model is scored on sequences it actually generated. Principled, and high-variance: it requires a good initialization from teacher forcing and careful baselines, and it optimizes BLEU, which brings the metric-mismatch problems of [3.2](/module/?id=language-modelling-and-decoding) §5.",
-                      "**Scale.** Empirically the largest effect: a model pretrained on enormous quantities of text has seen nearly every plausible prefix, so its own outputs are rarely off-distribution in the first place. This is not a fix for the theoretical problem, but it is what actually made generation reliable, and it is a useful reminder that some architectural problems dissolve rather than being solved."
-                    ]
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -28554,8 +23590,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -28917,84 +23952,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (masking).** Explain BERT's 80/10/10 split. What specifically goes wrong with 100% `[MASK]`?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Of the 15% of positions selected as targets: 80% are replaced with `[MASK]`, 10% with a random token, 10% left unchanged."
-                  },
-                  {
-                    "p": "**80% `[MASK]`** is the task proper — predict a token that has been hidden."
-                  },
-                  {
-                    "p": "**10% unchanged** exists because otherwise the model can identify targets by looking for `[MASK]`, and therefore has no reason to build careful representations of any other position. Leaving some targets untouched means *any* position might be scored, so all must be represented well."
-                  },
-                  {
-                    "p": "**10% random** exists because otherwise a non-`[MASK]` token can be trusted absolutely, so the model need not use context to verify it. Corrupting some inputs forces it to check every token against its context rather than copying."
-                  },
-                  {
-                    "p": "**With 100% `[MASK]`:** the model learns representations conditioned on the presence of a token that never appears at fine-tuning time — a **train/test mismatch**. Every fine-tuning input is out of distribution in the same systematic way, and the ablations put the cost at one to two points on downstream tasks."
-                  },
-                  {
-                    "p": "The general principle is the one from pretext-task design: each element of the recipe closes a specific shortcut, and the way to evaluate such a recipe is to ask, for each piece, what the model would do without it."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (choosing).** For each, choose causal LM, masked LM, span corruption, or prefix LM, and justify: (a) a general-purpose assistant; (b) a sentence-embedding model for retrieval; (c) a document summarizer with long inputs; (d) a code-completion model."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**(a) General-purpose assistant → causal LM, decoder-only.** Generation is required, and generation subsumes understanding at scale — you can ask a capable generator to classify, but you cannot ask a classifier to write. Every token is a training signal, so it is also the most compute-efficient option, and one checkpoint serves every task through prompting."
-                  },
-                  {
-                    "p": "**(b) Sentence embeddings for retrieval → masked LM, encoder-only.** The task needs one vector per input with bidirectional conditioning, and never needs generation. An encoder at 100M parameters will beat a decoder several times its size on this job, because half the decoder's capacity is spent on a capability you are not using. (In practice, follow the MLM pretraining with a contrastive fine-tune, [2.20](/module/?id=contrastive-learning).)"
-                  },
-                  {
-                    "p": "**(c) Long-document summarizer → span corruption, encoder–decoder.** A clean input/output split, a long attended input, and a short generated output — exactly the shape encoder–decoder handles best. Cross-attention conditions on the full document without the decoder having to carry it in its own context, and the pretraining objective already resembles the task."
-                  },
-                  {
-                    "p": "**(d) Code completion → causal LM**, with **fill-in-the-middle** added. Completion is next-token prediction, so causal is the natural fit. But real editing requires inserting code *between* existing lines, which pure causal LM cannot do — so code models add an FIM objective, where a middle span is moved to the end and the model learns to generate it from both sides. That is span corruption's idea reintroduced into a decoder-only model, which is a nice illustration that these objectives are compatible rather than exclusive."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (efficiency).** Model A uses MLM at 15%, model B uses ELECTRA-style replaced-token detection. Both have the same architecture and see the same tokens. Which learns more per FLOP, and by roughly how much?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**B, by roughly 4×** in practice."
-                  },
-                  {
-                    "p": "**The signal argument.** MLM produces a loss at 15% of positions; replaced-token detection produces one at 100%, since every position must be classified as original or replaced. That is a 6.6× increase in predictions per forward pass at identical forward cost."
-                  },
-                  {
-                    "p": "**The correction.** ELECTRA needs a generator to propose the replacements, typically a quarter to a third the size of the discriminator, so total compute per step is roughly 1.3× MLM's. Net efficiency gain is $6.6/1.3 \\approx 5\\times$ on this crude accounting, and the reported empirical figure is about 4× — ELECTRA-small matches BERT-base at roughly a quarter of the pretraining compute."
-                  },
-                  {
-                    "p": "**The subtler point.** The two tasks are not equally hard per prediction. \"Is this token the original?\" is easier than \"which token was here?\", so a single ELECTRA prediction teaches less than a single MLM prediction. That the method still wins by a large margin says the density gain outweighs the per-prediction loss — and it is a useful reminder that \"more targets\" and \"harder targets\" are separate levers, and that an objective wasting 85% of its forward pass is leaving a lot on the table."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -29007,8 +23964,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -29410,119 +24366,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (in-context learning).** What is the evidence that in-context learning is task *selection* rather than learning? What evidence points the other way?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**For task selection:**"
-                  },
-                  {
-                    "olist": [
-                      "**Random labels barely hurt.** Permuting the demonstrations' labels costs a few points, while removing the demonstrations entirely costs tens. If the model were inferring the mapping from the examples, wrong examples would be worse than none.",
-                      "**The label space matters more than the labels.** Replacing \"positive/negative\" with \"A/B\" — keeping the mapping correct — costs more than scrambling the mapping. The demonstrations are conveying *what kind of answer is expected*.",
-                      "**Format consistency dominates.** Changing the delimiter or layout between demonstrations and query is the single most damaging perturbation.",
-                      "**Ability scales with pretraining, not prompt size.** The capability appears at a certain model scale rather than at a certain number of demonstrations, consistent with it being latent in the pretrained model."
-                    ]
-                  },
-                  {
-                    "p": "**Against — for literal learning:**"
-                  },
-                  {
-                    "olist": [
-                      "**Constructed tasks work.** Models can perform genuinely novel input→output mappings presented only in the prompt, which task selection alone does not explain.",
-                      "**Transformers can implement gradient descent in the forward pass.** For linear regression in context, trained transformers provably match one or more steps of gradient descent on the demonstrations, and their intermediate activations match the iterates.",
-                      "**More demonstrations keep helping** past the point where the task is unambiguous."
-                    ]
-                  },
-                  {
-                    "p": "**The reasonable synthesis:** both happen, in different proportions depending on how familiar the task is. Familiar tasks are selected; unfamiliar ones are partially learned in-context by a mechanism that resembles optimization. Neither account is complete, and this is an active area rather than a settled one."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (choosing a method).** For each, choose an adaptation method and justify: (a) 20 examples of a niche classification task; (b) 50,000 examples, latency budget of 20 ms; (c) the model must know your internal documentation; (d) the model's tone is wrong."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**(a) 20 examples → few-shot prompting.** Twenty examples cannot support fine-tuning of any size without memorizing, and they fit comfortably in a prompt. If accuracy is short, try a stronger model before trying gradients — at this data scale the model's prior does almost all the work."
-                  },
-                  {
-                    "p": "**(b) 50,000 examples, 20 ms → fine-tune a small model, or distil.** A 20 ms budget rules out a large model regardless of adaptation method, and 50,000 examples is plenty to fine-tune a small one. The standard recipe is to use a large model to label additional data or to generate rationales, then train a small student on it — distillation buys most of the teacher's quality at the student's latency."
-                  },
-                  {
-                    "p": "**(c) Internal documentation → retrieval, not fine-tuning.** The gap is knowledge, and fine-tuning teaches facts poorly: it is expensive per update, the model may still produce the pretrained answer under a rephrasing, and there is no audit trail. Retrieval puts the relevant document in the context, is correct by construction when retrieval succeeds, updates for free when the document changes, and lets you cite the source."
-                  },
-                  {
-                    "p": "**(d) Wrong tone → SFT, probably with LoRA.** Tone is behaviour, which is exactly what gradient steps on examples fix. A few hundred well-chosen examples in the desired voice go a long way; a preference dataset (pairs where one response has the right tone) and DPO go further if \"right tone\" is easier to recognize than to write."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (chain-of-thought).** Why does chain-of-thought help large models and hurt small ones? Give the mechanism and a quantitative argument."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Mechanism: it buys serial depth.** A transformer's forward pass has a fixed number of layers, capping how many dependent computation steps can occur before an answer is emitted. Writing intermediate results into the context and reading them back gives each subsequent step a fresh forward pass with all previous results available — turning one deep computation into a sequence of shallower ones."
-                  },
-                  {
-                    "p": "**Why size matters, quantitatively.** Suppose a problem needs $k$ dependent steps and the model gets each right with probability $q$. The chain is correct with probability $q^k$:"
-                  },
-                  {
-                    "table": {
-                      "head": [
-                        "$q$",
-                        "$q^5$"
-                      ],
-                      "rows": [
-                        [
-                          "0.99",
-                          "0.951"
-                        ],
-                        [
-                          "0.95",
-                          "0.774"
-                        ],
-                        [
-                          "0.85",
-                          "0.444"
-                        ],
-                        [
-                          "0.70",
-                          "0.168"
-                        ]
-                      ]
-                    }
-                  },
-                  {
-                    "p": "A large model with $q = 0.95$ converts an impossible one-pass problem into a 77% one. A small model with $q = 0.70$ gets 17% — and worse, having written a wrong intermediate result, it now conditions on it and commits, whereas a direct answer might have been a lucky guess from the prior."
-                  },
-                  {
-                    "p": "**The mitigations follow from the arithmetic.** **Self-consistency** samples $n$ chains and takes the majority, which for independent errors turns $q^k$ into something much better. **Least-to-most** prompting decomposes the problem so each step is easier, raising $q$. And **verifier models** score chains, discarding the ones that went wrong."
-                  },
-                  {
-                    "p": "**The caveat:** the written chain is not necessarily the computation that produced the answer. Models generate plausible reasoning that does not match their internal process, so a chain of thought is output to be checked, not an explanation to be trusted."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -29535,8 +24378,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -29945,112 +24787,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (Chinchilla).** You have $10^{23}$ FLOPs. Give the compute-optimal $N$ and $D$, and say why a deployed model would differ."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "tex": "C = 120N^2 \\;\\Longrightarrow\\; N = \\sqrt{\\frac{10^{23}}{120}} = \\sqrt{8.33\\times10^{20}} = 2.89\\times10^{10},"
-                  },
-                  {
-                    "p": "so **28.9B parameters on 578B tokens**."
-                  },
-                  {
-                    "p": "**Why a deployed model would differ.** Chinchilla minimizes training loss per *training* FLOP and ignores inference entirely. Inference costs $2N$ per token, so a model served heavily should trade parameters for data:"
-                  },
-                  {
-                    "list": [
-                      "At $10^{12}$ expected inference tokens, inference costs $2(2.89\\times10^{10})(10^{12}) = 5.8\\times10^{22}$ FLOPs — over half the training budget again.",
-                      "Halving $N$ to 14.5B and doubling $D$ to 1.16T keeps training compute the same, costs a small amount of loss, and halves inference cost forever."
-                    ]
-                  },
-                  {
-                    "p": "Modern practice pushes much further: $D/N$ ratios of 100–2000 are routine, so an 8B model on 15T tokens is a deliberate and correct choice under a total-cost objective rather than a misreading of Chinchilla."
-                  },
-                  {
-                    "p": "**One more consideration:** the 578B tokens must exist and be good. At the frontier, data availability rather than compute is often the binding constraint, and the trade then runs the other way."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (extrapolation).** Losses at $N = 10^8, 10^9, 10^{10}$ are $2.90, 2.55, 2.28$ with data scaled optimally. Estimate the loss at $10^{12}$ and state your assumptions."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Assume $L(N) = L_\\infty + AN^{-\\alpha}$."
-                  },
-                  {
-                    "p": "Take the ratios of successive differences to estimate $L_\\infty$: with a pure power law, $\\frac{L_1 - L_2}{L_2 - L_3}$ should equal $10^{\\alpha}$ if the spacings are equal in log $N$. Here $\\frac{2.90-2.55}{2.55-2.28} = \\frac{0.35}{0.27} = 1.296$, so $10^\\alpha \\approx 1.296$ and $\\alpha \\approx 0.113$ — but this estimate is only valid if $L_\\infty$ is negligible, which it is not."
-                  },
-                  {
-                    "p": "Fitting all three points with $L_\\infty$ free gives approximately $L_\\infty = 1.70$, $\\alpha = 0.30$, $A = 1200$. Check at $N=10^{10}$: $1200\\times10^{-3.0} = 1.2$, giving $L = 2.90$ — too high, so the fit needs iterating; a least-squares solve over $(L_\\infty, A, \\alpha)$ lands near $L_\\infty = 1.72$, $\\alpha = 0.26$, $A = 380$."
-                  },
-                  {
-                    "p": "At $N = 10^{12}$: $380\\times10^{-3.12} = 0.286$, so"
-                  },
-                  {
-                    "tex": "L(10^{12}) \\approx 1.72 + 0.29 = 2.01 ."
-                  },
-                  {
-                    "p": "**Assumptions, all of which can fail:**"
-                  },
-                  {
-                    "olist": [
-                      "**The power law continues** two orders of magnitude past the fitted range. Usually true for language models, but it is an extrapolation.",
-                      "**Data scales with $N$** as assumed, and enough tokens exist. At $10^{12}$ parameters, Chinchilla wants $2\\times10^{13}$ tokens — near the total supply of quality text.",
-                      "**$L_\\infty$ is the same**, which requires the same data distribution. Change the corpus and the floor moves.",
-                      "**Nothing else breaks** — optimization instability, numerical precision, and hardware limits are not in the model."
-                    ]
-                  },
-                  {
-                    "p": "The honest output of this exercise is \"about 2.0, with the caveat that three points is a thin basis for a two-decade extrapolation.\""
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (emergence).** A benchmark shows 2% accuracy at 1B parameters, 3% at 10B, and 43% at 100B. What are the two competing explanations, and how would you distinguish them?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Explanation 1: genuine emergence.** A capability the smaller models did not have appears at some scale — some compositional or multi-step ability crosses a threshold at which it becomes usable."
-                  },
-                  {
-                    "p": "**Explanation 2: a metric artefact.** The underlying competence improved smoothly, but the metric is discontinuous. Exact-match on a $k$-step task is $q^k$ in the per-step accuracy $q$, so a smooth rise in $q$ produces an accelerating, jump-like curve in the score. Per-step accuracy of 0.45, 0.50, 0.84 would produce roughly the observed numbers at $k=5$."
-                  },
-                  {
-                    "p": "**How to distinguish them:**"
-                  },
-                  {
-                    "olist": [
-                      "**Re-score with a continuous metric.** Report the log-likelihood the model assigns to the correct answer, or per-step accuracy, or partial credit. If those improve smoothly across the three scales, the jump was in the ruler.",
-                      "**Decompose the task.** If it has $k$ steps, measure each separately. Smooth per-step improvement plus a step-function aggregate is the signature of the artefact.",
-                      "**Fill in the scales.** Three points spanning two orders of magnitude cannot distinguish a jump from a steep smooth curve. Train or evaluate at 3B, 30B, 60B.",
-                      "**Check for a threshold in the loss.** Pretraining loss is smooth by construction; if the capability tracks loss smoothly under a continuous metric, there is nothing discontinuous to explain."
-                    ]
-                  },
-                  {
-                    "p": "**The reasonable prior**, given the published re-analyses, is that a large fraction of reported emergence is metric-driven — but not all of it, and the question is genuinely open. What is not open is that the *loss* scales smoothly; the debate is entirely about the map from loss to capability."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -30063,8 +24799,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -30567,111 +25302,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (pre-norm).** Give the gradient argument for pre-norm and explain why post-norm needs warmup."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Pre-norm:** $x_\\ell = x_{\\ell-1} + f_\\ell(\\text{LN}(x_{\\ell-1}))$, so"
-                  },
-                  {
-                    "tex": "x_L = x_0 + \\sum_\\ell f_\\ell(\\cdot), \\qquad \\frac{\\partial x_L}{\\partial x_0} = I + \\sum_\\ell\\frac{\\partial f_\\ell}{\\partial x_0}."
-                  },
-                  {
-                    "p": "The identity term is unconditional: no matter what the blocks do, a gradient path of gain exactly 1 exists from the loss to layer 1."
-                  },
-                  {
-                    "p": "**Post-norm:** $x_\\ell = \\text{LN}(x_{\\ell-1} + f_\\ell(x_{\\ell-1}))$, so"
-                  },
-                  {
-                    "tex": "\\frac{\\partial x_\\ell}{\\partial x_{\\ell-1}} = J^{\\text{LN}}\\Big(I + \\frac{\\partial f_\\ell}{\\partial x_{\\ell-1}}\\Big),"
-                  },
-                  {
-                    "p": "with a LayerNorm Jacobian (containing a $1/\\sigma$ factor) *on* the identity path. Over $L$ layers these multiply, and a product of $L$ factors that are not exactly 1 drifts exponentially — the same mechanism as the RNN's vanishing gradient."
-                  },
-                  {
-                    "p": "**Why warmup.** Early in training the gradient magnitudes across depth are badly imbalanced. Adam normalizes per coordinate, so a small gradient still yields a full-size step — a large move in a direction estimated from almost no signal. That pushes the model into a region where the LayerNorm statistics are wrong, and post-norm models frequently do not recover. Warmup keeps the steps small until the gradient estimates are meaningful."
-                  },
-                  {
-                    "p": "Pre-norm largely removes the imbalance, so it trains at 100+ layers without warmup — though warmup is still used, because Adam's second-moment estimate is unreliable early regardless of the architecture ([1.25](/module/?id=learning-rate-schedules) §3)."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (parameters and FLOPs).** A model has $L=48$, $d=6144$, $V=50{,}000$, SwiGLU. Give the parameter count and the FLOPs to train on 1.5T tokens."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "$d_{\\text{ff}} = \\frac83(6144) = 16{,}384$."
-                  },
-                  {
-                    "p": "**Per layer:** attention $4d^2 = 4(6144^2) = 150{,}994{,}944$; FFN $3dd_{\\text{ff}} = 3(6144)(16{,}384) = 301{,}989{,}888$. Total $452{,}984{,}832$."
-                  },
-                  {
-                    "p": "**Non-embedding:** $48\\times452{,}984{,}832 = 2.174\\times10^{10}$."
-                  },
-                  {
-                    "p": "**Embeddings (tied):** $50{,}000\\times6144 = 3.07\\times10^8$."
-                  },
-                  {
-                    "p": "**Total:** $\\approx 2.20\\times10^{10}$, so a **22B** model. (Check against the shortcut $12Ld^2 = 12(48)(6144^2) = 2.174\\times10^{10}$ ✓.)"
-                  },
-                  {
-                    "p": "**Training FLOPs:** using non-embedding $N = 2.174\\times10^{10}$,"
-                  },
-                  {
-                    "tex": "C = 6ND = 6(2.174\\times10^{10})(1.5\\times10^{12}) = 1.96\\times10^{23}\\text{ FLOPs}."
-                  },
-                  {
-                    "p": "**Wall clock:** at 400 TFLOP/s effective per accelerator, $1.96\\times10^{23}/4\\times10^{14} = 4.9\\times10^{8}$ seconds $= 5670$ GPU-days — about 6 days on 1024 accelerators."
-                  },
-                  {
-                    "p": "**Sanity check against Chinchilla:** the compute-optimal size for this budget is $\\sqrt{C/120} = 4.0\\times10^{10}$, i.e. a 40B model on 800B tokens. The 22B/1.5T choice is over-trained by roughly 2×, which is the normal modern trade for cheaper inference."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (gated FFN).** Derive the $2/3$ rule and explain what is being held constant. Why does LLaMA use 11,008 rather than 10,923?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**The derivation.** A plain FFN has two matrices, $W_1: d\\times d_{\\text{ff}}$ and $W_2: d_{\\text{ff}}\\times d$, so $2dd_{\\text{ff}}$ parameters. A gated FFN adds $W_3: d\\times d_{\\text{ff}}$, giving $3dd_{\\text{ff}}$."
-                  },
-                  {
-                    "p": "Holding **parameters** constant:"
-                  },
-                  {
-                    "tex": "3dd_{\\text{ff}}^{\\text{new}} = 2dd_{\\text{ff}}^{\\text{old}} \\;\\Longrightarrow\\; d_{\\text{ff}}^{\\text{new}} = \\tfrac23 d_{\\text{ff}}^{\\text{old}} ."
-                  },
-                  {
-                    "p": "With the conventional $d_{\\text{ff}}^{\\text{old}} = 4d$, the new width is $\\frac83d \\approx 2.67d$."
-                  },
-                  {
-                    "p": "**What is held constant** is the parameter count — and, to the same approximation, the FLOP count, since both scale as $dd_{\\text{ff}}$ times the number of matrices. That is what makes the comparison fair: SwiGLU at $\\frac83d$ beats a plain FFN at $4d$ *at equal cost*, which is a stronger claim than beating it at equal width."
-                  },
-                  {
-                    "p": "**Why 11,008 rather than 10,923.** At $d = 4096$, $\\frac83(4096) = 10{,}922.67$. GPU tensor cores operate on tiles (typically multiples of 64, 128, or 256), and a matrix dimension that is not a multiple of the tile size wastes a partial tile on every operation — for an awkward number the throughput loss can be 10–20%. Rounding to $11{,}008 = 43\\times256$ costs 0.8% more parameters and recovers all of it. The general rule: pick hidden dimensions that are multiples of 256, and accept the small parameter drift."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -30684,8 +25314,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -31089,96 +25718,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (MoE arithmetic).** An MoE has 8 experts with $k=2$, $d = 4096$, $d_{\\text{ff}} = 14336$, 32 layers, SwiGLU. Give total and active parameters, and say what dense model it should be compared against."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Per expert:** $3dd_{\\text{ff}} = 3(4096)(14{,}336) = 176{,}160{,}768$."
-                  },
-                  {
-                    "p": "**Attention per layer:** $4d^2 = 67{,}108{,}864$."
-                  },
-                  {
-                    "p": "**Per layer:** total $= 67.1\\text{M} + 8(176.2\\text{M}) = 1476.4$M; active $= 67.1\\text{M} + 2(176.2\\text{M}) = 419.4$M."
-                  },
-                  {
-                    "p": "**Across 32 layers:** total $= 47.2$B; active $= 13.4$B. (This is Mixtral 8×7B.)"
-                  },
-                  {
-                    "p": "**What to compare against.** Two baselines, and both are needed:"
-                  },
-                  {
-                    "list": [
-                      "**Dense 13B** is the *compute-matched* baseline. Beating it is the claim that MoE buys quality per FLOP.",
-                      "**Dense 47B** is the *memory-matched* ceiling. MoE should fall short of it, since it uses a fraction of its parameters per token."
-                    ]
-                  },
-                  {
-                    "p": "Reporting only one is the standard way these results are oversold. Empirically Mixtral lands close to a dense 30–40B on quality while costing 13B in compute and 47B in memory, which is the honest summary and is roughly consistent with the $\\sqrt{N_{\\text{active}}N_{\\text{total}}} = \\sqrt{13.4\\times47.2} = 25$B rule of thumb."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (load balancing).** Why does the router collapse without intervention, and why does the auxiliary loss use the product $f_iP_i$ rather than penalizing $f_i$ directly?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Why it collapses.** Routing is top-$k$ over a softmax, so the currently-best expert is chosen most often. That expert receives more gradient, improves faster, and becomes still more attractive — a positive feedback loop with nothing opposing it. Within a few thousand steps one or two experts take the majority of tokens and the rest remain near their initialization, occupying memory and contributing nothing."
-                  },
-                  {
-                    "p": "**Why not penalize $f_i$ directly.** $f_i$ is the *fraction of tokens routed to expert $i$* — a count, produced by a top-$k$ selection, which is a discrete operation with zero gradient almost everywhere. Adding $\\sum_i f_i^2$ to the loss would change the number reported and send no gradient to the router."
-                  },
-                  {
-                    "p": "**Why the product works.** $P_i = \\frac1n\\sum_t\\text{softmax}(W_gx_t)_i$ is a smooth function of the router weights. In $\\mathcal{L}_{\\text{aux}} = \\alpha E\\sum_i f_iP_i$, the count $f_i$ acts as a *coefficient* the optimizer cannot influence, and"
-                  },
-                  {
-                    "tex": "\\frac{\\partial\\mathcal{L}_{\\text{aux}}}{\\partial P_i} = \\alpha E f_i ,"
-                  },
-                  {
-                    "p": "so the downward pressure on expert $i$'s probability is proportional to how busy it already is. The gradient flows entirely through $P$, while $f$ supplies the imbalance signal — a general trick for getting a usable gradient out of a discrete statistic."
-                  },
-                  {
-                    "p": "The loss is minimized at $f_i = P_i = 1/E$ for all $i$, where it equals $\\alpha$; any imbalance raises it, since the sum $\\sum f_iP_i$ is minimized by uniformity under the constraints $\\sum f_i = \\sum P_i = 1$."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (when to use it).** For each deployment, say whether MoE is the right choice: (a) pretraining a frontier model on a large cluster; (b) serving on one 24 GB consumer GPU; (c) fine-tuning on 5,000 domain examples; (d) high-throughput batch inference in a datacentre."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**(a) Frontier pretraining → yes.** This is the case MoE was built for: compute is the binding constraint, memory and interconnect are abundant, and the 4× capacity-per-FLOP advantage translates directly into a better model for the same budget. Nearly every frontier lab uses it."
-                  },
-                  {
-                    "p": "**(b) One 24 GB consumer GPU → no.** You pay for all 47B parameters in memory (94 GB in bf16, ~24 GB in 4-bit if you are lucky) while using 13B of compute. A dense 13B model gives you the same speed at a quarter of the memory, and a dense 24B gives you better quality within the same budget. Memory, not compute, is the constraint here, and MoE optimizes the wrong one."
-                  },
-                  {
-                    "p": "**(c) Fine-tuning on 5,000 examples → probably not.** MoE models overfit more readily on small data — the effective capacity per token is high, and a narrow dataset can also destabilize the routing balance that the auxiliary loss maintained during pretraining. If you must, freeze the router, use LoRA on the shared attention rather than on the experts, and watch the per-expert counts."
-                  },
-                  {
-                    "p": "**(d) High-throughput batch inference → yes, with caveats.** Large batches amortize the all-to-all communication and keep every expert busy, so the FLOP saving is realized rather than theoretical. The caveats are that you need the memory for all experts, fast interconnect if they are sharded across devices, and enough batch size that the expert buffers fill — at small batch, expert utilization is poor and the advantage evaporates."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -31191,8 +25730,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -31614,118 +26152,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (KV cache).** A model has $L=32$, $h=32$, $d_k=128$, context 8192, fp16. Give the cache size per sequence under MHA and under GQA with 4 groups, and the maximum batch on an 80 GB GPU holding a 14 GB model."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**MHA:**"
-                  },
-                  {
-                    "tex": "2(32)(8192)(32)(128)(2) = 4.295\\times10^9 = 4.29\\text{ GB per sequence}."
-                  },
-                  {
-                    "p": "**GQA with $g=4$:**"
-                  },
-                  {
-                    "tex": "2(32)(8192)(4)(128)(2) = 0.537\\text{ GB} \\quad (8\\times\\text{ smaller})."
-                  },
-                  {
-                    "p": "**Maximum batch on 80 GB with 14 GB of weights**, allowing 6 GB for activations and workspace, leaves 60 GB:"
-                  },
-                  {
-                    "list": [
-                      "MHA: $60/4.29 = 13$ sequences.",
-                      "GQA-4: $60/0.537 = 111$ sequences."
-                    ]
-                  },
-                  {
-                    "p": "An 8.5× improvement in concurrency from one architectural choice, with no measurable quality cost at $g=4$–8. Note also that the cache scales linearly in context: at 32k context instead of 8k, the MHA model fits **3** sequences and the GQA model 27."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (variants).** Explain the difference between MHA, MQA, GQA, and MLA in terms of what is shared, and say why MLA can match MHA's quality when MQA cannot."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "table": {
-                      "head": [
-                        "",
-                        "what each query head reads",
-                        "cached per token per layer"
-                      ],
-                      "rows": [
-                        [
-                          "**MHA**",
-                          "its own $K^{(i)}, V^{(i)}$",
-                          "$2hd_k$"
-                        ],
-                        [
-                          "**MQA**",
-                          "one shared $K, V$ for all heads",
-                          "$2d_k$"
-                        ],
-                        [
-                          "**GQA**",
-                          "its group's $K^{(g)}, V^{(g)}$",
-                          "$2gd_k$"
-                        ],
-                        [
-                          "**MLA**",
-                          "its own $K^{(i)}, V^{(i)}$, *reconstructed* from a shared latent $c$",
-                          "$d_c$"
-                        ]
-                      ]
-                    }
-                  },
-                  {
-                    "p": "**Why MQA loses quality.** Different heads exist to retrieve different things — one tracks the previous token, another the syntactic head, another a matching bracket. Retrieval requires a key space shaped for what you are looking for. Forcing all 64 heads to search the *same* key space removes exactly that specialization, and the loss is measurable on tasks requiring several simultaneous relations."
-                  },
-                  {
-                    "p": "**Why MLA does not.** The compression is on the *storage*, not on the head structure. Each head still has its own up-projection $W^{UK}_i$, so it still sees its own key space; that space is simply reconstructed from a shared $d_c$-dimensional summary rather than stored explicitly. As long as $d_c$ is large enough to retain what the heads collectively need, no head loses its specialization — and empirically $d_c$ around $4d_k$ suffices."
-                  },
-                  {
-                    "p": "**The catch:** MLA's up-projections must be absorbable into the query and output matrices to avoid decompressing at inference, and RoPE breaks that absorption, so MLA carries a small set of decoupled RoPE dimensions outside the compression. That complication is the price of the memory saving, and it is why MLA is harder to retrofit than GQA."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (prefill and decode).** Why is prefill compute-bound and decode memory-bound? What follows for how you should batch and for speculative decoding?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Prefill** processes $n$ prompt tokens at once. Every weight matrix is applied to an $n\\times d$ activation, so each byte of weight read does $O(n)$ arithmetic — high arithmetic intensity, and for $n$ in the thousands it comfortably exceeds the hardware's FLOP-per-byte ratio (~150 on an A100). Compute-bound, high utilization."
-                  },
-                  {
-                    "p": "**Decode** processes one token. Every weight matrix is applied to a $1\\times d$ vector, so each byte of weight read does $O(1)$ arithmetic — intensity near 1, far below the hardware ratio. The GPU spends nearly all its time waiting for the 140 GB of weights and the multi-gigabyte cache to arrive. Memory-bound, utilization of a few percent."
-                  },
-                  {
-                    "p": "**Consequences for batching.** In decode, the weights are read once per *step* regardless of batch size, so batching $b$ sequences divides the per-token weight-read cost by $b$ at almost no extra time. Throughput therefore scales nearly linearly in batch size until the caches exhaust memory — which is exactly why cache size determines throughput, and why GQA and MLA matter so much."
-                  },
-                  {
-                    "p": "**Consequences for speculative decoding.** A small draft model proposes $k$ tokens; the large model verifies all $k$ in a single forward pass. That pass is prefill-shaped (many tokens at once), so it costs barely more than a single decode step, which was memory-bound anyway. If the draft is right most of the time, you get $k$ tokens for roughly the price of one — a 2–3× speedup with *identical* output distribution, since rejected tokens are resampled correctly. It works precisely because decode had spare compute and no spare bandwidth."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -31738,8 +26164,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -32148,101 +26573,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (online softmax).** Prove that the incremental update produces exactly the same result as a single global softmax, and explain what property of softmax makes it work."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**The property: shift invariance.** $\\operatorname{softmax}(z)_i = \\frac{e^{z_i}}{\\sum_j e^{z_j}} = \\frac{e^{z_i-c}}{\\sum_j e^{z_j-c}}$ for any constant $c$, since $e^{-c}$ cancels between numerator and denominator."
-                  },
-                  {
-                    "p": "**The update.** Suppose after some blocks we hold $m$ (the maximum so far), $\\ell = \\sum_{j\\le t}e^{z_j-m}$, and $O = \\sum_{j\\le t}e^{z_j-m}v_j$. A new block arrives with maximum $m^{\\text{new}}$; let $m' = \\max(m, m^{\\text{new}})$."
-                  },
-                  {
-                    "p": "For the old terms, $e^{z_j-m'} = e^{m-m'}e^{z_j-m}$, so multiplying $\\ell$ and $O$ by $e^{m-m'}$ converts every accumulated term from \"normalized against $m$\" to \"normalized against $m'$\" — exactly, with no error. The new block's terms are computed directly as $e^{z_j-m'}$."
-                  },
-                  {
-                    "p": "Hence after the update, $\\ell' = \\sum_{j\\le t'}e^{z_j-m'}$ and $O' = \\sum_{j\\le t'}e^{z_j-m'}v_j$ over *all* terms seen so far, which is the invariant. At the end, $O/\\ell = \\frac{\\sum_j e^{z_j-m}v_j}{\\sum_j e^{z_j-m}} = \\sum_j\\operatorname{softmax}(z)_jv_j$ ✓. $\\blacksquare$"
-                  },
-                  {
-                    "p": "**Why the maximum is tracked at all:** numerical stability. Without subtracting a maximum, $e^{z}$ overflows for $z \\gtrsim 88$ in fp32 and $\\gtrsim 11$ in fp16 — and attention logits routinely reach those ranges. The algorithm is exact in real arithmetic and *stable* in floating point, which is what makes it usable."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (memory-bound).** Compute the arithmetic intensity of standard attention's softmax step and of its $QK^\\top$ step at $n=4096$, $d=128$. Which limits the kernel, and what follows?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**$QK^\\top$:** $2n^2d = 2(4096^2)(128) = 4.3\\times10^9$ FLOPs, moving $2nd + n^2$ elements $= 2(4096)(128) + 4096^2 = 1.78\\times10^7$ elements $= 3.6\\times10^7$ bytes in fp16."
-                  },
-                  {
-                    "tex": "\\text{intensity} = \\frac{4.3\\times10^9}{3.6\\times10^7} = 119 \\text{ FLOP/byte}."
-                  },
-                  {
-                    "p": "Just below the A100's ~150 ratio — borderline, and fine."
-                  },
-                  {
-                    "p": "**Softmax:** roughly $5n^2$ FLOPs (max, subtract, exp, sum, divide) $= 8.4\\times10^7$, moving $2n^2$ elements (read and write) $= 3.4\\times10^7$ bytes."
-                  },
-                  {
-                    "tex": "\\text{intensity} = \\frac{8.4\\times10^7}{3.4\\times10^7} = 2.5 \\text{ FLOP/byte}."
-                  },
-                  {
-                    "p": "**Sixty times below the hardware ratio** — severely memory-bound."
-                  },
-                  {
-                    "p": "**What limits the kernel:** the softmax, and more generally the round trips between the three stages. The matmuls are efficient; the elementwise work between them is where the time goes."
-                  },
-                  {
-                    "p": "**What follows:** fuse the stages so the intermediate never reaches HBM. That is precisely FlashAttention, and it is also the general recipe for GPU optimization — elementwise operations on large tensors are almost always memory-bound, so the win comes from doing several of them in one pass rather than from doing fewer of them."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (exact versus approximate).** Why does it matter that FlashAttention is exact, and what should you check when reading a paper claiming a faster attention mechanism?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Why exactness matters.** An exact method needs only a correctness argument: does it compute the same function? If yes, adopt it unconditionally — there is nothing to trade off, no task on which it might be worse, no hyperparameter governing the approximation quality. FlashAttention is in this category, which is why it went from paper to universal default in about a year."
-                  },
-                  {
-                    "p": "An approximate method needs an accuracy argument, and that argument is task-dependent, length-dependent, and often fails to hold on the tasks that motivated long context in the first place (precise retrieval from far away is exactly what low-rank and sparse approximations lose)."
-                  },
-                  {
-                    "p": "**What to check in a paper:**"
-                  },
-                  {
-                    "olist": [
-                      "**Is it exact or approximate?** If approximate, every speed claim must be paired with a quality claim on a task that stresses what the approximation discards.",
-                      "**What is the baseline?** Comparisons against naive PyTorch attention were common and are close to meaningless post-2022 — FlashAttention alone gives 2–4× without approximating. The relevant baseline is the best exact implementation.",
-                      "**At what sequence length?** Sub-quadratic methods win asymptotically and lose at moderate $n$, because their constants are worse. A crossover at $n = 16{,}000$ means the method is irrelevant for most deployments.",
-                      "**Is the quality evaluation sensitive?** Perplexity on generic text is forgiving; needle-in-a-haystack retrieval and long-context reasoning are not, and a method that preserves the first while destroying the second is common."
-                    ]
-                  },
-                  {
-                    "p": "The honest summary of the period is that exact-but-better-implemented beat approximate-but-asymptotically-cheaper across the board, and that the approximations that survived did so by changing the architecture ([4.10](/module/?id=state-space-models)) rather than by approximating attention."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -32255,8 +26585,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -32735,97 +27064,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (RoPE).** Derive the relative-position property of RoPE and explain why it extrapolates better than a learned absolute embedding."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**The derivation.** RoPE applies a rotation $R_{\\Theta,m}$ to the query at position $m$ and $R_{\\Theta,n}$ to the key at position $n$. Rotation matrices satisfy $R_a^\\top R_b = R_{b-a}$, so"
-                  },
-                  {
-                    "tex": "\\tilde q_m^\\top\\tilde k_n = (R_mq)^\\top(R_nk) = q^\\top R_m^\\top R_n k = q^\\top R_{n-m}k ."
-                  },
-                  {
-                    "p": "The score depends on $n-m$ alone: absolute positions cancel exactly. Nothing was learned or approximated — it is a property of rotations."
-                  },
-                  {
-                    "p": "**Why it extrapolates better than learned absolute embeddings.** A learned absolute embedding has one trainable vector per position index. At position 5000, when the model was trained to 4096, there simply *is no vector* — the table has no entry, and no amount of inference-time cleverness creates one."
-                  },
-                  {
-                    "p": "RoPE is a fixed function of position, defined for every real number, so a rotation at position 5000 is computable. It is still out of distribution — the model has never seen those angle combinations, particularly in the low-frequency dimensions — which is why naive extrapolation fails. But the failure is one of distribution rather than definition, and it can therefore be repaired by *remapping* the positions (interpolation, NTK scaling) into the range the model knows. That repair has no analogue for a lookup table."
-                  },
-                  {
-                    "p": "Two further advantages: RoPE adds no parameters, and it injects position into the score rather than into the token representation, so the value vectors stay purely content-carrying."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (extending context).** A model trained at 4096 must handle 32768. Compare position interpolation and NTK-aware scaling, and say what you would evaluate."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "Scale factor $s = 8$."
-                  },
-                  {
-                    "p": "**Position interpolation:** multiply every position by $1/8$, so position 32000 is treated as 4000. Every angle lands in the trained range, so nothing is out of distribution. The cost is that *all* dimensions are compressed equally, including the high-frequency ones that resolve adjacent tokens — the relative rotation between neighbouring positions falls by 8×, degrading local discrimination. Needs a few hundred steps of fine-tuning at the new length to recover."
-                  },
-                  {
-                    "p": "**NTK-aware scaling:** raise the RoPE base by $s^{d/(d-2)} \\approx 8$, which slows the low-frequency dimensions substantially and the high-frequency ones barely at all. Local resolution is preserved, global range is extended. Often works with no fine-tuning, which is its main practical advantage."
-                  },
-                  {
-                    "p": "**YaRN** does better than either by making the choice per dimension explicitly — interpolate dimensions that complete less than one rotation in the trained window, leave dimensions completing many rotations alone, ramp between — and adding a logit temperature correction. At $s=8$ it is clearly the right choice."
-                  },
-                  {
-                    "p": "**What to evaluate:**"
-                  },
-                  {
-                    "olist": [
-                      "**Short-context quality must not regress.** Perplexity at 2k before and after; PI typically costs a few percent and YaRN close to nothing.",
-                      "**Needle-in-a-haystack across depth and length.** The essential test: place a fact at 10 depths across 5 lengths and measure retrieval. A model can have excellent long-context perplexity and retrieve nothing from the middle.",
-                      "**Multi-hop long-context reasoning** (RULER, LongBench), which needle tests do not cover."
-                    ]
-                  },
-                  {
-                    "p": "And expect the **effective** context to be shorter than the nominal one: an 8× extension that retrieves reliably to 20k rather than 32k is a normal and honest outcome."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (choosing an encoding).** For each, choose sinusoidal, learned absolute, ALiBi, or RoPE, and justify: (a) a new LLM to be trained at 8k and later extended; (b) an encoder for fixed 512-token inputs; (c) a model that must work at lengths far beyond training with no fine-tuning; (d) a model where precise long-range retrieval is the point."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**(a) New LLM, extend later → RoPE, with a large base.** RoPE gives exact relative position and has a well-developed set of extension methods (PI, NTK, YaRN) that no other encoding does. Choosing a base of $5\\times10^5$ or $10^6$ from the start lengthens every wavelength and makes the later extension much easier — this is what current models do."
-                  },
-                  {
-                    "p": "**(b) Fixed 512-token encoder → learned absolute** is perfectly adequate. Extrapolation is irrelevant when the length is fixed, the parameter cost ($512d$) is negligible, and learned embeddings fit the training distribution slightly better than any fixed function. This is what BERT does and there is no reason to change it."
-                  },
-                  {
-                    "p": "**(c) Far beyond training, no fine-tuning → ALiBi.** Its penalty is a fixed function of distance with no learned component, so a model trained at 1024 runs at 4096 with graceful degradation and zero adaptation. RoPE with NTK scaling is competitive here and needs a scaling factor chosen in advance; ALiBi needs nothing."
-                  },
-                  {
-                    "p": "**(d) Precise long-range retrieval → RoPE**, and specifically *not* ALiBi. ALiBi's linear penalty $-m|i-j|$ downweights distant tokens **regardless of relevance**, which is a recency prior baked into the architecture. That is fine for language modelling, where relevant context is usually near, and directly harmful for needle-in-a-haystack retrieval, where the relevant token may be 30,000 positions back and must outscore everything nearer. RoPE imposes no distance prior, so a sufficiently good match can win from any distance."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -32838,8 +27076,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -33233,98 +27470,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (sliding window).** A model has $L = 32$ layers and a causal window of $w = 4096$. Give the receptive field, the cost saving at $n = 32{,}768$, and say what the receptive-field number does not tell you."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Receptive field:** $L\\cdot w = 32\\times4096 = 131{,}072$ tokens. Each layer extends the reach by one window, exactly as stacked convolutions do."
-                  },
-                  {
-                    "p": "**Cost:** dense attention is $n^2 = 1.07\\times10^9$ score entries; the window is $nw = 1.34\\times10^8$, an **8× saving** at this length. The saving grows linearly with $n$ — 32× at 131k — and disappears entirely for $n \\le w$, where the window is a no-op with extra bookkeeping."
-                  },
-                  {
-                    "p": "**What it does not tell you:** whether information actually survives the trip. Every hop is a softmax-weighted average over 4096 positions, so a specific value from 100k tokens back arrives after 32 rounds of averaging, attenuated to the point of being unrecoverable. The receptive field is a statement about *connectivity*, not about *fidelity*."
-                  },
-                  {
-                    "p": "The empirical consequence: sliding-window models match full attention on perplexity (where nearby context dominates) and fall well short on needle-in-a-haystack retrieval. Always measure the second — the first will not reveal the problem."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (attention sinks).** What is an attention sink, why does it exist, and what are the three practical consequences?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**What.** In a trained transformer, a large fraction of every head's attention mass goes to the first token — often 30–60%, sometimes over 70% — regardless of that token's content and regardless of the query."
-                  },
-                  {
-                    "p": "**Why.** Softmax rows sum to 1 by construction, so a head cannot output \"I have nothing to retrieve\". It must place its mass somewhere. The first token is visible from every position under a causal mask, making it the natural dump, and the model learns to give it a near-zero *value* vector so that attending to it contributes almost nothing to the output. The sink is how \"do nothing\" is expressed in an architecture with no way to express it directly."
-                  },
-                  {
-                    "p": "**Three consequences:**"
-                  },
-                  {
-                    "olist": [
-                      "**Cache eviction must keep the sinks.** Drop the first tokens and the parked mass is redistributed over real content, corrupting every head that intended to abstain. StreamingLLM's fix — keep 4 sink tokens plus a sliding window — restores quality over millions of tokens for 0.4% of the cache.",
-                      "**Quantization must handle the outliers.** The sink token's keys and values have unusually large magnitudes, so a per-tensor scale chosen to accommodate them destroys the precision of everything else. LLM.int8() and SmoothQuant handle these channels separately for exactly this reason.",
-                      "**The architecture can be fixed directly.** Add a learnable constant to the softmax denominator — an explicit \"no-op\" option — so a head can abstain without commandeering a token. Models trained this way show no sink, and their activations quantize more cleanly."
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (induction heads).** Describe the induction-head circuit and explain why it is evidence about in-context learning."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**The circuit.** An induction head implements: given `[A][B] ... [A]`, predict `[B]`. It requires two heads in different layers:"
-                  },
-                  {
-                    "olist": [
-                      "A **previous-token head** in an early layer, at each position $t$, attends to position $t-1$ and writes information about that earlier token into position $t$'s residual stream. Position $t$ is now tagged with \"I was preceded by $X$\".",
-                      "An **induction head** in a later layer, sitting at the second occurrence of `[A]`, constructs a query that matches the tag \"preceded by A\", finds the earlier position carrying that tag — which is the position holding `[B]` — and copies its value into the output."
-                    ]
-                  },
-                  {
-                    "p": "Neither head alone does anything useful; the composition is the mechanism, and it is visible in the weights as a specific path through the residual stream (a \"K-composition\" between the two heads)."
-                  },
-                  {
-                    "p": "**Why it is evidence about in-context learning.** Three observations together:"
-                  },
-                  {
-                    "olist": [
-                      "**Abrupt formation.** Induction heads appear over a narrow window of training steps, not gradually.",
-                      "**A coincident loss bump.** The formation is visible as a small, reproducible bump in the training loss curve.",
-                      "**Simultaneous capability onset.** In-context learning ability — measured on real few-shot tasks, not on the synthetic probe — appears at *the same* step."
-                    ]
-                  },
-                  {
-                    "p": "Plus a causal test: ablating the induction heads removes in-context learning, and the effect is far larger than ablating comparable numbers of other heads."
-                  },
-                  {
-                    "p": "The claim is well supported for small models and weaker for large ones, where in-context learning is presumably supported by many mechanisms. But it remains one of the few cases where an emergent capability has an identified circuit, a training-time signature, and an ablation that confirms it — which is why it is the standard reference point for mechanistic interpretability."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -33337,8 +27482,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -34114,229 +28258,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (entropy).** Compute the entropy in bits of $(0.5, 0.25, 0.15, 0.10)$. What is the maximum possible for 4 outcomes, and what does the gap mean?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "tex": "H = -[0.5\\log_20.5 + 0.25\\log_20.25 + 0.15\\log_20.15 + 0.10\\log_20.10]"
-                  },
-                  {
-                    "tex": "= 0.5(1) + 0.25(2) + 0.15(2.7370) + 0.10(3.3219)"
-                  },
-                  {
-                    "tex": "= 0.5 + 0.5 + 0.4105 + 0.3322 = 1.7427 \\text{ bits}."
-                  },
-                  {
-                    "p": "**Maximum** for 4 outcomes is $\\log_24 = 2$ bits, at the uniform distribution."
-                  },
-                  {
-                    "p": "**The gap** is $2 - 1.7427 = 0.2573$ bits, which is exactly $D_{\\text{KL}}(p\\Vert\\text{uniform})$:"
-                  },
-                  {
-                    "tex": "D_{\\text{KL}}(p\\Vert u) = \\sum_ip_i\\log_2\\frac{p_i}{1/4} = \\log_24 - H(p) = 2 - 1.7427 = 0.2573 ."
-                  },
-                  {
-                    "p": "**Meaning:** you can encode this source in 1.74 bits per symbol on average instead of 2, a 13% saving, purely by exploiting the non-uniformity. The gap is the amount of *structure* in the distribution — how far it is from telling you nothing."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (KL asymmetry).** $p = (0.9, 0.1)$, $q = (0.5, 0.5)$. Compute both KL directions in bits and explain the difference."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "tex": "D_{\\text{KL}}(p\\Vert q) = 0.9\\log_2\\frac{0.9}{0.5} + 0.1\\log_2\\frac{0.1}{0.5} = 0.9(0.8480) + 0.1(-2.3219)"
-                  },
-                  {
-                    "tex": "= 0.7632 - 0.2322 = 0.5310 \\text{ bits}."
-                  },
-                  {
-                    "tex": "D_{\\text{KL}}(q\\Vert p) = 0.5\\log_2\\frac{0.5}{0.9} + 0.5\\log_2\\frac{0.5}{0.1} = 0.5(-0.8480) + 0.5(2.3219)"
-                  },
-                  {
-                    "tex": "= -0.4240 + 1.1610 = 0.7370 \\text{ bits}."
-                  },
-                  {
-                    "p": "**$0.531 \\ne 0.737$.** The reverse direction is 39% larger."
-                  },
-                  {
-                    "p": "**Why.** Each direction weights by its *first* argument. In $D(p\\Vert q)$, the heavily-weighted term is the one where $p = 0.9$, and there $q = 0.5$ is only modestly wrong. In $D(q\\Vert p)$, the two terms are weighted equally, and the term where $q=0.5$ meets $p=0.1$ is badly wrong ($\\log_2 5 = 2.32$ bits) with a full half-weight."
-                  },
-                  {
-                    "p": "**Generally:** forward KL punishes the model for missing mass the data has (mode-covering); reverse KL punishes it for claiming mass the data lacks (mode-seeking). Here $q$ claims 0.5 where $p$ has 0.1, which reverse KL sees clearly and forward KL largely does not."
-                  },
-                  {
-                    "p": "**Note also** that $D(p\\Vert q)$ would be **infinite** if $q$ had a zero anywhere $p$ does not — the practical failure mode, and the reason for smoothing."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (mutual information).** Joint distribution $P(X{=}0,Y{=}0)=0.3$, $P(0,1)=0.2$, $P(1,0)=0.2$, $P(1,1)=0.3$. Compute $I(X;Y)$ three ways."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Marginals:** $p(X) = (0.5, 0.5)$, $p(Y) = (0.5, 0.5)$, so $H(X)=H(Y)=1$ bit."
-                  },
-                  {
-                    "p": "**Method 1 — via joint entropy.**"
-                  },
-                  {
-                    "tex": "H(X,Y) = -[2(0.3\\log_20.3) + 2(0.2\\log_20.2)] = 2(0.3)(1.7370)+2(0.2)(2.3219)"
-                  },
-                  {
-                    "tex": "= 1.0422 + 0.9288 = 1.9710 \\text{ bits}."
-                  },
-                  {
-                    "tex": "I = H(X)+H(Y)-H(X,Y) = 1+1-1.9710 = 0.0290 \\text{ bits}."
-                  },
-                  {
-                    "p": "**Method 2 — the KL form.**"
-                  },
-                  {
-                    "tex": "I = 2\\left[0.3\\log_2\\frac{0.3}{0.25}\\right] + 2\\left[0.2\\log_2\\frac{0.2}{0.25}\\right] = 2(0.3)(0.2630) + 2(0.2)(-0.3219)"
-                  },
-                  {
-                    "tex": "= 0.1578 - 0.1288 = 0.0290 \\text{ bits} \\ \\checkmark"
-                  },
-                  {
-                    "p": "**Method 3 — via conditional entropy.** $H(Y\\mid X) = H(X,Y)-H(X) = 1.9710 - 1 = 0.9710$, and"
-                  },
-                  {
-                    "tex": "I = H(Y) - H(Y\\mid X) = 1 - 0.9710 = 0.0290 \\text{ bits} \\ \\checkmark"
-                  },
-                  {
-                    "p": "**Interpretation.** Only 0.029 bits — the variables are nearly independent. Knowing $X$ shifts $P(Y{=}0)$ from 0.5 to 0.6, a weak association. Check: $H_b(0.4) = 0.9710$ exactly matches $H(Y\\mid X)$ ✓."
-                  },
-                  {
-                    "p": "Compare the worked example's table (0.4/0.1 split), which gave $I = 0.278$ bits from a 0.8/0.2 conditional. Mutual information is very sensitive near independence — a shift from 0.5 to 0.6 buys 0.029 bits, while 0.5 to 0.8 buys 0.278, nearly ten times more for three times the shift."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 4 (cross-entropy loss).** Why is cross-entropy preferred to squared error for classification? Give the gradient argument."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Three converging justifications** for cross-entropy: it is the maximum-likelihood objective, it equals $D_{\\text{KL}}(p_{\\text{data}}\\Vert p_{\\text{model}})$ up to the constant $H(p_{\\text{data}})$, and it is the expected code length for transmitting the labels under the model's code."
-                  },
-                  {
-                    "p": "**The decisive one is the gradient.** For binary classification with logit $z$ and $p = \\sigma(z)$:"
-                  },
-                  {
-                    "p": "*Cross-entropy:* $\\mathcal{L} = -[y\\log p + (1-y)\\log(1-p)]$, and"
-                  },
-                  {
-                    "tex": "\\frac{\\partial\\mathcal{L}}{\\partial z} = p - y ."
-                  },
-                  {
-                    "p": "Large when the model is confidently wrong: predicting $p=0.99$ when $y=0$ gives a gradient of $0.99$."
-                  },
-                  {
-                    "p": "*Squared error:* $\\mathcal{L} = (p-y)^2$, and"
-                  },
-                  {
-                    "tex": "\\frac{\\partial\\mathcal{L}}{\\partial z} = 2(p-y)\\,\\sigma'(z) = 2(p-y)p(1-p)."
-                  },
-                  {
-                    "p": "Predicting $p=0.99$ when $y=0$ gives $2(0.99)(0.99)(0.01) = 0.0196$ — **fifty times smaller**, precisely when the error is largest."
-                  },
-                  {
-                    "p": "**Why this matters.** The $\\sigma'$ factor vanishes at both saturated ends, so a confidently wrong unit produces almost no gradient and cannot correct itself. Training stalls in exactly the situation you most need it to move. Cross-entropy's $\\log$ cancels the sigmoid's $p(1-p)$ ([1.7](/module/?id=matrix-calculus) §8), leaving a clean error signal."
-                  },
-                  {
-                    "p": "There is a second reason: squared error on probabilities implies Gaussian noise on a bounded quantity, which is the wrong likelihood. The Bernoulli likelihood *is* cross-entropy."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 5 (data-processing inequality).** State the DPI and explain why representation learning is still worthwhile given it."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Statement.** If $X\\to Y\\to Z$ is a Markov chain, then $I(X;Z)\\le I(X;Y)$."
-                  },
-                  {
-                    "p": "**Proof.** Expand $I(X;Y,Z)$ two ways with the chain rule:"
-                  },
-                  {
-                    "tex": "I(X;Y) + I(X;Z\\mid Y) = I(X;Z) + I(X;Y\\mid Z)."
-                  },
-                  {
-                    "p": "The Markov property makes $I(X;Z\\mid Y)=0$, and $I(X;Y\\mid Z)\\ge0$, so $I(X;Y)\\ge I(X;Z)$. $\\blacksquare$"
-                  },
-                  {
-                    "p": "**Consequence.** Every layer of a network can only lose information about the input. A learned representation $z = f(x)$ satisfies $I(z;y)\\le I(x;y)$ — features can never be more informative about the label than the raw input was."
-                  },
-                  {
-                    "p": "**Why representation learning still works.** The DPI is about *how much* information is present, not about *how accessible* it is. Raw pixels contain everything, but no linear classifier can read a digit from them. A good representation:"
-                  },
-                  {
-                    "olist": [
-                      "**Discards nuisance** information (lighting, position, background), which the DPI permits — the discarded bits were not about $y$.",
-                      "**Reorganizes** the remaining information so a simple decoder can use it. Information content is unchanged; *linear* accessibility is transformed.",
-                      "**Structures** the space so distances and directions are meaningful."
-                    ]
-                  },
-                  {
-                    "p": "The relevant quantity is not $I(z;y)$ but something like \"$I(z;y)$ extractable by a model of bounded complexity\" — which is exactly what a linear probe measures ([2.15](/module/?id=autoencoders) §8). Information theory bounds what is there; representation learning is about what is reachable."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 6 (compression).** A model achieves 2.5 nats per token with 4 bytes per token on average. Compute bits per byte and the compression ratio. How does it compare to gzip?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "tex": "\\text{bits per token} = \\frac{2.5}{\\ln 2} = \\frac{2.5}{0.693147} = 3.6067 ."
-                  },
-                  {
-                    "tex": "\\text{BPB} = \\frac{3.6067}{4} = 0.9017 \\text{ bits per byte}."
-                  },
-                  {
-                    "tex": "\\text{Compression ratio} = \\frac{8}{0.9017} = 8.87\\times ."
-                  },
-                  {
-                    "p": "**Comparison.** gzip achieves roughly 2.5 bits per byte on English ($3.2\\times$); this model is $2.8\\times$ better. Shannon's estimate of English entropy is 1.0–1.3 bits per character, so at 0.90 the model is below it."
-                  },
-                  {
-                    "p": "**Is that a contradiction?** No. Shannon's figure came from human prediction experiments with limited context, and it is an estimate of a quantity that depends on how much context you condition on. A model using thousands of tokens of context has strictly more to work with, so it can legitimately go lower."
-                  },
-                  {
-                    "p": "**Why BPB rather than perplexity.** Perplexity depends on the tokenizer — a character-level model has much lower per-token perplexity than a word-level one with no implication about quality ([3.1](/module/?id=tokenization) §2). Bits per *byte* normalizes by the actual data, so it is comparable across tokenizations and even across modalities. It is also directly meaningful: it is what an arithmetic coder using this model would actually achieve."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -34349,8 +28270,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -34901,84 +28821,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (taxonomy).** For each requirement, name the families that satisfy it and the ones that do not: (a) score whether a new image is anomalous; (b) generate at 30 frames per second; (c) interpolate smoothly between two real images; (d) compress data losslessly."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**(a) Anomaly scoring → needs a density.** Autoregressive models and flows give exact $p(x)$; diffusion gives a bound (or an exact likelihood via the probability-flow ODE); VAEs give a lower bound, which is usable but conservative. **GANs cannot do this at all** — they define only a sampler, with no density to evaluate. (A caveat worth knowing: deep likelihood models notoriously assign *higher* likelihood to some out-of-distribution data than to in-distribution data, so a density alone is not a reliable anomaly detector.)"
-                  },
-                  {
-                    "p": "**(b) 30 fps → needs one forward pass.** GANs, VAEs, and flows qualify. Diffusion does not at 50+ steps, though distilled and consistency models reach 1–4 steps and now do. Autoregressive models are hopeless for images."
-                  },
-                  {
-                    "p": "**(c) Smooth interpolation → needs latents with a meaningful geometry.** VAEs (the KL term is exactly what makes the space navigable), flows (invertible, so any real image has an exact latent), and diffusion (via DDIM inversion). GANs have latents but no encoder, so interpolating between *real* images requires solving an inversion problem first. Autoregressive models have no latent space at all."
-                  },
-                  {
-                    "p": "**(d) Lossless compression → needs an exact density.** Autoregressive models and flows, paired with arithmetic coding: the code length is $-\\log_2p(x)$ bits, so a better likelihood is literally a better compressor. A bound is not enough — coding against a lower bound on the density does not decode correctly."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (blurriness).** Give three distinct reasons VAE samples are blurry and a fix for each."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**1. The Gaussian likelihood.** $\\log p(x\\mid z) \\propto -\\lVert x - \\hat x\\rVert^2$, whose optimum is the *conditional mean* of all images consistent with $z$. The average of several sharp plausible images is a blurry one. *Fix:* replace the pixel-space Gaussian with a perceptual loss (LPIPS) or an adversarial one (VAE-GAN), so the decoder is rewarded for looking right rather than for being close in $\\ell_2$."
-                  },
-                  {
-                    "p": "**2. Forward KL is mode-covering.** Maximum likelihood is $\\arg\\min D_{\\text{KL}}(p_{\\text{data}}\\Vert p_\\theta)$, which is infinitely penalized wherever the data has mass and the model has none. So the model spreads out to cover everything, including the empty regions between modes — from which it then samples. *Fix:* a mode-seeking objective (adversarial), or a latent expressive enough that each mode gets its own region."
-                  },
-                  {
-                    "p": "**3. The bound is loose.** $\\log p(x) = \\text{ELBO} + D_{\\text{KL}}(q_\\phi\\Vert p(z\\mid x))$, so optimizing the ELBO optimizes the likelihood *minus* the posterior approximation error. A diagonal Gaussian $q$ cannot match a complicated true posterior, and the gap is not being reduced. *Fix:* a richer posterior — normalizing flows applied to $q$, or importance-weighted bounds (IWAE) which tighten as $k$ grows."
-                  },
-                  {
-                    "p": "**The combined fix that actually won:** VQ-VAE. A discrete latent removes the Gaussian posterior entirely (no KL gap of that kind), the decoder is trained with perceptual and adversarial losses (no pixel Gaussian), and a powerful autoregressive or diffusion prior over the codes handles the distribution (no mode-covering blur). Every current image generator is built this way."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (evaluation).** Model A has FID 8.2, model B has FID 8.4. What can you conclude, and what would you check before preferring A?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Almost nothing from the FID numbers alone.** A 0.2 difference is within the run-to-run variance of FID for most training setups, and it is far smaller than the biases introduced by the checks below."
-                  },
-                  {
-                    "p": "**What to check, in order:**"
-                  },
-                  {
-                    "olist": [
-                      "**Sample count.** FID is systematically biased upward at small $n$. If A used 50k samples and B used 10k, B's 8.4 may correspond to a better model. Both numbers are meaningless without $n$.",
-                      "**Reference statistics.** FID is computed against a set of real images; using the training set, a held-out set, or a different resolution gives different numbers. They must match.",
-                      "**Precision and recall.** Compute them separately. A could have FID 8.2 with precision 0.95 / recall 0.25 (mode-collapsed and beautiful) while B has 0.75 / 0.70 (broad and honest). These are very different models and FID does not distinguish them.",
-                      "**Memorization.** Nearest-neighbour distance from generated samples to the training set. A model that has memorized scores excellently on every distributional metric and is worthless — and legally hazardous.",
-                      "**Human evaluation**, on a task that matters. FID correlates with human judgement only moderately, and the correlation is weakest exactly in the low-FID regime where models are being compared."
-                    ]
-                  },
-                  {
-                    "p": "**The honest conclusion:** A and B are indistinguishable on the evidence given, and the decision should be made on precision/recall, memorization, sampling cost, and human preference."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -34991,8 +28833,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -35424,112 +29265,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (optimal discriminator).** Derive $D^\\ast(x)$ and show the generator minimizes JSD. What is the value of the objective at the optimum?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Optimal discriminator.** Write"
-                  },
-                  {
-                    "tex": "V = \\int_x\\Big[p_{\\text{data}}(x)\\log D(x) + p_g(x)\\log(1-D(x))\\Big]dx"
-                  },
-                  {
-                    "p": "and maximize the integrand pointwise. With $a = p_{\\text{data}}(x)$, $b = p_g(x)$, the function $a\\log y + b\\log(1-y)$ has derivative $\\frac ay - \\frac{b}{1-y}$, which vanishes at $y = \\frac{a}{a+b}$; the second derivative $-\\frac{a}{y^2}-\\frac{b}{(1-y)^2}$ is negative, so it is a maximum. Hence"
-                  },
-                  {
-                    "tex": "D^\\ast(x) = \\frac{p_{\\text{data}}(x)}{p_{\\text{data}}(x)+p_g(x)} ."
-                  },
-                  {
-                    "p": "**Substituting back.** Let $m = \\frac12(p_{\\text{data}}+p_g)$. Then"
-                  },
-                  {
-                    "tex": "V(D^\\ast, G) = \\mathbb{E}_{p_{\\text{data}}}\\Big[\\log\\frac{p_{\\text{data}}}{2m}\\Big] + \\mathbb{E}_{p_g}\\Big[\\log\\frac{p_g}{2m}\\Big] = -2\\log2 + D_{\\text{KL}}(p_{\\text{data}}\\Vert m) + D_{\\text{KL}}(p_g\\Vert m),"
-                  },
-                  {
-                    "p": "and the two KL terms sum to $2\\,\\text{JSD}(p_{\\text{data}}\\Vert p_g)$ by definition. So the generator, minimizing $V$, is minimizing JSD."
-                  },
-                  {
-                    "p": "**Value at the optimum.** JSD $= 0$ when $p_g = p_{\\text{data}}$, so $V = -2\\log 2 = -1.386$, and $D^\\ast = 1/2$ everywhere. That is the number to compare a training run against — a discriminator that is doing much better than chance means the generator is being outmatched."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (Wasserstein).** Why does JSD fail when the supports are disjoint, and what does Wasserstein give instead? How is the Lipschitz constraint enforced?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Why JSD fails.** If $p$ and $q$ have disjoint supports, then at every $x$ exactly one of them is zero, so the mixture $m$ equals half the non-zero one there, and"
-                  },
-                  {
-                    "tex": "\\text{JSD} = \\tfrac12\\big[\\log 2\\big] + \\tfrac12\\big[\\log 2\\big] = \\log 2"
-                  },
-                  {
-                    "p": "**regardless of how far apart the distributions are.** A constant function has zero gradient, so the generator receives no signal about which direction reduces the distance."
-                  },
-                  {
-                    "p": "This is not a corner case. A generator maps $z\\in\\mathbb{R}^{100}$ into $\\mathbb{R}^{10^6}$, so $p_g$ is supported on a 100-dimensional manifold — measure zero in pixel space, and generically non-intersecting with the data manifold."
-                  },
-                  {
-                    "p": "**What Wasserstein gives.** $W_1(p,q) = \\inf_\\gamma\\mathbb{E}\\lVert x-y\\rVert$ is the minimum total distance mass must be moved. For two point masses at 0 and $\\theta$ it is $|\\theta|$ — finite, and with derivative $\\text{sign}(\\theta)$ pointing the right way at every separation. By Kantorovich–Rubinstein duality it equals $\\sup_{\\lVert f\\rVert_L\\le1}\\mathbb{E}_p[f]-\\mathbb{E}_q[f]$, which is what the critic estimates."
-                  },
-                  {
-                    "p": "**Enforcing 1-Lipschitz:**"
-                  },
-                  {
-                    "list": [
-                      "**Weight clipping** (original): clamp all weights to $[-c,c]$. Crude, biases the critic toward simple functions, and the results are sensitive to $c$.",
-                      "**Gradient penalty** (WGAN-GP, standard): add $\\lambda(\\lVert\\nabla_{\\hat x}D(\\hat x)\\rVert_2-1)^2$ at random interpolates between real and fake. Two-sided deliberately — penalizing only excess would allow a zero-gradient critic.",
-                      "**Spectral normalization**: divide each weight matrix by its largest singular value, estimated by one step of power iteration. Cheap, architectural rather than a loss term, and widely used beyond GANs."
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (diagnosis).** A GAN's discriminator loss falls steadily to 0.02 over 5000 steps while the generator loss rises. Samples are recognizable but repetitive. What is happening, and what would you change?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Two problems at once.**"
-                  },
-                  {
-                    "p": "**1. The discriminator has won.** A loss of 0.02 means it separates real from fake almost perfectly, so $D(G(z))\\approx0$ and the generator sits in the flat region of the loss. Even with the non-saturating form, the gradient through a saturated discriminator is weak, and the generator has stopped improving. The rising generator loss is the same fact from the other side."
-                  },
-                  {
-                    "p": "**2. Repetitive samples indicate mode collapse**, which the losses do not report at all — a collapsed generator can have perfectly reasonable losses, since the objective is per-sample."
-                  },
-                  {
-                    "p": "**What to change, in order:**"
-                  },
-                  {
-                    "olist": [
-                      "**Switch to WGAN-GP.** The critic's output is unbounded and the Wasserstein distance is informative even when the critic is winning, so this addresses the vanishing gradient at its root rather than by handicapping the discriminator.",
-                      "**Add spectral normalization to the discriminator.** Bounds its Lipschitz constant, which prevents it from becoming arbitrarily sharp and is nearly free.",
-                      "**Two-timescale rates**, or fewer discriminator steps per generator step, to stop $D$ outpacing $G$.",
-                      "**Minibatch standard deviation** in the discriminator, so it can detect that all samples are alike — the only way collapse becomes a detectable defect.",
-                      "**Measure what matters.** Track FID and recall (or explicit mode coverage) on a held-out set every few hundred steps. The loss curves cannot see collapse, and a run that looks healthy by loss can be getting steadily worse."
-                    ]
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -35542,8 +29277,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -35961,85 +29695,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (change of variables).** State the change-of-variables formula and explain why the Jacobian determinant appears. What goes wrong if you forget it?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "tex": "p_X(x) = p_Z(f^{-1}(x))\\left|\\det\\frac{\\partial f^{-1}}{\\partial x}\\right| ."
-                  },
-                  {
-                    "p": "**Why the determinant.** A density is mass per unit volume. If $f$ maps a small region of $z$-space of volume $V$ onto a region of $x$-space of volume $V'$, the same probability mass now occupies a different volume, so the density must be scaled by $V/V'$. The Jacobian determinant *is* that local volume ratio — it is the factor by which the linearization of $f$ scales volume at a point."
-                  },
-                  {
-                    "p": "In one dimension it is the familiar $p_X(x) = p_Z(z)|dz/dx|$; the multivariate case replaces the derivative with a Jacobian and its absolute value with a determinant's absolute value."
-                  },
-                  {
-                    "p": "**If you forget it:** the \"density\" no longer integrates to 1, so it is not a density at all. Training by maximizing $\\log p_Z(f^{-1}(x))$ alone has a trivial degenerate optimum — the model shrinks everything toward the base distribution's mode, since concentrating $z$ raises $p_Z$ without limit and nothing charges for the volume collapse. The determinant term is exactly what penalizes that collapse: shrinking volume makes $\\log|\\det J|$ large and negative in the log-density, cancelling the gain."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (coupling layers).** Why does a flow need a cheap Jacobian determinant, and how does a coupling layer provide one while remaining expressive?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Why cheap.** The log-density requires $\\log|\\det J|$ for *every layer* on *every example* at *every step*. A general determinant is $O(d^3)$ — at $d = 3072$ that is $2.9\\times10^{10}$ operations per layer per example, which exceeds the cost of the rest of the model by orders of magnitude and is simply not affordable."
-                  },
-                  {
-                    "p": "**Coupling layers solve both.** Split $z$ in half; leave the first half alone; scale and shift the second half by functions of the first:"
-                  },
-                  {
-                    "tex": "y_{1:m} = z_{1:m}, \\qquad y_{m+1:d} = z_{m+1:d}\\odot e^{s(z_{1:m})} + t(z_{1:m})."
-                  },
-                  {
-                    "list": [
-                      "**Jacobian is triangular**, so $\\log|\\det J| = \\sum_j s_j$ — $O(d)$, no matrix operations, and the off-diagonal blocks (the derivatives of $s$ and $t$) never enter.",
-                      "**The inverse is explicit**: $z_{m+1:d} = (y_{m+1:d}-t)e^{-s}$.",
-                      "**$s$ and $t$ are never inverted**, so they can be arbitrary deep networks. All the expressive power lives in functions that face no constraint at all."
-                    ]
-                  },
-                  {
-                    "p": "**The remaining costs:** half the dimensions are untouched per layer, so you must alternate the split (or mix with learned $1\\times1$ convolutions, as Glow does); and the latent must have the same dimension as the data, since an invertible map cannot compress. That dimensional rigidity plus the architectural restrictions is why flows are less expressive per parameter than unconstrained models."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (when to use a flow).** For each, say whether a normalizing flow is the right choice: (a) generating $1024\\times1024$ photographs; (b) density estimation on 12-dimensional sensor data; (c) a richer variational posterior inside a VAE; (d) lossless image compression."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**(a) $1024\\times1024$ photographs → no.** The latent would be 3.1 million dimensions, since invertibility forbids compression, and the architectural constraints cost expressiveness exactly where it is needed most. Diffusion (or a latent diffusion model over a VQ-VAE code) is strictly better here on every axis but likelihood, and likelihood is not what you want for this task."
-                  },
-                  {
-                    "p": "**(b) 12-dimensional sensor data → yes, ideal.** At low dimension the \"no compression\" property is a feature rather than a burden, the determinant is cheap regardless of structure, and you get an exact density with fast sampling and stable maximum-likelihood training. This is the setting where flows genuinely beat the alternatives, and they are widely used in physics and astronomy for exactly this."
-                  },
-                  {
-                    "p": "**(c) A richer VAE posterior → yes**, and this is one of their most durable applications. The ELBO gap is $D_{\\text{KL}}(q_\\phi\\Vert p(z\\mid x))$, which a diagonal Gaussian $q$ cannot close. Applying a few flow layers to $q$ makes it far more expressive, tightening the bound. IAF is the usual choice because only *sampling* speed matters here — the density of the sampled point comes free from the same pass."
-                  },
-                  {
-                    "p": "**(d) Lossless compression → yes.** Arithmetic coding achieves a code length of $-\\log_2 p(x)$ bits, so an exact density *is* a compressor and a better likelihood is literally a better compression ratio. A bound does not work — coding against a lower bound does not decode correctly — which rules out VAEs, and GANs have no density at all. The competition is autoregressive models, which have better likelihoods and much slower decoding; the flow's one-pass invertibility is what makes it practical."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -36052,8 +29707,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -36581,105 +30235,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (forward process).** Derive $q(x_t\\mid x_0)$ and explain why this closed form is essential for training."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "With $\\alpha_t = 1-\\beta_t$ and $\\bar\\alpha_t = \\prod_{s\\le t}\\alpha_s$, induction gives"
-                  },
-                  {
-                    "tex": "q(x_t\\mid x_0) = \\mathcal{N}\\big(\\sqrt{\\bar\\alpha_t}x_0,\\ (1-\\bar\\alpha_t)I\\big)."
-                  },
-                  {
-                    "p": "**Proof step.** Assume $x_{t-1} = \\sqrt{\\bar\\alpha_{t-1}}x_0 + \\sqrt{1-\\bar\\alpha_{t-1}}\\varepsilon'$. Then"
-                  },
-                  {
-                    "tex": "x_t = \\sqrt{\\alpha_t}x_{t-1} + \\sqrt{1-\\alpha_t}\\varepsilon'' = \\sqrt{\\bar\\alpha_t}x_0 + \\underbrace{\\sqrt{\\alpha_t(1-\\bar\\alpha_{t-1})}\\varepsilon' + \\sqrt{1-\\alpha_t}\\varepsilon''}_{\\text{sum of independent Gaussians}} ."
-                  },
-                  {
-                    "p": "The noise terms combine into a single Gaussian of variance $\\alpha_t(1-\\bar\\alpha_{t-1}) + (1-\\alpha_t) = 1-\\bar\\alpha_t$, and $\\alpha_t\\bar\\alpha_{t-1} = \\bar\\alpha_t$. $\\blacksquare$"
-                  },
-                  {
-                    "p": "**Why it is essential.** Without it, constructing a training example at $t = 800$ would require simulating 800 sequential noise additions — 800 forward operations per example, making training slower by three orders of magnitude and effectively impossible."
-                  },
-                  {
-                    "p": "With it, training is: draw $t$ uniformly, draw one $\\varepsilon$, compute $x_t$ in a single line, and regress. Each example costs one network evaluation. The closed form is what converts a 1000-step sequential process into an ordinary supervised learning problem, and it exists only because the noise is Gaussian and Gaussians compose."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (the objective).** Show that the ELBO term $L_{t-1}$ reduces to a squared error in noise space, and explain why the simplified loss drops the weighting."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "$L_{t-1} = D_{\\text{KL}}(q(x_{t-1}\\mid x_t,x_0)\\Vert p_\\theta(x_{t-1}\\mid x_t))$ is a KL between two Gaussians with the *same* fixed covariance $\\sigma_t^2I$. For such a pair the KL reduces to"
-                  },
-                  {
-                    "tex": "\\frac{1}{2\\sigma_t^2}\\lVert\\tilde\\mu_t - \\mu_\\theta\\rVert^2 ."
-                  },
-                  {
-                    "p": "Writing both means in the noise parameterization, $\\mu = \\frac{1}{\\sqrt{\\alpha_t}}\\big(x_t - \\frac{\\beta_t}{\\sqrt{1-\\bar\\alpha_t}}\\varepsilon\\big)$, the difference of means is $\\frac{\\beta_t}{\\sqrt{\\alpha_t}\\sqrt{1-\\bar\\alpha_t}}(\\varepsilon-\\varepsilon_\\theta)$, so"
-                  },
-                  {
-                    "tex": "L_{t-1} = \\frac{\\beta_t^2}{2\\sigma_t^2\\alpha_t(1-\\bar\\alpha_t)}\\lVert\\varepsilon-\\varepsilon_\\theta(x_t,t)\\rVert^2 ."
-                  },
-                  {
-                    "p": "**Why drop the weight.** That coefficient is enormous at small $t$ — of order thousands at $t=1$ against a fraction at $t=800$ — so the variational objective concentrates almost all its gradient on nearly-clean images. But at small $t$ the denoising task is nearly trivial and the difference is imperceptible detail; at large $t$ the model is deciding global structure, which is what determines whether the sample looks like anything at all."
-                  },
-                  {
-                    "p": "Setting every weight to 1 reallocates capacity to the noise levels that matter perceptually. The consequence is that the model no longer optimizes a bound on $\\log p(x_0)$ — reported likelihoods for DDPM-trained models are correspondingly mediocre — and the samples are much better. For a generative model that is the right trade, and it is a clean example of the theoretically-motivated objective not being the useful one."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (score matching).** Show that predicting $\\varepsilon$ is equivalent to estimating the score, and explain what the reverse process is doing in that language."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**The identity.** For $x_t = \\sqrt{\\bar\\alpha_t}x_0 + \\sqrt{1-\\bar\\alpha_t}\\varepsilon$, the conditional density is $q(x_t\\mid x_0) = \\mathcal{N}(\\sqrt{\\bar\\alpha_t}x_0, (1-\\bar\\alpha_t)I)$, so"
-                  },
-                  {
-                    "tex": "\\nabla_{x_t}\\log q(x_t\\mid x_0) = -\\frac{x_t - \\sqrt{\\bar\\alpha_t}x_0}{1-\\bar\\alpha_t} = -\\frac{\\varepsilon}{\\sqrt{1-\\bar\\alpha_t}} ."
-                  },
-                  {
-                    "p": "Taking the expectation over $x_0$ given $x_t$ (Tweedie's formula) replaces $\\varepsilon$ with the optimal denoiser's prediction, giving the marginal score:"
-                  },
-                  {
-                    "tex": "s_\\theta(x_t,t) = -\\frac{\\varepsilon_\\theta(x_t,t)}{\\sqrt{1-\\bar\\alpha_t}} ."
-                  },
-                  {
-                    "p": "So a network trained by squared error on noise is, up to a known scale factor, an estimator of $\\nabla_{x}\\log p_t(x)$ — with no mention of scores anywhere in its training objective."
-                  },
-                  {
-                    "p": "**What the reverse process is doing.** Langevin dynamics samples from $p$ by repeating"
-                  },
-                  {
-                    "tex": "x \\leftarrow x + \\tfrac\\eta2\\nabla_x\\log p(x) + \\sqrt\\eta z ."
-                  },
-                  {
-                    "p": "Each reverse diffusion step has exactly this form at a particular noise level: move in the direction of increasing log-density (which is $-\\varepsilon_\\theta$ up to scale) and add a little noise. The schedule is an **annealing**: start at high noise where the density is smooth and easy to climb, and gradually reduce it so the walker settles into the sharp, multimodal data distribution without getting stuck in one mode early. That annealing is what plain Langevin sampling on the data distribution lacks and why it fails where diffusion succeeds."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -36692,8 +30247,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -37205,106 +30759,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (DDIM).** Why can DDIM use 50 steps when DDPM needs 1000, and what does determinism buy beyond speed?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Why fewer steps.** The training objective only ever constrains the *marginals* $q(x_t\\mid x_0)$ — it asks the network to predict the noise at each level and says nothing about how consecutive steps relate. DDIM constructs a non-Markovian forward process with **the same marginals**, so the same trained network applies unchanged, and derives a reverse step that is deterministic when $\\sigma_t = 0$."
-                  },
-                  {
-                    "p": "Because the reverse step depends only on the marginals at the two timesteps involved, you can evaluate it on any *subsequence* $\\{\\tau_1 > \\tau_2 > \\dots\\}$ and jump between them. DDPM cannot: its reverse is a Markov chain whose each step assumes the previous one was taken, and skipping breaks the chain's variance accounting."
-                  },
-                  {
-                    "p": "**What determinism buys:**"
-                  },
-                  {
-                    "olist": [
-                      "**Invertibility.** With $\\sigma = 0$ the map from noise to image is a bijection, so an existing image can be run *backwards* to recover the latent that would generate it. That is DDIM inversion, and it is the basis of every real-image editing pipeline — edit the prompt, re-run forward from the recovered latent, and the structure is preserved.",
-                      "**Smooth interpolation.** Interpolating between two noise seeds and decoding each gives a smooth semantic morph. Under stochastic sampling the injected noise dominates and consecutive interpolants are unrelated.",
-                      "**Reproducibility.** The same seed and prompt give exactly the same image, which matters for debugging and for any system that must be auditable."
-                    ]
-                  },
-                  {
-                    "p": "The cost is a small quality reduction at high step counts — stochasticity acts as a corrector for the model's errors, so DDPM at 1000 steps still edges out DDIM at 1000. At 50 steps DDIM wins comfortably."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (classifier-free guidance).** Derive the CFG formula from Bayes' rule and explain what $w = 7.5$ is doing."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**The derivation.** Classifier guidance shifts the score by a classifier's gradient:"
-                  },
-                  {
-                    "tex": "\\tilde s = s_\\theta(x_t) + w\\nabla_x\\log p(y\\mid x)."
-                  },
-                  {
-                    "p": "By Bayes, $p(y\\mid x) = \\frac{p(x\\mid y)p(y)}{p(x)}$, and taking $\\nabla_x\\log$ kills the $p(y)$ term:"
-                  },
-                  {
-                    "tex": "\\nabla_x\\log p(y\\mid x) = \\nabla_x\\log p(x\\mid y) - \\nabla_x\\log p(x) = s(x\\mid y) - s(x)."
-                  },
-                  {
-                    "p": "So the classifier's gradient is just the difference between the conditional and unconditional scores — both of which a single model can provide if it is trained with the conditioning dropped part of the time. Substituting and converting scores to noise predictions via $s = -\\varepsilon/\\sqrt{1-\\bar\\alpha}$:"
-                  },
-                  {
-                    "tex": "\\tilde\\varepsilon = \\varepsilon_\\varnothing + w(\\varepsilon_c - \\varepsilon_\\varnothing)."
-                  },
-                  {
-                    "p": "**What $w = 7.5$ does.** It extrapolates 7.5 times the distance from the unconditional prediction toward the conditional one — far past the conditional prediction itself, which sits at $w=1$. The effect is to amplify whatever makes the sample *distinctively* about the prompt and suppress what is generic."
-                  },
-                  {
-                    "p": "**The trade, concretely:** prompt adherence and perceived quality rise; diversity falls; colours saturate; compositions simplify. FID typically bottoms out around $w = 2$–$3$ and worsens beyond, while human preference and CLIP score keep rising to 7–9 — a genuine disagreement between distributional fidelity and what users want, which is why the default is where it is."
-                  },
-                  {
-                    "p": "**Cost:** two forward passes per step. They are batched, so the wall-clock penalty is under 2×."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (latent diffusion).** Compute the saving for $512\\times512$ generation and explain what the VAE must do for it to work."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**The saving.** Pixel space: $512\\times512\\times3 = 786{,}432$ dimensions. Latent space: $64\\times64\\times4 = 16{,}384$ dimensions. A **48× reduction** in dimensionality, and since the U-Net's cost scales with spatial area, roughly a $(512/64)^2 = 64\\times$ reduction in per-step compute."
-                  },
-                  {
-                    "p": "With 20 sampling steps, that turns roughly 100 seconds of pixel-space generation into about 1.6 seconds — the difference between a service and an application, and the reason Stable Diffusion ran on consumer hardware when pixel-space models of similar quality did not."
-                  },
-                  {
-                    "p": "**What the VAE must do.** Two things, and both are why it is not an ordinary VAE:"
-                  },
-                  {
-                    "olist": [
-                      "**Discard only the imperceptible.** The premise is that most of an image's dimensionality is high-frequency texture that no viewer distinguishes, and that semantics live in a much smaller space. The encoder must compress aggressively while preserving everything the diffusion model needs to represent.",
-                      "**Decode sharply.** A VAE trained with pixel-space MSE produces blurry reconstructions ([3.16](/module/?id=generative-model-families) §3), which would cap the whole system's quality no matter how good the diffusion model is. So it is trained with a **perceptual loss** (LPIPS) plus an **adversarial loss** — the GAN discriminator's job here is precisely to make reconstructions sharp."
-                    ]
-                  },
-                  {
-                    "p": "**The failure mode if it does not.** Any detail the VAE cannot reconstruct is unrecoverable: the diffusion model can produce a perfect latent and the decoder will still blur it. This is visible in practice as small text and faces being unreliable in latent models — the encoder's 48× compression does not preserve them, and no amount of diffusion improvement fixes it. Higher-capacity latents (16 channels instead of 4, as in SD3) are the direct response."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -37317,8 +30771,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -37777,65 +31230,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (inductive bias).** What inductive biases does a CNN have that a ViT lacks, and what is the empirical consequence?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Two, both true of images and both free in a CNN:**"
-                  },
-                  {
-                    "olist": [
-                      "**Locality.** A convolution's output at a position depends only on a small window. A ViT's attention can reach any patch from layer 1, so nothing enforces that nearby content is more relevant.",
-                      "**Translation equivariance.** The same filter is applied at every position, so a pattern learned at one location transfers to all others. A ViT applies the same *weights* to every patch but has learned position embeddings, so a pattern is not automatically transferable across positions — the model must learn that invariance."
-                    ]
-                  },
-                  {
-                    "p": "(A third, weaker one: the hierarchical pooling structure of a CNN builds in multi-scale processing, which a plain ViT does not have at all.)"
-                  },
-                  {
-                    "p": "**The empirical consequence.** ViT must learn from data what a CNN is given. Below roughly 10M pretraining images this is a losing trade — ViT-L is about 3 points worse than a comparable ResNet on ImageNet-1k pretraining. Above roughly 100M it is a winning one: on JFT-300M the ViT is about 3 points better, because the hand-designed prior has become a constraint and the flexible model finds something better."
-                  },
-                  {
-                    "p": "**The refinement:** DeiT showed heavy augmentation and distillation from a convolutional teacher let a ViT match a CNN on ImageNet-1k alone. The missing information can arrive as augmentation rather than as data volume — which supports the \"inductive bias is a substitute for data\" reading rather than contradicting it."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (cost).** Why is ViT quartic in image resolution, and why does this matter more for segmentation than for classification?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**The quartic.** The patch count is $N = HW/P^2$, so at fixed patch size $N$ scales with the *area*, i.e. quadratically in the linear resolution. Attention is $O(N^2)$. Composing: attention FLOPs scale as $(\\text{resolution}^2)^2 = \\text{resolution}^4$."
-                  },
-                  {
-                    "p": "Concretely, 224 → 448 takes $N$ from 196 to 784 and attention cost from 1× to 16×. A CNN over the same change costs 4× — quadratic, since it does a fixed amount of work per pixel."
-                  },
-                  {
-                    "p": "**Why segmentation cares and classification does not.** Classification can be done at 224 pixels: the label depends on the whole image, and downsampling loses little. So $N = 196$ and attention is only 6% of the model's cost — the quadratic term never binds."
-                  },
-                  {
-                    "p": "Dense prediction needs resolution by definition. Segmenting an object boundary to the pixel requires feature maps at or near the input resolution, and detection of small objects requires the same. At 896 pixels, $N = 3136$ and attention is 256× its cost at 224, now dominating the model entirely."
-                  },
-                  {
-                    "p": "**Hence the hierarchical variants** ([3.22](/module/?id=hierarchical-vision-architectures)): window attention makes the cost linear in $N$, and patch merging provides the multi-scale feature pyramid that detection and segmentation heads require and that plain ViT does not produce at all."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -37848,8 +31242,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -38324,111 +31717,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (Swin).** Explain window attention, why shifting is necessary, and compute the saving at $N=3136$, $M=7$."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Window attention** partitions the feature map into non-overlapping $M\\times M$ windows and computes attention only within each. The attention term drops from $2N^2D$ to $2M^2ND$ — linear in $N$ rather than quadratic."
-                  },
-                  {
-                    "p": "**The saving** at $N = 3136$, $M = 7$:"
-                  },
-                  {
-                    "tex": "\\frac{N^2}{M^2N} = \\frac{N}{M^2} = \\frac{3136}{49} = 64\\times ."
-                  },
-                  {
-                    "p": "Exactly the number of windows. At $D = 96$ that is $1.89\\times10^9$ FLOPs reduced to $2.95\\times10^7$."
-                  },
-                  {
-                    "p": "**Why shifting is necessary.** Fixed windows mean the 64 windows never exchange information: a patch in the top-left cannot influence one in the bottom-right at any depth, so the model is 64 independent networks sharing weights. Shifting the partition by $\\lfloor M/2\\rfloor$ on alternate layers puts each window boundary at the next layer's window centre, so information crosses — and after a few layer pairs the receptive field spans the image, exactly as stacked convolutions achieve global reach from local operations."
-                  },
-                  {
-                    "p": "**The implementation detail:** shifting creates ragged edge windows, which batch poorly. Swin cyclically rolls the feature map so all windows are full size, then masks attention between patches that became adjacent only because of the wrap. One regular batched call instead of a ragged loop."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (ConvNeXt).** What did ConvNeXt demonstrate, and what should it change about how you read architecture comparisons?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**What it demonstrated.** Starting from ResNet-50 at 76.1% and applying, in order, the transformer *training recipe* and the design choices that accompanied transformers — without adding attention anywhere — reaches 82.0%, ahead of Swin-T's 81.3% at comparable FLOPs."
-                  },
-                  {
-                    "p": "The single largest contribution is the **training recipe**: AdamW, 300 epochs instead of 90, cosine schedule, RandAugment, Mixup/CutMix, stochastic depth, label smoothing. That alone is worth **+2.7 points**, nearly half the total gain, and it involves no architectural change at all."
-                  },
-                  {
-                    "p": "**What it should change about your reading.** The ViT and Swin papers compared a new architecture trained with a new recipe against ResNet trained with its 2016 recipe. Two variables changed and one was credited. Once the recipe is held fixed, the architectural gap is small — under a point, in either direction depending on the model."
-                  },
-                  {
-                    "p": "**The practical consequences:**"
-                  },
-                  {
-                    "olist": [
-                      "**Demand matched training setups.** A claimed architectural improvement of 1–2 points is uninterpretable if the recipes differ, and they usually do.",
-                      "**Check the pretraining data too.** `in1k` and `in22k` checkpoints of the same model differ by several points, and this is frequently uncontrolled as well.",
-                      "**Choose on constraints, not on theory.** Since the architectures perform comparably, decide on what actually differs: hierarchical models give feature pyramids for dense prediction, ViTs have better large-scale pretrained checkpoints and multimodal variants, ConvNets are faster at low resolution and on edge hardware."
-                    ]
-                  },
-                  {
-                    "p": "The broader lesson generalizes past vision: whenever a new method arrives with a new training procedure, the first question is how much of the gain survives when the procedure is applied to the baseline."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (compound scaling).** Derive the constraint $\\alpha\\beta^2\\gamma^2\\approx2$ and explain why scaling one dimension alone saturates."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**The derivation.** Count how FLOPs respond to each dimension:"
-                  },
-                  {
-                    "list": [
-                      "**Depth $d$:** more layers, each costing the same — FLOPs scale as $\\alpha$, linearly.",
-                      "**Width $w$:** a convolution's cost is proportional to $C_{\\text{in}}C_{\\text{out}}$, and scaling width raises both — FLOPs scale as $\\beta^2$.",
-                      "**Resolution $r$:** cost is proportional to $H\\times W$, and scaling resolution raises both — FLOPs scale as $\\gamma^2$."
-                    ]
-                  },
-                  {
-                    "p": "So total FLOPs scale as $\\alpha\\beta^2\\gamma^2$ per unit of $\\phi$. Setting that product to 2 makes each increment of $\\phi$ exactly double the compute, giving a clean budget ladder: $\\phi=0$ is B0, $\\phi=1$ is B1 at 2× FLOPs, and so on."
-                  },
-                  {
-                    "p": "The grid search found $\\alpha = 1.2$, $\\beta = 1.1$, $\\gamma = 1.15$: check $1.2\\times1.21\\times1.3225 = 1.92 \\approx 2$ ✓."
-                  },
-                  {
-                    "p": "**Why single-dimension scaling saturates.**"
-                  },
-                  {
-                    "list": [
-                      "**Depth alone:** the extra layers compose features, but each layer is only as expressive as its channel count allows. Past a point the network is deep and narrow, and the added layers have too few channels to carry what the depth is building.",
-                      "**Width alone:** more capacity per layer, but no additional compositional structure. Wide shallow networks are known to be inefficient representations of hierarchical functions.",
-                      "**Resolution alone:** more input detail, but a fixed receptive field. Past a point the network's receptive field no longer spans the image, so it cannot integrate the extra detail into a global decision, and the fine structure is never used."
-                    ]
-                  },
-                  {
-                    "p": "Each dimension has a ceiling determined by the others, which is why the exponents come as a coupled triple. EfficientNet's ablation shows single-dimension scaling flattening around 80% top-1 while compound scaling continues past 84%."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -38441,8 +31729,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -38883,99 +32170,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (MAE).** Why does MAE mask 75% when BERT masks 15%? Give the mechanism and the arithmetic."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**The mechanism: redundancy.** The right mask ratio is the one that makes the task unsolvable by local statistics but still solvable at all."
-                  },
-                  {
-                    "p": "**Text is dense.** Every token carries meaning, and no local rule supplies the missing word in \"the capital of France is [MASK]\". At 15% the task is already hard; at 60% the remaining context stops constraining the answer and the task becomes ill-posed rather than difficult."
-                  },
-                  {
-                    "p": "**Images are redundant.** Natural images are smooth almost everywhere, so a $16\\times16$ patch is well approximated by interpolating its neighbours — a blur solves the problem with no understanding of content."
-                  },
-                  {
-                    "p": "**The arithmetic.** A patch's four neighbours all survive with probability $(1-\\rho)^4$:"
-                  },
-                  {
-                    "list": [
-                      "$\\rho = 0.15$: $0.85^4 = 52\\%$ — interpolation works half the time.",
-                      "$\\rho = 0.75$: $0.25^4 = 0.4\\%$ — interpolation essentially never has the inputs it needs."
-                    ]
-                  },
-                  {
-                    "p": "At 75% the model must infer content from sparse, distant evidence, which requires recognizing the object. The empirical optimum in the MAE paper is 75%, and accuracy falls off on both sides — below it the task is too easy, above it too little context remains."
-                  },
-                  {
-                    "p": "**The generalization:** video is redundant across time as well as space, and masked-video models use around 90%. Set the ratio by asking what a trivial local baseline could achieve, and push past it."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (DINO).** How does DINO avoid collapse without negatives, and why does it produce better frozen features than MAE?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Anti-collapse: two opposing forces.**"
-                  },
-                  {
-                    "list": [
-                      "**Sharpening.** The teacher's output is divided by a low temperature ($\\tau_t = 0.04$), making its distribution peaked. This pushes the student toward confident predictions and away from the **uniform collapse** in which every input produces the same flat distribution.",
-                      "**Centring.** A running mean of teacher outputs is subtracted before the softmax. This prevents any single output dimension from dominating, which is the **one-dimension collapse**."
-                    ]
-                  },
-                  {
-                    "p": "Either mechanism alone fails: sharpening without centring collapses onto one dimension, centring without sharpening goes uniform. Together they hold the representation between the two failure modes. Plus the stop-gradient and EMA teacher inherited from the BYOL family ([2.21](/module/?id=non-contrastive-methods)), and multi-crop, which makes the task \"predict the whole from a part\"."
-                  },
-                  {
-                    "p": "**Why better frozen features.** The objective is agreement between two views of the same image under aggressive augmentation. The only thing that survives a change of crop, scale, and colour is *what the image is of*, so the representation is forced to encode semantics and to discard texture, exact position, and colour."
-                  },
-                  {
-                    "p": "MAE's objective is pixel reconstruction, which *requires* retaining texture and exact position — information that is not linearly separable by class and that dilutes the semantic signal. So MAE's representation contains the class information but tangled with a lot else, which fine-tuning can untangle and a linear probe cannot."
-                  },
-                  {
-                    "p": "**The numbers:** DINO scores about 80% linear-probe and 78% $k$-NN against MAE's 68% and 55%; after fine-tuning they are within a point of each other. The $k$-NN gap is the most telling, since $k$-NN has no parameters and measures the metric alone."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (choosing).** For each, choose MAE, DINO, or CLIP, and justify: (a) fine-tuning a detector on 50k labelled images; (b) image retrieval with no labels at all; (c) zero-shot classification of arbitrary categories; (d) clustering a scientific image collection."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**(a) Detector fine-tuning on 50k labels → MAE.** You will update the weights anyway, so the linear-probe weakness is irrelevant and MAE's excellent fine-tuning initialization is exactly what you want. Its pretraining is also 3–4× cheaper if you are pretraining yourself. (DINOv2 also fine-tunes well; the gap is small in this regime and either is defensible.)"
-                  },
-                  {
-                    "p": "**(b) Retrieval with no labels → DINO / DINOv2.** Retrieval ranks by distance in the embedding space, so the *metric* must be meaningful — precisely what the $k$-NN probe measures and where MAE is 23 points behind. DINOv2 features are strong enough to use frozen, with no fine-tuning at all, which is the intended use."
-                  },
-                  {
-                    "p": "**(c) Zero-shot over arbitrary categories → CLIP.** This requires a shared image–text space so that a new class can be specified by *naming* it. No image-only method can do this at any quality, because nothing connects its embedding space to language. The trade is that CLIP's pure visual features are somewhat weaker than DINOv2's for non-language tasks."
-                  },
-                  {
-                    "p": "**(d) Clustering scientific images → DINOv2, with a caveat.** Clustering needs a meaningful metric, so DINO-family features are right. The caveat is the domain gap: DINOv2 was trained on curated natural images, and electron micrographs or astronomical plates may be far outside that distribution. Check with a $k$-NN probe against whatever partial labels you have; if the features are poor, self-supervised pretraining *on your own unlabelled collection* is affordable precisely because it needs no labels — which is the whole point of these methods."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -38988,8 +32182,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -39770,168 +32963,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (residual loss).** Write the PINN loss for the wave equation $u_{tt} = c^2u_{xx}$ on $[0,1]$ with $u(0,t)=u(1,t)=0$, $u(x,0)=f(x)$, $u_t(x,0)=0$."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Residual:** $r_\\theta(x,t) = \\partial_{tt}u_\\theta - c^2\\partial_{xx}u_\\theta$, both computed by twice-differentiating the network with respect to its inputs."
-                  },
-                  {
-                    "p": "**Composite loss:**"
-                  },
-                  {
-                    "tex": "\\mathcal{L} = \\lambda_r\\frac{1}{N_r}\\sum_i r_\\theta(x_i,t_i)^2\n+ \\lambda_b\\frac{1}{N_b}\\sum_i\\big[u_\\theta(0,t_i)^2 + u_\\theta(1,t_i)^2\\big]\n+ \\lambda_0\\frac{1}{N_0}\\sum_i\\big(u_\\theta(x_i,0)-f(x_i)\\big)^2\n+ \\lambda_v\\frac{1}{N_0}\\sum_i\\big(\\partial_tu_\\theta(x_i,0)\\big)^2 ."
-                  },
-                  {
-                    "p": "Note the **fourth** term: a second-order-in-time equation needs two initial conditions, and the velocity condition $u_t(x,0)=0$ is one of them. Omitting it leaves the problem under-determined and the PINN will converge to some solution of the PDE that is not yours."
-                  },
-                  {
-                    "p": "**The hard-constraint version** removes three of the four terms:"
-                  },
-                  {
-                    "tex": "u_\\theta(x,t) = f(x) + t^2\\,x(1-x)\\,\\mathcal{N}_\\theta(x,t)."
-                  },
-                  {
-                    "list": [
-                      "$u(x,0) = f(x)$ ✓",
-                      "$u_t(x,0) = 2t\\,x(1-x)\\mathcal{N} + t^2x(1-x)\\partial_t\\mathcal{N}\\big|_{t=0} = 0$ ✓ — the $t^2$ rather than $t$ is what makes this work.",
-                      "$u(0,t) = u(1,t) = f(0) = f(1) = 0$ ✓ (assuming $f$ satisfies the boundary conditions, which it must for the problem to be consistent)."
-                    ]
-                  },
-                  {
-                    "p": "Only $\\mathcal{L}_r$ remains, and the weighting problem disappears."
-                  },
-                  {
-                    "p": "**Additional practical note:** the wave equation is non-dissipative, so errors do not decay in time as they do for the heat equation. PINNs are notably worse on hyperbolic problems for this reason, and time-marching curricula help."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (autograd).** Why do PINNs need automatic differentiation, and what specifically does `create_graph=True` do?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Why autograd.** The residual contains derivatives of $u$ with respect to its **inputs** $(x,t)$. Two alternatives are worse:"
-                  },
-                  {
-                    "list": [
-                      "**Finite differences** on the network introduce truncation error $O(h^2)$ and roundoff $O(\\epsilon/h^2)$ for second derivatives, so the achievable accuracy is limited to about $\\epsilon^{1/2}\\approx10^{-8}$ even with an optimal $h$ ([1.7](/module/?id=matrix-calculus)). They also require a grid, defeating the mesh-free property.",
-                      "**Symbolic differentiation** of a deep network produces an expression that grows exponentially with depth."
-                    ]
-                  },
-                  {
-                    "p": "Autograd gives exact derivatives (to machine precision) at a cost of one extra backward pass per order, with no grid."
-                  },
-                  {
-                    "p": "**What `create_graph=True` does.** By default, `torch.autograd.grad` computes the gradient and then **frees** the graph, because the usual use case is one backward pass per forward pass. But a PINN needs to differentiate the result *again* — first with respect to $x$ to get $u_x$, then with respect to $x$ again for $u_{xx}$, then with respect to $\\theta$ for the parameter update. `create_graph=True` records the gradient computation itself onto the graph, so it is differentiable."
-                  },
-                  {
-                    "p": "**The failure mode if you omit it** is nasty: no error is raised. The higher-order terms simply have no gradient path to the parameters, so those terms of the residual never influence training. The loss decreases (the first-order terms are still learned), the training curve looks normal, and the solution is wrong. Always check that a PINN with a known analytic solution converges to it before trusting one without."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (gradient pathology).** $\\lVert\\nabla\\mathcal{L}_r\\rVert = 100$ and $\\lVert\\nabla\\mathcal{L}_b\\rVert = 0.1$. What happens, and how do you fix it three ways?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**What happens.** The total gradient is dominated 1000:1 by the residual. The optimizer effectively minimizes $\\mathcal{L}_r$ alone. Since the PDE without boundary conditions has infinitely many solutions, the network converges to an arbitrary one — and the total loss looks excellent, because $\\mathcal{L}_r$ really is small. This is the standard PINN failure: **low loss, wrong answer**, with nothing in the training curve to warn you."
-                  },
-                  {
-                    "p": "**Fix 1 — gradient balancing.** Set"
-                  },
-                  {
-                    "tex": "\\hat\\lambda_b = \\frac{\\lVert\\nabla\\mathcal{L}_r\\rVert}{\\lVert\\nabla\\mathcal{L}_b\\rVert} = \\frac{100}{0.1} = 1000,"
-                  },
-                  {
-                    "p": "updated by an EMA ($\\lambda_b\\leftarrow0.9\\lambda_b + 0.1\\hat\\lambda_b$) so the weight moves smoothly rather than causing the boundary term to dominate in one step. Recompute every epoch, since the ratio drifts during training."
-                  },
-                  {
-                    "p": "**Fix 2 — hard constraints.** Build the boundary condition into the ansatz: $u_\\theta = g(x) + B(x)\\mathcal{N}_\\theta(x,t)$ with $B$ vanishing on the boundary. The term disappears entirely, so there is nothing to weight. **This is the best fix when the geometry permits it** — it removes the problem rather than managing it."
-                  },
-                  {
-                    "p": "**Fix 3 — learned uncertainty weights.** Parameterize $\\lambda_i = e^{-s_i}$ and add $\\sum_is_i$ to the loss. Minimizing over $s$ balances automatically, since a term that resists reduction gets a small weight and the $\\sum s_i$ penalty stops all weights collapsing to zero. Principled, and it needs no hand-tuning."
-                  },
-                  {
-                    "p": "**Detection:** log the per-term gradient norms every epoch. If their ratio exceeds ~10, you have the pathology. Also validate against an analytic solution or a coarse classical solve whenever one is available — the loss value alone is not evidence of correctness."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 4 (spectral bias).** Why do PINNs struggle with high-frequency solutions, and how do Fourier features help?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**The cause.** Gradient descent on a neural network converges along neural-tangent-kernel eigendirections at a rate proportional to the eigenvalue: the error along direction $k$ decays as $(1-\\eta\\lambda_k)^n$. For a standard `tanh` or ReLU network, the NTK eigenvalues associated with frequency $k$ decay roughly as $k^{-2}$, so high-frequency components converge quadratically more slowly."
-                  },
-                  {
-                    "p": "From the worked example ($\\eta = 10^{-3}$, $\\lambda_k = k^{-2}$): reducing the error 100× takes 4,603 steps at $k=1$, 460,515 at $k=10$, and 11.5 million at $k=50$. High frequencies are not merely slow — in practice they are never learned."
-                  },
-                  {
-                    "p": "**Why this hurts PINNs specifically.** Many interesting PDE solutions have exactly the features that require high frequencies: shocks (Burgers at small $\\nu$), boundary layers (advection-dominated flow), and oscillatory solutions (high-wavenumber waves). The PINN fits the smooth background and misses the feature you cared about — and the residual loss can still be small, because the sharp region occupies a tiny fraction of the domain."
-                  },
-                  {
-                    "p": "**How Fourier features help.** Map the input through"
-                  },
-                  {
-                    "tex": "\\gamma(x) = \\big[\\cos(2\\pi Bx),\\ \\sin(2\\pi Bx)\\big], \\qquad B\\sim\\mathcal{N}(0,\\sigma^2)."
-                  },
-                  {
-                    "p": "This pre-multiplies the input by random high frequencies, so a component that was frequency 20 in $x$ becomes a low-frequency function of $\\gamma(x)$. The NTK spectrum is **flattened**: frequencies up to about $\\sigma$ acquire comparable eigenvalues and converge at comparable rates."
-                  },
-                  {
-                    "p": "**Tuning $\\sigma$ matters and is not optional.** Too small and nothing changes; too large and the network can represent frequencies far above the signal, so it fits noise and the solution becomes oscillatory. Choose $\\sigma$ from the expected frequency content of the solution — for a boundary layer of thickness $\\delta$, frequencies up to $1/\\delta$ matter."
-                  },
-                  {
-                    "p": "**Alternatives:** SIREN (sinusoidal activations, $w_0=30$ on the first layer), domain decomposition so each subnetwork faces a lower-frequency problem, and time-marching curricula."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 5 (when to use one).** For each, choose PINN or a classical solver, and justify: (a) 2-D Poisson on a square; (b) recovering thermal conductivity from 15 sensors; (c) a 50-dimensional HJB equation; (d) 10,000 Navier–Stokes instances with different inlet velocities."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**(a) 2-D Poisson on a square → classical (FDM or FEM).** This is the case a PINN loses decisively: a five-point stencil with a sparse solve reaches machine precision in milliseconds, with rigorous error bounds. A PINN takes minutes to reach $10^{-3}$. There is no reason to use one, and papers that present this as a PINN success are not comparing fairly."
-                  },
-                  {
-                    "p": "**(b) Inverse conductivity from 15 sensors → PINN.** This is the natural fit. Make $k$ a trainable parameter, add a data term for the sensor readings, and optimize $\\theta$ and $k$ jointly — two extra lines. The classical route requires deriving and implementing an adjoint solver, which is days of work and must be redone per PDE. The PINN also handles noisy and irregularly-placed sensors gracefully, and the physics residual regularizes the interpolation between them."
-                  },
-                  {
-                    "p": "**(c) 50-dimensional HJB → PINN** (or deep BSDE). A mesh needs $n^{50}$ points; at $n=10$ that is $10^{50}$, which is not a matter of expense but of impossibility. A network's size grows linearly in $d$, and Monte Carlo collocation has error $O(1/\\sqrt N)$ independent of $d$. **No classical alternative exists**, so this is not a comparison — it is the only option. This is the strongest case for the whole approach."
-                  },
-                  {
-                    "p": "**(d) 10,000 Navier–Stokes instances → neural operator (FNO or DeepONet).** A PINN solves *one* instance and must be retrained for each new inlet velocity, so 10,000 instances means 10,000 trainings. A neural operator learns the map from inlet condition to flow field once, then evaluates each instance in a single forward pass — typically $10^3$–$10^5$× faster than the solver. The fixed cost is generating training data with a classical solver (perhaps 1,000 instances), which amortizes easily over 10,000 queries. Below roughly a few hundred instances, just run the solver."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -39944,8 +32975,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -40407,107 +33437,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (operators versus PINNs).** What does a neural operator learn that a PINN does not, and when is the extra data cost repaid?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**What it learns.** A PINN learns *one function* $u_\\theta(x,t)$ that satisfies one PDE with one set of initial and boundary conditions. Change the initial condition, the coefficient field, or the forcing, and the trained network is useless — you retrain from scratch."
-                  },
-                  {
-                    "p": "A neural operator learns the *map* $\\mathcal{G}: a\\mapsto u$ from the problem specification to its solution, across a whole family of instances. A new instance is then a forward pass."
-                  },
-                  {
-                    "p": "**The cost.** Operator learning is supervised, so it needs $(a_i, u_i)$ pairs generated by a classical solver — typically hundreds to thousands of solver runs. A PINN needs none."
-                  },
-                  {
-                    "p": "**When it is repaid.** With solver time $T_s$, operator inference $T_o$, and $N_{\\text{train}}$ training instances, the setup costs $N_{\\text{train}}T_s$ plus training, and each query saves $T_s - T_o \\approx T_s$. Break-even is at roughly $N_{\\text{train}}$ queries plus the training overhead."
-                  },
-                  {
-                    "list": [
-                      "**Uncertainty quantification** — $10^4$–$10^6$ Monte Carlo samples: repaid many times over.",
-                      "**Design optimization** — thousands of evaluations in a loop: repaid.",
-                      "**Real-time control** — the solver is too slow at any budget, so the operator is the only option.",
-                      "**A one-off simulation** — never repaid; use the solver."
-                    ]
-                  },
-                  {
-                    "p": "The general shape: operators are an *amortization*, and amortization only pays with volume."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (FNO).** Explain what the Fourier Neural Operator learns, why truncating modes is both a saving and a limitation, and why the model is discretization-invariant."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**What it learns.** A layer computes $\\mathcal{F}^{-1}(R\\cdot\\mathcal{F}(v))$: transform to frequency space, multiply the lowest $k$ modes by learned complex weights $R$, transform back. By the convolution theorem this is a **global convolution** in real space — every point influences every other — computed in $O(n\\log n)$ rather than $O(n^2)$."
-                  },
-                  {
-                    "p": "**Truncation as a saving.** Keeping 16 of 33 modes on a 64-point grid halves the parameters and the work; more importantly, the parameter count is independent of the grid size, so refining the grid costs FFT time but no new parameters."
-                  },
-                  {
-                    "p": "**Truncation as a limitation.** The operator cannot represent structure finer than mode $k$. For diffusion-dominated problems, whose solutions are smooth, this is an appropriate prior and costs under 1% error. For shocks and turbulence it is fatal — a discontinuity has energy at every frequency, and truncating at 16 modes gives 14–38% error no matter how well the model is trained. This is a structural limit of the architecture, not an optimization failure."
-                  },
-                  {
-                    "p": "**Why discretization-invariant.** The weights $R$ are indexed by **frequency**, and a frequency has the same physical meaning at any sampling rate — mode 3 is three oscillations across the domain whether you sample 64 or 256 points. So the same $R$ applies at any resolution: the FFT simply returns more coefficients and the ones past $k$ are discarded as they were in training."
-                  },
-                  {
-                    "p": "A CNN's weights are indexed by **pixel offset**, which corresponds to a different physical distance at each resolution, so nothing transfers. That difference is precisely the difference between learning an operator on function space and learning a function of a particular discretization."
-                  },
-                  {
-                    "p": "**The practical payoff and its caveat:** train on cheap coarse simulations and evaluate on fine grids (zero-shot super-resolution) — but the fine output contains no content above mode $k$, so you get the coarse solution sampled finely, not new fine-scale physics."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (limits).** An FNO trained on Reynolds numbers 100–1000 is applied at Re = 5000 and produces plausible-looking but wrong fields. Explain, and say what you would do."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Two things went wrong, and both are structural.**"
-                  },
-                  {
-                    "p": "**1. Out-of-distribution extrapolation.** The operator is a supervised regressor over the training distribution of inputs. Re = 5000 is outside it, and neural networks extrapolate arbitrarily badly — the model produces *something*, smoothly and confidently, with no signal that it has left the region it learned. Unlike a classical solver, there is no convergence criterion and no error estimate to warn you."
-                  },
-                  {
-                    "p": "**2. The physics changed.** Higher Reynolds numbers mean finer-scale structure and, past a threshold, turbulence. Even a perfectly trained operator would fail here because its mode truncation cannot represent the fine scales, and its training data contained no examples of them. This is not extrapolation in the parameter but extrapolation in the *solution's spectral content*, which is worse."
-                  },
-                  {
-                    "p": "**What to do:**"
-                  },
-                  {
-                    "olist": [
-                      "**Detect it.** Compare the input's summary statistics against the training distribution, and check the predicted field's energy spectrum — a field whose spectrum decays much faster than the training solutions' is a sign that the truncation is binding.",
-                      "**Verify against the solver** on a handful of out-of-range instances. If the operator is to be used near the boundary of its range, this is mandatory, and it costs a few solver runs.",
-                      "**Extend the training distribution** by generating data at higher Re — expensive, since those are exactly the slowest solver runs, but it is the only real fix.",
-                      "**Raise the mode count** if the spectral analysis shows truncation is the binding constraint, and accept the parameter and compute cost.",
-                      "**Add a physics residual** to the loss, which constrains the operator to satisfy the PDE even where it has no data, and reduces (though does not eliminate) the extrapolation failure."
-                    ]
-                  },
-                  {
-                    "p": "**The general rule:** treat a neural operator as an interpolator over its training distribution and nothing more. Report the distribution explicitly alongside the model, as you would the range of validity of any fitted correlation."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -40520,8 +33449,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -41040,112 +33968,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (finite class).** Derive the finite-hypothesis bound and explain why the union bound is needed."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**The derivation.** For a **fixed** $h$, Hoeffding gives $\\mathbb{P}[|\\hat R_n(h)-R(h)|\\ge t]\\le2e^{-2nt^2}$."
-                  },
-                  {
-                    "p": "For **all** $h$ simultaneously, apply the union bound over the $M = |\\mathcal{H}|$ hypotheses:"
-                  },
-                  {
-                    "tex": "\\mathbb{P}\\big[\\exists h: |\\hat R_n(h)-R(h)|\\ge t\\big] \\le \\sum_{h}2e^{-2nt^2} = 2Me^{-2nt^2}."
-                  },
-                  {
-                    "p": "Setting the right side to $\\delta$ and solving for $t$:"
-                  },
-                  {
-                    "tex": "R(h) \\le \\hat R_n(h) + \\sqrt{\\frac{\\ln M + \\ln(2/\\delta)}{2n}} \\quad\\text{for all } h\\in\\mathcal{H}."
-                  },
-                  {
-                    "p": "**Why the union bound is needed.** ERM selects $\\hat h$ *after* seeing the data, so $\\hat h$ is a random variable depending on the sample. Hoeffding's bound holds for a hypothesis fixed in advance; applied to $\\hat h$ it is simply false, because the selection was made to minimize exactly the quantity being bounded."
-                  },
-                  {
-                    "p": "This is the multiple-comparisons problem in another costume: the minimum of $M$ noisy estimates is biased downward, and the bias grows with $M$. The union bound pays for the search by requiring the estimate to be accurate for *every* candidate at once, which is a statement about the sample rather than about any particular hypothesis, and therefore survives the selection."
-                  },
-                  {
-                    "p": "**The pleasant surprise** is the $\\ln M$: the price of searching a million hypotheses is 13.8 in the numerator, and of a trillion, 27.6. Search is cheap; it is the $1/\\varepsilon^2$ that costs."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (VC dimension).** Prove that linear classifiers in $\\mathbb{R}^2$ have $d_{\\text{VC}} = 3$, and explain why $\\sin(\\omega x)$ has infinite VC dimension with one parameter."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Lower bound: 3 points are shattered.** Take a triangle. All eight labelings are achievable: all-$+$ and all-$-$ by a distant line; one-vs-two in either polarity by a line separating that vertex from the opposite edge, which exists because a triangle's vertex is never inside the convex hull of the other two."
-                  },
-                  {
-                    "p": "**Upper bound: no 4 points are shattered.** By **Radon's theorem**, any 4 points in $\\mathbb{R}^2$ split into two subsets whose convex hulls intersect. Assign those subsets opposite labels; a separating line would have to separate two sets that share a point, which is impossible. Both configurations of 4 points fail concretely: for a convex quadrilateral, label the two diagonal pairs oppositely and note the diagonals cross; for a triangle with an interior point, label the interior point against the vertices."
-                  },
-                  {
-                    "p": "Hence $d_{\\text{VC}} = 3 = d + 1$, the general result for linear classifiers with a bias in $\\mathbb{R}^d$."
-                  },
-                  {
-                    "p": "**Why $\\sin(\\omega x)$ is infinite.** The class is $\\{\\text{sign}(\\sin(\\omega x)) : \\omega > 0\\}$ — one real parameter. Take the points $x_i = 2^{-i}$ for $i = 1,\\dots,n$. For any desired labelling $(y_1,\\dots,y_n)\\in\\{\\pm1\\}^n$, one can choose"
-                  },
-                  {
-                    "tex": "\\omega = \\pi\\left(1 + \\sum_{i}\\frac{1-y_i}{2}2^{i}\\right)"
-                  },
-                  {
-                    "p": "so that $\\sin(\\omega x_i)$ has the required sign at every point — the construction encodes the labels in the binary expansion of $\\omega$. Since $n$ was arbitrary, every finite set of that form is shattered and $d_{\\text{VC}} = \\infty$."
-                  },
-                  {
-                    "p": "**The lesson.** A single real parameter carries infinite information, so **parameter count is not capacity**. This is worth remembering before drawing any conclusion about a model from its number of weights — and it is a small preview of why parameter-counting fails for neural networks."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (no free lunch).** State the no-free-lunch theorem, prove the pairing argument, and explain why deep learning nonetheless works."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**The theorem.** Averaged uniformly over all possible target functions on a finite domain, every learning algorithm achieves the same expected off-training-set error — namely chance."
-                  },
-                  {
-                    "p": "**The pairing argument.** Fix a training set $S$ of size $m$ from a domain of size $N$, and an algorithm $A$. Consider any unseen point $x\\notin S$ and any target $f$ consistent with $S$. Define $f'$ to agree with $f$ everywhere except at $x$, where it is flipped. Then:"
-                  },
-                  {
-                    "list": [
-                      "$f'$ is also consistent with $S$ (they agree on $S$).",
-                      "$A$ produces the same hypothesis on both, since it saw only $S$.",
-                      "$A$ is correct at $x$ for exactly one of $f, f'$."
-                    ]
-                  },
-                  {
-                    "p": "The functions consistent with $S$ therefore pair up, and each pair contributes exactly one correct and one incorrect prediction at $x$. Averaging over all $2^{N-m}$ consistent targets gives accuracy exactly $1/2$ at every unseen point, for every algorithm. $\\blacksquare$"
-                  },
-                  {
-                    "p": "**Why deep learning works anyway.** The theorem averages over a uniform distribution on all functions, and real problems are nothing like uniform. Of the $2^{N-m}$ functions consistent with a training set of images, essentially all are noise: discontinuous, non-compositional, with no relationship between nearby pixels. The ones that occur in reality are a vanishing subset that is smooth, local, hierarchical, and translation-invariant."
-                  },
-                  {
-                    "p": "An algorithm's **inductive bias** is a bet on which subset matters. A CNN bets on locality and translation equivariance; a transformer bets on compositional structure discoverable from data; a Gaussian process bets on smoothness. Each does well where its bet is right and badly where it is wrong — which NFL says is compulsory, and which is why \"the best algorithm\" is a question about a domain rather than about algorithms."
-                  },
-                  {
-                    "p": "**What NFL does *not* license:** the conclusion that method comparisons are pointless. On a *specific* distribution, some biases match and others do not, and that difference is both real and measurable. NFL forbids a universal winner, not a winner on your problem."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -41158,8 +33980,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -41663,115 +34484,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (Rademacher).** Define Rademacher complexity, explain what it measures, and give its value for a class that can fit any labelling."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "tex": "\\hat{\\mathfrak{R}}_S(\\mathcal{H}) = \\mathbb{E}_\\sigma\\left[\\sup_{h\\in\\mathcal{H}}\\frac1n\\sum_i\\sigma_ih(x_i)\\right], \\qquad \\sigma_i \\sim \\text{Uniform}\\{-1,+1\\} ."
-                  },
-                  {
-                    "p": "**What it measures.** $\\sigma$ is pure noise, carrying no information about $y$. The supremum asks how well the *best* member of the class can correlate with that noise **on your actual data points**. It is the class's ability to fit randomness, measured rather than bounded."
-                  },
-                  {
-                    "p": "**For a class that fits any labelling:** the supremum selects $h(x_i) = \\sigma_i$ exactly, so"
-                  },
-                  {
-                    "tex": "\\hat{\\mathfrak{R}} = \\mathbb{E}_\\sigma\\Big[\\frac1n\\sum_i\\sigma_i^2\\Big] = \\mathbb{E}_\\sigma\\Big[\\frac1n\\sum_i 1\\Big] = 1 ."
-                  },
-                  {
-                    "p": "**The consequence.** The bound is $R \\le \\hat R_n + 2\\hat{\\mathfrak{R}} + O(\\sqrt{1/n})$, so a class with $\\hat{\\mathfrak{R}} = 1$ has a complexity term of 2 alone — the bound exceeds 1 and is vacuous, since no error probability can be above 1."
-                  },
-                  {
-                    "p": "**Why it beats VC dimension:** it is *data-dependent*. VC dimension is a property of the class alone and must assume the worst distribution; Rademacher complexity is computed on the sample you have, so an easy distribution gives a small value even for a rich class. Formally $\\hat{\\mathfrak{R}}\\le\\sqrt{2d_{\\text{VC}}\\ln(en/d_{\\text{VC}})/n}$, so it is never worse."
-                  },
-                  {
-                    "p": "**And it is measurable.** Shuffle the labels, fit, record the correlation, average over draws. That experiment is exactly what Zhang et al. ran on a CNN, and the answer was 1."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (double descent).** Describe double descent and explain the peak at the interpolation threshold."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**The curve.** Test error against model capacity has three regions:"
-                  },
-                  {
-                    "olist": [
-                      "**Underparameterized:** the classical U — error falls as capacity rises (bias falling), then rises (variance rising).",
-                      "**Interpolation threshold** at roughly $\\#\\text{parameters} = \\#\\text{samples}$: test error **peaks**, often above the underparameterized error.",
-                      "**Overparameterized:** error falls **again**, frequently below the classical minimum, and keeps falling with more parameters."
-                    ]
-                  },
-                  {
-                    "p": "**Why the peak.** At exactly $p = n$ there is (generically) a **unique** solution that fits all $n$ points. Uniqueness is the problem: the model has no freedom left, and the single interpolant is forced to whatever shape the data demands — typically enormous in norm and wildly oscillatory between points. Its variance is maximal."
-                  },
-                  {
-                    "p": "Just below the threshold the model cannot fit the data and must compromise, which is smoother. Just above, there are infinitely many interpolants, and **gradient descent's implicit bias selects the minimum-norm one**, which is far better behaved. Adding parameters enlarges the set of exact fits and therefore improves the best available one."
-                  },
-                  {
-                    "p": "**What classical theory misses.** The bias–variance decomposition is about a *procedure's* average behaviour over datasets, and it implicitly assumes one solution per dataset. Once the fit is exact and non-unique, the question becomes \"which zero-error solution does the algorithm choose?\", and no classical capacity measure addresses that. The answer is a property of the optimizer, which is the shift the whole modern theory represents."
-                  },
-                  {
-                    "p": "**It appears in three axes:** model size, dataset size (more data can hurt near the threshold), and training time. They are the same phenomenon indexed differently, and the practical advice is to stay well clear of $p \\approx n$ in either direction."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (deep networks).** Why are classical bounds vacuous for deep networks, and what do the modern alternatives measure instead?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Why vacuous.** Zhang et al. showed a standard CNN reaches zero training error on CIFAR-10 with **randomly permuted labels**. That means:"
-                  },
-                  {
-                    "list": [
-                      "It shatters 50,000 arbitrarily-labelled points, so $d_{\\text{VC}} > 50{,}000 = n$ and the VC bound's $\\sqrt{d_{\\text{VC}}/n}$ term exceeds 1.",
-                      "Its empirical Rademacher complexity is $\\approx 1$, so the complexity term $2\\hat{\\mathfrak{R}}$ alone is 2."
-                    ]
-                  },
-                  {
-                    "p": "Both bounds exceed 1 on a quantity that cannot exceed 1 — they are true and useless. Meanwhile the same architecture on real labels generalizes to ~90%, a true gap of about 10%."
-                  },
-                  {
-                    "p": "**What that establishes.** The hypothesis class is the wrong object to measure. It demonstrably contains functions that memorize noise; the question is why SGD does not return them. The answer must involve the data (real labels have learnable structure), the architecture's bias, and the optimizer — not the class's expressive power."
-                  },
-                  {
-                    "p": "**What the modern alternatives measure:**"
-                  },
-                  {
-                    "list": [
-                      "**Margin bounds** — the *confidence* of the found solution, $\\hat{\\mathfrak{R}}/\\gamma$. A network that separates the data widely gets a better bound regardless of its parameter count.",
-                      "**Norm-based bounds** — $\\prod_\\ell\\lVert W_\\ell\\rVert$ or spectral norms of the found weights. Non-vacuous for some networks, still loose.",
-                      "**PAC-Bayes** — the risk of a *distribution* $Q$ around the found weights, penalized by $D_{\\text{KL}}(Q\\Vert P)$. A flat minimum tolerates a wide $Q$, giving a small KL and a tight bound. This produced the **first non-vacuous bounds** for real networks (16–22% on MNIST against a 2% true gap).",
-                      "**Compression** — if the trained network compresses to $k$ bits, the gap is controlled by $k$ rather than by $W$.",
-                      "**Implicit regularization** — analyse SGD's trajectory rather than the class. On separable logistic regression it provably converges to the maximum-margin direction, with no penalty in the objective."
-                    ]
-                  },
-                  {
-                    "p": "**The common thread:** all of them measure a property of the *solution the optimizer found* — its margins, flatness, compressibility — rather than of the class it came from. That is the substantive change, and it is why \"how many parameters does it have?\" stopped being the relevant question."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -41784,8 +34496,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -42191,121 +34902,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (Bellman contraction).** Prove the Bellman optimality operator is a $\\gamma$-contraction and state what follows."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Setup.** $(\\mathcal{T}V)(s) = \\max_a\\big[R(s,a)+\\gamma\\sum_{s'}P(s'\\mid s,a)V(s')\\big]$, with the sup-norm $\\lVert V\\rVert_\\infty = \\max_s|V(s)|$."
-                  },
-                  {
-                    "p": "**Proof.** Fix $s$. Using $|\\max_af(a)-\\max_ag(a)|\\le\\max_a|f(a)-g(a)|$ (valid because the max of the difference bounds the difference of maxima in both directions):"
-                  },
-                  {
-                    "tex": "|(\\mathcal{T}V)(s)-(\\mathcal{T}W)(s)| \\le \\max_a\\Big|\\gamma\\sum_{s'}P(s'\\mid s,a)\\big[V(s')-W(s')\\big]\\Big| ."
-                  },
-                  {
-                    "p": "Since $P(\\cdot\\mid s,a)$ is a probability distribution, the weighted average is bounded by the largest term:"
-                  },
-                  {
-                    "tex": "\\le \\gamma\\max_a\\sum_{s'}P(s'\\mid s,a)\\lVert V-W\\rVert_\\infty = \\gamma\\lVert V-W\\rVert_\\infty ."
-                  },
-                  {
-                    "p": "Taking the maximum over $s$ gives $\\lVert\\mathcal{T}V-\\mathcal{T}W\\rVert_\\infty \\le \\gamma\\lVert V-W\\rVert_\\infty$. $\\blacksquare$"
-                  },
-                  {
-                    "p": "**What follows.** By the Banach fixed-point theorem on the complete metric space $(\\mathbb{R}^{|\\mathcal{S}|}, \\lVert\\cdot\\rVert_\\infty)$:"
-                  },
-                  {
-                    "olist": [
-                      "**A fixed point exists and is unique** — so $V^\\ast$ is well defined, and the Bellman optimality equation has exactly one solution.",
-                      "**Value iteration converges from any start**, with $\\lVert V_k-V^\\ast\\rVert_\\infty\\le\\gamma^k\\lVert V_0-V^\\ast\\rVert_\\infty$ — geometric, at rate $\\gamma$.",
-                      "**A stopping rule follows**: if $\\lVert V_{k+1}-V_k\\rVert_\\infty < \\varepsilon$, then $\\lVert V_{k+1}-V^\\ast\\rVert_\\infty < \\frac{\\gamma\\varepsilon}{1-\\gamma}$."
-                    ]
-                  },
-                  {
-                    "p": "**The role of $\\gamma<1$ is essential.** At $\\gamma = 1$ the operator is merely non-expansive, the fixed point need not be unique, and iteration need not converge — which is why undiscounted infinite-horizon problems require extra assumptions (a proper policy that reaches a terminal state with probability 1)."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (the discount).** What does $\\gamma$ control, and how would you choose it for a task whose reward arrives 500 steps after the decisive action?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**What it controls, three things at once:**"
-                  },
-                  {
-                    "olist": [
-                      "**The effective horizon**, $\\approx 1/(1-\\gamma)$ steps. A reward $k$ steps away is worth $\\gamma^k$ of its face value, and beyond a few multiples of the horizon it is numerically invisible.",
-                      "**Convergence speed.** Value iteration needs $O(\\log(1/\\varepsilon)/\\log(1/\\gamma))$ sweeps, which grows without bound as $\\gamma\\to1$.",
-                      "**Variance.** Longer horizons mean returns summing more random rewards, so Monte Carlo estimates get noisier."
-                    ]
-                  },
-                  {
-                    "p": "**For a 500-step delay.** You need $\\gamma^{500}$ to be a usable fraction — say above 0.1, requiring $\\gamma > 0.1^{1/500} = 0.9954$. So $\\gamma = 0.999$ (horizon 1000, $\\gamma^{500} = 0.61$) is a reasonable choice and $\\gamma = 0.99$ (horizon 100, $\\gamma^{500} = 0.0066$) is not."
-                  },
-                  {
-                    "p": "**But raising $\\gamma$ is not free.** At $\\gamma = 0.999$, value iteration needs about 14,000 sweeps for $\\varepsilon = 10^{-6}$ against 1,375 at $\\gamma = 0.99$, and TD methods become correspondingly slower and noisier."
-                  },
-                  {
-                    "p": "**What to do instead, in practice.** Rather than pushing $\\gamma$ toward 1, reshape the problem:"
-                  },
-                  {
-                    "list": [
-                      "**Reward shaping** — add intermediate rewards. Potential-based shaping ($F(s,s') = \\gamma\\Phi(s')-\\Phi(s)$) provably preserves the optimal policy, which arbitrary shaping does not.",
-                      "**Temporal abstraction** — options or hierarchical RL, so 500 primitive steps become 5 decisions.",
-                      "**A shorter episode** with the credit assigned at its end."
-                    ]
-                  },
-                  {
-                    "p": "Long-horizon credit assignment is genuinely hard, and turning $\\gamma$ up is the least effective of the available responses."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (planning versus learning).** Value iteration solves an MDP exactly. Why is reinforcement learning a separate subject?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Because value iteration needs $P$ and $R$, and you usually do not have them.**"
-                  },
-                  {
-                    "p": "The Bellman update $\\mathcal{T}V(s) = \\max_a[R(s,a)+\\gamma\\sum_{s'}P(s'\\mid s,a)V(s')]$ requires, for every state and action, the full distribution over next states and the expected reward. In a real problem — a robot, a game, a recommender — that model does not exist, and estimating it is often harder than solving the task."
-                  },
-                  {
-                    "p": "**Three further obstacles**, each of which generates a body of methods:"
-                  },
-                  {
-                    "olist": [
-                      "**The state space is too large to enumerate.** Chess has $10^{47}$ states; a camera image has $256^{3\\times224\\times224}$. A sweep over all states is impossible regardless of whether $P$ is known, which forces function approximation ([4.5](/module/?id=deep-q-networks)).",
-                      "**Experience is expensive.** A robot cannot try every action from every state, so the agent must decide *what to try* — the exploration problem, which planning does not have because a model can be queried freely.",
-                      "**Data is on-policy by default.** The agent generates its own training distribution, and that distribution shifts as it improves — a feedback loop with no analogue in supervised learning."
-                    ]
-                  },
-                  {
-                    "p": "**What survives from this module.** Everything, structurally. TD learning ([4.4](/module/?id=temporal-difference-learning)) is value iteration with the expectation replaced by a sample; Q-learning is the optimality operator applied to one transition at a time; and the contraction argument is what underlies their convergence proofs in the tabular case. The formalism does not change — only the access to it does."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -42318,8 +34914,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -42724,156 +35319,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (TD versus MC).** Compare Monte Carlo and TD(0) on bias, variance, and applicability. Which is preferred and why?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "table": {
-                      "head": [
-                        "",
-                        "Monte Carlo",
-                        "TD(0)"
-                      ],
-                      "rows": [
-                        [
-                          "target",
-                          "$G_t$ (actual return)",
-                          "$r_{t+1}+\\gamma V(s_{t+1})$"
-                        ],
-                        [
-                          "bias",
-                          "**none** — $\\mathbb{E}[G_t]=V^\\pi(s_t)$",
-                          "**biased** — $V(s_{t+1})$ is an estimate"
-                        ],
-                        [
-                          "variance",
-                          "**high** — sums many random rewards and transitions",
-                          "**low** — one reward, one transition"
-                        ],
-                        [
-                          "needs",
-                          "complete episodes",
-                          "one step"
-                        ],
-                        [
-                          "online",
-                          "no",
-                          "yes"
-                        ],
-                        [
-                          "continuing tasks",
-                          "no",
-                          "yes"
-                        ]
-                      ]
-                    }
-                  },
-                  {
-                    "p": "**TD is preferred, usually by a wide margin.** Three reasons:"
-                  },
-                  {
-                    "olist": [
-                      "**The bias is temporary, the variance reduction is permanent.** As $V$ converges, $V(s_{t+1})$ approaches the truth and the bias vanishes; the variance advantage does not fade.",
-                      "**It works online and on continuing tasks.** Monte Carlo cannot start learning until an episode terminates, and cannot be applied at all to a task that never does.",
-                      "**It exploits the Markov property.** TD's estimate converges to the maximum-likelihood MDP's value function — it uses the structure of the problem — while MC converges to the value that minimizes squared error on the observed returns, ignoring that structure. On a genuinely Markov problem TD is therefore more data-efficient, which the classic random-walk experiment demonstrates directly."
-                    ]
-                  },
-                  {
-                    "p": "**Where MC wins:** when the Markov property fails (TD's bootstrapping compounds the modelling error), when the value function is badly initialized and bias would mislead early learning, and when episodes are short enough that variance is not the issue."
-                  },
-                  {
-                    "p": "**TD($\\lambda$)** interpolates, and intermediate $\\lambda$ around 0.7–0.9 usually beats both endpoints."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (on-policy versus off-policy).** Explain the difference between SARSA and Q-learning, predict their behaviour on cliff walking, and say why off-policy learning matters for deep RL."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**The difference, in one symbol.**"
-                  },
-                  {
-                    "tex": "\\text{SARSA: } \\ldots + \\gamma Q(s',a'), \\qquad \\text{Q-learning: } \\ldots + \\gamma\\max_{a'}Q(s',a')."
-                  },
-                  {
-                    "p": "SARSA bootstraps from the action the behaviour policy **actually took**, so it converges to $Q^\\pi$ for the policy being followed — exploration included. Q-learning bootstraps from the **best** action available, so it converges to $Q^\\ast$ regardless of how the agent behaved."
-                  },
-                  {
-                    "p": "**On the cliff.** The optimal path runs directly beside the cliff. With $\\varepsilon = 0.1$:"
-                  },
-                  {
-                    "list": [
-                      "**Q-learning** learns that path, since its target ignores the possibility of a random step. During training it falls off frequently, so its online return is poor (around $-55$), while its *greedy* policy is optimal ($-13$).",
-                      "**SARSA** includes the occasional $-100$ in the value of cliff-adjacent cells, so it learns a route a row or two higher. Its online return is much better (around $-25$) and its greedy policy is slightly suboptimal ($-17$)."
-                    ]
-                  },
-                  {
-                    "p": "**Which is \"better\" depends on what you measure**, and the two orderings are opposite — which is why any comparison must state whether it reports behaviour during learning or the policy learned."
-                  },
-                  {
-                    "p": "**Why off-policy matters for deep RL.** Q-learning's target references only the stored transition and the current $Q$, never the policy that generated the data. So a transition collected a million steps ago under a long-obsolete policy is still a valid training sample."
-                  },
-                  {
-                    "p": "That is exactly the property a **replay buffer** needs. Storing a million transitions and sampling them repeatedly turns an algorithm that would need billions of environment interactions into one that needs millions, and it decorrelates consecutive samples so the gradient estimates behave. SARSA cannot do this: its target asks what the *current* policy would do next, which stale data cannot answer."
-                  },
-                  {
-                    "p": "Off-policy learning is also what enables learning from demonstrations, from logged production data, and from other agents — none of which is available on-policy."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (maximization bias).** Explain why $\\max_a Q(s,a)$ over noisy estimates is biased upward, quantify it, and describe double Q-learning."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Why biased.** $\\max$ is a convex function, so by Jensen's inequality"
-                  },
-                  {
-                    "tex": "\\mathbb{E}\\big[\\max_a\\hat Q(s,a)\\big] \\ \\ge\\ \\max_a\\mathbb{E}\\big[\\hat Q(s,a)\\big] = \\max_a Q(s,a)."
-                  },
-                  {
-                    "p": "Intuitively: taking the maximum selects whichever estimate happened to receive the most positive noise, so the reported value includes that noise rather than averaging it away."
-                  },
-                  {
-                    "p": "**Quantified.** For $n$ independent unbiased estimates of the same true value with noise standard deviation $\\sigma$, the expected maximum exceeds the truth by approximately $\\sigma\\sqrt{2\\ln n}$. At $n=10$, $\\sigma=1$: the asymptotic formula gives 2.15 and the exact value is 1.54 — either way, a substantial overestimate of a quantity whose true value is 0."
-                  },
-                  {
-                    "p": "**Why it compounds.** The inflated $\\max_{a'}Q(s',a')$ becomes the target for $Q(s,a)$, so the overestimate propagates backwards along every trajectory. In a long chain the accumulated bias can be large enough to make a suboptimal action look best. On Atari, DQN's value estimates were measured at several times the achievable return."
-                  },
-                  {
-                    "p": "**Double Q-learning.** Keep two estimates and decouple *selecting* the action from *evaluating* it:"
-                  },
-                  {
-                    "tex": "Q_1(s,a) \\leftarrow Q_1(s,a) + \\alpha\\Big[r + \\gamma Q_2\\big(s',\\ \\arg\\max_{a'}Q_1(s',a')\\big) - Q_1(s,a)\\Big],"
-                  },
-                  {
-                    "p": "alternating which table is updated. The key point: the noise in $Q_2$ is **independent** of which action $Q_1$'s argmax selected, so $\\mathbb{E}[Q_2(a^\\ast)] = Q(a^\\ast)$ and the target is unbiased."
-                  },
-                  {
-                    "p": "**Double DQN** is the deep version, and it needs no second network — it uses the online network to select and the existing target network to evaluate, so the correction is free. It both fixed the value estimates and improved scores on most Atari games, which is unusual for a change this small."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -42886,8 +35331,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -43356,109 +35800,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (the three fixes).** Name the three problems that arise when Q-learning meets function approximation and explain how DQN addresses each."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**1. Correlated samples.** Consecutive transitions in an episode are nearly identical, so a minibatch of them contains roughly one independent sample. SGD's convergence analysis assumes i.i.d. draws, and correlated batches produce high-variance, biased gradient estimates and catastrophic forgetting of earlier situations."
-                  },
-                  {
-                    "p": "*Fix: a replay buffer.* Store $10^6$ transitions and sample uniformly, so each batch spans many episodes and policies. Only valid because Q-learning is **off-policy** — its target $\\max_{a'}Q(s',a')$ does not reference the policy that generated the data."
-                  },
-                  {
-                    "p": "**2. A moving target.** The regression target $r+\\gamma\\max_{a'}Q_\\theta(s',a')$ is computed from the parameters being updated, so every gradient step moves both the prediction and the target. The feedback loop can oscillate or diverge."
-                  },
-                  {
-                    "p": "*Fix: a target network.* Keep a frozen copy $\\theta^-$, updated every $C\\approx10^4$ steps (or smoothly via Polyak averaging). Each interval becomes an ordinary supervised regression against a fixed target."
-                  },
-                  {
-                    "p": "**3. Overestimation.** $\\max$ over noisy estimates is biased upward, and function approximation makes it worse by generalizing the error to nearby states. On Atari, DQN's value predictions were measured at 3–4× the achievable return."
-                  },
-                  {
-                    "p": "*Fix: double DQN.* Use the online network to *select* the action and the target network to *evaluate* it: $r+\\gamma Q_{\\theta^-}(s',\\arg\\max_{a'}Q_\\theta(s',a'))$. Free, since both networks already exist, and it both corrected the estimates and improved scores."
-                  },
-                  {
-                    "p": "**What is not fixed:** the deadly triad. All three of function approximation, bootstrapping, and off-policy training are present, and their combination can provably diverge. The fixes make it rare, not impossible."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (the deadly triad).** State the deadly triad, explain the mechanism, and say which pairs are safe."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**The triad:** function approximation, bootstrapping, and off-policy training. Any two are safe; all three together can diverge."
-                  },
-                  {
-                    "p": "**The mechanism.** With a lookup table, updating $Q(s,a)$ changes that entry only. With function approximation the parameters are shared, so the update also changes $Q$ at other states — including $s'$, whose value appears in the target. That creates a feedback loop."
-                  },
-                  {
-                    "p": "Bootstrapping is what puts $s'$'s estimate in the target in the first place. Off-policy training is what breaks the correction: on-policy, states are updated in the same proportion as they appear in the targets, so an error introduced at one state is visited and corrected. Off-policy, the update distribution and the target distribution differ, so errors can be introduced faster than they are corrected and grow without bound."
-                  },
-                  {
-                    "p": "**Baird's counterexample** makes this concrete in six states with a linear approximator: the weights diverge even though the true value function lies exactly in the function class."
-                  },
-                  {
-                    "p": "**The safe pairs:**"
-                  },
-                  {
-                    "list": [
-                      "**No function approximation** (tabular): each update is local, so nothing can feed back. Tabular off-policy TD converges.",
-                      "**No bootstrapping** (Monte Carlo): the target is the realized return, which does not depend on the value estimates, so there is no loop. Off-policy MC with importance sampling converges.",
-                      "**On-policy** (SARSA, actor–critic): the update distribution matches the target distribution, and the errors are corrected where they are introduced. On-policy TD with linear approximation converges."
-                    ]
-                  },
-                  {
-                    "p": "**What it means in practice.** DQN uses all three deliberately and works most of the time. The mitigations — target networks, small learning rates, gradient clipping, and gradient-TD methods with a convergence guarantee — reduce the risk without eliminating it. Monitoring predicted values for unbounded growth is the standard diagnostic, and no learning-rate schedule fixes a genuine divergence."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (replay).** Why does a replay buffer require off-policy learning, and what does prioritized replay change?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Why off-policy is required.** A transition stored 500,000 steps ago was generated by a policy that no longer exists. The question is whether its learning target is still valid."
-                  },
-                  {
-                    "list": [
-                      "**SARSA's target** is $r+\\gamma Q(s',a')$ where $a'$ is the action the *current* policy would take. A stored transition contains the action an *old* policy took, so the target answers a question about a policy you are no longer following — the sample is invalid, and using it biases the estimate toward the old behaviour.",
-                      "**Q-learning's target** is $r+\\gamma\\max_{a'}Q_\\theta(s',a')$, which references only the stored $(s,a,r,s')$ and the *current* network. Nothing about the generating policy enters, so age is irrelevant."
-                    ]
-                  },
-                  {
-                    "p": "That is the whole reason replay works with one algorithm and not the other, and it is why the off-policy property matters far more in deep RL than the cliff-walking example alone suggests."
-                  },
-                  {
-                    "p": "**What prioritized replay changes.** Instead of sampling uniformly, sample transition $i$ with probability $p_i \\propto |\\delta_i|^\\alpha$ — the magnitude of its TD error, i.e. how surprising it currently is. Transitions the network already predicts well teach it nothing; the ones it gets wrong are where the gradient is."
-                  },
-                  {
-                    "p": "**The correction it requires.** Non-uniform sampling changes the distribution the expectation is taken over, which biases the gradient. Importance-sampling weights $w_i = (1/(Np_i))^\\beta$ undo it, with $\\beta$ annealed from about 0.4 to 1 over training (full correction matters most late, when the estimates are nearly right)."
-                  },
-                  {
-                    "p": "**The effect:** roughly a 2× speedup on Atari, and it was among the largest contributors in Rainbow's ablation. **The cost:** two extra hyperparameters, a sum-tree data structure for $O(\\log N)$ sampling, and a tendency to over-sample transitions whose high TD error is due to *stochasticity* rather than to a learnable error."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -43471,8 +35812,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -44032,96 +36372,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (baselines).** Prove that subtracting a state-dependent baseline leaves the policy gradient unbiased, and explain why it reduces variance so much."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**The proof.** The extra term introduced by a baseline $b(s)$ is"
-                  },
-                  {
-                    "tex": "\\mathbb{E}_{a\\sim\\pi_\\theta}\\big[\\nabla_\\theta\\log\\pi_\\theta(a\\mid s)\\,b(s)\\big] = \\sum_a\\pi_\\theta(a\\mid s)\\frac{\\nabla_\\theta\\pi_\\theta(a\\mid s)}{\\pi_\\theta(a\\mid s)}b(s) = b(s)\\nabla_\\theta\\sum_a\\pi_\\theta(a\\mid s) = b(s)\\nabla_\\theta 1 = 0 ."
-                  },
-                  {
-                    "p": "The probabilities sum to 1 for every $\\theta$, so their gradient is zero. $\\blacksquare$"
-                  },
-                  {
-                    "p": "**Why $b$ must not depend on $a$:** the step $\\sum_a \\pi\\cdot\\frac{\\nabla\\pi}{\\pi}b = b\\nabla\\sum_a\\pi$ requires pulling $b$ outside the sum. An action-dependent baseline stays inside, does not telescope to $\\nabla 1$, and biases the gradient."
-                  },
-                  {
-                    "p": "**Why the variance reduction is large.** The gradient estimator is $\\nabla\\log\\pi\\cdot w$ with weight $w$. Since $\\mathbb{E}[\\nabla\\log\\pi] = 0$, the estimator's variance scales with $\\mathbb{E}[w^2] = \\operatorname{Var}(w) + \\mathbb{E}[w]^2$."
-                  },
-                  {
-                    "p": "With returns around 100 and a spread of $\\pm2$: $\\mathbb{E}[w^2] \\approx 10{,}002$, of which $10{,}000$ is the squared mean — a constant offset that pushes *every* action's probability up and carries no information about which was better. Subtracting $b = V(s) \\approx 100$ leaves $\\mathbb{E}[w^2] \\approx 2$."
-                  },
-                  {
-                    "p": "**A 5000× reduction in the estimator's second moment**, purely by removing a term that was known to be uninformative. The optimal baseline is $V^\\pi(s)$, which makes the weight the advantage $A = Q - V$ — centred by construction, with mean zero under the policy."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (PPO clip).** Write PPO's clipped objective and explain, with cases, what the `min` contributes that the clip alone does not."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "tex": "L^{\\text{CLIP}} = \\mathbb{E}_t\\Big[\\min\\big(r_t\\hat A_t,\\ \\text{clip}(r_t, 1-\\epsilon, 1+\\epsilon)\\hat A_t\\big)\\Big], \\qquad r_t = \\frac{\\pi_\\theta(a_t\\mid s_t)}{\\pi_{\\theta_{\\text{old}}}(a_t\\mid s_t)} ."
-                  },
-                  {
-                    "p": "**The clip's job** is to stop the policy from moving so far that the collected data no longer describes it: past $r = 1\\pm\\epsilon$ the objective is capped and the gradient vanishes, so a single update cannot change any action's probability by more than about 20%."
-                  },
-                  {
-                    "p": "**What the `min` adds.** Consider $\\hat A > 0$ (a good action) with $r = 0.5$ — the update has made a good action *half* as likely, which is a mistake to be corrected."
-                  },
-                  {
-                    "list": [
-                      "**Clip alone** would use $\\text{clip}(0.5, 0.8, 1.2)\\hat A = 0.8\\hat A$, whose derivative with respect to $\\theta$ is **zero** (the clip is flat there). No gradient, so the policy stays at its mistake.",
-                      "**With `min`**, the unclipped term $0.5\\hat A$ is smaller, so the `min` selects it — and it has a nonzero derivative, pushing $r$ back up toward 1."
-                    ]
-                  },
-                  {
-                    "p": "Symmetrically for $\\hat A<0$ with $r = 1.5$: a bad action made more likely. The unclipped $-3.0$ is smaller than the clipped $-2.4$, so `min` selects it and the gradient flows strongly to suppress the action."
-                  },
-                  {
-                    "p": "**The pattern:** the clip binds only when the update is moving in the *favourable* direction and has gone far enough. Any movement in the wrong direction always produces a gradient. That is what makes $L^{\\text{CLIP}}$ a **pessimistic lower bound** on the true objective, and it is why the `min` cannot be dropped."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (choosing a method).** For each, choose a value-based or policy-gradient method and justify: (a) a discrete-action Atari game with unlimited simulation; (b) a 7-DOF robot arm, real hardware; (c) fine-tuning a language model on human preferences; (d) a continuous-control task in simulation with a tight wall-clock budget."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**(a) Atari, unlimited simulation → DQN family (Rainbow), or PPO.** Discrete actions, so both apply. Rainbow is more sample-efficient thanks to replay; PPO is simpler to tune and parallelizes across environments trivially. With unlimited simulation, wall-clock rather than sample count is the constraint, and PPO's throughput often wins in practice — but the highest published scores are from the DQN lineage."
-                  },
-                  {
-                    "p": "**(b) Real robot arm → SAC.** Two requirements decide it. Continuous 7-dimensional actions rule out value-based argmax methods entirely. And physical interaction is expensive — perhaps one step per second — so the method must be **off-policy** and reuse every transition. SAC is off-policy, sample-efficient, and its entropy objective makes it unusually robust to hyperparameters, which matters when each run costs days. TD3 is the main alternative."
-                  },
-                  {
-                    "p": "**(c) Language model preferences → PPO** (or DPO, which removes RL altogether). The action space is the vocabulary at each step, the \"episode\" is one response, and the reward comes from a learned preference model. PPO's KL constraint to the reference policy is essential here — it is what prevents reward hacking, where the policy finds gibberish that the reward model scores highly. This is [4.7](/module/?id=rlhf-and-preference-optimization)."
-                  },
-                  {
-                    "p": "**(d) Continuous control, tight wall clock → PPO.** Samples are cheap in simulation and can be collected from hundreds of parallel environments; what is scarce is wall-clock time and tuning effort. PPO's on-policy inefficiency is irrelevant when you can run 512 environments at once, and its robustness means it works at the first attempt. SAC would need fewer environment steps and more wall-clock time per step, which is the wrong trade here."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -44134,8 +36384,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -44617,119 +36866,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (the KL penalty).** Why is the KL penalty essential in RLHF, and what does reward hacking look like?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Why essential.** The reward model $r_\\phi$ is a neural network fitted to a finite set of comparisons, all drawn from the SFT model's output distribution. Like any fitted function, it is accurate near its training data and arbitrary away from it."
-                  },
-                  {
-                    "p": "An optimizer instructed only to maximize $r_\\phi$ has no reason to stay near that data — and a policy with billions of parameters is extremely good at finding the regions where a network's output is spuriously large. The KL term $-\\beta D_{\\text{KL}}(\\pi\\Vert\\pi_{\\text{ref}})$ supplies the missing half of the instruction: maximize the reward *within the region where the reward is meaningful*."
-                  },
-                  {
-                    "p": "**What hacking looks like.** The signature is unmistakable once you know it:"
-                  },
-                  {
-                    "list": [
-                      "Reward-model score rises steeply and monotonically.",
-                      "KL from the reference grows without bound.",
-                      "Human ratings peak early and then collapse.",
-                      "The samples become degenerate in a way that reflects whatever the reward model over-weighted — usually extreme length, repeated phrases, excessive hedging or confidence, particular formatting, or a stock opening the annotators happened to like."
-                    ]
-                  },
-                  {
-                    "p": "**The controls.** Set $\\beta$ so the measured KL stays in a target band (an adaptive controller is standard, since the right value shifts during training), plot reward against KL rather than reward against steps, and **read the samples** — a plot cannot tell you that the outputs have become nonsense, and a human glance can."
-                  },
-                  {
-                    "p": "**The deeper point:** this is Goodhart's law with a gradient. The reward model is a proxy for human preference, and optimizing a proxy hard enough always separates it from the thing it proxied. The KL penalty limits how hard you are allowed to optimize."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (DPO).** Derive DPO from the KL-constrained RLHF objective and explain what it eliminates."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**The RLHF objective:**"
-                  },
-                  {
-                    "tex": "\\max_\\pi\\ \\mathbb{E}_{y\\sim\\pi}[r(x,y)] - \\beta D_{\\text{KL}}\\big(\\pi(\\cdot\\mid x)\\Vert\\pi_{\\text{ref}}(\\cdot\\mid x)\\big)."
-                  },
-                  {
-                    "p": "**Its closed-form optimum** is the exponentially-tilted reference:"
-                  },
-                  {
-                    "tex": "\\pi^\\ast(y\\mid x) = \\frac{1}{Z(x)}\\pi_{\\text{ref}}(y\\mid x)e^{r(x,y)/\\beta}, \\qquad Z(x) = \\sum_y\\pi_{\\text{ref}}(y\\mid x)e^{r(x,y)/\\beta}."
-                  },
-                  {
-                    "p": "(Obtained by rewriting the objective as $-\\beta D_{\\text{KL}}(\\pi\\Vert\\pi^\\ast) + \\beta\\log Z(x)$, which is maximized at $\\pi = \\pi^\\ast$.)"
-                  },
-                  {
-                    "p": "$Z(x)$ sums over **every possible response** — intractable for a language model, which is why the direct approach requires sampling and RL."
-                  },
-                  {
-                    "p": "**Invert for the reward:**"
-                  },
-                  {
-                    "tex": "r(x,y) = \\beta\\log\\frac{\\pi^\\ast(y\\mid x)}{\\pi_{\\text{ref}}(y\\mid x)} + \\beta\\log Z(x)."
-                  },
-                  {
-                    "p": "**Substitute into Bradley–Terry**, which needs only a *difference* of rewards for the same prompt:"
-                  },
-                  {
-                    "tex": "r(x,y_w)-r(x,y_l) = \\beta\\log\\frac{\\pi^\\ast(y_w)}{\\pi_{\\text{ref}}(y_w)} - \\beta\\log\\frac{\\pi^\\ast(y_l)}{\\pi_{\\text{ref}}(y_l)} + \\beta\\log Z(x) - \\beta\\log Z(x)."
-                  },
-                  {
-                    "p": "**$Z(x)$ cancels** — it depends only on the prompt, and both responses share it. Parameterizing $\\pi^\\ast$ as $\\pi_\\theta$ and maximizing the preference likelihood:"
-                  },
-                  {
-                    "tex": "\\mathcal{L}_{\\text{DPO}} = -\\mathbb{E}\\left[\\log\\sigma\\left(\\beta\\log\\frac{\\pi_\\theta(y_w\\mid x)}{\\pi_{\\text{ref}}(y_w\\mid x)} - \\beta\\log\\frac{\\pi_\\theta(y_l\\mid x)}{\\pi_{\\text{ref}}(y_l\\mid x)}\\right)\\right]."
-                  },
-                  {
-                    "p": "**What it eliminates:** the reward model (and its separate training run), online generation, the value network, GAE, the clipped objective, and the KL controller. Four forward passes and a sigmoid replace the entire RL apparatus."
-                  },
-                  {
-                    "p": "**What it keeps:** the same optimum, under the same assumptions — Bradley–Terry preferences and a KL constraint. The RL was an artefact of treating the reward as an object that had to be materialized."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (choosing).** For each, choose RLHF-with-PPO or DPO, and justify: (a) a small team aligning an open model on 20k preference pairs; (b) a lab that needs best-of-$n$ sampling at inference; (c) a long training run where the policy will move far from its initialization; (d) a setting where only thumbs-up/thumbs-down feedback is available."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**(a) Small team, 20k pairs → DPO.** It is the default for exactly this case: one training script, one extra hyperparameter, no reward model to train and validate, no generation loop, and 3–10× less compute per step. At 20k pairs the offline-data limitation is not yet binding, and the engineering saved is substantial."
-                  },
-                  {
-                    "p": "**(b) Needs best-of-$n$ at inference → RLHF, or at least train a reward model separately.** An explicit $r_\\phi$ is reusable in ways an implicit one is not: score 16 samples and return the best, filter a training corpus, monitor for regressions, or rank candidates in a retrieval pipeline. Best-of-$n$ frequently buys more than the alignment training itself, and DPO's implicit reward is a much weaker scorer. If you want both, train a reward model *and* use DPO for the policy."
-                  },
-                  {
-                    "p": "**(c) Long run, large policy movement → PPO, or iterative DPO.** DPO's preference set was generated by an earlier model. Once the policy has moved far, its own outputs resemble neither $y_w$ nor $y_l$, and the gradient is optimizing a comparison between responses it would never produce. PPO samples from the current policy at every step and does not have this problem. Iterative DPO — regenerating preferences from the current policy every few thousand steps — recovers most of the benefit at a fraction of PPO's complexity, and is the usual compromise."
-                  },
-                  {
-                    "p": "**(d) Thumbs-up/thumbs-down only → KTO.** Neither PPO nor DPO applies directly: both need *pairs*, and binary feedback on individual responses is not a pair. KTO adapts the objective to unpaired binary labels using a prospect-theoretic value function, and it matters practically because thumbs feedback is what production systems actually collect — orders of magnitude more of it than curated comparisons, and at essentially no cost."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -44742,8 +36878,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -45164,105 +37299,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (the reassociation).** Derive linear attention and explain why the causal version is a recurrence with constant memory."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**The derivation.** With $\\text{sim}(q,k) = \\phi(q)^\\top\\phi(k)$,"
-                  },
-                  {
-                    "tex": "\\text{out}_i = \\frac{\\sum_j\\phi(q_i)^\\top\\phi(k_j)v_j}{\\sum_j\\phi(q_i)^\\top\\phi(k_j)} = \\frac{\\phi(q_i)^\\top\\big(\\sum_j\\phi(k_j)v_j^\\top\\big)}{\\phi(q_i)^\\top\\big(\\sum_j\\phi(k_j)\\big)} ."
-                  },
-                  {
-                    "p": "The two sums do not depend on $i$, so they are computed once — $O(nd'd_v)$ — and reused for all $n$ queries. In matrix form, $(QK^\\top)V$ becomes $\\phi(Q)(\\phi(K)^\\top V)$: the same product with different bracketing, costing $O(nd'd_v)$ instead of $O(n^2d)$ and never materializing an $n\\times n$ matrix."
-                  },
-                  {
-                    "p": "**The causal version.** For position $i$ the sums must run over $j\\le i$ only, which turns them into prefix sums:"
-                  },
-                  {
-                    "tex": "S_i = S_{i-1} + \\phi(k_i)v_i^\\top, \\qquad z_i = z_{i-1}+\\phi(k_i), \\qquad \\text{out}_i = \\frac{\\phi(q_i)^\\top S_i}{\\phi(q_i)^\\top z_i}."
-                  },
-                  {
-                    "p": "**Why constant memory.** $S$ is $d'\\times d_v$ and $z$ is $d'$ — sizes fixed by the model's dimensions, not by $n$. Every token seen so far has been *accumulated into* $S$ rather than stored, so the memory does not grow. Generation is one outer product and two matrix–vector products per token: $O(1)$ time, $O(1)$ memory, no KV cache."
-                  },
-                  {
-                    "p": "**The cost of that.** The past is compressed into a fixed matrix, so information must be lost — the same trade an RNN makes. A transformer stores every key and value exactly and can therefore retrieve any of them; linear attention stores a summary and can retrieve only what survived summarization."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (impossibility).** Prove the softmax kernel has no finite-dimensional feature map, and say what follows for every method in this module."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**The claim.** There is no $\\phi:\\mathbb{R}^d\\to\\mathbb{R}^D$ with $D<\\infty$ such that $\\exp(q^\\top k) = \\phi(q)^\\top\\phi(k)$ for all $q,k$."
-                  },
-                  {
-                    "p": "**Proof.** Suppose such a $\\phi$ existed. For any set of $n$ points $\\{q_i\\}$, the Gram matrix $K_{ij} = \\exp(q_i^\\top q_j)$ would factor as $\\Phi\\Phi^\\top$ with $\\Phi\\in\\mathbb{R}^{n\\times D}$, so $\\operatorname{rank}(K)\\le D$."
-                  },
-                  {
-                    "p": "But the exponential kernel is **strictly positive definite**: for any set of *distinct* points, its Gram matrix is positive definite and therefore of full rank $n$. (This follows from the series expansion $\\exp(q^\\top k)=\\sum_m (q^\\top k)^m/m!$, in which every term is a PSD polynomial kernel and the whole is strictly positive definite.)"
-                  },
-                  {
-                    "p": "Choose $n > D$ distinct points: then $\\operatorname{rank}(K) = n > D$, contradicting $\\operatorname{rank}(K)\\le D$. $\\blacksquare$"
-                  },
-                  {
-                    "p": "**What follows.** Every linear-attention method is **necessarily an approximation**. There is no clever feature map waiting to be found — the impossibility is structural, the same fact as the RBF kernel being infinite-dimensional."
-                  },
-                  {
-                    "p": "So each method must choose:"
-                  },
-                  {
-                    "list": [
-                      "**Replace the kernel** with a different, factorizable one (elu features). Fast and exactly computed, but it is a different model, and its implicit attention cannot be sharp.",
-                      "**Approximate the exponential** with random features (Performer). Unbiased, with variance $O(1/m)$ — so accuracy costs feature dimension, and at $m \\sim d$ the speed advantage is modest."
-                    ]
-                  },
-                  {
-                    "p": "And in both cases the implicit attention matrix has rank at most $d'$, so patterns requiring higher rank — including one-hot retrieval — cannot be represented at any level of training effort."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (when to use it).** For each, say whether linear attention is appropriate: (a) a 1M-token document assistant needing exact quotation; (b) on-device generation with a strict memory budget; (c) a vision model over 4096 patches; (d) a 2k-context chat model."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**(a) 1M-token exact quotation → no.** The task is precise retrieval, which is exactly what a rank-$d'$ implicit attention matrix cannot express. A linear model will produce a plausible paraphrase rather than the quotation, and no amount of training fixes an inexpressible pattern. Use exact attention with FlashAttention and a sparse or hierarchical retrieval stage, or a hybrid architecture with a few full-attention layers."
-                  },
-                  {
-                    "p": "**(b) On-device with a memory budget → yes, strongly.** This is the case the method exists for. A fixed $d'\\times d_v$ state per layer — a fraction of a megabyte — replaces a KV cache that grows to gigabytes, and generation is $O(1)$ per token. If the application tolerates approximate recall (dialogue, summarization, drafting), the memory saving is decisive."
-                  },
-                  {
-                    "p": "**(c) Vision over 4096 patches → possibly, but check.** $n = 4096$ is around the measured crossover against FlashAttention, so the speed gain is small. Vision tasks usually need aggregate rather than pointwise retrieval, so the quality cost is lower than in language — but so is the benefit. Measure both before adopting."
-                  },
-                  {
-                    "p": "**(d) 2k-context chat → no.** Below the crossover, exact attention with FlashAttention is *faster* as well as exact, and a 2k KV cache is only a few hundred megabytes. There is nothing to buy here, and a quality cost to pay."
-                  },
-                  {
-                    "p": "**The general rule:** linear attention is a trade of retrieval precision for constant-memory generation. It is worth making when the context is very long, the memory is genuinely constrained, and the task tolerates approximate recall — and worth avoiding otherwise."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -45275,8 +37311,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -45783,125 +37818,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (Linformer).** Describe Linformer's method and explain precisely why it cannot be used for autoregressive generation."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**The method.** Project the keys and values along the *sequence* dimension with learned matrices $E, F\\in\\mathbb{R}^{k\\times n}$:"
-                  },
-                  {
-                    "tex": "\\text{out} = \\operatorname{softmax}\\!\\Big(\\frac{Q(EK)^\\top}{\\sqrt d}\\Big)(FV)."
-                  },
-                  {
-                    "p": "The attention matrix becomes $n\\times k$ instead of $n\\times n$, so the cost is $O(nkd)$ — linear in $n$ at fixed $k$ (typically 256). It rests on the empirical observation that attention matrices are approximately low rank."
-                  },
-                  {
-                    "p": "**Why it cannot be causal.** Each of the $k$ summary slots is $\\sum_{j=1}^{n}E_{ij}k_j$ — a weighted mixture of **every** position, including all future ones. When a query at position $t$ attends to slot $i$, it receives a single number in which the contributions of positions $t+1,\\dots,n$ are already blended in and are inseparable from the earlier ones."
-                  },
-                  {
-                    "p": "Masking is applied *after* the scores are computed, and it can only zero an entire query–key pair. Here there is no pair to zero: the future has been mixed into the very object being attended to. Undoing it would require a separate projection per query position — $n$ projections, which restores the $O(n^2)$ cost the method removed."
-                  },
-                  {
-                    "p": "**The second restriction.** $E$ and $F$ have exactly $n$ columns, so the model is fixed to the sequence length it was trained at. Every other method in this module handles variable lengths."
-                  },
-                  {
-                    "p": "**What remains:** encoder-only classification at a fixed length. That is a real niche, and a narrow one — and it excludes language modelling entirely, which is where long context is most wanted."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (the low-rank assumption).** The attention matrix is \"approximately low rank\". Evaluate that claim and say what it implies for these methods."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**The claim is true on average and false where it matters.**"
-                  },
-                  {
-                    "p": "Computing the singular-value spectrum per head in a trained model:"
-                  },
-                  {
-                    "list": [
-                      "**Diffuse heads** — attending broadly to context — have 95%+ of their energy in the top 64 singular values. Genuinely low rank, and these are the majority, which is why the published spectral plots are convincing.",
-                      "**Retrieval heads** — previous-token heads, induction heads, name-mover heads — have near-permutation structure. Their spectra are nearly flat, with under 20% of the energy in the top 64. Nearly full rank."
-                    ]
-                  },
-                  {
-                    "p": "**What follows, via Eckart–Young.** The best possible rank-$k$ approximation has relative error $\\sqrt{\\sum_{i>k}\\sigma_i^2 / \\sum_i\\sigma_i^2}$. For an induction head with 19% of its energy in the top 64, that is $\\sqrt{0.81} = 0.90$ — **90% error at rank 64, for the optimal approximation**. No learned projection or landmark scheme beats the SVD, so every rank-64 method is bounded by this."
-                  },
-                  {
-                    "p": "**The consequence.** A low-rank method preserves most of the model's behaviour and destroys a specific capability: precise retrieval, and hence in-context learning, which the induction-head circuit implements. Perplexity moves by a few percent because most tokens are predicted by the diffuse heads; a needle-in-a-haystack test or an induction probe collapses."
-                  },
-                  {
-                    "p": "**What to do about it.** Compute the spectrum per head on your own data before adopting an approximation — one forward pass, and it predicts the failure. And if you proceed, evaluate with a probe that stresses retrieval, not with perplexity."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (reading the literature).** A 2021 paper reports 6× faster attention at 4096 tokens with 1% quality loss. What do you check, and what changed after 2022?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Five checks, in order:**"
-                  },
-                  {
-                    "olist": [
-                      "**What baseline?** A 2021 paper almost certainly compared against a naive implementation that materializes the $n\\times n$ matrix. FlashAttention is 2–4× faster than that *exactly*, so the \"6×\" is really about 2× against the relevant baseline — and the method approximates while FlashAttention does not."
-                    ]
-                  },
-                  {
-                    "olist": [
-                      "**Quality measured how?** \"1% loss\" is usually perplexity or an averaged benchmark, both of which are dominated by tokens the diffuse heads predict. The capability approximation destroys — precise retrieval — is invisible in those numbers. Ask for a needle-in-a-haystack sweep or an induction probe."
-                    ]
-                  },
-                  {
-                    "olist": [
-                      "**At what length, and where is the crossover?** 4096 tokens is around where FlashAttention's constants still win. A method whose advantage begins at 32,000 tokens is useful for a narrow set of applications and irrelevant for most."
-                    ]
-                  },
-                  {
-                    "olist": [
-                      "**Causal?** Linformer and several others cannot mask. If every experiment is encoder-only classification, language modelling is untested and may be impossible."
-                    ]
-                  },
-                  {
-                    "olist": [
-                      "**Real hardware?** The Long Range Arena found reported speedups frequently failed to materialize: irregular memory access, poor GPU utilization, and steps that are not matrix multiplications lose badly to a well-optimized quadratic kernel."
-                    ]
-                  },
-                  {
-                    "p": "**What changed after 2022.** FlashAttention moved the baseline. Exact attention became 2–4× faster with $O(n)$ memory, which removed both the speed argument and the memory argument that motivated most of this literature. In consequence:"
-                  },
-                  {
-                    "list": [
-                      "**Adopted universally:** exact, better-implemented methods (FlashAttention, PagedAttention).",
-                      "**Still active:** architectural replacements — state-space models and modern gated linear attention — which change what the model *is* rather than approximating what it was.",
-                      "**Essentially unused:** Linformer, Reformer, Synthesizer, and most 2020–2021 approximations."
-                    ]
-                  },
-                  {
-                    "p": "**The transferable lesson:** an asymptotic improvement is a claim about large $n$ with unspecified constants, and a well-engineered exact implementation frequently wins at every $n$ anyone uses. Ask what the comparison is against before believing the ratio."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -45914,8 +37830,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -46401,108 +38316,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (the duality).** Show that a linear SSM has both a recurrent and a convolutional form, and explain why that resolves the RNN's central problem."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**The recurrence:** $h_t = \\bar Ah_{t-1}+\\bar Bx_t$, $y_t = Ch_t$."
-                  },
-                  {
-                    "p": "**Unrolling** from $h_{-1}=0$:"
-                  },
-                  {
-                    "tex": "h_t = \\sum_{i=0}^{t}\\bar A^i\\bar Bx_{t-i} \\quad\\Longrightarrow\\quad y_t = \\sum_{i=0}^{t}\\underbrace{C\\bar A^i\\bar B}_{\\bar K_i}x_{t-i} = (\\bar K * x)_t ."
-                  },
-                  {
-                    "p": "So the model is a convolution with the kernel $\\bar K = (C\\bar B, C\\bar A\\bar B, C\\bar A^2\\bar B,\\dots)$ — computable once, then applied to the whole sequence by FFT in $O(n\\log n)$, fully parallel."
-                  },
-                  {
-                    "p": "**Why this resolves the RNN's problem.** An RNN faces an unavoidable trade:"
-                  },
-                  {
-                    "list": [
-                      "**Inference** is cheap: $O(1)$ per token, constant memory.",
-                      "**Training** is sequential: $h_t$ needs $h_{t-1}$, so the critical path is $n$ steps long and the GPU is idle almost all of the time."
-                    ]
-                  },
-                  {
-                    "p": "A transformer has the opposite profile: one big matmul at training, and $O(n)$ per token with an $O(n)$ cache at inference."
-                  },
-                  {
-                    "p": "The SSM has **both good halves**, because the two forms are the same model: train with the convolution (parallel), generate with the recurrence (constant memory). Nothing is approximated — it is an algebraic identity."
-                  },
-                  {
-                    "p": "**Why linearity is required.** With $h_t = \\sigma(\\bar Ah_{t-1}+\\bar Bx_t)$, unrolling does not produce a fixed weighted sum: the nonlinearity does not distribute over the terms, so there is no kernel and no FFT. Expressiveness is recovered by stacking linear SSM layers with pointwise nonlinearities *between* them, which preserves the duality within each layer."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (selectivity).** What does Mamba add to S4, why is it necessary, and what does it cost?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**What S4 lacks.** Its $A$, $B$, $C$, and $\\Delta$ are fixed parameters, identical for every token. So the state's dynamics do not depend on the *content* being processed: filler updates the state exactly as much as a name does. The model cannot decide to remember one thing and discard another."
-                  },
-                  {
-                    "p": "**Why that is fatal for language.** The **selective copying** task — reproduce a few marked tokens from among random filler — requires exactly that decision, and S4 scores at chance. So does induction (\"having seen A followed by B, predict B after the next A\"), which is the mechanism behind in-context learning ([3.14](/module/?id=sparse-and-long-context-attention) §4). Attention handles both trivially, because its weights are computed from content."
-                  },
-                  {
-                    "p": "**What Mamba adds.** Make $B$, $C$, and $\\Delta$ functions of the input:"
-                  },
-                  {
-                    "tex": "B_t = W_Bx_t, \\qquad C_t = W_Cx_t, \\qquad \\Delta_t = \\text{softplus}(W_\\Delta x_t)."
-                  },
-                  {
-                    "p": "$\\Delta_t$ is the key one: large means \"this token matters, move the state\"; small means $\\bar A_t = e^{\\Delta_t A}\\approx1$, so the state passes through unchanged. It is a per-token, per-channel forget gate — the LSTM's mechanism, restored."
-                  },
-                  {
-                    "p": "**What it costs.** The convolutional form. With $\\bar A_t$ varying by position, there is no single kernel, so no FFT and no parallel convolution — which would normally mean sequential training and a return to the RNN's problem."
-                  },
-                  {
-                    "p": "**How it is recovered.** The recurrence is *associative*: composing $(\\bar A_1,\\bar B_1)$ and $(\\bar A_2,\\bar B_2)$ gives $(\\bar A_2\\bar A_1, \\bar A_2\\bar B_1+\\bar B_2)$. Any associative recurrence admits a **parallel prefix scan** with $O(\\log n)$ depth and $O(n)$ work. Mamba's kernel implements this fused, keeping the state in SRAM and recomputing on the backward pass — the same memory-hierarchy trade as FlashAttention."
-                  },
-                  {
-                    "p": "The net result: selectivity at linear cost and logarithmic depth, which is what made SSMs competitive with transformers on language."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (choosing).** For each, choose a transformer, a pure SSM, or a hybrid: (a) a 1M-token genomics model; (b) a chat assistant needing exact quotation from context; (c) real-time audio on an edge device; (d) a general-purpose 7B language model."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**(a) 1M-token genomics → pure SSM.** The sequence is enormous and the task is aggregation — motif detection, regional structure — rather than pointwise lookup of a specific base. Attention at $n=10^6$ is $10^{12}$ score entries per head per layer, which is not affordable at any batch size; an SSM is linear and its state is fixed. This is one of the settings where SSMs are clearly and uncontroversially better."
-                  },
-                  {
-                    "p": "**(b) Exact quotation → transformer.** Reproducing a specific span verbatim is precise retrieval, which a fixed-size state cannot support: the quotation must survive compression into $d_{\\text{state}}\\times d_{\\text{model}}$ numbers alongside everything else. A pure SSM will paraphrase. Use attention, with FlashAttention for the cost."
-                  },
-                  {
-                    "p": "**(c) Real-time edge audio → pure SSM.** Two decisive properties. Generation is $O(1)$ per step with constant memory, so the model streams indefinitely without a growing cache — essential on a device with a few hundred megabytes. And audio is exactly the continuous-signal domain state-space models were derived for; S4's original results were on raw audio and long time series."
-                  },
-                  {
-                    "p": "**(d) General-purpose 7B language model → hybrid.** The current best-performing option at scale: mostly Mamba layers for cheap linear-cost processing, with an attention layer roughly every eighth for the retrieval an SSM cannot do. Jamba and Zamba are built this way, and the ratio itself is evidence that the two mechanisms are complementary — a small amount of attention recovers what the SSM lacks, and the SSM supplies the throughput attention cannot."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -46515,8 +38328,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -47113,106 +38925,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (fusion).** Compare early, late, and cross-attention fusion. When is each right?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Early fusion** concatenates raw inputs and processes jointly. Maximum interaction from the start, but the modalities have incompatible structure — pixels are continuous and spatially arranged, tokens discrete and sequential — so a single encoder wastes capacity reconciling them. Rarely used directly; the closest practical version patchifies the image into tokens and runs one transformer over both."
-                  },
-                  {
-                    "p": "**Late fusion** encodes each modality independently and joins at the output, usually by a dot product. **Right when** you need precomputed embeddings (retrieval at scale), the modalities are independently informative, or latency matters. **Wrong when** the task requires interaction — which is why CLIP cannot answer spatial questions."
-                  },
-                  {
-                    "p": "**Cross-attention fusion** encodes separately, then lets one modality query the other. **Right when** the task needs interaction (VQA, captioning, conditional generation), you want to reuse strong pretrained unimodal encoders, or the sequences have different lengths, which cross-attention handles naturally."
-                  },
-                  {
-                    "p": "**The cost argument favours cross-attention over joint self-attention.** At $n_t=512$, $n_v=256$, joint self-attention costs 4.5× cross-attention, and the extra work is text–text and image–image attention the two encoders already performed. Only the cross terms are new information."
-                  },
-                  {
-                    "p": "**The modern default:** late fusion for retrieval, cross-attention for anything requiring reasoning."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (retrieval architecture).** A catalogue of 100M images. Design the retrieval system and justify each choice."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Stage 0 — offline indexing.** Encode all 100M images with a dual encoder (SigLIP), $\\ell_2$-normalize, build an ANN index."
-                  },
-                  {
-                    "list": [
-                      "Raw: $10^8\\times512\\times4 = 205$ GB in fp32.",
-                      "With product quantization (64 bytes per vector): **6.4 GB**, fits in RAM.",
-                      "HNSW or IVF-PQ for the structure."
-                    ]
-                  },
-                  {
-                    "p": "**Stage 1 — retrieval.** Encode the query text once, ANN-search the top 100. One text forward pass (~5 ms) plus a lookup (~1 ms). **Recall@100 is typically 95%+**, which is what makes the cascade work."
-                  },
-                  {
-                    "p": "**Stage 2 — reranking.** Cross-encode the 100 candidates for full interaction: 100 forward passes, ~100 ms batched. This is where compositional queries — \"a red cup to the left of a blue book\" — actually get resolved, since the dual encoder cannot represent the relation."
-                  },
-                  {
-                    "p": "**Why not cross-encode everything.** $10^8$ forward passes at 10 ms is $10^6$ seconds — **11.6 days per query**. Not a tuning problem; an infeasibility."
-                  },
-                  {
-                    "p": "**Why not dual-encode only.** You lose all compositional accuracy. Fine for \"a photo of a dog\", useless for anything structured."
-                  },
-                  {
-                    "p": "**Refinements:** ColBERT-style late interaction as a middle stage (per-token embeddings, $\\sum_i\\max_jq_i^\\top d_j$, still precomputable, larger index); cache popular query embeddings; tune the shortlist size by plotting recall@$k$ against $k$ and taking the saturation point, usually 50–200."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (CLIP's limits).** Why does CLIP fail on Winoground? Trace it to the objective."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Winoground** presents two images and two captions with the **same words in different orders**: \"a person sits on a bench and a dog stands\" versus \"a dog sits on a bench and a person stands\". Each image must be matched to its caption. **CLIP scores near chance (25%); humans score 85–90%.**"
-                  },
-                  {
-                    "p": "**The mechanism.** CLIP produces one vector per image and one per caption, joined by a dot product. Both captions contain {person, dog, bench, sits, stands}, so a representation encoding *which concepts are present* gives them nearly identical embeddings — similarities differing in the third decimal place, which is noise. No amount of encoder quality helps, because the distinguishing information was never encoded."
-                  },
-                  {
-                    "p": "**Why the objective causes it.** CLIP's task is: given this image, identify its caption among 32,767 others from the batch. Those distractors describe *completely different scenes*, so matching object sets wins essentially always. **The gradient rewarding relational encoding is therefore zero** — the capability never helps on the training task, over a billion steps, so it never develops."
-                  },
-                  {
-                    "p": "**Two structural contributors:**"
-                  },
-                  {
-                    "olist": [
-                      "**Late fusion.** Image and text never interact; only two fixed vectors meet. Relations are properties of arrangements, which a fixed-length summary compresses away.",
-                      "**Global pooling.** Both towers pool to a single vector, discarding the spatial and syntactic structure binding requires."
-                    ]
-                  },
-                  {
-                    "p": "**What helps.** A **cross-encoder** (full attention between words and regions) scores far better. So does training with **hard negatives that differ only in word order** — that makes the object sets identical, so the only way to win is to encode the relation, and the gradient becomes non-zero for the first time. Neither fully solves it."
-                  },
-                  {
-                    "p": "**The general lesson:** a model learns exactly what its objective requires. CLIP's never required compositionality, so it does not have it."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -47225,8 +38937,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -47815,170 +39526,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (connectors).** Compare linear, Q-Former, and gated cross-attention connectors."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "table": {
-                      "head": [
-                        "",
-                        "Linear/MLP (LLaVA)",
-                        "Q-Former (BLIP-2)",
-                        "Gated cross-attn (Flamingo)"
-                      ],
-                      "rows": [
-                        [
-                          "Tokens to LLM",
-                          "all patches (576)",
-                          "fixed $K$ (32)",
-                          "0 (injected internally)"
-                        ],
-                        [
-                          "Parameters",
-                          "~21M",
-                          "~100M",
-                          "~1B+"
-                        ],
-                        [
-                          "Own pretraining",
-                          "no",
-                          "yes",
-                          "yes"
-                        ],
-                        [
-                          "Context cost",
-                          "scales with resolution",
-                          "**constant**",
-                          "none"
-                        ],
-                        [
-                          "Detail preserved",
-                          "most",
-                          "compressed",
-                          "most"
-                        ],
-                        [
-                          "Complexity",
-                          "trivial",
-                          "moderate",
-                          "high"
-                        ]
-                      ]
-                    }
-                  },
-                  {
-                    "p": "**Linear/MLP.** Project each patch embedding into the LLM's token space and prepend. At $336^2$ with patch 14: $1024(4096)+4096(4096) = 21$M parameters — **0.3% of a 7B LLM**. Simple, preserves all patch detail, works. The problem is context: 576 tokens is 14% of a 4096-token window, and tiling multiplies it."
-                  },
-                  {
-                    "p": "**Q-Former.** $K=32$ learned queries cross-attend to the image features; their output goes to the LLM. Compresses $576\\to32$ (**18×**), fixed regardless of resolution, so high-resolution input costs nothing extra in context. The queries learn *what* to extract, a genuine bottleneck. Costs ~100M parameters plus a separate pretraining stage, and the compression loses fine detail — small text, precise counts — which is why raising resolution barely helps it."
-                  },
-                  {
-                    "p": "**Gated cross-attention.** Insert cross-attention into the frozen LLM, gated by $\\tanh(\\alpha)$ with $\\alpha=0$ at initialization, so the model is **bit-identical to the original LLM** at step 0 and vision is admitted gradually. Most expressive (vision enters at every depth, not just the input) and most expensive. Handles interleaved image–text sequences naturally, which is what Flamingo was built for."
-                  },
-                  {
-                    "p": "**Which to choose.** The MLP has won for most open VLMs: trivial to implement, cheap to train, and LLaVA-1.5 showed it matches more complex connectors given good data. Use a Q-Former when context length is the binding constraint (many images per conversation). Use gated cross-attention for interleaved multi-image sequences."
-                  },
-                  {
-                    "p": "**The broader point:** all three keep the expensive components frozen. The interesting engineering is in the cheap part."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (modality collapse).** What is it, how do you detect it, and how do you fix it?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**What.** The model relies on one modality and effectively ignores the other, because one is easier to exploit or more predictive on the training distribution. A VQA model answering \"what colour is the banana?\" with \"yellow\" without looking is using the language prior alone."
-                  },
-                  {
-                    "p": "**Why it happens.** The language prior is genuinely predictive — most bananas are yellow, most dogs have four legs — so the optimizer finds it first, and once the loss is low there is little gradient pressure to learn the harder visual pathway. It is a shortcut, in the same sense as a pretext-task shortcut."
-                  },
-                  {
-                    "p": "**Detection — the modality ablation.** Evaluate three ways: both, image only, text only."
-                  },
-                  {
-                    "table": {
-                      "head": [
-                        "Input",
-                        "Collapsed model",
-                        "Grounded model"
-                      ],
-                      "rows": [
-                        [
-                          "Both",
-                          "65%",
-                          "65%"
-                        ],
-                        [
-                          "Text only (blank image)",
-                          "**62%**",
-                          "41%"
-                        ],
-                        [
-                          "Image only",
-                          "21%",
-                          "19%"
-                        ]
-                      ]
-                    }
-                  },
-                  {
-                    "p": "Same headline score, and the image contributes **3 points** in one case and **24** in the other. **Run this on every multimodal model** — it costs one extra evaluation pass."
-                  },
-                  {
-                    "p": "**Fixes:**"
-                  },
-                  {
-                    "olist": [
-                      "**Adversarial benchmarks.** VQA-CP reverses answer priors between train and test, so prior-reliant models collapse from ~60% to ~30%. Report it alongside standard VQA.",
-                      "**Modality dropout.** Randomly zero one modality during training so the model cannot depend on either alone.",
-                      "**Balanced data.** VQA v2 pairs every question with two images having *different* answers, making the prior uninformative by construction.",
-                      "**Contrastive decoding at inference.** Generate with and without the image and subtract the logits, amplifying what the image contributed.",
-                      "**A stronger connector or unfrozen vision encoder** — sometimes the visual pathway is simply too weak to compete."
-                    ]
-                  },
-                  {
-                    "p": "**The related failure is object hallucination**, the same mechanism in generation: the prior produces \"a kitchen with a refrigerator, a stove, and a microwave\" because that sentence is probable, regardless of what is visible. Measure it with CHAIR or POPE."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (choosing).** Choose an architecture and justify: (a) a chart-reading assistant; (b) text-to-image; (c) a VQA model with 50k training examples; (d) a conversation with ten images."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**(a) Chart reading → high-resolution VLM with tiling and an MLP connector.** Charts require reading small text and precise axis values, so resolution is the binding constraint. Use LLaVA-1.5-style AnyRes: tile into $2\\times2$ or $3\\times3$ crops plus a global view, encode each, concatenate. **Prefer the MLP over a Q-Former** — 32 query tokens cannot preserve the detail reading numbers requires, and the measured effect is stark: raising resolution gains the MLP 27 points and the Q-Former 2. Fine-tune on chart data (ChartQA, PlotQA) and expect token count to limit context."
-                  },
-                  {
-                    "p": "**(b) Text-to-image → latent diffusion with cross-attention and CFG.** Diffusion beats autoregressive on quality because image tokens have no canonical order, so the raster-scan factorization is an arbitrary assumption. Work in a VAE latent (~48× cheaper), inject text by cross-attention at every U-Net block, and use classifier-free guidance at $w\\approx7.5$. **Use a large frozen T5 text encoder rather than CLIP's text tower** — Imagen found scaling the text encoder helped more than scaling the U-Net, because CLIP's text embedding was trained to match whole captions and discards the compositional detail generation needs."
-                  },
-                  {
-                    "p": "**(c) VQA with 50k examples → frozen encoders, trained connector, then LoRA.** 50k is far too few to train anything end-to-end. Freeze a strong vision encoder (SigLIP or DINOv2) and a strong LLM, train only an MLP connector (~20M parameters), then instruction-tune with LoRA at $r=16$. **And run the modality ablation** — with 50k examples the language prior is very likely to dominate, and you need to know whether the vision pathway is doing anything before investing further."
-                  },
-                  {
-                    "p": "**(d) Ten images in one conversation → Q-Former, or gated cross-attention.** At 576 tokens each, ten images is 5,760 tokens — more than a 4096 context, before any text. A Q-Former's fixed 32 tokens makes it 320, which fits comfortably; the cost is fine detail, acceptable if the task is discussing scenes rather than reading them. If the images are **interleaved** with text (a document with figures), gated cross-attention is the better fit: it consumes no context at all, injecting vision internally, and Flamingo was designed for exactly this sequence structure."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -47991,8 +39538,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -48574,111 +40120,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (the framework).** Write the message-passing framework and express GCN, GraphSAGE, and GAT as instances. What does permutation invariance require?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**The framework:**"
-                  },
-                  {
-                    "tex": "h_v^{(\\ell+1)} = \\phi\\Big(h_v^{(\\ell)},\\ \\bigoplus_{u\\in\\mathcal{N}(v)}\\psi\\big(h_v^{(\\ell)},h_u^{(\\ell)},e_{uv}\\big)\\Big)."
-                  },
-                  {
-                    "p": "**GCN.** $\\psi(h_v,h_u) = \\frac{1}{\\sqrt{\\hat d_v\\hat d_u}}Wh_u$, $\\bigoplus = \\sum$ over $\\mathcal{N}(v)\\cup\\{v\\}$, $\\phi = \\sigma$. Fixed, degree-determined weights."
-                  },
-                  {
-                    "p": "**GraphSAGE.** $\\psi(h_v,h_u) = h_u$ over a *sampled* subset, $\\bigoplus\\in\\{\\text{mean},\\max,\\text{sum}\\}$, and $\\phi(h_v, m) = \\sigma(W[h_v \\Vert m])$ — the self representation is **concatenated**, not summed in."
-                  },
-                  {
-                    "p": "**GAT.** $\\psi(h_v,h_u) = \\alpha_{vu}Wh_u$ with $\\alpha$ from softmax attention over the neighbours, $\\bigoplus = \\sum$, $\\phi = \\sigma$. Content-dependent weights."
-                  },
-                  {
-                    "p": "**What permutation invariance requires.** A graph has no canonical node ordering, so relabelling must not change the answer: $f(PX, PAP^\\top) = Pf(X,A)$ for every permutation matrix $P$."
-                  },
-                  {
-                    "p": "This forces $\\bigoplus$ to be a function of a **multiset** — the collection of neighbour messages *without* order. Sum, mean, and max qualify. Concatenation does not (it depends on the order you list neighbours in), nor does feeding neighbours to an RNN, unless you first impose an ordering convention, which reintroduces an arbitrary choice the graph does not supply."
-                  },
-                  {
-                    "p": "**The consequence is felt in expressive power:** because the aggregator sees only a multiset, the choice among sum, mean, and max determines what the network can distinguish, which is the subject of [4.15](/module/?id=gnn-expressive-power-and-limits)."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (homophily).** What is homophily, why does it matter, and what do you do when it is low?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Definition.** The fraction of edges joining same-label nodes: $h = |\\{(u,v)\\in E: y_u=y_v\\}|/|E|$."
-                  },
-                  {
-                    "p": "**Why it matters.** Standard GNNs aggregate by *averaging* a node with its neighbours. That is a denoising operation, and it helps precisely when the neighbours carry the same signal. Citation networks have $h\\approx0.8$ — papers cite papers on their own topic — which is why GCNs gain ~20 points over an MLP there."
-                  },
-                  {
-                    "p": "**When $h$ is low, aggregation is destructive.** On a graph with $h = 0.22$, roughly four in five neighbours have a *different* label, so averaging mixes in mostly wrong-class features. Measured: GCN 23.9% against a graph-free MLP's 31.7% — the GNN is **8 points worse than ignoring the graph entirely**."
-                  },
-                  {
-                    "p": "**What to do:**"
-                  },
-                  {
-                    "olist": [
-                      "**Separate self from neighbours.** GraphSAGE concatenates $[h_v \\Vert \\text{AGG}(\\mathcal{N}(v))]$ rather than summing them, so the next layer can weight them independently — including with opposite signs, letting the model *contrast* with its neighbourhood.",
-                      "**Use higher-order neighbourhoods.** Two hops is often homophilic when one hop is not: in a bipartite-ish structure, your neighbours' neighbours are like you.",
-                      "**Learn signed weights** so a neighbour's representation can be subtracted.",
-                      "**Heterophily-specific architectures** (H2GCN, GPR-GNN) combine these systematically."
-                    ]
-                  },
-                  {
-                    "p": "**Always report the graph-free MLP baseline.** If the GNN does not beat it, the graph is not helping, and a result reported without that baseline on a heterophilic dataset is not interpretable."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (scaling and evaluation).** A 100M-node social graph, node classification, new users arriving daily. Design the training and evaluation setup."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Architecture: GraphSAGE.** Two reasons. It is **inductive** — it learns aggregation functions rather than per-node embeddings, so a new user's representation is computable from their neighbours without retraining, which is essential when users arrive daily. And it was designed around neighbour sampling."
-                  },
-                  {
-                    "p": "**Depth: 2 layers.** Full-neighbourhood computation at average degree 100 touches 10,101 nodes at 2 hops and 1,010,101 at 3. Beyond the cost, a plain GCN-style stack over-smooths past 2–3 layers, so the third layer would likely hurt accuracy as well as throughput."
-                  },
-                  {
-                    "p": "**Training: neighbour sampling** with fan-outs $(25, 10)$ — 276 nodes per target against 10,101 for the full computation, a **37× reduction**, and the cost becomes independent of the degree distribution so hub nodes cannot blow up a batch. Use `NeighborLoader` with a batch of a few hundred targets. Cluster-GCN with METIS partitioning is the alternative if you can afford the partition step and want more edges preserved per batch."
-                  },
-                  {
-                    "p": "**Evaluation: inductive, and by time.**"
-                  },
-                  {
-                    "list": [
-                      "**Not** a random node split: test nodes adjacent to training nodes let the model succeed by copying a neighbour's label, and the whole graph being visible during training means test features shaped the learned representations. The gap is real — the same model measured 81.4% transductively and 74.9% inductively on a citation benchmark.",
-                      "**Split by time**: train on the graph as of day $T$, evaluate on users who appear after. This matches deployment exactly and catches distribution shift that a structural split would not.",
-                      "Hold out whole connected components as a secondary check if the graph has natural clusters."
-                    ]
-                  },
-                  {
-                    "p": "**Also measure homophily first.** On a social graph it is usually high (people connect to similar people), but on the specific label you are predicting it may not be — and if it is below ~0.3, benchmark against a graph-free MLP before building any of this."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -48691,8 +40132,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -49270,139 +40710,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (the Fourier basis).** Why are the Laplacian's eigenvectors a Fourier basis for a graph? What do the eigenvalues mean?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**The construction.** $L_{\\text{sym}} = I - D^{-1/2}AD^{-1/2}$ is symmetric PSD, so it has an orthonormal eigenbasis $L = U\\Lambda U^\\top$ with real eigenvalues in $[0,2]$. Define $\\hat x = U^\\top x$ — the graph Fourier transform — and $x = U\\hat x$ its inverse."
-                  },
-                  {
-                    "p": "**Why the eigenvalue is a frequency.** The Rayleigh quotient gives, for the unnormalized Laplacian,"
-                  },
-                  {
-                    "tex": "\\frac{x^\\top Lx}{x^\\top x} = \\frac{\\sum_{(u,v)\\in E}(x_u-x_v)^2}{\\sum_v x_v^2},"
-                  },
-                  {
-                    "p": "which is exactly a measure of how much $x$ changes across edges, normalized by its size. An eigenvector $v_i$ achieves $v_i^\\top Lv_i = \\lambda_i$, so **$\\lambda_i$ *is* the oscillation of $v_i$**."
-                  },
-                  {
-                    "list": [
-                      "$\\lambda = 0$: the constant vector, zero variation — the DC component.",
-                      "Small $\\lambda$: smooth signals varying slowly across edges.",
-                      "Large $\\lambda$: signals flipping sign at nearly every edge."
-                    ]
-                  },
-                  {
-                    "p": "**On a path graph these are literally discrete cosines**, which is the sanity check that the analogy is not merely formal: the grid case reduces to the classical Fourier basis."
-                  },
-                  {
-                    "p": "**Two structural facts the spectrum carries.** The multiplicity of $\\lambda=0$ equals the number of connected components (a graph with two components has two independent constant vectors). And $\\lambda_2$, the Fiedler value, measures connectivity — near zero means a bottleneck, and its eigenvector's sign pattern splits the graph along it, which is spectral clustering."
-                  },
-                  {
-                    "p": "**Why it matters here.** Once frequency is defined, filtering is defined: $g_\\theta*x = Ug_\\theta(\\Lambda)U^\\top x$, and the entire signal-processing toolkit transfers to graphs. Everything else in this module is about making that computation affordable."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (GCN derivation).** Derive the GCN layer from spectral graph convolution, justifying each step."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**1. Spectral convolution.** With $L = U\\Lambda U^\\top$, filtering is $g_\\theta*x = Ug_\\theta(\\Lambda)U^\\top x$ — transform to the graph Fourier basis, scale each frequency, transform back."
-                  },
-                  {
-                    "p": "**Problems:** computing $U$ costs $O(n^3)$; the resulting operator is dense, so every output depends on every input; and the filter has $n$ parameters, so it does not transfer between graphs."
-                  },
-                  {
-                    "p": "**2. Chebyshev approximation.** Approximate $g_\\theta(\\Lambda)$ by a degree-$K$ polynomial:"
-                  },
-                  {
-                    "tex": "g_\\theta*x \\approx \\sum_{k=0}^{K}\\theta_kT_k(\\tilde L)x, \\qquad \\tilde L = \\frac{2L}{\\lambda_{\\max}}-I ."
-                  },
-                  {
-                    "p": "$\\tilde L^k$ connects only nodes within $k$ hops — because its $(u,v)$ entry sums over walks of length $k$ — so the filter is **$K$-localized**, needs no eigendecomposition, and has $K+1$ parameters independent of $n$. Chebyshev rather than monomials because the recurrence stays well conditioned as $K$ grows, and the rescaling puts the spectrum in $[-1,1]$ where its minimax optimality holds."
-                  },
-                  {
-                    "p": "**3. First order.** $K=1$, $\\lambda_{\\max}\\approx2$ gives $\\tilde L = L - I = -D^{-1/2}AD^{-1/2}$, so"
-                  },
-                  {
-                    "tex": "g_\\theta*x \\approx \\theta_0x - \\theta_1D^{-1/2}AD^{-1/2}x ."
-                  },
-                  {
-                    "p": "**4. Tie the parameters,** $\\theta = \\theta_0 = -\\theta_1$, halving the count and reducing overfitting:"
-                  },
-                  {
-                    "tex": "g_\\theta*x \\approx \\theta\\big(I + D^{-1/2}AD^{-1/2}\\big)x ."
-                  },
-                  {
-                    "p": "**5. The renormalization trick.** $I + D^{-1/2}AD^{-1/2}$ has eigenvalues in $[0,2]$, so stacking $L$ layers amplifies the top component by up to $2^L$ — a gain of 1,024 at ten layers. Replace it with"
-                  },
-                  {
-                    "tex": "\\hat D^{-1/2}\\hat A\\hat D^{-1/2}, \\qquad \\hat A = A+I,"
-                  },
-                  {
-                    "p": "whose spectrum is bounded in $[-1,1]$ and which folds the self-loop in naturally."
-                  },
-                  {
-                    "p": "**Result:** $H^{(\\ell+1)} = \\sigma(\\hat D^{-1/2}\\hat A\\hat D^{-1/2}H^{(\\ell)}W^{(\\ell)})$. $\\blacksquare$"
-                  },
-                  {
-                    "p": "**Every symbol has a reason:** self-loops keep a node's own features, symmetric normalization bounds the spectrum, the shared $W$ is weight sharing. The apparent simplicity is the endpoint of the derivation, not a guess — and the cost of $K=1$ is that reaching $k$ hops requires $k$ layers, which is where over-smoothing enters."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (positional encodings).** What do Laplacian eigenvectors add as node features, and what is the sign problem?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**What they add.** Message passing computes only local aggregates, so a node has no way to know *where it sits* in the graph globally — two structurally similar neighbourhoods on opposite sides of a graph produce identical representations. The Laplacian's smallest non-trivial eigenvectors are global signals: the Fiedler vector's sign says which side of the graph's main bottleneck a node is on, and the next few refine that partition."
-                  },
-                  {
-                    "p": "Appending the $k$ smallest non-trivial eigenvectors as features therefore gives each node a **global position**, computable once per graph, that no amount of local message passing could derive. It also lifts the model above the 1-WL expressiveness bound: two graphs 1-WL cannot separate frequently have different spectra (a hexagon gives $(0,1,1,3,3,4)$; two triangles give $(0,0,3,3,3,3)$, differing immediately in the zero multiplicity that counts components)."
-                  },
-                  {
-                    "p": "This is the standard first move for graph transformers, which have no adjacency to rely on and need structure supplied as features."
-                  },
-                  {
-                    "p": "**The sign problem.** An eigenvector is determined only up to sign: if $Lv = \\lambda v$ then $L(-v) = \\lambda(-v)$, so $v$ and $-v$ are equally valid and the eigensolver's choice is arbitrary — it can differ between two runs on the same graph and certainly differs across graphs."
-                  },
-                  {
-                    "p": "**Consequence:** a model trained on fixed signs memorizes an arbitrary convention and fails when a test graph comes out the other way. Measured on a molecular benchmark, fixed-sign encodings scored **0.768 against 0.771 with no encoding at all** — worse than nothing."
-                  },
-                  {
-                    "p": "**Two fixes:**"
-                  },
-                  {
-                    "olist": [
-                      "**Random sign flipping** during training as an augmentation, forcing invariance by exposure. Recovers the gain: 0.812.",
-                      "**SignNet**, which computes $f(v) + f(-v)$ so invariance is architectural rather than learned: 0.819, and it does not depend on sampling enough flips."
-                    ]
-                  },
-                  {
-                    "p": "**The harder version.** When eigenvalues repeat, the ambiguity is a full rotation within the eigenspace, not just a sign — sign flipping does not cover this, and a basis-invariant network is needed."
-                  }
-                ]
-              }
-            }
-          ]
         }
       ]
     },
@@ -49415,8 +40722,7 @@
         "from-scratch",
         "library",
         "worked-example",
-        "further-practice",
-        "practice-problems"
+        "further-practice"
       ],
       "sections": [
         {
@@ -50152,251 +41458,6 @@
                 "Compute effective resistance for node pairs and check whether it predicts where a GNN fails.",
                 "Add a virtual node to a long-range benchmark and measure the improvement against adding residuals."
               ]
-            }
-          ]
-        },
-        {
-          "id": "practice-problems",
-          "title": "Practice Problems",
-          "blocks": [
-            {
-              "p": "**Problem 1 (the WL bound).** Prove that message-passing GNNs are at most as expressive as 1-WL, and give a counterexample pair."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Both compute the same recursion.**"
-                  },
-                  {
-                    "p": "1-WL: $c_v^{(t+1)} = \\text{HASH}\\big(c_v^{(t)}, \\{\\!\\{c_u^{(t)}: u\\in\\mathcal{N}(v)\\}\\!\\}\\big)$."
-                  },
-                  {
-                    "p": "MPNN: $h_v^{(t+1)} = \\phi\\big(h_v^{(t)}, \\bigoplus_{u\\in\\mathcal{N}(v)}\\psi(h_v^{(t)},h_u^{(t)})\\big)$."
-                  },
-                  {
-                    "p": "**Proof by induction on $t$.** *Claim:* if $c_v^{(t)} = c_w^{(t)}$ then $h_v^{(t)} = h_w^{(t)}$ for any MPNN."
-                  },
-                  {
-                    "p": "*Base case:* nodes with the same initial colour have the same initial features, by construction."
-                  },
-                  {
-                    "p": "*Inductive step:* suppose the claim holds at $t$. If $c_v^{(t+1)} = c_w^{(t+1)}$, then $v$ and $w$ had the same colour and the same neighbour-colour multiset at step $t$. By the hypothesis their own representations match, and their neighbour multisets of representations match. The MPNN update is a **function** of exactly those two things, so $h_v^{(t+1)} = h_w^{(t+1)}$. $\\blacksquare$"
-                  },
-                  {
-                    "p": "**A function cannot separate equal inputs.** So whenever 1-WL assigns the same colour, no MPNN can distinguish — regardless of depth, width, or training."
-                  },
-                  {
-                    "p": "**The counterexample.** $G_1$ = one 6-cycle; $G_2$ = two disjoint triangles. Both are 2-regular:"
-                  },
-                  {
-                    "list": [
-                      "Iteration 0: every node has colour \"degree 2\".",
-                      "Iteration 1: every signature is $(2,\\{2,2\\})$ — identical across all 12 nodes.",
-                      "Stabilized. **The histograms are identical.**"
-                    ]
-                  },
-                  {
-                    "p": "Yet the graphs differ in connectedness (1 versus 2 components), girth (6 versus 3), and triangle count (0 versus 2)."
-                  },
-                  {
-                    "p": "**Why it matters:** benzene is a 6-ring, and ring structure determines molecular properties. A plain GNN cannot count rings."
-                  },
-                  {
-                    "p": "**Fixes:** precompute cycle counts as features; append Laplacian eigenvectors (the hexagon's spectrum is $(0,1,1,3,3,4)$ and two triangles give $(0,0,3,3,3,3)$ — immediately different, since the zero multiplicity counts components); use $k$-WL at $O(n^k)$; or use a graph transformer with structural encodings."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 2 (aggregator choice).** Why is sum aggregation more expressive than mean or max? Give explicit failure cases."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "1-WL hashes a **multiset** of neighbour colours, so matching its power requires an **injective** function on multisets. Mean and max are not injective."
-                  },
-                  {
-                    "p": "**Mean fails on multiplicity.** $\\{1,1\\}$ and $\\{1,1,1\\}$ both have mean 1, so a node with two neighbours of feature 1 is indistinguishable from a node with three — the aggregator has discarded the count."
-                  },
-                  {
-                    "p": "**Max fails on everything but the extreme.** $\\{1,2\\}$ and $\\{1,1,2\\}$ both have max 2. Max keeps only the largest element and discards the rest of the distribution."
-                  },
-                  {
-                    "p": "**Sum distinguishes both.** $\\{1,1\\}\\to2$ versus $\\{1,1,1\\}\\to3$; $\\{1,2\\}\\to3$ versus $\\{1,1,2\\}\\to4$. On multisets of bounded size drawn from a countable feature set, sum is injective."
-                  },
-                  {
-                    "p": "**GIN's design follows:**"
-                  },
-                  {
-                    "tex": "h_v^{(\\ell+1)} = \\text{MLP}\\Big((1+\\varepsilon)h_v^{(\\ell)} + \\sum_{u\\in\\mathcal{N}(v)}h_u^{(\\ell)}\\Big)."
-                  },
-                  {
-                    "list": [
-                      "**Sum** for injectivity on the multiset.",
-                      "**MLP** because by universal approximation it can represent the injective function the hash needs — sum alone is injective, but the composition with a learned map must preserve that.",
-                      "**$\\varepsilon$** to distinguish the node's own contribution from its neighbours'; without it a node's feature is interchangeable with a neighbour's."
-                    ]
-                  },
-                  {
-                    "p": "**The same argument applies to graph pooling.** Mean pooling is invariant to graph *size* — 10 identical nodes and 100 identical nodes pool identically — so it cannot represent extensive properties like molecular weight. Sum can, and the failure is silent: the model trains fine and has learned the average."
-                  },
-                  {
-                    "p": "**When to use the others anyway.** Mean is more stable when degrees vary enormously (a hub with 10,000 neighbours would dominate a sum), and max detects the presence of a feature anywhere in the neighbourhood. Concatenating all three is a common compromise."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 3 (over-smoothing).** Prove why over-smoothing happens and give three fixes."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**The proof.** A GCN layer without the nonlinearity is $H\\leftarrow SHW$ with $S = \\hat D^{-1/2}\\hat A\\hat D^{-1/2}$. $S$ is symmetric with spectral radius exactly 1, and for a connected graph $\\lambda_1 = 1$ is **simple** with eigenvector $v_1\\propto\\hat D^{1/2}\\mathbf{1}$."
-                  },
-                  {
-                    "p": "Decompose $x = \\sum_ic_iv_i$. Then"
-                  },
-                  {
-                    "tex": "S^Lx = \\sum_i c_i\\lambda_i^Lv_i \\to c_1v_1 \\quad\\text{as } L\\to\\infty,"
-                  },
-                  {
-                    "p": "since $|\\lambda_i| < 1$ for $i\\ge2$. **This is power iteration.** Every node's representation converges to the same vector up to a degree-dependent scale, and all feature information beyond the single scalar $c_1 = v_1^\\top x$ is destroyed."
-                  },
-                  {
-                    "p": "**The rate** is governed by $\\lambda_2$: non-dominant components decay as $\\lambda_2^L$. A small spectral gap ($\\lambda_2$ near 1) smooths slowly; a well-connected graph smooths fast. On a 3-node path, $\\lambda_2 = 0.5$ and the deviation halves per layer; on a complete graph the representations collapse in two layers, on a path graph they survive hundreds."
-                  },
-                  {
-                    "p": "**Empirically** GCN performance peaks at **2–3 layers** on the standard benchmarks — which are well-connected citation networks, so the folklore is partly a statement about the datasets."
-                  },
-                  {
-                    "p": "**Three fixes:**"
-                  },
-                  {
-                    "olist": [
-                      "**Initial residuals (GCNII).** $h^{(\\ell+1)} = \\big[(1-\\alpha)Sh^{(\\ell)} + \\alpha h^{(0)}\\big]W$. Keeping a fixed fraction of the *input* at every layer provably prevents convergence to $v_1$: the deviation from the smoothed limit stabilizes at 0.2588 rather than falling to $10^{-6}$. GCNII trains at 64 layers."
-                    ]
-                  },
-                  {
-                    "olist": [
-                      "**Jumping knowledge.** Concatenate or attention-pool all layers' outputs, so early unsmoothed representations remain available to the readout even if the deep ones have collapsed."
-                    ]
-                  },
-                  {
-                    "olist": [
-                      "**PairNorm.** Explicitly renormalize so the mean pairwise distance between node representations is preserved across layers, directly counteracting the collapse."
-                    ]
-                  },
-                  {
-                    "p": "**Also used:** DropEdge (randomly remove edges each epoch, slowing mixing) and plain residual connections."
-                  },
-                  {
-                    "p": "**Note the distinction from over-squashing**, a different problem with the opposite prescription: over-smoothing says do not go deep, over-squashing says depth will not help you reach distant nodes anyway — and residual connections fix the first while doing nothing for the second."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 4 (over-squashing).** What is over-squashing, how does it differ from over-smoothing, and what fixes it?"
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**Over-squashing.** At $L$ layers with average degree $d$, node $v$'s receptive field contains $O(d^L)$ nodes, all compressed into one $h$-dimensional vector. At $d=100$ and $L=3$ that is 1,010,101 nodes into 256 numbers — a compression ratio of 3,946, worsening **exponentially** with each layer."
-                  },
-                  {
-                    "p": "Formally, $\\big|\\partial h_v^{(L)}/\\partial x_u\\big|$ for $u$ at distance $L$ decays exponentially in $L$, and the decay is governed by the **Ricci curvature** of the path's edges (Topping et al.). Negatively-curved edges — bottlenecks joining two otherwise-separate regions — are worst, because exponentially many paths must funnel through them."
-                  },
-                  {
-                    "p": "**How it differs from over-smoothing:**"
-                  },
-                  {
-                    "table": {
-                      "head": [
-                        "",
-                        "Over-smoothing",
-                        "Over-squashing"
-                      ],
-                      "rows": [
-                        [
-                          "Cause",
-                          "repeated averaging (power iteration)",
-                          "exponential neighbourhood into fixed width"
-                        ],
-                        [
-                          "Symptom",
-                          "all nodes look the same",
-                          "distant information never arrives"
-                        ],
-                        [
-                          "Depends on",
-                          "spectral gap",
-                          "topology, bottleneck curvature"
-                        ],
-                        [
-                          "Fixed by",
-                          "residuals, PairNorm, JK",
-                          "rewiring, virtual nodes, transformers"
-                        ],
-                        [
-                          "Prescription",
-                          "**do not go deep**",
-                          "**you must go deep, and it still fails**"
-                        ]
-                      ]
-                    }
-                  },
-                  {
-                    "p": "They are often conflated because both worsen with depth, but the mechanisms and remedies differ. On a long-range benchmark, adding residuals to an 8-layer GCN takes it from 19.8% to 34.1% — a real gain, entirely from fixing smoothing — while a 4-layer model with a virtual node reaches 58.7%. **Residual connections do nothing for over-squashing.**"
-                  },
-                  {
-                    "p": "**Fixes — all change the graph, not the depth:**"
-                  },
-                  {
-                    "olist": [
-                      "**Virtual node.** Add one node connected to everything, making any pair 2 hops apart. Crude, effective, and standard in molecular property prediction.",
-                      "**Rewiring.** Add edges targeted at the most negatively-curved bottlenecks (SDRF uses stochastic discrete Ricci flow to identify them).",
-                      "**Graph transformer.** Full attention makes every node 1 hop from every other, eliminating squashing entirely — at $O(n^2)$, which is why it is used on molecules and not on social networks."
-                    ]
-                  },
-                  {
-                    "p": "**The impasse the two together create:** go deep and over-smoothing destroys the distinctions; stay shallow and distant nodes are invisible. For genuinely long-range tasks there is no depth that works, which is precisely why every real remedy shortens the paths instead of lengthening the network."
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Problem 5 (choosing).** Choose an architecture and justify: (a) molecular property prediction, 100k molecules of ~30 atoms; (b) a task needing information from nodes 10 hops apart; (c) a graph-level regression predicting an extensive property."
-            },
-            {
-              "details": {
-                "summary": "Answer",
-                "blocks": [
-                  {
-                    "p": "**(a) Molecules → GIN with sum pooling, plus structural features.** Graphs are tiny (~30 nodes), so full-batch training is trivial and **expressiveness is the binding constraint**. GIN is maximally expressive among MPNNs — sum aggregation for injectivity on the neighbour multiset, an MLP to realize the hash. Add precomputed ring counts and Laplacian eigenvectors as node features to break the 1-WL bound, since a plain GNN cannot count rings and benzene's properties depend on its ring. Add a **virtual node** for over-squashing; at 30 nodes a **graph transformer** is also affordable and often better."
-                  },
-                  {
-                    "p": "**(b) 10-hop dependencies → change the graph, not the depth.** This is the impasse: 10 layers over-smooth (representations converge to the degree-weighted mean, at a rate set by the spectral gap) and over-squash (the receptive field is $d^{10}$ nodes into one vector, so the sensitivity to a 10-hop neighbour is numerically negligible). Adding residuals fixes only the first."
-                  },
-                  {
-                    "p": "In order of preference: a **graph transformer** with Laplacian positional encodings makes everything 1 hop apart and eliminates both, at $O(n^2)$ — feasible to a few thousand nodes. For larger graphs, add a **virtual node** (any pair becomes 2 hops) and **rewire** the most negatively-curved edges. Evaluate on the Long Range Graph Benchmark, built to expose exactly this."
-                  },
-                  {
-                    "p": "**(c) Extensive property → sum pooling, without exception.** Molecular weight, total charge, and total energy all scale with graph size. **Mean pooling is invariant to size** — a 10-atom and a 100-atom molecule with identical node embeddings pool to the same vector — so the model literally cannot represent the target, and the failure is silent: training proceeds, the loss decreases, and the model has learned the per-atom average."
-                  },
-                  {
-                    "p": "Use `global_add_pool`. If degrees vary enough that a sum is numerically unstable, concatenate sum with mean and max and let the readout weight them, rather than replacing sum with mean."
-                  }
-                ]
-              }
             }
           ]
         }

@@ -281,7 +281,9 @@ const LESSON_SECTIONS = [
   { heading: "Library Usage", id: "library", title: "Library Usage" },
   { heading: "Worked Example", id: "worked-example", title: "Worked Example" },
   { heading: "Further Practice", id: "further-practice", title: "Further Practice" },
-  { heading: "Practice Problems", id: "practice-problems", title: "Practice Problems" },
+  // "Practice Problems" is still required in the Markdown (the validator checks
+  // for it), but it is deliberately not shipped to the reader: the module page
+  // ends with the module's slice of content/problems.js instead.
 ];
 
 /* --------------------------------- parsing -------------------------------- */
