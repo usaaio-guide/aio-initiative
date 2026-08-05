@@ -553,9 +553,9 @@
     return `<div class="reader-similar-stack">${cards}</div>`;
   }
 
-  // The module's slice of the problemset, as a table: source, problem, type,
-  // difficulty, tags. There is deliberately no status column -- tracking lives
-  // on the dashboard, not here.
+  // The module's slice of the problemset, as the stacked cards the reader used
+  // for problem lists before the usaco.guide reformat. There is deliberately no
+  // status control -- tracking lives on the dashboard, not here.
   function renderModuleProblems(moduleId, problems, root) {
     const mine = problems
       .filter((problem) => problem.moduleId === moduleId)
@@ -568,41 +568,29 @@
         </p>
       `;
     }
-    const rows = mine
+    const cards = mine
       .map((problem) => {
         const isInternalLink = Boolean(problem.url) && problem.url.startsWith("/");
         const href = isInternalLink ? `${root || ""}${problem.url.slice(1)}` : problem.url || "#";
         const external = Boolean(problem.url) && !isInternalLink;
         const difficultyClass = `difficulty-${escapeHtml(String(problem.difficulty).toLowerCase().replace(/\s+/g, "-"))}`;
-        const type = problem.tags.includes("Theory") ? "Theory" : "Coding";
-        // Type and stage are shown in their own columns already, so the tag
-        // cell keeps only what it adds.
-        const rest = problem.tags.filter(
-          (tag) => !["Coding", "Theory", "Round 1", "Round 2", "Camp", "Advanced"].includes(tag),
-        );
+        // Theory problems open the written-answer page, not the notebook editor,
+        // so the kicker names the destination rather than assuming one.
+        const where = problem.tags.includes("Theory")
+          ? "opens the theory worksheet"
+          : "opens in the code editor";
         return `
-          <tr>
-            <td class="reader-problems-source">${escapeHtml(problem.source)}</td>
-            <td>
-              <a class="reader-problems-link" href="${escapeHtml(href)}"${external ? ' target="_blank" rel="noopener"' : ""}>${escapeHtml(problem.title)}</a>
-              <span class="reader-problems-type type-${type.toLowerCase()}">${escapeHtml(type)}</span>
-            </td>
-            <td><span class="problem-chip ${difficultyClass}">${escapeHtml(problem.difficulty)}</span></td>
-            <td class="reader-problems-tags">${rest.map((tag) => escapeHtml(tag)).join(", ")}</td>
-          </tr>
+          <a class="reader-focus-card reader-similar-card" href="${escapeHtml(href)}"${external ? ' target="_blank" rel="noopener"' : ""}>
+            <span class="reader-focus-copy">
+              <small>${escapeHtml(problem.source)} · ${escapeHtml(where)}</small>
+              <strong>${escapeHtml(problem.title)}</strong>
+            </span>
+            <span class="problem-chip ${difficultyClass}">${escapeHtml(problem.difficulty)}</span>
+          </a>
         `;
       })
       .join("");
-    return `
-      <div class="reader-table-wrap">
-        <table class="reader-table reader-problems">
-          <thead>
-            <tr><th>Source</th><th>Problem</th><th>Difficulty</th><th>Tags</th></tr>
-          </thead>
-          <tbody>${rows}</tbody>
-        </table>
-      </div>
-    `;
+    return `<div class="reader-similar-stack">${cards}</div>`;
   }
 
   function renderLessonSection(section, problemLookup, root) {

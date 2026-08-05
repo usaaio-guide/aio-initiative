@@ -2686,53 +2686,6 @@ h4.reader-subhead {
 
 /* --- the module's slice of the problemset ---------------------------------- */
 
-.reader-problems td {
-  vertical-align: middle;
-}
-
-.reader-problems-source {
-  color: var(--muted-2);
-  font-size: 0.85rem;
-  white-space: nowrap;
-}
-
-.reader-problems-link {
-  color: var(--ink);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.reader-problems-link:hover,
-.reader-problems-link:focus-visible {
-  color: var(--brand-strong);
-  text-decoration: underline;
-  outline: none;
-}
-
-.reader-problems-type {
-  display: inline-block;
-  margin-left: 0.5rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 0.02rem 0.45rem;
-  color: var(--muted-2);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  vertical-align: 1px;
-}
-
-.reader-problems-type.type-theory {
-  border-color: var(--brand-ring);
-  background: var(--brand-soft);
-  color: var(--brand-strong);
-}
-
-.reader-problems-tags {
-  color: var(--muted-2);
-  font-size: 0.85rem;
-}
-
 .reader-problems-empty {
   margin: 0;
   border: 1px dashed var(--line);
