@@ -574,15 +574,11 @@
         const href = isInternalLink ? `${root || ""}${problem.url.slice(1)}` : problem.url || "#";
         const external = Boolean(problem.url) && !isInternalLink;
         const difficultyClass = `difficulty-${escapeHtml(String(problem.difficulty).toLowerCase().replace(/\s+/g, "-"))}`;
-        // Theory problems open the written-answer page, not the notebook editor,
-        // so the kicker names the destination rather than assuming one.
-        const where = problem.tags.includes("Theory")
-          ? "opens the theory worksheet"
-          : "opens in the code editor";
+        const type = problem.tags.includes("Theory") ? "Theory" : "Coding";
         return `
           <a class="reader-focus-card reader-similar-card" href="${escapeHtml(href)}"${external ? ' target="_blank" rel="noopener"' : ""}>
             <span class="reader-focus-copy">
-              <small>${escapeHtml(problem.source)} · ${escapeHtml(where)}</small>
+              <small>${escapeHtml(type)}</small>
               <strong>${escapeHtml(problem.title)}</strong>
             </span>
             <span class="problem-chip ${difficultyClass}">${escapeHtml(problem.difficulty)}</span>
