@@ -727,14 +727,21 @@
           ${crumbSep}
           <span aria-current="page">${escapeHtml(module.title)}</span>
         </nav>
-        ${
-          context.next
-            ? `<a class="reader-step" href="${escapeHtml(`${context.root || ""}module/?id=${encodeURIComponent(context.next.id)}`)}" data-open-module="${escapeHtml(context.next.id)}">
-                Next
-                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4.5 13.5 10 8 15.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </a>`
-            : `<span class="reader-step is-disabled" aria-hidden="true"></span>`
-        }
+        <div class="reader-topbar-end">
+          ${
+            context.next
+              ? `<a class="reader-step" href="${escapeHtml(`${context.root || ""}module/?id=${encodeURIComponent(context.next.id)}`)}" data-open-module="${escapeHtml(context.next.id)}">
+                  Next
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4.5 13.5 10 8 15.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </a>`
+              : `<span class="reader-step is-disabled" aria-hidden="true"></span>`
+          }
+          <!-- The reader has no .site-header, so this is its theme toggle.
+               src/lib/theme.js fills the slot; app.js re-mounts after each
+               render pass. It lives beside Next rather than in the sidebar so
+               it survives the sidebar being collapsed. -->
+          <span class="reader-theme" data-theme-mount></span>
+        </div>
       </div>
     `;
 

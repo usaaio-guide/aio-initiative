@@ -626,6 +626,9 @@
 
   function renderAll() {
     renderTopNav();
+    // Several renderers below rewrite chrome that hosts a [data-theme-mount]
+    // placeholder (the module reader's top bar, most visibly), so the toggle is
+    // re-mounted once at the end of every pass rather than per renderer.
     renderStatic();
     renderFilters();
     renderDashboard();
@@ -635,6 +638,7 @@
     renderModules();
     renderProblems();
     renderSearch();
+    if (window.USAAIO_THEME) window.USAAIO_THEME.mount();
   }
 
   function syncAppState(newState) {
@@ -1064,8 +1068,17 @@
       draw();
     }
 
+    // The splash particles are the one place the brand colour is painted
+    // rather than styled, so it is read back off the token instead of being
+    // hardcoded — that keeps the mesh legible on the dark page too.
+    function brandRGB() {
+      const value = getComputedStyle(document.documentElement).getPropertyValue("--brand-rgb").trim();
+      return value || "184, 78, 48";
+    }
+
     function draw() {
       ctx.clearRect(0, 0, width, height);
+      const rgb = brandRGB();
       const linkDistance = Math.min(150, width / 7);
       for (let i = 0; i < particles.length; i += 1) {
         for (let j = i + 1; j < particles.length; j += 1) {
@@ -1075,7 +1088,7 @@
           const dy = a.y - b.y;
           const distance = Math.hypot(dx, dy);
           if (distance < linkDistance) {
-            ctx.strokeStyle = `rgba(184, 78, 48, ${(1 - distance / linkDistance) * 0.3})`;
+            ctx.strokeStyle = `rgba(${rgb}, ${(1 - distance / linkDistance) * 0.3})`;
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
@@ -1084,7 +1097,7 @@
           }
         }
       }
-      ctx.fillStyle = "rgba(184, 78, 48, 0.5)";
+      ctx.fillStyle = `rgba(${rgb}, 0.5)`;
       particles.forEach((particle) => {
         ctx.beginPath();
         ctx.arc(particle.x, particle.y, particle.r, 0, Math.PI * 2);
@@ -1111,6 +1124,9 @@
 
     resize();
     window.addEventListener("resize", resize);
+    // The animation loop repaints every frame and picks the new colour up on
+    // its own; this only matters for the reduced-motion path, which draws once.
+    if (window.USAAIO_THEME) window.USAAIO_THEME.subscribe(draw);
     if (reduceMotion) return;
     frame();
     document.addEventListener("visibilitychange", () => {

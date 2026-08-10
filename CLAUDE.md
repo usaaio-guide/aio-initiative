@@ -37,9 +37,11 @@ src/app.js            -> reads all of the above, drives the page
 
 There is no module system — later scripts depend on globals set by earlier ones, so this order must be preserved on every page.
 
+`src/lib/theme.js` is the one script outside this chain. It sits in `<head>` **without `defer`** on every page that loads `main.css`, because it has to set `<html data-theme>` before the first paint or a dark-mode visitor sees a flash of the light theme. It exports `window.USAAIO_THEME` and owns its own delegated `click` listener, so it does not depend on `app.js` and `app.js` only calls back into it (`USAAIO_THEME.mount()` at the end of `renderAll`) to refill toggle slots inside re-rendered chrome. Keep it synchronous and keep it first.
+
 `content/lessons.js` is the exception: it holds every lesson body (~2 MB) and is loaded **only** by `module/index.html` and `search/index.html`, the two pages that read it. `app.js` therefore treats `window.USAAIO_LESSONS` as optional. Do not add it back to the other pages. `src/app.js` is a single large IIFE that queries `document.body.dataset` (`page`, `root`, `section`) to decide what to render and wires up one delegated `click`/`change`/`submit` listener for the whole app rather than per-element handlers.
 
-All `<script>`/`<link>` tags across every HTML page share one cache-busting query string (currently `?v=20260804-cards2`). When editing any JS/CSS asset, bump this string consistently across **all** HTML files (all files under the route folders plus `index.html`), or browsers/CDNs may serve stale cached versions.
+All `<script>`/`<link>` tags across every HTML page share one cache-busting query string (currently `?v=20260810-dark1`). When editing any JS/CSS asset, bump this string consistently across **all** HTML files (all files under the route folders plus `index.html`), or browsers/CDNs may serve stale cached versions.
 
 ### Route pages, not client-side routing
 
@@ -83,6 +85,39 @@ When adding a theory problem, add it to `content/theory.js` *and* register a mat
 The `.ipynb` export is a **blank worksheet** — prompts plus an empty cell per part, with no solutions. Answers live only on the page, behind the per-part reveal buttons.
 
 To add a new module: write the `.md` file in the right stage folder following the ten-section shape in `content/README.md`, add its id to a chapter in the `CHAPTERS` table in `scripts/build-content.mjs`, optionally add a `problemBank/*.problems.json` file, then run `npm run build:content && npm run validate`.
+
+### Theming (`src/lib/theme.js` + the token block in `main.css`)
+
+The site ships light and dark. Every colour in `src/styles/main.css` comes from a
+custom property declared in the `:root` block at the top of the file; the
+`:root[data-theme="dark"]` block right below it restates those same names with
+dark values, and that is the **only** place dark values live. Components are
+written against the tokens and carry no dark-mode rules of their own — if a new
+component needs a colour, use an existing token (or the semantic aliases
+`--bg-primary`, `--bg-secondary`, `--bg-elevated`, `--text-primary`,
+`--text-secondary`, `--border-color`, `--accent-color`, `--code-bg`,
+`--input-bg`, `--hover-bg`) rather than a literal.
+
+Two things are worth knowing before you touch it:
+
+- **The `:root` prefix on the dark block is load-bearing.** The notebook-editor
+  section opens a second plain `:root` block for `--code-bg`/`--tok-*`; a bare
+  `[data-theme="dark"]` selector would tie it on specificity and lose on source
+  order. Dark values for those tokens therefore also live in the top block.
+- **Text on a fill uses `--on-accent` / `--on-ink`, never `white`.** Fills built
+  from `--brand`, `--coral`, `--green` or a stage accent get *lighter* in dark
+  mode, and `--ink` inverts outright, so hardcoded white text disappears.
+
+The theme choice is stored under its own key, `usaaio-guide-theme`, not in the
+`usaaio-guide-state-v2` blob below — it is a per-device display preference and
+should not ride along with a progress export. With no stored choice the site
+follows `prefers-color-scheme` and keeps following it until the visitor picks a
+side.
+
+Toggle buttons are markup-free at the call site: drop a `[data-theme-mount]`
+element wherever one belongs and `theme.js` fills it. There are three today —
+the shared `.nav-shell` header, the module reader's top bar (that page has no
+site header), and the splash corner.
 
 ### Client-side state (`src/lib/progress.js`)
 
