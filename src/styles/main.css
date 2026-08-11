@@ -47,9 +47,40 @@
   /* shapes with no border that must stay visible on near-white */
   --fill-shape: #e8e8ee;
 
+  /* text that sits *on* a saturated fill — brand/status/stage buttons — and on
+     the high-contrast --ink fill used by active chips, pagers and timers. Both
+     flip to near-black in dark mode, because those fills get lighter there. */
+  --on-accent: #ffffff;
+  --on-ink: #ffffff;
+
+  /* activity heatmap (GitHub-style contribution squares) */
+  --heat-1: #9be9a8;
+  --heat-2: #40c463;
+  --heat-3: #30a14e;
+  --heat-4: #216e39;
+
+  /* "very hard" is the one difficulty chip outside the earth-tone family */
+  --danger: #991b1b;
+  --danger-soft: #fef2f2;
+
   /* legacy aliases (kept for old rules) */
   --teal: var(--brand);
   --teal-dark: var(--brand-strong);
+
+  /* ---- semantic aliases -------------------------------------------------
+     The shared design vocabulary, pointed at the concrete tokens above. They
+     resolve through var(), so the dark block below only ever overrides the
+     concrete tokens — this layer never needs restating. Prefer these names in
+     new rules. */
+  --bg-primary: var(--paper);
+  --bg-secondary: var(--surface-2);
+  --bg-elevated: var(--panel);
+  --text-primary: var(--ink);
+  --text-secondary: var(--muted);
+  --border-color: var(--line);
+  --accent-color: var(--brand);
+  --input-bg: var(--panel);
+  --hover-bg: var(--surface-2);
 
   /* effects */
   --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.06);
@@ -82,6 +113,223 @@
   --t-fast: 140ms;
   --t-mid: 180ms;
   --t-slow: 280ms;
+
+  /* the brand as raw channels, for the <canvas> hero in src/app.js, which
+     cannot read a hex token through getComputedStyle and parse it cheaply */
+  --brand-rgb: 184, 78, 48;
+}
+
+/* ---------------------------------- dark ----------------------------------- */
+/* Every dark value the site needs lives in this one block — components stay
+   written against the tokens above and need no dark-mode rules of their own.
+   `src/lib/theme.js` sets `data-theme` on <html> in <head>, before first paint.
+   The `:root` prefix is what makes this win: the notebook-editor section further
+   down opens a second plain `:root` block, and a bare `[data-theme="dark"]`
+   would tie it on specificity and lose on source order. */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* brand: the same terracotta, lifted until it clears 4.5:1 on charcoal.
+     --brand-strong stays the *emphasis* step, so here it goes lighter than
+     --brand rather than darker, and --brand-soft becomes a tinted dark
+     surface rather than a cream wash. */
+  --brand: #e07a5c;
+  --brand-strong: #ef8f72;
+  --brand-soft: #33241f;
+  --brand-ring: rgba(224, 122, 92, 0.34);
+  --brand-rgb: 224, 122, 92;
+  --clay: #c69a6d;
+  --clay-soft: #2b2319;
+
+  --stage-round1: #ff6b45;
+  --stage-round2: #e09a42;
+  --stage-camp: #a7b32e;
+  --stage-advanced: #37c14f;
+
+  --shadow-brand: 0 10px 24px -12px rgba(224, 122, 92, 0.45);
+  --shadow-brand-lg: 0 16px 34px -12px rgba(224, 122, 92, 0.58);
+
+  --green: #34d399;
+  --green-soft: #12251f;
+  --amber: #e0a33f;
+  --amber-soft: #2a2114;
+  --coral: #f87171;
+  --coral-soft: #2d1a1d;
+  --ochre: #d9a441;
+  --ochre-soft: #2a2418;
+  --gold: #f5b73c;
+
+  /* neutrals: charcoal, never pure black; text off-white, never pure white.
+     Contrast against --paper: ink 13.8:1, ink-2 10.7:1, muted 6.8:1,
+     muted-2 5.8:1 — muted-2 is the floor, and it is still AA at small sizes. */
+  --ink: #e8e6e3;
+  --ink-2: #cfccc7;
+  --muted: #a6a29c;
+  --muted-2: #98968d;
+  --line: #343841;
+  --line-soft: #262a31;
+  --paper: #181a1f;
+  --panel: #22252b;
+  --surface-2: #1e2026;
+  --fill-shape: #2f333c;
+
+  --on-accent: #17191e;
+  --on-ink: #17191e;
+
+  --heat-1: #0e4429;
+  --heat-2: #006d32;
+  --heat-3: #26a641;
+  --heat-4: #39d353;
+
+  --danger: #f4a6a6;
+  --danger-soft: #2d1a1d;
+
+  /* shadows only read as depth on a dark surface if they are near-black */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px -12px rgba(0, 0, 0, 0.7);
+  --shadow-lg: 0 24px 60px -18px rgba(0, 0, 0, 0.8);
+  --shadow: var(--shadow-lg);
+
+  /* code sits *above* the page here rather than inset, the way editors and
+     doc sites do it in dark mode, so a block never dissolves into the page */
+  --code-bg: #282c34;
+
+  /* same warm syntax theme as light — no blue/purple — re-tuned so every token
+     clears 4.5:1 on --code-bg */
+  --tok-kw: #e88a6b;
+  --tok-str: #ef8a7a;
+  --tok-com: #8fae82;
+  --tok-num: #6fd3aa;
+  --tok-fn: #dbc574;
+  --tok-def: #f09a6e;
+  --tok-dec: #dda94f;
+  --tok-blt: #c9c877;
+  --tok-op: #c4a68a;
+}
+
+/* ------------------------------ theme toggle -------------------------------- */
+
+.theme-toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--muted);
+  cursor: pointer;
+  transition: color var(--t-fast) var(--ease), background var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease);
+}
+
+.theme-toggle:hover,
+.theme-toggle:focus-visible {
+  color: var(--brand-strong);
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.theme-toggle:active {
+  background: var(--hover-bg);
+}
+
+.theme-toggle-icon {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+/* --- where the toggle sits ---------------------------------------------- */
+/* Three slots, all filled by theme.js: the shared site header, the module
+   reader (which has no site header of its own), and the splash. */
+
+.nav-theme,
+.reader-theme {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+/* Last child of .nav-shell. Handing the free space to .nav-links keeps the
+   brand-left / links-right layout exactly as it was before the toggle. */
+.nav-shell > .nav-links {
+  margin-left: auto;
+}
+
+.reader-topbar-end {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+/* Matched to .reader-step so the toggle does not make the reader's top bar
+   taller than it was — the article below must not shift down. */
+.reader-theme .theme-toggle {
+  width: 32px;
+  height: 32px;
+}
+
+.reader-theme .theme-toggle-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.splash-theme {
+  position: absolute;
+  top: 1.1rem;
+  right: 1.2rem;
+  z-index: 2;
+}
+
+@media (max-width: 760px) {
+  /* .nav-links becomes an absolute dropdown here, so the toggle and the
+     hamburger are the only things left in the flow — group them at the right,
+     toggle first. */
+  .nav-shell {
+    gap: 0.6rem;
+  }
+
+  .nav-shell > .nav-theme {
+    margin-left: auto;
+  }
+
+  .nav-shell > .nav-toggle {
+    order: 1;
+  }
+}
+
+/* One button, two icons: show the theme the click will switch *to*, which is
+   also what the aria-label says. */
+.theme-toggle-sun {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle-sun {
+  display: block;
+}
+
+:root[data-theme="dark"] .theme-toggle-moon {
+  display: none;
+}
+
+/* Cross-fade the swap. theme.js adds .theme-transition to <html> only while a
+   switch is in flight (~220ms), so this never runs on first paint and never
+   competes with the per-component transitions above. */
+@media (prefers-reduced-motion: no-preference) {
+  .theme-transition,
+  .theme-transition *,
+  .theme-transition *::before,
+  .theme-transition *::after {
+    transition-property: background-color, border-color, color, fill, stroke, box-shadow !important;
+    transition-duration: 180ms !important;
+    transition-timing-function: var(--ease) !important;
+    transition-delay: 0s !important;
+  }
 }
 
 /* ---------------------------------- base ----------------------------------- */
@@ -120,7 +368,7 @@ h4,
 
 ::selection {
   background: var(--brand);
-  color: white;
+  color: var(--on-accent);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -279,7 +527,7 @@ textarea {
 .nav-menu summary:hover,
 .nav-menu summary:focus-visible {
   color: var(--ink);
-  background: var(--surface-2);
+  background: var(--hover-bg);
   outline: none;
 }
 
@@ -508,7 +756,7 @@ textarea {
 
 .button-primary {
   background: var(--brand);
-  color: white;
+  color: var(--on-accent);
   box-shadow: var(--shadow-brand);
 }
 
@@ -791,19 +1039,19 @@ body[data-page="dashboard"] {
 }
 
 .activity-square.level-1 {
-  background: #9be9a8;
+  background: var(--heat-1);
 }
 
 .activity-square.level-2 {
-  background: #40c463;
+  background: var(--heat-2);
 }
 
 .activity-square.level-3 {
-  background: #30a14e;
+  background: var(--heat-3);
 }
 
 .activity-square.level-4 {
-  background: #216e39;
+  background: var(--heat-4);
 }
 
 
@@ -850,7 +1098,7 @@ body[data-page="dashboard"] {
 }
 
 .stage-switch a.active {
-  color: white;
+  color: var(--on-accent);
   background: var(--division-accent);
 }
 
@@ -1481,7 +1729,7 @@ body[data-page="dashboard"] {
 
 .tab-button.active,
 .filter-chip.active {
-  color: white;
+  color: var(--on-ink);
   background: var(--ink);
   border-color: var(--ink);
 }
@@ -1710,7 +1958,7 @@ body[data-page="dashboard"] {
 }
 
 .complete-button.danger {
-  color: white;
+  color: var(--on-accent);
   background: var(--coral);
   border-color: var(--coral);
 }
@@ -1754,7 +2002,7 @@ body[data-page="dashboard"] {
   cursor: pointer;
   appearance: none;
   -webkit-appearance: none;
-  background-color: var(--panel);
+  background-color: var(--input-bg);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.85rem center;
@@ -1764,6 +2012,12 @@ body[data-page="dashboard"] {
 
 .status-select:hover {
   border-color: color-mix(in srgb, var(--brand) 40%, var(--line));
+}
+
+/* The only icon in the sheet baked into a data: URL, so it cannot inherit a
+   token — dark mode needs its own copy at the lighter --muted-2 gray. */
+:root[data-theme="dark"] .status-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2398968d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 .status-select:focus {
@@ -2764,7 +3018,7 @@ h4.reader-subhead {
   margin-top: 1.05rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--surface-2);
+  background: var(--code-bg);
   overflow: hidden;
 }
 
@@ -3400,9 +3654,9 @@ h4.reader-subhead {
 }
 
 .problem-chip.difficulty-very-hard {
-  color: #991b1b;
-  border-color: color-mix(in srgb, #991b1b 40%, transparent);
-  background: #fef2f2;
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+  background: var(--danger-soft);
 }
 
 .reader-link-list {
@@ -3552,7 +3806,7 @@ h4.reader-subhead {
   place-items: center;
   border-radius: var(--radius);
   background: var(--ink);
-  color: white;
+  color: var(--on-ink);
   font-family: var(--font-mono);
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -3606,7 +3860,7 @@ h4.reader-subhead {
   width: 100%;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--panel);
+  background: var(--input-bg);
   color: var(--ink);
   padding: 0.85rem;
   resize: vertical;
@@ -3631,7 +3885,7 @@ h4.reader-subhead {
   min-height: 44px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--panel);
+  background: var(--input-bg);
   color: var(--ink);
   padding: 0.5rem 0.75rem;
   transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
@@ -3892,7 +4146,7 @@ details p {
 }
 
 .pager-button.active {
-  color: white;
+  color: var(--on-ink);
   background: var(--ink);
   border-color: var(--ink);
 }
@@ -4011,7 +4265,7 @@ details p {
 .plan-add:focus-visible:not(:disabled) {
   background: var(--brand);
   border-color: var(--brand);
-  color: white;
+  color: var(--on-accent);
   outline: none;
 }
 
@@ -4473,6 +4727,9 @@ details p {
 /* ------------------------------ notebook editor ---------------------------- */
 /* Colab-style cells: run-button gutter, syntax-highlighted code, compact type. */
 
+/* Light values only — the dark counterparts for --code-bg and every --tok-*
+   live with the rest of the palette in the :root[data-theme="dark"] block at
+   the top of this file. */
 :root {
   --code-bg: #f9f9fb;
   --code-font-size: 12px;
@@ -4674,7 +4931,7 @@ body[data-page="editor"] .page-hero p:not(.eyebrow) {
 .cell-run:focus-visible {
   background: var(--brand);
   border-color: var(--brand);
-  color: #fff;
+  color: var(--on-accent);
   transform: scale(1.08);
   box-shadow: 0 4px 12px -3px color-mix(in srgb, var(--brand) 60%, transparent);
   outline: none;
@@ -4987,7 +5244,7 @@ body[data-page="editor"] .page-hero p:not(.eyebrow) {
   padding: 1.05rem 2.9rem;
   border-radius: 999px;
   background: var(--brand);
-  color: #ffffff;
+  color: var(--on-accent);
   font-family: var(--font-display, "Outfit", sans-serif);
   font-size: 1.02rem;
   font-weight: 700;
@@ -6021,7 +6278,7 @@ body.editor-embed .editor-cells {
 
 .mock-tab.done .mock-tab-num {
   background: var(--green);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .mock-tab-copy {
