@@ -111,7 +111,7 @@ See `docs/Project_Structure.md` for more detail.
 - Scratchpad notes saved in browser storage.
 - Contributor templates and no-dependency content validation.
 
-## Source Notes
+## Source Notes 
 
 This guide is unofficial and uses original explanatory content. Competition facts and links were checked on August 16, 2026 from:
 
