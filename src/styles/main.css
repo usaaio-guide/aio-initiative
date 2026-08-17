@@ -4932,15 +4932,14 @@ body[data-page="home"] {
 
 body[data-page="home"] .site-header {
   position: fixed;
+  left: 0;
+  right: 0;
+  width: 100%;
   background: rgba(255, 255, 255, 0.92);
   border-bottom: 1px solid rgba(17, 24, 39, 0.08);
   box-shadow: 0 12px 36px rgba(17, 24, 39, 0.06);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-}
-
-body[data-page="home"] .nav-shell {
-  min-height: 58px;
 }
 
 body[data-page="home"] .brand {
@@ -4960,19 +4959,9 @@ body[data-page="home"] .brand small {
   color: var(--muted);
 }
 
-body[data-page="home"] .nav-links {
-  flex: 1;
-  justify-content: flex-end;
-  gap: 0.2rem;
-}
-
 body[data-page="home"] .nav-links a,
 body[data-page="home"] .nav-menu summary {
-  color: var(--ink-soft);
-  border-radius: 8px;
-  font-size: 0.96rem;
-  font-weight: 600;
-  padding: 0.7rem 0.72rem;
+  color: var(--muted);
   white-space: nowrap;
 }
 
@@ -4994,7 +4983,7 @@ body[data-page="home"] .nav-menu-panel {
 }
 
 body[data-page="home"] .nav-menu-panel a {
-  color: var(--ink-soft);
+  color: var(--ink-2);
 }
 
 body[data-page="home"] .nav-menu-panel a:hover,
