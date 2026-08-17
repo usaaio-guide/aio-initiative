@@ -12,9 +12,23 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=JetBrains+Mono:wght@400;600&display=swap" />
     <link rel="icon" type="image/svg+xml" href="public/assets/logo.svg?v=20260804-cards2" />
-    <link rel="stylesheet" href="src/styles/main.css?v=20260804-cards2" />
+    <link rel="stylesheet" href="src/styles/main.css?v=20260817-nav" />
   </head>
   <body data-page="home" data-root="">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <nav class="nav-shell" aria-label="Primary navigation">
+        <a class="brand" href="./" aria-label="USAAIO Guide home">
+          <img class="brand-mark" src="public/assets/logo.svg?v=20260804-cards2" alt="" aria-hidden="true" width="40" height="40" />
+          <span><strong>USAAIO Guide</strong><small>AI Olympiad prep</small></span>
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
+          <span class="sr-only">Toggle navigation</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+        <div class="nav-links" id="site-menu"></div>
+      </nav>
+    </header>
     <main id="main" class="splash">
       <div class="splash-media" aria-hidden="true">
         <canvas id="heroCanvas" class="splash-canvas"></canvas>
@@ -23,7 +37,7 @@
 
       <div class="splash-content">
         <img class="splash-logo" src="public/assets/logo.svg?v=20260804-cards2" alt="" aria-hidden="true" width="92" height="92" />
-        <h1 class="splash-title">USAAIO <span>GUIDE</span></h1>
+        <h1 class="splash-title">USAAIO Guide</h1>
         <p class="splash-copy">
           Lessons, worked derivations, and auto-graded practice for the USA AI Olympiad, from Round&nbsp;1 through Camp.
         </p>
@@ -48,6 +62,6 @@
     <script src="src/data/site-data.js?v=20260804-cards2" defer></script>
     <script src="src/lib/progress.js?v=20260804-cards2" defer></script>
     <script src="src/components/renderers.js?v=20260804-cards2" defer></script>
-    <script src="src/app.js?v=20260804-cards2" defer></script>
+    <script src="src/app.js?v=20260817-nav" defer></script>
   </body>
 </html>

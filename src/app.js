@@ -115,7 +115,7 @@
     els.navLinks.innerHTML = `
       ${SHOW_DASHBOARD ? navLink("dashboard/", "Dashboard", "dashboard") : ""}
       <details class="nav-menu ${guideActive ? "active" : ""}">
-        <summary>Guide</summary>
+        <summary>Sections</summary>
         <div class="nav-menu-panel">
           ${SHOW_PLANNER ? navLink("planner/", "Planner", "planner") : ""}
           ${navLink("round1/", "Round 1", sectionId === "round1" ? "section" : "round1")}
