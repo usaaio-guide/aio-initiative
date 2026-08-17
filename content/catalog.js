@@ -2,11 +2,11 @@
   const modules = [
     {
       "id": "programming-essentials",
-      "title": "Programming Essentials — Python, NumPy, broadcasting, vectorization",
+      "title": "NumPy Programming",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
-      "summary": "Write correct, vectorized numerical Python.",
+      "summary": "Write correct, vectorized Python with arrays, broadcasting, indexing, and numerical dtypes.",
       "outcomes": [
         "Predict the shape of any NumPy broadcast, or say precisely why it fails.",
         "Rewrite an explicit Python loop over array elements as a single vectorized expression.",
@@ -24,11 +24,11 @@
     },
     {
       "id": "pandas-data-cleaning-storing",
-      "title": "Pandas — Data Cleaning and Storing",
+      "title": "Pandas Data Cleaning",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
-      "summary": "Work fluently in Colab and the rest of the scientific-Python stack.",
+      "summary": "Load, clean, reshape, join, and summarize tabular data with pandas.",
       "outcomes": [
         "Write a Colab notebook whose cells run top-to-bottom on a fresh kernel and whose Markdown carries readable LaTeX.",
         "Distinguish `loc`, `iloc`, and boolean masking, and explain when chained indexing silently fails.",
@@ -48,11 +48,11 @@
     },
     {
       "id": "plotting-matplotlib-seaborn",
-      "title": "Plotting — Matplotlib and Seaborn",
+      "title": "Data Visualization",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
-      "summary": "Turn data into clear, truthful figures with matplotlib and seaborn.",
+      "summary": "Turn distributions, relationships, and model diagnostics into clear matplotlib and seaborn figures.",
       "outcomes": [
         "Choose an appropriate plot type for one variable, two variables, grouped data, and model diagnostics.",
         "Explain the difference between matplotlib's object-oriented API and pyplot's stateful API.",
@@ -74,11 +74,11 @@
     },
     {
       "id": "colab-markdown-notebooks",
-      "title": "Colab, Markdown, and Notebooks",
+      "title": "Colab Notebooks",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
-      "summary": "Write notebooks that run cleanly, explain reasoning clearly, and survive a fresh-runtime grade.",
+      "summary": "Write clean notebooks with Markdown, LaTeX, reproducible cells, and fresh-runtime execution.",
       "outcomes": [
         "Structure a notebook so it runs top-to-bottom on a fresh kernel.",
         "Separate setup, data loading, exploration, modelling, evaluation, and explanation cells.",
@@ -99,11 +99,11 @@
     },
     {
       "id": "scikit-learn-api-ml-pipelines",
-      "title": "Scikit-Learn API and ML Pipelines",
+      "title": "Scikit-Learn Pipelines",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
-      "summary": "Use scikit-learn's estimator API and pipelines to build leakage-free classical ML workflows.",
+      "summary": "Use estimators, transformers, pipelines, column transforms, and leakage-free validation.",
       "outcomes": [
         "Explain the estimator API: `fit`, `transform`, `predict`, `predict_proba`, and `score`.",
         "Distinguish transformers, predictors, meta-estimators, and pipelines.",
@@ -125,11 +125,11 @@
     },
     {
       "id": "pytorch-essentials",
-      "title": "PyTorch Essentials — Tensors, Autograd, Custom Modules, and Training Loops",
+      "title": "PyTorch Fundamentals",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
-      "summary": "Tensors, autograd, modules, and the training loop you will write a hundred times.",
+      "summary": "Work with tensors, autograd, modules, datasets, dataloaders, and training loops.",
       "outcomes": [
         "Manipulate tensors fluently: shapes, dtypes, devices, views versus copies.",
         "Explain how autograd builds a dynamic graph and what `requires_grad`, `.grad`, and `.backward()` each do.",
@@ -149,11 +149,11 @@
     },
     {
       "id": "linear-algebra-i-vectors-matrices-systems-transformations",
-      "title": "Linear Algebra I — Vectors, Matrices, Systems, and Transformations",
+      "title": "Vectors and Matrices",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
-      "summary": "Measure length, angle, and similarity between vectors, and decompose one vector along another.",
+      "summary": "Use vectors, norms, dot products, projections, systems, and matrix transformations.",
       "outcomes": [
         "Compute dot products, norms, and distances by hand, and state what each measures geometrically.",
         "Prove the Cauchy–Schwarz inequality and use it to bound cosine similarity.",
@@ -176,11 +176,11 @@
     },
     {
       "id": "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
-      "title": "Linear Algebra II — Eigenvalues, Eigenvectors, and Spectral Theory",
+      "title": "Eigenvalues and Spectral Theory",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
-      "summary": "Read a matrix as a transformation of space, and find the directions it only stretches.",
+      "summary": "Analyze eigenvalues, eigenvectors, diagonalization, positive definiteness, and the spectral theorem.",
       "outcomes": [
         "Explain why matrix multiplication is defined as it is, by deriving it from function composition.",
         "Read a matrix as a linear map, and identify the geometric action of a rotation, scaling, shear, or projection matrix from its entries.",
@@ -200,11 +200,11 @@
     },
     {
       "id": "calculus-gradients",
-      "title": "Calculus and Gradients — Multivariable Calculus, Gradients, and Jacobians",
+      "title": "Calculus and Gradients",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
-      "summary": "Differentiate the functions models are built from, and prove why walking against the gradient is the fastest way down.",
+      "summary": "Differentiate multivariable functions with gradients, Jacobians, Hessians, and chain rules.",
       "outcomes": [
         "Differentiate the standard activation functions and express each derivative in terms of the function's own output.",
         "State the multivariable chain rule in both index and matrix form, and apply it through a composition of maps.",
@@ -228,11 +228,11 @@
     },
     {
       "id": "probability-foundations",
-      "title": "Probability Foundations — Axioms, Bayes' Theorem, and Random Variables",
+      "title": "Probability and Bayes",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
-      "summary": "Reason about uncertainty — the language of ML objectives.",
+      "summary": "Reason with events, conditional probability, Bayes' theorem, independence, and random variables.",
       "outcomes": [
         "State the Kolmogorov axioms and derive inclusion–exclusion and the complement rule from them.",
         "Apply the law of total probability and Bayes' theorem, and explain the base-rate fallacy with a worked population count.",
@@ -253,11 +253,11 @@
     },
     {
       "id": "expectations-multivariate-distributions",
-      "title": "Expectations and Multivariate Distributions — Covariance, Joint, and Marginal Distributions",
+      "title": "Expectation and Joint Distributions",
       "section": "round1",
       "level": "Core",
       "time": "1-2 weeks",
-      "summary": "Reason about uncertainty — the language of ML objectives.",
+      "summary": "Compute expectation, variance, covariance, marginals, conditionals, and common multivariate quantities.",
       "outcomes": [
         "State the Kolmogorov axioms and derive inclusion–exclusion and the complement rule from them.",
         "Apply the law of total probability and Bayes' theorem, and explain the base-rate fallacy with a worked population count.",
@@ -282,11 +282,11 @@
     },
     {
       "id": "statistics-hypothesis-testing",
-      "title": "Statistics and Hypothesis Testing — Sampling Distributions, Estimators, Confidence Intervals, and Tests",
+      "title": "Statistical Inference",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
-      "summary": "Estimate quantities from data and say how confident you are.",
+      "summary": "Estimate from samples using confidence intervals, hypothesis tests, p-values, and sampling distributions.",
       "outcomes": [
         "Distinguish an estimator from an estimate, and evaluate an estimator by its bias, variance, and mean squared error.",
         "Prove that the sample mean is unbiased and that the maximum-likelihood variance is biased by a factor $(n-1)/n$.",
@@ -308,11 +308,11 @@
     },
     {
       "id": "data-processing-features",
-      "title": "Data Processing and Features — Encoding, Scaling, Splits, and Feature Engineering",
+      "title": "Feature Engineering",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
-      "summary": "Turn raw tabular data into model-ready features.",
+      "summary": "Prepare model features with splits, encoding, scaling, missing-value handling, and leakage checks.",
       "outcomes": [
         "Identify the three missingness mechanisms and choose an imputation strategy that matches each.",
         "Encode categorical variables with one-hot, ordinal, or target encoding, and state the failure mode of each.",
@@ -334,11 +334,11 @@
     },
     {
       "id": "supervised-learning-foundations",
-      "title": "Supervised Learning Foundations — Linear Models, Logistic Models, kNN, and Generalization",
+      "title": "Supervised Learning Basics",
       "section": "round1",
       "level": "Core",
       "time": "2 weeks",
-      "summary": "State the supervised learning problem precisely, then solve it in closed form for the model everything else is measured against.",
+      "summary": "Train and analyze linear models, logistic models, kNN, losses, and generalization.",
       "outcomes": [
         "State the supervised learning problem formally: hypothesis class, loss, risk, empirical risk.",
         "Derive the normal equations and prove the hat matrix is an orthogonal projection.",
@@ -364,11 +364,11 @@
     },
     {
       "id": "kernel-methods-svms",
-      "title": "Kernel Methods and SVMs",
+      "title": "SVMs and Kernels",
       "section": "round1",
       "level": "Core",
       "time": "1-2 weeks",
-      "summary": "Find the widest separating margin, and read the dual that says only a handful of points define it.",
+      "summary": "Understand margins, support vectors, hinge loss, duality, and the kernel trick.",
       "outcomes": [
         "Derive the hard-margin SVM from the geometric margin, and explain why maximizing the margin is minimizing $\\lVert w\\rVert$.",
         "State the dual problem and identify the support vectors from the KKT conditions.",
@@ -393,11 +393,11 @@
     },
     {
       "id": "tree-based-models-ensembles",
-      "title": "Tree-Based Models and Ensembles",
+      "title": "Trees and Ensembles",
       "section": "round1",
       "level": "Core",
       "time": "1-2 weeks",
-      "summary": "Split the feature space into boxes by greedily reducing impurity, and understand exactly how a single tree overfits.",
+      "summary": "Build decision trees, random forests, and boosting models while controlling overfit.",
       "outcomes": [
         "Compute entropy, Gini impurity, and information gain for a split by hand.",
         "Prove that information gain is never negative, and say when it is zero.",
@@ -422,11 +422,11 @@
     },
     {
       "id": "clustering",
-      "title": "Clustering — k-Means, Hierarchical, Spectral, and Evaluation",
+      "title": "Clustering Methods",
       "section": "round1",
       "level": "Core",
       "time": "2 weeks",
-      "summary": "Minimize within-cluster squared distance by alternating assignment and averaging, and judge the result without labels.",
+      "summary": "Compare k-means, hierarchical, spectral, and density clustering without labels.",
       "outcomes": [
         "State the k-means objective and prove that Lloyd's algorithm decreases it monotonically and terminates.",
         "Explain why k-means finds only local optima, and how k-means++ bounds the damage.",
@@ -453,11 +453,11 @@
     },
     {
       "id": "neural-networks-perceptrons-mlps-activations",
-      "title": "Neural Networks — Perceptrons, MLPs, and Activations",
+      "title": "MLPs and Activations",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
-      "summary": "Build a multilayer perceptron from first principles, including backpropagation.",
+      "summary": "Build perceptrons and multilayer networks with nonlinear activations and basic backpropagation.",
       "outcomes": [
         "Write the forward pass of an MLP in matrix form and state every shape.",
         "Explain why nonlinearity is essential, by proving that stacked linear layers collapse.",
@@ -479,11 +479,11 @@
     },
     {
       "id": "neural-network-regularization-dropout-batchnorm",
-      "title": "Neural Networks — Regularization, Dropout, and Batchnorm",
+      "title": "Regularization and BatchNorm",
       "section": "round1",
       "level": "Core",
       "time": "1-2 weeks",
-      "summary": "Stop a network from memorizing its training set, and recognize overfitting from the curves before it costs you a run.",
+      "summary": "Control overfitting with dropout, batch normalization, weight decay, and validation curves.",
       "outcomes": [
         "Prove that $\\ell_2$ regularization shrinks parameters geometrically, and distinguish it from decoupled weight decay.",
         "Explain why $\\ell_1$ produces sparse solutions and $\\ell_2$ does not.",
@@ -508,11 +508,11 @@
     },
     {
       "id": "model-training",
-      "title": "Model Training — Train/Test Splits, Cross Validation, Overfitting, and Underfitting",
+      "title": "Training and Generalization",
       "section": "round1",
       "level": "Core",
       "time": "2 weeks",
-      "summary": "Decompose expected prediction error into bias, variance, and noise, then use cross-validation to choose a model honestly.",
+      "summary": "Reason about train/test splits, cross-validation, overfitting, underfitting, bias, and variance.",
       "outcomes": [
         "Derive the bias–variance decomposition of expected squared prediction error, including why the cross terms vanish.",
         "Diagnose whether a model is bias-limited or variance-limited from its training and validation curves.",
@@ -539,11 +539,11 @@
     },
     {
       "id": "optimization-adam-sgd",
-      "title": "Optimization — Adam and SGD",
+      "title": "Optimization",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
-      "summary": "Derive the update rules that actually train networks — momentum, RMSProp, Adam — and say what each term fixes.",
+      "summary": "Derive and use SGD, momentum, RMSProp, Adam, learning rates, and update rules.",
       "outcomes": [
         "Derive the SGD, momentum, AdaGrad, RMSProp, and Adam update rules and say what each term fixes.",
         "Explain Adam's bias correction and prove why it is needed.",
@@ -563,11 +563,11 @@
     },
     {
       "id": "convolutional-neural-networks",
-      "title": "Convolutional Neural Networks — Convolution, Padding/Stride, Pooling, and Transfer",
+      "title": "CNN Fundamentals",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
-      "summary": "The architecture that made deep learning work on images, derived from its assumptions.",
+      "summary": "Understand convolution, padding, stride, pooling, feature maps, and transfer learning.",
       "outcomes": [
         "Compute output spatial size, parameter count, and FLOPs for any conv layer.",
         "Explain weight sharing and locality as inductive biases, and quantify the parameter saving over a dense layer.",
@@ -590,11 +590,11 @@
     },
     {
       "id": "backpropagation-mechanics",
-      "title": "Backpropagation Mechanics — Computational Graphs and Manual Backprop Derivations",
+      "title": "Matrix Backpropagation",
       "section": "round2",
       "level": "Core",
       "time": "1-2 weeks",
-      "summary": "Differentiate vector and matrix expressions, and derive backpropagation rather than memorizing it.",
+      "summary": "Derive backpropagation through computational graphs, vector functions, and matrix expressions.",
       "outcomes": [
         "Derive $\\nabla_w \\lVert y - Xw\\rVert^2$ and $\\nabla_w \\,\\text{(logistic NLL)}$ from first principles.",
         "Derive the four backpropagation equations for an MLP and explain where each transpose comes from.",
@@ -622,11 +622,11 @@
     },
     {
       "id": "advanced-linear-algebra-projections-svd-low-rank",
-      "title": "Advanced Linear Algebra — Projections, SVD, and Low-Rank Approximations",
+      "title": "Advanced Linear Algebra",
       "section": "round2",
       "level": "Core",
       "time": "1-2 weeks",
-      "summary": "Factor any matrix into rotation, stretch, rotation — and prove that truncating it is the best low-rank approximation there is.",
+      "summary": "Use projections, orthogonality, singular values, SVD, PCA links, and low-rank approximation.",
       "outcomes": [
         "State the SVD, prove it exists, and relate it to the eigendecompositions of $A^\\top A$ and $AA^\\top$.",
         "Compute and interpret the four fundamental subspaces from an SVD.",
@@ -650,11 +650,11 @@
     },
     {
       "id": "model-evaluation",
-      "title": "Model Evaluation — Precision/Recall, F1, ROC-AUC, and Calibration",
+      "title": "Model Evaluation",
       "section": "round2",
       "level": "Core",
       "time": "1-2 weeks",
-      "summary": "Read a confusion matrix correctly, and know which summary lies under imbalance.",
+      "summary": "Evaluate classifiers with precision, recall, F1, ROC-AUC, PR curves, and calibration.",
       "outcomes": [
         "Compute every rate derived from a confusion matrix and say which denominator each uses.",
         "Explain why accuracy fails under imbalance, and what balanced accuracy and MCC fix.",
@@ -678,11 +678,11 @@
     },
     {
       "id": "dimensionality-reduction",
-      "title": "Dimensionality Reduction — PCA, Kernel PCA, and Manifolds",
+      "title": "Dimensionality Reduction",
       "section": "round2",
       "level": "Core",
       "time": "2 weeks",
-      "summary": "Find the directions a dataset actually varies along, by two derivations that turn out to be the same one.",
+      "summary": "Reduce dimension with PCA, kernel PCA, embeddings, manifolds, and reconstruction error.",
       "outcomes": [
         "Derive PCA as variance maximization and prove the solution is the top eigenvector of the covariance.",
         "Derive PCA equivalently as reconstruction-error minimization, and show the two agree.",
@@ -710,11 +710,11 @@
     },
     {
       "id": "advanced-optimization",
-      "title": "Optimization — Convexity, Momentum, AdamW, LR Schedules, and Weight Decay",
+      "title": "Advanced Optimization",
       "section": "round2",
       "level": "Core",
       "time": "2 weeks",
-      "summary": "The theory behind the update rules — why $1/L$ is the right step, why $\\kappa$ appears in every rate, and why acceleration is optimal.",
+      "summary": "Study convexity, conditioning, momentum, AdamW, schedules, weight decay, and convergence rates.",
       "outcomes": [
         "Define convexity three equivalent ways and check it for a given function.",
         "State $L$-smoothness and $\\mu$-strong convexity, and derive the descent lemma from the first.",
@@ -746,11 +746,11 @@
     },
     {
       "id": "computer-vision-classification-augmentation",
-      "title": "Computer Vision Tasks — Classification and Augmentation",
+      "title": "Vision Classification",
       "section": "round2",
       "level": "Core",
       "time": "2 weeks",
-      "summary": "The architecture that made deep learning work on images, derived from its assumptions.",
+      "summary": "Train image classifiers with augmentation, normalization, transfer learning, and error analysis.",
       "outcomes": [
         "Compute output spatial size, parameter count, and FLOPs for any conv layer.",
         "Explain weight sharing and locality as inductive biases, and quantify the parameter saving over a dense layer.",
@@ -776,11 +776,11 @@
     },
     {
       "id": "semantic-segmentation-unet-masks",
-      "title": "Computer Vision Tasks — U-Net, Semantic Segmentation, and Masks",
+      "title": "U-Net Segmentation",
       "section": "round2",
       "level": "Core",
       "time": "1 week",
-      "summary": "Label every pixel, recover the resolution that downsampling destroyed, and choose a loss that survives extreme class imbalance.",
+      "summary": "Label pixels with U-Net-style models, masks, upsampling, Dice/IoU losses, and class imbalance.",
       "outcomes": [
         "Explain the U-Net's skip connections and why segmentation needs them.",
         "Explain transposed convolution and its checkerboard artefact, and give two fixes.",
@@ -798,11 +798,11 @@
     },
     {
       "id": "modern-vision-architectures-resnet-efficientnet-transfer",
-      "title": "Modern Vision Architectures — ResNet, EfficientNet, and Transfer Learning",
+      "title": "ResNets and Transfer Learning",
       "section": "round2",
       "level": "Core",
       "time": "1-2 weeks",
-      "summary": "Put the convolutional prior back into a transformer — windows, shifts, and a resolution pyramid — and learn what ConvNeXt proved about the comparison.",
+      "summary": "Understand residual blocks, EfficientNet scaling, pretrained backbones, and fine-tuning.",
       "outcomes": [
         "Derive window attention's cost and compute the saving against global attention.",
         "Explain why windows must be shifted, and how cyclic shifting keeps the computation regular.",
@@ -829,11 +829,11 @@
     },
     {
       "id": "transformer-fundamentals",
-      "title": "Transformer Fundamentals — Self-Attention, QKV, Positional Encoding, MHA, and Encoder/Decoder",
+      "title": "Self-Attention Fundamentals",
       "section": "round2",
       "level": "Core",
       "time": "1-2 weeks",
-      "summary": "Derive scaled dot-product attention and multi-head attention, and understand every term in the formula.",
+      "summary": "Derive QKV attention, scaling, masking, multi-head attention, and positional information.",
       "outcomes": [
         "Write the attention formula and state every shape in it.",
         "Explain the query/key/value decomposition and why three projections are used rather than one.",
@@ -861,11 +861,11 @@
     },
     {
       "id": "transformer-architectures-bert-mlm",
-      "title": "Transformer Architectures — BERT and MLM",
+      "title": "BERT and Masked LM",
       "section": "round2",
       "level": "Core",
       "time": "1-2 weeks",
-      "summary": "How the block is actually assembled at scale — encoder or decoder, pre-norm, RMSNorm, gated activations, and where the parameters go.",
+      "summary": "Understand encoder-only transformers, masked language modeling, pretraining, and fine-tuning.",
       "outcomes": [
         "Compare encoder-only, decoder-only, and encoder–decoder models and explain why decoder-only won.",
         "Give the gradient argument for pre-norm and explain why post-norm needs warmup.",
@@ -890,11 +890,11 @@
     },
     {
       "id": "transformer-architectures-gpt-autoregressive",
-      "title": "Transformer Architectures — GPT and Autoregressive Models",
+      "title": "GPT and Causal LM",
       "section": "round2",
       "level": "Core",
       "time": "2 weeks",
-      "summary": "Define a distribution over sequences, measure it with perplexity, and turn it back into text.",
+      "summary": "Understand decoder-only transformers, causal masks, next-token prediction, sampling, and perplexity.",
       "outcomes": [
         "Define a language model, derive perplexity, and relate it to cross-entropy.",
         "Explain why $n$-gram models need smoothing and derive add-$k$, backoff, and Kneser–Ney's insight.",
@@ -921,11 +921,11 @@
     },
     {
       "id": "transformer-architectures-t5-encoder-decoder",
-      "title": "Transformer Architectures — T5 and Encoder-Decoder Models",
+      "title": "T5 and Seq2Seq Models",
       "section": "round2",
       "level": "Core",
       "time": "1-2 weeks",
-      "summary": "Map one sequence to another, find the bottleneck that limits it, and watch attention remove it.",
+      "summary": "Map input sequences to output sequences with encoder-decoder attention and text-to-text training.",
       "outcomes": [
         "Describe the encoder–decoder architecture and identify its fixed-vector bottleneck.",
         "Write Bahdanau attention and compute a context vector by hand.",
@@ -952,11 +952,11 @@
     },
     {
       "id": "contrastive-learning",
-      "title": "Contrastive Learning — InfoNCE, SimCLR, Temperature, and CLIP",
+      "title": "Contrastive Learning",
       "section": "round2",
       "level": "Core",
       "time": "2 weeks",
-      "summary": "Learn by comparison — InfoNCE, temperature, SimCLR, MoCo, and CLIP — and see why the augmentations are the real specification.",
+      "summary": "Learn embeddings with positive/negative pairs, InfoNCE, temperature, SimCLR, MoCo, and CLIP.",
       "outcomes": [
         "Write the InfoNCE objective and recognize it as cross-entropy over $K+1$ classes.",
         "State the mutual-information bound, and explain why the argument for more negatives is weaker than it appears.",
@@ -984,11 +984,11 @@
     },
     {
       "id": "information-theory-core",
-      "title": "Information Theory Core — Entropy, Cross-Entropy, KL Divergence, and JS Divergence",
+      "title": "Information Theory",
       "section": "camp",
       "level": "Advanced",
       "time": "1-2 weeks",
-      "summary": "Entropy, KL, and mutual information — the quantities every loss function is secretly made of.",
+      "summary": "Connect entropy, cross-entropy, KL divergence, JS divergence, and likelihood objectives.",
       "outcomes": [
         "Define entropy, prove it is maximized by the uniform distribution, and compute it by hand.",
         "Define cross-entropy and KL divergence, prove KL $\\ge0$ by Gibbs' inequality, and explain why KL is not a metric.",
@@ -1012,11 +1012,11 @@
     },
     {
       "id": "object-detection-fpn-yolo",
-      "title": "Modern Vision Architectures — FPN, YOLO, and Object Detection",
+      "title": "Object Detection",
       "section": "camp",
       "level": "Advanced",
       "time": "1 week",
-      "summary": "Find every object in an image and grade the result honestly, from IoU and NMS up to mean average precision.",
+      "summary": "Detect objects with bounding boxes, IoU, NMS, anchors, FPNs, YOLO, and mAP.",
       "outcomes": [
         "Distinguish classification, localization, detection, and semantic/instance/panoptic segmentation by their output types.",
         "Compute IoU by hand and implement non-maximum suppression.",
@@ -1037,11 +1037,11 @@
     },
     {
       "id": "vision-transformers-vit-attention",
-      "title": "Modern Vision Architectures — ViT and ViT Attention",
+      "title": "Vision Transformers",
       "section": "camp",
       "level": "Advanced",
       "time": "1 week",
-      "summary": "Apply a transformer to image patches, and understand exactly what removing the convolutional prior costs.",
+      "summary": "Apply transformers to image patches and compare ViTs with convolutional inductive bias.",
       "outcomes": [
         "Describe the ViT pipeline and compute the sequence length and patch-embedding size for a given resolution.",
         "State the two inductive biases a CNN has and a ViT does not.",
@@ -1061,11 +1061,11 @@
     },
     {
       "id": "natural-language-processing-tokenization-embeddings",
-      "title": "Natural Language Processing — Tokenization, TF-IDF, Word2Vec, and GloVe",
+      "title": "Tokenization and Embeddings",
       "section": "camp",
       "level": "Advanced",
       "time": "1-2 weeks",
-      "summary": "Cut text into units a model can embed, and understand what that choice costs downstream.",
+      "summary": "Represent text with tokenization, TF-IDF, Word2Vec, GloVe, and embedding geometry.",
       "outcomes": [
         "Compare word, character, and subword tokenization by vocabulary size and out-of-vocabulary behaviour.",
         "Derive the BPE merge algorithm and run it by hand on a small corpus.",
@@ -1093,11 +1093,11 @@
     },
     {
       "id": "sequence-models-transfer-learning",
-      "title": "Sequence Models and Transfer Learning — RNN/LSTM/GRU, Pretrain, and Fine-Tune",
+      "title": "RNNs and Transfer Learning",
       "section": "camp",
       "level": "Advanced",
       "time": "2 weeks",
-      "summary": "Process a sequence one step at a time, and prove exactly why the naive version cannot learn long-range structure.",
+      "summary": "Study RNNs, LSTMs, GRUs, vanishing gradients, pretraining, and fine-tuning.",
       "outcomes": [
         "Write the RNN recurrence and explain what weight sharing across time buys.",
         "Derive backpropagation through time and the product form of $\\partial h_t/\\partial h_k$.",
@@ -1129,11 +1129,11 @@
     },
     {
       "id": "rag-retrieval-embeddings",
-      "title": "Transformer Architectures — RAG, Retrieval, and Embeddings",
+      "title": "RAG and Retrieval",
       "section": "camp",
       "level": "Advanced",
       "time": "1 week",
-      "summary": "Build retrieval-augmented systems by embedding documents, searching them, and conditioning generation on retrieved evidence.",
+      "summary": "Build retrieval-augmented systems with embeddings, vector search, chunking, and evidence grounding.",
       "outcomes": [
         "Explain why retrieval augmentation helps with knowledge, freshness, citations, and context length.",
         "Build an embedding pipeline: chunk, embed, index, retrieve, rerank, and generate.",
@@ -1159,11 +1159,11 @@
     },
     {
       "id": "relative-position-rope-positional-methods",
-      "title": "Advanced Attention — Relative Position Embeddings, RoPE, and Positional Methods",
+      "title": "Positional Encoding",
       "section": "camp",
       "level": "Advanced",
       "time": "1 week",
-      "summary": "Encode relative position inside the attention score, and extend a trained context window without retraining from scratch.",
+      "summary": "Encode order with absolute, relative, sinusoidal, rotary/RoPE, and extrapolated position methods.",
       "outcomes": [
         "Derive RoPE's relative-position property from $R_a^\\top R_b = R_{b-a}$.",
         "Explain why a model trained at 4k fails at 8k, in terms of the position encoding.",
@@ -1182,11 +1182,11 @@
     },
     {
       "id": "cross-attention-multimodal-attention",
-      "title": "Advanced Attention — Cross-Attention and Multimodal Attention",
+      "title": "Cross-Attention",
       "section": "camp",
       "level": "Advanced",
       "time": "2 weeks",
-      "summary": "Derive scaled dot-product attention and multi-head attention, and understand every term in the formula.",
+      "summary": "Connect two streams with cross-attention for encoder-decoder and multimodal models.",
       "outcomes": [
         "Write the attention formula and state every shape in it.",
         "Explain the query/key/value decomposition and why three projections are used rather than one.",
@@ -1216,11 +1216,11 @@
     },
     {
       "id": "representation-learning-autoencoders-vaes-latent-spaces",
-      "title": "Representation Learning — Autoencoders, VAEs, and Latent Spaces",
+      "title": "Autoencoders and Latent Spaces",
       "section": "camp",
       "level": "Advanced",
       "time": "1-2 weeks",
-      "summary": "Learn a compressed code by forcing a network to rebuild its own input, and know why reconstruction alone is not enough.",
+      "summary": "Learn compressed representations with autoencoders, bottlenecks, reconstruction loss, and latent geometry.",
       "outcomes": [
         "State what makes a representation useful and how each property is measured.",
         "Prove that a linear autoencoder with squared loss recovers the PCA subspace, and say in what sense its solution is not unique.",
@@ -1248,11 +1248,11 @@
     },
     {
       "id": "vae-encoder-decoder-generation",
-      "title": "Generative Modeling — VAEs and Encoder-Decoder Generation",
+      "title": "Variational Autoencoders",
       "section": "camp",
       "level": "Advanced",
       "time": "1-2 weeks",
-      "summary": "Turn the bottleneck into a distribution you can sample from, and derive the ELBO and the reparameterization trick that make it trainable.",
+      "summary": "Derive VAEs with latent distributions, ELBO, KL terms, and the reparameterization trick.",
       "outcomes": [
         "Derive the ELBO for a latent-variable model and identify its reconstruction and regularizer terms.",
         "Compute the closed-form KL between a diagonal Gaussian posterior and a standard normal prior.",
@@ -1280,11 +1280,11 @@
     },
     {
       "id": "autoregressive-generative-models",
-      "title": "Generative Modeling — Autoregressive Models and Sequence/Image Generation",
+      "title": "Autoregressive Generation",
       "section": "camp",
       "level": "Advanced",
       "time": "1-2 weeks",
-      "summary": "Define a distribution over sequences, measure it with perplexity, and turn it back into text.",
+      "summary": "Factor sequence or image distributions into conditional predictions and sample from them.",
       "outcomes": [
         "Define a language model, derive perplexity, and relate it to cross-entropy.",
         "Explain why $n$-gram models need smoothing and derive add-$k$, backoff, and Kneser–Ney's insight.",
@@ -1313,11 +1313,11 @@
     },
     {
       "id": "generative-adversarial-networks",
-      "title": "Generative Modeling — GANs, Generator/Discriminator, and Adversarial Training",
+      "title": "GANs",
       "section": "camp",
       "level": "Advanced",
       "time": "1-2 weeks",
-      "summary": "Map the space of generative models by what each can do, and learn to evaluate them honestly.",
+      "summary": "Train generator-discriminator systems and evaluate adversarial generation quality.",
       "outcomes": [
         "State the three things a generative model might offer — sampling, density, latents — and say which families provide each.",
         "Explain autoregressive factorization, its exactness, and why sampling cost is fundamental.",
@@ -1347,11 +1347,11 @@
     },
     {
       "id": "diffusion-models",
-      "title": "Diffusion Models — DDPM and Latent/Stable Diffusion",
+      "title": "Diffusion Models",
       "section": "camp",
       "level": "Advanced",
       "time": "1-2 weeks",
-      "summary": "Derive the forward and reverse processes, the simplified loss, and the identity between noise prediction and score estimation.",
+      "summary": "Derive forward noise, reverse denoising, score estimation, DDPMs, and latent diffusion.",
       "outcomes": [
         "Derive the closed form $q(x_t\\mid x_0)$ and explain why it makes training practical.",
         "Derive the reverse posterior $q(x_{t-1}\\mid x_t, x_0)$ and its noise-parameterized mean.",
@@ -1378,11 +1378,11 @@
     },
     {
       "id": "physics-informed-neural-networks",
-      "title": "Miscellaneous — Physics-Informed Neural Networks",
+      "title": "Physics-Informed NNs",
       "section": "camp",
       "level": "Advanced",
       "time": "2 weeks",
-      "summary": "Put a differential equation in the loss function and let autograd enforce it.",
+      "summary": "Train networks that satisfy differential equations through residual losses and autograd.",
       "outcomes": [
         "Write a PDE as a residual and turn it into a loss term.",
         "Explain why automatic differentiation makes PINNs possible, and how it differs from finite differences on a mesh.",
@@ -1409,11 +1409,11 @@
     },
     {
       "id": "applied-information-theory",
-      "title": "Applied Information Theory — Mutual Information and the Information Bottleneck",
+      "title": "Applied Information Theory",
       "section": "advanced",
       "level": "Advanced",
       "time": "2 weeks",
-      "summary": "Entropy, KL, and mutual information — the quantities every loss function is secretly made of.",
+      "summary": "Apply mutual information, information bottlenecks, variational bounds, and compression ideas.",
       "outcomes": [
         "Define entropy, prove it is maximized by the uniform distribution, and compute it by hand.",
         "Define cross-entropy and KL divergence, prove KL $\\ge0$ by Gibbs' inequality, and explain why KL is not a metric.",
@@ -1443,11 +1443,11 @@
     },
     {
       "id": "gqa-mla-attention-complexity",
-      "title": "Advanced Attention — GQA, MLA, and Attention Complexity",
+      "title": "GQA and MLA",
       "section": "advanced",
       "level": "Advanced",
       "time": "1-2 weeks",
-      "summary": "Understand why serving is limited by cache memory rather than FLOPs, and how MQA, GQA, and MLA shrink it.",
+      "summary": "Reduce attention serving cost with multi-query, grouped-query, and multi-head latent attention.",
       "outcomes": [
         "Derive the KV-cache size formula and compute it for a given model and batch.",
         "Distinguish prefill from decode and say which bottleneck each hits.",
@@ -1473,11 +1473,11 @@
     },
     {
       "id": "efficient-attention-long-context",
-      "title": "Efficient Attention — FlashAttention, Sparse/Linear Attention, and Long Context",
+      "title": "Efficient Attention",
       "section": "advanced",
       "level": "Advanced",
       "time": "2 weeks",
-      "summary": "Compute exact attention without ever materializing the $n\\times n$ matrix, by tiling around an online softmax.",
+      "summary": "Scale long-context attention with FlashAttention, sparse attention, linear attention, and KV caching.",
       "outcomes": [
         "Explain arithmetic intensity and why standard attention is memory-bound.",
         "Derive the online softmax update and prove it is exact.",
@@ -1506,11 +1506,11 @@
     },
     {
       "id": "multimodal-learning",
-      "title": "Multimodal Learning — Flamingo/LLaVA, Vision-Language Pretraining, and Cross-Modal Models",
+      "title": "Vision-Language Models",
       "section": "advanced",
       "level": "Advanced",
       "time": "2 weeks",
-      "summary": "Put images and text in one embedding space — and understand exactly what a dot product between two summaries can and cannot express.",
+      "summary": "Align images and text with shared embeddings, cross-attention, contrastive pretraining, and multimodal adapters.",
       "outcomes": [
         "Distinguish alignment, fusion, and translation, and say which architecture each needs.",
         "Compare early, late, and cross-attention fusion by cost and expressiveness.",
@@ -1539,11 +1539,11 @@
     },
     {
       "id": "reinforcement-learning",
-      "title": "Reinforcement Learning — MDPs, Bellman Equations, Value/Policy Iteration, and Q-Learning",
+      "title": "Reinforcement Learning",
       "section": "advanced",
       "level": "Advanced",
       "time": "2 weeks",
-      "summary": "Formalize sequential decision-making, and prove that iterating Bellman's equation converges to the optimal values.",
+      "summary": "Solve sequential decision problems with MDPs, Bellman updates, value iteration, policies, and Q-learning.",
       "outcomes": [
         "State the components of an MDP and explain what the Markov property buys.",
         "Explain the role of the discount factor and compute the effective horizon.",
@@ -1573,11 +1573,11 @@
     },
     {
       "id": "graph-neural-networks",
-      "title": "Graph Neural Networks — Message Passing, Graph Convolution, and Graph Attention",
+      "title": "Graph Neural Networks",
       "section": "advanced",
       "level": "Advanced",
       "time": "2 weeks",
-      "summary": "Learn on graphs by aggregating from neighbours — GCN, GraphSAGE, GAT, GIN — and handle the graphs that are too big to fit.",
+      "summary": "Learn on graphs with message passing, GCNs, GraphSAGE, GAT, GIN, and neighbor sampling.",
       "outcomes": [
         "Write the message-passing framework and express GCN, GraphSAGE, GAT, and GIN as instances of it.",
         "Explain why permutation invariance forces a multiset aggregator.",
