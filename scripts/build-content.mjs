@@ -18,45 +18,41 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."
 
 const STAGES = [
   {
-    id: "round1",
-    label: "Round 1",
-    dir: "content/1_Round_1",
-    route: "round1/",
-    level: "Core",
-    seoTitle: "Round 1 for USA AI Olympiad",
-    description:
-      "Python and the maths behind it, then the classical models Round 1 keeps coming back to.",
+    "id": "round1",
+    "label": "Round 1",
+    "dir": "content/1_Round_1",
+    "route": "round1/",
+    "level": "Core",
+    "seoTitle": "Round 1 for USA AI Olympiad",
+    "description": "Foundational Python, math, probability, classical ML, deep learning, and CNN tools for Round 1."
   },
   {
-    id: "round2",
-    label: "Round 2",
-    dir: "content/2_Round_2",
-    route: "round2/",
-    level: "Core",
-    seoTitle: "Round 2 for USAAIO",
-    description:
-      "Decompositions and optimization, honest evaluation, and the first attention and representation-learning machinery.",
+    "id": "round2",
+    "label": "Round 2",
+    "dir": "content/2_Round_2",
+    "route": "round2/",
+    "level": "Core",
+    "seoTitle": "Round 2 for USAAIO",
+    "description": "Backpropagation, advanced linear algebra, evaluation, vision, transformers, and representation learning for Round 2."
   },
   {
-    id: "camp",
-    label: "Camp",
-    dir: "content/3_Camp",
-    route: "camp/",
-    level: "Advanced",
-    seoTitle: "USAAIO Camp Preparation",
-    description:
-      "Language models, full transformer architectures, information theory, and the generative families built on top of them.",
+    "id": "camp",
+    "label": "Camp",
+    "dir": "content/3_Camp",
+    "route": "camp/",
+    "level": "Advanced",
+    "seoTitle": "USAAIO Camp Preparation",
+    "description": "Information theory, modern vision, NLP, attention variants, representation learning, generative models, and extra topics."
   },
   {
-    id: "advanced",
-    label: "Advanced",
-    dir: "content/4_Advanced",
-    route: "advanced/",
-    level: "Advanced",
-    seoTitle: "Advanced USAAIO Topics",
-    description:
-      "Why learning generalizes at all, plus the frontier architectures: efficient attention, multimodal models, graphs, and RL.",
-  },
+    "id": "advanced",
+    "label": "Advanced",
+    "dir": "content/4_Advanced",
+    "route": "advanced/",
+    "level": "Advanced",
+    "seoTitle": "Advanced USAAIO Topics",
+    "description": "Extension topics including applied information theory, efficient attention, multimodal learning, RL, and graphs."
+  }
 ];
 
 // Chapters group the modules of a stage by topic rather than by file number, so
@@ -64,205 +60,213 @@ const STAGES = [
 // instead of a flat list. Every module id must appear in exactly one chapter of
 // its own stage (checked below).
 const CHAPTERS = {
-  round1: [
+  "round1": [
     {
-      name: "Programming and Tooling",
-      description: "Vectorized Python, the data stack, and enough PyTorch to build on.",
-      items: ["programming-essentials", "data-handling-visualization", "pytorch-essentials"],
+      "name": "Python",
+      "description": "Python modules in this stage of the guide.",
+      "items": [
+        "programming-essentials",
+        "pandas-data-cleaning-storing",
+        "plotting-matplotlib-seaborn",
+        "colab-markdown-notebooks",
+        "scikit-learn-api-ml-pipelines",
+        "pytorch-essentials"
+      ]
     },
     {
-      name: "Linear Algebra",
-      description: "Vectors and the geometry of a matrix, up to eigenvalues and the spectral theorem.",
-      items: ["vectors-norms-projection", "matrices-eigenvalues"],
+      "name": "Math",
+      "description": "Math modules in this stage of the guide.",
+      "items": [
+        "linear-algebra-i-vectors-matrices-systems-transformations",
+        "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
+        "calculus-gradients"
+      ]
     },
     {
-      name: "Calculus",
-      description: "Derivatives, the chain rule, and differentiating the matrix expressions a loss is written in.",
-      items: ["calculus-for-learning", "matrix-calculus"],
+      "name": "Probability and Statistics",
+      "description": "Probability and Statistics modules in this stage of the guide.",
+      "items": [
+        "probability-foundations",
+        "expectations-multivariate-distributions",
+        "statistics-hypothesis-testing"
+      ]
     },
     {
-      name: "Probability and Statistics",
-      description: "Random variables and expectation, then estimating a quantity and saying how sure you are.",
-      items: ["probability", "statistics-sampling"],
-    },
-    {
-      name: "Supervised Learning",
-      description: "Features, and the labelled-data models you can derive by hand — one algorithm at a time.",
-      items: [
+      "name": "Classical ML",
+      "description": "Classical ML modules in this stage of the guide.",
+      "items": [
         "data-processing-features",
-        "linear-regression",
-        "logistic-regression",
-        "k-nearest-neighbours",
-        "bias-variance-and-model-selection",
-        "support-vector-machines",
-        "kernel-methods",
-        "decision-trees",
-        "ensemble-methods",
-      ],
+        "supervised-learning-foundations",
+        "kernel-methods-svms",
+        "tree-based-models-ensembles",
+        "clustering"
+      ]
     },
     {
-      name: "Unsupervised Learning",
-      description: "Four ways to find structure without labels, and how their assumptions differ.",
-      items: [
-        "k-means-clustering",
-        "gaussian-mixture-models",
-        "hierarchical-clustering",
-        "density-based-clustering",
-      ],
+      "name": "Deep Learning",
+      "description": "Deep Learning modules in this stage of the guide.",
+      "items": [
+        "neural-networks-perceptrons-mlps-activations",
+        "neural-network-regularization-dropout-batchnorm",
+        "model-training",
+        "optimization-adam-sgd"
+      ]
     },
     {
-      name: "Neural Networks",
-      description: "From one perceptron to a trained convolutional network, with the training machinery between.",
-      items: [
-        "neural-networks",
-        "optimizers",
-        "learning-rate-schedules",
-        "regularization",
-        "normalization",
-        "convolutional-neural-networks",
-      ],
-    },
+      "name": "Computer Vision",
+      "description": "Computer Vision modules in this stage of the guide.",
+      "items": [
+        "convolutional-neural-networks"
+      ]
+    }
   ],
-  round2: [
+  "round2": [
     {
-      name: "Matrix Decompositions",
-      description: "The SVD, and what a matrix's norms say about the numerical trouble it will cause.",
-      items: ["singular-value-decomposition", "matrix-norms-and-conditioning"],
+      "name": "Math",
+      "description": "Math modules in this stage of the guide.",
+      "items": [
+        "backpropagation-mechanics",
+        "advanced-linear-algebra-projections-svd-low-rank"
+      ]
     },
     {
-      name: "Optimization Theory",
-      description: "Convergence when the problem is convex, and what changes when it is neither convex nor exact.",
-      items: ["convex-optimization", "stochastic-and-nonconvex-optimization"],
+      "name": "Classical ML",
+      "description": "Classical ML modules in this stage of the guide.",
+      "items": [
+        "model-evaluation",
+        "dimensionality-reduction"
+      ]
     },
     {
-      name: "Dimensionality Reduction",
-      description: "Compressing features linearly, then in a kernel space, then on a curved manifold.",
-      items: ["principal-component-analysis", "kernel-pca", "manifold-learning-and-t-sne"],
+      "name": "Deep Learning",
+      "description": "Deep Learning modules in this stage of the guide.",
+      "items": [
+        "advanced-optimization"
+      ]
     },
     {
-      name: "Model Evaluation",
-      description: "Grading a classifier, then asking whether its probabilities mean anything.",
-      items: ["classification-metrics", "calibration-and-regression-metrics"],
+      "name": "Computer Vision",
+      "description": "Computer Vision modules in this stage of the guide.",
+      "items": [
+        "computer-vision-classification-augmentation",
+        "semantic-segmentation-unet-masks",
+        "modern-vision-architectures-resnet-efficientnet-transfer"
+      ]
     },
     {
-      name: "Computer Vision Tasks",
-      description: "Finding objects, labelling pixels, and locating parts — with the metrics that grade each.",
-      items: ["object-detection", "semantic-segmentation", "keypoint-estimation"],
+      "name": "Transformers and Attention",
+      "description": "Transformers and Attention modules in this stage of the guide.",
+      "items": [
+        "transformer-fundamentals",
+        "transformer-architectures-bert-mlm",
+        "transformer-architectures-gpt-autoregressive",
+        "transformer-architectures-t5-encoder-decoder"
+      ]
     },
     {
-      name: "Attention",
-      description: "Scaled dot-product attention, and the transformer block assembled around it.",
-      items: ["attention-mechanisms", "transformer-block"],
-    },
-    {
-      name: "Representation Learning",
-      description: "Learning useful features without labels — by reconstruction, by transfer, and by comparison.",
-      items: [
-        "autoencoders",
-        "variational-autoencoders",
-        "word-embeddings",
-        "transfer-learning",
-        "self-supervised-learning",
-        "contrastive-learning",
-        "non-contrastive-methods",
-      ],
-    },
+      "name": "Representation Learning",
+      "description": "Representation Learning modules in this stage of the guide.",
+      "items": [
+        "contrastive-learning"
+      ]
+    }
   ],
-  camp: [
+  "camp": [
     {
-      name: "Language Modelling",
-      description: "Turning text into tokens, then predicting the next one and choosing what to emit.",
-      items: ["tokenization", "language-modelling-and-decoding"],
+      "name": "Probability and Statistics",
+      "description": "Probability and Statistics modules in this stage of the guide.",
+      "items": [
+        "information-theory-core"
+      ]
     },
     {
-      name: "Recurrent Models",
-      description: "The sequential architectures transformers replaced, and the attention that grew out of them.",
-      items: ["recurrent-neural-networks", "lstm-and-gru", "sequence-to-sequence-attention"],
+      "name": "Computer Vision",
+      "description": "Computer Vision modules in this stage of the guide.",
+      "items": [
+        "object-detection-fpn-yolo",
+        "vision-transformers-vit-attention"
+      ]
     },
     {
-      name: "Pretraining and Adaptation",
-      description: "What a large model is trained on, how it is adapted, and how performance scales with compute.",
-      items: ["pretraining-objectives", "fine-tuning-and-adaptation", "scaling-laws"],
+      "name": "NLP",
+      "description": "NLP modules in this stage of the guide.",
+      "items": [
+        "natural-language-processing-tokenization-embeddings",
+        "sequence-models-transfer-learning"
+      ]
     },
     {
-      name: "Transformer Architectures",
-      description: "Encoder, decoder, and encoder–decoder stacks, and the sparse routing layered onto them.",
-      items: ["transformer-architecture-families", "mixture-of-experts"],
+      "name": "Transformers and Attention",
+      "description": "Transformers and Attention modules in this stage of the guide.",
+      "items": [
+        "rag-retrieval-embeddings",
+        "relative-position-rope-positional-methods",
+        "cross-attention-multimodal-attention"
+      ]
     },
     {
-      name: "Attention at Scale",
-      description: "The engineering that makes long context affordable — caching, kernels, positions, sparsity.",
-      items: [
-        "kv-cache-and-attention-variants",
-        "flash-attention",
-        "rotary-and-positional-extrapolation",
-        "sparse-and-long-context-attention",
-      ],
+      "name": "Representation Learning",
+      "description": "Representation Learning modules in this stage of the guide.",
+      "items": [
+        "representation-learning-autoencoders-vaes-latent-spaces",
+        "vae-encoder-decoder-generation",
+        "autoregressive-generative-models"
+      ]
     },
     {
-      name: "Information Theory",
-      description: "Entropy, KL divergence, and the coding view of a loss function.",
-      items: ["information-theory"],
-    },
-    {
-      name: "Generative Models",
-      description: "The families of generative model, and diffusion in the detail it now deserves.",
-      items: [
-        "generative-model-families",
+      "name": "Generative Models",
+      "description": "Generative Models modules in this stage of the guide.",
+      "items": [
         "generative-adversarial-networks",
-        "normalizing-flows",
-        "diffusion-models",
-        "diffusion-sampling-and-guidance",
-      ],
+        "diffusion-models"
+      ]
     },
     {
-      name: "Modern Vision",
-      description: "Transformers applied to images, hierarchical backbones, and vision without labels.",
-      items: ["vision-transformers", "hierarchical-vision-architectures", "self-supervised-vision"],
-    },
-    {
-      name: "Scientific Machine Learning",
-      description: "Networks constrained by physics, and networks that learn an operator rather than a function.",
-      items: ["physics-informed-neural-networks", "neural-operators"],
-    },
+      "name": "Extra",
+      "description": "Extra modules in this stage of the guide.",
+      "items": [
+        "physics-informed-neural-networks"
+      ]
+    }
   ],
-  advanced: [
+  "advanced": [
     {
-      name: "Statistical Learning Theory",
-      description: "Bounds on generalization, and why overparameterized models still work.",
-      items: ["pac-learning-and-vc-dimension", "rademacher-complexity-and-generalization"],
+      "name": "Probability and Statistics",
+      "description": "Probability and Statistics modules in this stage of the guide.",
+      "items": [
+        "applied-information-theory"
+      ]
     },
     {
-      name: "Reinforcement Learning",
-      description: "Learning from reward instead of labels, from MDPs up to preference optimization.",
-      items: [
-        "markov-decision-processes",
-        "temporal-difference-learning",
-        "deep-q-networks",
-        "policy-gradient-methods",
-        "rlhf-and-preference-optimization",
-      ],
+      "name": "Transformers and Attention",
+      "description": "Transformers and Attention modules in this stage of the guide.",
+      "items": [
+        "gqa-mla-attention-complexity",
+        "efficient-attention-long-context"
+      ]
     },
     {
-      name: "Efficient Attention",
-      description: "Sub-quadratic alternatives to attention, and an honest account of which ones survived.",
-      items: ["linear-attention", "low-rank-attention", "state-space-models"],
+      "name": "Representation Learning",
+      "description": "Representation Learning modules in this stage of the guide.",
+      "items": [
+        "multimodal-learning"
+      ]
     },
     {
-      name: "Multimodal Learning",
-      description: "Putting images and text in one space, then assembling a model that reasons over both.",
-      items: ["multimodal-alignment", "vision-language-models"],
+      "name": "Reinforcement Learning",
+      "description": "Reinforcement Learning modules in this stage of the guide.",
+      "items": [
+        "reinforcement-learning"
+      ]
     },
     {
-      name: "Graph Neural Networks",
-      description: "Message passing, its spectral derivation, and the theorems that bound what it can do.",
-      items: [
-        "message-passing-neural-networks",
-        "spectral-graph-networks",
-        "gnn-expressive-power-and-limits",
-      ],
-    },
-  ],
+      "name": "Extra",
+      "description": "Extra modules in this stage of the guide.",
+      "items": [
+        "graph-neural-networks"
+      ]
+    }
+  ]
 };
 
 // Filenames encode "<number>-<subject code>-<slug>". The slug is the module id
