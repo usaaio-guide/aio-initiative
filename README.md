@@ -87,7 +87,7 @@ src/
 
 See `docs/Project_Structure.md` for more detail.
 
-## Content Workflow
+## Content Workflow 
 
 1. Add or edit the module's `.md` file in the correct `content/` stage folder.
 2. Add its id to a chapter in the `CHAPTERS` table in `scripts/build-content.mjs`.
