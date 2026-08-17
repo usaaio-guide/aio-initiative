@@ -4920,18 +4920,18 @@ body[data-page="editor"] .page-hero p:not(.eyebrow) {
 /* ------------------------------- splash (home) ------------------------------ */
 
 body[data-page="home"] {
-  --home-bg: #050607;
   --home-header: #111827;
   --home-header-line: rgba(255, 255, 255, 0.08);
   --home-text: #f8fafc;
   --home-muted: #c7ccd6;
   --home-link: #d8dde8;
   --home-link-hover: #ffffff;
-  background: var(--home-bg);
-  color: var(--home-text);
+  background: var(--paper);
+  color: var(--ink);
 }
 
 body[data-page="home"] .site-header {
+  display: none;
   position: sticky;
   background: var(--home-header);
   border-bottom: 1px solid var(--home-header-line);
@@ -5035,9 +5035,9 @@ body[data-page="home"] .nav-toggle {
 }
 
 body[data-page="home"] .splash {
-  background: var(--home-bg);
-  padding-top: 2.5rem;
-  padding-bottom: 3rem;
+  background: var(--paper);
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .splash-media,
@@ -5049,7 +5049,7 @@ body[data-page="home"] .splash {
 }
 
 body[data-page="home"] .splash-media {
-  opacity: 0.18;
+  opacity: 1;
 }
 
 .splash-glow {
@@ -5074,34 +5074,34 @@ body[data-page="home"] .splash-media {
 }
 
 body[data-page="home"] .splash-logo {
-  display: none;
+  display: block;
 }
 
 .splash-title {
   margin: 0;
   font-family: var(--font-display, "Outfit", sans-serif);
-  font-size: clamp(3.4rem, 8vw, 6.3rem);
-  font-weight: 800;
-  letter-spacing: 0;
-  line-height: 0.95;
+  font-size: clamp(2.3rem, 9vw, 5.6rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.05;
   max-width: 100%;
   color: var(--brand);
 }
 
 body[data-page="home"] .splash-title {
-  color: #ffffff;
+  color: var(--brand);
 }
 
 .splash-copy {
   margin: 0;
-  max-width: min(42rem, 100%);
+  max-width: min(34rem, 100%);
   color: var(--muted);
-  font-size: clamp(1.15rem, 2.4vw, 1.42rem);
+  font-size: clamp(1rem, 2.4vw, 1.18rem);
   line-height: 1.65;
 }
 
 body[data-page="home"] .splash-copy {
-  color: var(--home-muted);
+  color: var(--muted);
 }
 
 .splash-button {
@@ -5123,11 +5123,11 @@ body[data-page="home"] .splash-copy {
 }
 
 body[data-page="home"] .splash-button {
-  background: #ffffff;
-  color: #111827;
-  letter-spacing: 0;
-  font-size: 1.05rem;
-  box-shadow: 0 0 22px rgba(184, 78, 48, 0.38), 0 0 32px rgba(69, 99, 255, 0.22);
+  background: var(--brand);
+  color: #ffffff;
+  letter-spacing: 0.22em;
+  font-size: 1.02rem;
+  box-shadow: var(--shadow-brand);
 }
 
 .splash-button svg {
@@ -5149,7 +5149,7 @@ body[data-page="home"] .splash-button {
 
 body[data-page="home"] .splash-button:hover,
 body[data-page="home"] .splash-button:focus-visible {
-  box-shadow: 0 0 26px rgba(184, 78, 48, 0.5), 0 0 42px rgba(69, 99, 255, 0.3);
+  box-shadow: var(--shadow-brand-lg);
 }
 
 .splash-button:hover svg,
@@ -5169,7 +5169,7 @@ body[data-page="home"] .splash-button:focus-visible {
 }
 
 body[data-page="home"] .splash-foot {
-  color: rgba(248, 250, 252, 0.62);
+  color: var(--muted);
 }
 
 .splash-foot a {
