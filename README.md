@@ -115,7 +115,7 @@ See `docs/Project_Structure.md` for more detail.
 
 This guide is unofficial and uses original explanatory content. Competition facts and links were checked on August 17, 2026 from:
 
-- <https://www.usaaio.org/>
+- <https://www.usaaio.org/>. 
 - <https://www.usaaio.org/2027-usa-na-aio>
 - <https://www.usaaio.org/syllabus>
 - <https://www.usaaio.org/past-problems>
