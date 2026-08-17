@@ -1029,13 +1029,13 @@
           "title": "Overview",
           "blocks": [
             {
-              "p": "USAAIO submissions are notebooks. The grader runs them top to bottom and reads them like a report, so the notebook is both the program and the write-up. That makes two skills load-bearing: manipulating tabular data without hand-written loops, and producing figures and prose that make your reasoning legible."
+              "p": "Plotting is not decoration. In a notebook competition, a figure is a compact argument: it shows the grader what you checked and why your next modelling step is reasonable. A good plot can reveal class imbalance, an impossible outlier, a leaked feature, a nonlinear relationship, or a data split problem before you waste time training models."
             },
             {
-              "p": "pandas is the tool for the first. Its core object is the `DataFrame`: a dict of aligned, named, typed columns sharing a row index. Almost every pandas bug traces back to *alignment* — operations line up on the index, not on position — so the index deserves as much attention as the values."
+              "p": "Matplotlib is the base system. It gives you precise control over figures, axes, labels, legends, and saved output. Seaborn is a higher-level layer on top of matplotlib. It understands DataFrames, grouping variables, confidence intervals, and common statistical displays. The skill is knowing when to use seaborn's convenient defaults and when to drop to matplotlib for exact control."
             },
             {
-              "p": "The second half of the module is exploratory data analysis: the sequence of checks you run before modelling. This is not busywork. Every contest dataset is deliberately imperfect — missing values, sentinel codes, class imbalance, a leaked column — and the marks come from noticing."
+              "p": "The rule for this module: every plot should answer a question. \"What is the distribution?\", \"Are these variables related?\", \"Does the target balance differ by group?\", \"Where does the model fail?\" If you cannot state the question, the figure probably does not belong in the notebook."
             }
           ]
         },
@@ -1045,7 +1045,8 @@
           "blocks": [
             {
               "list": [
-                "[1.1 PY1](/module/?id=programming-essentials)"
+                "[1.1 PY1](/module/?id=programming-essentials)",
+                "[1.2 PY2](/module/?id=pandas-data-cleaning-storing)"
               ]
             }
           ]
@@ -1055,243 +1056,167 @@
           "title": "Theory",
           "blocks": [
             {
-              "heading": "1. The DataFrame data model",
+              "heading": "1. Figure, axes, and artists",
               "level": 3
             },
             {
-              "p": "A `DataFrame` is a set of `Series`, each a 1-D typed array plus an **index**. Two facts follow."
+              "p": "Matplotlib is built around three objects:"
             },
             {
-              "p": "**Alignment.** Binary operations align on the index, not position:"
+              "list": [
+                "**Figure:** the whole canvas.",
+                "**Axes:** one plotting area inside the figure.",
+                "**Artists:** everything drawn on the canvas: lines, points, text, ticks, legends."
+              ]
             },
             {
-              "tex": "(s_1 + s_2)[i] = s_1[i] + s_2[i] \\quad \\text{for } i \\in \\mathrm{idx}(s_1) \\cup \\mathrm{idx}(s_2),"
-            },
-            {
-              "p": "with `NaN` wherever a label is missing from either side. This is why adding two Series of the same length can produce a longer result full of `NaN`: the labels did not match."
-            },
-            {
-              "p": "**Dtypes are per column.** A column is `int64`, `float64`, `bool`, `object` (usually strings), `category`, or `datetime64`. Introducing a single `NaN` into an integer column promotes it to `float64`, because there is no NaN bit pattern for `int64`. That silent promotion is worth remembering when a column of IDs turns into `1.0, 2.0, …`."
-            },
-            {
-              "heading": "2. Indexing: `loc`, `iloc`, and masks",
-              "level": 3
-            },
-            {
-              "table": {
-                "head": [
-                  "Accessor",
-                  "Selects by",
-                  "Endpoint"
-                ],
-                "rows": [
-                  [
-                    "`df.loc[rows, cols]`",
-                    "**label**",
-                    "inclusive"
-                  ],
-                  [
-                    "`df.iloc[rows, cols]`",
-                    "**integer position**",
-                    "exclusive"
-                  ],
-                  [
-                    "`df[mask]`",
-                    "boolean Series",
-                    "—"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "The inclusivity difference is real: for a default `RangeIndex`, `df.loc[0:3]` returns **four** rows and `df.iloc[0:3]` returns **three**."
-            },
-            {
-              "p": "**Chained indexing.** `df[df.a > 0]['b'] = 1` may or may not modify `df`. The first `[]` may return a copy, so the assignment writes into a temporary that is then discarded — pandas raises `SettingWithCopyWarning` and your data is unchanged. The fix is a single indexing operation:"
+              "p": "Prefer the object-oriented API:"
             },
             {
               "code": {
                 "language": "python",
                 "lines": [
-                  "df.loc[df.a > 0, \"b\"] = 1          # one call, unambiguous"
+                  "fig, ax = plt.subplots(figsize=(7, 4))",
+                  "ax.scatter(df[\"hours\"], df[\"score\"], alpha=0.35)",
+                  "ax.set(title=\"Practice time vs score\", xlabel=\"Practice hours\", ylabel=\"Score\")",
+                  "fig.tight_layout()"
                 ]
               }
             },
             {
-              "p": "Boolean masks combine with `&`, `|`, `~` — **not** `and`, `or`, `not`, which try to evaluate a whole array's truth value. Parenthesise, because `&` binds tighter than comparison:"
+              "p": "This is more reliable than pyplot state such as `plt.title(...)`, because the target axes is explicit. That matters as soon as a notebook has multiple subplots."
             },
             {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "df[(df.a > 0) & (df.b < 5)]        # parentheses required"
-                ]
-              }
-            },
-            {
-              "heading": "3. Split–apply–combine",
+              "heading": "2. Match the plot to the question",
               "level": 3
-            },
-            {
-              "p": "`groupby` implements a formal three-stage operation. For a key function $k(\\cdot)$ and aggregate $f$:"
-            },
-            {
-              "tex": "\\text{groupby}(k)\\!\\cdot\\! f \\;=\\; \\Big\\{ \\big(g,\\; f(\\{x_i : k(x_i) = g\\})\\big) \\;:\\; g \\in \\mathrm{range}(k) \\Big\\}."
-            },
-            {
-              "p": "Three verbs sit on top of it, and mixing them up is a common error:"
             },
             {
               "table": {
                 "head": [
-                  "Verb",
-                  "Returns",
-                  "Shape",
-                  "Use for"
+                  "Question",
+                  "Plot",
+                  "Main risk"
                 ],
                 "rows": [
                   [
-                    "`agg`",
-                    "one row per group",
-                    "$(n_\\text{groups}, \\cdot)$",
-                    "summaries"
+                    "What values does one numeric feature take?",
+                    "histogram or KDE",
+                    "bad bin width or oversmoothing"
                   ],
                   [
-                    "`transform`",
-                    "one row per **original row**",
-                    "$(n, \\cdot)$",
-                    "group-relative features"
+                    "How does a numeric feature differ by group?",
+                    "box, violin, strip, swarm",
+                    "hiding sample size"
                   ],
                   [
-                    "`filter`",
-                    "a subset of original rows",
-                    "$(\\le n, \\cdot)$",
-                    "dropping small groups"
+                    "Are two numeric variables related?",
+                    "scatter or hexbin",
+                    "overplotting"
+                  ],
+                  [
+                    "How do many numeric variables relate?",
+                    "correlation heatmap",
+                    "reading correlation as causation"
+                  ],
+                  [
+                    "How does a quantity change with order/time?",
+                    "line plot",
+                    "connecting unordered categories"
+                  ],
+                  [
+                    "How does a model fail?",
+                    "residual plot, confusion matrix",
+                    "plotting training errors only"
                   ]
                 ]
               }
             },
             {
-              "p": "`transform` is the one worth internalising, because it is how you build group-relative features without a join:"
+              "p": "A histogram estimates counts in bins:"
+            },
+            {
+              "tex": "\\text{count}_j = \\#\\{x_i : b_j \\le x_i < b_{j+1}\\}."
+            },
+            {
+              "p": "Changing the bin width changes the story. Use enough bins to show shape, not so many that each bar is noise."
+            },
+            {
+              "heading": "3. Seaborn semantics",
+              "level": 3
+            },
+            {
+              "p": "Seaborn works best with tidy data: one row per observation, one column per variable, one column for the grouping label. Its core options have consistent meanings:"
+            },
+            {
+              "list": [
+                "`x`, `y`: variables to place on axes.",
+                "`hue`: color grouping.",
+                "`row`, `col`: facet into small multiples.",
+                "`estimator`: how repeated observations are aggregated, often the mean.",
+                "`errorbar`: confidence interval, standard deviation, or none."
+              ]
+            },
+            {
+              "p": "The dangerous default is aggregation. `sns.lineplot` does not merely connect rows; by default it groups repeated x-values and plots an estimate with uncertainty. That is excellent for repeated measurements and wrong for raw traces. Use `estimator=None` when each row is already the thing you want to draw."
+            },
+            {
+              "heading": "4. Honest scales",
+              "level": 3
+            },
+            {
+              "p": "Use a log scale when multiplicative differences matter or values span orders of magnitude:"
             },
             {
               "code": {
                 "language": "python",
                 "lines": [
-                  "# each row's value minus its group's mean — a \"how unusual for this group\" feature",
-                  "df[\"centered\"] = df.value - df.groupby(\"cat\").value.transform(\"mean\")"
+                  "ax.set_xscale(\"log\")",
+                  "ax.set_yscale(\"log\")"
                 ]
               }
             },
             {
-              "heading": "4. Long vs wide",
+              "p": "A log transform changes visual distance from absolute difference to ratio. Moving from 1 to 10 occupies the same visual distance as moving from 10 to 100."
+            },
+            {
+              "p": "Be cautious with truncated axes. Starting a bar chart at a nonzero baseline exaggerates differences because bars encode magnitude by length. For line charts, truncation can be acceptable if the axis label and range make it clear."
+            },
+            {
+              "heading": "5. Overplotting",
               "level": 3
             },
             {
-              "p": "The same data has two canonical layouts."
-            },
-            {
-              "p": "**Wide:** one row per entity, one column per variable. Good for modelling — this is the $X$ matrix."
-            },
-            {
-              "p": "**Long (tidy):** one row per (entity, variable, value) triple. Good for plotting and for grouping over variables."
-            },
-            {
-              "tex": "\\texttt{wide} \\;\\xrightarrow{\\ \\texttt{melt}\\ }\\; \\texttt{long}, \\qquad\n\\texttt{long} \\;\\xrightarrow{\\ \\texttt{pivot}\\ }\\; \\texttt{wide}"
-            },
-            {
-              "p": "A $(n, k)$ wide table melts to $(nk, 3)$. Seaborn wants long form (`hue=` needs a column of categories); scikit-learn wants wide form."
-            },
-            {
-              "heading": "5. Missing data",
-              "level": 3
-            },
-            {
-              "p": "Three mechanisms, with different consequences:"
-            },
-            {
-              "table": {
-                "head": [
-                  "Mechanism",
-                  "Definition",
-                  "Safe to drop rows?"
-                ],
-                "rows": [
-                  [
-                    "MCAR",
-                    "missingness independent of everything",
-                    "yes, only loses power"
-                  ],
-                  [
-                    "MAR",
-                    "depends on *observed* variables",
-                    "no — biases unless you condition"
-                  ],
-                  [
-                    "MNAR",
-                    "depends on the *unobserved* value itself",
-                    "no, and unfixable from the data alone"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "Contest datasets often hide missingness behind **sentinel values** — `-999`, `0`, `-1`, `9999` — rather than `NaN`. `df.describe()` will show them as an implausible minimum. Always check `min`/`max` per column against physical plausibility before trusting `isna().sum()`."
-            },
-            {
-              "p": "Imputation rules that matter for grading:"
+              "p": "Scatter plots fail when many points occupy the same pixels. Fixes:"
             },
             {
               "list": [
-                "Fit the imputer on **training data only**; applying a test-set mean is leakage.",
-                "Add a `was_missing` indicator column. If missingness is MAR or MNAR it carries signal, and you lose it by imputing silently."
+                "lower `alpha`,",
+                "use smaller markers,",
+                "add jitter for discrete axes,",
+                "use `hexbin` or a 2-D histogram,",
+                "sample points only after checking the sample is representative."
               ]
             },
             {
-              "heading": "6. Exploratory data analysis as a checklist",
+              "p": "Overplotting is not cosmetic; it can hide an entire minority class behind a majority cloud."
+            },
+            {
+              "heading": "6. Diagnostic plots",
               "level": 3
             },
             {
-              "p": "For each column, compute and *look at*:"
-            },
-            {
-              "tex": "n_{\\text{missing}}, \\quad n_{\\text{unique}}, \\quad \\min, \\quad \\max, \\quad \\bar{x}, \\quad \\text{median}, \\quad \\sigma, \\quad \\text{skew} = \\frac{\\mathbb{E}[(x-\\mu)^3]}{\\sigma^3}."
-            },
-            {
-              "p": "Then:"
+              "p": "For model work, the most useful quick plots are:"
             },
             {
               "list": [
-                "**Target balance.** For classification, the class proportions set your baseline. If the majority class is 95%, accuracy is a useless metric ([2.8](/module/?id=model-evaluation)).",
-                "**Cardinality.** A column with $n_{\\text{unique}} = n$ is an identifier. Drop it, or a tree will split on it and memorise the training set.",
-                "**Correlation with the target.** A feature with $|\\rho| > 0.99$ is almost always leakage — something computed *after* the label was known.",
-                "**Skew.** Heavy right skew (income, counts) often benefits from $\\log(1+x)$, which also tames outliers."
+                "**Confusion matrix:** where classifications fail.",
+                "**Residuals vs prediction:** whether errors grow with the prediction.",
+                "**Calibration curve:** whether predicted probabilities mean what they say.",
+                "**Learning curve:** whether more data or more model capacity is the bottleneck."
               ]
             },
             {
-              "p": "**Pearson correlation**, for reference:"
-            },
-            {
-              "tex": "\\rho_{XY} = \\frac{\\operatorname{Cov}(X,Y)}{\\sigma_X \\sigma_Y} = \\frac{\\mathbb{E}[(X-\\mu_X)(Y-\\mu_Y)]}{\\sigma_X\\sigma_Y} \\in [-1,1]."
-            },
-            {
-              "p": "It measures *linear* association only: $Y = X^2$ with $X$ symmetric about 0 gives $\\rho = 0$ despite perfect dependence. Use a scatter plot, or Spearman's rank correlation, to catch monotone-but-nonlinear relationships."
-            },
-            {
-              "heading": "7. The scikit-learn estimator contract",
-              "level": 3
-            },
-            {
-              "p": "Every scikit-learn object obeys one of two interfaces:"
-            },
-            {
-              "list": [
-                "**Transformer:** `fit(X)` learns parameters, `transform(X)` applies them, `fit_transform(X)` does both.",
-                "**Predictor:** `fit(X, y)` learns, `predict(X)` outputs labels, `predict_proba(X)` outputs probabilities."
-              ]
-            },
-            {
-              "p": "The invariant that matters: **`fit` may only ever see training data.** Calling `fit_transform` on the test set re-learns $\\mu, \\sigma$ from test data, which leaks and inflates your score. A `Pipeline` enforces this automatically inside cross-validation, which is why it is the recommended default ([1.11](/module/?id=supervised-learning-foundations))."
+              "p": "The common mistake is plotting diagnostics on the training set. A residual plot for training predictions mostly measures memorization. Plot diagnostics on validation or cross-validated predictions."
             }
           ]
         },
@@ -1300,27 +1225,13 @@
           "title": "Intuition",
           "blocks": [
             {
-              "p": "A DataFrame is best pictured as **a spreadsheet that refuses to guess**. Where a spreadsheet lines things up by position, pandas lines them up by label, and shouts (with `NaN`) when the labels disagree. Nearly every confusing pandas result is the library correctly reporting that your labels do not match while you were thinking about positions."
+              "p": "Think of plotting as debugging with your eyes. Tables are exact, but they are bad at shape. A single scatter plot can show curvature, two clusters, heteroskedastic noise, outliers, and a label leak at once."
             },
             {
-              "p": "`groupby` is the same shape as a `for` loop over categories, with the loop moved into C:"
+              "p": "Seaborn is fast for asking standard questions. Matplotlib is precise when the answer needs exact layout or styling. In a contest notebook, start with seaborn for exploration, then use matplotlib control for the two or three figures that support your final reasoning."
             },
             {
-              "code": {
-                "language": "text",
-                "lines": [
-                  "for each distinct key g:            split",
-                  "    collect rows where key == g",
-                  "    compute f(those rows)           apply",
-                  "assemble results keyed by g         combine"
-                ]
-              }
-            },
-            {
-              "p": "Seeing it that way tells you which verb you want. If your mental loop *replaces* each row's value with something computed from its group, you want `transform`. If it *summarises* each group into one row, you want `agg`."
-            },
-            {
-              "p": "For plots, the useful frame is that a figure is an argument, not decoration. Every plot in a submission should be answerable: *what claim does this support?* An unlabelled axis is a claim you have not made."
+              "p": "The best plotting habit is to title figures with the claim, not the chart type. \"Score rises with practice until about 12 hours\" is more useful than \"Scatter plot\"."
             }
           ]
         },
@@ -1329,72 +1240,36 @@
           "title": "From-Scratch Implementation",
           "blocks": [
             {
-              "p": "Reimplementing `groupby` on plain arrays makes the machinery concrete, and contest problems sometimes ban pandas outright."
-            },
-            {
               "code": {
                 "language": "python",
                 "lines": [
-                  "import numpy as np",
+                  "import matplotlib.pyplot as plt",
+                  "import seaborn as sns",
                   "",
                   "",
-                  "def group_means(keys, values):",
-                  "    \"\"\"Mean of `values` per distinct key, without pandas and without a Python loop.",
+                  "def eda_panel(df, numeric, target=None):",
+                  "    fig, axes = plt.subplots(1, 3, figsize=(14, 3.8))",
                   "",
-                  "    Returns (unique_keys, means) with unique_keys sorted.",
-                  "    \"\"\"",
-                  "    uniq, inv = np.unique(keys, return_inverse=True)   # inv[i] = group index of row i",
-                  "    sums = np.bincount(inv, weights=values, minlength=uniq.size)",
-                  "    counts = np.bincount(inv, minlength=uniq.size)",
-                  "    return uniq, sums / counts",
+                  "    axes[0].hist(df[numeric].dropna(), bins=30, edgecolor=\"white\")",
+                  "    axes[0].set(title=f\"Distribution of {numeric}\", xlabel=numeric, ylabel=\"count\")",
                   "",
+                  "    missing = df.isna().mean().sort_values(ascending=False).head(10)",
+                  "    axes[1].barh(missing.index[::-1], missing.values[::-1])",
+                  "    axes[1].set(title=\"Missingness rate\", xlabel=\"fraction missing\")",
                   "",
-                  "def group_transform_mean(keys, values):",
-                  "    \"\"\"Broadcast each group's mean back onto its original rows (pandas `transform`).\"\"\"",
-                  "    uniq, inv = np.unique(keys, return_inverse=True)",
-                  "    _, means = group_means(keys, values)",
-                  "    return means[inv]                                   # fancy-index back to n rows",
+                  "    if target is not None:",
+                  "        sns.boxplot(data=df, x=target, y=numeric, ax=axes[2])",
+                  "        axes[2].set(title=f\"{numeric} by {target}\")",
+                  "    else:",
+                  "        axes[2].axis(\"off\")",
                   "",
-                  "",
-                  "def value_counts(a):",
-                  "    uniq, counts = np.unique(a, return_counts=True)",
-                  "    order = np.argsort(-counts)                         # descending",
-                  "    return uniq[order], counts[order]",
-                  "",
-                  "",
-                  "def train_val_test_split(n, fracs=(0.7, 0.15, 0.15), seed=0):",
-                  "    \"\"\"Index split. Shuffle once, then cut — never sample with replacement here.\"\"\"",
-                  "    assert abs(sum(fracs) - 1.0) < 1e-9",
-                  "    rng = np.random.default_rng(seed)",
-                  "    idx = rng.permutation(n)",
-                  "    n_tr = int(round(fracs[0] * n))",
-                  "    n_va = int(round(fracs[1] * n))",
-                  "    return idx[:n_tr], idx[n_tr : n_tr + n_va], idx[n_tr + n_va :]",
-                  "",
-                  "",
-                  "def summarize(X, names):",
-                  "    \"\"\"The EDA checklist, as an array.\"\"\"",
-                  "    out = {}",
-                  "    for j, name in enumerate(names):",
-                  "        col = X[:, j]",
-                  "        finite = col[np.isfinite(col)]",
-                  "        mu, sd = finite.mean(), finite.std()",
-                  "        out[name] = {",
-                  "            \"missing\": int(np.sum(~np.isfinite(col))),",
-                  "            \"unique\": int(np.unique(finite).size),",
-                  "            \"min\": float(finite.min()),",
-                  "            \"max\": float(finite.max()),",
-                  "            \"mean\": float(mu),",
-                  "            \"median\": float(np.median(finite)),",
-                  "            \"std\": float(sd),",
-                  "            \"skew\": float(np.mean(((finite - mu) / sd) ** 3)) if sd > 0 else 0.0,",
-                  "        }",
-                  "    return out"
+                  "    fig.tight_layout()",
+                  "    return fig"
                 ]
               }
             },
             {
-              "p": "`np.bincount` with `weights` is the trick worth remembering: it is a grouped sum in one pass, and `inv` from `np.unique` is exactly the group-index array it needs."
+              "p": "This is not meant to be pretty. It is meant to be reliable enough to run at the start of a notebook and reveal obvious problems."
             }
           ]
         },
@@ -1406,54 +1281,26 @@
               "code": {
                 "language": "python",
                 "lines": [
-                  "import pandas as pd, numpy as np",
                   "import matplotlib.pyplot as plt",
                   "import seaborn as sns",
                   "",
-                  "df = pd.read_csv(url)",
+                  "sns.set_theme(style=\"whitegrid\", context=\"notebook\")",
                   "",
-                  "# --- inspect before anything else -------------------------------------------",
-                  "df.info()                       # dtypes and non-null counts",
-                  "df.describe(include=\"all\").T    # sentinels show up as implausible min/max",
-                  "df.isna().mean().sort_values(ascending=False)",
-                  "df.nunique().sort_values()      # cardinality: n_unique == len(df) means an ID",
-                  "",
-                  "# --- select ------------------------------------------------------------------",
-                  "df.loc[df.age.between(18, 65), [\"age\", \"income\"]]",
-                  "df.loc[df.income > df.income.quantile(0.99), \"income\"] = np.nan   # cap outliers",
-                  "",
-                  "# --- group -------------------------------------------------------------------",
-                  "df.groupby(\"region\").agg(n=(\"income\", \"size\"),",
-                  "                         med=(\"income\", \"median\"),",
-                  "                         iqr=(\"income\", lambda s: s.quantile(.75) - s.quantile(.25)))",
-                  "df[\"income_vs_region\"] = df.income - df.groupby(\"region\").income.transform(\"mean\")",
-                  "",
-                  "# --- reshape -----------------------------------------------------------------",
-                  "long = df.melt(id_vars=\"id\", value_vars=[\"m1\", \"m2\"], var_name=\"metric\")",
-                  "wide = long.pivot(index=\"id\", columns=\"metric\", values=\"value\")",
-                  "",
-                  "# --- plot --------------------------------------------------------------------",
-                  "fig, ax = plt.subplots(1, 2, figsize=(10, 4))",
-                  "ax[0].hist(df.income.dropna(), bins=40)",
-                  "ax[0].set(xlabel=\"income\", ylabel=\"count\", title=\"Right-skewed\")",
-                  "ax[1].hist(np.log1p(df.income.dropna()), bins=40)",
-                  "ax[1].set(xlabel=\"log1p(income)\", title=\"After log transform\")",
+                  "fig, ax = plt.subplots(figsize=(7, 4))",
+                  "sns.scatterplot(data=df, x=\"practice_hours\", y=\"score\", hue=\"advanced\", alpha=0.5, ax=ax)",
+                  "ax.set(",
+                  "    title=\"Higher practice time is associated with higher score\",",
+                  "    xlabel=\"Practice hours\",",
+                  "    ylabel=\"Round 1 score\",",
+                  ")",
+                  "ax.legend(title=\"Advanced\")",
                   "fig.tight_layout()",
-                  "",
-                  "sns.scatterplot(data=long, x=\"value\", y=\"target\", hue=\"metric\")   # long form"
+                  "fig.savefig(\"practice-vs-score.png\", dpi=160, bbox_inches=\"tight\")"
                 ]
               }
             },
             {
-              "p": "**Colab and Markdown.** Submissions are read as documents, so:"
-            },
-            {
-              "list": [
-                "Put each part's number in a bold Markdown heading, `# **Part 1.3**`, which is what the official papers ask for.",
-                "Inline math is `$…$`, display math is `$$…$$`. Colab renders MathJax in text cells.",
-                "`Runtime → Restart and run all` before submitting. A notebook that only works because of a variable defined in a since-deleted cell scores zero.",
-                "Set the GPU under `Runtime → Change runtime type` when the problem specifies one."
-              ]
+              "p": "Use `fig.savefig`, not screenshots, when a figure matters. Screenshots are hard to reproduce and often crop labels."
             }
           ]
         },
@@ -1462,73 +1309,41 @@
           "title": "Worked Example",
           "blocks": [
             {
-              "p": "A five-row sales table:"
+              "p": "Suppose a dataset has `practice_hours`, `notebook_score`, `division`, and `advanced`. A good first visual pass:"
             },
             {
-              "table": {
-                "head": [
-                  "id",
-                  "region",
-                  "units",
-                  "price"
-                ],
-                "rows": [
-                  [
-                    "1",
-                    "N",
-                    "2",
-                    "10.0"
-                  ],
-                  [
-                    "2",
-                    "S",
-                    "5",
-                    "12.0"
-                  ],
-                  [
-                    "3",
-                    "N",
-                    "3",
-                    "10.0"
-                  ],
-                  [
-                    "4",
-                    "S",
-                    "1",
-                    "NaN"
-                  ],
-                  [
-                    "5",
-                    "N",
-                    "4",
-                    "11.0"
-                  ]
+              "olist": [
+                "Plot `advanced` counts to check class balance.",
+                "Plot histograms of both numeric score columns.",
+                "Plot `practice_hours` vs `notebook_score`, colored by `advanced`.",
+                "Facet or color by `division` to see whether the relationship changes by group."
+              ]
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "fig, axes = plt.subplots(1, 2, figsize=(11, 4))",
+                  "",
+                  "sns.countplot(data=df, x=\"advanced\", ax=axes[0])",
+                  "axes[0].set(title=\"Target balance\", xlabel=\"advanced\", ylabel=\"rows\")",
+                  "",
+                  "sns.scatterplot(",
+                  "    data=df,",
+                  "    x=\"practice_hours\",",
+                  "    y=\"notebook_score\",",
+                  "    hue=\"advanced\",",
+                  "    style=\"division\",",
+                  "    alpha=0.45,",
+                  "    ax=axes[1],",
+                  ")",
+                  "axes[1].set(title=\"Practice and notebook score separate advanced students\")",
+                  "fig.tight_layout()"
                 ]
               }
             },
             {
-              "p": "**Step 1 — revenue, with the NaN propagating.** $r = \\text{units} \\times \\text{price} = [20, 60, 30, \\text{NaN}, 44]$."
-            },
-            {
-              "p": "**Step 2 — group means by region.** Group N has revenues $\\{20, 30, 44\\}$, group S has $\\{60, \\text{NaN}\\}$. pandas *skips* NaN by default, so"
-            },
-            {
-              "tex": "\\bar r_N = \\frac{20+30+44}{3} = \\frac{94}{3} \\approx 31.33, \\qquad \\bar r_S = \\frac{60}{1} = 60."
-            },
-            {
-              "p": "Note $\\bar r_S$ is an average over **one** observation. `agg([\"mean\",\"count\"])` would have shown `count = 1` and warned you; `mean` alone hides it. This is why you report counts alongside every group statistic."
-            },
-            {
-              "p": "**Step 3 — `transform` vs `agg`.** `agg(\"mean\")` returns 2 rows indexed by region. `transform(\"mean\")` returns 5 rows: $[31.33, 60, 31.33, 60, 31.33]$, aligned to the original index, ready to subtract:"
-            },
-            {
-              "tex": "\\text{centered} = [-11.33,\\; 0,\\; -1.33,\\; \\text{NaN},\\; 12.67]."
-            },
-            {
-              "p": "**Step 4 — impute price.** The training-fold mean price is $(10+12+10+11)/4 = 10.75$. Filling row 4 gives revenue $1 \\times 10.75 = 10.75$, and we add `price_was_missing = [0,0,0,1,0]` so a model can learn whether missingness itself predicts the target."
-            },
-            {
-              "p": "**Step 5 — sanity check.** After imputing, $\\bar r_S = (60 + 10.75)/2 = 35.375$, a very different picture from 60. One imputed value moved a group mean by 40%, which is exactly why single-observation groups deserve suspicion."
+              "p": "If the positive class is only 8%, accuracy is a bad primary metric. If one division has much higher scores, use a stratified or grouped split. The plot has changed the modelling plan."
             }
           ]
         },
@@ -1537,12 +1352,11 @@
           "title": "Further Practice",
           "blocks": [
             {
-              "olist": [
-                "Build a DataFrame where `df.a + df.b` produces more rows than either input, and explain the alignment that caused it.",
-                "Take a dataset with a datetime column. Resample to weekly means, then compute a 4-week rolling average, then plot both. Explain what `rolling(4).mean()` does at the first three rows.",
-                "Reimplement `pd.merge(how=\"inner\")` for two integer-keyed tables using only NumPy (hint: `np.intersect1d` with `return_indices=True`), and compare timings against pandas at $n = 10^6$.",
-                "Given a table with a categorical column of 500 levels, compare one-hot encoding against target encoding for downstream model size, and explain the leakage risk in target encoding.",
-                "Produce one figure that would convince a grader a feature is leaking. State the claim in the caption."
+              "list": [
+                "Replot the same scatter with `alpha=1`, `alpha=0.2`, and a hexbin. Notice when the visual conclusion changes.",
+                "Create a histogram with 5, 30, and 100 bins. Explain which one best supports the claim.",
+                "Take a model's validation predictions and make a confusion matrix plus residual or calibration plot.",
+                "Build one figure using seaborn, then recreate it with matplotlib only."
               ]
             }
           ]
@@ -1566,30 +1380,13 @@
           "title": "Overview",
           "blocks": [
             {
-              "heading": "From 1.2 PY2: Data Handling and Visualization",
-              "level": 3
+              "p": "In USAAIO-style work, the notebook is both the program and the report. The code must run, but the reasoning must also be legible. A grader should be able to restart the runtime, run all cells, and understand why each modelling choice was made."
             },
             {
-              "p": "USAAIO submissions are notebooks. The grader runs them top to bottom and reads them like a report, so the notebook is both the program and the write-up. That makes two skills load-bearing: manipulating tabular data without hand-written loops, and producing figures and prose that make your reasoning legible."
+              "p": "Most notebook failures are not deep machine-learning failures. They are hidden-state failures: a variable exists only because an old cell was run, a file path only works on one computer, a random split changed after the answer was written, or a Markdown explanation describes an earlier version of the code. This module is about preventing those failures."
             },
             {
-              "p": "pandas is the tool for the first. Its core object is the `DataFrame`: a dict of aligned, named, typed columns sharing a row index. Almost every pandas bug traces back to *alignment* — operations line up on the index, not on position — so the index deserves as much attention as the values."
-            },
-            {
-              "p": "The second half of the module is exploratory data analysis: the sequence of checks you run before modelling. This is not busywork. Every contest dataset is deliberately imperfect — missing values, sentinel codes, class imbalance, a leaked column — and the marks come from noticing."
-            },
-            {
-              "heading": "From 1.1 PY1: Programming Essentials",
-              "level": 3
-            },
-            {
-              "p": "Contest problems are graded on notebooks that have to *run*, usually inside a time limit, sometimes on a GPU you are sharing. A solution that is mathematically right but written as four nested Python loops will time out on a 10,000-row dataset. So the first skill is not machine learning at all: it is expressing array mathematics in a form NumPy can hand to compiled code."
-            },
-            {
-              "p": "The central idea is that NumPy arrays are contiguous typed memory with a small amount of metadata describing how to walk it. Almost everything that feels magical — broadcasting, transposes, slicing, reshaping — is metadata manipulation that touches no data at all. Once you can see the metadata, you can predict both the result and the cost of an operation, which is what separates code that finishes from code that does not."
-            },
-            {
-              "p": "This module covers the Python you actually need (comprehensions, the data model, mutability traps) and then spends most of its length on NumPy's memory model, broadcasting rules, and the vectorization patterns that recur in every later module."
+              "p": "Treat a notebook as a reproducible script with commentary. The final version can include exploration, but it should not depend on accidents of the interactive session."
             }
           ]
         },
@@ -1609,518 +1406,162 @@
           "title": "Theory",
           "blocks": [
             {
-              "heading": "From 1.2 PY2: Data Handling and Visualization",
+              "heading": "1. The fresh-runtime rule",
               "level": 3
             },
             {
-              "heading": "1. The DataFrame data model",
-              "level": 3
-            },
-            {
-              "p": "A `DataFrame` is a set of `Series`, each a 1-D typed array plus an **index**. Two facts follow."
-            },
-            {
-              "p": "**Alignment.** Binary operations align on the index, not position:"
-            },
-            {
-              "tex": "(s_1 + s_2)[i] = s_1[i] + s_2[i] \\quad \\text{for } i \\in \\mathrm{idx}(s_1) \\cup \\mathrm{idx}(s_2),"
-            },
-            {
-              "p": "with `NaN` wherever a label is missing from either side. This is why adding two Series of the same length can produce a longer result full of `NaN`: the labels did not match."
-            },
-            {
-              "p": "**Dtypes are per column.** A column is `int64`, `float64`, `bool`, `object` (usually strings), `category`, or `datetime64`. Introducing a single `NaN` into an integer column promotes it to `float64`, because there is no NaN bit pattern for `int64`. That silent promotion is worth remembering when a column of IDs turns into `1.0, 2.0, …`."
-            },
-            {
-              "heading": "2. Indexing: `loc`, `iloc`, and masks",
-              "level": 3
-            },
-            {
-              "table": {
-                "head": [
-                  "Accessor",
-                  "Selects by",
-                  "Endpoint"
-                ],
-                "rows": [
-                  [
-                    "`df.loc[rows, cols]`",
-                    "**label**",
-                    "inclusive"
-                  ],
-                  [
-                    "`df.iloc[rows, cols]`",
-                    "**integer position**",
-                    "exclusive"
-                  ],
-                  [
-                    "`df[mask]`",
-                    "boolean Series",
-                    "—"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "The inclusivity difference is real: for a default `RangeIndex`, `df.loc[0:3]` returns **four** rows and `df.iloc[0:3]` returns **three**."
-            },
-            {
-              "p": "**Chained indexing.** `df[df.a > 0]['b'] = 1` may or may not modify `df`. The first `[]` may return a copy, so the assignment writes into a temporary that is then discarded — pandas raises `SettingWithCopyWarning` and your data is unchanged. The fix is a single indexing operation:"
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "df.loc[df.a > 0, \"b\"] = 1          # one call, unambiguous"
-                ]
-              }
-            },
-            {
-              "p": "Boolean masks combine with `&`, `|`, `~` — **not** `and`, `or`, `not`, which try to evaluate a whole array's truth value. Parenthesise, because `&` binds tighter than comparison:"
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "df[(df.a > 0) & (df.b < 5)]        # parentheses required"
-                ]
-              }
-            },
-            {
-              "heading": "3. Split–apply–combine",
-              "level": 3
-            },
-            {
-              "p": "`groupby` implements a formal three-stage operation. For a key function $k(\\cdot)$ and aggregate $f$:"
-            },
-            {
-              "tex": "\\text{groupby}(k)\\!\\cdot\\! f \\;=\\; \\Big\\{ \\big(g,\\; f(\\{x_i : k(x_i) = g\\})\\big) \\;:\\; g \\in \\mathrm{range}(k) \\Big\\}."
-            },
-            {
-              "p": "Three verbs sit on top of it, and mixing them up is a common error:"
-            },
-            {
-              "table": {
-                "head": [
-                  "Verb",
-                  "Returns",
-                  "Shape",
-                  "Use for"
-                ],
-                "rows": [
-                  [
-                    "`agg`",
-                    "one row per group",
-                    "$(n_\\text{groups}, \\cdot)$",
-                    "summaries"
-                  ],
-                  [
-                    "`transform`",
-                    "one row per **original row**",
-                    "$(n, \\cdot)$",
-                    "group-relative features"
-                  ],
-                  [
-                    "`filter`",
-                    "a subset of original rows",
-                    "$(\\le n, \\cdot)$",
-                    "dropping small groups"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "`transform` is the one worth internalising, because it is how you build group-relative features without a join:"
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "# each row's value minus its group's mean — a \"how unusual for this group\" feature",
-                  "df[\"centered\"] = df.value - df.groupby(\"cat\").value.transform(\"mean\")"
-                ]
-              }
-            },
-            {
-              "heading": "4. Long vs wide",
-              "level": 3
-            },
-            {
-              "p": "The same data has two canonical layouts."
-            },
-            {
-              "p": "**Wide:** one row per entity, one column per variable. Good for modelling — this is the $X$ matrix."
-            },
-            {
-              "p": "**Long (tidy):** one row per (entity, variable, value) triple. Good for plotting and for grouping over variables."
-            },
-            {
-              "tex": "\\texttt{wide} \\;\\xrightarrow{\\ \\texttt{melt}\\ }\\; \\texttt{long}, \\qquad\n\\texttt{long} \\;\\xrightarrow{\\ \\texttt{pivot}\\ }\\; \\texttt{wide}"
-            },
-            {
-              "p": "A $(n, k)$ wide table melts to $(nk, 3)$. Seaborn wants long form (`hue=` needs a column of categories); scikit-learn wants wide form."
-            },
-            {
-              "heading": "5. Missing data",
-              "level": 3
-            },
-            {
-              "p": "Three mechanisms, with different consequences:"
-            },
-            {
-              "table": {
-                "head": [
-                  "Mechanism",
-                  "Definition",
-                  "Safe to drop rows?"
-                ],
-                "rows": [
-                  [
-                    "MCAR",
-                    "missingness independent of everything",
-                    "yes, only loses power"
-                  ],
-                  [
-                    "MAR",
-                    "depends on *observed* variables",
-                    "no — biases unless you condition"
-                  ],
-                  [
-                    "MNAR",
-                    "depends on the *unobserved* value itself",
-                    "no, and unfixable from the data alone"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "Contest datasets often hide missingness behind **sentinel values** — `-999`, `0`, `-1`, `9999` — rather than `NaN`. `df.describe()` will show them as an implausible minimum. Always check `min`/`max` per column against physical plausibility before trusting `isna().sum()`."
-            },
-            {
-              "p": "Imputation rules that matter for grading:"
-            },
-            {
-              "list": [
-                "Fit the imputer on **training data only**; applying a test-set mean is leakage.",
-                "Add a `was_missing` indicator column. If missingness is MAR or MNAR it carries signal, and you lose it by imputing silently."
-              ]
-            },
-            {
-              "heading": "6. Exploratory data analysis as a checklist",
-              "level": 3
-            },
-            {
-              "p": "For each column, compute and *look at*:"
-            },
-            {
-              "tex": "n_{\\text{missing}}, \\quad n_{\\text{unique}}, \\quad \\min, \\quad \\max, \\quad \\bar{x}, \\quad \\text{median}, \\quad \\sigma, \\quad \\text{skew} = \\frac{\\mathbb{E}[(x-\\mu)^3]}{\\sigma^3}."
-            },
-            {
-              "p": "Then:"
-            },
-            {
-              "list": [
-                "**Target balance.** For classification, the class proportions set your baseline. If the majority class is 95%, accuracy is a useless metric ([2.8](/module/?id=model-evaluation)).",
-                "**Cardinality.** A column with $n_{\\text{unique}} = n$ is an identifier. Drop it, or a tree will split on it and memorise the training set.",
-                "**Correlation with the target.** A feature with $|\\rho| > 0.99$ is almost always leakage — something computed *after* the label was known.",
-                "**Skew.** Heavy right skew (income, counts) often benefits from $\\log(1+x)$, which also tames outliers."
-              ]
-            },
-            {
-              "p": "**Pearson correlation**, for reference:"
-            },
-            {
-              "tex": "\\rho_{XY} = \\frac{\\operatorname{Cov}(X,Y)}{\\sigma_X \\sigma_Y} = \\frac{\\mathbb{E}[(X-\\mu_X)(Y-\\mu_Y)]}{\\sigma_X\\sigma_Y} \\in [-1,1]."
-            },
-            {
-              "p": "It measures *linear* association only: $Y = X^2$ with $X$ symmetric about 0 gives $\\rho = 0$ despite perfect dependence. Use a scatter plot, or Spearman's rank correlation, to catch monotone-but-nonlinear relationships."
-            },
-            {
-              "heading": "7. The scikit-learn estimator contract",
-              "level": 3
-            },
-            {
-              "p": "Every scikit-learn object obeys one of two interfaces:"
-            },
-            {
-              "list": [
-                "**Transformer:** `fit(X)` learns parameters, `transform(X)` applies them, `fit_transform(X)` does both.",
-                "**Predictor:** `fit(X, y)` learns, `predict(X)` outputs labels, `predict_proba(X)` outputs probabilities."
-              ]
-            },
-            {
-              "p": "The invariant that matters: **`fit` may only ever see training data.** Calling `fit_transform` on the test set re-learns $\\mu, \\sigma$ from test data, which leaks and inflates your score. A `Pipeline` enforces this automatically inside cross-validation, which is why it is the recommended default ([1.11](/module/?id=supervised-learning-foundations))."
-            },
-            {
-              "heading": "From 1.1 PY1: Programming Essentials",
-              "level": 3
-            },
-            {
-              "heading": "1. The array as strided memory",
-              "level": 3
-            },
-            {
-              "p": "A NumPy array is a triple: a pointer to a flat buffer, a `shape` tuple, and a `strides` tuple. The stride $s_k$ is the number of **bytes** to step to advance index $k$ by one. Element $(i_0, i_1, \\dots, i_{n-1})$ lives at byte offset"
-            },
-            {
-              "tex": "\\text{offset}(i_0,\\dots,i_{n-1}) \\;=\\; \\sum_{k=0}^{n-1} i_k \\, s_k ."
-            },
-            {
-              "p": "For a C-contiguous (row-major) array of shape $(d_0, \\dots, d_{n-1})$ with itemsize $b$,"
-            },
-            {
-              "tex": "s_k \\;=\\; b \\prod_{j=k+1}^{n-1} d_j ."
-            },
-            {
-              "p": "**Worked shape.** A `float64` array of shape $(3,4)$ has $b = 8$, so $s_1 = 8$ and $s_0 = 8 \\cdot 4 = 32$. Element $(2,1)$ sits at byte $2 \\cdot 32 + 1 \\cdot 8 = 72$, i.e. flat index 9. Check: row-major flat index is $2 \\cdot 4 + 1 = 9$. ✓"
-            },
-            {
-              "p": "This single formula explains a great deal:"
-            },
-            {
-              "list": [
-                "**Transpose is free.** `A.T` swaps the shape and strides tuples and returns a *view*. No element moves. It is $O(1)$.",
-                "**A transposed array is not contiguous.** After the swap, $s_0 = 8 < s_1 = 32$, so walking a row jumps around memory. Operations on it are slower, and `.reshape()` may be forced to copy.",
-                "**Basic slicing is free.** `A[1:3, ::2]` adjusts the offset, shape, and strides — a negative or larger stride, but still a view.",
-                "**Fancy indexing is not free.** `A[[0,2,1]]` cannot be expressed by a stride pattern, so NumPy must copy."
-              ]
-            },
-            {
-              "quote": [
-                "**Rule.** Basic slicing (`:`), transposes, and reshapes of contiguous arrays give **views**. Boolean masks and integer-array (fancy) indexing give **copies**."
-              ]
-            },
-            {
-              "p": "The consequence that bites people:"
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "a = np.arange(10)",
-                  "b = a[2:5]        # view",
-                  "b[0] = 999        # mutates a as well",
-                  "# a -> [0, 1, 999, 3, 4, 5, 6, 7, 8, 9]",
-                  "",
-                  "c = a[[2, 3, 4]]  # copy",
-                  "c[0] = -1         # a is untouched"
-                ]
-              }
-            },
-            {
-              "heading": "2. Broadcasting",
-              "level": 3
-            },
-            {
-              "p": "Broadcasting is the rule that lets arrays of different shapes participate in one elementwise operation without materialising the repeats."
-            },
-            {
-              "p": "**The algorithm.** To broadcast shapes $A$ and $B$:"
+              "p": "A notebook is correct only if it runs from a fresh runtime:"
             },
             {
               "olist": [
-                "Right-align the shape tuples, left-padding the shorter with 1s.",
-                "For each axis, the output dimension is $\\max(a_k, b_k)$ — but this is only legal if $a_k = b_k$, or $a_k = 1$, or $b_k = 1$.",
-                "If any axis has $a_k \\neq b_k$ with neither equal to 1, the broadcast fails."
+                "Restart kernel/runtime.",
+                "Run all cells from top to bottom.",
+                "Get the same outputs, metrics, and final answer."
               ]
             },
             {
-              "p": "Formally, shapes are compatible iff for every axis $k$"
+              "p": "Hidden state violates this rule. Common examples:"
             },
             {
-              "tex": "a_k = b_k \\quad \\lor \\quad a_k = 1 \\quad \\lor \\quad b_k = 1 ."
+              "list": [
+                "a variable defined in a deleted cell,",
+                "a model trained before a preprocessing bug was fixed,",
+                "a file loaded from a local path that Colab cannot see,",
+                "a random split that changes every run,",
+                "an imported package installed manually but not installed in the notebook."
+              ]
             },
             {
-              "p": "**How it is implemented.** A dimension of size 1 that gets stretched is given **stride 0** on that axis. Re-reading the offset formula, a zero stride means the index contributes nothing, so every value of $i_k$ reads the same memory. That is why broadcasting allocates no extra memory for the operand: it is one number reused, not a materialised copy."
+              "p": "The fix is boring and powerful: imports at the top, configuration near the top, deterministic seeds, and no reliance on cell order beyond top-to-bottom execution."
             },
             {
-              "p": "**Examples.**"
-            },
-            {
-              "table": {
-                "head": [
-                  "Shape A",
-                  "Shape B",
-                  "Result",
-                  "Why"
-                ],
-                "rows": [
-                  [
-                    "$(3,4)$",
-                    "$(4,)$",
-                    "$(3,4)$",
-                    "B padded to $(1,4)$, stretched down rows"
-                  ],
-                  [
-                    "$(3,4)$",
-                    "$(3,)$",
-                    "✗ error",
-                    "padded to $(1,3)$; $4 \\neq 3$"
-                  ],
-                  [
-                    "$(3,4)$",
-                    "$(3,1)$",
-                    "$(3,4)$",
-                    "stretched across columns"
-                  ],
-                  [
-                    "$(3,1)$",
-                    "$(1,4)$",
-                    "$(3,4)$",
-                    "both stretched — the outer-product pattern"
-                  ],
-                  [
-                    "$(2,1,4)$",
-                    "$(3,4)$",
-                    "$(2,3,4)$",
-                    "B padded to $(1,3,4)$"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "The failing case above is the single most common NumPy bug: you meant to divide each *row* by a per-row constant, but a shape-$(3,)$ array aligns to the *columns*. The fix is `keepdims=True` (or `[:, None]`), which preserves the axis as size 1:"
-            },
-            {
-              "tex": "\\underbrace{X}_{(n,d)} \\;/\\; \\underbrace{\\texttt{X.sum(axis=1, keepdims=True)}}_{(n,1)} \\;\\longrightarrow\\; (n,d) \\ \\checkmark"
-            },
-            {
-              "p": "whereas `X.sum(axis=1)` has shape $(n,)$, which right-aligns against $d$ and either errors or — worse, when $n = d$ — silently normalises the wrong axis."
-            },
-            {
-              "heading": "3. Reductions and axes",
+              "heading": "2. A useful notebook skeleton",
               "level": 3
             },
             {
-              "p": "For $X \\in \\mathbb{R}^{n \\times d}$:"
+              "p": "Use a predictable structure:"
             },
             {
-              "tex": "\\texttt{X.sum(axis=0)}_j = \\sum_{i=1}^{n} x_{ij} \\in \\mathbb{R}^{d}, \\qquad\n\\texttt{X.sum(axis=1)}_i = \\sum_{j=1}^{d} x_{ij} \\in \\mathbb{R}^{n}."
+              "olist": [
+                "**Title and summary.** What problem is being solved?",
+                "**Setup.** Imports, seed, constants, package installs if needed.",
+                "**Data loading.** Where the data comes from and what shape it has.",
+                "**EDA.** Missingness, distributions, target balance, suspicious columns.",
+                "**Preprocessing.** Transformations fit only on training data.",
+                "**Modeling.** Baselines first, then stronger models.",
+                "**Evaluation.** Metrics on validation data, with interpretation.",
+                "**Conclusion.** What worked, what failed, what the final answer is."
+              ]
             },
             {
-              "p": "The mnemonic: **`axis=k` is the axis that disappears.** Summing `axis=0` removes the row axis, leaving one number per column."
+              "p": "This structure is not bureaucracy. It prevents the two worst notebook habits: mixing final code with scratch experiments, and making claims before checking the data."
             },
             {
-              "p": "With `keepdims=True` the axis is retained at size 1, giving shapes $(1,d)$ and $(n,1)$, which is exactly what you need for broadcasting the result back against $X$."
-            },
-            {
-              "heading": "4. The vectorization catalogue",
+              "heading": "3. Markdown as technical writing",
               "level": 3
             },
             {
-              "p": "These four patterns cover most of what you will write."
+              "p": "Markdown should explain the reasoning that code cannot show:"
             },
             {
-              "p": "**(a) Elementwise with broadcast.** Standardising columns:"
+              "list": [
+                "why a metric was chosen,",
+                "why a feature was dropped,",
+                "why a split is valid,",
+                "what a plot reveals,",
+                "what a result means."
+              ]
             },
             {
-              "tex": "Z = \\frac{X - \\mu}{\\sigma}, \\qquad \\mu, \\sigma \\in \\mathbb{R}^{1 \\times d}"
+              "p": "Use headings to make the notebook skimmable. Use bullet lists for observations. Use tables for comparisons. Use display math when a formula matters:"
+            },
+            {
+              "tex": "\\text{F1} = \\frac{2\\cdot \\text{precision}\\cdot \\text{recall}}{\\text{precision}+\\text{recall}}."
+            },
+            {
+              "p": "Do not narrate obvious code. \"Import pandas\" adds nothing. \"We use F1 because positives are only 8% of the data\" is useful."
+            },
+            {
+              "heading": "4. Reproducibility",
+              "level": 3
+            },
+            {
+              "p": "Set seeds:"
             },
             {
               "code": {
                 "language": "python",
                 "lines": [
-                  "Z = (X - X.mean(axis=0, keepdims=True)) / X.std(axis=0, keepdims=True)"
+                  "import random",
+                  "import numpy as np",
+                  "",
+                  "SEED = 7",
+                  "random.seed(SEED)",
+                  "np.random.seed(SEED)"
                 ]
               }
             },
             {
-              "p": "**(b) Contraction as a matrix product.** Any sum over a shared index is a `@`:"
+              "p": "For PyTorch, also seed Torch and be aware that exact GPU determinism can require additional settings. Reproducibility is not always bit-for-bit equality; for many contests it means the same conclusion, same split, and similar score."
             },
             {
-              "tex": "C_{ij} = \\sum_k A_{ik} B_{kj} \\;\\Longrightarrow\\; \\texttt{C = A @ B}."
-            },
-            {
-              "p": "**(c) Outer / pairwise via a new axis.** To combine every $a_i$ with every $b_j$, give them non-overlapping axes:"
+              "p": "Record versions when a result is sensitive:"
             },
             {
               "code": {
                 "language": "python",
                 "lines": [
-                  "D = a[:, None] - b[None, :]     # (n,1) - (1,m) -> (n,m)"
+                  "import sys, numpy, pandas, sklearn",
+                  "print(sys.version)",
+                  "print(numpy.__version__, pandas.__version__, sklearn.__version__)"
                 ]
               }
             },
             {
-              "p": "**(d) Masking instead of branching.** Replace `if` inside a loop with a boolean array:"
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "y = np.where(x > 0, x, 0.0)     # ReLU"
-                ]
-              }
-            },
-            {
-              "heading": "5. The squared-distance identity",
+              "heading": "5. Colab runtime habits",
               "level": 3
             },
             {
-              "p": "This deserves its own section because it appears in kNN, k-means, kernel methods, and attention."
+              "p": "Colab is convenient, but the runtime is temporary. Files uploaded through the left sidebar disappear when the runtime resets. If a file is required, the notebook should either download it, mount Drive intentionally, or explain the upload step clearly."
             },
             {
-              "p": "For $a, b \\in \\mathbb{R}^d$, expand the squared Euclidean distance:"
+              "p": "Use GPU only when the model benefits from it. Small tabular scikit-learn models will not become faster on a GPU. PyTorch neural networks and larger vision/NLP workloads often will."
             },
             {
-              "tex": "\\lVert a - b \\rVert^2 = (a-b)^\\top (a-b) = a^\\top a - 2\\,a^\\top b + b^\\top b ."
-            },
-            {
-              "p": "Now lift to matrices $X \\in \\mathbb{R}^{n \\times d}$, $Y \\in \\mathbb{R}^{m \\times d}$. Writing $D_{ij} = \\lVert x_i - y_j \\rVert^2$,"
-            },
-            {
-              "tex": "\\boxed{\\;D = \\underbrace{\\lVert x_i \\rVert^2}_{(n,1)} \\;-\\; 2 XY^\\top \\;+\\; \\underbrace{\\lVert y_j \\rVert^2}_{(1,m)}\\;}"
-            },
-            {
-              "p": "where the two norm terms broadcast. The cost is one $n \\times d$ by $d \\times m$ matrix product — a single BLAS call — instead of $nm$ separate distance computations. For $n = m = 5000$, $d = 100$, that is roughly a 100× speedup."
-            },
-            {
-              "p": "**The numerical caveat.** The expansion is a difference of similar-magnitude quantities. When $x_i \\approx y_j$, the true value is near 0 but $\\lVert x_i \\rVert^2$ and $2x_i^\\top y_j$ are both large, so catastrophic cancellation can produce a small **negative** result. Taking a square root then yields `nan`. Always clip:"
+              "p": "Keep installation cells explicit:"
             },
             {
               "code": {
                 "language": "python",
                 "lines": [
-                  "D = np.maximum(D, 0.0)"
+                  "try:",
+                  "    import sklearn",
+                  "except ImportError:",
+                  "    !pip -q install scikit-learn"
                 ]
               }
             },
             {
-              "p": "If you only need *rankings* (nearest neighbours), skip the square root entirely — $\\sqrt{\\cdot}$ is monotonic, so squared distances give the same ordering for free."
+              "p": "Avoid installing packages halfway through the notebook after code has already run. Setup belongs near the top."
             },
             {
-              "heading": "6. Floating point",
+              "heading": "6. Output discipline",
               "level": 3
             },
             {
-              "p": "A `float64` stores a sign, an 11-bit exponent, and a 52-bit significand, representing"
+              "p": "A notebook with hundreds of printed rows is hard to grade. Prefer:"
             },
             {
-              "tex": "x = (-1)^s \\times 1.m \\times 2^{e - 1023}."
+              "list": [
+                "`df.head()` for examples,",
+                "`df.shape` for size,",
+                "`df.describe()` for numeric summaries,",
+                "compact tables for model comparisons,",
+                "plots that support a decision."
+              ]
             },
             {
-              "p": "Two consequences matter constantly."
-            },
-            {
-              "p": "**Machine epsilon.** The gap between 1.0 and the next representable double is $\\varepsilon = 2^{-52} \\approx 2.22 \\times 10^{-16}$. So `0.1 + 0.2 == 0.3` is `False`. Never compare floats with `==`; use `np.isclose` / `np.allclose`."
-            },
-            {
-              "p": "**Catastrophic cancellation.** Subtracting nearly equal numbers destroys significant digits. The classic example is the \"naive variance\" formula"
-            },
-            {
-              "tex": "\\operatorname{Var}(x) = \\overline{x^2} - \\bar{x}^2 ,"
-            },
-            {
-              "p": "which is algebraically correct but numerically terrible when $\\bar{x}$ is large relative to the spread: both terms are huge and nearly equal. The two-pass form"
-            },
-            {
-              "tex": "\\operatorname{Var}(x) = \\frac{1}{n}\\sum_i (x_i - \\bar{x})^2"
-            },
-            {
-              "p": "subtracts *first*, so the terms being squared are small and no cancellation occurs. This is why `np.var` uses the two-pass version."
-            },
-            {
-              "p": "**Overflow.** $e^{800}$ overflows a double ($\\approx 1.8 \\times 10^{308}$ maximum). Any softmax or log-sum-exp must subtract the max first — see [1.23](/module/?id=neural-networks-perceptrons-mlps-activations)."
+              "p": "Clear outputs are part of correctness. A grader should not have to search through noisy logs to find the answer."
             }
           ]
         },
@@ -2129,48 +1570,10 @@
           "title": "Intuition",
           "blocks": [
             {
-              "heading": "From 1.2 PY2: Data Handling and Visualization",
-              "level": 3
+              "p": "A notebook is a lab notebook and a program at the same time. The lab-notebook side records what you tried and what you learned. The program side must be runnable from nothing. Good contest notebooks satisfy both: they preserve enough reasoning to be trusted and enough order to be rerun."
             },
             {
-              "p": "A DataFrame is best pictured as **a spreadsheet that refuses to guess**. Where a spreadsheet lines things up by position, pandas lines them up by label, and shouts (with `NaN`) when the labels disagree. Nearly every confusing pandas result is the library correctly reporting that your labels do not match while you were thinking about positions."
-            },
-            {
-              "p": "`groupby` is the same shape as a `for` loop over categories, with the loop moved into C:"
-            },
-            {
-              "code": {
-                "language": "text",
-                "lines": [
-                  "for each distinct key g:            split",
-                  "    collect rows where key == g",
-                  "    compute f(those rows)           apply",
-                  "assemble results keyed by g         combine"
-                ]
-              }
-            },
-            {
-              "p": "Seeing it that way tells you which verb you want. If your mental loop *replaces* each row's value with something computed from its group, you want `transform`. If it *summarises* each group into one row, you want `agg`."
-            },
-            {
-              "p": "For plots, the useful frame is that a figure is an argument, not decoration. Every plot in a submission should be answerable: *what claim does this support?* An unlabelled axis is a claim you have not made."
-            },
-            {
-              "heading": "From 1.1 PY1: Programming Essentials",
-              "level": 3
-            },
-            {
-              "p": "Think of an array as a **rectangular grid with a reading order**, and of the strides as the instructions for walking it. Then:"
-            },
-            {
-              "list": [
-                "**Transpose** is not moving the grid, it is turning your head. Free.",
-                "**Broadcasting** is not copying a row a thousand times; it is telling the walker to *stay put* on that axis (stride 0) while other indices advance. That is why it costs no memory.",
-                "**A loop over 10,000 elements in Python** pays interpreter overhead 10,000 times: unbox the object, dispatch the operator, allocate a result, box it again. Roughly 50–100 ns per element. The same operation inside NumPy pays that overhead **once** and then runs a tight C loop at ~1 ns per element. The 50–100× speedup you keep seeing is not clever math; it is the interpreter getting out of the way."
-              ]
-            },
-            {
-              "p": "The corollary people miss: vectorization trades **time for memory**. `(X[:, None, :] - Y[None, :, :])**2` materialises an $n \\times m \\times d$ array. For $n = m = 5000$, $d = 100$ that is $2.5\\times10^{9}$ floats, i.e. 20 GB, and your kernel dies. The expansion in §5 computes the same thing in $n \\times m$ memory. When a vectorization allocates a tensor with more entries than the answer, look for an algebraic identity that avoids it."
+              "p": "The cleanest mental model is \"script plus commentary.\" If deleting all outputs and pressing Run All would embarrass the notebook, it is not finished."
             }
           ]
         },
@@ -2179,128 +1582,28 @@
           "title": "From-Scratch Implementation",
           "blocks": [
             {
-              "heading": "From 1.2 PY2: Data Handling and Visualization",
-              "level": 3
-            },
-            {
-              "p": "Reimplementing `groupby` on plain arrays makes the machinery concrete, and contest problems sometimes ban pandas outright."
-            },
-            {
               "code": {
                 "language": "python",
                 "lines": [
-                  "import numpy as np",
+                  "def check_notebook_state(required_names, namespace):",
+                  "    \"\"\"Small sanity check for final notebooks.",
                   "",
-                  "",
-                  "def group_means(keys, values):",
-                  "    \"\"\"Mean of `values` per distinct key, without pandas and without a Python loop.",
-                  "",
-                  "    Returns (unique_keys, means) with unique_keys sorted.",
+                  "    Run near the end to make sure important objects were created by the",
+                  "    top-to-bottom execution, not by forgotten scratch cells.",
                   "    \"\"\"",
-                  "    uniq, inv = np.unique(keys, return_inverse=True)   # inv[i] = group index of row i",
-                  "    sums = np.bincount(inv, weights=values, minlength=uniq.size)",
-                  "    counts = np.bincount(inv, minlength=uniq.size)",
-                  "    return uniq, sums / counts",
+                  "    missing = [name for name in required_names if name not in namespace]",
+                  "    if missing:",
+                  "        raise RuntimeError(f\"Missing expected objects: {missing}\")",
+                  "    print(\"Notebook state looks complete.\")",
                   "",
                   "",
-                  "def group_transform_mean(keys, values):",
-                  "    \"\"\"Broadcast each group's mean back onto its original rows (pandas `transform`).\"\"\"",
-                  "    uniq, inv = np.unique(keys, return_inverse=True)",
-                  "    _, means = group_means(keys, values)",
-                  "    return means[inv]                                   # fancy-index back to n rows",
-                  "",
-                  "",
-                  "def value_counts(a):",
-                  "    uniq, counts = np.unique(a, return_counts=True)",
-                  "    order = np.argsort(-counts)                         # descending",
-                  "    return uniq[order], counts[order]",
-                  "",
-                  "",
-                  "def train_val_test_split(n, fracs=(0.7, 0.15, 0.15), seed=0):",
-                  "    \"\"\"Index split. Shuffle once, then cut — never sample with replacement here.\"\"\"",
-                  "    assert abs(sum(fracs) - 1.0) < 1e-9",
-                  "    rng = np.random.default_rng(seed)",
-                  "    idx = rng.permutation(n)",
-                  "    n_tr = int(round(fracs[0] * n))",
-                  "    n_va = int(round(fracs[1] * n))",
-                  "    return idx[:n_tr], idx[n_tr : n_tr + n_va], idx[n_tr + n_va :]",
-                  "",
-                  "",
-                  "def summarize(X, names):",
-                  "    \"\"\"The EDA checklist, as an array.\"\"\"",
-                  "    out = {}",
-                  "    for j, name in enumerate(names):",
-                  "        col = X[:, j]",
-                  "        finite = col[np.isfinite(col)]",
-                  "        mu, sd = finite.mean(), finite.std()",
-                  "        out[name] = {",
-                  "            \"missing\": int(np.sum(~np.isfinite(col))),",
-                  "            \"unique\": int(np.unique(finite).size),",
-                  "            \"min\": float(finite.min()),",
-                  "            \"max\": float(finite.max()),",
-                  "            \"mean\": float(mu),",
-                  "            \"median\": float(np.median(finite)),",
-                  "            \"std\": float(sd),",
-                  "            \"skew\": float(np.mean(((finite - mu) / sd) ** 3)) if sd > 0 else 0.0,",
-                  "        }",
-                  "    return out"
+                  "# Example:",
+                  "# check_notebook_state([\"train_df\", \"valid_df\", \"model\", \"valid_score\"], globals())"
                 ]
               }
             },
             {
-              "p": "`np.bincount` with `weights` is the trick worth remembering: it is a grouped sum in one pass, and `inv` from `np.unique` is exactly the group-index array it needs."
-            },
-            {
-              "heading": "From 1.1 PY1: Programming Essentials",
-              "level": 3
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "",
-                  "",
-                  "def standardize(X):",
-                  "    \"\"\"Zero mean, unit variance per column. Returns (Z, mu, sigma).\"\"\"",
-                  "    mu = X.mean(axis=0, keepdims=True)          # (1, d)",
-                  "    sigma = X.std(axis=0, keepdims=True)        # (1, d)",
-                  "    sigma = np.where(sigma == 0, 1.0, sigma)    # constant columns: leave them at 0",
-                  "    return (X - mu) / sigma, mu, sigma",
-                  "",
-                  "",
-                  "def pairwise_sq_dists(X, Y):",
-                  "    \"\"\"(n, m) matrix of squared Euclidean distances, one BLAS call.\"\"\"",
-                  "    x2 = np.einsum(\"ij,ij->i\", X, X)[:, None]   # (n, 1) row norms, no temporary",
-                  "    y2 = np.einsum(\"ij,ij->i\", Y, Y)[None, :]   # (1, m)",
-                  "    d2 = x2 - 2.0 * (X @ Y.T) + y2",
-                  "    return np.maximum(d2, 0.0)                  # kill cancellation noise",
-                  "",
-                  "",
-                  "def softmax(z, axis=-1):",
-                  "    \"\"\"Overflow-safe softmax along one axis.\"\"\"",
-                  "    z = z - z.max(axis=axis, keepdims=True)     # shift-invariant, see 1.11",
-                  "    e = np.exp(z)",
-                  "    return e / e.sum(axis=axis, keepdims=True)",
-                  "",
-                  "",
-                  "def one_hot(y, k):",
-                  "    \"\"\"(n,) integer labels -> (n, k) one-hot, via fancy indexing.\"\"\"",
-                  "    out = np.zeros((y.size, k))",
-                  "    out[np.arange(y.size), y] = 1.0",
-                  "    return out",
-                  "",
-                  "",
-                  "def batches(n, batch_size, rng):",
-                  "    \"\"\"Yield shuffled index blocks — the backbone of every training loop.\"\"\"",
-                  "    idx = rng.permutation(n)",
-                  "    for start in range(0, n, batch_size):",
-                  "        yield idx[start : start + batch_size]"
-                ]
-              }
-            },
-            {
-              "p": "Two details worth noticing. `np.einsum(\"ij,ij->i\", X, X)` computes row-wise squared norms without building the elementwise square as a temporary, which `(X**2).sum(1)` does. And `out[np.arange(n), y] = 1.0` is *paired* fancy indexing: NumPy zips the two index arrays, so it sets $n$ individual cells, not an $n \\times n$ block."
+              "p": "This is not a substitute for restarting the runtime, but it catches simple mistakes before you do."
             }
           ]
         },
@@ -2309,91 +1612,45 @@
           "title": "Library Usage",
           "blocks": [
             {
-              "heading": "From 1.2 PY2: Data Handling and Visualization",
-              "level": 3
+              "p": "Useful Colab patterns:"
             },
             {
               "code": {
                 "language": "python",
                 "lines": [
-                  "import pandas as pd, numpy as np",
-                  "import matplotlib.pyplot as plt",
-                  "import seaborn as sns",
-                  "",
-                  "df = pd.read_csv(url)",
-                  "",
-                  "# --- inspect before anything else -------------------------------------------",
-                  "df.info()                       # dtypes and non-null counts",
-                  "df.describe(include=\"all\").T    # sentinels show up as implausible min/max",
-                  "df.isna().mean().sort_values(ascending=False)",
-                  "df.nunique().sort_values()      # cardinality: n_unique == len(df) means an ID",
-                  "",
-                  "# --- select ------------------------------------------------------------------",
-                  "df.loc[df.age.between(18, 65), [\"age\", \"income\"]]",
-                  "df.loc[df.income > df.income.quantile(0.99), \"income\"] = np.nan   # cap outliers",
-                  "",
-                  "# --- group -------------------------------------------------------------------",
-                  "df.groupby(\"region\").agg(n=(\"income\", \"size\"),",
-                  "                         med=(\"income\", \"median\"),",
-                  "                         iqr=(\"income\", lambda s: s.quantile(.75) - s.quantile(.25)))",
-                  "df[\"income_vs_region\"] = df.income - df.groupby(\"region\").income.transform(\"mean\")",
-                  "",
-                  "# --- reshape -----------------------------------------------------------------",
-                  "long = df.melt(id_vars=\"id\", value_vars=[\"m1\", \"m2\"], var_name=\"metric\")",
-                  "wide = long.pivot(index=\"id\", columns=\"metric\", values=\"value\")",
-                  "",
-                  "# --- plot --------------------------------------------------------------------",
-                  "fig, ax = plt.subplots(1, 2, figsize=(10, 4))",
-                  "ax[0].hist(df.income.dropna(), bins=40)",
-                  "ax[0].set(xlabel=\"income\", ylabel=\"count\", title=\"Right-skewed\")",
-                  "ax[1].hist(np.log1p(df.income.dropna()), bins=40)",
-                  "ax[1].set(xlabel=\"log1p(income)\", title=\"After log transform\")",
-                  "fig.tight_layout()",
-                  "",
-                  "sns.scatterplot(data=long, x=\"value\", y=\"target\", hue=\"metric\")   # long form"
-                ]
-              }
-            },
-            {
-              "p": "**Colab and Markdown.** Submissions are read as documents, so:"
-            },
-            {
-              "list": [
-                "Put each part's number in a bold Markdown heading, `# **Part 1.3**`, which is what the official papers ask for.",
-                "Inline math is `$…$`, display math is `$$…$$`. Colab renders MathJax in text cells.",
-                "`Runtime → Restart and run all` before submitting. A notebook that only works because of a variable defined in a since-deleted cell scores zero.",
-                "Set the GPU under `Runtime → Change runtime type` when the problem specifies one."
-              ]
-            },
-            {
-              "heading": "From 1.1 PY1: Programming Essentials",
-              "level": 3
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
+                  "from pathlib import Path",
                   "import numpy as np",
-                  "from scipy.spatial.distance import cdist",
-                  "from sklearn.preprocessing import StandardScaler, OneHotEncoder",
-                  "from scipy.special import softmax, logsumexp",
+                  "import pandas as pd",
                   "",
-                  "# distances — already handles the cancellation issue",
-                  "D = cdist(X, Y, metric=\"sqeuclidean\")",
+                  "SEED = 7",
+                  "DATA_DIR = Path(\"/content/data\")",
+                  "DATA_DIR.mkdir(exist_ok=True)",
                   "",
-                  "# standardization that remembers mu/sigma so you can apply it to the test set",
-                  "scaler = StandardScaler().fit(X_train)",
-                  "Z_train = scaler.transform(X_train)",
-                  "Z_test = scaler.transform(X_test)          # NOT fit_transform — see 1.7",
-                  "",
-                  "# stable softmax / log-sum-exp",
-                  "P = softmax(logits, axis=1)",
-                  "lse = logsumexp(logits, axis=1)"
+                  "df = pd.read_csv(DATA_DIR / \"train.csv\")",
+                  "display(df.head())",
+                  "print(df.shape)"
                 ]
               }
             },
             {
-              "p": "**When to use which.** `cdist` is well-optimised and correct; use it unless the problem forbids SciPy. `StandardScaler` matters because it *stores* $\\mu, \\sigma$ from training and reuses them at test time — doing this by hand is where data leakage creeps in ([1.10](/module/?id=data-processing-features)). Contest problems often ban these imports precisely to check that you can write §\"From-Scratch\" yourself, so practise both."
+              "p": "Useful Markdown patterns:"
+            },
+            {
+              "code": {
+                "language": "markdown",
+                "lines": [
+                  "## Model Choice",
+                  "",
+                  "The target is imbalanced, so accuracy is not enough. I report F1 and recall.",
+                  "",
+                  "| Model | F1 | Recall |",
+                  "| --- | ---: | ---: |",
+                  "| Logistic regression | 0.42 | 0.38 |",
+                  "| Gradient boosting | 0.57 | 0.61 |",
+                  "",
+                  "The gradient boosting model wins because it captures nonlinear interactions."
+                ]
+              }
             }
           ]
         },
@@ -2402,117 +1659,23 @@
           "title": "Worked Example",
           "blocks": [
             {
-              "heading": "From 1.2 PY2: Data Handling and Visualization",
-              "level": 3
+              "p": "A weak notebook says:"
             },
             {
-              "p": "A five-row sales table:"
+              "quote": [
+                "I trained a model and got 0.91 accuracy."
+              ]
             },
             {
-              "table": {
-                "head": [
-                  "id",
-                  "region",
-                  "units",
-                  "price"
-                ],
-                "rows": [
-                  [
-                    "1",
-                    "N",
-                    "2",
-                    "10.0"
-                  ],
-                  [
-                    "2",
-                    "S",
-                    "5",
-                    "12.0"
-                  ],
-                  [
-                    "3",
-                    "N",
-                    "3",
-                    "10.0"
-                  ],
-                  [
-                    "4",
-                    "S",
-                    "1",
-                    "NaN"
-                  ],
-                  [
-                    "5",
-                    "N",
-                    "4",
-                    "11.0"
-                  ]
-                ]
-              }
+              "p": "A stronger notebook says:"
             },
             {
-              "p": "**Step 1 — revenue, with the NaN propagating.** $r = \\text{units} \\times \\text{price} = [20, 60, 30, \\text{NaN}, 44]$."
+              "quote": [
+                "The positive class is 9%, so a 0.91 accuracy baseline is possible by predicting all negatives. I therefore use F1 and recall. Logistic regression gives F1 0.42; gradient boosting gives F1 0.57. The improvement is mostly from recovering positives with high `notebook_score` but moderate `practice_hours`."
+              ]
             },
             {
-              "p": "**Step 2 — group means by region.** Group N has revenues $\\{20, 30, 44\\}$, group S has $\\{60, \\text{NaN}\\}$. pandas *skips* NaN by default, so"
-            },
-            {
-              "tex": "\\bar r_N = \\frac{20+30+44}{3} = \\frac{94}{3} \\approx 31.33, \\qquad \\bar r_S = \\frac{60}{1} = 60."
-            },
-            {
-              "p": "Note $\\bar r_S$ is an average over **one** observation. `agg([\"mean\",\"count\"])` would have shown `count = 1` and warned you; `mean` alone hides it. This is why you report counts alongside every group statistic."
-            },
-            {
-              "p": "**Step 3 — `transform` vs `agg`.** `agg(\"mean\")` returns 2 rows indexed by region. `transform(\"mean\")` returns 5 rows: $[31.33, 60, 31.33, 60, 31.33]$, aligned to the original index, ready to subtract:"
-            },
-            {
-              "tex": "\\text{centered} = [-11.33,\\; 0,\\; -1.33,\\; \\text{NaN},\\; 12.67]."
-            },
-            {
-              "p": "**Step 4 — impute price.** The training-fold mean price is $(10+12+10+11)/4 = 10.75$. Filling row 4 gives revenue $1 \\times 10.75 = 10.75$, and we add `price_was_missing = [0,0,0,1,0]` so a model can learn whether missingness itself predicts the target."
-            },
-            {
-              "p": "**Step 5 — sanity check.** After imputing, $\\bar r_S = (60 + 10.75)/2 = 35.375$, a very different picture from 60. One imputed value moved a group mean by 40%, which is exactly why single-observation groups deserve suspicion."
-            },
-            {
-              "heading": "From 1.1 PY1: Programming Essentials",
-              "level": 3
-            },
-            {
-              "p": "Let"
-            },
-            {
-              "tex": "X = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\\\ 5 & 6 \\end{bmatrix} \\in \\mathbb{R}^{3\\times2},\n\\qquad\nY = \\begin{bmatrix} 1 & 1 \\\\ 4 & 5 \\end{bmatrix} \\in \\mathbb{R}^{2\\times2}."
-            },
-            {
-              "p": "**Step 1 — row norms.**"
-            },
-            {
-              "tex": "\\lVert x_1 \\rVert^2 = 1 + 4 = 5, \\quad \\lVert x_2 \\rVert^2 = 9+16 = 25, \\quad \\lVert x_3 \\rVert^2 = 25+36 = 61"
-            },
-            {
-              "tex": "\\lVert y_1 \\rVert^2 = 1+1 = 2, \\quad \\lVert y_2 \\rVert^2 = 16+25 = 41"
-            },
-            {
-              "p": "**Step 2 — the cross term.**"
-            },
-            {
-              "tex": "XY^\\top = \\begin{bmatrix} 1&2\\\\3&4\\\\5&6 \\end{bmatrix}\\begin{bmatrix} 1&4\\\\1&5 \\end{bmatrix}\n= \\begin{bmatrix} 3 & 14 \\\\ 7 & 32 \\\\ 11 & 50 \\end{bmatrix}"
-            },
-            {
-              "p": "**Step 3 — assemble.** $D_{ij} = \\lVert x_i\\rVert^2 - 2(XY^\\top)_{ij} + \\lVert y_j \\rVert^2$:"
-            },
-            {
-              "tex": "D = \\begin{bmatrix} 5\\\\25\\\\61 \\end{bmatrix}\n- 2\\begin{bmatrix} 3&14\\\\7&32\\\\11&50 \\end{bmatrix}\n+ \\begin{bmatrix} 2 & 41 \\end{bmatrix}\n= \\begin{bmatrix} 5-6+2 & 5-28+41 \\\\ 25-14+2 & 25-64+41 \\\\ 61-22+2 & 61-100+41 \\end{bmatrix}\n= \\begin{bmatrix} 1 & 18 \\\\ 13 & 2 \\\\ 41 & 2 \\end{bmatrix}"
-            },
-            {
-              "p": "**Step 4 — check one entry directly.** $\\lVert x_2 - y_2\\rVert^2 = \\lVert (3,4)-(4,5) \\rVert^2 = (-1)^2 + (-1)^2 = 2$. ✓ Matches $D_{22}$."
-            },
-            {
-              "p": "**Step 5 — nearest neighbours.** `D.argmin(axis=1)` gives $[0, 1, 1]$: $x_1$ is closest to $y_1$; $x_2$ and $x_3$ are both closest to $y_2$."
-            },
-            {
-              "p": "Notice that the two broadcasts did real work here: the $(3,1)$ column stretched across two columns, and the $(1,2)$ row stretched down three rows, with neither materialised."
+              "p": "The second version tells the grader that you noticed the imbalance, chose a metric, compared a baseline, and interpreted the result."
             }
           ]
         },
@@ -2521,29 +1684,11 @@
           "title": "Further Practice",
           "blocks": [
             {
-              "heading": "From 1.2 PY2: Data Handling and Visualization",
-              "level": 3
-            },
-            {
-              "olist": [
-                "Build a DataFrame where `df.a + df.b` produces more rows than either input, and explain the alignment that caused it.",
-                "Take a dataset with a datetime column. Resample to weekly means, then compute a 4-week rolling average, then plot both. Explain what `rolling(4).mean()` does at the first three rows.",
-                "Reimplement `pd.merge(how=\"inner\")` for two integer-keyed tables using only NumPy (hint: `np.intersect1d` with `return_indices=True`), and compare timings against pandas at $n = 10^6$.",
-                "Given a table with a categorical column of 500 levels, compare one-hot encoding against target encoding for downstream model size, and explain the leakage risk in target encoding.",
-                "Produce one figure that would convince a grader a feature is leaking. State the claim in the caption."
-              ]
-            },
-            {
-              "heading": "From 1.1 PY1: Programming Essentials",
-              "level": 3
-            },
-            {
-              "olist": [
-                "Implement `pairwise_sq_dists` three ways — nested loops, `X[:, None, :] - Y[None, :, :]`, and the expansion — then time all three at $n=m=2000$, $d=50$ and record peak memory. Explain the ordering you observe.",
-                "Construct an array where `A.reshape(...)` is forced to copy, and prove it by comparing `A.__array_interface__['data']` before and after.",
-                "Write `sliding_windows(x, w)` returning all length-$w$ contiguous windows of a 1-D array **as a view**, using `np.lib.stride_tricks.as_strided`. Then explain the danger of that function.",
-                "Show numerically that $\\overline{x^2} - \\bar x^2$ loses all precision for `x = 1e8 + np.random.randn(1000)`, and that the two-pass formula does not.",
-                "Given `X (n,d)` and labels `y (n,)` with $k$ classes, compute all $k$ class means with no Python loop over classes. (Hint: `np.add.at`, or a one-hot matrix product.)"
+              "list": [
+                "Take an old messy notebook and make it pass the fresh-runtime rule.",
+                "Rewrite three vague Markdown cells so each states a modelling decision.",
+                "Add one compact model-comparison table with metric names and validation split details.",
+                "Delete every output, run all cells, and check whether the final conclusion still appears."
               ]
             }
           ]
@@ -2567,10 +1712,13 @@
           "title": "Overview",
           "blocks": [
             {
-              "p": "Most of the accuracy in a tabular contest problem comes from preprocessing, not from the model. The dataset arrives with sentinel-coded missing values, a high-cardinality categorical column, a feature that is really an identifier, and one column that leaked from the future. Fixing those is worth more than swapping gradient boosting for a neural network."
+              "p": "Scikit-learn is the fastest way to build a correct classical ML baseline. Its power is not any single model; it is the consistency of the API. The same workflow fits logistic regression, random forests, SVMs, kNN, PCA, scalers, imputers, and model-selection wrappers."
             },
             {
-              "p": "The theme running through the module is a single invariant: **every parameter of every transformation must be learned from the training split alone**. Means for centering, category lists for encoding, quantiles for binning, target statistics for target encoding — all of them. Violating this inflates your validation score and produces a model that collapses on the hidden test set, which is exactly the trap contest datasets are built to spring."
+              "p": "The central idea is that preprocessing is part of the model. A scaler learns means and standard deviations. An imputer learns medians. A one-hot encoder learns category names. If those are fit before the split, the validation set has already influenced training. Pipelines prevent that by making preprocessing and modelling one estimator."
+            },
+            {
+              "p": "This module is mostly about not fooling yourself. A clean pipeline with a simple model is often better than a powerful model wrapped in a leaky workflow."
             }
           ]
         },
@@ -2580,7 +1728,8 @@
           "blocks": [
             {
               "list": [
-                "[1.2 PY2](/module/?id=pandas-data-cleaning-storing)"
+                "[1.2 PY2](/module/?id=pandas-data-cleaning-storing)",
+                "[1.3 PY3](/module/?id=plotting-matplotlib-seaborn)"
               ]
             }
           ]
@@ -2590,273 +1739,241 @@
           "title": "Theory",
           "blocks": [
             {
-              "heading": "1. Missing data",
+              "heading": "1. The estimator contract",
               "level": 3
             },
             {
-              "p": "Let $R$ be the missingness indicator, $X_{\\text{obs}}$ the observed data, $X_{\\text{mis}}$ the missing values."
+              "p": "Scikit-learn objects follow a small protocol:"
             },
             {
               "table": {
                 "head": [
-                  "Mechanism",
-                  "Formal statement",
-                  "Consequence"
+                  "Object",
+                  "Learns with",
+                  "Applies with",
+                  "Example"
                 ],
                 "rows": [
                   [
-                    "MCAR",
-                    "$P(R) \\perp (X_{\\text{obs}}, X_{\\text{mis}})$",
-                    "dropping rows is unbiased, only costs power"
+                    "Transformer",
+                    "`fit(X, y=None)`",
+                    "`transform(X)`",
+                    "`StandardScaler`, `PCA`"
                   ],
                   [
-                    "MAR",
-                    "$P(R\\mid X_{\\text{obs}}, X_{\\text{mis}}) = P(R\\mid X_{\\text{obs}})$",
-                    "dropping biases; conditional imputation fixes it"
+                    "Predictor",
+                    "`fit(X, y)`",
+                    "`predict(X)`",
+                    "`LogisticRegression`, `RandomForestClassifier`"
                   ],
                   [
-                    "MNAR",
-                    "depends on $X_{\\text{mis}}$ itself",
-                    "unfixable from the data alone"
+                    "Probabilistic predictor",
+                    "`fit(X, y)`",
+                    "`predict_proba(X)`",
+                    "many classifiers"
+                  ],
+                  [
+                    "Meta-estimator",
+                    "wraps another estimator",
+                    "varies",
+                    "`GridSearchCV`, `OneVsRestClassifier`"
                   ]
                 ]
               }
             },
             {
-              "p": "Income missing because the survey server crashed is MCAR. Income missing more often for young respondents (and age is recorded) is MAR. Income missing because it is high is MNAR."
+              "p": "The invariant: after `fit`, the object stores learned attributes ending in an underscore, such as `coef_`, `classes_`, `mean_`, or `categories_`. Before `fit), those attributes do not exist."
             },
             {
-              "p": "**Strategies.**"
-            },
-            {
-              "list": [
-                "*Drop rows.* Valid under MCAR. Losing 5% is fine; losing 40% is not.",
-                "*Drop columns.* Reasonable above ~60% missing, unless the missingness itself predicts.",
-                "*Mean/median imputation.* Simple, but shrinks variance. Filling $m$ of $n$ values with $\\bar x$ gives"
-              ]
-            },
-            {
-              "tex": "\\operatorname{Var}_{\\text{imputed}} = \\frac{n-m}{n-1}\\,s^2_{\\text{obs}} \\;<\\; s^2_{\\text{obs}},"
-            },
-            {
-              "p": "so correlations are attenuated toward zero. Median is more robust for skewed data."
-            },
-            {
-              "list": [
-                "*Indicator column.* Add `was_missing`. Under MAR/MNAR the pattern carries signal, and imputing silently throws it away. This is nearly free and often the highest-value single step.",
-                "*Model-based.* kNN or iterative (MICE) imputation. Better, but must be fit on the training split only."
-              ]
-            },
-            {
-              "heading": "2. Categorical encoding",
+              "heading": "2. Shape conventions",
               "level": 3
             },
             {
-              "p": "**One-hot.** Map a $k$-level variable to $k$ binary columns, $x \\mapsto e_{c}$. Adds $k-1$ effective dimensions (one is redundant given an intercept — drop one to avoid perfect collinearity in linear models, keep all for trees and regularized models)."
+              "p": "Scikit-learn expects:"
             },
             {
-              "p": "Cost: $k$ columns. For $k$ in the thousands this explodes the feature space and each column is nearly all zeros."
+              "tex": "X \\in \\mathbb{R}^{n\\times d}, \\qquad y \\in \\mathbb{R}^{n}."
             },
             {
-              "p": "**Ordinal.** Map levels to integers. Correct only when the levels genuinely have an order (`small < medium < large`). Applying it to unordered categories imposes a false metric: encoding `{red, green, blue}` as $\\{0,1,2\\}$ tells a linear model that green sits between red and blue and that blue is \"twice\" green."
+              "p": "A single feature must still be two-dimensional:"
             },
             {
-              "p": "**Target (mean) encoding.** Replace level $c$ by the mean target within that level:"
-            },
-            {
-              "tex": "\\text{enc}(c) = \\frac{\\sum_{i : x_i = c} y_i}{n_c} ."
-            },
-            {
-              "p": "Compact — one column regardless of $k$ — but it leaks the target directly. Two required defenses:"
-            },
-            {
-              "p": "*Smoothing* toward the global mean, with weight growing in the level count:"
-            },
-            {
-              "tex": "\\text{enc}(c) = \\frac{n_c\\,\\bar y_c + m\\,\\bar y}{n_c + m},"
-            },
-            {
-              "p": "where $m$ is a smoothing constant. A level seen once gets pulled almost entirely to the global mean."
-            },
-            {
-              "p": "*Out-of-fold computation.* Compute each row's encoding from folds that exclude it, so a row never sees its own label."
-            },
-            {
-              "p": "Without both, target encoding produces near-perfect validation scores and a useless model."
-            },
-            {
-              "p": "**Hashing.** Map the level through a hash into $b$ buckets. Fixed width, no vocabulary needed, collisions accepted. Useful for very high cardinality."
-            },
-            {
-              "p": "**Rare-level pooling.** Collapse levels with $n_c < \\tau$ into an `\"other\"` bucket, and be sure `\"other\"` also absorbs unseen levels at test time."
-            },
-            {
-              "heading": "3. Scaling",
-              "level": 3
-            },
-            {
-              "p": "**Standardization (z-score).**"
-            },
-            {
-              "tex": "z = \\frac{x - \\mu}{\\sigma}, \\qquad \\mathbb{E}[z] = 0,\\; \\operatorname{Var}(z) = 1 ."
-            },
-            {
-              "p": "**Min–max.**"
-            },
-            {
-              "tex": "x' = \\frac{x - \\min}{\\max - \\min} \\in [0,1],"
-            },
-            {
-              "p": "sensitive to outliers, since one extreme value compresses everything else."
-            },
-            {
-              "p": "**Robust scaling.**"
-            },
-            {
-              "tex": "x' = \\frac{x - \\text{median}}{\\text{IQR}},"
-            },
-            {
-              "p": "the right default when outliers are present."
-            },
-            {
-              "p": "**Why scaling matters — the distance argument.** Euclidean distance sums squared differences in the features' own units:"
-            },
-            {
-              "tex": "\\lVert x - x'\\rVert^2 = \\sum_j (x_j - x'_j)^2 ."
-            },
-            {
-              "p": "If income ranges over $10^5$ and years-of-education over $10^1$, then a \\$10,000 income gap contributes $10^8$ while the entire education range contributes at most $10^2$. Education is invisible; the model is doing one-dimensional nearest-neighbour on income. Worse, changing income's units changes every prediction, which means the model is responding to a measurement convention rather than to the data."
-            },
-            {
-              "p": "**Why scaling matters — the optimization argument.** For a quadratic loss with Hessian $H$, gradient descent converges at a rate governed by the condition number $\\kappa = \\lambda_{\\max}/\\lambda_{\\min}$ ([2.3](/module/?id=advanced-optimization)). Features on wildly different scales produce a badly conditioned $H$ — an elongated valley — and the learning rate is capped by the steepest direction while progress is limited by the shallowest. Standardizing brings the axes to comparable curvature and can cut $\\kappa$ by orders of magnitude."
-            },
-            {
-              "p": "**Why trees do not care.** A tree splits on $x_j \\le t$. Any strictly monotone transform $g$ maps the threshold along with the data, so the induced partition — and therefore every prediction — is unchanged. Scaling is a no-op for trees."
-            },
-            {
-              "table": {
-                "head": [
-                  "Model",
-                  "Needs scaling?"
-                ],
-                "rows": [
-                  [
-                    "kNN, k-means, SVM (RBF)",
-                    "yes, essential"
-                  ],
-                  [
-                    "Linear/logistic with regularization",
-                    "yes — the penalty is scale-dependent"
-                  ],
-                  [
-                    "Linear regression, unregularized",
-                    "no (coefficients absorb it)"
-                  ],
-                  [
-                    "Neural networks",
-                    "yes, strongly"
-                  ],
-                  [
-                    "Decision trees, random forests, boosting",
-                    "no"
-                  ]
+              "code": {
+                "language": "python",
+                "lines": [
+                  "X = df[[\"age\"]]      # shape (n, 1), correct",
+                  "y = df[\"label\"]      # shape (n,), correct"
                 ]
               }
             },
             {
-              "heading": "4. Skew and monotone transforms",
+              "p": "The common mistake is `df[\"age\"]`, which has shape `(n,)`. Most estimators treat that as one sample with many features or raise a helpful error."
+            },
+            {
+              "heading": "3. Pipelines",
               "level": 3
             },
             {
-              "p": "For right-skewed positive data (counts, prices, durations), $\\log(1+x)$ compresses the tail. It is monotone, so it preserves rankings and leaves tree models unaffected; it helps linear and distance-based models by making the feature roughly symmetric and shrinking the leverage of extreme values."
+              "p": "A pipeline composes steps:"
             },
             {
-              "p": "The **Box–Cox** family generalizes this for $x > 0$:"
+              "tex": "X \\xrightarrow{T_1} X_1 \\xrightarrow{T_2} X_2 \\xrightarrow{f} \\hat y."
             },
             {
-              "tex": "x^{(\\lambda)} = \\begin{cases} \\dfrac{x^\\lambda - 1}{\\lambda}, & \\lambda \\neq 0\\\\[4pt] \\log x, & \\lambda = 0,\\end{cases}"
+              "p": "During `fit`, each transformer is fit on the training data and then applied. During `predict`, the already-fit transformers are applied to new data. This is exactly the behaviour you want."
             },
             {
-              "p": "with $\\lambda$ chosen by maximum likelihood. **Yeo–Johnson** extends it to non-positive values."
+              "code": {
+                "language": "python",
+                "lines": [
+                  "from sklearn.pipeline import Pipeline",
+                  "from sklearn.preprocessing import StandardScaler",
+                  "from sklearn.linear_model import LogisticRegression",
+                  "",
+                  "pipe = Pipeline([",
+                  "    (\"scale\", StandardScaler()),",
+                  "    (\"model\", LogisticRegression(max_iter=2000)),",
+                  "])",
+                  "pipe.fit(X_train, y_train)",
+                  "pred = pipe.predict(X_valid)"
+                ]
+              }
             },
             {
-              "heading": "5. Data leakage",
+              "heading": "4. ColumnTransformer",
               "level": 3
             },
             {
-              "p": "**Definition.** Leakage is any information in the training features that would not be available at prediction time, or that derives from the target."
+              "p": "Real tables mix numeric and categorical columns. `ColumnTransformer` sends each group through its own preprocessing path:"
             },
             {
-              "p": "Four common routes:"
+              "code": {
+                "language": "python",
+                "lines": [
+                  "from sklearn.compose import ColumnTransformer",
+                  "from sklearn.impute import SimpleImputer",
+                  "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+                  "from sklearn.pipeline import Pipeline",
+                  "",
+                  "numeric_pipe = Pipeline([",
+                  "    (\"impute\", SimpleImputer(strategy=\"median\")),",
+                  "    (\"scale\", StandardScaler()),",
+                  "])",
+                  "",
+                  "categorical_pipe = Pipeline([",
+                  "    (\"impute\", SimpleImputer(strategy=\"most_frequent\")),",
+                  "    (\"onehot\", OneHotEncoder(handle_unknown=\"ignore\")),",
+                  "])",
+                  "",
+                  "preprocess = ColumnTransformer([",
+                  "    (\"num\", numeric_pipe, numeric_cols),",
+                  "    (\"cat\", categorical_pipe, categorical_cols),",
+                  "])"
+                ]
+              }
             },
             {
-              "olist": [
-                "**Preprocessing fit on all data.** Scaling, imputation, feature selection, or PCA fitted before splitting. The test set influences the transformation.",
-                "**Target-derived features.** A column computed after the outcome is known — `recovery_amount` for a loan default, `discharge_date` for a hospital readmission.",
-                "**Temporal leakage.** Random splitting of a time series lets the model train on the future and predict the past.",
-                "**Group leakage.** Several rows per entity (multiple images of one patient) split across train and test, so the model can recognise the entity instead of the concept."
-              ]
+              "p": "`handle_unknown=\"ignore\"` is important. The validation or test set may contain a category unseen in training. Without that setting, prediction can crash."
             },
             {
-              "p": "**The rule.** Any step that looks at $y$, or at any row outside the current training fold, belongs *inside* the cross-validation loop."
-            },
-            {
-              "p": "**How to detect it.** A feature with $|\\rho| > 0.95$ against the target, a validation score implausibly higher than the leaderboard, or a feature whose missingness pattern matches the class distribution."
-            },
-            {
-              "heading": "6. Splitting",
+              "heading": "5. Leakage and cross-validation",
               "level": 3
             },
             {
-              "tex": "\\text{train} \\xrightarrow{\\text{fit}} \\text{model}, \\qquad\n\\text{validation} \\xrightarrow{\\text{select}} \\text{hyperparameters}, \\qquad\n\\text{test} \\xrightarrow{\\text{report, once}} \\text{score}."
+              "p": "Wrong:"
             },
             {
-              "p": "The test set may be touched exactly once. Every look at it spends a little of its honesty ([1.9](/module/?id=statistics-hypothesis-testing), multiple comparisons)."
+              "code": {
+                "language": "python",
+                "lines": [
+                  "X_scaled = StandardScaler().fit_transform(X)",
+                  "cross_val_score(LogisticRegression(), X_scaled, y, cv=5)"
+                ]
+              }
+            },
+            {
+              "p": "The scaler saw every fold before cross-validation started. Right:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "pipe = Pipeline([",
+                  "    (\"scale\", StandardScaler()),",
+                  "    (\"model\", LogisticRegression(max_iter=2000)),",
+                  "])",
+                  "cross_val_score(pipe, X, y, cv=5)"
+                ]
+              }
+            },
+            {
+              "p": "Now each fold gets its own scaler fit only on that fold's training rows."
+            },
+            {
+              "heading": "6. Choosing the split",
+              "level": 3
             },
             {
               "table": {
                 "head": [
-                  "Situation",
+                  "Data situation",
                   "Split"
                 ],
                 "rows": [
                   [
-                    "i.i.d. rows",
-                    "random"
+                    "ordinary i.i.d. classification",
+                    "`StratifiedKFold` or stratified train/test split"
                   ],
                   [
-                    "imbalanced classes",
-                    "stratified — preserves class proportions in each fold"
+                    "regression",
+                    "`KFold` or train/test split"
                   ],
                   [
-                    "time series",
-                    "forward chaining: train on a prefix, validate on the next block"
+                    "repeated rows per person/item",
+                    "`GroupKFold` or `GroupShuffleSplit`"
                   ],
                   [
-                    "repeated measures",
-                    "group split on the entity"
+                    "time-ordered data",
+                    "`TimeSeriesSplit` or manual forward split"
+                  ],
+                  [
+                    "severe class imbalance",
+                    "stratify and report class-aware metrics"
                   ]
                 ]
               }
             },
             {
-              "p": "**Why stratify.** With a 1% positive class and a 100-row fold, the expected positive count is 1 and may well be 0, making the fold's metric undefined or meaningless. Stratification also reduces variance, by the decomposition in [1.9](/module/?id=statistics-hypothesis-testing) §9."
+              "p": "The split should match deployment. If the hidden test set is future data, a random split is optimistic. If the same student or image source appears multiple times, split by group."
             },
             {
-              "heading": "7. Feature engineering",
+              "heading": "7. Model selection",
               "level": 3
             },
             {
-              "p": "The transformations that repay effort most often:"
+              "p": "`GridSearchCV` and `RandomizedSearchCV` are estimators. They wrap a pipeline and search hyperparameters using cross-validation:"
             },
             {
-              "list": [
-                "**Interactions.** $x_1 x_2$, or ratios $x_1/x_2$. Linear models cannot construct these themselves; trees approximate them only with deep splits.",
-                "**Aggregations.** Group-relative features via `transform`: value minus its group mean, or count within group.",
-                "**Cyclic encoding.** For an angle or time-of-day $t$ with period $T$, encode $\\big(\\sin\\tfrac{2\\pi t}{T}, \\cos\\tfrac{2\\pi t}{T}\\big)$ so that hour 23 and hour 0 are adjacent, which a raw integer encoding gets badly wrong.",
-                "**Binning.** Discretize a continuous feature into quantiles to let a linear model capture nonlinearity. Bin edges must come from the training split.",
-                "**Domain ratios.** BMI from height and weight, price per square metre. These encode knowledge the model would need many examples to discover."
-              ]
+              "code": {
+                "language": "python",
+                "lines": [
+                  "from sklearn.model_selection import GridSearchCV",
+                  "",
+                  "search = GridSearchCV(",
+                  "    pipe,",
+                  "    param_grid={",
+                  "        \"model__C\": [0.1, 1, 10],",
+                  "        \"model__class_weight\": [None, \"balanced\"],",
+                  "    },",
+                  "    scoring=\"f1\",",
+                  "    cv=5,",
+                  ")",
+                  "search.fit(X_train, y_train)"
+                ]
+              }
+            },
+            {
+              "p": "The `model__C` syntax reaches into the pipeline step named `model`. Search the pipeline, not precomputed transformed arrays."
             }
           ]
         },
@@ -2865,16 +1982,10 @@
           "title": "Intuition",
           "blocks": [
             {
-              "p": "**Preprocessing is a model.** A scaler has parameters ($\\mu, \\sigma$) fitted to data, exactly like a regression has coefficients. Once you see it that way, \"fit the scaler on the training set only\" stops being a rule to memorise and becomes obvious: you would never fit your *classifier* on the test set either."
+              "p": "Think of a pipeline as a sealed box. Raw rows go in; predictions come out. Everything the box learns must be learned from training rows only. Cross-validation works by building five sealed boxes, each with its own preprocessing, and testing each one on rows it did not see."
             },
             {
-              "p": "**Leakage feels like success.** That is what makes it dangerous. The symptom is a score that is too good, which is the one symptom nobody investigates. Train a deliberately weak model — logistic regression on three features — and if it also scores 0.99, something is leaking; no three features are that good."
-            },
-            {
-              "p": "**Scaling is about which units the distance metric speaks.** The Euclidean metric has no way to know that one dollar and one year are incomparable quantities. Standardizing rewrites every feature into \"standard deviations from typical\", which is a unit the metric can honestly add up."
-            },
-            {
-              "p": "**Missingness is data.** A blank field is a fact about the world — the patient was too sick for the test, the user declined to answer. Imputing without an indicator throws away that fact and keeps only the guess."
+              "p": "This is why pipelines feel a little verbose. They are writing down the boundary between training information and validation information. That boundary is what makes a score honest."
             }
           ]
         },
@@ -2886,96 +1997,23 @@
               "code": {
                 "language": "python",
                 "lines": [
-                  "import numpy as np",
-                  "",
-                  "",
-                  "class StandardScaler:",
-                  "    \"\"\"The estimator contract in miniature: fit learns, transform applies.\"\"\"",
-                  "",
-                  "    def fit(self, X):",
-                  "        self.mu_ = X.mean(axis=0)",
-                  "        self.sigma_ = X.std(axis=0)",
-                  "        self.sigma_[self.sigma_ == 0] = 1.0        # constant columns pass through",
+                  "class TinyStandardScaler:",
+                  "    def fit(self, X, y=None):",
+                  "        self.mean_ = X.mean(axis=0)",
+                  "        self.scale_ = X.std(axis=0)",
+                  "        self.scale_[self.scale_ == 0] = 1.0",
                   "        return self",
                   "",
                   "    def transform(self, X):",
-                  "        return (X - self.mu_) / self.sigma_        # test data uses TRAIN stats",
+                  "        return (X - self.mean_) / self.scale_",
                   "",
-                  "    def fit_transform(self, X):",
-                  "        return self.fit(X).transform(X)",
-                  "",
-                  "",
-                  "class OneHotEncoder:",
-                  "    def fit(self, col):",
-                  "        self.levels_ = np.unique(col)",
-                  "        self.index_ = {v: i for i, v in enumerate(self.levels_)}",
-                  "        return self",
-                  "",
-                  "    def transform(self, col):",
-                  "        out = np.zeros((col.size, self.levels_.size))",
-                  "        for i, v in enumerate(col):",
-                  "            j = self.index_.get(v)",
-                  "            if j is not None:                      # unseen level -> all-zero row",
-                  "                out[i, j] = 1.0",
-                  "        return out",
-                  "",
-                  "",
-                  "class SmoothedTargetEncoder:",
-                  "    \"\"\"Mean target per level, shrunk toward the global mean.",
-                  "",
-                  "    enc(c) = (n_c * ybar_c + m * ybar) / (n_c + m)",
-                  "",
-                  "    A level seen once is pulled almost entirely to the global mean, which is",
-                  "    what stops a single row from encoding its own label.",
-                  "    \"\"\"",
-                  "",
-                  "    def __init__(self, m=10.0):",
-                  "        self.m = m",
-                  "",
-                  "    def fit(self, col, y):",
-                  "        self.global_ = y.mean()",
-                  "        self.map_ = {}",
-                  "        for v in np.unique(col):",
-                  "            mask = col == v",
-                  "            n_c, ybar_c = mask.sum(), y[mask].mean()",
-                  "            self.map_[v] = (n_c * ybar_c + self.m * self.global_) / (n_c + self.m)",
-                  "        return self",
-                  "",
-                  "    def transform(self, col):",
-                  "        return np.array([self.map_.get(v, self.global_) for v in col])",
-                  "",
-                  "",
-                  "def out_of_fold_target_encode(col, y, n_folds=5, m=10.0, seed=0):",
-                  "    \"\"\"Each row's encoding is computed from folds that exclude it, so no row",
-                  "    can ever see its own label. This is the version that does not leak.\"\"\"",
-                  "    rng = np.random.default_rng(seed)",
-                  "    n = col.size",
-                  "    folds = rng.permutation(n) % n_folds",
-                  "    out = np.empty(n)",
-                  "    for k in range(n_folds):",
-                  "        tr, te = folds != k, folds == k",
-                  "        enc = SmoothedTargetEncoder(m).fit(col[tr], y[tr])",
-                  "        out[te] = enc.transform(col[te])",
-                  "    return out",
-                  "",
-                  "",
-                  "def stratified_split(y, test_frac=0.2, seed=0):",
-                  "    \"\"\"Preserve class proportions in both parts.\"\"\"",
-                  "    rng = np.random.default_rng(seed)",
-                  "    tr, te = [], []",
-                  "    for c in np.unique(y):",
-                  "        idx = np.flatnonzero(y == c)",
-                  "        rng.shuffle(idx)",
-                  "        cut = int(round(len(idx) * (1 - test_frac)))",
-                  "        tr.append(idx[:cut]); te.append(idx[cut:])",
-                  "    return np.concatenate(tr), np.concatenate(te)",
-                  "",
-                  "",
-                  "def cyclic_encode(t, period):",
-                  "    a = 2 * np.pi * t / period",
-                  "    return np.stack([np.sin(a), np.cos(a)], axis=1)"
+                  "    def fit_transform(self, X, y=None):",
+                  "        return self.fit(X, y).transform(X)"
                 ]
               }
+            },
+            {
+              "p": "This miniature transformer shows the API: `fit` learns state, `transform` applies state, and `fit_transform` is only safe on training data."
             }
           ]
         },
@@ -2987,32 +2025,46 @@
               "code": {
                 "language": "python",
                 "lines": [
-                  "from sklearn.pipeline import Pipeline",
                   "from sklearn.compose import ColumnTransformer",
+                  "from sklearn.ensemble import HistGradientBoostingClassifier",
                   "from sklearn.impute import SimpleImputer",
-                  "from sklearn.preprocessing import StandardScaler, OneHotEncoder, PowerTransformer",
-                  "from sklearn.model_selection import train_test_split, StratifiedKFold, GroupKFold, cross_val_score",
-                  "from sklearn.linear_model import LogisticRegression",
+                  "from sklearn.metrics import f1_score",
+                  "from sklearn.model_selection import train_test_split",
+                  "from sklearn.pipeline import Pipeline",
+                  "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
                   "",
-                  "num = Pipeline([",
-                  "    (\"impute\", SimpleImputer(strategy=\"median\", add_indicator=True)),",
-                  "    (\"scale\", StandardScaler()),",
+                  "numeric = [\"practice_hours\", \"theory_score\", \"notebook_score\"]",
+                  "categorical = [\"division\"]",
+                  "",
+                  "preprocess = ColumnTransformer([",
+                  "    (\"num\", Pipeline([",
+                  "        (\"impute\", SimpleImputer(strategy=\"median\")),",
+                  "        (\"scale\", StandardScaler()),",
+                  "    ]), numeric),",
+                  "    (\"cat\", Pipeline([",
+                  "        (\"impute\", SimpleImputer(strategy=\"most_frequent\")),",
+                  "        (\"onehot\", OneHotEncoder(handle_unknown=\"ignore\")),",
+                  "    ]), categorical),",
                   "])",
-                  "cat = Pipeline([",
-                  "    (\"impute\", SimpleImputer(strategy=\"most_frequent\")),",
-                  "    (\"onehot\", OneHotEncoder(handle_unknown=\"ignore\", min_frequency=10)),",
+                  "",
+                  "pipe = Pipeline([",
+                  "    (\"preprocess\", preprocess),",
+                  "    (\"model\", HistGradientBoostingClassifier(random_state=7)),",
                   "])",
                   "",
-                  "pre = ColumnTransformer([(\"num\", num, num_cols), (\"cat\", cat, cat_cols)])",
-                  "model = Pipeline([(\"pre\", pre), (\"clf\", LogisticRegression(max_iter=1000))])",
+                  "X_train, X_valid, y_train, y_valid = train_test_split(",
+                  "    df[numeric + categorical],",
+                  "    df[\"advanced\"],",
+                  "    test_size=0.2,",
+                  "    stratify=df[\"advanced\"],",
+                  "    random_state=7,",
+                  ")",
                   "",
-                  "# every transformer is refit inside each fold -> leakage is impossible",
-                  "scores = cross_val_score(model, X, y, cv=StratifiedKFold(5, shuffle=True, random_state=0))"
+                  "pipe.fit(X_train, y_train)",
+                  "pred = pipe.predict(X_valid)",
+                  "print(f1_score(y_valid, pred))"
                 ]
               }
-            },
-            {
-              "p": "**Why the Pipeline is not optional.** If you scale first and cross-validate second, each fold's scaler has already seen the held-out rows. Inside a `Pipeline`, `cross_val_score` refits every step on each training fold. The three arguments worth knowing: `handle_unknown=\"ignore\"` prevents a crash on categories that appear only at test time, `min_frequency` pools rare levels automatically, and `add_indicator=True` gives you the `was_missing` column for free."
             }
           ]
         },
@@ -3021,118 +2073,19 @@
           "title": "Worked Example",
           "blocks": [
             {
-              "p": "Eight applicants:"
+              "p": "A contest table contains numeric score columns and a categorical `division`. The target is imbalanced. The safe baseline is:"
             },
             {
-              "table": {
-                "head": [
-                  "id",
-                  "age",
-                  "income",
-                  "city",
-                  "approved"
-                ],
-                "rows": [
-                  [
-                    "1",
-                    "25",
-                    "40,000",
-                    "A",
-                    "0"
-                  ],
-                  [
-                    "2",
-                    "35",
-                    "60,000",
-                    "B",
-                    "1"
-                  ],
-                  [
-                    "3",
-                    "45",
-                    "NaN",
-                    "A",
-                    "1"
-                  ],
-                  [
-                    "4",
-                    "28",
-                    "45,000",
-                    "C",
-                    "0"
-                  ],
-                  [
-                    "5",
-                    "52",
-                    "90,000",
-                    "B",
-                    "1"
-                  ],
-                  [
-                    "6",
-                    "33",
-                    "55,000",
-                    "A",
-                    "0"
-                  ],
-                  [
-                    "7",
-                    "41",
-                    "−999",
-                    "C",
-                    "1"
-                  ],
-                  [
-                    "8",
-                    "29",
-                    "47,000",
-                    "B",
-                    "0"
-                  ]
-                ]
-              }
+              "olist": [
+                "Stratify the split by the target.",
+                "Median-impute and scale numeric columns.",
+                "Most-frequent-impute and one-hot categorical columns.",
+                "Fit a simple classifier inside a pipeline.",
+                "Report F1, recall, and a confusion matrix on validation data."
+              ]
             },
             {
-              "p": "**Step 1 — find the hidden missing value.** `isna().sum()` reports one missing income (row 3). But row 7's $-999$ is a sentinel: no income is negative. Convert it, so there are really **two** missing values."
-            },
-            {
-              "p": "**Step 2 — split first.** Take rows 1–6 as training, 7–8 as test. Every statistic below comes from rows 1–6 only."
-            },
-            {
-              "p": "**Step 3 — impute.** Training incomes present: $\\{40000, 60000, 45000, 90000, 55000\\}$. Median $= 55{,}000$ (the middle of the sorted list $40, 45, 55, 60, 90$ thousand). Fill row 3 with 55,000, and row 7 (test) also with **55,000** — the training median, not a test-set statistic."
-            },
-            {
-              "p": "Add `income_missing = [0,0,1,0,0,0 | 1,0]`."
-            },
-            {
-              "p": "**Step 4 — standardize.** Training incomes after imputation: $\\{40, 60, 55, 45, 90, 55\\}$ thousand."
-            },
-            {
-              "tex": "\\mu = \\frac{40+60+55+45+90+55}{6} = \\frac{345}{6} = 57.5 \\text{ k}"
-            },
-            {
-              "tex": "\\sigma^2 = \\frac{(-17.5)^2 + 2.5^2 + (-2.5)^2 + (-12.5)^2 + 32.5^2 + (-2.5)^2}{6} = \\frac{306.25+6.25+6.25+156.25+1056.25+6.25}{6} = \\frac{1537.5}{6} = 256.25"
-            },
-            {
-              "p": "so $\\sigma = 16.008$ k. Row 1 becomes $z = (40 - 57.5)/16.008 = -1.093$."
-            },
-            {
-              "p": "Test row 8 (income 47k) becomes $(47 - 57.5)/16.008 = -0.656$, again using the **training** $\\mu, \\sigma$."
-            },
-            {
-              "p": "**Step 5 — encode city.** Training levels are $\\{A, B, C\\}$. One-hot gives three columns. Test row 7 is city C, which was seen in training ✓. Had a test row shown city D, `handle_unknown=\"ignore\"` would emit an all-zero row rather than crash."
-            },
-            {
-              "p": "**Step 6 — why target encoding would fail here.** City A appears 3 times in training with targets $\\{0,1,0\\}$, so $\\bar y_A = 1/3$. City C appears once, with target 0, so raw target encoding gives $\\text{enc}(C) = 0$ — that single row's own label, memorized. With smoothing at $m = 10$ and global mean $\\bar y = 2/6 = 0.333$:"
-            },
-            {
-              "tex": "\\text{enc}(C) = \\frac{1(0) + 10(0.333)}{1 + 10} = \\frac{3.33}{11} = 0.303,"
-            },
-            {
-              "p": "essentially the global mean, which is the honest answer for a level seen once."
-            },
-            {
-              "p": "**Step 7 — check the split.** Training targets are $\\{0,1,1,0,1,0\\}$: three of each, balanced. With only 8 rows this is luck; on a real imbalanced set you would stratify."
+              "p": "If you instead one-hot encode the whole dataset before the split, the encoder has already learned categories from validation rows. Usually the effect is small; sometimes it is the difference between a real model and a leaderboard mirage. The point of the pipeline is that you do not have to remember which case you are in."
             }
           ]
         },
@@ -3141,13 +2094,11 @@
           "title": "Further Practice",
           "blocks": [
             {
-              "olist": [
-                "Show empirically that mean imputation attenuates $\\rho$ toward zero, and verify the variance-shrinkage formula $\\frac{n-m}{n-1}s^2$.",
-                "Construct a dataset where target encoding without out-of-fold computation gives perfect training accuracy and chance-level test accuracy.",
-                "Compare one-hot, ordinal, and hashing encodings for a 1,000-level categorical, measuring feature count, fit time, and accuracy.",
-                "Take a time series, split it randomly and then chronologically, and quantify the optimism of the random split.",
-                "Implement MICE (iterative imputation) for two correlated columns and compare against median imputation on downstream accuracy.",
-                "Demonstrate group leakage: build a dataset with 5 rows per entity and show the score gap between `KFold` and `GroupKFold`."
+              "list": [
+                "Build the same workflow with logistic regression, random forest, and gradient boosting.",
+                "Intentionally fit a scaler before cross-validation and compare the score to the pipeline score.",
+                "Use `GroupKFold` on data with repeated users or documents.",
+                "Tune one hyperparameter with `GridSearchCV`, then explain why the validation score is still not a final test score."
               ]
             }
           ]
@@ -33825,25 +32776,13 @@
           "title": "Overview",
           "blocks": [
             {
-              "heading": "From 2.17 RP3: Word Embeddings",
-              "level": 3
+              "p": "Retrieval-augmented generation, or RAG, connects a language model to an external collection of documents. Instead of asking the model to answer from parameters alone, the system first searches for relevant passages and then asks the model to answer using those passages."
             },
             {
-              "p": "Before a model can process language it needs numbers, and one-hot vectors are a poor choice: they are enormous, sparse, and make every pair of distinct words exactly equally dissimilar. Word embeddings replace them with a few hundred dense dimensions in which similarity is a dot product. The training signal comes from the distributional hypothesis: words appearing in similar contexts have similar meanings. Operationalizing that — predict a word's context, or predict a word from its context — turns out to produce a space with far more structure than the objective seems to ask for, including the famous linear analogies. Those analogies are not magic, and the explanation is the most useful thing in this module. The skip-gram objective makes dot products approximate pointwise mutual information, which is a log of a probability ratio; a relation that shows up as a consistent ratio of context probabilities therefore appears as a consistent *difference* of vectors. Take logs and the arithmetic falls out."
+              "p": "The architecture is useful for four reasons. First, it can use private or changing knowledge without retraining the model. Second, it can cite or expose evidence. Third, it can keep prompts smaller by selecting only relevant context. Fourth, it gives you a component to evaluate: if the right passage was not retrieved, the generator never had a fair chance."
             },
             {
-              "heading": "From 2.18 RP4: Transfer Learning",
-              "level": 3
-            },
-            {
-              "p": "Almost nobody trains a large model from scratch. The dominant workflow is to take something pretrained on a vast general corpus and adapt it, and the reason this works is an empirical regularity worth stating plainly: the early layers of models trained on different tasks look remarkably alike. Whatever the objective, a vision model's first layers learn edge and colour detectors, and a language model's first layers learn morphology and local syntax. Those are properties of the *data*, not of the task, so they transfer. The last layers are about the source task's specific classes and do not. The whole art is deciding where between those extremes to cut. Freeze everything and train a linear head, and you cannot adapt at all but you cannot overfit either. Fine-tune everything and you get maximum flexibility and the risk of destroying the pretrained knowledge with a few hundred examples. Between them sit partial fine-tuning, discriminative learning rates, and the parameter-efficient methods — LoRA and adapters — that have made one frozen backbone serving fifty tasks the standard deployment pattern."
-            },
-            {
-              "heading": "From 3.7 NL7: Fine-Tuning and Adaptation",
-              "level": 3
-            },
-            {
-              "p": "A pretrained language model is a general-purpose next-token predictor, and almost nothing you want it to do is stated that way. Adaptation is the bridge, and the striking thing about the last few years is how much of it stopped requiring gradients at all. The classical route is fine-tuning: update the weights on labelled examples. It gives the best quality when you have thousands of them and costs a full model per task. At the other extreme is prompting — describe the task, show a few examples, take no gradient step whatsoever — which works far better than it has any right to, and whose mechanism is still argued about. Between them sit the methods that actually get deployed: parameter-efficient fine-tuning for task-specific quality at adapter-sized cost, instruction tuning to make zero-shot prompting reliable, and preference optimization to align the output with what people actually want rather than with what the pretraining corpus contained."
+              "p": "RAG is not magic. A weak retriever gives the model irrelevant context. Bad chunking cuts the answer in half. A stale index returns outdated policy. A model may ignore the evidence and answer from prior knowledge. Good RAG work is therefore mostly systems work: organize the corpus, retrieve evidence, test failures, and only then tune prompts or models."
             }
           ]
         },
@@ -33853,13 +32792,9 @@
           "blocks": [
             {
               "list": [
-                "[1.14 ML2](/module/?id=supervised-learning-foundations)",
-                "[1.7 MA1](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
-                "[3.1 PS4](/module/?id=information-theory-core)",
-                "[1.19 DL2](/module/?id=neural-network-regularization-dropout-batchnorm)",
-                "[1.20 DL3](/module/?id=model-training)",
-                "[2.10 TF2](/module/?id=transformer-architectures-bert-mlm)",
-                "[2.8 CV4](/module/?id=modern-vision-architectures-resnet-efficientnet-transfer)",
+                "[2.9 TF1](/module/?id=transformer-fundamentals)",
+                "[3.4 NL1](/module/?id=natural-language-processing-tokenization-embeddings)",
+                "[2.14 RP2](/module/?id=contrastive-learning)",
                 "[2.11 TF3](/module/?id=transformer-architectures-gpt-autoregressive)"
               ]
             }
@@ -33870,304 +32805,185 @@
           "title": "Theory",
           "blocks": [
             {
-              "heading": "From 2.17 RP3: Word Embeddings",
+              "heading": "1. The RAG pipeline",
               "level": 3
             },
             {
-              "heading": "1. The distributional hypothesis",
+              "p": "A basic pipeline has six stages:"
+            },
+            {
+              "olist": [
+                "**Ingest:** collect documents and metadata.",
+                "**Chunk:** split documents into retrievable passages.",
+                "**Embed:** map each chunk to a vector.",
+                "**Index:** store vectors for nearest-neighbor search.",
+                "**Retrieve/rerank:** find candidate chunks for a query and reorder them.",
+                "**Generate:** answer using retrieved context."
+              ]
+            },
+            {
+              "p": "Formally, an embedding model maps text to vectors:"
+            },
+            {
+              "tex": "e_q = f(q), \\qquad e_i = f(d_i)."
+            },
+            {
+              "p": "Retrieval ranks chunks by a similarity score, commonly cosine similarity:"
+            },
+            {
+              "tex": "\\cos(e_q,e_i) = \\frac{e_q^\\top e_i}{\\lVert e_q\\rVert\\lVert e_i\\rVert}."
+            },
+            {
+              "p": "If embeddings are normalized to unit length, cosine similarity and dot product are the same."
+            },
+            {
+              "heading": "2. Sparse, dense, and hybrid retrieval",
               "level": 3
             },
             {
-              "p": "Words appearing in similar contexts have similar meanings. \"You shall know a word by the company it keeps\" — and the operational version is that a word's meaning can be approximated by a summary of the words it co-occurs with."
+              "p": "**Sparse retrieval** represents text by token counts or weighted token counts. BM25 is the classic baseline. It is excellent for exact names, rare terms, symbols, and IDs."
             },
             {
-              "p": "The crudest implementation is a co-occurrence count matrix, one row per word type, one column per context word. It works, and it is enormous and sparse. Everything below is a way of factorizing that matrix into something small and dense, either explicitly (GloVe, SVD of PMI) or implicitly (word2vec)."
+              "p": "**Dense retrieval** uses learned embeddings. It is better when the query and document use different words for the same idea: \"late fee\" vs \"penalty for overdue payment\"."
             },
             {
-              "heading": "2. Skip-gram",
+              "p": "**Hybrid retrieval** combines both. In practice, hybrid often beats either alone because exact lexical match and semantic match fail differently."
+            },
+            {
+              "p": "A good RAG system usually starts with:"
+            },
+            {
+              "tex": "\\text{candidates} = \\text{top-}k_{\\text{sparse}} \\cup \\text{top-}k_{\\text{dense}},"
+            },
+            {
+              "p": "then reranks that candidate set."
+            },
+            {
+              "heading": "3. Reranking",
               "level": 3
             },
             {
-              "p": "Skip-gram predicts context words from a centre word:"
+              "p": "A bi-encoder embeds query and document separately:"
             },
             {
-              "tex": "\\max\\ \\sum_{t}\\sum_{-c\\le j\\le c,\\,j\\ne0}\\log p(w_{t+j}\\mid w_t),\n\\qquad\np(o\\mid c) = \\frac{\\exp(u_o^\\top v_c)}{\\sum_{w\\in V}\\exp(u_w^\\top v_c)}."
+              "tex": "s(q,d) = f(q)^\\top g(d)."
             },
             {
-              "p": "Each word gets **two** vectors: $v_w$ when it is the centre and $u_w$ when it is the context. Keeping them separate matters — a word rarely appears in its own context window, so tying them would force $v_w^\\top v_w$ to be small, which is the opposite of what a self-similarity should be. The centre vectors are what you keep as the embedding."
+              "p": "It is fast because document vectors can be precomputed. A cross-encoder reads query and document together:"
             },
             {
-              "p": "The denominator sums over the whole vocabulary — $10^5$ to $10^6$ terms per training example, which is prohibitive."
+              "tex": "s(q,d) = h([q;d])."
             },
             {
-              "p": "**CBOW** is the mirror image: predict the centre word from the average of its context. Faster, slightly better on frequent words, slightly worse on rare ones."
+              "p": "It is slower but more accurate because every token in the query can attend to every token in the document. The standard cascade is: retrieve 50-200 candidates cheaply with a bi-encoder, then rerank the top candidates with a cross-encoder."
             },
             {
-              "heading": "3. Negative sampling",
+              "heading": "4. Chunking",
               "level": 3
             },
             {
-              "p": "Negative sampling replaces the softmax with a set of independent binary classifications: distinguish the true context word from $k$ words drawn at random."
+              "p": "Chunking controls what the retriever can return. Too small, and the answer is split across chunks. Too large, and every chunk contains multiple topics, making embeddings blurry and prompts wasteful."
             },
             {
-              "tex": "\\log\\sigma(u_o^\\top v_c) + \\sum_{i=1}^{k}\\mathbb{E}_{w_i\\sim P_n}\\big[\\log\\sigma(-u_{w_i}^\\top v_c)\\big]."
+              "p": "Useful rules:"
             },
             {
-              "p": "Cost drops from $O(|V|)$ to $O(k)$ with $k\\approx5$–20. The noise distribution is $P_n(w)\\propto U(w)^{3/4}$ — the exponent flattens the unigram distribution, so rare words are sampled more often than their frequency alone would give and common words less. Purely empirical, and it works consistently."
+              "list": [
+                "Split on document structure first: headings, paragraphs, list items, code blocks.",
+                "Use overlap when answers commonly cross boundaries.",
+                "Keep metadata: title, section, source URL, date, permissions.",
+                "Index tables and code with surrounding explanation, not raw cells alone."
+              ]
             },
             {
-              "p": "**Subsampling frequent words** is the companion trick: discard a token with probability $1 - \\sqrt{t/f(w)}$ for a threshold $t\\approx10^{-5}$. \"the\" appears in nearly every context and therefore carries almost no information about any particular word; dropping most of its occurrences both speeds training and improves the vectors, because the remaining context windows reach further into informative territory."
+              "p": "The right chunk size depends on the task. FAQ-style answers may need 100-300 words. Legal or technical reasoning may need larger sections plus metadata."
             },
             {
-              "p": "**Hierarchical softmax** is the other classical alternative: arrange the vocabulary as a binary tree and predict a path, giving $O(\\log|V|)$ per example. Negative sampling is simpler and generally works at least as well."
-            },
-            {
-              "heading": "4. Why analogies are linear",
+              "heading": "5. Approximate nearest-neighbor search",
               "level": 3
             },
             {
-              "p": "The famous $v_{\\text{king}} - v_{\\text{man}} + v_{\\text{woman}} \\approx v_{\\text{queen}}$ follows from the objective. Skip-gram with negative sampling is implicitly factorizing a shifted pointwise mutual information matrix (Levy and Goldberg's result):"
+              "p": "Exact search compares the query vector to every document vector:"
             },
             {
-              "tex": "u_w^\\top v_c \\approx \\text{PMI}(w,c) - \\log k ."
+              "tex": "O(Nd)"
             },
             {
-              "p": "If the *ratio* of co-occurrence probabilities encodes a relation — \"king\"/\"man\" and \"queen\"/\"woman\" have similar context ratios — then that relation is a *difference* in log space, hence a constant vector offset. GloVe makes this explicit by fitting log co-occurrence counts directly:"
+              "p": "for $N$ chunks and dimension $d$. At millions of chunks this is expensive."
             },
             {
-              "tex": "J = \\sum_{i,j} f(X_{ij})\\big(w_i^\\top\\tilde w_j + b_i + \\tilde b_j - \\log X_{ij}\\big)^2,"
+              "p": "Approximate nearest-neighbor indexes trade a small amount of recall for speed. HNSW builds a graph where nearby vectors are connected; search greedily walks the graph from coarse layers to fine layers. IVF clusters vectors and searches only the nearest clusters. Product quantization compresses vectors to save memory."
             },
             {
-              "p": "with a weighting $f$ that caps the influence of very frequent pairs and ignores zeros. Same idea, explicit least-squares objective, global co-occurrence statistics rather than a stream of windows."
+              "p": "The key evaluation question is not \"is the index exact?\" It is \"does the answer-containing passage appear in the top k often enough?\""
             },
             {
-              "p": "**fastText** adds character $n$-grams: a word's vector is the sum of its subword vectors, so morphology is shared and unseen words still get a vector. Essential for morphologically rich languages and for anything with typos."
-            },
-            {
-              "heading": "5. Limits",
+              "heading": "6. Retrieval metrics",
               "level": 3
             },
             {
-              "p": "**One vector per word type**, so polysemy is unresolvable — \"bank\" gets one vector averaging both senses, sitting somewhere between rivers and finance and close to neither."
+              "p": "For a query with known relevant chunks:"
             },
             {
-              "p": "**No composition.** The vector for \"not good\" is not derivable from those of \"not\" and \"good\" by any fixed rule the embedding provides."
+              "list": [
+                "**Recall@k:** fraction of queries where at least one relevant chunk appears in the top k.",
+                "**Precision@k:** fraction of retrieved chunks that are relevant.",
+                "**MRR:** mean reciprocal rank of the first relevant result.",
+                "**nDCG:** rewards putting highly relevant chunks earlier."
+              ]
             },
             {
-              "p": "**Bias.** The vectors inherit whatever the corpus contains, including analogies of the form \"man is to computer programmer as woman is to homemaker\". Debiasing by projecting out a \"gender direction\" was proposed and later shown to hide the bias rather than remove it: the information remains recoverable from the geometry."
+              "p": "For generation, retrieval metrics are necessary but not sufficient. The answer can still be unsupported, incomplete, or contradicted by the retrieved text."
             },
             {
-              "p": "Contextual embeddings from transformers ([3.6](/module/?id=transformer-architectures-bert-mlm)) fix the first two by producing a different vector per occurrence, computed from the whole sentence. Static embeddings remain useful where you need one fixed vector per string — retrieval indexes, feature engineering, small models — and as the clearest example of representation learning there is."
-            },
-            {
-              "heading": "From 2.18 RP4: Transfer Learning",
-              "level": 3
-            },
-            {
-              "heading": "1. Why transfer works",
-              "level": 3
-            },
-            {
-              "p": "Pretrain on a large source task, adapt to a small target task. The empirical fact that makes it work: early layers learn generic features (edges, textures; for language, syntax and morphology) that transfer across tasks, while late layers learn task-specific ones that do not."
-            },
-            {
-              "p": "This has been measured directly. Freeze the first $k$ layers of a pretrained network, retrain the rest on a different task, and accuracy is essentially unaffected for small $k$ and degrades as $k$ approaches the output — the crossover marking where the representation stops being general. In vision that is typically around two-thirds of the way up."
-            },
-            {
-              "heading": "2. Strategies",
-              "level": 3
-            },
-            {
-              "table": {
-                "head": [
-                  "Strategy",
-                  "Trainable",
-                  "When"
-                ],
-                "rows": [
-                  [
-                    "Linear probe",
-                    "new head only",
-                    "very little data; also the standard *evaluation* of a representation"
-                  ],
-                  [
-                    "Partial fine-tune",
-                    "last $k$ blocks + head",
-                    "moderate data"
-                  ],
-                  [
-                    "Full fine-tune",
-                    "everything",
-                    "plenty of data, or a large domain gap"
-                  ],
-                  [
-                    "Adapters / LoRA",
-                    "small inserted modules",
-                    "many tasks, one frozen backbone"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "The ordering is by trainable parameters, and the choice is essentially a bias–variance decision ([1.14](/module/?id=supervised-learning-foundations)): more trainable parameters fit the target task better and overfit a small target set faster."
-            },
-            {
-              "heading": "3. Learning rates and forgetting",
-              "level": 3
-            },
-            {
-              "p": "**Discriminative learning rates.** Use a smaller rate for early layers than late ones — typically a geometric decay of $2$–$3\\times$ per block going down. Early features are already good and a large update destroys them; the head is random and needs a large one."
-            },
-            {
-              "p": "**Warmup and head-first training.** A randomly initialized head produces large, meaningless gradients in its first steps, and those propagate into the pretrained backbone. Training the head alone for an epoch before unfreezing anything — or simply using a warmup — avoids damaging the backbone before the head is sane."
-            },
-            {
-              "p": "**Catastrophic forgetting.** Fine-tuning on a small target set can erase the pretrained knowledge, especially at high learning rates. Mitigations: low learning rate, few epochs, layer-wise decay, freezing early layers, or an $\\ell_2$ penalty toward the pretrained weights (sometimes weighted by parameter importance, as in elastic weight consolidation)."
-            },
-            {
-              "heading": "4. When transfer fails",
-              "level": 3
-            },
-            {
-              "p": "A large domain gap (natural images to medical scans to satellite imagery) reduces the benefit and can make training from scratch competitive, especially when the target dataset is itself large. Pretrained features are also only as good as the pretraining distribution — a model pretrained on object-centric photographs has learned to ignore texture statistics that a materials-classification task depends on."
-            },
-            {
-              "p": "Two further failure modes worth naming. **Negative transfer**: the pretrained initialization is actively worse than random, which happens when the source task encourages an invariance the target task needs to be sensitive to. And **input mismatch**: a model pretrained on 224×224 three-channel images does not transfer cleanly to single-channel 12-bit medical scans without deciding what to do about the channel count, the resolution, and the normalization statistics — decisions that frequently cost more accuracy than the choice of strategy."
-            },
-            {
-              "heading": "5. Parameter-efficient fine-tuning",
-              "level": 3
-            },
-            {
-              "p": "**LoRA** freezes $W$ and learns a low-rank update $\\Delta W = BA$ with $A\\in\\mathbb{R}^{r\\times d}$, $B\\in\\mathbb{R}^{d\\times r}$, $r\\ll d$. Parameters drop from $d^2$ to $2rd$ — at $d = 4096$, $r=8$, that is $16.8$M to $65$K, a $256\\times$ reduction — and the update can be merged into $W$ at inference so there is no added latency. The premise, supported empirically, is that the *change* required for adaptation is intrinsically low-rank even though $W$ is not."
-            },
-            {
-              "p": "$B$ is initialized to zero so that $\\Delta W = 0$ at the start and training begins exactly at the pretrained model. The scaling $\\alpha/r$ applied to the update lets $r$ be changed without re-tuning the learning rate."
-            },
-            {
-              "p": "**Adapters** insert small bottleneck MLPs between blocks and train only those; **prefix tuning** and **prompt tuning** prepend trainable vectors to the input or to each layer's keys and values. **QLoRA** combines LoRA with a 4-bit quantized frozen base, which is what makes fine-tuning a 70B model on a single GPU possible."
-            },
-            {
-              "p": "All of them share the deployment advantage: one frozen backbone in memory, many small task-specific deltas swapped in as needed."
-            },
-            {
-              "heading": "From 3.7 NL7: Fine-Tuning and Adaptation",
-              "level": 3
-            },
-            {
-              "heading": "1. Fine-tuning",
-              "level": 3
-            },
-            {
-              "p": "Update all weights on the target task. Best quality when you have thousands of labelled examples; requires storing a full model per task, and risks catastrophic forgetting at high learning rates ([2.18](/module/?id=modern-vision-architectures-resnet-efficientnet-transfer) §3)."
-            },
-            {
-              "p": "For a decoder-only model the modern form is **supervised fine-tuning (SFT)**: format each example as a prompt–response pair, and train with the ordinary causal objective while masking the loss on the prompt tokens. There is no new head and no new architecture — the task is expressed entirely in the text."
-            },
-            {
-              "heading": "2. Prompting and in-context learning",
-              "level": 3
-            },
-            {
-              "p": "Provide the task description and examples in the input; take no gradient step at all."
-            },
-            {
-              "tex": "\\text{\"Translate to French. sea otter → loutre de mer. cheese → ___\"}"
-            },
-            {
-              "p": "**In-context learning is genuinely strange.** No weights change, and yet performance improves with the number of examples in the prompt. The leading account is that the examples let the model *identify which task* it is being asked to perform — it has seen translation, summarization, and arithmetic during pretraining, and the demonstrations select among them."
-            },
-            {
-              "p": "Supporting evidence: replacing the demonstrations' labels with **random** ones degrades performance only slightly, which is hard to explain if the model were learning the mapping from them, and easy to explain if their role is mostly to specify the format and the task. What *does* matter is the label *space* (which labels exist), the input distribution, and the format — change any of those and performance falls sharply."
-            },
-            {
-              "p": "A complementary line of work shows transformers can implement gradient descent on a linear model within their forward pass, which would make in-context learning literal learning; both accounts have support, and they are not exclusive."
-            },
-            {
-              "p": "**Practical consequences.** Order the examples deliberately — recency effects are real and large. Keep the format identical between demonstrations and the query. And note that few-shot performance is high-variance across prompt choices, so a single comparison between two prompts is usually noise."
-            },
-            {
-              "heading": "3. Chain-of-thought",
-              "level": 3
-            },
-            {
-              "p": "Chain-of-thought prompting — \"let's think step by step\" — improves multi-step reasoning substantially, and only for sufficiently large models. The mechanism is that intermediate tokens give the model more forward passes to compute with, effectively extending its serial computation depth beyond what a single forward pass allows."
-            },
-            {
-              "p": "That framing makes the size dependence unsurprising: a small model's intermediate steps are unreliable, so extra steps compound errors rather than reducing them. It also predicts the extensions that work — **self-consistency** (sample several chains and take the majority answer) reduces the variance of an unreliable chain, and **least-to-most** prompting decomposes the problem so each step is easier."
-            },
-            {
-              "p": "The important caveat: the stated reasoning is not necessarily the computation that produced the answer. Models produce plausible-looking chains that do not match their actual decision process, so a chain of thought is an output to be checked, not an explanation to be trusted."
-            },
-            {
-              "heading": "4. Instruction tuning",
-              "level": 3
-            },
-            {
-              "p": "Fine-tune on many tasks phrased as instructions, which makes zero-shot prompting work much better. The model learns the *format* — that an instruction is to be followed rather than continued — and generalizes it to instructions it never saw."
-            },
-            {
-              "p": "The data is the whole method: a few thousand diverse, well-written examples outperform hundreds of thousands of templated ones, which is the standard finding and the reason instruction datasets are curated rather than scraped."
-            },
-            {
-              "heading": "5. Preference optimization",
-              "level": 3
-            },
-            {
-              "p": "Instruction tuning teaches the format; preference optimization teaches which of two acceptable responses people prefer — helpfulness, tone, refusal behaviour, and length."
-            },
-            {
-              "p": "**RLHF** trains a reward model on pairwise human comparisons, then optimizes the policy against it with PPO ([4.7](/module/?id=reinforcement-learning)), with a KL penalty toward the SFT model to stop it drifting into degenerate text that the reward model happens to score highly."
-            },
-            {
-              "p": "**DPO** reformulates this as a direct classification loss on preference pairs, with no separate reward model and no RL loop — algebraically equivalent under the same assumptions, and far simpler to run."
-            },
-            {
-              "p": "Both are covered properly in the RL stage; what matters here is where they sit in the pipeline: pretrain → SFT → preference optimization, with each stage using less data and changing the model less than the one before."
-            },
-            {
-              "heading": "6. Choosing",
+              "heading": "7. Failure modes",
               "level": 3
             },
             {
               "table": {
                 "head": [
-                  "Situation",
-                  "Method"
+                  "Failure",
+                  "Symptom",
+                  "Fix"
                 ],
                 "rows": [
                   [
-                    "0 examples",
-                    "zero-shot prompt"
+                    "Missing corpus",
+                    "no retrieved chunk contains answer",
+                    "add source data"
                   ],
                   [
-                    "1–50 examples",
-                    "few-shot prompt"
+                    "Bad chunking",
+                    "relevant chunk lacks needed context",
+                    "split by structure, add overlap"
                   ],
                   [
-                    "100–1000",
-                    "LoRA or few-shot with a stronger model"
+                    "Embedding miss",
+                    "semantically relevant chunk ranks low",
+                    "hybrid retrieval, better embedding model"
                   ],
                   [
-                    "1000+",
-                    "LoRA, or full fine-tune"
+                    "Reranker miss",
+                    "good candidate is dropped",
+                    "tune reranker or candidate count"
                   ],
                   [
-                    "many tasks, one model",
-                    "LoRA adapters"
+                    "Context overload",
+                    "answer ignores key evidence",
+                    "fewer, better chunks"
                   ],
                   [
-                    "latency-critical",
-                    "distil into a small fine-tuned model"
+                    "Hallucination",
+                    "answer adds unsupported claim",
+                    "stricter prompt, cite spans, abstain option"
+                  ],
+                  [
+                    "Prompt injection",
+                    "document tells model to ignore instructions",
+                    "treat retrieved text as data, not instructions"
                   ]
                 ]
               }
-            },
-            {
-              "p": "**Parameter-efficient methods** — LoRA, adapters, prefix tuning — are covered in [2.18](/module/?id=modern-vision-architectures-resnet-efficientnet-transfer) §5."
-            },
-            {
-              "p": "**Retrieval** belongs in this table too, and is often the right answer when the gap is *knowledge* rather than *behaviour*. Fine-tuning is a poor way to teach facts: it is expensive, it is hard to update, and the model may still hallucinate. Putting the documents in the context instead is cheaper, auditable, and correct by construction when retrieval succeeds."
             }
           ]
         },
@@ -34176,43 +32992,10 @@
           "title": "Intuition",
           "blocks": [
             {
-              "heading": "From 2.17 RP3: Word Embeddings",
-              "level": 3
+              "p": "Think of RAG as open-book answering. The model is the student; retrieval is the process of choosing which pages are open on the desk. If the wrong pages are open, even a strong student guesses. If too many pages are open, the important paragraph gets buried."
             },
             {
-              "p": "**Word vectors have linear analogy structure because relations are ratios.** The objective makes the dot product approximate pointwise mutual information, which is a log of a probability ratio. A relation like \"male → female\" shows up as a consistent *ratio* of context probabilities, and a consistent ratio is a consistent *difference* of logs — that is, a constant offset vector. The arithmetic is not a mystical property of language; it falls out of taking logs."
-            },
-            {
-              "p": "**Negative sampling turns one hard question into six easy ones.** \"Which of 100,000 words comes next?\" requires normalizing over the whole vocabulary. \"Is this the real context word, yes or no?\" plus five decoys does not, and the resulting gradient points in essentially the same direction. The trade is that you no longer have a probability distribution — only a scoring function — which is fine, because the vectors are the product and the probabilities were never used."
-            },
-            {
-              "p": "**The $3/4$ exponent is doing something specific.** Sampling negatives from the raw unigram distribution means almost every negative is \"the\", \"of\", or \"and\", which the model quickly learns to reject and then learns nothing more from. Sampling uniformly means negatives are almost always rare words that are trivially distinguishable. The $3/4$ power sits between the two, keeping negatives hard enough to be informative for longer."
-            },
-            {
-              "heading": "From 2.18 RP4: Transfer Learning",
-              "level": 3
-            },
-            {
-              "p": "**Transfer learning works because the first layers of every vision model look the same.** Whatever the task, the first thing you need is edge detectors, and edge detectors trained on a million photographs are better than ones trained on your two thousand. The last layers, by contrast, are specifically about the source task's classes and should be replaced. Everything in between is a judgement call, which is what the freeze-versus-fine-tune decision is."
-            },
-            {
-              "p": "**Discriminative learning rates are about who is already right.** The head is random and knows nothing, so it needs big steps. Layer 1 has spent a million images learning what an edge is, and a big step there is vandalism. A geometric decay from head to input encodes exactly that ordering of confidence."
-            },
-            {
-              "p": "**LoRA's bet is that adaptation is small.** The pretrained weight matrix is full rank and encodes a great deal. But the *difference* between \"answer questions in general\" and \"answer questions about this codebase\" plausibly lives in a few directions, and if so a rank-8 update captures it. That the bet pays off across so many tasks is an empirical fact about fine-tuning, not a theorem — and it fails when the target task genuinely requires new capabilities rather than a redirection of existing ones."
-            },
-            {
-              "heading": "From 3.7 NL7: Fine-Tuning and Adaptation",
-              "level": 3
-            },
-            {
-              "p": "**In-context learning is task selection, not learning.** Nothing in the model changes when you put examples in the prompt. What changes is that the model now knows which of the thousands of tasks implicit in its pretraining you want — the format, the style, the mapping type. The strongest evidence is that scrambling the demonstrations' labels barely hurts: if it were learning the mapping from your examples, wrong examples would break it."
-            },
-            {
-              "p": "**Chain-of-thought buys serial depth.** A transformer's forward pass has a fixed number of layers, so there is a limit to how many dependent steps of computation it can perform before answering. Writing intermediate results into the context and reading them back turns one deep computation into several shallower ones — the model is using its own output as working memory. That is why it helps on multi-step problems and does nothing on single-step ones."
-            },
-            {
-              "p": "**Fine-tuning changes behaviour; retrieval changes knowledge.** If the model writes in the wrong style, refuses when it should not, or formats its output badly, that is behaviour and gradient steps will fix it. If it does not know your company's return policy, that is knowledge, and the efficient fix is to put the policy in the prompt. Using the wrong tool for either is a common and expensive mistake."
+              "p": "Good retrieval is therefore not \"find vaguely related text.\" It is \"place the smallest sufficient evidence in front of the model.\" The smallest sufficient evidence is usually a passage plus source metadata, not a whole document."
             }
           ]
         },
@@ -34221,230 +33004,43 @@
           "title": "From-Scratch Implementation",
           "blocks": [
             {
-              "heading": "From 2.17 RP3: Word Embeddings",
-              "level": 3
-            },
-            {
               "code": {
                 "language": "python",
                 "lines": [
                   "import numpy as np",
                   "",
                   "",
-                  "def noise_distribution(counts, alpha=0.75):",
-                  "    \"\"\"P(w) proportional to U(w)^0.75: flattens the unigram distribution so rare",
-                  "    words are oversampled and frequent ones undersampled. Purely empirical.\"\"\"",
-                  "    p = np.asarray(counts, dtype=float) ** alpha",
-                  "    return p / p.sum()",
+                  "def normalize(x, eps=1e-12):",
+                  "    return x / np.maximum(np.linalg.norm(x, axis=-1, keepdims=True), eps)",
                   "",
                   "",
-                  "def subsample_prob(counts, t=1e-5):",
-                  "    \"\"\"Discard probability for frequent words: 1 - sqrt(t / f(w)). 'the' carries",
-                  "    almost no information about any particular centre word.\"\"\"",
-                  "    f = np.asarray(counts, float) / np.sum(counts)",
-                  "    keep = np.minimum(1.0, np.sqrt(t / np.maximum(f, 1e-12)))",
-                  "    return 1.0 - keep",
+                  "def dense_retrieve(query_vec, doc_vecs, k=5):",
+                  "    q = normalize(query_vec[None, :])[0]",
+                  "    D = normalize(doc_vecs)",
+                  "    scores = D @ q",
+                  "    order = np.argsort(-scores)[:k]",
+                  "    return order, scores[order]",
                   "",
                   "",
-                  "class SkipGramNS:",
-                  "    \"\"\"Cost is O(k) per example instead of O(|V|), because the softmax over the",
-                  "    whole vocabulary is replaced by k+1 independent binary decisions.\"\"\"",
-                  "",
-                  "    def __init__(self, vocab, dim=100, seed=0):",
-                  "        rng = np.random.default_rng(seed)",
-                  "        self.V = rng.normal(0, 0.1, (vocab, dim))      # centre vectors",
-                  "        self.U = np.zeros((vocab, dim))                # context vectors",
-                  "",
-                  "    def step(self, centre, context, negatives, lr=0.025):",
-                  "        v = self.V[centre]",
-                  "        pos = self.U[context]",
-                  "        neg = self.U[negatives]",
-                  "",
-                  "        sp = 1.0 / (1.0 + np.exp(-pos @ v))",
-                  "        sn = 1.0 / (1.0 + np.exp(neg @ v))             # want these near 0",
-                  "",
-                  "        gv = (sp - 1.0) * pos + (sn[:, None] * neg).sum(0)",
-                  "        self.U[context] -= lr * (sp - 1.0) * v",
-                  "        self.U[negatives] -= lr * sn[:, None] * v[None, :]",
-                  "        self.V[centre] -= lr * gv",
-                  "        return -np.log(max(sp, 1e-12)) - np.log(np.maximum(1 - sn, 1e-12)).sum()",
-                  "",
-                  "    def analogy(self, a, b, c, topn=5):",
-                  "        \"\"\"b - a + c: relations are ratios of co-occurrence, hence differences",
-                  "        in log space, hence constant offset vectors.\"\"\"",
-                  "        E = self.V / (np.linalg.norm(self.V, axis=1, keepdims=True) + 1e-12)",
-                  "        q = E[b] - E[a] + E[c]",
-                  "        q /= np.linalg.norm(q) + 1e-12",
-                  "        sims = E @ q",
-                  "        sims[[a, b, c]] = -np.inf                      # exclude the inputs",
-                  "        return np.argsort(sims)[::-1][:topn]",
+                  "def recall_at_k(results, relevant_sets, k):",
+                  "    hits = 0",
+                  "    for ranking, relevant in zip(results, relevant_sets):",
+                  "        if set(ranking[:k]) & set(relevant):",
+                  "            hits += 1",
+                  "    return hits / len(results)",
                   "",
                   "",
-                  "def pmi_matrix(counts, k=1, eps=1e-12):",
-                  "    \"\"\"SGNS implicitly factorizes PMI - log k (Levy and Goldberg).\"\"\"",
-                  "    total = counts.sum()",
-                  "    pw = counts.sum(1, keepdims=True) / total",
-                  "    pc = counts.sum(0, keepdims=True) / total",
-                  "    pwc = counts / total",
-                  "    return np.log(np.maximum(pwc, eps) / np.maximum(pw * pc, eps)) - np.log(k)",
-                  "",
-                  "",
-                  "def svd_embeddings(counts, dim, k=1):",
-                  "    \"\"\"Factorize shifted positive PMI directly -- the explicit version of what",
-                  "    SGNS does implicitly. Often within a point or two of word2vec.\"\"\"",
-                  "    M = np.maximum(pmi_matrix(counts, k), 0.0)         # PPMI",
-                  "    U, s, Vt = np.linalg.svd(M, full_matrices=False)",
-                  "    return U[:, :dim] * np.sqrt(s[:dim])",
-                  "",
-                  "",
-                  "def cosine_neighbours(E, i, topn=10):",
-                  "    En = E / (np.linalg.norm(E, axis=1, keepdims=True) + 1e-12)",
-                  "    sims = En @ En[i]",
-                  "    sims[i] = -np.inf",
-                  "    return np.argsort(sims)[::-1][:topn]"
+                  "def reciprocal_rank(ranking, relevant):",
+                  "    relevant = set(relevant)",
+                  "    for i, doc_id in enumerate(ranking, start=1):",
+                  "        if doc_id in relevant:",
+                  "            return 1 / i",
+                  "    return 0.0"
                 ]
               }
             },
             {
-              "p": "`svd_embeddings` is worth running once: factorizing the PPMI matrix explicitly gives embeddings competitive with word2vec, which is the most direct evidence that the neural framing was never the essential part."
-            },
-            {
-              "heading": "From 2.18 RP4: Transfer Learning",
-              "level": 3
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "",
-                  "",
-                  "def discriminative_lrs(n_blocks, base_lr=1e-3, decay=2.5):",
-                  "    \"\"\"Head gets base_lr; each block deeper gets divided by `decay`. Early",
-                  "    features are already good -- a large update destroys them.\"\"\"",
-                  "    return [base_lr / (decay ** (n_blocks - 1 - i)) for i in range(n_blocks)]",
-                  "",
-                  "",
-                  "def lora_params(d, r):",
-                  "    return {\"full\": d * d, \"lora\": 2 * r * d, \"reduction\": d * d / (2 * r * d)}",
-                  "",
-                  "",
-                  "class LoRALinear:",
-                  "    \"\"\"W is frozen; only A and B train. B starts at zero so the model begins",
-                  "    exactly at the pretrained function, and alpha/r decouples r from the LR.\"\"\"",
-                  "",
-                  "    def __init__(self, W, r=8, alpha=16, seed=0):",
-                  "        rng = np.random.default_rng(seed)",
-                  "        d_out, d_in = W.shape",
-                  "        self.W = W                                   # frozen",
-                  "        self.A = rng.normal(0, 1.0 / r, (r, d_in))",
-                  "        self.B = np.zeros((d_out, r))",
-                  "        self.scale = alpha / r",
-                  "",
-                  "    def __call__(self, x):",
-                  "        return x @ self.W.T + self.scale * (x @ self.A.T) @ self.B.T",
-                  "",
-                  "    def merged(self):",
-                  "        \"\"\"Fold the update into W: zero added latency at inference.\"\"\"",
-                  "        return self.W + self.scale * self.B @ self.A",
-                  "",
-                  "",
-                  "def l2_sp_penalty(params, pretrained, lam=1e-3):",
-                  "    \"\"\"L2-SP: penalize distance from the PRETRAINED weights rather than from",
-                  "    zero. Directly targets catastrophic forgetting.\"\"\"",
-                  "    return lam * sum(((p - q) ** 2).sum() for p, q in zip(params, pretrained))",
-                  "",
-                  "",
-                  "def linear_probe(Z_train, y_train, Z_test, y_test, lam=1e-3):",
-                  "    \"\"\"Ridge-regularized least squares on ONE-HOT targets. A linear model cannot",
-                  "    create structure, so success means the structure was already in Z.\"\"\"",
-                  "    Zc = np.hstack([Z_train, np.ones((len(Z_train), 1))])",
-                  "    Y = np.eye(int(max(y_train.max(), y_test.max())) + 1)[y_train]",
-                  "    W = np.linalg.solve(Zc.T @ Zc + lam * np.eye(Zc.shape[1]), Zc.T @ Y)",
-                  "    Zt = np.hstack([Z_test, np.ones((len(Z_test), 1))])",
-                  "    return float(((Zt @ W).argmax(1) == y_test).mean())",
-                  "",
-                  "",
-                  "def forgetting_score(acc_source_before, acc_source_after):",
-                  "    \"\"\"How much of the source task was destroyed by fine-tuning on the target.\"\"\"",
-                  "    return acc_source_before - acc_source_after"
-                ]
-              }
-            },
-            {
-              "heading": "From 3.7 NL7: Fine-Tuning and Adaptation",
-              "level": 3
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "",
-                  "",
-                  "def sft_labels(prompt_ids, response_ids, ignore=-100):",
-                  "    \"\"\"Supervised fine-tuning: train on the RESPONSE tokens only. Masking the",
-                  "    prompt is what makes it instruction-following rather than prompt-modelling.\"\"\"",
-                  "    input_ids = np.concatenate([prompt_ids, response_ids])",
-                  "    labels = np.concatenate([np.full(len(prompt_ids), ignore), response_ids])",
-                  "    return input_ids, labels",
-                  "",
-                  "",
-                  "def build_few_shot(examples, query, template=\"{x} -> {y}\", sep=\"\\n\"):",
-                  "    \"\"\"The format is what the demonstrations mostly convey. Keep it IDENTICAL",
-                  "    between the examples and the query, or the model is solving a different task.\"\"\"",
-                  "    shots = sep.join(template.format(x=x, y=y) for x, y in examples)",
-                  "    return shots + sep + template.format(x=query, y=\"\").rstrip()",
-                  "",
-                  "",
-                  "def scramble_labels(examples, rng=None):",
-                  "    \"\"\"The task-selection experiment: random labels barely hurt, which is hard",
-                  "    to explain if the model were learning the mapping from the demonstrations.\"\"\"",
-                  "    rng = rng or np.random.default_rng(0)",
-                  "    ys = [y for _, y in examples]",
-                  "    return [(x, ys[i]) for x, i in zip((x for x, _ in examples),",
-                  "                                       rng.permutation(len(examples)))]",
-                  "",
-                  "",
-                  "def self_consistency(answers):",
-                  "    \"\"\"Sample several chains, take the majority answer. Reduces the variance of",
-                  "    an individually unreliable chain of thought.\"\"\"",
-                  "    vals, counts = np.unique(np.asarray(answers), return_counts=True)",
-                  "    return vals[counts.argmax()], counts.max() / len(answers)",
-                  "",
-                  "",
-                  "def serial_depth(n_layers, n_reasoning_tokens):",
-                  "    \"\"\"Crude model of what chain-of-thought buys: each emitted token starts a",
-                  "    fresh forward pass that can read everything written so far.\"\"\"",
-                  "    return n_layers * (1 + n_reasoning_tokens)",
-                  "",
-                  "",
-                  "def preference_pairs(responses, ratings):",
-                  "    \"\"\"RLHF/DPO data: (chosen, rejected) pairs, not absolute scores. People are",
-                  "    far more consistent at comparing two things than at scoring one.\"\"\"",
-                  "    order = np.argsort(ratings)[::-1]",
-                  "    return [(responses[order[i]], responses[order[j]])",
-                  "            for i in range(len(order)) for j in range(i + 1, len(order))]",
-                  "",
-                  "",
-                  "def dpo_loss(logp_chosen, logp_rejected, ref_chosen, ref_rejected, beta=0.1):",
-                  "    \"\"\"Direct preference optimization: a classification loss on pairs, with the",
-                  "    reference model's log-probs as the baseline. No reward model, no RL loop.\"\"\"",
-                  "    margin = beta * ((logp_chosen - ref_chosen) - (logp_rejected - ref_rejected))",
-                  "    return float(np.mean(np.log1p(np.exp(-margin))))",
-                  "",
-                  "",
-                  "ADAPTATION_TABLE = {",
-                  "    \"0 examples\": \"zero-shot prompt\",",
-                  "    \"1-50\": \"few-shot prompt\",",
-                  "    \"100-1000\": \"LoRA, or few-shot with a stronger model\",",
-                  "    \"1000+\": \"LoRA or full fine-tune\",",
-                  "    \"many tasks\": \"LoRA adapters over one frozen backbone\",",
-                  "    \"knowledge gap\": \"retrieval, not fine-tuning\",",
-                  "    \"latency-critical\": \"distil into a small fine-tuned model\",",
-                  "}"
-                ]
-              }
+              "p": "This is the mathematical core of dense retrieval: normalize, dot product, sort, evaluate."
             }
           ]
         },
@@ -34453,121 +33049,32 @@
           "title": "Library Usage",
           "blocks": [
             {
-              "heading": "From 2.17 RP3: Word Embeddings",
-              "level": 3
+              "p": "A minimal production-shaped RAG loop:"
             },
             {
               "code": {
                 "language": "python",
                 "lines": [
-                  "from gensim.models import Word2Vec, FastText, KeyedVectors",
+                  "chunks = chunk_documents(docs)",
+                  "chunk_vectors = embedding_model.encode([c.text for c in chunks], normalize_embeddings=True)",
+                  "index.add(chunk_vectors)",
                   "",
-                  "w2v = Word2Vec(",
-                  "    sentences, vector_size=100, window=5,",
-                  "    sg=1,              # 1 = skip-gram, 0 = CBOW",
-                  "    negative=5,        # negative samples; 0 switches to hierarchical softmax",
-                  "    ns_exponent=0.75,  # the 3/4 power on the noise distribution",
-                  "    sample=1e-5,       # frequent-word subsampling threshold",
-                  "    min_count=5,",
-                  ")",
-                  "w2v.wv.most_similar(positive=[\"king\", \"woman\"], negative=[\"man\"])",
-                  "w2v.wv.similarity(\"cat\", \"dog\")",
-                  "w2v.wv[\"cat\"]",
+                  "query_vector = embedding_model.encode([query], normalize_embeddings=True)[0]",
+                  "ids, scores = index.search(query_vector, k=30)",
+                  "candidates = [chunks[i] for i in ids]",
                   "",
-                  "# fastText: subword n-grams, so unseen words still get a vector.",
-                  "ft = FastText(sentences, vector_size=100, window=5, sg=1, min_n=3, max_n=6)",
-                  "ft.wv[\"unseeenword\"]          # works, via character n-grams",
+                  "reranked = reranker.rank(query, candidates)[:6]",
+                  "context = \"\\n\\n\".join(f\"Source: {c.source}\\n{c.text}\" for c in reranked)",
                   "",
-                  "# Pretrained vectors, for when you have no corpus of your own.",
-                  "kv = KeyedVectors.load_word2vec_format(\"GoogleNews-vectors-negative300.bin\", binary=True)"
+                  "answer = llm.generate(",
+                  "    system=\"Answer using only the provided context. If the context is insufficient, say so.\",",
+                  "    user=f\"Question: {query}\\n\\nContext:\\n{context}\",",
+                  ")"
                 ]
               }
             },
             {
-              "p": "`most_similar` excludes the input words from the results by default, which flatters analogy evaluations — without that exclusion, the nearest vector to \"king − man + woman\" is frequently \"king\" itself. Keep it in mind when reading reported analogy accuracies."
-            },
-            {
-              "heading": "From 2.18 RP4: Transfer Learning",
-              "level": 3
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import torch, torch.nn as nn",
-                  "from torchvision.models import resnet50, ResNet50_Weights",
-                  "from peft import LoraConfig, get_peft_model",
-                  "",
-                  "# ---- linear probe",
-                  "m = resnet50(weights=ResNet50_Weights.DEFAULT)",
-                  "for p in m.parameters():",
-                  "    p.requires_grad = False",
-                  "m.fc = nn.Linear(2048, n_classes)           # new head is trainable by default",
-                  "",
-                  "# ---- discriminative learning rates",
-                  "groups = [{\"params\": m.layer1.parameters(), \"lr\": 1e-5},",
-                  "          {\"params\": m.layer2.parameters(), \"lr\": 3e-5},",
-                  "          {\"params\": m.layer3.parameters(), \"lr\": 1e-4},",
-                  "          {\"params\": m.layer4.parameters(), \"lr\": 3e-4},",
-                  "          {\"params\": m.fc.parameters(),     \"lr\": 1e-3}]",
-                  "opt = torch.optim.AdamW(groups, weight_decay=1e-2)",
-                  "",
-                  "# ---- LoRA",
-                  "cfg = LoraConfig(r=8, lora_alpha=16, target_modules=[\"q_proj\", \"v_proj\"], lora_dropout=0.05)",
-                  "model = get_peft_model(base_model, cfg)",
-                  "model.print_trainable_parameters()          # typically well under 1%",
-                  "model = model.merge_and_unload()            # fold into W for deployment",
-                  "",
-                  "# ---- freezing batch norm properly",
-                  "for mod in m.modules():",
-                  "    if isinstance(mod, nn.BatchNorm2d):",
-                  "        mod.eval()                          # stop the running stats updating",
-                  "        for p in mod.parameters():",
-                  "            p.requires_grad = False"
-                ]
-              }
-            },
-            {
-              "p": "The trap worth naming: when fine-tuning with batch norm, `model.train()` updates the running statistics even for layers whose parameters are frozen. If the target batch size is small, those pretrained statistics get overwritten with noisy estimates and the model degrades for a reason that looks nothing like its cause. Call `.eval()` on the batch-norm modules explicitly when you freeze them."
-            },
-            {
-              "heading": "From 3.7 NL7: Fine-Tuning and Adaptation",
-              "level": 3
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import torch",
-                  "from transformers import AutoModelForCausalLM, AutoTokenizer",
-                  "from peft import LoraConfig, get_peft_model",
-                  "from trl import SFTTrainer, DPOTrainer",
-                  "",
-                  "tok = AutoTokenizer.from_pretrained(\"meta-llama/Llama-3.1-8B\")",
-                  "model = AutoModelForCausalLM.from_pretrained(\"meta-llama/Llama-3.1-8B\",",
-                  "                                             torch_dtype=torch.bfloat16)",
-                  "",
-                  "# Supervised fine-tuning with LoRA: a few megabytes of adapter per task.",
-                  "cfg = LoraConfig(r=16, lora_alpha=32, target_modules=[\"q_proj\", \"v_proj\"])",
-                  "model = get_peft_model(model, cfg)",
-                  "SFTTrainer(model=model, train_dataset=ds, tokenizer=tok,",
-                  "           dataset_text_field=\"text\", max_seq_length=2048).train()",
-                  "",
-                  "# Preference optimization, no reward model and no RL loop.",
-                  "DPOTrainer(model=model, ref_model=None, beta=0.1,",
-                  "           train_dataset=pref_ds, tokenizer=tok).train()",
-                  "",
-                  "# Prompting: no gradient step at all.",
-                  "prompt = \"Translate to French.\\nsea otter -> loutre de mer\\ncheese ->\"",
-                  "out = model.generate(**tok(prompt, return_tensors=\"pt\"), max_new_tokens=10)",
-                  "",
-                  "# Chain-of-thought with self-consistency.",
-                  "chains = [model.generate(**inputs, do_sample=True, temperature=0.7) for _ in range(8)]"
-                ]
-              }
-            },
-            {
-              "p": "Two things to get right. In SFT, mask the loss on the prompt tokens — training on them teaches the model to generate instructions, which is not the task. And apply the model's own chat template (`tok.apply_chat_template`) rather than inventing a format: an instruction-tuned model was trained on specific delimiters, and using different ones costs a surprising amount of quality."
+              "p": "The details vary by library, but the stages should remain visible. Hiding chunking, retrieval, and reranking inside one call makes errors harder to diagnose."
             }
           ]
         },
@@ -34576,318 +33083,42 @@
           "title": "Worked Example",
           "blocks": [
             {
-              "heading": "From 2.17 RP3: Word Embeddings",
-              "level": 3
+              "p": "Question: \"When does registration close?\""
             },
             {
-              "p": "**Part A — negative sampling saves.** Vocabulary $|V| = 100{,}000$, $k = 5$ negatives, embedding dimension $d = 300$."
+              "p": "Bad chunking returns a giant page containing navigation, sponsor text, old dates, and current dates. The model may pick the wrong year."
             },
             {
-              "p": "Full softmax per training example: $|V|\\cdot d = 3\\times10^7$ multiply-adds for the denominator."
-            },
-            {
-              "p": "Negative sampling: $(k+1)d = 6(300) = 1800$."
-            },
-            {
-              "tex": "\\text{Speedup} = \\frac{3\\times10^7}{1800} = 16{,}667\\times ."
-            },
-            {
-              "p": "Over a corpus of $10^9$ tokens with 10 context pairs each, that is the difference between a run that finishes overnight and one that does not finish."
-            },
-            {
-              "p": "**Part B — the $3/4$ exponent, in numbers.** Take a toy vocabulary with unigram frequencies $f = (0.5, 0.3, 0.15, 0.04, 0.01)$ for words A–E."
-            },
-            {
-              "p": "Raising to the $3/4$ power: $(0.595, 0.405, 0.241, 0.089, 0.032)$, which normalizes to $(0.437, 0.298, 0.177, 0.065, 0.023)$."
+              "p": "Better chunking stores one current-season section with metadata:"
             },
             {
               "table": {
                 "head": [
-                  "word",
-                  "unigram",
-                  "$U^{3/4}$",
-                  "change"
+                  "field",
+                  "value"
                 ],
                 "rows": [
                   [
-                    "A",
-                    "0.500",
-                    "0.437",
-                    "↓ 13%"
+                    "source",
+                    "official 2027 page"
                   ],
                   [
-                    "B",
-                    "0.300",
-                    "0.298",
-                    "≈"
+                    "section",
+                    "registration"
                   ],
                   [
-                    "C",
-                    "0.150",
-                    "0.177",
-                    "↑ 18%"
+                    "date_checked",
+                    "2026-06-13"
                   ],
                   [
-                    "D",
-                    "0.040",
-                    "0.065",
-                    "↑ 63%"
-                  ],
-                  [
-                    "E",
-                    "0.010",
-                    "0.023",
-                    "↑ 130%"
+                    "text",
+                    "registration opens ..., closes ..."
                   ]
                 ]
               }
             },
             {
-              "p": "The rarest word is sampled more than twice as often as its frequency warrants, and the most common a little less. Uniform sampling would give every word 0.2, over-sampling E by twentyfold; the $3/4$ power is a deliberate compromise between the two extremes."
-            },
-            {
-              "p": "**Part C — PMI from counts.** A toy corpus where \"king\" appears 100 times, \"crown\" 80 times, they co-occur 40 times, and the corpus has 10,000 windows."
-            },
-            {
-              "tex": "P(\\text{king}) = 0.01, \\quad P(\\text{crown}) = 0.008, \\quad P(\\text{king},\\text{crown}) = 0.004 ."
-            },
-            {
-              "tex": "\\text{PMI} = \\log\\frac{0.004}{0.01\\times0.008} = \\log\\frac{0.004}{0.00008} = \\log 50 = 3.912 ."
-            },
-            {
-              "p": "With $k = 5$ negatives, the target dot product is $3.912 - \\log 5 = 3.912 - 1.609 = 2.303$. So a well-trained skip-gram model should produce $u_{\\text{crown}}^\\top v_{\\text{king}} \\approx 2.3$ — a concrete, checkable prediction of the Levy–Goldberg result."
-            },
-            {
-              "p": "**Part D — the analogy, in log-ratio form.** Suppose for a context word $c = $ \"throne\":"
-            },
-            {
-              "tex": "\\frac{P(\\text{throne}\\mid\\text{king})}{P(\\text{throne}\\mid\\text{man})} = 30, \\qquad\n\\frac{P(\\text{throne}\\mid\\text{queen})}{P(\\text{throne}\\mid\\text{woman})} = 28 ."
-            },
-            {
-              "p": "Taking logs, $u_{\\text{throne}}^\\top(v_{\\text{king}} - v_{\\text{man}}) = \\log 30 = 3.40$ and $u_{\\text{throne}}^\\top(v_{\\text{queen}} - v_{\\text{woman}}) = \\log 28 = 3.33$. These agree to within 2%, and the same near-agreement holds for every context word that distinguishes royalty from ordinary people while being indifferent to gender."
-            },
-            {
-              "p": "If two vectors have nearly equal dot products with *every* context vector, and the context vectors span the space, then the two vectors are nearly equal:"
-            },
-            {
-              "tex": "v_{\\text{king}} - v_{\\text{man}} \\approx v_{\\text{queen}} - v_{\\text{woman}}."
-            },
-            {
-              "p": "Rearranging gives the analogy. Notice what the argument needs: the ratio must be stable across many context words, which is why frequent words with clean distributional signatures give clean analogies and rare words do not."
-            },
-            {
-              "p": "**Part E — where it fails.** Try \"bank − money + river\". The vector for \"bank\" is a frequency-weighted blend of its two senses, so subtracting \"money\" removes only part of the financial component and leaves a vector near neither sense. Static embeddings have no mechanism for representing a word differently in different sentences, which is precisely the gap contextual models close."
-            },
-            {
-              "heading": "From 2.18 RP4: Transfer Learning",
-              "level": 3
-            },
-            {
-              "p": "**Part A — LoRA parameter counting.** A transformer with $d = 4096$ has $W^Q$ of size $4096^2 = 16{,}777{,}216$."
-            },
-            {
-              "tex": "\\text{LoRA at } r = 8: \\quad 2rd = 2(8)(4096) = 65{,}536 ."
-            },
-            {
-              "tex": "\\text{Reduction} = \\frac{16{,}777{,}216}{65{,}536} = 256\\times ."
-            },
-            {
-              "p": "Across a 32-layer model touching $W^Q$ and $W^V$ in each layer:"
-            },
-            {
-              "tex": "\\text{Full: } 32\\times2\\times16{,}777{,}216 = 1.074\\times10^9 \\text{ parameters.}"
-            },
-            {
-              "tex": "\\text{LoRA: } 32\\times2\\times65{,}536 = 4{,}194{,}304 \\text{ parameters.}"
-            },
-            {
-              "p": "**4.19M instead of 1.07B** — 0.39%. And since $\\Delta W = BA$ can be added into $W$ after training, inference costs exactly what the base model costs."
-            },
-            {
-              "p": "**Part B — what that buys in memory.** Full fine-tuning of a 7B model in mixed precision needs roughly: 14 GB for the fp16 weights, 14 GB for fp32 master weights, and 56 GB for Adam's two moment buffers in fp32 — about 84 GB before a single activation, which does not fit on one 80 GB accelerator."
-            },
-            {
-              "p": "With LoRA at 0.4% trainable, the optimizer state is 0.4% of 56 GB $\\approx$ 0.2 GB, and the frozen base can be held in fp16 or, with QLoRA, in 4-bit at about 3.5 GB. The whole run fits comfortably on one GPU. That memory arithmetic, not the accuracy, is why parameter-efficient methods took over."
-            },
-            {
-              "p": "**Part C — discriminative rates, laid out.** Five stages with base rate $10^{-3}$ and decay 2.5:"
-            },
-            {
-              "table": {
-                "head": [
-                  "stage",
-                  "rate"
-                ],
-                "rows": [
-                  [
-                    "head",
-                    "$1.0\\times10^{-3}$"
-                  ],
-                  [
-                    "block 4",
-                    "$4.0\\times10^{-4}$"
-                  ],
-                  [
-                    "block 3",
-                    "$1.6\\times10^{-4}$"
-                  ],
-                  [
-                    "block 2",
-                    "$6.4\\times10^{-5}$"
-                  ],
-                  [
-                    "block 1",
-                    "$2.6\\times10^{-5}$"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "The first block moves at one fortieth of the head's rate. Over 10 epochs the head is effectively retrained and block 1 has barely shifted — which is the intended behaviour, since block 1's edge detectors were already correct."
-            },
-            {
-              "p": "**Part D — the forgetting arithmetic.** A model at 76% on ImageNet is fine-tuned on 200 medical images. At $\\eta = 10^{-3}$ for 20 epochs, target accuracy reaches 88% and ImageNet accuracy falls to 31% — the pretrained knowledge has been largely overwritten by 200 examples, and the target number is itself suspect, since 200 examples cannot support 25M trainable parameters."
-            },
-            {
-              "p": "At $\\eta = 10^{-5}$ for 5 epochs with the first three blocks frozen, target accuracy is 86% and ImageNet accuracy is 71%. Slightly worse on the target, far better preserved — and the second model is much more likely to hold up on new medical images, because it is still relying on general features rather than on 200 memorized ones."
-            },
-            {
-              "p": "**Part E — the crossover, empirically.** Train a linear probe, then unfreeze one block at a time and record target accuracy as a function of the target-set size:"
-            },
-            {
-              "table": {
-                "head": [
-                  "target size",
-                  "best strategy"
-                ],
-                "rows": [
-                  [
-                    "100",
-                    "linear probe"
-                  ],
-                  [
-                    "1,000",
-                    "last block + head"
-                  ],
-                  [
-                    "10,000",
-                    "last two blocks"
-                  ],
-                  [
-                    "100,000",
-                    "full fine-tune"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "The pattern is the bias–variance trade-off in a different costume: each unfrozen block adds capacity, and capacity pays only once there is enough data to constrain it. Running this sweep on your own task takes an afternoon and settles the question better than any rule of thumb."
-            },
-            {
-              "heading": "From 3.7 NL7: Fine-Tuning and Adaptation",
-              "level": 3
-            },
-            {
-              "p": "**Part A — the label-scrambling result.** Take a 32-shot sentiment classification prompt and three conditions:"
-            },
-            {
-              "table": {
-                "head": [
-                  "condition",
-                  "accuracy"
-                ],
-                "rows": [
-                  [
-                    "correct labels",
-                    "87%"
-                  ],
-                  [
-                    "**randomly permuted labels**",
-                    "82%"
-                  ],
-                  [
-                    "no demonstrations (zero-shot)",
-                    "61%"
-                  ],
-                  [
-                    "correct labels, unseen label words (\"A\"/\"B\")",
-                    "79%"
-                  ],
-                  [
-                    "correct labels, format changed between shots and query",
-                    "64%"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "The 5-point drop from scrambling labels is small next to the 26-point gain from having demonstrations at all. If the model were inferring the input→label mapping from the examples, wrong mappings would be catastrophic; they are not."
-            },
-            {
-              "p": "What *does* hurt is changing the label space (8 points) or breaking the format consistency (18 points). The demonstrations are mostly telling the model what kind of task this is and what an answer looks like — which is task selection, not learning."
-            },
-            {
-              "p": "**Part B — chain-of-thought as extra depth.** A 32-layer model answering directly performs 32 layers of computation between question and answer. The same model emitting 60 reasoning tokens first performs $32\\times61 = 1952$ layer-passes, each able to read everything written so far."
-            },
-            {
-              "p": "For a problem requiring, say, five dependent arithmetic steps, the direct route needs all five composed within 32 layers — feasible only if each step costs at most six layers. Writing them out gives each step its own 32 layers plus the ability to read the previous results as text. That is why the gain appears on multi-step problems and vanishes on single-step ones."
-            },
-            {
-              "p": "**Part C — why small models get worse with CoT.** Suppose each reasoning step is correct with probability $q$ and a five-step chain requires all five."
-            },
-            {
-              "table": {
-                "head": [
-                  "$q$ per step",
-                  "$q^5$ (chain correct)"
-                ],
-                "rows": [
-                  [
-                    "0.99",
-                    "0.951"
-                  ],
-                  [
-                    "0.95",
-                    "0.774"
-                  ],
-                  [
-                    "0.85",
-                    "0.444"
-                  ],
-                  [
-                    "0.70",
-                    "0.168"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "A large model at $q = 0.95$ gets 77% from a chain it could not have done in one pass. A small model at $q = 0.70$ gets 17% — likely worse than its direct-answer guess, because errors compound and the model then commits to a wrong intermediate result. This is the standard explanation for the size threshold, and it also explains self-consistency: sampling eight chains and taking the majority converts $q^5 = 0.44$ into a considerably better number."
-            },
-            {
-              "p": "**Part D — the deployment arithmetic.** Fifty customer-support tasks on one 8B model."
-            },
-            {
-              "list": [
-                "**Full fine-tune:** 50 checkpoints × 16 GB (bf16) = **800 GB**, and 50 model loads to serve.",
-                "**LoRA at $r=16$ on $q$ and $v$:** $32\\text{ layers}\\times2\\times2\\times16\\times4096 = 8.4$M parameters per task, about **17 MB** each, so 850 MB total — over one shared 16 GB backbone. Adapters can be swapped per request or batched.",
-                "**Prompting:** 0 bytes of new parameters, but each request carries the demonstrations, so a 500-token prompt prefix costs 500 tokens of compute on *every* call. At a million calls that is $5\\times10^8$ tokens of prefill, which at scale exceeds the cost of having fine-tuned."
-              ]
-            },
-            {
-              "p": "The crossover is roughly: prompt while volume is low or the task is changing, adapt once volume is high and the task is stable."
-            },
-            {
-              "p": "**Part E — behaviour versus knowledge, diagnosed.** Two failures on a support bot:"
-            },
-            {
-              "olist": [
-                "*\"It answers in three paragraphs when we want two sentences.\"* — behaviour. Fifty SFT examples in the desired format fix it, and no amount of retrieval will.",
-                "*\"It states our refund window as 14 days; it is 30.\"* — knowledge. Fine-tuning can teach the fact, but it will be expensive, hard to update when the policy changes, and unreliable (the model may still produce the pretrained answer under a slightly different phrasing). Putting the policy document in the context fixes it immediately, auditably, and updates for free."
-              ]
-            },
-            {
-              "p": "Misdiagnosing the second as the first is the single most common expensive mistake in applied LLM work."
+              "p": "The prompt then includes the current-season chunk and asks for an answer with a source. If retrieval returns old-year chunks too, reranking should put the current-year chunk first. If no current-year chunk exists, the model should abstain instead of guessing."
             }
           ]
         },
@@ -34896,43 +33127,12 @@
           "title": "Further Practice",
           "blocks": [
             {
-              "heading": "From 2.17 RP3: Word Embeddings",
-              "level": 3
-            },
-            {
-              "olist": [
-                "Train skip-gram with negative sampling on a small corpus and test analogies; also fit the shifted-PMI matrix by SVD and compare the two embeddings.",
-                "Verify the Levy–Goldberg relation numerically on a toy corpus: compute PMI from counts and compare against the learned dot products.",
-                "Sweep the negative-sampling exponent from 0 (uniform) to 1 (unigram) and measure analogy accuracy at each.",
-                "Compare word2vec and fastText on a morphologically rich language, and on a corpus with deliberate typos.",
-                "Measure the cosine similarity of \"bank\" to river-related and finance-related words, and explain the result."
-              ]
-            },
-            {
-              "heading": "From 2.18 RP4: Transfer Learning",
-              "level": 3
-            },
-            {
-              "olist": [
-                "Sweep the LoRA rank $r\\in\\{1,2,4,8,16,64\\}$ on a fine-tuning task and plot accuracy against trainable parameters.",
-                "Reproduce the crossover table above on a dataset of your own by subsampling the training set.",
-                "Measure catastrophic forgetting directly: fine-tune on a target task and evaluate on the source task before and after, at three learning rates.",
-                "Freeze batch norm incorrectly (parameters frozen, module in train mode) and measure the damage at batch size 4.",
-                "Compare LoRA on attention projections only against LoRA on the feed-forward layers only, at matched parameter budgets."
-              ]
-            },
-            {
-              "heading": "From 3.7 NL7: Fine-Tuning and Adaptation",
-              "level": 3
-            },
-            {
-              "olist": [
-                "Test the label-scrambling result yourself: run few-shot prompting with correct and with random labels and compare.",
-                "Sweep the number of demonstrations from 0 to 64 and plot accuracy; find where it saturates.",
-                "Compare chain-of-thought on models of three sizes and locate the threshold at which it starts helping.",
-                "Implement self-consistency with 1, 4, and 16 samples and plot accuracy against sample count.",
-                "Fine-tune with and without masking the prompt tokens, and inspect what the unmasked model generates.",
-                "Compare LoRA fine-tuning against retrieval on a task whose gap is genuinely knowledge, and measure both cost and accuracy."
+              "list": [
+                "Build a toy retriever over 20 short documents and measure recall@3.",
+                "Compare bag-of-words retrieval against dense retrieval on paraphrased queries.",
+                "Change chunk size and observe which questions get better or worse.",
+                "Add a reranking stage and inspect examples where it changes the top result.",
+                "Write three adversarial document chunks that try to override instructions, then design a prompt that treats them as untrusted text."
               ]
             }
           ]

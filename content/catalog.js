@@ -52,18 +52,20 @@
       "section": "round1",
       "level": "Core",
       "time": "1 week",
-      "summary": "Work fluently in Colab and the rest of the scientific-Python stack.",
+      "summary": "Turn data into clear, truthful figures with matplotlib and seaborn.",
       "outcomes": [
-        "Write a Colab notebook whose cells run top-to-bottom on a fresh kernel and whose Markdown carries readable LaTeX.",
-        "Distinguish `loc`, `iloc`, and boolean masking, and explain when chained indexing silently fails.",
-        "Express a split-apply-combine computation as a single `groupby`, and say what the index looks like afterwards.",
-        "Reshape between long and wide form with `melt` / `pivot`, and state when each is the right shape for plotting.",
-        "Diagnose a dataset: missingness pattern, cardinality, skew, outliers, and target leakage, before fitting anything.",
-        "Produce a labelled, readable matplotlib figure without relying on notebook defaults.",
-        "Explain the scikit-learn estimator contract (`fit` / `transform` / `predict`) and why `fit` must never see the test set."
+        "Choose an appropriate plot type for one variable, two variables, grouped data, and model diagnostics.",
+        "Explain the difference between matplotlib's object-oriented API and pyplot's stateful API.",
+        "Create labelled figures with titles, axis labels, legends, grids, and readable scales.",
+        "Use seaborn for statistical plots without misunderstanding what the library is aggregating.",
+        "Decide when to use histograms, KDEs, box plots, violin plots, scatter plots, heatmaps, and line plots.",
+        "Detect misleading plots caused by overplotting, truncated axes, bad bins, or inappropriate smoothing.",
+        "Build a quick visual EDA report that checks missingness, distributions, relationships, and target balance.",
+        "Save a figure reproducibly at a useful size and resolution."
       ],
       "prerequisites": [
-        "programming-essentials"
+        "programming-essentials",
+        "pandas-data-cleaning-storing"
       ],
       "author": "USAAIO Guide Team",
       "file": "content/1_Round_1/1.3-PY3-plotting-matplotlib-seaborn.md",
@@ -75,19 +77,17 @@
       "title": "Colab, Markdown, and Notebooks",
       "section": "round1",
       "level": "Core",
-      "time": "1-2 weeks",
-      "summary": "Work fluently in Colab and the rest of the scientific-Python stack.",
+      "time": "1 week",
+      "summary": "Write notebooks that run cleanly, explain reasoning clearly, and survive a fresh-runtime grade.",
       "outcomes": [
-        "Write a Colab notebook whose cells run top-to-bottom on a fresh kernel and whose Markdown carries readable LaTeX.",
-        "Distinguish `loc`, `iloc`, and boolean masking, and explain when chained indexing silently fails.",
-        "Express a split-apply-combine computation as a single `groupby`, and say what the index looks like afterwards.",
-        "Reshape between long and wide form with `melt` / `pivot`, and state when each is the right shape for plotting.",
-        "Diagnose a dataset: missingness pattern, cardinality, skew, outliers, and target leakage, before fitting anything.",
-        "Produce a labelled, readable matplotlib figure without relying on notebook defaults.",
-        "Explain the scikit-learn estimator contract (`fit` / `transform` / `predict`) and why `fit` must never see the test set.",
-        "Predict the shape of any NumPy broadcast, or say precisely why it fails.",
-        "Rewrite an explicit Python loop over array elements as a single vectorized expression.",
-        "Explain the difference between a *view* and a *copy*, and predict when an operation silently aliases memory."
+        "Structure a notebook so it runs top-to-bottom on a fresh kernel.",
+        "Separate setup, data loading, exploration, modelling, evaluation, and explanation cells.",
+        "Use Markdown headings, lists, tables, links, and LaTeX to explain work clearly.",
+        "Avoid hidden state bugs caused by running cells out of order.",
+        "Set random seeds and record package versions when results need to be reproducible.",
+        "Use Colab runtime controls, file upload, Drive mounting, and GPU selection responsibly.",
+        "Write code cells that are readable enough for a grader to inspect quickly.",
+        "Convert scratch work into a final notebook without deleting the evidence for your choices."
       ],
       "prerequisites": [
         "programming-essentials"
@@ -103,18 +103,20 @@
       "section": "round1",
       "level": "Core",
       "time": "1 week",
-      "summary": "Turn raw tabular data into model-ready features.",
+      "summary": "Use scikit-learn's estimator API and pipelines to build leakage-free classical ML workflows.",
       "outcomes": [
-        "Identify the three missingness mechanisms and choose an imputation strategy that matches each.",
-        "Encode categorical variables with one-hot, ordinal, or target encoding, and state the failure mode of each.",
-        "Derive why standardization is required for distance- and gradient-based models but irrelevant for trees.",
-        "Explain data leakage precisely, and name the four most common ways it enters a pipeline.",
-        "Design a train/validation/test split that respects grouping, time order, and class balance.",
-        "Apply a monotone transform to a skewed feature and justify it.",
-        "Build a scikit-learn `Pipeline` that makes leakage structurally impossible inside cross-validation."
+        "Explain the estimator API: `fit`, `transform`, `predict`, `predict_proba`, and `score`.",
+        "Distinguish transformers, predictors, meta-estimators, and pipelines.",
+        "Build a `Pipeline` that combines preprocessing and a model.",
+        "Use `ColumnTransformer` to apply different preprocessing to numeric and categorical columns.",
+        "Explain why preprocessing must be fit inside cross-validation, not before it.",
+        "Choose a train/validation split, stratified split, group split, or time split.",
+        "Use cross-validation and grid/random search without leaking validation information.",
+        "Read common scikit-learn errors about shape, dtype, missing values, and unfitted estimators."
       ],
       "prerequisites": [
-        "pandas-data-cleaning-storing"
+        "pandas-data-cleaning-storing",
+        "plotting-matplotlib-seaborn"
       ],
       "author": "USAAIO Guide Team",
       "file": "content/1_Round_1/1.5-PY5-scikit-learn-api-ml-pipelines.md",
@@ -1130,28 +1132,24 @@
       "title": "Transformer Architectures — RAG, Retrieval, and Embeddings",
       "section": "camp",
       "level": "Advanced",
-      "time": "2 weeks",
-      "summary": "Turn the distributional hypothesis into a vector space, and understand why analogies come out linear.",
+      "time": "1 week",
+      "summary": "Build retrieval-augmented systems by embedding documents, searching them, and conditioning generation on retrieved evidence.",
       "outcomes": [
-        "State the distributional hypothesis and write the skip-gram objective.",
-        "Explain negative sampling, compute its speedup, and say why the noise distribution is raised to the power $3/4$.",
-        "Explain why skip-gram implicitly factorizes a shifted PMI matrix, and use that to derive linear analogy structure.",
-        "Compare word2vec, GloVe, and fastText, and say what each adds.",
-        "State the limits of one-vector-per-type embeddings and what replaced them.",
-        "Explain why early layers transfer and late layers do not.",
-        "Choose between linear probing, partial fine-tuning, full fine-tuning, and adapters for a given data budget.",
-        "Explain discriminative learning rates and catastrophic forgetting, and name mitigations for each.",
-        "Compute LoRA's parameter saving and state the assumption it rests on.",
-        "Say when transfer fails and what to do instead."
+        "Explain why retrieval augmentation helps with knowledge, freshness, citations, and context length.",
+        "Build an embedding pipeline: chunk, embed, index, retrieve, rerank, and generate.",
+        "Compare sparse retrieval, dense retrieval, hybrid retrieval, and reranking.",
+        "Choose chunk sizes and overlaps based on document structure and answer granularity.",
+        "Compute cosine similarity, maximum inner product search, recall@k, MRR, and nDCG.",
+        "Explain approximate nearest-neighbor indexes such as HNSW and IVF at a high level.",
+        "Distinguish retriever failures, reader/generator failures, and grounding failures.",
+        "Design evaluation sets for retrieval quality and answer faithfulness.",
+        "Explain the limits of RAG: bad corpora, missing evidence, stale indexes, and prompt injection.",
+        "Decide when fine-tuning, longer context, or better retrieval is the right next step."
       ],
       "prerequisites": [
-        "supervised-learning-foundations",
-        "linear-algebra-i-vectors-matrices-systems-transformations",
-        "information-theory-core",
-        "neural-network-regularization-dropout-batchnorm",
-        "model-training",
-        "transformer-architectures-bert-mlm",
-        "modern-vision-architectures-resnet-efficientnet-transfer",
+        "transformer-fundamentals",
+        "natural-language-processing-tokenization-embeddings",
+        "contrastive-learning",
         "transformer-architectures-gpt-autoregressive"
       ],
       "author": "USAAIO Guide Team",
