@@ -126,7 +126,7 @@
     });
   }
 
-  window.USAAIO_PROGRESS = {
+  window.AIO_PROGRESS = {
     loadState,
     saveState,
     updateState,

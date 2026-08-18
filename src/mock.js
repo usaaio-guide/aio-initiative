@@ -7,7 +7,7 @@
 (function () {
   if (document.body.dataset.page !== "mock") return;
 
-  const mock = window.USAAIO_MOCK;
+  const mock = window.AIO_MOCK;
   const els = { arena: document.querySelector("#mockArena") };
   if (!els.arena || !mock) return;
 
@@ -25,8 +25,8 @@
   ];
   const RANDOM_COUNT = 5;
 
-  const problemData = window.USAAIO_PROBLEMS || { problems: [] };
-  const catalog = window.USAAIO_CONTENT || { modules: [] };
+  const problemData = window.AIO_PROBLEMS || { problems: [] };
+  const catalog = window.AIO_CONTENT || { modules: [] };
   const moduleLookup = new Map((catalog.modules || []).map((m) => [m.id, m]));
   const problemLookup = new Map(problemData.problems.map((p) => [p.id, p]));
   const knownIds = new Set(problemLookup.keys());

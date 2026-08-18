@@ -543,14 +543,14 @@
 
     originalNotebook = nb;
     const meta = (nb.metadata && nb.metadata.usaaio) || {};
-    const problemData = window.USAAIO_PROBLEMS || { problems: [] };
+    const problemData = window.AIO_PROBLEMS || { problems: [] };
     const problem = problemData.problems.find((item) => item.moduleId === notebookId && item.url);
 
     if (els.title) els.title.textContent = meta.title || notebookId;
     if (els.subtitle && problem) {
       els.subtitle.textContent = `${problem.difficulty} · ${problem.moduleId} · edits autosave in this browser`;
     }
-    document.title = `${meta.title || notebookId} | USAAIO Guide`;
+    document.title = `${meta.title || notebookId} | AIO Guide`;
 
     cells = loadDraft() || cellsFromNotebook(nb);
     if (EMBED) {

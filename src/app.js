@@ -1,13 +1,13 @@
 (function () {
-  const content = window.USAAIO_CONTENT;
-  const ordering = window.USAAIO_ORDERING;
+  const content = window.AIO_CONTENT;
+  const ordering = window.AIO_ORDERING;
   // Full lesson bodies are large, so content/lessons.js is only loaded by the
   // two pages that read them: the module reader and global search.
-  const lessons = (window.USAAIO_LESSONS || { lessons: {} }).lessons;
-  const problemData = window.USAAIO_PROBLEMS;
-  const siteData = window.USAAIO_SITE_DATA;
-  const renderers = window.USAAIO_RENDERERS;
-  const storage = window.USAAIO_PROGRESS;
+  const lessons = (window.AIO_LESSONS || { lessons: {} }).lessons;
+  const problemData = window.AIO_PROBLEMS;
+  const siteData = window.AIO_SITE_DATA;
+  const renderers = window.AIO_RENDERERS;
+  const storage = window.AIO_PROGRESS;
 
   const page = document.body.dataset.page || "home";
   const root = document.body.dataset.root || "";
@@ -571,7 +571,7 @@
     });
     renderReaderMath();
     initTocSpy();
-    document.title = `${module.title} | USAAIO Guide`;
+    document.title = `${module.title} | AIO Guide`;
   }
 
   const PROBLEM_PAGE_SIZE = 12;

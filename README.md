@@ -1,4 +1,4 @@
-# USAAIO Guide
+# AIO Guide
 
 A content-first USA AI Olympiad preparation guide for middle and high school students.
 

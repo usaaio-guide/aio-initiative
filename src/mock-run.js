@@ -13,14 +13,14 @@
   if (document.body.dataset.page !== "mock-run") return;
 
   const root = document.body.dataset.root || "";
-  const mock = window.USAAIO_MOCK;
-  const storage = window.USAAIO_PROGRESS;
+  const mock = window.AIO_MOCK;
+  const storage = window.AIO_PROGRESS;
   const els = { shell: document.querySelector("#mockRun") };
   if (!els.shell || !mock) return;
 
-  const problemData = window.USAAIO_PROBLEMS || { problems: [] };
-  const theoryData = window.USAAIO_THEORY || { problems: [] };
-  const catalog = window.USAAIO_CONTENT || { modules: [] };
+  const problemData = window.AIO_PROBLEMS || { problems: [] };
+  const theoryData = window.AIO_THEORY || { problems: [] };
+  const catalog = window.AIO_CONTENT || { modules: [] };
   const moduleLookup = new Map((catalog.modules || []).map((m) => [m.id, m]));
   const problemLookup = new Map(problemData.problems.map((p) => [p.id, p]));
   const theoryLookup = new Map(theoryData.problems.map((p) => [p.id, p]));
@@ -545,11 +545,11 @@
     stopTicker();
     if (session.status === "done") {
       els.shell.innerHTML = renderDone();
-      document.title = "Mock complete | USAAIO Guide";
+      document.title = "Mock complete | AIO Guide";
       return;
     }
     els.shell.innerHTML = renderRunning();
-    document.title = "Mock in progress | USAAIO Guide";
+    document.title = "Mock in progress | AIO Guide";
     startTicker();
     hydrateNotebook();
   }

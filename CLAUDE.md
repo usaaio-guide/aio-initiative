@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-USAAIO Guide: a content-first, dependency-free static site for USA AI Olympiad prep, structured like USACO Guide / USAMO Guide. No framework, no bundler, no build step — plain HTML pages loading plain browser-global scripts via `<script src>` tags.
+AIO Guide: a content-first, dependency-free static site for USA AI Olympiad prep, structured like USACO Guide / USAMO Guide. No framework, no bundler, no build step — plain HTML pages loading plain browser-global scripts via `<script src>` tags.
 
 ## Commands
 
@@ -25,19 +25,19 @@ Always run `npm run build:content` after editing a module's Markdown, then `npm 
 Every route page (e.g. `index.html`, `module/index.html`, `round1/index.html`) loads the same fixed sequence of scripts, each an IIFE that attaches its exports to `window`:
 
 ```
-content/ordering.js   -> window.USAAIO_ORDERING
-content/catalog.js    -> window.USAAIO_CONTENT
-content/lessons.js    -> window.USAAIO_LESSONS   (only module/ and search/ — see below)
-content/problems.js   -> window.USAAIO_PROBLEMS
-src/data/site-data.js -> window.USAAIO_SITE_DATA
-src/lib/progress.js   -> window.USAAIO_PROGRESS
-src/components/renderers.js -> window.USAAIO_RENDERERS
+content/ordering.js   -> window.AIO_ORDERING
+content/catalog.js    -> window.AIO_CONTENT
+content/lessons.js    -> window.AIO_LESSONS   (only module/ and search/ — see below)
+content/problems.js   -> window.AIO_PROBLEMS
+src/data/site-data.js -> window.AIO_SITE_DATA
+src/lib/progress.js   -> window.AIO_PROGRESS
+src/components/renderers.js -> window.AIO_RENDERERS
 src/app.js            -> reads all of the above, drives the page
 ```
 
 There is no module system — later scripts depend on globals set by earlier ones, so this order must be preserved on every page.
 
-`content/lessons.js` is the exception: it holds every lesson body (~2 MB) and is loaded **only** by `module/index.html` and `search/index.html`, the two pages that read it. `app.js` therefore treats `window.USAAIO_LESSONS` as optional. Do not add it back to the other pages. `src/app.js` is a single large IIFE that queries `document.body.dataset` (`page`, `root`, `section`) to decide what to render and wires up one delegated `click`/`change`/`submit` listener for the whole app rather than per-element handlers.
+`content/lessons.js` is the exception: it holds every lesson body (~2 MB) and is loaded **only** by `module/index.html` and `search/index.html`, the two pages that read it. `app.js` therefore treats `window.AIO_LESSONS` as optional. Do not add it back to the other pages. `src/app.js` is a single large IIFE that queries `document.body.dataset` (`page`, `root`, `section`) to decide what to render and wires up one delegated `click`/`change`/`submit` listener for the whole app rather than per-element handlers.
 
 All `<script>`/`<link>` tags across every HTML page share one cache-busting query string (currently `?v=20260804-cards2`). When editing any JS/CSS asset, bump this string consistently across **all** HTML files (all files under the route folders plus `index.html`), or browsers/CDNs may serve stale cached versions.
 
@@ -70,9 +70,9 @@ Hand-maintained alongside them:
 Every entry in `content/problems.js` carries exactly one type tag, `"Coding"` or `"Theory"` (the validator enforces this, since the Type filter on `problems/` and the badge on each card both depend on it).
 
 - **Coding** problems are the 56 auto-graded notebooks. `url` is `/editor/?nb=<id>`, backed by `notebooks/<id>.ipynb`.
-- **Theory** problems are multi-part written problems in the format of the official USAAIO papers. `url` is `/theory/?id=<id>`, backed by an entry in **`content/theory.js`**.
+- **Theory** problems are multi-part written problems in the format of the official AIO papers. `url` is `/theory/?id=<id>`, backed by an entry in **`content/theory.js`**.
 
-`content/theory.js` (`window.USAAIO_THEORY`) holds each problem's `overview`, `setup`, and `parts[]`. A part has `id`, `kind` (`derivation` / `computation` / `mcq` / `explanation` / `coding`), a `requirement` string (the official grading instruction, e.g. "Reasoning is required."), and `prompt`/`answer` arrays of content blocks — see the schema comment at the top of the file. Inline math uses `$...$`; display math is a `{ tex }` block.
+`content/theory.js` (`window.AIO_THEORY`) holds each problem's `overview`, `setup`, and `parts[]`. A part has `id`, `kind` (`derivation` / `computation` / `mcq` / `explanation` / `coding`), a `requirement` string (the official grading instruction, e.g. "Reasoning is required."), and `prompt`/`answer` arrays of content blocks — see the schema comment at the top of the file. Inline math uses `$...$`; display math is a `{ tex }` block.
 
 Part ids are stored as `"<problem>.<part>"` so they stay unique across the bank, but only the trailing number is displayed and exported: part `"3.1"` renders as "Part 1". There are no point values — this bank does not score.
 
@@ -96,4 +96,4 @@ Pure functions that take data + app state and return HTML strings (no templating
 
 - Write for middle and high school students; connect math, implementation, and contest explanation.
 - Prefer small worked examples students can verify by hand.
-- Keep unofficial guidance clearly separate from official USAAIO facts/links (rules, dates, syllabus, past problems should link to usaaio.org).
+- Keep unofficial guidance clearly separate from official AIO facts/links (rules, dates, syllabus, past problems should link to usaaio.org).

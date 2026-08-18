@@ -72,5 +72,5 @@
     return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
   }
 
-  window.USAAIO_MOCK = { KEY, DEFAULT_MINUTES, MAX_MINUTES, blank, normalize, load, save, remainingMs, clockText };
+  window.AIO_MOCK = { KEY, DEFAULT_MINUTES, MAX_MINUTES, blank, normalize, load, save, remainingMs, clockText };
 })();

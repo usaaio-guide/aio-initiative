@@ -2542,7 +2542,7 @@
                         "p": "The correct protocol is a three-way split: train on the training set, select models and hyperparameters on a validation set, and touch the test set exactly once at the end. The validation error is then allowed to be optimistic (it paid for the search), while the test error stays an honest estimate to which Part 1 legitimately applies."
                     },
                     {
-                        "p": "If the test set has already been used for selection, the only real fix is a fresh held-out sample. This is exactly why the official USAAIO problems evaluate submissions on a hidden test set contestants cannot access during the competition."
+                        "p": "If the test set has already been used for selection, the only real fix is a fresh held-out sample. This is exactly why the official AIO problems evaluate submissions on a hidden test set contestants cannot access during the competition."
                     }
                 ]
             },
@@ -3908,7 +3908,7 @@
                         "p": "The trained classifier is genuinely better at the task that matters: it catches $80\\%$ of the positives. Accuracy simply cannot see that, because the $10$ false negatives it fixes are dwarfed by the $60$ false positives it introduces, and accuracy weights both equally."
                     },
                     {
-                        "p": "The lesson is to always compare against the majority-class baseline. If your accuracy does not beat it by a meaningful margin, your model has learned nothing useful, and the official USAAIO problems' use of macro-$F_1$ rather than accuracy is precisely to close this loophole."
+                        "p": "The lesson is to always compare against the majority-class baseline. If your accuracy does not beat it by a meaningful margin, your model has learned nothing useful, and the official AIO problems' use of macro-$F_1$ rather than accuracy is precisely to close this loophole."
                     }
                 ]
             },
@@ -4017,7 +4017,7 @@
                 "requirement": "Reasoning is required.",
                 "prompt": [
                     {
-                        "p": "Explain what macro-averaged $F_1$ means for a $C$-class problem, why the official USAAIO problems use it, and how it differs from micro-averaging."
+                        "p": "Explain what macro-averaged $F_1$ means for a $C$-class problem, why the official AIO problems use it, and how it differs from micro-averaging."
                     }
                 ],
                 "answer": [
@@ -5375,5 +5375,5 @@
     }
 ];
 
-  window.USAAIO_THEORY = { problems };
+  window.AIO_THEORY = { problems };
 })();

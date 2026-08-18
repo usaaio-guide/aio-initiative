@@ -17,7 +17,7 @@
         "Choose the right dtype, and explain how floating-point representation causes catastrophic cancellation."
       ],
       "prerequisites": [],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/1_Round_1/1.1-PY1-programming-essentials.md",
       "code": "PY1",
       "number": "1.1"
@@ -41,7 +41,7 @@
       "prerequisites": [
         "programming-essentials"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/1_Round_1/1.2-PY2-pandas-data-cleaning-storing.md",
       "code": "PY2",
       "number": "1.2"
@@ -67,7 +67,7 @@
         "programming-essentials",
         "pandas-data-cleaning-storing"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/1_Round_1/1.3-PY3-plotting-matplotlib-seaborn.md",
       "code": "PY3",
       "number": "1.3"
@@ -92,7 +92,7 @@
       "prerequisites": [
         "programming-essentials"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/1_Round_1/1.4-PY4-colab-markdown-notebooks.md",
       "code": "PY4",
       "number": "1.4"
@@ -118,7 +118,7 @@
         "pandas-data-cleaning-storing",
         "plotting-matplotlib-seaborn"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/1_Round_1/1.5-PY5-scikit-learn-api-ml-pipelines.md",
       "code": "PY5",
       "number": "1.5"
@@ -142,7 +142,7 @@
       "prerequisites": [
         "programming-essentials"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/1_Round_1/1.6-PY6-pytorch-essentials.md",
       "code": "PY6",
       "number": "1.6"
@@ -169,7 +169,7 @@
       "prerequisites": [
         "programming-essentials"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/1_Round_1/1.7-MA1-linear-algebra-i-vectors-matrices-systems-transformations.md",
       "code": "MA1",
       "number": "1.7"
@@ -193,7 +193,7 @@
         "linear-algebra-i-vectors-matrices-systems-transformations",
         "programming-essentials"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/1_Round_1/1.8-MA2-linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory.md",
       "code": "MA2",
       "number": "1.8"
@@ -221,7 +221,7 @@
         "linear-algebra-i-vectors-matrices-systems-transformations",
         "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/1_Round_1/1.9-MA3-calculus-gradients.md",
       "code": "MA3",
       "number": "1.9"
@@ -246,7 +246,7 @@
         "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
         "programming-essentials"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/1_Round_1/1.10-PS1-probability-foundations.md",
       "code": "PS1",
       "number": "1.10"
@@ -275,7 +275,7 @@
         "probability-foundations",
         "programming-essentials"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/1_Round_1/1.11-PS2-expectations-multivariate-distributions.md",
       "code": "PS2",
       "number": "1.11"
@@ -301,7 +301,7 @@
         "probability-foundations",
         "programming-essentials"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/1_Round_1/1.12-PS3-statistics-hypothesis-testing.md",
       "code": "PS3",
       "number": "1.12"
@@ -327,7 +327,7 @@
         "probability-foundations",
         "statistics-hypothesis-testing"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/1_Round_1/1.13-ML1-data-processing-features.md",
       "code": "ML1",
       "number": "1.13"
@@ -357,7 +357,7 @@
         "probability-foundations",
         "statistics-hypothesis-testing"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/1_Round_1/1.14-ML2-supervised-learning-foundations.md",
       "code": "ML2",
       "number": "1.14"
@@ -386,7 +386,7 @@
         "linear-algebra-i-vectors-matrices-systems-transformations",
         "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/1_Round_1/1.15-ML3-kernel-methods-svms.md",
       "code": "ML3",
       "number": "1.15"
@@ -415,7 +415,7 @@
         "probability-foundations",
         "data-processing-features"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/1_Round_1/1.16-ML4-tree-based-models-ensembles.md",
       "code": "ML4",
       "number": "1.16"
@@ -446,7 +446,7 @@
         "probability-foundations",
         "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/1_Round_1/1.17-ML5-clustering.md",
       "code": "ML5",
       "number": "1.17"
@@ -472,7 +472,7 @@
         "probability-foundations",
         "supervised-learning-foundations"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/1_Round_1/1.18-DL1-neural-networks-perceptrons-mlps-activations.md",
       "code": "DL1",
       "number": "1.18"
@@ -501,7 +501,7 @@
         "neural-networks-perceptrons-mlps-activations",
         "statistics-hypothesis-testing"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/1_Round_1/1.19-DL2-neural-network-regularization-dropout-batchnorm.md",
       "code": "DL2",
       "number": "1.19"
@@ -532,7 +532,7 @@
         "data-processing-features",
         "neural-networks-perceptrons-mlps-activations"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/1_Round_1/1.20-DL3-model-training.md",
       "code": "DL3",
       "number": "1.20"
@@ -556,7 +556,7 @@
         "probability-foundations",
         "model-training"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/1_Round_1/1.21-DL4-optimization-adam-sgd.md",
       "code": "DL4",
       "number": "1.21"
@@ -583,7 +583,7 @@
         "programming-essentials",
         "pytorch-essentials"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/1_Round_1/1.22-CV1-convolutional-neural-networks.md",
       "code": "CV1",
       "number": "1.22"
@@ -615,7 +615,7 @@
         "supervised-learning-foundations",
         "optimization-adam-sgd"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/2_Round_2/2.1-MA4-backpropagation-mechanics.md",
       "code": "MA4",
       "number": "2.1"
@@ -643,7 +643,7 @@
         "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
         "supervised-learning-foundations"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/2_Round_2/2.2-MA5-advanced-linear-algebra-projections-svd-low-rank.md",
       "code": "MA5",
       "number": "2.2"
@@ -671,7 +671,7 @@
         "supervised-learning-foundations",
         "statistics-hypothesis-testing"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/2_Round_2/2.3-ML6-model-evaluation.md",
       "code": "ML6",
       "number": "2.3"
@@ -703,7 +703,7 @@
         "probability-foundations",
         "clustering"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/2_Round_2/2.4-ML7-dimensionality-reduction.md",
       "code": "ML7",
       "number": "2.4"
@@ -739,7 +739,7 @@
         "data-processing-features",
         "model-training"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/2_Round_2/2.5-DL5-advanced-optimization.md",
       "code": "DL5",
       "number": "2.5"
@@ -769,7 +769,7 @@
         "programming-essentials",
         "pytorch-essentials"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/2_Round_2/2.6-CV2-computer-vision-classification-augmentation.md",
       "code": "CV2",
       "number": "2.6"
@@ -791,7 +791,7 @@
       "prerequisites": [
         "convolutional-neural-networks"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/2_Round_2/2.7-CV3-semantic-segmentation-unet-masks.md",
       "code": "CV3",
       "number": "2.7"
@@ -822,7 +822,7 @@
         "model-training",
         "supervised-learning-foundations"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/2_Round_2/2.8-CV4-modern-vision-architectures-resnet-efficientnet-transfer.md",
       "code": "CV4",
       "number": "2.8"
@@ -854,7 +854,7 @@
         "neural-network-regularization-dropout-batchnorm",
         "convolutional-neural-networks"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/2_Round_2/2.9-TF1-transformer-fundamentals.md",
       "code": "TF1",
       "number": "2.9"
@@ -883,7 +883,7 @@
         "neural-network-regularization-dropout-batchnorm",
         "convolutional-neural-networks"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/2_Round_2/2.10-TF2-transformer-architectures-bert-mlm.md",
       "code": "TF2",
       "number": "2.10"
@@ -914,7 +914,7 @@
         "neural-network-regularization-dropout-batchnorm",
         "convolutional-neural-networks"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/2_Round_2/2.11-TF3-transformer-architectures-gpt-autoregressive.md",
       "code": "TF3",
       "number": "2.11"
@@ -945,7 +945,7 @@
         "neural-network-regularization-dropout-batchnorm",
         "convolutional-neural-networks"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/2_Round_2/2.12-TF4-transformer-architectures-t5-encoder-decoder.md",
       "code": "TF4",
       "number": "2.12"
@@ -977,7 +977,7 @@
         "modern-vision-architectures-resnet-efficientnet-transfer",
         "transformer-architectures-bert-mlm"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/2_Round_2/2.14-RP2-contrastive-learning.md",
       "code": "RP2",
       "number": "2.14"
@@ -1005,7 +1005,7 @@
         "supervised-learning-foundations",
         "contrastive-learning"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/3_Camp/3.1-PS4-information-theory-core.md",
       "code": "PS4",
       "number": "3.1"
@@ -1030,7 +1030,7 @@
         "model-evaluation",
         "neural-network-regularization-dropout-batchnorm"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/3_Camp/3.2-CV5-object-detection-fpn-yolo.md",
       "code": "CV5",
       "number": "3.2"
@@ -1054,7 +1054,7 @@
         "transformer-fundamentals",
         "convolutional-neural-networks"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/3_Camp/3.3-CV6-vision-transformers-vit-attention.md",
       "code": "CV6",
       "number": "3.3"
@@ -1086,7 +1086,7 @@
         "information-theory-core",
         "transformer-architectures-bert-mlm"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/3_Camp/3.4-NL1-natural-language-processing-tokenization-embeddings.md",
       "code": "NL1",
       "number": "3.4"
@@ -1122,7 +1122,7 @@
         "modern-vision-architectures-resnet-efficientnet-transfer",
         "contrastive-learning"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/3_Camp/3.5-NL2-sequence-models-transfer-learning.md",
       "code": "NL2",
       "number": "3.5"
@@ -1152,7 +1152,7 @@
         "contrastive-learning",
         "transformer-architectures-gpt-autoregressive"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/3_Camp/3.6-TF5-rag-retrieval-embeddings.md",
       "code": "TF5",
       "number": "3.6"
@@ -1175,7 +1175,7 @@
         "transformer-fundamentals",
         "linear-algebra-i-vectors-matrices-systems-transformations"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/3_Camp/3.7-TF6-relative-position-rope-positional-methods.md",
       "code": "TF6",
       "number": "3.7"
@@ -1209,7 +1209,7 @@
         "modern-vision-architectures-resnet-efficientnet-transfer",
         "sequence-models-transfer-learning"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/3_Camp/3.8-TF7-cross-attention-multimodal-attention.md",
       "code": "TF7",
       "number": "3.8"
@@ -1241,7 +1241,7 @@
         "information-theory-core",
         "computer-vision-classification-augmentation"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/3_Camp/2.13-RP1-representation-learning-autoencoders-vaes-latent-spaces.md",
       "code": "RP1",
       "number": "2.13"
@@ -1273,7 +1273,7 @@
         "probability-foundations",
         "model-evaluation"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/3_Camp/3.10-RP3-vae-encoder-decoder-generation.md",
       "code": "RP3",
       "number": "3.10"
@@ -1306,7 +1306,7 @@
         "contrastive-learning",
         "model-evaluation"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/3_Camp/3.9-RP4-autoregressive-generative-models.md",
       "code": "RP4",
       "number": "3.9"
@@ -1340,7 +1340,7 @@
         "model-evaluation",
         "supervised-learning-foundations"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/3_Camp/3.11-GM1-generative-adversarial-networks.md",
       "code": "GM1",
       "number": "3.11"
@@ -1371,7 +1371,7 @@
         "semantic-segmentation-unet-masks",
         "modern-vision-architectures-resnet-efficientnet-transfer"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/3_Camp/3.12-GM2-diffusion-models.md",
       "code": "GM2",
       "number": "3.12"
@@ -1402,7 +1402,7 @@
         "advanced-optimization",
         "convolutional-neural-networks"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/3_Camp/3.13-XT1-physics-informed-neural-networks.md",
       "code": "XT1",
       "number": "3.13"
@@ -1436,7 +1436,7 @@
         "contrastive-learning",
         "transformer-architectures-bert-mlm"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/4_Advanced/4.1-PS5-applied-information-theory.md",
       "code": "PS5",
       "number": "4.1"
@@ -1466,7 +1466,7 @@
         "transformer-architectures-bert-mlm",
         "programming-essentials"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/4_Advanced/4.2-TF8-gqa-mla-attention-complexity.md",
       "code": "TF8",
       "number": "4.2"
@@ -1499,7 +1499,7 @@
         "advanced-linear-algebra-projections-svd-low-rank",
         "sequence-models-transfer-learning"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/4_Advanced/4.3-TF9-efficient-attention-long-context.md",
       "code": "TF9",
       "number": "4.3"
@@ -1532,7 +1532,7 @@
         "diffusion-models",
         "vae-encoder-decoder-generation"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/4_Advanced/4.4-RP5-multimodal-learning.md",
       "code": "RP5",
       "number": "4.4"
@@ -1566,7 +1566,7 @@
         "sequence-models-transfer-learning",
         "information-theory-core"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/4_Advanced/4.5-RF1-reinforcement-learning.md",
       "code": "RF1",
       "number": "4.5"
@@ -1598,12 +1598,12 @@
         "advanced-linear-algebra-projections-svd-low-rank",
         "neural-networks-perceptrons-mlps-activations"
       ],
-      "author": "USAAIO Guide Team",
+      "author": "AIO Guide Team",
       "file": "content/4_Advanced/4.6-XT2-graph-neural-networks.md",
       "code": "XT2",
       "number": "4.6"
     }
   ];
 
-  window.USAAIO_CONTENT = { modules };
+  window.AIO_CONTENT = { modules };
 })();

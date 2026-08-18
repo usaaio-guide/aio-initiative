@@ -492,7 +492,7 @@
           "title": "Overview",
           "blocks": [
             {
-              "p": "USAAIO submissions are notebooks. The grader runs them top to bottom and reads them like a report, so the notebook is both the program and the write-up. That makes two skills load-bearing: manipulating tabular data without hand-written loops, and producing figures and prose that make your reasoning legible."
+              "p": "AIO submissions are notebooks. The grader runs them top to bottom and reads them like a report, so the notebook is both the program and the write-up. That makes two skills load-bearing: manipulating tabular data without hand-written loops, and producing figures and prose that make your reasoning legible."
             },
             {
               "p": "pandas is the tool for the first. Its core object is the `DataFrame`: a dict of aligned, named, typed columns sharing a row index. Almost every pandas bug traces back to *alignment* — operations line up on the index, not on position — so the index deserves as much attention as the values."
@@ -1380,7 +1380,7 @@
           "title": "Overview",
           "blocks": [
             {
-              "p": "In USAAIO-style work, the notebook is both the program and the report. The code must run, but the reasoning must also be legible. A grader should be able to restart the runtime, run all cells, and understand why each modelling choice was made."
+              "p": "In AIO-style work, the notebook is both the program and the report. The code must run, but the reasoning must also be legible. A grader should be able to restart the runtime, run all cells, and understand why each modelling choice was made."
             },
             {
               "p": "Most notebook failures are not deep machine-learning failures. They are hidden-state failures: a variable exists only because an old cell was run, a file path only works on one computer, a random split changed after the answer was written, or a Markdown explanation describes an earlier version of the code. This module is about preventing those failures."
@@ -50882,5 +50882,5 @@
     }
   };
 
-  window.USAAIO_LESSONS = { lessons };
+  window.AIO_LESSONS = { lessons };
 })();

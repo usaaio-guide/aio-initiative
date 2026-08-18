@@ -64,11 +64,11 @@ function validateBlocks(blocks, where) {
   });
 }
 
-const content = loadBrowserGlobal("content/catalog.js", "USAAIO_CONTENT");
-const ordering = loadBrowserGlobal("content/ordering.js", "USAAIO_ORDERING");
-const lessons = loadBrowserGlobal("content/lessons.js", "USAAIO_LESSONS");
-const problemData = loadBrowserGlobal("content/problems.js", "USAAIO_PROBLEMS");
-const theoryData = loadBrowserGlobal("content/theory.js", "USAAIO_THEORY");
+const content = loadBrowserGlobal("content/catalog.js", "AIO_CONTENT");
+const ordering = loadBrowserGlobal("content/ordering.js", "AIO_ORDERING");
+const lessons = loadBrowserGlobal("content/lessons.js", "AIO_LESSONS");
+const problemData = loadBrowserGlobal("content/problems.js", "AIO_PROBLEMS");
+const theoryData = loadBrowserGlobal("content/theory.js", "AIO_THEORY");
 
 const errors = [];
 const moduleIds = new Set();

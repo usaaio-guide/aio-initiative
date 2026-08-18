@@ -49,20 +49,20 @@
     },
     {
       date: "Jun 2027",
-      title: "USAAIO camp",
+      title: "AIO camp",
       body: "Selection camp focuses on stronger theory, implementation speed, and team-level readiness.",
     },
   ];
 
   const checklistItems = [
-    "Confirm registration, eligibility, rules, and proctoring on the official USAAIO site.",
+    "Confirm registration, eligibility, rules, and proctoring on the official AIO site.",
     "Prepare a clean Google Colab workflow with markdown math and reproducible code cells.",
     "Practice at least one full Round 1 under timed, quiet, proctored-like conditions.",
     "Make a one-page shape/debug checklist for NumPy and PyTorch tensor work.",
     "Review every past problem twice: once for correctness, once for explanation quality.",
   ];
 
-  window.USAAIO_SITE_DATA = {
+  window.AIO_SITE_DATA = {
     resources,
     seasonPhases,
     checklistItems,

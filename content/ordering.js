@@ -69,7 +69,7 @@
     },
     "round2": {
       "label": "Round 2",
-      "seoTitle": "Round 2 for USAAIO",
+      "seoTitle": "Round 2 for AIO",
       "description": "Backpropagation, advanced linear algebra, evaluation, vision, transformers, and representation learning for Round 2.",
       "path": "content/2_Round_2",
       "route": "round2/",
@@ -127,7 +127,7 @@
     },
     "camp": {
       "label": "Camp",
-      "seoTitle": "USAAIO Camp Preparation",
+      "seoTitle": "AIO Camp Preparation",
       "description": "Information theory, modern vision, NLP, attention variants, representation learning, generative models, and extra topics.",
       "path": "content/3_Camp",
       "route": "camp/",
@@ -192,7 +192,7 @@
     },
     "advanced": {
       "label": "Advanced",
-      "seoTitle": "Advanced USAAIO Topics",
+      "seoTitle": "Advanced AIO Topics",
       "description": "Extension topics including applied information theory, efficient attention, multimodal learning, RL, and graphs.",
       "path": "content/4_Advanced",
       "route": "advanced/",
@@ -250,7 +250,7 @@
     });
   });
 
-  window.USAAIO_ORDERING = {
+  window.AIO_ORDERING = {
     sections: sectionIds,
     sectionOrdering: SECTION_ORDERING,
     moduleIdToSectionMap,

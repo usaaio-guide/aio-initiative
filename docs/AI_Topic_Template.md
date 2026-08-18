@@ -1,4 +1,4 @@
-# USAAIO Guide Topic Template
+# AIO Guide Topic Template
 
 Use this template when adding a module under `content/`.
 
@@ -81,7 +81,7 @@ The full solution.
       "uniqueId": "source-topic-number",
       "name": "Problem Name",
       "url": "https://example.com",
-      "source": "USAAIO",
+      "source": "AIO",
       "difficulty": "Normal",
       "isStarred": false,
       "tags": ["Topic", "Skill"],

@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve USAAIO Guide.
+Thanks for helping improve AIO Guide.
 
 ## Add a Module
 
@@ -16,5 +16,5 @@ Thanks for helping improve USAAIO Guide.
 - Write for middle and high school students.
 - Connect math, implementation, and contest explanation.
 - Prefer small examples students can verify by hand.
-- Link to official USAAIO pages for rules, dates, syllabus, and past problems.
+- Link to official AIO pages for rules, dates, syllabus, and past problems.
 - Keep unofficial guidance clearly separate from official competition facts.

@@ -32,7 +32,7 @@ const STAGES = [
     "dir": "content/2_Round_2",
     "route": "round2/",
     "level": "Core",
-    "seoTitle": "Round 2 for USAAIO",
+    "seoTitle": "Round 2 for AIO",
     "description": "Backpropagation, advanced linear algebra, evaluation, vision, transformers, and representation learning for Round 2."
   },
   {
@@ -41,7 +41,7 @@ const STAGES = [
     "dir": "content/3_Camp",
     "route": "camp/",
     "level": "Advanced",
-    "seoTitle": "USAAIO Camp Preparation",
+    "seoTitle": "AIO Camp Preparation",
     "description": "Information theory, modern vision, NLP, attention variants, representation learning, generative models, and extra topics."
   },
   {
@@ -50,7 +50,7 @@ const STAGES = [
     "dir": "content/4_Advanced",
     "route": "advanced/",
     "level": "Advanced",
-    "seoTitle": "Advanced USAAIO Topics",
+    "seoTitle": "Advanced AIO Topics",
     "description": "Extension topics including applied information theory, efficient attention, multimodal learning, RL, and graphs."
   }
 ];
@@ -577,7 +577,7 @@ function parseModule(stage, filename, context) {
       summary,
       outcomes,
       prerequisites,
-      author: "USAAIO Guide Team",
+      author: "AIO Guide Team",
       file: `${stage.dir}/${filename}`,
       code,
       number,
@@ -678,7 +678,7 @@ function build() {
     });
   });
 
-  window.USAAIO_ORDERING = {
+  window.AIO_ORDERING = {
     sections: sectionIds,
     sectionOrdering: SECTION_ORDERING,
     moduleIdToSectionMap,
@@ -696,7 +696,7 @@ function build() {
     path.join(repoRoot, "content/catalog.js"),
     banner(`  const modules = ${JSON.stringify(orderedModules, null, 2).replace(/^/gm, "  ").trim()};
 
-  window.USAAIO_CONTENT = { modules };`),
+  window.AIO_CONTENT = { modules };`),
   );
 
   const orderedLessons = {};
@@ -708,7 +708,7 @@ function build() {
     path.join(repoRoot, "content/lessons.js"),
     banner(`  const lessons = ${JSON.stringify(orderedLessons, null, 2).replace(/^/gm, "  ").trim()};
 
-  window.USAAIO_LESSONS = { lessons };`),
+  window.AIO_LESSONS = { lessons };`),
   );
 
   const blockCount = Object.values(lessons).reduce(
