@@ -1,6 +1,6 @@
 /*
  * Theory problem reader. Renders one multi-part problem from
- * window.AIO_THEORY in the layout the official AIO papers use, gives each
+ * window.AIO_THEORY in the layout the official USAAIO papers use, gives each
  * part its own reveal-answer button, and exports the whole problem as an
  * .ipynb whose text cells follow the official submission convention
  * ("Each part's name/number must appear in a text cell in bold section format").
@@ -189,7 +189,7 @@
       </div>
       <div class="theory-parts">${problem.parts.map(renderPart).join("")}</div>
       <p class="theory-footnote">
-        Formatted after the official AIO papers: every part carries its own point value and grading
+        Formatted after the official USAAIO papers: every part carries its own point value and grading
         instruction. Working the derivations on paper before revealing an answer is the point —
         <a href="https://www.usaaio.org/past-problems" target="_blank" rel="noreferrer">compare with the real past problems</a>.
       </p>
@@ -321,7 +321,7 @@
         [
           `# ${problem.title}`,
           `**Theory problem** · ${problem.difficulty}${module ? ` · ${module.title}` : ""} · ${problem.parts.length} parts`,
-          "Answer each part in the cell that follows its heading. Following the official AIO submission format, every part's number appears in a text cell in bold section format, for example `# **Part 1**`.",
+          "Answer each part in the cell that follows its heading. Following the official USAAIO submission format, every part's number appears in a text cell in bold section format, for example `# **Part 1**`.",
           "Worked solutions are on the problem page, revealable one part at a time.",
           ...(problem.overview || []),
           ...blocksToMarkdown(problem.setup),

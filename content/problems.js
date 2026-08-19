@@ -900,7 +900,7 @@
             "id": "theory-vectors-norms-projections",
             "moduleId": "linear-algebra-i-vectors-matrices-systems-transformations",
             "title": "Vectors, Norms, and Orthogonal Projection",
-            "source": "AIO-style",
+            "source": "USAAIO-style",
             "difficulty": "Easy",
             "url": "/theory/?id=theory-vectors-norms-projections",
             "tags": [
@@ -916,7 +916,7 @@
             "id": "theory-matrix-linear-maps",
             "moduleId": "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
             "title": "Matrices as Linear Maps, Rank, and Outer-Product Decomposition",
-            "source": "AIO-style",
+            "source": "USAAIO-style",
             "difficulty": "Medium",
             "url": "/theory/?id=theory-matrix-linear-maps",
             "tags": [
@@ -932,7 +932,7 @@
             "id": "theory-eigen-spectral",
             "moduleId": "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
             "title": "Eigenvalues, Eigenvectors, and the Spectral Theorem",
-            "source": "AIO-style",
+            "source": "USAAIO-style",
             "difficulty": "Medium",
             "url": "/theory/?id=theory-eigen-spectral",
             "tags": [
@@ -947,7 +947,7 @@
             "id": "theory-svd-lowrank",
             "moduleId": "advanced-linear-algebra-projections-svd-low-rank",
             "title": "SVD, the Frobenius Norm, and Optimal Low-Rank Approximation",
-            "source": "AIO-style",
+            "source": "USAAIO-style",
             "difficulty": "Hard",
             "url": "/theory/?id=theory-svd-lowrank",
             "tags": [
@@ -963,7 +963,7 @@
             "id": "theory-matrix-calculus-gradients",
             "moduleId": "backpropagation-mechanics",
             "title": "Matrix Calculus: Derivatives, Gradients, and Hessians",
-            "source": "AIO-style",
+            "source": "USAAIO-style",
             "difficulty": "Medium",
             "url": "/theory/?id=theory-matrix-calculus-gradients",
             "tags": [
@@ -979,7 +979,7 @@
             "id": "theory-chain-rule-activations",
             "moduleId": "calculus-gradients",
             "title": "The Chain Rule, Softmax, and Cross-Entropy",
-            "source": "AIO-style",
+            "source": "USAAIO-style",
             "difficulty": "Medium",
             "url": "/theory/?id=theory-chain-rule-activations",
             "tags": [
@@ -995,7 +995,7 @@
             "id": "theory-probability-bayes",
             "moduleId": "probability-foundations",
             "title": "Bayes' Rule, Conditional Independence, and Naive Bayes",
-            "source": "AIO-style",
+            "source": "USAAIO-style",
             "difficulty": "Easy",
             "url": "/theory/?id=theory-probability-bayes",
             "tags": [
@@ -1010,7 +1010,7 @@
             "id": "theory-expectation-mle",
             "moduleId": "expectations-multivariate-distributions",
             "title": "Expectation, Variance, and Maximum Likelihood",
-            "source": "AIO-style",
+            "source": "USAAIO-style",
             "difficulty": "Medium",
             "url": "/theory/?id=theory-expectation-mle",
             "tags": [
@@ -1026,7 +1026,7 @@
             "id": "theory-hoeffding-generalization",
             "moduleId": "applied-information-theory",
             "title": "Hoeffding's Inequality and Generalization",
-            "source": "AIO-style",
+            "source": "USAAIO-style",
             "difficulty": "Hard",
             "url": "/theory/?id=theory-hoeffding-generalization",
             "tags": [
@@ -1042,7 +1042,7 @@
             "id": "theory-convexity-gradient-descent",
             "moduleId": "advanced-optimization",
             "title": "Convexity, Gradient Descent, and Step Sizes",
-            "source": "AIO-style",
+            "source": "USAAIO-style",
             "difficulty": "Medium",
             "url": "/theory/?id=theory-convexity-gradient-descent",
             "tags": [
@@ -1057,7 +1057,7 @@
             "id": "theory-linear-regression-ols",
             "moduleId": "supervised-learning-foundations",
             "title": "Linear Regression: Normal Equations and Geometry",
-            "source": "AIO-style",
+            "source": "USAAIO-style",
             "difficulty": "Easy",
             "url": "/theory/?id=theory-linear-regression-ols",
             "tags": [
@@ -1073,7 +1073,7 @@
             "id": "theory-regularization-ridge-lasso",
             "moduleId": "supervised-learning-foundations",
             "title": "Ridge, Lasso, and Where Sparsity Comes From",
-            "source": "AIO-style",
+            "source": "USAAIO-style",
             "difficulty": "Hard",
             "url": "/theory/?id=theory-regularization-ridge-lasso",
             "tags": [
@@ -1089,7 +1089,7 @@
             "id": "theory-logistic-regression-crossentropy",
             "moduleId": "supervised-learning-foundations",
             "title": "Logistic Regression, Log-Odds, and Convexity",
-            "source": "AIO-style",
+            "source": "USAAIO-style",
             "difficulty": "Medium",
             "url": "/theory/?id=theory-logistic-regression-crossentropy",
             "tags": [
@@ -1105,7 +1105,7 @@
             "id": "theory-bias-variance-cv",
             "moduleId": "supervised-learning-foundations",
             "title": "The Bias-Variance Decomposition and Cross-Validation",
-            "source": "AIO-style",
+            "source": "USAAIO-style",
             "difficulty": "Medium",
             "url": "/theory/?id=theory-bias-variance-cv",
             "tags": [
@@ -1120,7 +1120,7 @@
             "id": "theory-classification-metrics",
             "moduleId": "model-evaluation",
             "title": "Confusion Matrices, Precision, Recall, and F1",
-            "source": "AIO-style",
+            "source": "USAAIO-style",
             "difficulty": "Easy",
             "url": "/theory/?id=theory-classification-metrics",
             "tags": [
@@ -1136,7 +1136,7 @@
             "id": "theory-knn-curse",
             "moduleId": "supervised-learning-foundations",
             "title": "k-Nearest Neighbors and the Curse of Dimensionality",
-            "source": "AIO-style",
+            "source": "USAAIO-style",
             "difficulty": "Medium",
             "url": "/theory/?id=theory-knn-curse",
             "tags": [
@@ -1152,7 +1152,7 @@
             "id": "theory-decision-trees-entropy",
             "moduleId": "tree-based-models-ensembles",
             "title": "Entropy, Information Gain, and Decision Trees",
-            "source": "AIO-style",
+            "source": "USAAIO-style",
             "difficulty": "Medium",
             "url": "/theory/?id=theory-decision-trees-entropy",
             "tags": [
@@ -1168,7 +1168,7 @@
             "id": "theory-kmeans-lloyd",
             "moduleId": "clustering",
             "title": "k-Means, Lloyd's Algorithm, and Why It Converges",
-            "source": "AIO-style",
+            "source": "USAAIO-style",
             "difficulty": "Medium",
             "url": "/theory/?id=theory-kmeans-lloyd",
             "tags": [
@@ -1184,7 +1184,7 @@
             "id": "theory-pca-variance",
             "moduleId": "dimensionality-reduction",
             "title": "PCA from Variance Maximization",
-            "source": "AIO-style",
+            "source": "USAAIO-style",
             "difficulty": "Hard",
             "url": "/theory/?id=theory-pca-variance",
             "tags": [
@@ -1200,7 +1200,7 @@
             "id": "theory-mlp-backprop-init",
             "moduleId": "neural-networks-perceptrons-mlps-activations",
             "title": "MLPs: Parameter Counting, Backpropagation, and Initialization",
-            "source": "AIO-style",
+            "source": "USAAIO-style",
             "difficulty": "Hard",
             "url": "/theory/?id=theory-mlp-backprop-init",
             "tags": [

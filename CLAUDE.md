@@ -70,7 +70,7 @@ Hand-maintained alongside them:
 Every entry in `content/problems.js` carries exactly one type tag, `"Coding"` or `"Theory"` (the validator enforces this, since the Type filter on `problems/` and the badge on each card both depend on it).
 
 - **Coding** problems are the 56 auto-graded notebooks. `url` is `/editor/?nb=<id>`, backed by `notebooks/<id>.ipynb`.
-- **Theory** problems are multi-part written problems in the format of the official AIO papers. `url` is `/theory/?id=<id>`, backed by an entry in **`content/theory.js`**.
+- **Theory** problems are multi-part written problems in the format of the official USAAIO papers. `url` is `/theory/?id=<id>`, backed by an entry in **`content/theory.js`**.
 
 `content/theory.js` (`window.AIO_THEORY`) holds each problem's `overview`, `setup`, and `parts[]`. A part has `id`, `kind` (`derivation` / `computation` / `mcq` / `explanation` / `coding`), a `requirement` string (the official grading instruction, e.g. "Reasoning is required."), and `prompt`/`answer` arrays of content blocks — see the schema comment at the top of the file. Inline math uses `$...$`; display math is a `{ tex }` block.
 
@@ -96,4 +96,4 @@ Pure functions that take data + app state and return HTML strings (no templating
 
 - Write for middle and high school students; connect math, implementation, and contest explanation.
 - Prefer small worked examples students can verify by hand.
-- Keep unofficial guidance clearly separate from official AIO facts/links (rules, dates, syllabus, past problems should link to usaaio.org).
+- Keep unofficial guidance clearly separate from official USAAIO facts/links (rules, dates, syllabus, past problems should link to usaaio.org).

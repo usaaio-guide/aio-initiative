@@ -134,6 +134,7 @@
           ${SHOW_PLANNER ? navLink("planner/", "Planner", "planner") : ""}
         </div>
       </details>
+      ${navLink("about/", "About", "about")}
       ${navLink("contact/", "Contact Us", "contact")}
       ${navLink("search/", "Search", "search")}
     `;

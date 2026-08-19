@@ -81,7 +81,7 @@ The full solution.
       "uniqueId": "source-topic-number",
       "name": "Problem Name",
       "url": "https://example.com",
-      "source": "AIO",
+      "source": "USAAIO",
       "difficulty": "Normal",
       "isStarred": false,
       "tags": ["Topic", "Skill"],
