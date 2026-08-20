@@ -110,6 +110,7 @@ See `docs/Project_Structure.md` for more detail.
 - Timed local contest arena with recent attempts.
 - Scratchpad notes saved in browser storage.
 - Contributor templates and no-dependency content validation.
+- Login System for Users to save progress. 
 
 ## Source Notes 
 
