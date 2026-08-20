@@ -1,6 +1,6 @@
 # AIO Guide
 
-A content-first USA AI Olympiad preparation guide for middle and high school students.
+A content-first USA AI Olympiad preparation guide for middle and high school students. 
 
 The site is intentionally structured like a lightweight guide repo: route pages live at the top level, content lives in `content/`, UI code lives in `src/`, static media lives in `public/`, contributor docs live in `docs/`, and validation scripts live in `scripts/`.
 
