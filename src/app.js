@@ -102,6 +102,16 @@
     return `<a class="${active}" href="${localPath(path)}">${label}</a>`;
   }
 
+  function navSearchLink() {
+    const active = page === "search" ? "active" : "";
+    return `
+      <a class="nav-search ${active}" href="${localPath("search/")}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.35-4.35M10.8 18a7.2 7.2 0 1 1 0-14.4 7.2 7.2 0 0 1 0 14.4Z" /></svg>
+        <span>Search</span>
+      </a>
+    `;
+  }
+
   // Feature flags: the Dashboard and Planner are hidden from the site for now.
   // Their routes, renderers, and saved state are all still in place — flip a
   // flag back to true to restore the nav entry. Both pages still render if you
@@ -140,7 +150,8 @@
       </details>
       ${navLink("about/", "About", "about")}
       ${navLink("contact/", "Contact Us", "contact")}
-      ${navLink("search/", "Search", "search")}
+      <span class="nav-divider" aria-hidden="true"></span>
+      ${navSearchLink()}
       <span class="nav-auth" id="authNavSlot">
         <button class="nav-login-button" type="button" data-auth-open>Login</button>
       </span>

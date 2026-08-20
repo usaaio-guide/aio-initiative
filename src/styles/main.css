@@ -222,7 +222,7 @@ textarea {
   margin: 0 auto;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 1.5rem;
 }
 
@@ -259,12 +259,16 @@ textarea {
 .nav-links {
   display: flex;
   align-items: center;
+  flex: 1;
   gap: var(--space-1);
 }
 
 .nav-links a,
 .nav-menu summary,
 .nav-login-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
   text-decoration: none;
   color: var(--muted);
   font-weight: 600;
@@ -296,6 +300,23 @@ textarea {
 .nav-auth {
   display: inline-flex;
   align-items: center;
+}
+
+.nav-divider {
+  width: 1px;
+  height: 1.6rem;
+  margin-left: auto;
+  background: var(--line);
+}
+
+.nav-search svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .nav-login-button {
@@ -4513,6 +4534,10 @@ details p {
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-md);
     padding: 0.5rem;
+  }
+
+  .nav-divider {
+    display: none;
   }
 
   .nav-links.open {
