@@ -13,6 +13,10 @@
   const root = document.body.dataset.root || "";
   const sectionId = document.body.dataset.section || "";
   const params = new URLSearchParams(window.location.search);
+  const SUPABASE_URL = "https://tjrkhyvfrqeuasmgaerg.supabase.co";
+  const SUPABASE_ANON_KEY =
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRqcmtoeXZmcnFldWFzbWdhZXJnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyMzgxMDcsImV4cCI6MjEwMjgxNDEwN30._RPC-2UkJsDS70Sc-nWsVjhalShLHgH7qjrz-PnUvnI";
+  const SUPABASE_CDN = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
 
   const state = {
     filter: sectionId || "all",
@@ -137,7 +141,168 @@
       ${navLink("about/", "About", "about")}
       ${navLink("contact/", "Contact Us", "contact")}
       ${navLink("search/", "Search", "search")}
+      <span class="nav-auth" id="authNavSlot">
+        <button class="nav-login-button" type="button" data-auth-open>Login</button>
+      </span>
     `;
+  }
+
+  function loadSupabaseClient() {
+    if (window.supabase && window.supabase.createClient) return Promise.resolve(window.supabase);
+    if (window.AIO_SUPABASE_LOADING) return window.AIO_SUPABASE_LOADING;
+    window.AIO_SUPABASE_LOADING = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = SUPABASE_CDN;
+      script.async = true;
+      script.onload = () => {
+        if (window.supabase && window.supabase.createClient) resolve(window.supabase);
+        else reject(new Error("Supabase client did not load."));
+      };
+      script.onerror = () => reject(new Error("Could not load Supabase client."));
+      document.head.appendChild(script);
+    });
+    return window.AIO_SUPABASE_LOADING;
+  }
+
+  function authRedirectUrl() {
+    return new URL(root || "./", window.location.href).href;
+  }
+
+  function displayUser(user) {
+    if (!user) return "";
+    return (
+      user.user_metadata?.user_name ||
+      user.user_metadata?.preferred_username ||
+      user.user_metadata?.full_name ||
+      user.email ||
+      "Signed in"
+    );
+  }
+
+  function escapeHtml(value) {
+    return String(value || "").replace(/[&<>"']/g, (char) => {
+      const entities = {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;",
+      };
+      return entities[char];
+    });
+  }
+
+  function updateAuthUi(session, statusText) {
+    const user = session && session.user;
+    window.AIO_AUTH_SESSION = session || null;
+    const navSlot = document.querySelector("#authNavSlot");
+    if (navSlot) {
+      const userLabel = escapeHtml(displayUser(user));
+      navSlot.innerHTML = user
+        ? `<span class="nav-user"><span title="${userLabel}">${userLabel}</span><button type="button" data-auth-logout>Logout</button></span>`
+        : `<button class="nav-login-button" type="button" data-auth-open>Login</button>`;
+    }
+
+    document.querySelectorAll("[data-auth-when='signed-out']").forEach((item) => {
+      item.hidden = Boolean(user);
+    });
+    document.querySelectorAll("[data-auth-when='signed-in']").forEach((item) => {
+      item.hidden = !user;
+    });
+    document.querySelectorAll("[data-auth-user]").forEach((item) => {
+      item.textContent = displayUser(user);
+    });
+    document.querySelectorAll("[data-auth-status]").forEach((item) => {
+      item.textContent = statusText || (user ? "You are signed in." : "You are signed out.");
+    });
+  }
+
+  async function getAuthClient() {
+    if (window.AIO_AUTH) return window.AIO_AUTH;
+    const supabaseLib = await loadSupabaseClient();
+    window.AIO_AUTH = supabaseLib.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+      },
+    });
+    return window.AIO_AUTH;
+  }
+
+  function ensureAuthModal() {
+    if (document.querySelector("#authModal")) return;
+    const modal = document.createElement("section");
+    modal.className = "auth-modal";
+    modal.id = "authModal";
+    modal.hidden = true;
+    modal.setAttribute("aria-labelledby", "auth-modal-title");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("role", "dialog");
+    modal.innerHTML = `
+      <div class="auth-modal-backdrop" data-auth-close></div>
+      <div class="auth-modal-card">
+        <button class="auth-modal-close" type="button" data-auth-close aria-label="Close sign in">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+        <div class="auth-modal-copy">
+          <h2 id="auth-modal-title">Sign In</h2>
+          <p>
+            Signing in lets you connect your AIO Guide account. For now, GitHub login verifies who you are; synced progress can come next.
+          </p>
+        </div>
+        <div class="auth-modal-actions" data-auth-when="signed-out">
+          <button class="auth-provider-button" type="button" data-auth-login>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.69c-2.78.61-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.04 1.53 1.04.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.56 9.56 0 0 1 12 5.84c.85 0 1.7.11 2.5.33 1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z" />
+            </svg>
+            Continue with GitHub
+          </button>
+        </div>
+        <div class="auth-modal-signed-in" data-auth-when="signed-in" hidden>
+          <p>Signed in as <strong data-auth-user></strong>.</p>
+          <button class="button button-secondary dark-text" type="button" data-auth-logout>Log out</button>
+        </div>
+        <p class="auth-status" data-auth-status>Checking sign-in status...</p>
+      </div>
+    `;
+    document.body.appendChild(modal);
+  }
+
+  function openAuthModal() {
+    ensureAuthModal();
+    const modal = document.querySelector("#authModal");
+    if (!modal) return;
+    modal.hidden = false;
+    document.body.classList.add("auth-modal-open");
+    const firstAction = modal.querySelector("[data-auth-login], [data-auth-logout], [data-auth-close]");
+    if (firstAction) firstAction.focus();
+  }
+
+  function closeAuthModal() {
+    const modal = document.querySelector("#authModal");
+    if (!modal) return;
+    modal.hidden = true;
+    document.body.classList.remove("auth-modal-open");
+  }
+
+  async function initAuth() {
+    if (!document.querySelector("#authNavSlot, [data-auth-login], [data-auth-logout], [data-auth-status]")) return;
+    ensureAuthModal();
+    updateAuthUi(null, "Checking sign-in status...");
+    try {
+      const client = await getAuthClient();
+      const { data, error } = await client.auth.getSession();
+      if (error) throw error;
+      window.AIO_AUTH_READY = true;
+      updateAuthUi(data.session, data.session ? "You are signed in." : "You are signed out.");
+      client.auth.onAuthStateChange((_event, session) => {
+        window.AIO_AUTH_READY = true;
+        updateAuthUi(session, session ? "You are signed in." : "You are signed out.");
+      });
+    } catch (error) {
+      updateAuthUi(null, "Could not load login. Check your connection and Supabase settings.");
+    }
   }
 
   function openModule(moduleId) {
@@ -627,6 +792,7 @@
 
   function renderAll() {
     renderTopNav();
+    if (window.AIO_AUTH_READY) updateAuthUi(window.AIO_AUTH_SESSION);
     renderStatic();
     renderFilters();
     renderDashboard();
@@ -665,6 +831,61 @@
   }
 
   document.addEventListener("click", (event) => {
+    const authOpen = event.target.closest("[data-auth-open]");
+    if (authOpen) {
+      event.preventDefault();
+      openAuthModal();
+      if (els.navLinks?.classList.contains("open")) {
+        els.navLinks.classList.remove("open");
+        els.navToggle?.setAttribute("aria-expanded", "false");
+      }
+      return;
+    }
+
+    const authClose = event.target.closest("[data-auth-close]");
+    if (authClose) {
+      event.preventDefault();
+      closeAuthModal();
+      return;
+    }
+
+    const authLogin = event.target.closest("[data-auth-login]");
+    if (authLogin) {
+      event.preventDefault();
+      updateAuthUi(null, "Opening GitHub sign-in...");
+      getAuthClient()
+        .then((client) =>
+          client.auth.signInWithOAuth({
+            provider: "github",
+            options: {
+              redirectTo: authRedirectUrl(),
+            },
+          }),
+        )
+        .then(({ error }) => {
+          if (error) updateAuthUi(null, `Login failed: ${error.message}`);
+        })
+        .catch(() => updateAuthUi(null, "Login failed. Check your connection and Supabase settings."));
+      return;
+    }
+
+    const authLogout = event.target.closest("[data-auth-logout]");
+    if (authLogout) {
+      event.preventDefault();
+      updateAuthUi(null, "Signing out...");
+      getAuthClient()
+        .then((client) => client.auth.signOut())
+        .then(({ error }) => {
+          if (error) updateAuthUi(null, `Logout failed: ${error.message}`);
+          else {
+            updateAuthUi(null, "You are signed out.");
+            closeAuthModal();
+          }
+        })
+        .catch(() => updateAuthUi(null, "Logout failed. Check your connection and Supabase settings."));
+      return;
+    }
+
     const readerNavToggle = event.target.closest("[data-reader-nav]");
     if (readerNavToggle && els.moduleReader) {
       const collapsed = els.moduleReader.classList.toggle("nav-collapsed");
@@ -833,6 +1054,10 @@
       return;
     }
 
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeAuthModal();
   });
 
   document.addEventListener("change", (event) => {
@@ -1179,6 +1404,7 @@
   }
 
   renderAll();
+  initAuth();
   initHeroCanvas();
   initScrollReveal();
 })();

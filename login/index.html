@@ -2,16 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <!-- Redirect stub for the removed sign-in route. This used to forward to
-         ../dashboard/, but the Dashboard is hidden for now (see SHOW_DASHBOARD
-         in src/app.js), so it forwards to the site root instead. -->
-    <meta http-equiv="refresh" content="0; url=../" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Moved | AIO Guide</title>
-    <link rel="canonical" href="../" />
+    <title>Login | AIO Guide</title>
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content="0; url=../" />
+    <script>
+      window.location.replace("../");
+    </script>
   </head>
   <body>
-    <p>Local sign-in was removed. Progress is tracked in this browser — head back to the <a href="../">AIO Guide home page</a>.</p>
-    <script>window.location.replace("../");</script>
+    <p><a href="../">Return to AIO Guide</a></p>
   </body>
 </html>

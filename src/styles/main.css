@@ -263,7 +263,8 @@ textarea {
 }
 
 .nav-links a,
-.nav-menu summary {
+.nav-menu summary,
+.nav-login-button {
   text-decoration: none;
   color: var(--muted);
   font-weight: 600;
@@ -277,7 +278,9 @@ textarea {
 .nav-links a:hover,
 .nav-links a:focus-visible,
 .nav-menu summary:hover,
-.nav-menu summary:focus-visible {
+.nav-menu summary:focus-visible,
+.nav-login-button:hover,
+.nav-login-button:focus-visible {
   color: var(--ink);
   background: var(--surface-2);
   outline: none;
@@ -288,6 +291,54 @@ textarea {
 .nav-menu[open] summary {
   color: var(--brand-strong);
   background: var(--brand-soft);
+}
+
+.nav-auth {
+  display: inline-flex;
+  align-items: center;
+}
+
+.nav-login-button {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.nav-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  max-width: 18rem;
+  color: var(--ink-2);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.nav-user span {
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-user button {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--brand-strong);
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 0.48rem 0.72rem;
+  transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+
+.nav-user button:hover,
+.nav-user button:focus-visible {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  outline: none;
 }
 
 .nav-menu {
@@ -604,6 +655,192 @@ textarea {
 .page-shell {
   margin-top: 2rem;
   margin-bottom: 4.5rem;
+}
+
+/* ---------------------------------- auth ----------------------------------- */
+
+body.auth-modal-open {
+  overflow: hidden;
+}
+
+.auth-shell {
+  display: grid;
+  justify-items: center;
+}
+
+.auth-panel {
+  display: grid;
+  gap: 1.25rem;
+  width: min(100%, 640px);
+  padding: clamp(1.4rem, 4vw, 2rem);
+  border: 1px solid color-mix(in srgb, var(--brand) 26%, var(--line));
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(90deg, rgba(184, 78, 48, 0.08), transparent 36%),
+    var(--panel);
+  box-shadow: var(--shadow-md);
+}
+
+.auth-panel h2 {
+  margin: 0;
+  color: var(--brand);
+  font-size: clamp(1.55rem, 3vw, 2.25rem);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.auth-panel p:not(.eyebrow) {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.auth-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.auth-status {
+  min-height: 1.4rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.auth-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.auth-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.46);
+  backdrop-filter: blur(3px);
+}
+
+.auth-modal-card {
+  position: relative;
+  display: grid;
+  gap: 1.4rem;
+  width: min(100%, 660px);
+  padding: clamp(1.6rem, 4vw, 2.2rem);
+  border: 1px solid color-mix(in srgb, var(--brand) 24%, var(--line));
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(90deg, rgba(184, 78, 48, 0.08), transparent 42%),
+    var(--panel);
+  box-shadow: 0 26px 70px rgba(17, 24, 39, 0.28);
+}
+
+.auth-modal-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: inline-grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+
+.auth-modal-close:hover,
+.auth-modal-close:focus-visible {
+  color: var(--ink);
+  background: var(--surface-2);
+  outline: none;
+}
+
+.auth-modal-close svg {
+  width: 1.65rem;
+  height: 1.65rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.auth-modal-copy {
+  padding-right: 2.6rem;
+}
+
+.auth-modal-copy h2 {
+  margin: 0;
+  color: var(--brand);
+  font-size: clamp(1.7rem, 4vw, 2.35rem);
+  line-height: 1.08;
+}
+
+.auth-modal-copy p,
+.auth-modal-signed-in p {
+  max-width: 56ch;
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 1.08rem;
+  line-height: 1.55;
+}
+
+.auth-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+}
+
+.auth-provider-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  min-height: 3.2rem;
+  min-width: min(100%, 18rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--ink-2);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color var(--t-fast) var(--ease),
+    box-shadow var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+
+.auth-provider-button:hover,
+.auth-provider-button:focus-visible {
+  color: var(--brand-strong);
+  border-color: color-mix(in srgb, var(--brand) 50%, var(--line));
+  box-shadow: var(--shadow-md);
+  outline: none;
+  transform: translateY(-1px);
+}
+
+.auth-provider-button svg {
+  width: 1.45rem;
+  height: 1.45rem;
+  fill: currentColor;
+}
+
+.auth-modal-signed-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
 }
 
 /* -------------------------------- dashboard -------------------------------- */
@@ -4283,7 +4520,8 @@ details p {
   }
 
   .nav-links a,
-  .nav-menu summary {
+  .nav-menu summary,
+  .nav-login-button {
     border-radius: 999px;
   }
 
@@ -5221,7 +5459,8 @@ body[data-page="home"] .brand small {
 }
 
 body[data-page="home"] .nav-links a,
-body[data-page="home"] .nav-menu summary {
+body[data-page="home"] .nav-menu summary,
+body[data-page="home"] .nav-login-button {
   color: var(--muted);
   white-space: nowrap;
 }
@@ -5230,6 +5469,8 @@ body[data-page="home"] .nav-links a:hover,
 body[data-page="home"] .nav-links a:focus-visible,
 body[data-page="home"] .nav-menu summary:hover,
 body[data-page="home"] .nav-menu summary:focus-visible,
+body[data-page="home"] .nav-login-button:hover,
+body[data-page="home"] .nav-login-button:focus-visible,
 body[data-page="home"] .nav-links a.active,
 body[data-page="home"] .nav-menu.active summary,
 body[data-page="home"] .nav-menu[open] summary {
