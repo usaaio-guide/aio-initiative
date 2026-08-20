@@ -7,7 +7,7 @@ The site is intentionally structured like a lightweight guide repo: route pages 
 ## Quick Start 
 
 Open `index.html` directly in a browser, or use the local server for the cleanest route testing.
-
+ 
 For local-server testing:
 
 ```bash
