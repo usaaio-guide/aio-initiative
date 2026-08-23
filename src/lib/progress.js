@@ -1,5 +1,7 @@
 (function () {
   const STORAGE_KEY = "usaaio-guide-state-v2";
+  const REMOTE_USER_KEY = "usaaio-guide-remote-user-v1";
+  const REMOTE_TABLE = "user_progress";
 
   const DEFAULT_STATE = {
     moduleStatus: {},
@@ -37,7 +39,102 @@
   }
 
   function saveState(state) {
+    const normalized = normalizeState(state);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+    queueRemoteSave(normalized);
+    return normalized;
+  }
+
+  function saveLocalState(state) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(normalizeState(state)));
+  }
+
+  let remoteWriteQueue = Promise.resolve();
+
+  function queueRemoteSave(state) {
+    const session = window.AIO_AUTH_SESSION;
+    const client = window.AIO_AUTH;
+    const userId = session && session.user && session.user.id;
+    if (!client || !userId) return;
+    const payload = normalizeState(state);
+    remoteWriteQueue = remoteWriteQueue
+      .then(() => client.from(REMOTE_TABLE).upsert({
+        user_id: userId,
+        progress: payload,
+        updated_at: new Date().toISOString(),
+      }))
+      .then(({ error }) => {
+        if (error) throw error;
+      })
+      .catch((error) => {
+        // Local state remains the source of truth if the network is unavailable.
+        console.warn("Could not sync AIO Guide progress.", error);
+      });
+  }
+
+  function clearLocalState() {
+    saveLocalState(cloneDefaultState());
+  }
+
+  function remoteUserId() {
+    try {
+      return localStorage.getItem(REMOTE_USER_KEY) || "";
+    } catch (error) {
+      return "";
+    }
+  }
+
+  function setRemoteUserId(userId) {
+    try {
+      if (userId) localStorage.setItem(REMOTE_USER_KEY, userId);
+      else localStorage.removeItem(REMOTE_USER_KEY);
+    } catch (error) {
+      // Private browsing can block storage; the session still works in memory.
+    }
+  }
+
+  async function syncWithSession(session) {
+    const userId = session && session.user && session.user.id;
+    if (!userId || !window.AIO_AUTH) {
+      if (!userId) {
+        if (remoteUserId()) {
+          clearLocalState();
+          setRemoteUserId("");
+        }
+        document.dispatchEvent(new CustomEvent("aio-progress-sync", { detail: { state: loadState() } }));
+      }
+      return loadState();
+    }
+
+    const previousUserId = remoteUserId();
+    if (previousUserId && previousUserId !== userId) clearLocalState();
+    setRemoteUserId(userId);
+
+    try {
+      const { data, error } = await window.AIO_AUTH
+        .from(REMOTE_TABLE)
+        .select("progress")
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (error) throw error;
+
+      const localState = loadState();
+      const remoteState = data && data.progress && typeof data.progress === "object"
+        ? normalizeState(data.progress)
+        : null;
+      // Existing account data wins field-by-field; a first-time account adopts
+      // any anonymous progress already in this browser.
+      const merged = remoteState
+        ? normalizeState({ ...localState, ...remoteState })
+        : localState;
+      saveLocalState(merged);
+      if (!remoteState) queueRemoteSave(merged);
+      document.dispatchEvent(new CustomEvent("aio-progress-sync", { detail: { state: merged } }));
+      return merged;
+    } catch (error) {
+      console.warn("Could not load AIO Guide progress.", error);
+      return loadState();
+    }
   }
 
   function updateState(updater) {
@@ -137,5 +234,6 @@
     setProblemStatus,
     setPlan,
     saveScratchpad,
+    syncWithSession,
   };
 })();

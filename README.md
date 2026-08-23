@@ -101,7 +101,7 @@ See `docs/Project_Structure.md` for more detail.
 
 - Multi-page route structure inspired by USACO Guide and USAMO Guide.
 - Consolidated USACO Guide-style top bar with Guide, Problems, Resources, Contact Us, and Search.
-- Dashboard with browser-local progress tracking.
+- Dashboard with browser-local progress tracking that syncs to a signed-in account.
 - USACO Guide-style stage/chapter guide map using Round 1, Round 2, Camp, and Advanced sections.
 - Module reader with table of contents, previous/next controls, bookmarks, MDX draft links, and statuses.
 - Searchable module catalog.
@@ -110,7 +110,7 @@ See `docs/Project_Structure.md` for more detail.
 - Timed local contest arena with recent attempts.
 - Scratchpad notes saved in browser storage.
 - Contributor templates and no-dependency content validation.
-- Login System for Users to save progress. 
+- Google and GitHub login through Supabase, with account-backed module, problem, planner, and scratchpad state.
 
 ## Source Notes 
 

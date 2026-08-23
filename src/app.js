@@ -112,15 +112,10 @@
     `;
   }
 
-  // Feature flags: the Dashboard and Planner are hidden from the site for now.
-  // Their routes, renderers, and saved state are all still in place — flip a
-  // flag back to true to restore the nav entry. Both pages still render if you
-  // navigate to them directly.
-  //
-  // Hiding the Dashboard also means the brand logo in every page header points
-  // at the site root instead, and the splash "EXPLORE" button points at Round 1.
-  const SHOW_DASHBOARD = false;
-  const SHOW_PLANNER = false;
+  // Keep the saved-workspace tools visible so signed-in students can resume,
+  // plan, and review their progress from every route.
+  const SHOW_DASHBOARD = true;
+  const SHOW_PLANNER = true;
 
   function renderTopNav() {
     if (!els.navLinks) return;
@@ -259,11 +254,15 @@
         <div class="auth-modal-copy">
           <h2 id="auth-modal-title">Sign In</h2>
           <p>
-            Signing in lets you connect your AIO Guide account. For now, GitHub login verifies who you are; synced progress can come next.
+            Sign in to save your module status, problem progress, planner, and scratchpad across devices.
           </p>
         </div>
         <div class="auth-modal-actions" data-auth-when="signed-out">
-          <button class="auth-provider-button" type="button" data-auth-login>
+          <button class="auth-provider-button" type="button" data-auth-login="google">
+            <span class="auth-provider-mark auth-provider-mark--google" aria-hidden="true">G</span>
+            Continue with Google
+          </button>
+          <button class="auth-provider-button" type="button" data-auth-login="github">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.69c-2.78.61-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.04 1.53 1.04.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.56 9.56 0 0 1 12 5.84c.85 0 1.7.11 2.5.33 1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z" />
             </svg>
@@ -307,9 +306,11 @@
       if (error) throw error;
       window.AIO_AUTH_READY = true;
       updateAuthUi(data.session, data.session ? "You are signed in." : "You are signed out.");
+      void storage.syncWithSession(data.session);
       client.auth.onAuthStateChange((_event, session) => {
         window.AIO_AUTH_READY = true;
         updateAuthUi(session, session ? "You are signed in." : "You are signed out.");
+        void storage.syncWithSession(session);
       });
     } catch (error) {
       updateAuthUi(null, "Could not load login. Check your connection and Supabase settings.");
@@ -820,6 +821,11 @@
     renderAll();
   }
 
+  document.addEventListener("aio-progress-sync", (event) => {
+    state.appState = event.detail?.state || storage.loadState();
+    renderAll();
+  });
+
   function revealProblem(problemId) {
     const answer = document.querySelector(`#answer-${problemId}`);
     if (answer) answer.hidden = !answer.hidden;
@@ -863,11 +869,13 @@
     const authLogin = event.target.closest("[data-auth-login]");
     if (authLogin) {
       event.preventDefault();
-      updateAuthUi(null, "Opening GitHub sign-in...");
+      const provider = authLogin.dataset.authLogin || "github";
+      const providerName = provider === "google" ? "Google" : "GitHub";
+      updateAuthUi(null, `Opening ${providerName} sign-in...`);
       getAuthClient()
         .then((client) =>
           client.auth.signInWithOAuth({
-            provider: "github",
+            provider,
             options: {
               redirectTo: authRedirectUrl(),
             },
@@ -890,6 +898,7 @@
           if (error) updateAuthUi(null, `Logout failed: ${error.message}`);
           else {
             updateAuthUi(null, "You are signed out.");
+            void storage.syncWithSession(null);
             closeAuthModal();
           }
         })
@@ -1148,7 +1157,11 @@
   if (els.scratchpadInput) {
     els.scratchpadInput.addEventListener("input", (event) => {
       storage.saveScratchpad(event.target.value);
-      if (els.scratchpadSaved) els.scratchpadSaved.textContent = "Saved locally in this browser.";
+      if (els.scratchpadSaved) {
+        els.scratchpadSaved.textContent = window.AIO_AUTH_SESSION?.user
+          ? "Saved to your account."
+          : "Saved locally in this browser.";
+      }
     });
   }
 
