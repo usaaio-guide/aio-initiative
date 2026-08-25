@@ -112,10 +112,10 @@
     `;
   }
 
-  // Keep the saved-workspace tools visible so signed-in students can resume,
-  // plan, and review their progress from every route.
-  const SHOW_DASHBOARD = true;
-  const SHOW_PLANNER = true;
+  // Keep the saved-workspace routes available for direct links without adding
+  // them to the original site's primary navigation.
+  const SHOW_DASHBOARD = false;
+  const SHOW_PLANNER = false;
 
   function renderTopNav() {
     if (!els.navLinks) return;
