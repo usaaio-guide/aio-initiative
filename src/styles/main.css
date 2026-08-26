@@ -5289,7 +5289,7 @@ body[data-page="editor"] .page-hero p:not(.eyebrow) {
 }
 
 .about-team-wrap {
-  width: min(100% - var(--page-gutter), 980px);
+  width: min(100% - var(--page-gutter), 1120px);
   margin: 0 auto;
   padding: clamp(2.2rem, 5vw, 3.5rem) 0 clamp(4rem, 8vw, 6rem);
 }
@@ -5301,7 +5301,7 @@ body[data-page="editor"] .page-hero p:not(.eyebrow) {
 
 .team-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 22rem));
+  grid-template-columns: repeat(3, minmax(0, 20rem));
   justify-content: center;
   gap: clamp(1.4rem, 4vw, 2.4rem);
   margin-top: 1.8rem;
@@ -5419,6 +5419,12 @@ body[data-page="editor"] .page-hero p:not(.eyebrow) {
   .team-links {
     opacity: 1;
     transform: none;
+  }
+}
+
+@media (max-width: 1020px) {
+  .team-grid {
+    grid-template-columns: repeat(2, minmax(0, 22rem));
   }
 }
 
