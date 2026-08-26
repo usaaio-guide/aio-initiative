@@ -15,6 +15,16 @@
       .replaceAll("'", "&#039;");
   }
 
+  function slugify(value) {
+    return (
+      String(value ?? "")
+        .toLowerCase()
+        .replace(/&/g, " and ")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "section"
+    );
+  }
+
   /* ---------------------------- inline markdown ---------------------------- */
 
   // Lesson text comes straight from the Markdown modules, so it carries inline
@@ -139,10 +149,10 @@
     `;
   }
 
-  function renderBlocks(blocks, root) {
+  function renderBlocks(blocks, root, options = {}) {
     if (!Array.isArray(blocks)) return "";
     return blocks
-      .map((block) => {
+      .map((block, index) => {
         if (!block) return "";
         if (block.p) return `<p>${inline(block.p, root)}</p>`;
         if (block.tex) {
@@ -150,7 +160,10 @@
         }
         if (block.heading) {
           const tag = block.level === 4 ? "h4" : "h3";
-          return `<${tag} class="reader-subhead">${inline(block.heading, root)}</${tag}>`;
+          const headingId = options.headingPrefix
+            ? `${options.headingPrefix}-${index}-${slugify(block.heading)}`
+            : slugify(block.heading);
+          return `<${tag} class="reader-subhead" id="${escapeHtml(headingId)}">${inline(block.heading, root)}</${tag}>`;
         }
         if (Array.isArray(block.list)) {
           return `<ul class="reader-block-list">${block.list.map((item) => `<li>${inline(item, root)}</li>`).join("")}</ul>`;
@@ -656,10 +669,11 @@
 
   function renderLessonSection(section, problemLookup, root) {
     const anchor = `lesson-${escapeHtml(section.id)}`;
+    const headingPrefix = `lesson-${slugify(section.id)}`;
     return `
-      <section class="reader-section" id="${anchor}">
-        <h2>${escapeHtml(section.title)}<a class="reader-anchor" href="#${anchor}" aria-label="Link to ${escapeHtml(section.title)}">#</a></h2>
-        ${renderBlocks(section.blocks, root)}
+      <section class="reader-section reader-notebook-cell" id="${anchor}">
+        <h2 class="reader-section-label">${escapeHtml(section.title)}<a class="reader-anchor" href="#${anchor}" aria-label="Link to ${escapeHtml(section.title)}">#</a></h2>
+        ${renderBlocks(section.blocks, root, { headingPrefix })}
         ${renderSectionBody(section.body)}
         ${renderSectionList(section.keyIdeas, "reader-key-list", false, "Key ideas")}
         ${renderSectionList(section.steps, "reader-steps", true, "Steps")}
@@ -683,13 +697,28 @@
     // starts rather than as body section two.
     const prereqSection = lesson.sections.find((entry) => entry.id === "prerequisites");
     const bodySections = lesson.sections.filter((entry) => entry.id !== "prerequisites");
-    const toc = `${bodySections
-      .map((section) => `<a href="#lesson-${escapeHtml(section.id)}">${escapeHtml(section.title)}</a>`)
+    const lessonTocItems = bodySections.flatMap((section) => {
+      const headingItems = (section.blocks || [])
+        .map((block, index) =>
+          block && block.heading
+            ? {
+                href: `#lesson-${slugify(section.id)}-${index}-${slugify(block.heading)}`,
+                title: block.heading,
+              }
+            : null,
+        )
+        .filter(Boolean);
+      return headingItems.length
+        ? headingItems
+        : [{ href: `#lesson-${section.id}`, title: section.title }];
+    });
+    const toc = `${lessonTocItems
+      .map((item) => `<a href="${escapeHtml(item.href)}">${inline(item.title, context.root)}</a>`)
       .join("")}<a href="#lesson-problems">Problems</a>`;
     const sections = `${bodySections
       .map((section) => renderLessonSection(section, problemLookup, context.root))
       .join("")}
-      <section class="reader-section reader-problems-section" id="lesson-problems">
+      <section class="reader-section reader-notebook-cell reader-problems-section" id="lesson-problems">
         <h2>Problems<a class="reader-anchor" href="#lesson-problems" aria-label="Link to Problems">#</a></h2>
         ${renderProblemNotebookDownload(module.id, context.problems, context.root)}
         ${renderModuleProblems(module.id, context.problems, context.root)}
@@ -826,38 +855,7 @@
     `;
 
     return `
-      <aside class="reader-sidenav" aria-label="${escapeHtml(section.label)} modules">
-        <div class="reader-nav-top">
-          <a class="reader-logo" href="${escapeHtml(`${context.root || "../"}dashboard/`)}">
-            ${logoMark}
-            <strong>AIO Initiative</strong>
-          </a>
-          <button class="reader-nav-toggle" type="button" data-reader-nav aria-label="Collapse sidebar" title="Collapse sidebar">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
-        </div>
-        <details class="reader-stage">
-          <summary>${escapeHtml(section.label)}</summary>
-          <div class="reader-stage-menu">${stageMenu}</div>
-        </details>
-        <div class="reader-nav-scroll">
-          ${sidebarChapters}
-        </div>
-        <div class="reader-nav-footer">
-          <a href="${escapeHtml(`${context.root || ""}problems/`)}">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            Problems
-          </a>
-          <a href="${escapeHtml(`${context.root || ""}contact/`)}">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Contact Us
-          </a>
-        </div>
-      </aside>
-      <button class="reader-nav-fab" type="button" data-reader-nav aria-label="Open sidebar" title="Open sidebar">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      </button>
-      <article class="reader-article">
+      <article class="reader-article reader-notebook-article">
         ${topBar}
         <header class="reader-head">
           <h1>${escapeHtml(module.title)}</h1>
@@ -867,8 +865,16 @@
             <span>${escapeHtml(section.label)} · module ${escapeHtml(moduleIndex + 1)} of ${escapeHtml(stageModules.length)}</span>
           </p>
         </header>
+        <div class="reader-topnote">
+          <strong>${escapeHtml(section.label)} module.</strong>
+          <span>${escapeHtml(module.summary)}</span>
+        </div>
+        <nav class="reader-inline-toc" aria-label="Table of contents">
+          <a href="#lesson-outcomes">Learning Outcomes</a>
+          ${toc}
+        </nav>
         ${prerequisites}
-        <section class="reader-section" id="lesson-outcomes">
+        <section class="reader-section reader-notebook-cell reader-outcomes-cell" id="lesson-outcomes">
           <h2>Learning Outcomes<a class="reader-anchor" href="#lesson-outcomes" aria-label="Link to Learning Outcomes">#</a></h2>
           <ul class="reader-key-list">${outcomes}</ul>
         </section>
@@ -880,13 +886,6 @@
           <a href="${escapeHtml(`${context.root || ""}contact/`)}">Contact us →</a>
         </aside>
       </article>
-      <aside class="reader-toc-panel">
-        <nav class="article-toc" aria-label="Lesson table of contents">
-          <h2>Table of Contents</h2>
-          <a href="#lesson-outcomes">Learning Outcomes</a>
-          ${toc}
-        </nav>
-      </aside>
     `;
   }
 

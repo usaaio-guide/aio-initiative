@@ -1405,9 +1405,12 @@
       tocSpyObserver.disconnect();
       tocSpyObserver = null;
     }
-    const sections = document.querySelectorAll(".reader-section[id]");
+    const sections = document.querySelectorAll(".reader-section[id], .reader-subhead[id]");
     const tocLinks = new Map(
-      [...document.querySelectorAll(".article-toc a")].map((link) => [link.getAttribute("href"), link]),
+      [...document.querySelectorAll(".article-toc a, .reader-inline-toc a")].map((link) => [
+        link.getAttribute("href"),
+        link,
+      ]),
     );
     if (!sections.length || !tocLinks.size) return;
     const observer = new IntersectionObserver(
