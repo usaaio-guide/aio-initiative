@@ -5294,9 +5294,24 @@ body[data-page="editor"] .page-hero p:not(.eyebrow) {
   padding: clamp(2.2rem, 5vw, 3.5rem) 0 clamp(4rem, 8vw, 6rem);
 }
 
+.about-team-wrap .section-heading.centered {
+  max-width: none;
+  margin-inline: auto;
+}
+
 .section-heading.centered {
+  display: grid;
   justify-items: center;
   text-align: center;
+}
+
+.section-heading.centered h2 {
+  width: fit-content;
+}
+
+.section-heading.centered h2::after {
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 .team-grid {
