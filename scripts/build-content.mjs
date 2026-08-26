@@ -378,6 +378,16 @@ function parseBlocks(rawLines, context) {
       continue;
     }
 
+    // Standalone images.
+    const imageMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+    if (imageMatch) {
+      flushParagraph(paragraph);
+      paragraph = [];
+      blocks.push({ image: { alt: imageMatch[1].trim(), src: imageMatch[2].trim() } });
+      index += 1;
+      continue;
+    }
+
     // Fenced code.
     if (trimmed.startsWith("```")) {
       flushParagraph(paragraph);

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="430" viewBox="0 0 900 430">
+
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <style>
+    .title { font: 700 28px Arial, sans-serif; fill: #111827; }
+    .label { font: 18px Arial, sans-serif; fill: #374151; }
+    .small { font: 15px Arial, sans-serif; fill: #4b5563; }
+    .tiny { font: 13px Arial, sans-serif; fill: #4b5563; }
+    .box { fill: #f9fafb; stroke: #111827; stroke-width: 2; rx: 10; }
+    .greenbox { fill: #ecfdf5; stroke: #047857; stroke-width: 2; rx: 10; }
+    .bluebox { fill: #eff6ff; stroke: #1d4ed8; stroke-width: 2; rx: 10; }
+    .orangebox { fill: #fff7ed; stroke: #c2410c; stroke-width: 2; rx: 10; }
+    .redbox { fill: #fef2f2; stroke: #b91c1c; stroke-width: 2; rx: 10; }
+    .line { stroke: #111827; stroke-width: 3; stroke-linecap: round; }
+    .thin { stroke: #374151; stroke-width: 2; }
+    .dash { stroke: #6b7280; stroke-width: 2.2; stroke-dasharray: 8 7; }
+    .blue { fill: #60a5fa; stroke: #1d4ed8; stroke-width: 2; }
+    .red { fill: #f87171; stroke: #b91c1c; stroke-width: 2; }
+    .gold { fill: #facc15; stroke: #a16207; stroke-width: 2; }
+    .purple { fill: #c4b5fd; stroke: #6d28d9; stroke-width: 2; }
+    .arrow { stroke: #374151; stroke-width: 2.4; fill: none; marker-end: url(#arrow); }
+    .axis { stroke: #374151; stroke-width: 2; }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#374151" />
+    </marker>
+  </defs>
+
+  <text x="40" y="48" class="title">Bagging: Bootstrap Samples and Voting</text>
+  <rect x="45" y="105" width="155" height="210" class="box"/>
+  <text x="70" y="137" class="label">Training set</text>
+  <circle cx="80" cy="178" r="9" class="blue"/><circle cx="120" cy="178" r="9" class="red"/><circle cx="160" cy="178" r="9" class="blue"/>
+  <circle cx="80" cy="220" r="9" class="red"/><circle cx="120" cy="220" r="9" class="blue"/><circle cx="160" cy="220" r="9" class="red"/>
+  <circle cx="80" cy="262" r="9" class="blue"/><circle cx="120" cy="262" r="9" class="red"/><circle cx="160" cy="262" r="9" class="blue"/>
+  <rect x="275" y="80" width="160" height="70" class="orangebox"/><text x="298" y="114" class="label">Bootstrap 1</text>
+  <rect x="275" y="180" width="160" height="70" class="orangebox"/><text x="298" y="214" class="label">Bootstrap 2</text>
+  <rect x="275" y="280" width="160" height="70" class="orangebox"/><text x="298" y="314" class="label">Bootstrap 3</text>
+  <path d="M200 190 C235 145, 245 115, 275 115" class="arrow"/><path d="M200 215 L275 215" class="arrow"/><path d="M200 240 C235 290, 245 315, 275 315" class="arrow"/>
+  <rect x="520" y="80" width="125" height="70" class="greenbox"/><text x="553" y="114" class="label">Tree 1</text>
+  <rect x="520" y="180" width="125" height="70" class="greenbox"/><text x="553" y="214" class="label">Tree 2</text>
+  <rect x="520" y="280" width="125" height="70" class="greenbox"/><text x="553" y="314" class="label">Tree 3</text>
+  <path d="M435 115 L520 115" class="arrow"/><path d="M435 215 L520 215" class="arrow"/><path d="M435 315 L520 315" class="arrow"/>
+  <rect x="735" y="170" width="125" height="95" class="bluebox"/><text x="768" y="205" class="label">Vote</text><text x="753" y="235" class="small">majority wins</text>
+  <path d="M645 115 C690 140, 710 180, 735 205" class="arrow"/><path d="M645 215 L735 215" class="arrow"/><path d="M645 315 C690 290, 710 250, 735 230" class="arrow"/>
+</svg>

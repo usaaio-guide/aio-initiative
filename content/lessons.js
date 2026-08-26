@@ -8621,18 +8621,31 @@
           "title": "Overview",
           "blocks": [
             {
-              "heading": "From 1.15 ML6: Support Vector Machines",
+              "heading": "Motivation for SVMs",
               "level": 3
             },
             {
-              "p": "Most classifiers ask for *a* boundary that separates the classes. The support vector machine asks for the *best* one, and defines best precisely: the boundary with the largest distance to the nearest point of either class. That single geometric idea — maximize the margin — turns classification into a constrained optimization problem with one global optimum, which is why an SVM has no initialization to worry about and no local minima to escape. Solving it in the dual gives the second defining property. The optimal weight vector turns out to be a combination of a small subset of the training points, the ones sitting exactly on the margin; every other point could be deleted without changing the answer. That sparsity makes prediction cheap and the model insensitive to points far from the boundary. The dual also writes the entire problem in terms of inner products between pairs of points, which is the doorway to kernels and the subject of the next module. Here the concern is the linear machine itself: where the margin comes from, what the multipliers mean, and what $C$ actually buys."
+              "p": "So far, we've talked about linear regression and logistic regression. These models are useful because they're simple, interpretable and usually good baseline solutions. However, logistic regression does not directly ask for the best separating boundary. Instead, it models probabilities using a linear score passed through a sigmoid function."
             },
             {
-              "heading": "From 1.16 ML7: Kernel Methods",
-              "level": 3
+              "p": "Support Vector Machines (SVMs) take a more geometric approach to this problem. Instead of focusing first on the probability a case is for each class, an SVM asks: among all possible boundaries that separate the classes, which boundary leaves the largest safety gap between the classes? This safety gap is called the margin."
             },
             {
-              "p": "A linear model is limited by the shape of its boundary, not by its accuracy on any particular dataset — and the standard fix is to add features. Squares, products, interaction terms: build a richer design matrix and fit a linear model in it. That works, and it becomes expensive fast, since degree-$d$ monomials of $p$ features number in the thousands before $d$ reaches 4. The kernel trick observes that some algorithms never look at coordinates at all. The SVM dual, ridge regression in its dual form, PCA, and nearest-neighbour-style methods all touch the data only through inner products $x_i^\\top x_j$. If you can compute the inner product *in the expanded space* directly from the original vectors — which for many expansions is a one-line formula — you get the expanded model without ever building the expansion. The catch is what you give up. Kernel methods store and manipulate an $n \\times n$ matrix, so they scale with the number of examples rather than the number of features. That makes them excellent for wide, small datasets and unusable for large ones, which is roughly the opposite profile from a neural network."
+              "p": "The main idea is:"
+            },
+            {
+              "p": "A classifier should not only classify the training data correctly. It should classify the data with as much separation as possible."
+            },
+            {
+              "quote": [
+                "**The big idea.** SVMs choose the boundary that separates classes with the widest margin, so the classifier is less sensitive to small changes near the boundary."
+              ]
+            },
+            {
+              "image": {
+                "alt": "Notebook graph from hidden cell 1",
+                "src": "assets/module-media/ml3-02-notebook-graph-from-hidden-cell-1.png"
+              }
             }
           ]
         },
@@ -8654,309 +8667,426 @@
           "title": "Theory",
           "blocks": [
             {
-              "heading": "From 1.15 ML6: Support Vector Machines",
+              "heading": "Linear Classifiers and Hyperplanes",
               "level": 3
             },
             {
-              "heading": "1. The geometric margin",
+              "p": "Supposed we have training examples:"
+            },
+            {
+              "p": "$(x_1, y_1), (x_2, y_2), \\ldots, (x_n, y_n)$"
+            },
+            {
+              "p": "where"
+            },
+            {
+              "p": "$x_i \\in \\mathbb{R}^d$"
+            },
+            {
+              "p": "and for binary classification we write labels as"
+            },
+            {
+              "p": "$y_i \\in \\{-1, +1\\}.$"
+            },
+            {
+              "p": "A linear classifier predicts using"
+            },
+            {
+              "p": "$f(x) = w^Tx + b.$"
+            },
+            {
+              "p": "The decision boundary is the set of points where"
+            },
+            {
+              "p": "$w^Tx + b = 0$"
+            },
+            {
+              "p": "If $f(x) > 0$, the model predicts $+1$. If $f(x) < 0$, the model predicts $-1$."
+            },
+            {
+              "p": "In two dimensions, this boundary is a line. In three dimensions, it is a plane. In higher dimensions it is called a hyperplane."
+            },
+            {
+              "heading": "The Margin",
               "level": 3
             },
             {
-              "p": "A hyperplane is $\\{x : w^\\top x + b = 0\\}$. The signed distance from a point to it is"
+              "p": "The margin measures how far the closest training examples are from the decision boundary. These closest examples are called support vectors. They are important because they determine where the SVM boundary is placed. Points far away from the boundary usually do not affect the final classifier, but moving a support vector will change the boundary for sure."
             },
             {
-              "tex": "\\frac{w^\\top x + b}{\\lVert w\\rVert}."
+              "p": "For a point $x_i$, the signed score is"
             },
             {
-              "p": "*Why:* $w$ is normal to the plane, so moving from $x$ to the plane means travelling along $w/\\lVert w\\rVert$; substituting $x - t\\,w/\\lVert w\\rVert$ into the plane equation and solving for $t$ gives that expression."
+              "p": "$w^Tx_i + b$."
             },
             {
-              "p": "With labels $y_i \\in \\{-1,+1\\}$, the **geometric margin** of the dataset is"
+              "p": "To classify correctly, we want"
             },
             {
-              "tex": "\\gamma = \\min_i \\frac{y_i(w^\\top x_i + b)}{\\lVert w\\rVert}."
+              "p": "$y_i(w^Tx_i + b) > 0$."
             },
             {
-              "heading": "2. Hard-margin SVM",
+              "p": "The SVM strengthens this condition by requiring"
+            },
+            {
+              "p": "$y_i(w^Tx_i + b) \\ge 1$."
+            },
+            {
+              "p": "The geometric margin turns out to be proportional to $\\frac{1}{||w||}$ from the equation."
+            },
+            {
+              "p": "So maximizing the margin is equivalent to minimizing $||w||$."
+            },
+            {
+              "image": {
+                "alt": "Notebook graph from hidden cell 4",
+                "src": "assets/module-media/ml3-04-notebook-graph-from-hidden-cell-4.png"
+              }
+            },
+            {
+              "heading": "Finding the Hyperplane",
               "level": 3
             },
             {
-              "p": "We want the separating hyperplane with the largest margin. The scaling of $(w,b)$ is arbitrary — multiplying both by $c$ leaves the plane unchanged — so **fix the scale** by requiring the closest points to satisfy $y_i(w^\\top x_i + b) = 1$. Then $\\gamma = 1/\\lVert w\\rVert$, and maximizing the margin is minimizing $\\lVert w\\rVert$:"
+              "p": "So far, we have described the SVM decision boundary geometrically: choose the separating hyperplane with the largest margin. Now we want to turn that idea into an optimization problem."
             },
             {
-              "tex": "\\boxed{\\;\\min_{w,b}\\ \\tfrac12\\lVert w\\rVert^2 \\quad\\text{s.t.}\\quad y_i(w^\\top x_i + b)\\ge 1 \\ \\ \\forall i\\;}"
+              "p": "For a linear classifier, the decision boundary has the form"
             },
             {
-              "p": "A convex quadratic program: unique global optimum."
+              "tex": "w^T x + b = 0,"
             },
             {
-              "heading": "3. The dual",
+              "p": "where $w$ controls the direction of the boundary and $b$ shifts it. A point is classified using the sign of $w^T x + b$."
+            },
+            {
+              "p": "For a hard-margin SVM, we assume the data is perfectly linearly separable. We want every point to be correctly classified and at least some distance away from the boundary. If the labels are $y_i \\in \\{-1,1\\}$, this condition can be written as"
+            },
+            {
+              "tex": "y_i(w^T x_i + b) \\geq 1"
+            },
+            {
+              "p": "for every training point."
+            },
+            {
+              "p": "The margin is proportional to"
+            },
+            {
+              "tex": "\\frac{1}{\\|w\\|}."
+            },
+            {
+              "p": "So maximizing the margin is equivalent to minimizing $\\|w\\|$. The hard-margin SVM optimization problem is therefore"
+            },
+            {
+              "tex": "\\min_{w,b} \\frac{1}{2}\\|w\\|^2"
+            },
+            {
+              "p": "subject to"
+            },
+            {
+              "tex": "y_i(w^T x_i + b) \\geq 1"
+            },
+            {
+              "p": "for all $i$."
+            },
+            {
+              "p": "This is one of the most important ideas behind SVMs: instead of using ordinary gradient descent on an unconstrained loss function, the classic SVM is solved as a constrained optimization problem. The constraints force the classifier to separate the data correctly, while the objective tries to make the margin as large as possible."
+            },
+            {
+              "image": {
+                "alt": "Maximum margin hyperplane with support vectors",
+                "src": "assets/module-media/ml3-06-maximum-margin-hyperplane-with-support-vectors.svg"
+              }
+            },
+            {
+              "heading": "The Dual Problem",
               "level": 3
             },
             {
-              "p": "Introduce multipliers $\\alpha_i \\ge 0$:"
+              "p": "To solve the constrained problem, we can use Lagrange multipliers. We introduce one multiplier $\\alpha_i$ for each training point and form the Lagrangian"
             },
             {
-              "tex": "\\mathcal{L}(w,b,\\alpha) = \\tfrac12\\lVert w\\rVert^2 - \\sum_i \\alpha_i\\big[y_i(w^\\top x_i + b) - 1\\big]."
+              "tex": "L(w,b,\\alpha)=\\frac{1}{2}\\|w\\|^2-\\sum_{i=1}^n \\alpha_i[y_i(w^T x_i+b)-1]."
             },
             {
-              "p": "Stationarity:"
+              "p": "After taking derivatives with respect to $w$ and $b$, we get two important conditions:"
             },
             {
-              "tex": "\\frac{\\partial\\mathcal{L}}{\\partial w} = w - \\sum_i\\alpha_i y_i x_i = 0 \\;\\Longrightarrow\\; \\boxed{\\,w = \\sum_i \\alpha_i y_i x_i\\,}"
+              "tex": "w=\\sum_{i=1}^n \\alpha_i y_i x_i"
             },
             {
-              "tex": "\\frac{\\partial\\mathcal{L}}{\\partial b} = -\\sum_i \\alpha_i y_i = 0 \\;\\Longrightarrow\\; \\sum_i\\alpha_i y_i = 0 ."
+              "p": "and"
             },
             {
-              "p": "Substituting back gives the **dual**:"
+              "tex": "\\sum_{i=1}^n \\alpha_i y_i=0."
             },
             {
-              "tex": "\\max_\\alpha\\ \\sum_i \\alpha_i - \\tfrac12\\sum_{i,j}\\alpha_i\\alpha_j y_i y_j\\, x_i^\\top x_j\n\\quad\\text{s.t.}\\quad \\alpha_i \\ge 0,\\ \\sum_i\\alpha_i y_i = 0 ."
+              "p": "This tells us something powerful: the final hyperplane is determined by a weighted combination of training points. Most points end up with $\\alpha_i=0$, meaning they do not directly affect the final boundary. The points with $\\alpha_i>0$ are the support vectors."
             },
             {
-              "p": "Two facts make this the important form."
+              "p": "Substituting back gives the dual optimization problem:"
             },
             {
-              "p": "**Support vectors.** Complementary slackness requires $\\alpha_i\\big[y_i(w^\\top x_i + b) - 1\\big] = 0$. So either $\\alpha_i = 0$ (the point is beyond the margin and irrelevant) or $y_i(w^\\top x_i+b) = 1$ (the point sits *on* the margin). Only the latter — the **support vectors** — contribute to $w$. Typically a small fraction of the data, which is why the solution is sparse and why deleting a non-support point changes nothing."
+              "tex": "\\max_\\alpha \\sum_{i=1}^n \\alpha_i-\\frac{1}{2}\\sum_{i=1}^n\\sum_{j=1}^n \\alpha_i\\alpha_j y_i y_j x_i^T x_j"
             },
             {
-              "p": "**Data appears only as inner products.** Both the dual objective and the prediction"
+              "p": "subject to"
             },
             {
-              "tex": "f(x) = \\sum_i \\alpha_i y_i\\, x_i^\\top x + b"
+              "tex": "\\alpha_i \\geq 0 \\quad \\text{and} \\quad \\sum_{i=1}^n \\alpha_i y_i=0."
             },
             {
-              "p": "touch the data only through $x_i^\\top x_j$. That is the opening for kernels, taken up in [1.16](/module/?id=kernel-methods-svms)."
+              "p": "For soft-margin SVMs, the only major change is that the multipliers are bounded:"
             },
             {
-              "p": "The bias is recovered from any support vector with $0 < \\alpha_i < C$: since $y_i(w^\\top x_i + b) = 1$ exactly there, $b = y_i - w^\\top x_i$. Averaging over all such points is the numerically sensible version."
+              "tex": "0 \\leq \\alpha_i \\leq C."
             },
             {
-              "heading": "4. Soft margin",
+              "p": "The dual form matters because the data points only appear through dot products $x_i^T x_j$. That is exactly what makes the kernel trick possible."
+            },
+            {
+              "quote": [
+                "**Interpretation.** The dual problem changes the view from “find weights directly” to “find which training points matter.” Those important points are the support vectors."
+              ]
+            },
+            {
+              "image": {
+                "alt": "Primal SVM optimization becomes a dual problem over alpha values",
+                "src": "assets/module-media/ml3-08-primal-svm-optimization-becomes-a-dual-problem-o.svg"
+              }
+            },
+            {
+              "heading": "Hard Margin SVM",
               "level": 3
             },
             {
-              "p": "Real data is not separable. Add slack $\\xi_i\\ge0$:"
+              "p": "If the data is perfectly linearly separable, we can use a hard margin SVM. THe optimization problem is $\\min_{w,b} \\frac{1}{2}\\|w\\|^2$ subject to"
             },
             {
-              "tex": "\\min_{w,b,\\xi}\\ \\tfrac12\\lVert w\\rVert^2 + C\\sum_i \\xi_i \\quad\\text{s.t.}\\quad y_i(w^\\top x_i+b)\\ge 1-\\xi_i,\\ \\xi_i\\ge0 ."
+              "p": "$y_i(w^T x_i + b) \\geq 1$"
             },
             {
-              "p": "Eliminating $\\xi$ gives the unconstrained **hinge loss** form:"
+              "p": "for every training example $i$."
             },
             {
-              "tex": "\\min_{w,b}\\ \\tfrac12\\lVert w\\rVert^2 + C\\sum_i \\max\\big(0,\\, 1 - y_i(w^\\top x_i+b)\\big)."
+              "p": "The factor $\\frac{1}{2}$ is included because it makes derivatives cleaner. It doesn't change the solution."
             },
             {
-              "p": "So an SVM is $\\ell_2$-regularized hinge loss, exactly as logistic regression is $\\ell_2$-regularized log loss. The dual is unchanged except that $\\alpha_i \\le C$ now caps each multiplier, which gives the three-way classification of points:"
+              "p": "The constraints force every point to be correctly classified and outside the margin. The objective tries to make $||w||$ small, which makes the margin large."
+            },
+            {
+              "heading": "Soft Margin SVM",
+              "level": 3
+            },
+            {
+              "p": "Real datasets, however, are usually not perfectly separable. Some classes overlap, and some points may be noisy. A hard margin SVM would fail or create a boundary that is too sensitive to outliers and overfit."
+            },
+            {
+              "p": "To fix this, we add in slack variables:"
+            },
+            {
+              "p": "$\\xi_i \\geq 0.$"
+            },
+            {
+              "p": "The constraint becomes this instead:"
+            },
+            {
+              "p": "$y_i(w^T x_i + b) \\geq 1 - \\xi_i.$"
+            },
+            {
+              "p": "and the objective becomes:"
+            },
+            {
+              "p": "$\\min_{w,b,\\xi} \\frac{1}{2}\\|w\\|^2 + C\\sum_{i=1}^n \\xi_i.$"
+            },
+            {
+              "p": "The first term wants a large margin. The second term penalizes violations of the margin."
+            },
+            {
+              "p": "The $C$ value is a hyperparameter you set. A large $C$ value punishes violations strongly, so the model tries harder to classify every training point correctly. A small $C$ allows more violations, which can produce a smoother and more general boundary."
+            },
+            {
+              "image": {
+                "alt": "Notebook graph from hidden cell 7",
+                "src": "assets/module-media/ml3-10-notebook-graph-from-hidden-cell-7.png"
+              }
+            },
+            {
+              "heading": "Hinge Loss",
+              "level": 3
+            },
+            {
+              "p": "The soft margin SVM can also be written using hinge loss"
+            },
+            {
+              "p": "$L_i = \\max(0, 1 - y_i(w^T x_i + b)).$"
+            },
+            {
+              "p": "If a point is correctly classified and outside the margin, then"
+            },
+            {
+              "p": "$y_i(w^T x_i + b) \\geq 1,$ so the loss is 0."
+            },
+            {
+              "p": "If a point is inside the margin or misclassified, the loss is positive."
+            },
+            {
+              "p": "Then the full objective becomes:"
+            },
+            {
+              "p": "$\\min_{w,b} \\frac{1}{2}\\|w\\|^2 + C\\sum_{i=1}^n \\max(0, 1 - y_i(w^T x_i + b)).$"
+            },
+            {
+              "p": "This keeps the margin large, but penalizes points that violate the margin."
+            },
+            {
+              "heading": "The Kernel Trick",
+              "level": 3
+            },
+            {
+              "p": "So far, the SVM is still linear. It can only draw a straight boundary in the original feature space. But many datasets are not linearly separable. For example, two concentric circles or the two moons dataset cannot be separated well by a single straight line. One solution is to transform the features. Instead of using $x$, we map the input into a new feature space: $\\phi(x).$"
+            },
+            {
+              "p": "Then a linear classifier in the transformed space becomes"
+            },
+            {
+              "p": "$f(x) = w^T\\phi(x) + b$."
+            },
+            {
+              "p": "This can produce a nonlinear boundary in the original input space."
+            },
+            {
+              "p": "A kernel is a function that computes an inner product in some transformed feature space without explicitly computing the transformation."
+            },
+            {
+              "p": "$K(x, z) = \\phi(x)^T \\phi(z).$"
+            },
+            {
+              "p": "This is powerful and works well because $\\phi(x)$ can be very high dimensional, or even infinite dimensional, but the kernel function can still be cheap to compute."
+            },
+            {
+              "p": "Some common kernels are:"
+            },
+            {
+              "p": "the Linear Kernel: $K(x,z) = x^Tz$"
+            },
+            {
+              "p": "Polynomial Kernel: $K(x,z) = (x^Tz + c)^p$"
+            },
+            {
+              "p": "The RBF Kernel: $K(x,z) = \\exp(-\\gamma \\|x-z\\|^2)$"
+            },
+            {
+              "p": "The RBF kernel measures similarity based on distance. Points close together have high similarity, while points far apart have low similarity."
+            },
+            {
+              "image": {
+                "alt": "RBF kernel expands into terms of every polynomial degree",
+                "src": "assets/module-media/ml3-12-rbf-kernel-expands-into-terms-of-every-polynomia.svg"
+              }
+            },
+            {
+              "heading": "Why the RBF Kernel is Infinite-Dimensional",
+              "level": 3
+            },
+            {
+              "p": "The RBF kernel is"
+            },
+            {
+              "tex": "K(x,z)=\\exp(-\\gamma\\|x-z\\|^2)."
+            },
+            {
+              "p": "At first, this formula does not look like a dot product. But it can be rewritten as"
+            },
+            {
+              "tex": "K(x,z)=\\exp(-\\gamma\\|x\\|^2)\\exp(-\\gamma\\|z\\|^2)\\exp(2\\gamma x^Tz)."
+            },
+            {
+              "p": "The important part is the last term. Using the Taylor series for $e^t$,"
+            },
+            {
+              "tex": "\\exp(2\\gamma x^Tz)=\\sum_{m=0}^{\\infty}\\frac{(2\\gamma x^Tz)^m}{m!}."
+            },
+            {
+              "p": "This expansion contains powers of $x^Tz$ of every degree: linear terms, quadratic terms, cubic terms, and so on forever. Because of this, the RBF kernel behaves like a dot product in an infinite-dimensional feature space."
+            },
+            {
+              "p": "This does not mean we explicitly create infinitely many features. The kernel trick lets the SVM compute the effect of that feature space using only the kernel function $K(x,z)$."
+            },
+            {
+              "heading": "Overfitting with RBF SVMs",
+              "level": 3
+            },
+            {
+              "p": "RBF kernels are very flexible, but that flexibility can become dangerous. If $\\gamma$ is very large, each training point only influences a tiny region around itself. The decision boundary can become extremely wiggly and may start fitting noise instead of the true pattern."
+            },
+            {
+              "p": "The parameter $C$ also affects overfitting. A large $C$ heavily penalizes training mistakes, so the model tries very hard to classify every training point correctly. When large $C$ is combined with large $\\gamma$, the model can get very high training accuracy but poor test accuracy."
+            },
+            {
+              "p": "A useful rule of thumb is:"
+            },
+            {
+              "list": [
+                "small $\\gamma$: smoother boundary, possible underfitting",
+                "large $\\gamma$: more complex boundary, possible overfitting",
+                "small $C$: wider margin, more tolerance for mistakes",
+                "large $C$: narrower margin, fewer training mistakes"
+              ]
+            },
+            {
+              "p": "In practice, $C$ and $\\gamma$ should usually be chosen with validation data or cross-validation."
+            },
+            {
+              "quote": [
+                "**Rule of thumb.** Large $C$ plus large $\\gamma$ is the classic RBF overfitting danger: high training accuracy, wiggly boundary, weak generalization."
+              ]
+            },
+            {
+              "image": {
+                "alt": "Smooth versus overfit RBF decision boundaries",
+                "src": "assets/module-media/ml3-14-smooth-versus-overfit-rbf-decision-boundaries.svg"
+              }
+            },
+            {
+              "heading": "SVM Choices At A Glance",
+              "level": 3
             },
             {
               "table": {
                 "head": [
-                  "multiplier",
-                  "position",
-                  "meaning"
+                  "Choice",
+                  "Main Idea",
+                  "When It Helps",
+                  "Watch Out For"
                 ],
                 "rows": [
                   [
-                    "$\\alpha_i = 0$",
-                    "outside the margin, correct side",
-                    "irrelevant to the solution"
+                    "Linear SVM",
+                    "Maximum-margin linear boundary",
+                    "High-dimensional or roughly linear data",
+                    "Cannot capture curved boundaries"
                   ],
                   [
-                    "$0 < \\alpha_i < C$",
-                    "exactly on the margin",
-                    "a \"free\" support vector; fixes $b$"
+                    "Soft margin",
+                    "Allows margin violations controlled by $C$",
+                    "Noisy or non-perfectly separable data",
+                    "Large $C$ can overfit"
                   ],
                   [
-                    "$\\alpha_i = C$",
-                    "inside the margin or misclassified",
-                    "a bounded support vector, $\\xi_i > 0$"
+                    "RBF kernel",
+                    "Compares points by local similarity",
+                    "Nonlinear boundaries",
+                    "Large $\\gamma$ can create a very wiggly boundary"
                   ]
                 ]
               }
             },
             {
-              "p": "$C$ controls the trade: large $C$ punishes violations hard (narrow margin, few violations, risk of overfitting), small $C$ tolerates them (wide margin, many support vectors, more bias). As $C \\to \\infty$ the soft-margin problem returns to the hard-margin one."
+              "p": "The implementation below trains a linear SVM by directly optimizing hinge loss with gradient descent. This is simpler to implement and helps show the connection between SVMs and loss minimization. Classic kernel SVMs are usually solved through the dual optimization problem, which is why kernels can be used efficiently."
             },
             {
-              "heading": "5. Hinge loss versus log loss",
-              "level": 3
-            },
-            {
-              "p": "Both losses are convex upper bounds on the 0–1 error, and they differ in one respect that matters:"
-            },
-            {
-              "tex": "\\ell_{\\text{hinge}}(m) = \\max(0, 1-m), \\qquad \\ell_{\\text{log}}(m) = \\log(1+e^{-m}), \\qquad m = y f(x)."
-            },
-            {
-              "p": "Hinge is exactly zero for $m \\ge 1$; log loss is positive everywhere. That is why the SVM solution is sparse and logistic regression's is not — a correctly classified point beyond the margin contributes literally nothing to the SVM objective, while it still contributes a small gradient to logistic regression. The price is that the SVM produces a score, not a probability: $f(x)$ has no calibrated meaning, and converting it to one requires a separate fit (Platt scaling, [2.9](/module/?id=model-evaluation))."
-            },
-            {
-              "heading": "6. Scaling and cost",
-              "level": 3
-            },
-            {
-              "p": "The constraint $y_i(w^\\top x_i + b) \\ge 1$ is stated in the units of $x$, and the penalty $\\lVert w\\rVert^2$ treats every coordinate alike, so a feature measured in thousands dominates one measured in fractions. Scaling is mandatory. A decision tree, by contrast, only ever compares a feature to a threshold of its own column, so monotone rescaling changes nothing there."
-            },
-            {
-              "p": "Solving the dual is a quadratic program in $n$ variables with an $n \\times n$ Gram matrix, costing between $O(n^2)$ and $O(n^3)$ and $O(n^2)$ memory. Past roughly $10^4$ samples the linear-kernel primal solvers (`LinearSVC`, SGD on the hinge loss) are the only practical route."
-            },
-            {
-              "heading": "From 1.16 ML7: Kernel Methods",
-              "level": 3
-            },
-            {
-              "heading": "1. The trick",
-              "level": 3
-            },
-            {
-              "p": "Replace $x_i^\\top x_j$ with $K(x_i,x_j) = \\phi(x_i)^\\top\\phi(x_j)$ for some feature map $\\phi$. The **kernel trick** is that you never need $\\phi$ — only $K$. Any algorithm expressible purely in inner products becomes a nonlinear algorithm by substitution, with no other change to the derivation."
-            },
-            {
-              "p": "For an SVM this turns the prediction into"
-            },
-            {
-              "tex": "f(x) = \\sum_i \\alpha_i y_i\\, K(x_i, x) + b,"
-            },
-            {
-              "p": "a weighted vote of similarities to the support vectors."
-            },
-            {
-              "heading": "2. The polynomial kernel",
-              "level": 3
-            },
-            {
-              "p": "$K(x,z) = (x^\\top z + c)^d$. For $d=2$, $c=0$, $x\\in\\mathbb{R}^2$:"
-            },
-            {
-              "tex": "(x^\\top z)^2 = (x_1z_1 + x_2z_2)^2 = x_1^2z_1^2 + 2x_1x_2z_1z_2 + x_2^2z_2^2 = \\phi(x)^\\top\\phi(z)"
-            },
-            {
-              "p": "with $\\phi(x) = (x_1^2,\\ \\sqrt2\\,x_1x_2,\\ x_2^2)$. So a quadratic kernel implicitly builds all degree-2 monomials — and evaluating $K$ costs $O(d)$ while writing $\\phi$ costs $O(d^2)$. In $p$ dimensions at degree $d$ the explicit map has $\\binom{p+d}{d}$ components, which is why the saving grows rather than shrinks with problem size."
-            },
-            {
-              "p": "The constant $c$ controls the mix: $c = 0$ gives only the top-degree monomials, $c > 0$ includes every lower degree too, weighted by powers of $c$."
-            },
-            {
-              "heading": "3. The RBF (Gaussian) kernel",
-              "level": 3
-            },
-            {
-              "tex": "K(x,z) = \\exp\\!\\big(-\\gamma\\lVert x-z\\rVert^2\\big)."
-            },
-            {
-              "p": "Its feature map is **infinite-dimensional**. Expanding for $\\gamma = 1/2$:"
-            },
-            {
-              "tex": "e^{-\\lVert x-z\\rVert^2/2} = e^{-\\lVert x\\rVert^2/2}e^{-\\lVert z\\rVert^2/2}e^{x^\\top z} = e^{-\\lVert x\\rVert^2/2}e^{-\\lVert z\\rVert^2/2}\\sum_{k=0}^{\\infty}\\frac{(x^\\top z)^k}{k!},"
-            },
-            {
-              "p": "a sum over polynomial kernels of every degree. This is the same reason an exponential cannot be written as a finite feature map — the point revisited in linear attention ([4.8](/module/?id=efficient-attention-long-context))."
-            },
-            {
-              "p": "**$\\gamma$ controls locality.** Large $\\gamma$ makes $K$ decay fast, so each support vector influences only its immediate neighbourhood — a wiggly boundary that overfits, and in the limit a lookup table. Small $\\gamma$ makes the kernel nearly constant over the data, and the model approaches a linear one. Because both $C$ and $\\gamma$ move the effective capacity, they must be tuned together on a 2-D grid rather than one at a time."
-            },
-            {
-              "heading": "4. Validity: Mercer's condition",
-              "level": 3
-            },
-            {
-              "p": "$K$ is a valid kernel iff for every finite set $\\{x_1,\\dots,x_n\\}$ the Gram matrix $K_{ij} = K(x_i,x_j)$ is symmetric positive semidefinite:"
-            },
-            {
-              "tex": "c^\\top K c = \\sum_{i,j}c_ic_j K(x_i,x_j) \\ge 0 \\quad \\forall c ."
-            },
-            {
-              "p": "*Why PSD is necessary:* if $K_{ij} = \\phi(x_i)^\\top\\phi(x_j)$ then"
-            },
-            {
-              "tex": "c^\\top Kc = \\sum_{i,j}c_ic_j\\phi(x_i)^\\top\\phi(x_j) = \\Big\\lVert \\sum_i c_i\\phi(x_i)\\Big\\rVert^2 \\ge 0 . \\quad\\blacksquare"
-            },
-            {
-              "p": "Mercer's theorem gives the converse: any symmetric PSD kernel is the inner product of *some* feature map into *some* Hilbert space."
-            },
-            {
-              "p": "**Closure properties.** If $K_1, K_2$ are valid, then so are"
-            },
-            {
-              "list": [
-                "$K_1 + K_2$ and $aK_1$ for $a > 0$,",
-                "$K_1 K_2$ (pointwise product),",
-                "$f(x)K_1(x,z)f(z)$ for any real function $f$,",
-                "$\\exp(K_1)$, as a convergent sum of products."
-              ]
-            },
-            {
-              "p": "These are enough to verify most kernels you meet without ever exhibiting $\\phi$. The RBF, for example, follows from $\\exp(2\\gamma x^\\top z)$ being valid by the exponential rule and then applying the $f(x)K f(z)$ rule with $f(x) = e^{-\\gamma\\lVert x\\rVert^2}$."
-            },
-            {
-              "heading": "5. Common kernels",
-              "level": 3
-            },
-            {
-              "table": {
-                "head": [
-                  "kernel",
-                  "formula",
-                  "when"
-                ],
-                "rows": [
-                  [
-                    "linear",
-                    "$x^\\top z$",
-                    "high-dimensional, already-expressive features (text)"
-                  ],
-                  [
-                    "polynomial",
-                    "$(x^\\top z + c)^d$",
-                    "interactions matter and degree is known"
-                  ],
-                  [
-                    "RBF",
-                    "$\\exp(-\\gamma\\lVert x - z\\rVert^2)$",
-                    "the default when you know nothing"
-                  ],
-                  [
-                    "Laplacian",
-                    "$\\exp(-\\gamma\\lVert x - z\\rVert_1)$",
-                    "heavier tails, less smooth boundary"
-                  ],
-                  [
-                    "sigmoid",
-                    "$\\tanh(\\kappa x^\\top z + c)$",
-                    "historical; not PSD for all parameters"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "The sigmoid kernel is a useful warning: it is widely cited yet fails Mercer's condition outside a parameter range, and an indefinite Gram matrix turns the convex dual into something the solver may not converge on."
-            },
-            {
-              "heading": "6. Beyond the SVM",
-              "level": 3
-            },
-            {
-              "p": "The trick applies to anything written in inner products:"
-            },
-            {
-              "list": [
-                "**Kernel ridge regression.** Dual ridge is $\\hat\\alpha = (K + \\lambda I)^{-1}y$ with prediction $f(x) = \\sum_i \\alpha_i K(x_i, x)$ — a closed form, nonlinear regression in one line.",
-                "**Kernel PCA.** Eigen-decompose the centred Gram matrix instead of the covariance ([2.6](/module/?id=dimensionality-reduction)).",
-                "**Gaussian processes.** The kernel becomes the covariance function of a prior over functions, giving predictions with error bars."
-              ]
-            },
-            {
-              "heading": "7. The cost, and why deep learning displaced it",
-              "level": 3
-            },
-            {
-              "p": "The Gram matrix is $n\\times n$: $O(n^2)$ memory and $O(n^2)$–$O(n^3)$ time. At $n = 10^5$ that is 80 GB in double precision before any arithmetic. Prediction is also not free — it costs one kernel evaluation per support vector."
-            },
-            {
-              "p": "Two escapes exist. **Nyström approximation** samples $m \\ll n$ columns and builds a rank-$m$ approximation to $K$; **random Fourier features** sample an explicit low-dimensional map $\\tilde\\phi$ whose inner products approximate the RBF kernel in expectation, converting the kernel model back into a linear one. Both trade exactness for linear scaling, and both reappear in the efficient-attention literature ([4.9](/module/?id=efficient-attention-long-context)) with the same mathematics and different names."
+              "p": "The RBF kernel allows the SVM to create a curved decision boundary. The parameter $\\gamma$ controls how local the influence of each point is. Small $\\gamma$ gives smoother boundaries. Large $\\gamma$ gives more flexible, wiggly boundaries that can overfit."
             }
           ]
         },
@@ -8965,30 +9095,7 @@
           "title": "Intuition",
           "blocks": [
             {
-              "heading": "From 1.15 ML6: Support Vector Machines",
-              "level": 3
-            },
-            {
-              "p": "**The SVM asks for the widest street.** Among all lines separating the classes, picture the one you could paint as the widest road without touching a point. The points that touch the kerb are the support vectors, and they alone determine the road; everything further back is irrelevant. Maximizing width is minimizing $\\lVert w\\rVert$ because width and slope are reciprocal once you fix the scale."
-            },
-            {
-              "p": "**The multipliers are prices.** Each $\\alpha_i$ measures how hard point $i$ pushes on the solution. Points far from the boundary push not at all and get price zero. Points on the margin push exactly as hard as needed. Points on the wrong side push as hard as they are allowed to — their price is capped at $C$, which is precisely the statement that you are willing to sacrifice them rather than distort the whole boundary."
-            },
-            {
-              "p": "**$C$ is how much you believe your labels.** Small $C$ says the data is noisy, so prefer a wide margin and accept mistakes. Large $C$ says every label is correct and must be honoured, so the boundary contorts to fit the last outlier. On a dataset with mislabelled points, sweeping $C$ traces exactly that spectrum."
-            },
-            {
-              "heading": "From 1.16 ML7: Kernel Methods",
-              "level": 3
-            },
-            {
-              "p": "**The kernel trick is a shortcut through a space you never visit.** You want a linear boundary in some high-dimensional space where the data is separable. Actually computing those coordinates would be expensive or impossible. But the algorithm only ever asks \"how similar are these two points?\", and the kernel answers that question directly. You get the geometry of the big space at the price of the small one."
-            },
-            {
-              "p": "**A kernel is a similarity you are asserting.** Choosing RBF says \"points close in Euclidean distance should get similar predictions\"; choosing a string kernel says \"documents sharing substrings are similar\". The kernel is where your domain knowledge enters, and it is the entire model — everything else is bookkeeping. This is why kernel design was a research field, and why learned representations largely replaced it: a neural network learns the similarity instead of being told it."
-            },
-            {
-              "p": "**$\\gamma$ is a radius of influence.** Each support vector plants a bump of width $\\sim 1/\\sqrt\\gamma$ around itself. Wide bumps overlap and blur into a smooth global surface; narrow bumps stand isolated and the model predicts the majority class everywhere between them. The right width is roughly the distance at which labels actually stop being informative — which is why $\\gamma \\sim 1/(p\\cdot\\operatorname{Var}(X))$ is a sane default."
+              "p": "SVMs are easiest to remember as a geometry problem first and an optimization problem second. The classifier is not trying to make every point extremely confident; it is trying to leave the widest clean corridor between the two classes. Kernels keep that same margin idea but measure similarity in a richer feature space."
             }
           ]
         },
@@ -8997,108 +9104,51 @@
           "title": "From-Scratch Implementation",
           "blocks": [
             {
-              "heading": "From 1.15 ML6: Support Vector Machines",
+              "heading": "Linear SVM From Scratch",
               "level": 3
             },
             {
               "code": {
                 "language": "python",
                 "lines": [
-                  "import numpy as np",
+                  "class LinearSVMScratch:",
+                  "    def __init__(self, learning_rate=0.001, C=1.0, epochs=1000):",
+                  "        self.learning_rate = learning_rate",
+                  "        self.C = C",
+                  "        self.epochs = epochs",
+                  "        self.w = None",
+                  "        self.b = None",
                   "",
+                  "    def fit(self, X, y):",
+                  "        y = np.where(y == 0, -1, 1)",
                   "",
-                  "def fit_linear_svm(X, y, C=1.0, lr=0.01, epochs=200, seed=0):",
-                  "    \"\"\"y in {-1, +1}. Objective: 0.5||w||^2 + C * sum max(0, 1 - y f(x)).",
+                  "        n_samples, n_features = X.shape",
                   "",
-                  "    Subgradient descent on the hinge form: when the margin is violated the",
-                  "    data term contributes, otherwise only the regularizer acts.",
-                  "    \"\"\"",
-                  "    rng = np.random.default_rng(seed)",
-                  "    n, d = X.shape",
-                  "    w, b = np.zeros(d), 0.0",
-                  "    for _ in range(epochs):",
-                  "        for i in rng.permutation(n):",
-                  "            if y[i] * (X[i] @ w + b) < 1:            # margin violated",
-                  "                w += lr * (C * y[i] * X[i] - w / n)",
-                  "                b += lr * C * y[i]",
-                  "            else:                                     # only the regularizer acts",
-                  "                w -= lr * w / n",
-                  "    return w, b",
+                  "        self.w = np.zeros(n_features)",
+                  "        self.b = 0",
                   "",
+                  "        for _ in range(self.epochs):",
+                  "            for i in range(n_samples):",
+                  "                margin = y[i] * (np.dot(X[i], self.w) + self.b)",
                   "",
-                  "def hinge_objective(X, y, w, b, C=1.0):",
-                  "    margins = y * (X @ w + b)",
-                  "    return 0.5 * w @ w + C * np.maximum(0.0, 1.0 - margins).sum()",
+                  "                if margin >= 1:",
+                  "                    dw = self.w",
+                  "                    db = 0",
+                  "                else:",
+                  "                    dw = self.w - self.C * y[i] * X[i]",
+                  "                    db = -self.C * y[i]",
                   "",
+                  "                self.w -= self.learning_rate * dw",
+                  "                self.b -= self.learning_rate * db",
                   "",
-                  "def margin_report(X, y, w, b, tol=1e-6):",
-                  "    \"\"\"Which points are support vectors, by margin position.\"\"\"",
-                  "    m = y * (X @ w + b)",
-                  "    return {",
-                  "        \"on_margin\": np.where(np.abs(m - 1) < 1e-3)[0],",
-                  "        \"violating\": np.where(m < 1 - tol)[0],",
-                  "        \"inactive\": np.where(m > 1 + tol)[0],",
-                  "    }"
+                  "    def decision_function(self, X):",
+                  "        return np.dot(X, self.w) + self.b",
+                  "",
+                  "    def predict(self, X):",
+                  "        scores = self.decision_function(X)",
+                  "        return np.where(scores >= 0, 1, 0)"
                 ]
               }
-            },
-            {
-              "p": "`hinge_objective` is worth keeping around as a check: it must decrease monotonically in expectation, and comparing it against a library solver's objective is the fastest way to find a sign error in the update."
-            },
-            {
-              "heading": "From 1.16 ML7: Kernel Methods",
-              "level": 3
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "",
-                  "",
-                  "def linear_kernel(X, Z):",
-                  "    return X @ Z.T",
-                  "",
-                  "",
-                  "def poly_kernel(X, Z, degree=3, c=1.0):",
-                  "    return (X @ Z.T + c) ** degree",
-                  "",
-                  "",
-                  "def rbf_kernel(X, Z, gamma=1.0):",
-                  "    x2 = (X ** 2).sum(1)[:, None]",
-                  "    z2 = (Z ** 2).sum(1)[None, :]",
-                  "    d2 = np.maximum(x2 - 2 * X @ Z.T + z2, 0.0)     # clip cancellation noise",
-                  "    return np.exp(-gamma * d2)",
-                  "",
-                  "",
-                  "def is_valid_kernel(K, tol=1e-8):",
-                  "    \"\"\"Mercer's condition: the Gram matrix must be symmetric PSD.\"\"\"",
-                  "    if not np.allclose(K, K.T, atol=tol):",
-                  "        return False",
-                  "    return np.linalg.eigvalsh((K + K.T) / 2).min() >= -tol",
-                  "",
-                  "",
-                  "def kernel_ridge_fit(X, y, kernel, lam=1e-3, **kw):",
-                  "    \"\"\"Dual ridge: alpha = (K + lam I)^-1 y. Closed-form nonlinear regression.\"\"\"",
-                  "    K = kernel(X, X, **kw)",
-                  "    n = K.shape[0]",
-                  "    return np.linalg.solve(K + lam * np.eye(n), y)",
-                  "",
-                  "",
-                  "def kernel_ridge_predict(alpha, X_train, X_test, kernel, **kw):",
-                  "    return kernel(X_test, X_train, **kw) @ alpha",
-                  "",
-                  "",
-                  "def center_gram(K):",
-                  "    \"\"\"Centre the implicit features without ever seeing them: K' = HKH.\"\"\"",
-                  "    n = K.shape[0]",
-                  "    H = np.eye(n) - np.ones((n, n)) / n",
-                  "    return H @ K @ H"
-                ]
-              }
-            },
-            {
-              "p": "`center_gram` is the trick that makes kernel PCA possible: you cannot subtract the mean of $\\phi(x)$ because you never have $\\phi(x)$, but you can subtract it *inside* the inner product, and $HKH$ is what that works out to."
             }
           ]
         },
@@ -9107,81 +9157,41 @@
           "title": "Library Usage",
           "blocks": [
             {
-              "heading": "From 1.15 ML6: Support Vector Machines",
+              "heading": "Linear SVM Code Shortcut",
               "level": 3
             },
             {
               "code": {
                 "language": "python",
                 "lines": [
-                  "from sklearn.svm import SVC, LinearSVC",
-                  "from sklearn.linear_model import SGDClassifier",
-                  "from sklearn.pipeline import make_pipeline",
+                  "from sklearn.pipeline import Pipeline",
                   "from sklearn.preprocessing import StandardScaler",
-                  "",
-                  "# SVMs REQUIRE scaling — the margin constraint is stated in the units of x.",
-                  "svm = make_pipeline(StandardScaler(), SVC(kernel=\"linear\", C=1.0))",
-                  "svm.fit(X_train, y_train)",
-                  "",
-                  "svm[-1].support_vectors_      # the points on or inside the margin",
-                  "svm[-1].dual_coef_            # the non-zero alpha_i * y_i",
-                  "svm[-1].n_support_            # support vectors per class",
-                  "",
-                  "# Many samples, linear kernel: solve the primal instead — far better scaling.",
-                  "make_pipeline(StandardScaler(), LinearSVC(C=1.0, dual=\"auto\"))",
-                  "",
-                  "# Enormous n: hinge loss by SGD, one pass at a time.",
-                  "make_pipeline(StandardScaler(), SGDClassifier(loss=\"hinge\", alpha=1e-4))",
-                  "",
-                  "# SVC gives no probabilities by default; probability=True fits Platt scaling",
-                  "# with an internal 5-fold CV, which is slow and worth doing deliberately.",
-                  "SVC(kernel=\"linear\", probability=True)"
-                ]
-              }
-            },
-            {
-              "p": "Watch the parameterization: scikit-learn's `C` is the penalty on violations (large $C$ = less regularization), while `SGDClassifier`'s `alpha` is the penalty on $\\lVert w\\rVert^2$ (large `alpha` = more regularization). They run in opposite directions."
-            },
-            {
-              "heading": "From 1.16 ML7: Kernel Methods",
-              "level": 3
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
                   "from sklearn.svm import SVC",
-                  "from sklearn.kernel_ridge import KernelRidge",
-                  "from sklearn.kernel_approximation import Nystroem, RBFSampler",
-                  "from sklearn.linear_model import SGDClassifier",
-                  "from sklearn.metrics.pairwise import rbf_kernel, polynomial_kernel",
-                  "from sklearn.model_selection import GridSearchCV",
-                  "from sklearn.pipeline import make_pipeline",
-                  "from sklearn.preprocessing import StandardScaler",
-                  "",
-                  "svm = make_pipeline(StandardScaler(), SVC(kernel=\"rbf\", C=1.0, gamma=\"scale\"))",
-                  "",
-                  "# C and gamma interact — always a 2-D grid, never one at a time.",
-                  "GridSearchCV(",
-                  "    svm,",
-                  "    {\"svc__C\": [0.1, 1, 10, 100], \"svc__gamma\": [1e-3, 1e-2, 1e-1, 1]},",
-                  "    cv=5,",
-                  ").fit(X, y)",
-                  "",
-                  "KernelRidge(kernel=\"rbf\", alpha=1e-3, gamma=0.1).fit(X, y)",
-                  "",
-                  "# A precomputed Gram matrix, for a kernel of your own.",
-                  "K_train = rbf_kernel(X_train, X_train, gamma=0.1)",
-                  "SVC(kernel=\"precomputed\").fit(K_train, y_train)",
-                  "",
-                  "# Large n: approximate the kernel with an explicit map, then fit a linear model.",
-                  "make_pipeline(Nystroem(gamma=0.1, n_components=500), SGDClassifier())",
-                  "make_pipeline(RBFSampler(gamma=0.1, n_components=1000), SGDClassifier())"
+                  "linear_model = Pipeline([",
+                  "    (\"scaler\", StandardScaler()),",
+                  "    (\"svm\", SVC(kernel=\"linear\", C=1.0))",
+                  "])",
+                  "linear_model.fit(X,y)",
+                  "predictions = linear_model.predict(X)"
                 ]
               }
             },
             {
-              "p": "`gamma=\"scale\"` sets $\\gamma = 1/(p\\cdot\\operatorname{Var}(X))$, which is a sane default and depends on the data being scaled — another reason the `StandardScaler` is not optional. Kernel `SVC` costs between $O(n^2)$ and $O(n^3)$, so past roughly 10,000 rows switch to the approximation route above."
+              "heading": "RBF Kernel SVM Code Shortcut",
+              "level": 3
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "rbf_svm = Pipeline([",
+                  "    (\"scaler\", StandardScaler()),",
+                  "    (\"svm\", SVC(kernel='rbf', C=1.0, gamma=1.0))",
+                  "])",
+                  "rbf_svm.fit(X,y)",
+                  "predictions = rbf_svm.predict(X)"
+                ]
+              }
             }
           ]
         },
@@ -9190,96 +9200,26 @@
           "title": "Worked Example",
           "blocks": [
             {
-              "heading": "From 1.15 ML6: Support Vector Machines",
+              "heading": "Hyperparameters",
               "level": 3
             },
             {
-              "p": "**Part A — an SVM by hand.** Two points: $x_1 = (1,1)$ with $y_1 = +1$, $x_2 = (-1,-1)$ with $y_2 = -1$."
+              "p": "The two most important SVM hyperparameters are $C$ and $\\gamma$."
             },
             {
-              "p": "By symmetry the optimal hyperplane passes through the origin with $w \\parallel (1,1)$, so $b = 0$ and $w = a(1,1)$. The margin constraint at equality:"
+              "p": "$C$ controls how much the model penalizes margin violations."
             },
             {
-              "tex": "y_1(w^\\top x_1) = a(1+1) = 2a = 1 \\;\\Longrightarrow\\; a = \\tfrac12, \\quad w = (\\tfrac12,\\tfrac12)."
+              "p": "$C \\uparrow \\quad \\Rightarrow \\quad \\text{less tolerance for mistakes}, C \\downarrow \\quad \\Rightarrow \\quad \\text{more tolerance, usually smoother boundary}$"
             },
             {
-              "p": "Then $\\lVert w\\rVert = \\frac{1}{\\sqrt2}$ and the geometric margin is"
+              "p": "For the RBF kernel, $\\gamma$ controls locality."
             },
             {
-              "tex": "\\gamma = \\frac{1}{\\lVert w\\rVert} = \\sqrt2 ."
+              "p": "$\\gamma \\uparrow \\quad \\Rightarrow \\quad \\text{points have very local influence}, \\gamma \\downarrow \\quad \\Rightarrow \\quad \\text{points have wider influence}$"
             },
             {
-              "p": "Check directly: the two points are $2\\sqrt2$ apart, and the maximum-margin plane bisects them, so each is $\\sqrt2$ from it ✓."
-            },
-            {
-              "p": "**Part B — dual check.** With $\\alpha_1 = \\alpha_2 = \\alpha$ (forced by $\\sum_i\\alpha_iy_i = 0$), the dual objective is"
-            },
-            {
-              "tex": "2\\alpha - \\tfrac12\\big[\\alpha^2 K_{11} - 2\\alpha^2K_{12} + \\alpha^2K_{22}\\big], \\quad K_{11}=K_{22}=2,\\ K_{12}=-2,"
-            },
-            {
-              "p": "giving $2\\alpha - \\tfrac12\\alpha^2(2 + 4 + 2) = 2\\alpha - 4\\alpha^2$. Maximizing: $2 - 8\\alpha = 0$, so $\\alpha = 1/4$. Then"
-            },
-            {
-              "tex": "w = \\sum_i\\alpha_iy_ix_i = \\tfrac14(1,1) - \\tfrac14(-1,-1) = (\\tfrac12,\\tfrac12) \\ \\checkmark"
-            },
-            {
-              "p": "matching the primal. Both points are support vectors, as they must be with only two."
-            },
-            {
-              "p": "**Part C — add an outlier and watch $C$ act.** Insert $x_3 = (0.5, 0.5)$ with $y_3 = -1$, sitting well inside the positive region. The data is no longer separable."
-            },
-            {
-              "p": "With $C$ large, the objective pays $C\\xi_3$ for leaving $x_3$ misclassified, so it prefers to swing the boundary past it — the margin collapses toward zero and the fit is dominated by one suspicious point. With $C$ small, the objective happily pays for $\\xi_3$ and keeps the wide symmetric boundary from Part A, treating $x_3$ as noise. At the crossover the two solutions have equal objective value, which is where a $C$ sweep shows a sharp change in the number of support vectors."
-            },
-            {
-              "p": "**Part D — what scaling would have done.** Multiply the first coordinate of every point by 1000. The geometry is unchanged in any meaningful sense, but the constraint $y_i(w_1 x_{i1} + w_2 x_{i2} + b) \\ge 1$ can now be satisfied with $w_1$ a thousand times smaller, so the $\\lVert w\\rVert^2$ penalty essentially stops constraining that direction. The fitted boundary tilts to use the inflated feature almost for free. Standardizing first removes the artefact."
-            },
-            {
-              "heading": "From 1.16 ML7: Kernel Methods",
-              "level": 3
-            },
-            {
-              "p": "Four points in $\\mathbb{R}^2$ forming the XOR pattern, which no line can separate:"
-            },
-            {
-              "tex": "x_1 = (1,1),\\ x_2 = (-1,-1) \\text{ with } y = +1; \\qquad x_3 = (1,-1),\\ x_4 = (-1,1) \\text{ with } y = -1 ."
-            },
-            {
-              "p": "**Step 1 — confirm it is not linearly separable.** The two positive points are diagonal from each other, as are the two negatives. Any line has both classes on at least one side; formally, $x_1 + x_2 = x_3 + x_4 = 0$, so the class means coincide and no linear rule can beat chance."
-            },
-            {
-              "p": "**Step 2 — apply the quadratic map.** With $\\phi(x) = (x_1^2, \\sqrt2 x_1x_2, x_2^2)$:"
-            },
-            {
-              "tex": "\\phi(x_1) = (1, \\sqrt2, 1), \\quad \\phi(x_2) = (1, \\sqrt2, 1), \\quad\n\\phi(x_3) = (1, -\\sqrt2, 1), \\quad \\phi(x_4) = (1, -\\sqrt2, 1)."
-            },
-            {
-              "p": "The positives now sit on top of each other, as do the negatives, and the two groups differ only in the middle coordinate: $+\\sqrt2$ versus $-\\sqrt2$. The hyperplane $w = (0,1,0)$, $b=0$ separates them perfectly with functional margin $\\sqrt2$."
-            },
-            {
-              "p": "**Step 3 — do it without $\\phi$.** The Gram matrix of $K(x,z) = (x^\\top z)^2$:"
-            },
-            {
-              "tex": "x_i^\\top x_j = \\begin{pmatrix} 2 & -2 & 0 & 0\\\\ -2 & 2 & 0 & 0\\\\ 0&0&2&-2\\\\ 0&0&-2&2\\end{pmatrix}\n\\;\\Longrightarrow\\;\nK = \\begin{pmatrix} 4 & 4 & 0 & 0\\\\ 4 & 4 & 0 & 0\\\\ 0&0&4&4\\\\ 0&0&4&4\\end{pmatrix}."
-            },
-            {
-              "p": "Same-class points have $K = 4$, opposite-class points have $K = 0$: the kernel has separated the classes completely, and the SVM dual sees only these sixteen numbers. No coordinates in the three-dimensional space were ever computed."
-            },
-            {
-              "p": "**Step 4 — check Mercer.** $K$ is symmetric, and it is block diagonal with blocks $\\begin{pmatrix}4&4\\\\4&4\\end{pmatrix}$, whose eigenvalues are $8$ and $0$. All eigenvalues are $\\ge 0$, so the matrix is PSD ✓ — as it must be, since we exhibited $\\phi$ in step 2."
-            },
-            {
-              "p": "**Step 5 — the RBF answer.** With $\\gamma = 0.5$, distances between same-class points are $\\lVert x_1 - x_2\\rVert^2 = 8$ and between opposite-class points $4$, giving"
-            },
-            {
-              "tex": "K = \\begin{pmatrix} 1 & e^{-4} & e^{-2} & e^{-2}\\\\ e^{-4} & 1 & e^{-2} & e^{-2}\\\\ e^{-2}&e^{-2}&1&e^{-4}\\\\ e^{-2}&e^{-2}&e^{-4}&1\\end{pmatrix}\n\\approx\n\\begin{pmatrix} 1 & 0.018 & 0.135 & 0.135\\\\ 0.018 & 1 & 0.135 & 0.135\\\\ 0.135&0.135&1&0.018\\\\ 0.135&0.135&0.018&1\\end{pmatrix}."
-            },
-            {
-              "p": "Interesting: here the *opposite*-class points look more similar than the same-class ones, because on this configuration the diagonal pairs are farther apart. The RBF SVM still solves XOR — with four support vectors and a boundary made of four bumps — but the example shows that \"similar\" is entirely the kernel's opinion, and that opinion is the model."
-            },
-            {
-              "p": "**Step 6 — cost.** The quadratic kernel needed a $4\\times4$ matrix; the explicit map needed 3 coordinates per point. At $p = 1000$ features the explicit degree-2 map has $\\binom{1002}{2} \\approx 5\\times10^5$ components per point and the kernel still costs 1000 multiplications. That ratio is the entire argument for the trick."
+              "p": "A large $C$ and large $\\gamma$ combination will overfit"
             }
           ]
         },
@@ -9288,30 +9228,22 @@
           "title": "Further Practice",
           "blocks": [
             {
-              "heading": "From 1.15 ML6: Support Vector Machines",
+              "heading": "Final Remarks",
               "level": 3
             },
             {
-              "olist": [
-                "Implement SMO (sequential minimal optimization) for the SVM dual and compare against `SVC`.",
-                "Sweep $C$ on a non-separable dataset and plot the number of support vectors against it. Explain the trend from the KKT conditions.",
-                "Fit a linear SVM and an $\\ell_2$-regularized logistic regression on the same data, then plot both decision functions. Identify the region where the hinge loss has gone flat.",
-                "Verify the sparsity claim: fit an SVM, delete every point with $\\alpha_i = 0$, refit, and confirm the boundary is identical to numerical precision.",
-                "Derive the dual for the soft-margin problem from scratch, showing where the upper bound $\\alpha_i \\le C$ comes from."
+              "p": "SVMs can be very strong on small and medium sized datasets especially when the decision boundary is complex but the number of examples isn't too large. But, kernel SVMs can become expensive on large datasets because training depends on pairwise similarities between many examples. SVMs also need feature scaling and hyperparameter tuning!"
+            },
+            {
+              "list": [
+                "A Linear SVM chooses the hyperplane with the maximum margin * Support vectors are the closest points to the decision boundary, and they determine the classifier * The soft margin SVM allows margin violations using slack variables or hinge loss * Kernel methods let SVMs learn nonlinear decision boundaries by replacing dot products with kernel functions * The RBF kernel is especially common because it measures local similarity * The hyperparameters are $C$ and $\\gamma$"
               ]
             },
             {
-              "heading": "From 1.16 ML7: Kernel Methods",
-              "level": 3
+              "p": "**NOTE**: The final classifier may depend on multiple support vectors, especially with nonlinear kernels."
             },
             {
-              "olist": [
-                "Prove that the sum and product of two valid kernels are valid kernels.",
-                "Sweep $\\gamma$ for the RBF kernel and find the value at which the model memorizes the training set. Relate it to the typical nearest-neighbour distance.",
-                "Implement kernel ridge regression and check it against `KernelRidge` on the same data.",
-                "Compare an exact RBF SVM against `Nystroem` with 100, 300, and 1000 components: plot accuracy and fit time against the component count.",
-                "Build a string kernel (count of shared $k$-grams), verify its Gram matrix is PSD, and use it to classify short text with `kernel=\"precomputed\"`."
-              ]
+              "p": "After the notebook problems, try changing feature scaling, $C$, and $\\gamma$ on the same dataset and explain whether the model is changing its margin width, its locality, or both."
             }
           ]
         }
@@ -9334,18 +9266,8 @@
           "title": "Overview",
           "blocks": [
             {
-              "heading": "From 1.17 ML8: Decision Trees",
+              "heading": "Tree Based Models & Ensembles",
               "level": 3
-            },
-            {
-              "p": "A decision tree asks a sequence of yes/no questions about one feature at a time, choosing at each step the question that most reduces the impurity of the labels. The result is a partition of the feature space into axis-aligned boxes with a constant prediction in each — a model you can print, read, and hand to someone who has never heard of machine learning. That readability comes with real properties. Trees need no scaling, since a split compares a feature only to a threshold in its own units. They handle mixed types and missing values with modest machinery. They capture interactions automatically, because a split deep in the tree is conditional on every split above it. And they are the base learner for the ensembles that still win tabular competitions, which is the practical reason to understand them well. The failure mode is equally clean. Grown without a stopping rule, a tree keeps splitting until every leaf is pure, which means it has memorized the training set. Everything interesting about trees — pruning, and then the two families of ensembles in the next module — is a response to that one fact."
-            },
-            {
-              "heading": "From 1.18 ML9: Ensemble Methods",
-              "level": 3
-            },
-            {
-              "p": "A single decision tree is accurate on its training data and unstable everywhere else: change a few rows and the top split moves, taking the whole structure with it. That is a high-variance model, and the two great ensemble families are two different responses to it. Bagging grows many deep trees on resampled data and averages them, which cancels their individual noise. The catch is that averaging only helps to the extent the trees differ, and trees trained on 63% overlapping samples of the same data are highly correlated. Random forests fix that directly by hiding a random subset of features at every split, and the variance formula shows why that matters far more than growing more trees. Boosting takes the opposite route: many *shallow* trees, grown in sequence, each fitted to what the running sum still gets wrong. Each tree is a weak, high-bias model, and the sum is a gradient descent in function space. Averaging attacks variance; stacking attacks bias. Knowing which one your problem needs is most of the skill, and gradient boosting — with early stopping and a modest amount of tuning — remains the strongest default on tabular data."
             }
           ]
         },
@@ -9367,293 +9289,418 @@
           "title": "Theory",
           "blocks": [
             {
-              "heading": "From 1.17 ML8: Decision Trees",
+              "p": "Unlike linear models, decision trees do not try to fit one global equation across the entire input space. Instead, they divide the feature space into smaller regions and make simple predictions inside each region. This makes trees useful for problems where the decision rule depends on thresholds, interactions between features, or different behavior in different parts of the data."
+            },
+            {
+              "p": "A tree can represent rules such as:"
+            },
+            {
+              "p": "If income is greater than 70,000 and age is less than 30, predict class 1. This kind of rule is difficult for a linear model to capture unless we manually add interaction features."
+            },
+            {
+              "quote": [
+                "**The big idea.** Trees learn rules by partitioning the feature space into smaller regions. Ensembles improve trees by averaging or correcting many trees instead of trusting one unstable tree."
+              ]
+            },
+            {
+              "heading": "Decision Trees",
               "level": 3
             },
             {
-              "heading": "1. Growing a tree",
-              "level": 3
+              "p": "A decision tree makes predictions by asking a sequence of questions."
             },
             {
-              "p": "A tree recursively splits on $x_j \\le t$, predicting the majority class (or mean) in each leaf. Growth is greedy: at each node, choose the $(j,t)$ that most reduces impurity, then recurse on the two children. Greedy means locally optimal, not globally — finding the smallest tree that fits the data is NP-hard, so every practical algorithm takes the best single split and never reconsiders."
+              "p": "Each internal node contains a split such as"
             },
             {
-              "heading": "2. Impurity measures",
-              "level": 3
+              "p": "$x_j \\le t$"
             },
             {
-              "p": "For class proportions $p_1,\\dots,p_C$ at a node:"
+              "p": "where $x_j$ is one feature and t is a threshold. For example, it could be like: \"if price is less than $10000$.\"If the condition is true, the example will go left. If it is false, then it goes right. Eventually, the example reaches a leaf node."
             },
             {
-              "tex": "H = -\\sum_c p_c\\log_2 p_c \\qquad\\text{(entropy, in bits)}"
+              "p": "For classification, the leaf predits the majority class of the training examples in that region. For regression, the leaf predicts the average target value of the examples in that region."
             },
             {
-              "tex": "G = 1 - \\sum_c p_c^2 \\qquad\\text{(Gini)}"
-            },
-            {
-              "p": "Both are 0 at purity and maximal at the uniform distribution ($\\log_2 C$ and $1 - 1/C$). Gini is the second-order Taylor approximation of entropy around uniform, which is why they almost always choose the same split; Gini avoids a logarithm and is scikit-learn's default."
-            },
-            {
-              "p": "Misclassification error $1 - \\max_c p_c$ is a third option and a bad one: it is piecewise linear, so it frequently assigns zero gain to a split that clearly improves the node's composition. Entropy and Gini are strictly concave, which is exactly the property that makes any non-trivial split look like progress."
-            },
-            {
-              "heading": "3. Information gain",
-              "level": 3
-            },
-            {
-              "p": "Splitting parent $S$ into children $S_1,\\dots,S_m$:"
-            },
-            {
-              "tex": "\\text{IG} = H(S) - \\sum_k \\frac{|S_k|}{|S|}H(S_k)."
-            },
-            {
-              "p": "The size weighting is essential: it stops the criterion from being fooled by a tiny pure fragment."
-            },
-            {
-              "p": "**IG is never negative.** Writing $w_k = |S_k|/|S|$ and $p_{c|k}$ for class proportions in child $k$, so that $p_c = \\sum_k w_k p_{c|k}$:"
-            },
-            {
-              "tex": "\\text{IG} = \\sum_k w_k \\sum_c p_{c|k}\\log_2\\frac{p_{c|k}}{p_c} = \\sum_k w_k\\, D_{\\text{KL}}\\big(p_{\\cdot|k}\\,\\Vert\\,p\\big) \\ \\ge 0,"
-            },
-            {
-              "p": "since each KL divergence is non-negative by Gibbs' inequality. Equality iff every child has the parent's class distribution. $\\blacksquare$"
-            },
-            {
-              "p": "That \"never negative\" is worth pausing on: it means the greedy criterion can never argue for stopping. Left alone, the tree will always find another split worth making, which is the source of the overfitting below."
-            },
-            {
-              "heading": "4. The high-cardinality trap",
-              "level": 3
-            },
-            {
-              "p": "A unique-ID column splits the data into singletons, all pure, so its information gain is maximal — and the resulting tree is a lookup table with zero generalization. Remedies: the **gain ratio**, which divides by the split information $-\\sum_k w_k\\log_2 w_k$ (large for many-way splits), binary threshold splits (CART), or simply dropping identifier columns."
-            },
-            {
-              "p": "The same bias shows up more subtly with ordinary features: a continuous feature offers $n-1$ candidate thresholds while a binary one offers a single split, so the continuous feature wins more often than its true usefulness warrants. This is the mechanism behind biased impurity importances in §7."
-            },
-            {
-              "heading": "5. Regression trees",
-              "level": 3
-            },
-            {
-              "p": "Regression trees use variance reduction, minimizing $\\sum_k |S_k|\\operatorname{Var}(y \\mid S_k)$, and predict the leaf mean. Since the leaf prediction is constant, a regression tree fits a step function: it cannot extrapolate beyond the range of the training targets, and a genuinely linear relationship needs many splits to approximate what one coefficient would capture. That is the standard reason a linear model still beats a tree on smooth, low-dimensional data."
-            },
-            {
-              "heading": "6. Why one tree overfits, and pruning",
-              "level": 3
-            },
-            {
-              "p": "Grown without a stopping rule, every leaf becomes pure — often a single example — so training error is 0 and the deepest splits encode noise. Two families of fix:"
-            },
-            {
-              "p": "**Pre-pruning** stops growth early: `max_depth`, `min_samples_split`, `min_samples_leaf`, or a minimum gain. Cheap, but short-sighted — it can stop above a split that would only have paid off two levels down."
-            },
-            {
-              "p": "**Post-pruning** grows the full tree, then removes subtrees by cost complexity, minimizing"
-            },
-            {
-              "tex": "R_\\alpha(T) = \\text{error}(T) + \\alpha\\,|\\text{leaves}(T)| ."
-            },
-            {
-              "p": "Increasing $\\alpha$ produces a nested sequence of ever-smaller trees, and $\\alpha$ is chosen by cross-validation. This is the more principled route and is available in scikit-learn as `ccp_alpha`."
-            },
-            {
-              "heading": "7. Reading a tree, and the importance trap",
-              "level": 3
-            },
-            {
-              "p": "The natural feature importance is the total impurity reduction attributed to each feature, weighted by the number of samples it touched. It is fast and it is biased: by §4, high-cardinality and continuous features accumulate importance simply for offering more thresholds, and correlated features split the credit arbitrarily between them."
-            },
-            {
-              "p": "**Permutation importance** is the honest alternative: shuffle one column in held-out data and measure how much the score falls. It costs one extra pass per feature and answers the question people actually mean."
-            },
-            {
-              "heading": "8. Properties, good and bad",
-              "level": 3
-            },
-            {
-              "table": {
-                "head": [
-                  "property",
-                  "consequence"
-                ],
-                "rows": [
-                  [
-                    "splits compare a feature to a threshold in its own units",
-                    "no scaling needed; monotone transforms change nothing"
-                  ],
-                  [
-                    "axis-aligned boxes",
-                    "a diagonal boundary needs a staircase of splits"
-                  ],
-                  [
-                    "greedy growth",
-                    "unstable — one changed row can alter the top split and hence the whole tree"
-                  ],
-                  [
-                    "constant leaf prediction",
-                    "no extrapolation; piecewise-constant regression"
-                  ],
-                  [
-                    "interactions come free",
-                    "depth $d$ encodes up to $d$-way interactions"
-                  ]
-                ]
+              "image": {
+                "alt": "A decision tree repeatedly asks threshold questions until a point reaches a leaf.",
+                "src": "assets/module-media/ml4-02-a-decision-tree-repeatedly-asks-threshold-questi.svg"
               }
             },
             {
-              "p": "The instability is the important one for what comes next: a model whose structure changes wholesale under resampling is a high-variance model, and averaging high-variance models is exactly what bagging is for."
-            },
-            {
-              "heading": "From 1.18 ML9: Ensemble Methods",
+              "heading": "Feature Space Partitioning",
               "level": 3
             },
             {
-              "heading": "1. Bagging",
+              "p": "A tree does not draw one singular smooth boundary. Instead, it partitions the feature space into axis aligned rectangles. In two dimensions, each split is either vertical or horizontal."
+            },
+            {
+              "p": "$x_1 \\le t$ or $x_2 \\le t$"
+            },
+            {
+              "p": "By stacking many splits on top of each other, trees can form complicated decision regions. This is why decision trees can model nonlinear relationships. They do not need to assume that the relationship between features and labels is linear. Instead, they approximate the decision rule by carving the input space into many smaller regions."
+            },
+            {
+              "heading": "How Trees Choose Splits",
               "level": 3
             },
             {
-              "p": "Train $B$ models on bootstrap resamples and average. For $B$ predictors each with variance $\\sigma^2$ and pairwise correlation $\\rho$:"
+              "p": "A good split should make the child nodes more pure than the parent node. A node is pure if most of its examples belong to the csame class. For classification common inpurity measures are gini inpurity."
             },
             {
-              "tex": "\\operatorname{Var}\\!\\left(\\frac1B\\sum_b f_b\\right) = \\frac{1}{B^2}\\Big[B\\sigma^2 + B(B-1)\\rho\\sigma^2\\Big] = \\rho\\sigma^2 + \\frac{1-\\rho}{B}\\sigma^2 ."
+              "p": "$\\text{Gini}(S) = 1 - \\sum_{k=1}^K p_k^2$"
             },
             {
-              "p": "The second term vanishes as $B\\to\\infty$, but the first does not. **Reducing $\\rho$ matters more than increasing $B$.**"
-            },
-            {
-              "p": "Note what bagging does *not* do: the bias is unchanged, since the average of $B$ identically distributed estimators has the same expectation as one of them. That is why bagging is paired with deliberately low-bias base learners — deep, unpruned trees — rather than with stumps."
-            },
-            {
-              "heading": "2. Random forests",
+              "heading": "Entropy",
               "level": 3
             },
             {
-              "p": "Random forests attack $\\rho$ directly: at each split, consider only a random subset of $m$ features (typically $m = \\sqrt d$ for classification, $d/3$ for regression). This stops every tree from picking the same dominant feature first, decorrelating them. Bagging supplies a secondary source of diversity."
+              "p": "Entropy measures how mixed or uncertain a node is. In a decision tree, a node has low entropy when most of its examples belong to one class, and high entropy when the classes are evenly mixed."
             },
             {
-              "p": "The parameter $m$ is the one real knob. Small $m$ decorrelates hard but weakens each tree (raising $\\sigma^2$ while lowering $\\rho$); large $m$ approaches plain bagging. **Extremely randomized trees** (`ExtraTrees`) push the idea one step further by choosing the split *threshold* at random too, trading yet more individual accuracy for yet less correlation — often a win, and always faster, since no threshold search is performed."
+              "p": "For a classification node $S$, entropy is"
             },
             {
-              "p": "**Out-of-bag error.** Each bootstrap omits about $(1-1/n)^n \\to e^{-1} \\approx 36.8\\%$ of the data. Predicting each point with only the trees that did not see it gives a validation estimate for free — no separate split, no extra fits."
+              "p": "$H(S) = -\\sum_{k=1}^{K} p_k \\log_2(p_k)$"
             },
             {
-              "p": "More trees never hurt a forest's accuracy: the variance formula is monotone in $B$, so `n_estimators` is bounded only by patience. This is the sharpest practical difference from boosting."
+              "p": "where $p_k$ is the fraction of examples in node $S$ that belong to class $k$."
             },
             {
-              "heading": "3. Gradient boosting",
+              "p": "If a node is pure, meaning all examples belong to one class, the entropy is 0. If a binary node is split evenly between the two classes, entropy is maximized. For example, if a node has 5 examples from class 0 and 5 examples from class 1, then $p_0 = 0.5, p_1 = 0.5$"
+            },
+            {
+              "p": "$H(S) = -[0.5\\log_2(0.5) + 0.5\\log_2(0.5)] = 1$"
+            },
+            {
+              "p": "This means the node is very uncertain."
+            },
+            {
+              "heading": "Information Gain",
               "level": 3
             },
             {
-              "p": "Boosting builds an additive model **sequentially**, each term correcting the last:"
+              "p": "Information gain measures how much a split reduces entropy. A good split should make the child nodes more pure than the parent node. If a parent node $S$ is split into child nodes, $S_1, S-2, ... S_m$, the information gain is:"
             },
             {
-              "tex": "F_m(x) = F_{m-1}(x) + \\nu\\, h_m(x),"
+              "p": "$IG(S) = H(S) - \\sum_{j=1}^{m} \\frac{|S_j|}{|S|}H(S_j)$"
             },
             {
-              "p": "with learning rate (shrinkage) $\\nu$."
+              "p": "The second term is the weighted average entropy of the child nodes. If the children are much purer than the parent, this weighted entropy is small, so information gain is large."
             },
             {
-              "p": "**The functional-gradient view.** We want to decrease $\\mathcal{L} = \\sum_i \\ell(y_i, F(x_i))$ by perturbing the *function* $F$. Treating the values $F(x_i)$ as the parameters, the steepest-descent direction is the negative gradient"
+              "image": {
+                "alt": "A useful split turns a mixed parent node into purer child nodes.",
+                "src": "assets/module-media/ml4-04-a-useful-split-turns-a-mixed-parent-node-into-pu.svg"
+              }
             },
             {
-              "tex": "g_i = -\\left.\\frac{\\partial \\ell(y_i, F(x_i))}{\\partial F(x_i)}\\right|_{F = F_{m-1}} ."
-            },
-            {
-              "p": "But we cannot move the $n$ values independently — we need a function that generalizes. So fit the next weak learner to those targets:"
-            },
-            {
-              "tex": "h_m = \\arg\\min_{h\\in\\mathcal{H}} \\sum_i \\big(g_i - h(x_i)\\big)^2 ."
-            },
-            {
-              "p": "**Squared loss makes it concrete.** With $\\ell = \\tfrac12(y - F)^2$, $g_i = y_i - F_{m-1}(x_i)$ — the residual. So boosting with squared loss is literally \"fit the next tree to the current residuals\"."
-            },
-            {
-              "p": "For log loss, $g_i = y_i - p_i$, the same \"actual minus predicted\" quantity as everywhere else."
-            },
-            {
-              "p": "**Regularization** comes from three places: shrinkage $\\nu$ (typically 0.01–0.1, requiring more rounds), shallow trees (depth 3–8, which caps interaction order), and subsampling of rows and columns. Unlike a forest, more rounds *will* eventually overfit, so early stopping on a validation set is not optional."
-            },
-            {
-              "heading": "4. The second-order refinement",
+              "heading": "Gini Impurity",
               "level": 3
             },
             {
-              "p": "Take a second-order expansion of the loss,"
+              "p": "Here is an example of how Gini Impurity works. Suppose a node contains 10 examples:"
             },
             {
-              "tex": "\\mathcal{L}^{(m)} \\approx \\sum_i \\Big[g_i h_m(x_i) + \\tfrac12 h_i^{(2)} h_m(x_i)^2\\Big] + \\Omega(h_m),"
+              "list": [
+                "7 are class 1",
+                "3 are class 0"
+              ]
             },
             {
-              "p": "with $h^{(2)}$ the second derivative. For a tree with leaf values $w_j$ and regularizer $\\Omega = \\gamma T + \\tfrac{\\lambda}{2}\\sum_j w_j^2$, the optimal leaf value and its gain follow in closed form:"
+              "p": "Then:"
             },
             {
-              "tex": "w_j^\\ast = -\\frac{\\sum_{i\\in I_j} g_i}{\\sum_{i\\in I_j}h^{(2)}_i + \\lambda}, \\qquad\n\\text{gain} = \\tfrac12\\frac{\\big(\\sum_{i\\in I_j}g_i\\big)^2}{\\sum_{i\\in I_j}h^{(2)}_i + \\lambda}."
+              "p": "$p_1 = 0.7, p_0 = 0.3$"
             },
             {
-              "p": "That closed form is what makes the split search fast: evaluating a candidate split is two sums of $g$ and two sums of $h^{(2)}$, both maintainable incrementally as a threshold sweeps."
+              "p": "$Gini = 1 - (0.7^2 + 0.3^2)$"
             },
             {
-              "p": "The modern libraries add engineering on top of the same mathematics: histogram binning of continuous features (256 buckets), leaf-wise rather than level-wise growth (LightGBM), ordered target statistics for categoricals (CatBoost), and out-of-core column blocks. None of it changes the derivation above."
+              "p": "$ = 1 - (0.49 + 0.09) = \\boxed{0.42}$"
             },
             {
-              "heading": "5. Other ways to combine models",
+              "p": "A perfectly pure node has Gini impurity of 0. A node split evenly between two classes has higher impurity."
+            },
+            {
+              "quote": [
+                "**Interpretation.** Gini and entropy are different ways to measure the same intuition: a split is good when it makes the children less mixed than the parent."
+              ]
+            },
+            {
+              "p": "For regression, there are no class proportions. So instead, the tree chooses splits that reduce prediction error. A common objective is mean squared error:"
+            },
+            {
+              "p": "$MSE(S) = \\frac{1}{|S|}\\sum_{i \\in S}(y_i - \\bar{y}_S)^2$"
+            },
+            {
+              "p": "where $\\bar y_S$ is the average target value in node $S$. The tree chooses the split that mimimizes the weighted MSE of the child nodes."
+            },
+            {
+              "image": {
+                "alt": "Classification trees predict classes; regression trees predict averages.",
+                "src": "assets/module-media/ml4-06-classification-trees-predict-classes-regression-.svg"
+              }
+            },
+            {
+              "heading": "Overfitting + Regularization",
+              "level": 3
+            },
+            {
+              "p": "Decision trees are good because they can keep splitting the feature space. But this also makes them easy to overfit to the training data. If a tree is allowed to grow without restrictions, it can create leaves that contain only one or two training examples. This often gives very high training accuracy, but bad test performance."
+            },
+            {
+              "p": "Trees have low bias and high variance."
+            },
+            {
+              "p": "A deep tree can change dramatically if the training data changes even slightly."
+            },
+            {
+              "quote": [
+                "**Rule of thumb.** Single trees usually have low bias and high variance. Limit depth, require enough samples per leaf, or use ensembles when test performance matters."
+              ]
+            },
+            {
+              "p": "Prepruning means stopping the tree early using hyperparameters such as"
+            },
+            {
+              "list": [
+                "`max_depth`",
+                "`min_samples_split`",
+                "`min_samples_leaf`",
+                "`max_leaf_nodes`"
+              ]
+            },
+            {
+              "p": "$R_\\alpha(T) = R(T) + \\alpha |T|$"
+            },
+            {
+              "p": "where $R(T)$ is the training error and $|T|$ is the number of leaves. A larger $\\alpha$ penalizes larger trees more strongly"
+            },
+            {
+              "image": {
+                "alt": "Increasing tree depth increases flexibility, but deep trees can memorize noise.",
+                "src": "assets/module-media/ml4-08-increasing-tree-depth-increases-flexibility-but-.svg"
+              }
+            },
+            {
+              "heading": "Ensembles",
+              "level": 3
+            },
+            {
+              "p": "A single tree is easy to interpret, but it is unstable. Ensembles improve performance by combining many trees. There are two big ensemble strategies:"
+            },
+            {
+              "olist": [
+                "Bagging: train many models independently and average them",
+                "Boosting: Train models sequentially, where each model corrects the previous ones"
+              ]
+            },
+            {
+              "heading": "Bagging",
+              "level": 3
+            },
+            {
+              "p": "Bagging stands for bootstrap aggregating. A bootstrap sample is created by sampling from the training data with replacement. For each tree:"
+            },
+            {
+              "olist": [
+                "Draw a bootstrap sample",
+                "Train a tree on that sample",
+                "Repeat many times",
+                "Combine predictions"
+              ]
+            },
+            {
+              "p": "For classification, combine by majority vote. And for regression, average predictions."
+            },
+            {
+              "p": "Bagging reduces variance because individual trees make different errors, and averaging cancels out some of those errors."
+            },
+            {
+              "image": {
+                "alt": "Bagging trains trees on bootstrap samples and combines predictions by vote or average.",
+                "src": "assets/module-media/ml4-10-bagging-trains-trees-on-bootstrap-samples-and-co.svg"
+              }
+            },
+            {
+              "heading": "Random Forests",
+              "level": 3
+            },
+            {
+              "p": "Random forests improve bagging by adding feature randomness. At each split, a random forest does not consider all features. Instead it considers only a random subset. This decorrelates the trees. If all trees use the same strongest feature near the top, they may become too similar. Random feature selection forces diversity among the trees."
+            },
+            {
+              "p": "Important hyperparameters:"
+            },
+            {
+              "list": [
+                "`n_estimators`",
+                "`max_depth`",
+                "`max_features`",
+                "`min_samples_leaf`",
+                "`bootstrap`"
+              ]
+            },
+            {
+              "p": "Because each tree is trained on a bootstrap sample, some examples are left out of that tree's training set. These are called out of bag examples. The forest can use these examples to estimate performance without a separate validation set, this is the out of bag score."
+            },
+            {
+              "p": "Random forests can estimate feature importance by measuring how much each feature reduces impurity across the trees. But, impurity based feature importance can be biased towards continuous features or high cardinality categorical features. Permutation importance is sometimes more reliable."
+            },
+            {
+              "image": {
+                "alt": "Random forests add random feature subsets at each split to make trees less correlated.",
+                "src": "assets/module-media/ml4-12-random-forests-add-random-feature-subsets-at-eac.svg"
+              }
+            },
+            {
+              "heading": "Boosting",
+              "level": 3
+            },
+            {
+              "p": "Boosting is different from bagging, another ensemble method. Bagging trains trees independently. Boosting trains trees sequentially. Each new tree tries to correct the mistakes of the current ensemble. Boosting usually uses shallow trees called weak learners. A weak learner is a model that performs only slightly better than random guessing. Many weak learners can combine into a strong model."
+            },
+            {
+              "heading": "Adaboost",
+              "level": 3
+            },
+            {
+              "p": "Adaboost is a boosting method that increases the weight of misclassified examples. The algorithm is roughly:"
+            },
+            {
+              "olist": [
+                "Start with equal weights on all examples",
+                "Train a weak learner",
+                "Increase the weights of misclassified examples",
+                "Train the next weak learner on the reweighted data",
+                "Combine learners using weighted voting"
+              ]
+            },
+            {
+              "p": "The final model is:"
+            },
+            {
+              "p": "$F(x) = \\text{sign}\\left(\\sum_{m=1}^M \\alpha_m h_m(x)\\right)$"
+            },
+            {
+              "p": "where $h_m(x)$ is the $m$-th weak learner and $\\alpha_m$ is its weight."
+            },
+            {
+              "heading": "Gradient Boosting",
+              "level": 3
+            },
+            {
+              "p": "Gradient boosting generalizes the idea of correcting mistakes. Instead of directly reweighting examples, each new tree is fit to the negative gradient of the loss function. For squared error regression, this happens in this process."
+            },
+            {
+              "olist": [
+                "Start with a constant prediction.",
+                "Compute residuals"
+              ]
+            },
+            {
+              "p": "$r_i = y_i - \\hat y_i$"
+            },
+            {
+              "olist": [
+                "Train a tree to predict the residuals",
+                "Add the tree's predictions to the model",
+                "Repeat"
+              ]
+            },
+            {
+              "p": "The model then becomes:"
+            },
+            {
+              "p": "$F_M(x) = F_0(x) + \\eta \\sum_{m=1}^M h_m(x)$"
+            },
+            {
+              "p": "where $\\eta$ is the learning rate"
+            },
+            {
+              "p": "Here are some important boosting tradeoffs:"
+            },
+            {
+              "list": [
+                "Smaller learning rate: slower learning, usually needs more trees",
+                "Larger learning rate: faster learning, but more risk of overfitting",
+                "More trees: more capacity",
+                "Deeper trees: model more complex interactions."
+              ]
+            },
+            {
+              "heading": "Modern boosted tree libraries",
               "level": 3
             },
             {
               "list": [
-                "**Voting / averaging.** Combine genuinely different model families (a forest, an SVM, a logistic regression). Diversity across families is a cheap source of the low $\\rho$ the variance formula rewards.",
-                "**Stacking.** Train a meta-model on the out-of-fold predictions of the base models. It is the most powerful generic combiner and the easiest to leak with — the base predictions *must* come from folds the base model did not train on.",
-                "**AdaBoost.** The historical ancestor: reweight misclassified examples each round rather than fitting gradients. It is gradient boosting with exponential loss, which explains its sensitivity to label noise."
+                "XGBoost",
+                "LightGBM",
+                "CatBoost",
+                "Adaboost",
+                "Gradient Boosting"
               ]
             },
             {
-              "heading": "6. Choosing",
-              "level": 3
+              "image": {
+                "alt": "Boosting trains trees sequentially so each tree improves the current ensemble.",
+                "src": "assets/module-media/ml4-16-boosting-trains-trees-sequentially-so-each-tree-.svg"
+              }
+            },
+            {
+              "image": {
+                "alt": "AdaBoost gives more weight to examples that previous weak learners misclassified.",
+                "src": "assets/module-media/ml4-17-adaboost-gives-more-weight-to-examples-that-prev.svg"
+              }
+            },
+            {
+              "image": {
+                "alt": "Gradient boosting fits each new tree to the remaining residual or negative gradient.",
+                "src": "assets/module-media/ml4-18-gradient-boosting-fits-each-new-tree-to-the-rema.svg"
+              }
             },
             {
               "table": {
                 "head": [
-                  "",
-                  "Random forest",
-                  "Gradient boosting"
+                  "Model",
+                  "Main Idea",
+                  "Strength",
+                  "Weakness"
                 ],
                 "rows": [
                   [
-                    "Trees",
-                    "deep, independent",
-                    "shallow, sequential"
+                    "Decision Tree",
+                    "Recursive splitting",
+                    "Interpretable",
+                    "Overfits easily"
                   ],
                   [
-                    "Attacks",
-                    "variance",
-                    "bias"
+                    "Bagging",
+                    "Average many trees",
+                    "Reduces variance",
+                    "Less interpretable"
                   ],
                   [
-                    "Parallel",
-                    "yes",
-                    "no (sequential)"
+                    "Random Forest",
+                    "Bagging + feature randomness",
+                    "Strong default",
+                    "Can be large"
                   ],
                   [
-                    "Tuning",
-                    "forgiving",
-                    "sensitive ($\\nu$, depth, rounds)"
+                    "AdaBoost",
+                    "Reweight mistakes",
+                    "Simple boosting idea",
+                    "Sensitive to noise"
                   ],
                   [
-                    "Overfits with more trees",
-                    "no",
-                    "yes"
-                  ],
-                  [
-                    "Typical accuracy",
-                    "good",
-                    "best, if tuned"
+                    "Gradient Boosting",
+                    "Fit residual/gradient",
+                    "Very accurate",
+                    "Needs tuning"
                   ]
                 ]
               }
-            },
-            {
-              "p": "Start with a random forest for a fast, robust baseline; move to boosting when you have time to tune."
             }
           ]
         },
@@ -9662,30 +9709,7 @@
           "title": "Intuition",
           "blocks": [
             {
-              "heading": "From 1.17 ML8: Decision Trees",
-              "level": 3
-            },
-            {
-              "p": "**A tree is a game of twenty questions.** Each split asks one yes/no question about one feature, chosen to be the most informative available. Entropy measures how much uncertainty about the label remains; information gain measures how much a question removes. The high-cardinality trap is the game breaking: asking \"what is your ID number?\" removes all uncertainty and teaches nothing."
-            },
-            {
-              "p": "**Impurity has to be concave for splitting to look worthwhile.** Draw entropy against $p$ for two classes: it is a dome peaking at $p = 0.5$. A split replaces the parent's point on the dome with the weighted average of two points, and because the dome is concave that average always lies *below* the curve. The drop is the gain. With a straight-line impurity, the average would lie exactly on the line and every split would score zero."
-            },
-            {
-              "p": "**Depth is interaction order.** A prediction at depth 4 is conditional on four questions, so the tree has expressed a four-way interaction without anyone specifying it. That is why shallow trees are weak learners with real bias, and why boosting's `max_depth` parameter is really \"how many features may interact\"."
-            },
-            {
-              "heading": "From 1.18 ML9: Ensemble Methods",
-              "level": 3
-            },
-            {
-              "p": "**Bagging and boosting fix opposite problems.** Deep trees are individually accurate but unstable, so *average* many of them and the noise cancels — that is bagging, and it only works if the trees are different, hence random feature subsets. Shallow trees are stable but too simple, so *stack* them, each fixing the errors of the sum so far — that is boosting. Averaging reduces variance; stacking reduces bias."
-            },
-            {
-              "p": "**The correlation term is a ceiling you cannot buy your way past.** In $\\rho\\sigma^2 + \\frac{1-\\rho}{B}\\sigma^2$, only the second term responds to more trees. If your trees agree 90% of the time, averaging ten thousand of them leaves you almost exactly where a hundred did. Every trick in the random-forest recipe — bootstrapping, feature subsampling, random thresholds — exists to push $\\rho$ down, and each pays for it with a slightly worse individual tree."
-            },
-            {
-              "p": "**Boosting is gradient descent where the parameters are function values.** Ordinary gradient descent nudges numbers in a weight vector. Boosting nudges the predicted value at every training point — and because you need those nudges to generalize to new points, you fit a small tree to the nudge pattern rather than applying it directly. Shrinkage $\\nu$ is the learning rate, and it does exactly what a learning rate always does."
+              "p": "A tree is a flowchart made from data. One tree is readable but fragile, so ensembles either average many noisy trees or add many small trees in sequence. Random forests mainly fight variance; boosting mainly builds a strong predictor from many weak corrections."
             }
           ]
         },
@@ -9694,7 +9718,7 @@
           "title": "From-Scratch Implementation",
           "blocks": [
             {
-              "heading": "From 1.17 ML8: Decision Trees",
+              "heading": "Decision Tree Classifier from scratch",
               "level": 3
             },
             {
@@ -9703,203 +9727,226 @@
                 "lines": [
                   "import numpy as np",
                   "",
-                  "",
-                  "def entropy(y):",
-                  "    counts = np.bincount(y)",
-                  "    p = counts[counts > 0] / y.size                   # 0*log0 = 0 by convention",
-                  "    return -(p * np.log2(p)).sum()",
-                  "",
-                  "",
-                  "def gini(y):",
-                  "    counts = np.bincount(y)",
-                  "    p = counts / y.size",
-                  "    return 1.0 - (p ** 2).sum()",
-                  "",
-                  "",
-                  "def best_split(X, y, criterion=entropy):",
-                  "    \"\"\"Exhaustive search over features and midpoints. O(d n log n).\"\"\"",
-                  "    n, d = X.shape",
-                  "    parent = criterion(y)",
-                  "    best = (0.0, None, None)                          # (gain, feature, threshold)",
-                  "    for j in range(d):",
-                  "        order = np.argsort(X[:, j])",
-                  "        xs, ys = X[order, j], y[order]",
-                  "        for i in range(1, n):",
-                  "            if xs[i] == xs[i - 1]:",
-                  "                continue                              # no split between equals",
-                  "            t = 0.5 * (xs[i] + xs[i - 1])",
-                  "            left, right = ys[:i], ys[i:]",
-                  "            child = (i / n) * criterion(left) + ((n - i) / n) * criterion(right)",
-                  "            gain = parent - child",
-                  "            if gain > best[0]:",
-                  "                best = (gain, j, t)",
-                  "    return best",
-                  "",
-                  "",
-                  "class DecisionTree:",
-                  "    def __init__(self, max_depth=5, min_samples_leaf=1, criterion=entropy):",
-                  "        self.max_depth, self.min_samples_leaf, self.criterion = max_depth, min_samples_leaf, criterion",
-                  "",
-                  "    def fit(self, X, y):",
-                  "        self.n_classes_ = int(y.max()) + 1",
-                  "        self.root_ = self._grow(X, y, 0)",
-                  "        return self",
-                  "",
-                  "    def _grow(self, X, y, depth):",
-                  "        counts = np.bincount(y, minlength=self.n_classes_)",
-                  "        node = {\"leaf\": True, \"pred\": int(counts.argmax())}",
-                  "        if depth >= self.max_depth or y.size < 2 * self.min_samples_leaf or counts.max() == y.size:",
-                  "            return node",
-                  "        gain, j, t = best_split(X, y, self.criterion)",
-                  "        if j is None or gain <= 1e-12:",
-                  "            return node",
-                  "        mask = X[:, j] <= t",
-                  "        if mask.sum() < self.min_samples_leaf or (~mask).sum() < self.min_samples_leaf:",
-                  "            return node",
-                  "        return {\"leaf\": False, \"j\": j, \"t\": t,",
-                  "                \"L\": self._grow(X[mask], y[mask], depth + 1),",
-                  "                \"R\": self._grow(X[~mask], y[~mask], depth + 1)}",
-                  "",
-                  "    def _one(self, x, node):",
-                  "        while not node[\"leaf\"]:",
-                  "            node = node[\"L\"] if x[node[\"j\"]] <= node[\"t\"] else node[\"R\"]",
-                  "        return node[\"pred\"]",
-                  "",
-                  "    def predict(self, X):",
-                  "        return np.array([self._one(x, self.root_) for x in X])",
-                  "",
-                  "",
-                  "def gain_ratio(y, mask):",
-                  "    \"\"\"Information gain divided by split information — the C4.5 correction.\"\"\"",
-                  "    w = np.array([mask.mean(), 1 - mask.mean()])",
-                  "    w = w[w > 0]",
-                  "    ig = entropy(y) - w[0] * entropy(y[mask]) - (1 - w[0]) * entropy(y[~mask])",
-                  "    split_info = -(w * np.log2(w)).sum()",
-                  "    return ig / split_info if split_info > 0 else 0.0"
-                ]
-              }
-            },
-            {
-              "p": "The `best_split` loop is $O(dn)$ per node after the sort, and it is where all the time goes. Real implementations sort once, maintain running class counts as the threshold sweeps, and bin continuous features into 256 buckets — the `hist` method that makes LightGBM and XGBoost fast."
-            },
-            {
-              "heading": "From 1.18 ML9: Ensemble Methods",
-              "level": 3
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "from decision_trees import DecisionTree      # from the previous module",
-                  "",
-                  "",
-                  "class RandomForest:",
-                  "    \"\"\"Bagging + per-split feature subsampling. The feature subsampling is what",
-                  "    decorrelates the trees, which matters more than B (see the variance formula).\"\"\"",
-                  "",
-                  "    def __init__(self, n_trees=100, max_depth=8, max_features=\"sqrt\", seed=0):",
-                  "        self.n_trees, self.max_depth, self.max_features, self.seed = n_trees, max_depth, max_features, seed",
-                  "",
-                  "    def fit(self, X, y):",
-                  "        rng = np.random.default_rng(self.seed)",
-                  "        n, d = X.shape",
-                  "        m = int(np.sqrt(d)) if self.max_features == \"sqrt\" else d",
-                  "        self.trees_, self.feats_, self.oob_ = [], [], []",
-                  "        for _ in range(self.n_trees):",
-                  "            idx = rng.integers(0, n, n)                       # bootstrap",
-                  "            cols = rng.choice(d, size=m, replace=False)       # feature subset",
-                  "            t = DecisionTree(max_depth=self.max_depth).fit(X[np.ix_(idx, cols)], y[idx])",
-                  "            self.trees_.append(t)",
-                  "            self.feats_.append(cols)",
-                  "            self.oob_.append(np.setdiff1d(np.arange(n), idx)) # rows this tree never saw",
-                  "        self.n_classes_ = int(y.max()) + 1",
-                  "        return self",
-                  "",
-                  "    def predict(self, X):",
-                  "        votes = np.zeros((X.shape[0], self.n_classes_), int)",
-                  "        for t, cols in zip(self.trees_, self.feats_):",
-                  "            for i, p in enumerate(t.predict(X[:, cols])):",
-                  "                votes[i, p] += 1",
-                  "        return votes.argmax(1)",
-                  "",
-                  "    def oob_score(self, X, y):",
-                  "        votes = np.zeros((X.shape[0], self.n_classes_), int)",
-                  "        for t, cols, oob in zip(self.trees_, self.feats_, self.oob_):",
-                  "            if oob.size:",
-                  "                for i, p in zip(oob, t.predict(X[np.ix_(oob, cols)])):",
-                  "                    votes[i, p] += 1",
-                  "        seen = votes.sum(1) > 0",
-                  "        return (votes[seen].argmax(1) == y[seen]).mean()",
-                  "",
-                  "",
-                  "class GradientBoostingRegressor:",
-                  "    \"\"\"Squared loss, so each round fits a tree to the current residuals.\"\"\"",
-                  "",
-                  "    def __init__(self, n_rounds=100, lr=0.1, max_depth=3):",
-                  "        self.n_rounds, self.lr, self.max_depth = n_rounds, lr, max_depth",
-                  "",
-                  "    def fit(self, X, y):",
-                  "        self.base_ = y.mean()",
-                  "        F = np.full(y.shape, self.base_)",
-                  "        self.trees_ = []",
-                  "        for _ in range(self.n_rounds):",
-                  "            g = y - F                                  # negative gradient of 0.5(y-F)^2",
-                  "            t = _RegressionStump(self.max_depth).fit(X, g)",
-                  "            F += self.lr * t.predict(X)",
-                  "            self.trees_.append(t)",
-                  "        return self",
-                  "",
-                  "    def predict(self, X):",
-                  "        F = np.full(X.shape[0], self.base_)",
-                  "        for t in self.trees_:",
-                  "            F += self.lr * t.predict(X)",
-                  "        return F",
-                  "",
-                  "",
-                  "class _RegressionStump:",
-                  "    \"\"\"Depth-limited regression tree minimizing squared error.\"\"\"",
-                  "",
-                  "    def __init__(self, max_depth=3):",
+                  "class DecisionTreeScratch:",
+                  "    def __init__(self, max_depth=3, min_samples_split=2):",
                   "        self.max_depth = max_depth",
+                  "        self.min_samples_split = min_samples_split",
+                  "        self.tree = None",
                   "",
-                  "    def fit(self, X, y, depth=0):",
-                  "        self.pred_ = y.mean()",
-                  "        self.j_ = None",
-                  "        if depth >= self.max_depth or y.size < 4:",
-                  "            return self",
-                  "        best, bj, bt = np.inf, None, None",
-                  "        for j in range(X.shape[1]):",
-                  "            for t in np.unique(np.quantile(X[:, j], np.linspace(0.1, 0.9, 9))):",
-                  "                m = X[:, j] <= t",
-                  "                if m.sum() < 2 or (~m).sum() < 2:",
+                  "    def gini(self, y):",
+                  "        classes, counts = np.unique(y, return_counts=True)",
+                  "        probs = counts / len(y)",
+                  "        return 1 - np.sum(probs ** 2)",
+                  "",
+                  "    def best_split(self, X, y):",
+                  "        best_feature = None",
+                  "        best_threshold = None",
+                  "        best_gini = float(\"inf\")",
+                  "",
+                  "        n_samples, n_features = X.shape",
+                  "",
+                  "        for feature in range(n_features):",
+                  "            thresholds = np.unique(X[:, feature])",
+                  "",
+                  "            for threshold in thresholds:",
+                  "                left_mask = X[:, feature] <= threshold",
+                  "                right_mask = X[:, feature] > threshold",
+                  "",
+                  "                if left_mask.sum() == 0 or right_mask.sum() == 0:",
                   "                    continue",
-                  "                sse = ((y[m] - y[m].mean()) ** 2).sum() + ((y[~m] - y[~m].mean()) ** 2).sum()",
-                  "                if sse < best:",
-                  "                    best, bj, bt = sse, j, t",
-                  "        if bj is None:",
-                  "            return self",
-                  "        self.j_, self.t_ = bj, bt",
-                  "        m = X[:, bj] <= bt",
-                  "        self.L_ = _RegressionStump(self.max_depth).fit(X[m], y[m], depth + 1)",
-                  "        self.R_ = _RegressionStump(self.max_depth).fit(X[~m], y[~m], depth + 1)",
-                  "        return self",
+                  "",
+                  "                left_gini = self.gini(y[left_mask])",
+                  "                right_gini = self.gini(y[right_mask])",
+                  "",
+                  "                weighted_gini = (",
+                  "                    left_mask.sum() / n_samples * left_gini",
+                  "                    + right_mask.sum() / n_samples * right_gini",
+                  "                )",
+                  "",
+                  "                if weighted_gini < best_gini:",
+                  "                    best_gini = weighted_gini",
+                  "                    best_feature = feature",
+                  "                    best_threshold = threshold",
+                  "",
+                  "        return best_feature, best_threshold",
+                  "",
+                  "    def majority_class(self, y):",
+                  "        classes, counts = np.unique(y, return_counts=True)",
+                  "        return classes[np.argmax(counts)]",
+                  "",
+                  "    def build_tree(self, X, y, depth):",
+                  "        if len(np.unique(y)) == 1:",
+                  "            return self.majority_class(y)",
+                  "        if depth >= self.max_depth:",
+                  "            return self.majority_class(y)",
+                  "        if len(y) < self.min_samples_split:",
+                  "            return self.majority_class(y)",
+                  "",
+                  "        feature, threshold = self.best_split(X, y)",
+                  "        if feature is None:",
+                  "            return self.majority_class(y)",
+                  "",
+                  "        left_mask = X[:, feature] <= threshold",
+                  "        right_mask = X[:, feature] > threshold",
+                  "",
+                  "        left_tree = self.build_tree(X[left_mask], y[left_mask], depth + 1)",
+                  "        right_tree = self.build_tree(X[right_mask], y[right_mask], depth + 1)",
+                  "",
+                  "        return {",
+                  "            \"feature\": feature,",
+                  "            \"threshold\": threshold,",
+                  "            \"left\": left_tree,",
+                  "            \"right\": right_tree",
+                  "        }",
+                  "",
+                  "    def fit(self, X, y):",
+                  "        self.tree = self.build_tree(X, y, depth=0)",
+                  "",
+                  "    def predict_one(self, x, tree):",
+                  "        if not isinstance(tree, dict):",
+                  "            return tree",
+                  "",
+                  "        feature = tree[\"feature\"]",
+                  "        threshold = tree[\"threshold\"]",
+                  "",
+                  "        if x[feature] <= threshold:",
+                  "            return self.predict_one(x, tree[\"left\"])",
+                  "        else:",
+                  "            return self.predict_one(x, tree[\"right\"])",
                   "",
                   "    def predict(self, X):",
-                  "        if self.j_ is None:",
-                  "            return np.full(X.shape[0], self.pred_)",
-                  "        out = np.empty(X.shape[0])",
-                  "        m = X[:, self.j_] <= self.t_",
-                  "        if m.any():",
-                  "            out[m] = self.L_.predict(X[m])",
-                  "        if (~m).any():",
-                  "            out[~m] = self.R_.predict(X[~m])",
-                  "        return out"
+                  "        return np.array([self.predict_one(x, self.tree) for x in X])"
                 ]
               }
             },
             {
-              "p": "Swapping the loss changes one line: replace `g = y - F` with `g = y - sigmoid(F)` and you have binary classification, because both losses produce the same \"actual minus predicted\" gradient."
+              "code": {
+                "language": "python",
+                "lines": [
+                  "class RandomForestScratch:",
+                  "    def __init__(self,n_estimators=10,max_depth=3,min_samples_split=2,max_features=None):",
+                  "        self.n_estimators = n_estimators",
+                  "        self.max_depth = max_depth",
+                  "        self.min_samples_split = min_samples_split",
+                  "        self.max_features = max_features",
+                  "        self.trees = []",
+                  "        self.feature_indices = []",
+                  "",
+                  "    def bootstrap_sample(self, X, y):",
+                  "        n_samples = X.shape[0]",
+                  "        indices = np.random.choice(n_samples, size=n_samples, replace=True)",
+                  "        return X[indices], y[indices]",
+                  "",
+                  "    def choose_features(self, X):",
+                  "        n_features = X.shape[1]",
+                  "",
+                  "        if self.max_features is None:",
+                  "            max_features = int(np.sqrt(n_features))",
+                  "        else:",
+                  "            max_features = self.max_features",
+                  "",
+                  "        return np.random.choice(",
+                  "            n_features,",
+                  "            size=max_features,",
+                  "            replace=False",
+                  "        )",
+                  "",
+                  "    def fit(self, X, y):",
+                  "        self.trees = []",
+                  "        self.feature_indices = []",
+                  "",
+                  "        for _ in range(self.n_estimators):",
+                  "            X_sample, y_sample = self.bootstrap_sample(X, y)",
+                  "",
+                  "            features = self.choose_features(X_sample)",
+                  "            X_sample_subset = X_sample[:, features]",
+                  "",
+                  "            tree = DecisionTreeScratch(",
+                  "                max_depth=self.max_depth,",
+                  "                min_samples_split=self.min_samples_split",
+                  "            )",
+                  "",
+                  "            tree.fit(X_sample_subset, y_sample)",
+                  "",
+                  "            self.trees.append(tree)",
+                  "            self.feature_indices.append(features)",
+                  "",
+                  "    def majority_vote(self, predictions):",
+                  "        classes, counts = np.unique(predictions, return_counts=True)",
+                  "        return classes[np.argmax(counts)]",
+                  "",
+                  "    def predict(self, X):",
+                  "        all_predictions = []",
+                  "",
+                  "        for tree, features in zip(self.trees, self.feature_indices):",
+                  "            X_subset = X[:, features]",
+                  "            preds = tree.predict(X_subset)",
+                  "            all_predictions.append(preds)",
+                  "",
+                  "        all_predictions = np.array(all_predictions).T",
+                  "",
+                  "        return np.array([",
+                  "            self.majority_vote(row)",
+                  "            for row in all_predictions",
+                  "        ])"
+                ]
+              }
+            },
+            {
+              "heading": "Gradient Boosting from Scratch",
+              "level": 3
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "class GradientBoostingScratch:",
+                  "    def __init__(self,n_estimators=50,learning_rate=0.1,max_depth=2):",
+                  "        self.n_estimators = n_estimators",
+                  "        self.learning_rate = learning_rate",
+                  "        self.max_depth = max_depth",
+                  "        self.trees = []",
+                  "        self.initial_prediction = None",
+                  "",
+                  "    def sigmoid(self, z):",
+                  "        return 1 / (1 + np.exp(-z))",
+                  "",
+                  "    def fit(self, X, y):",
+                  "        p = np.mean(y)",
+                  "        self.initial_prediction = np.log(p / (1 - p))",
+                  "",
+                  "        raw_predictions = np.full(len(y), self.initial_prediction)",
+                  "",
+                  "        for _ in range(self.n_estimators):",
+                  "            probabilities = self.sigmoid(raw_predictions)",
+                  "            residuals = y - probabilities",
+                  "",
+                  "            tree = DecisionTreeRegressor(max_depth=self.max_depth)",
+                  "            tree.fit(X, residuals)",
+                  "",
+                  "            update = tree.predict(X)",
+                  "            raw_predictions += self.learning_rate * update",
+                  "",
+                  "            self.trees.append(tree)",
+                  "",
+                  "    def predict_proba(self, X):",
+                  "        raw_predictions = np.full(X.shape[0], self.initial_prediction)",
+                  "",
+                  "        for tree in self.trees:",
+                  "            raw_predictions += self.learning_rate * tree.predict(X)",
+                  "",
+                  "        probabilities = self.sigmoid(raw_predictions)",
+                  "",
+                  "        return np.column_stack([",
+                  "            1 - probabilities,",
+                  "            probabilities",
+                  "        ])",
+                  "",
+                  "    def predict(self, X):",
+                  "        probabilities = self.predict_proba(X)[:, 1]",
+                  "        return (probabilities >= 0.5).astype(int)"
+                ]
+              }
             }
           ]
         },
@@ -9908,73 +9955,85 @@
           "title": "Library Usage",
           "blocks": [
             {
-              "heading": "From 1.17 ML8: Decision Trees",
+              "code": {
+                "language": "python",
+                "lines": [
+                  "from sklearn.tree import DecisionTreeClassifier",
+                  "",
+                  "tree = DecisionTreeClassifier(max_depth=4,random_state=42)",
+                  "",
+                  "tree.fit(X,y)",
+                  "predictions = tree.predict(X)"
+                ]
+              }
+            },
+            {
+              "heading": "Random Forest Code",
               "level": 3
             },
             {
               "code": {
                 "language": "python",
                 "lines": [
-                  "from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor, plot_tree, export_text",
-                  "from sklearn.inspection import permutation_importance",
+                  "from sklearn.ensemble import RandomForestClassifier",
                   "",
-                  "# No scaling and no pipeline needed — a split is invariant to monotone transforms.",
-                  "tree = DecisionTreeClassifier(",
-                  "    max_depth=5, min_samples_leaf=10, criterion=\"gini\", random_state=0",
-                  ").fit(X_train, y_train)",
+                  "forest = RandomForestClassifier(",
+                  "    n_estimators=200,",
+                  "    max_depth=None,",
+                  "    max_features=\"sqrt\",",
+                  "    random_state=42",
+                  ")",
                   "",
-                  "print(export_text(tree, feature_names=list(feature_names)))   # readable rules",
-                  "plot_tree(tree, max_depth=2, filled=True)",
-                  "",
-                  "# Cost-complexity post-pruning: get the alpha path, then cross-validate over it.",
-                  "path = DecisionTreeClassifier(random_state=0).cost_complexity_pruning_path(X_train, y_train)",
-                  "path.ccp_alphas                     # candidate alphas, increasing",
-                  "DecisionTreeClassifier(ccp_alpha=0.01).fit(X_train, y_train)",
-                  "",
-                  "tree.feature_importances_           # impurity-based: fast, biased",
-                  "permutation_importance(tree, X_test, y_test, n_repeats=10)   # slower, honest"
+                  "forest.fit(X,y)",
+                  "predictions = forest.predict(X)"
                 ]
               }
             },
             {
-              "p": "Set `random_state` even for a single tree: ties between equally good splits are broken randomly, so two runs on the same data can produce visibly different trees. `class_weight=\"balanced\"` is the first thing to reach for on imbalanced data, since a majority-class leaf otherwise looks perfectly pure."
-            },
-            {
-              "heading": "From 1.18 ML9: Ensemble Methods",
+              "heading": "Gradient Boosting Code",
               "level": 3
             },
             {
               "code": {
                 "language": "python",
                 "lines": [
-                  "from sklearn.ensemble import (",
-                  "    RandomForestClassifier, ExtraTreesClassifier,",
-                  "    GradientBoostingClassifier, HistGradientBoostingClassifier,",
-                  "    VotingClassifier, StackingClassifier,",
+                  "from sklearn.ensemble import GradientBoostingClassifier",
+                  "",
+                  "boost = GradientBoostingClassifier(",
+                  "    n_estimators=100,",
+                  "    learning_rate=0.1,",
+                  "    max_depth=2,",
+                  "    random_state=42",
                   ")",
                   "",
-                  "RandomForestClassifier(n_estimators=500, max_features=\"sqrt\", oob_score=True, n_jobs=-1)",
-                  "ExtraTreesClassifier(n_estimators=500, n_jobs=-1)",
-                  "",
-                  "# The histogram-based booster is scikit-learn's fast one, with native",
-                  "# early stopping and native handling of NaN and categorical features.",
-                  "HistGradientBoostingClassifier(",
-                  "    learning_rate=0.05, max_depth=None, max_iter=1000,",
-                  "    early_stopping=True, validation_fraction=0.1, n_iter_no_change=50,",
-                  ")",
-                  "",
-                  "# Combining different families is a cheap source of decorrelation.",
-                  "VotingClassifier([(\"rf\", rf), (\"svm\", svm), (\"lr\", lr)], voting=\"soft\")",
-                  "StackingClassifier([(\"rf\", rf), (\"gb\", gb)], final_estimator=lr, cv=5)",
-                  "",
-                  "# In practice, for tabular contests:",
-                  "# import xgboost as xgb; xgb.XGBClassifier(tree_method=\"hist\", early_stopping_rounds=50)",
-                  "# import lightgbm as lgb  # usually fastest on large tabular data"
+                  "boost.fit(X,y)",
+                  "predictions = boost.predict(X)"
                 ]
               }
             },
             {
-              "p": "`oob_score=True` gives free validation from the roughly 37% of rows each tree never saw. For boosting, always use early stopping on a validation set. The two families also differ in how much tuning they need: a random forest is close to its best performance out of the box, while boosting repays careful joint tuning of learning rate, depth, and number of rounds — and those three are coupled, so halving $\\nu$ means roughly doubling the rounds."
+              "heading": "Adaboost Code",
+              "level": 3
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "from sklearn.ensemble import AdaBoostClassifier",
+                  "from sklearn.tree import DecisionTreeClassifier",
+                  "from sklearn.metrics import accuracy_score",
+                  "",
+                  "adaboost = AdaBoostClassifier(",
+                  "    estimator=DecisionTreeClassifier(max_depth=1),",
+                  "    n_estimators=100,",
+                  "    learning_rate=0.5,",
+                  "    random_state=42",
+                  ")",
+                  "",
+                  "adaboost.fit(X,y)",
+                  "predictions = adaboost.predict(X)"
+                ]
+              }
             }
           ]
         },
@@ -9983,87 +10042,7 @@
           "title": "Worked Example",
           "blocks": [
             {
-              "heading": "From 1.17 ML8: Decision Trees",
-              "level": 3
-            },
-            {
-              "p": "**Part A — scoring one split.** A node has 20 examples: 10 positive, 10 negative. A candidate split sends 12 left (9 pos, 3 neg) and 8 right (1 pos, 7 neg)."
-            },
-            {
-              "p": "Parent entropy:"
-            },
-            {
-              "tex": "H(S) = -\\tfrac12\\log_2\\tfrac12 - \\tfrac12\\log_2\\tfrac12 = 1 \\text{ bit}."
-            },
-            {
-              "p": "Left child ($p = 3/4, 1/4$):"
-            },
-            {
-              "tex": "H(S_L) = -\\tfrac34\\log_2\\tfrac34 - \\tfrac14\\log_2\\tfrac14 = 0.75(0.4150) + 0.25(2) = 0.8113 ."
-            },
-            {
-              "p": "Right child ($p = 1/8, 7/8$):"
-            },
-            {
-              "tex": "H(S_R) = -\\tfrac18\\log_2\\tfrac18 - \\tfrac78\\log_2\\tfrac78 = 0.125(3) + 0.875(0.1926) = 0.5436 ."
-            },
-            {
-              "p": "Weighted:"
-            },
-            {
-              "tex": "H_{\\text{after}} = 0.6(0.8113) + 0.4(0.5436) = 0.4868 + 0.2174 = 0.7042 ,"
-            },
-            {
-              "tex": "\\text{IG} = 1 - 0.7042 = 0.2958 \\text{ bits}."
-            },
-            {
-              "p": "**Part B — Gini gives the same verdict.** $G(S) = 0.5$, $G(S_L) = 1 - (0.5625+0.0625) = 0.375$, $G(S_R) = 1 - (0.015625+0.765625) = 0.21875$, so the weighted child impurity is $0.6(0.375)+0.4(0.21875) = 0.3125$ and the Gini gain is $0.1875$. Different scale, same ranking — which is the general rule, and the reason the choice of criterion is rarely worth tuning."
-            },
-            {
-              "p": "**Part C — a competing split, and the gain ratio.** Suppose a second candidate is a 4-way split on a categorical feature producing children of sizes 5, 5, 5, 5 with entropies $0, 0, 1, 1$. Its information gain is $1 - \\tfrac14(0+0+1+1) = 0.5$ bits, comfortably beating Part A's $0.2958$."
-            },
-            {
-              "p": "But its split information is $-4 \\times \\tfrac14\\log_2\\tfrac14 = 2$ bits, against $-0.6\\log_2 0.6 - 0.4\\log_2 0.4 = 0.971$ for the binary split. Gain ratios: $0.5/2 = 0.25$ versus $0.2958/0.971 = 0.305$. The correction reverses the ranking, which is the point — the four-way split looked better mostly because it was allowed to cut the data into more pieces."
-            },
-            {
-              "p": "**Part D — the trap in its pure form.** Add a unique ID column to the same 20 examples. Splitting on it yields 20 singleton leaves, each perfectly pure, so $\\text{IG} = H(S) - 0 = 1$ bit, the maximum possible. Split information is $-20 \\times \\tfrac1{20}\\log_2\\tfrac1{20} = \\log_2 20 = 4.32$ bits, so the gain ratio is $1/4.32 = 0.23$ — now below both real candidates. On a test row with an unseen ID, the tree has nothing to say."
-            },
-            {
-              "heading": "From 1.18 ML9: Ensemble Methods",
-              "level": 3
-            },
-            {
-              "p": "**Part A — two rounds of boosting by hand.** Four points, one feature:"
-            },
-            {
-              "tex": "x = (1, 2, 3, 4), \\qquad y = (2, 3, 7, 8),"
-            },
-            {
-              "p": "with depth-1 trees (stumps), $\\nu = 0.5$, squared loss."
-            },
-            {
-              "p": "**Round 0 — the base prediction.** $F_0 = \\bar y = 5$ everywhere. Residuals: $g = (-3, -2, 2, 3)$."
-            },
-            {
-              "p": "**Round 1 — fit a stump to the residuals.** Candidate thresholds sit between consecutive $x$ values. Splitting at $x \\le 2.5$ gives left mean $(-3-2)/2 = -2.5$ and right mean $(2+3)/2 = 2.5$, for a residual sum of squares of $(0.5^2 + 0.5^2) \\times 2 = 1.0$. The other two thresholds give 8.67 and 8.67, so $x \\le 2.5$ wins easily."
-            },
-            {
-              "p": "Update with shrinkage: $F_1 = 5 + 0.5 \\times (\\mp 2.5) = (3.75, 3.75, 6.25, 6.25)$."
-            },
-            {
-              "p": "New residuals: $g = (-1.75, -0.75, 0.75, 1.75)$."
-            },
-            {
-              "p": "**Round 2 — the next stump.** The residuals are now symmetric within each side, so the best split is again $x \\le 2.5$: left mean $-1.25$, right mean $1.25$. Update: $F_2 = (3.125, 3.125, 6.875, 6.875)$."
-            },
-            {
-              "p": "**What happened.** Each round moved the predictions half the remaining distance toward the group means $(2.5, 7.5)$: $5 \\to 3.75 \\to 3.125$ against a target of 2.5. With $\\nu = 0.5$ the gap halves every round, so after $m$ rounds the error is $2.5 \\times 2^{-m}$. Shrinkage buys a slow, smooth approach rather than a jump to the group mean, which is precisely why it generalizes better — an unshrunk first stump would have landed on the training means immediately, noise included."
-            },
-            {
-              "p": "**Part B — what bagging would have done instead.** Bootstrap resamples of four points frequently omit one entirely. A deep tree on each resample predicts near-exactly the sampled values; averaging 500 such trees gives roughly the group means again, but by cancelling the resampling noise rather than by iterative correction. Same destination on this trivial dataset, opposite mechanism — and on noisy data the forest's answer is the more conservative one."
-            },
-            {
-              "p": "**Part C — the variance arithmetic.** Suppose each tree has variance 1 and the pairwise correlation is $\\rho = 0.6$ under plain bagging. Then 100 trees give $0.6 + 0.4/100 = 0.604$. Add feature subsampling and suppose $\\rho$ falls to $0.2$ while each tree's own variance rises to $1.3$ (weaker trees). Now the ensemble variance is $0.2(1.3) + \\frac{0.8(1.3)}{100} = 0.260 + 0.010 = 0.270$ — less than half, despite every individual tree being worse. That trade is the whole design of a random forest."
+              "p": "Use the library examples above as small worked examples: fit the model, inspect the important metric or prediction, and then change one hyperparameter at a time."
             }
           ]
         },
@@ -10072,30 +10051,24 @@
           "title": "Further Practice",
           "blocks": [
             {
-              "heading": "From 1.17 ML8: Decision Trees",
+              "heading": "Important Notes",
               "level": 3
             },
             {
-              "olist": [
-                "Demonstrate the high-cardinality trap: add a random unique-ID column and show the tree splits on it first. Then fix it with gain ratio.",
-                "Grow an unpruned tree, record training and test accuracy, then sweep `ccp_alpha` over the pruning path and plot both curves against the number of leaves.",
-                "Show that misclassification error assigns zero gain to a split that entropy scores positively; construct the example yourself.",
-                "Fit a tree to $y = 2x + \\varepsilon$ on $x \\in [0,10]$, then predict at $x = 15$. Explain the result in one sentence.",
-                "Compare impurity importance against permutation importance on a dataset with one high-cardinality feature and two correlated ones."
+              "list": [
+                "A decision tree predicts by recursively splitting the feature space",
+                "Classification trees choose splits using impurity measures such as Gini impurity or entropy",
+                "Regression trees choose splits by reducing squared error",
+                "Deep trees often overfit because they have high variance",
+                "Pruning and regularization control tree complexity",
+                "Bagging reduces variance by averaging many trees trained on bootstrap samples",
+                "Random forests add random feature selection to make trees less correlated",
+                "Boosting trains trees sequentially so each new tree improves the current ensemble",
+                "Gradient boosting is one of the strongest classical methods for tabular data."
               ]
             },
             {
-              "heading": "From 1.18 ML9: Ensemble Methods",
-              "level": 3
-            },
-            {
-              "olist": [
-                "Show empirically that random forest OOB error tracks 5-fold CV error, and find where they diverge.",
-                "Implement the XGBoost split gain formula and verify it against the brute-force loss reduction.",
-                "Sweep `max_features` from 1 to $d$ in a random forest and plot test error; explain the shape using the variance formula.",
-                "Fit a booster with $\\nu = 0.5$ and with $\\nu = 0.05$, matching total rounds so both reach the same training loss, and compare test error.",
-                "Build a stacking classifier correctly (out-of-fold base predictions) and then incorrectly (in-fold), and measure how much the leak inflates the reported score."
-              ]
+              "p": "After the notebook problems, compare how max depth, number of estimators, learning rate, and feature subsampling change train accuracy, test accuracy, and stability."
             }
           ]
         }
@@ -16933,18 +16906,19 @@
           "title": "Overview",
           "blocks": [
             {
-              "heading": "From 2.8 ML17: Classification Metrics",
+              "heading": "ML6: Model Evaluation",
               "level": 3
             },
             {
-              "p": "A classifier's output is a score; a metric is a decision about what to do with it. Get that decision wrong and you will optimize confidently in the wrong direction, which is why evaluation deserves as much care as modelling. Everything in binary classification comes from four numbers, and almost every mistake is a confusion between two denominators. Precision divides by what you flagged; recall divides by what was actually there. They move in opposite directions as the threshold slides, each is trivially gameable on its own, and which one you can afford to sacrifice is a property of the problem rather than of the model. Imbalance is where metrics go from subtle to actively misleading. With 1% positives, accuracy is 99% a measurement of how you handle negatives, and a ROC curve can look near-perfect while the deployed system floods its users with false alarms. The fix in both cases is to pick a metric whose denominator is the quantity a user actually experiences."
+              "p": "Training a model is only half the job. Once the model makes predictions, we need to decide whether those predictions are useful. This is trickier than it sounds because different mistakes have different costs. In a spam filter, a false alarm might hide an important email. In a medical screening system, a missed positive case may be much worse."
             },
             {
-              "heading": "From 2.9 ML18: Calibration, Thresholds, and Regression Metrics",
-              "level": 3
+              "p": "This lesson focuses on classification evaluation. We will look at accuracy, confusion matrices, precision, recall, F1, ROC-AUC, PR-AUC, and calibration. The main goal is to stop asking only *how often was the model right?* and start asking *what kind of wrong does it make?*"
             },
             {
-              "p": "Ranking and calibration are independent properties, and the previous module measured only the first. A model can order every example perfectly and still be wrong about what \"0.9\" means — which is fine if you only ever compare scores, and useless the moment you multiply a probability by a cost. That multiplication is what a threshold is. The default 0.5 encodes the assumption that a false positive and a false negative cost the same, which is almost never true, and the correction is a one-line formula that requires the probability to be real. So calibration and thresholding are the same topic approached from two sides. The module closes with regression metrics and with protocol. Regression has its own version of the same trap — the constant minimizing MSE is the mean and the constant minimizing MAE is the median, so the choice of loss changes what the model is estimating. And protocol is where honest numbers come from: split by the right unit, touch the test set once, and report an interval rather than a point."
+              "quote": [
+                "**The big idea.** A classifier usually gives a score first. Evaluation asks how good that score is, then decides what threshold turns it into useful action."
+              ]
             }
           ]
         },
@@ -16965,337 +16939,330 @@
           "title": "Theory",
           "blocks": [
             {
-              "heading": "From 2.8 ML17: Classification Metrics",
+              "heading": "Train, Validation, And Test Sets",
               "level": 3
             },
             {
-              "heading": "1. The confusion matrix",
+              "p": "Before choosing metrics, we need to be careful about which data we evaluate on. A model should be judged on examples it did not train on."
+            },
+            {
+              "list": [
+                "The **training set** is used to fit the model parameters.",
+                "The **validation set** is used to choose hyperparameters, thresholds, and model variants.",
+                "The **test set** is used once at the end to estimate final performance."
+              ]
+            },
+            {
+              "p": "If we repeatedly use the test set to make choices, it stops being a true test set. The model-selection process has indirectly adapted to it."
+            },
+            {
+              "heading": "Why Accuracy Can Mislead",
               "level": 3
             },
             {
-              "p": "For binary classification at a fixed threshold:"
+              "p": "Accuracy is the fraction of predictions that are correct:"
+            },
+            {
+              "tex": "\\text{accuracy}=\\frac{\\text{number of correct predictions}}{\\text{number of predictions}}."
+            },
+            {
+              "p": "This is simple and useful when classes are balanced and mistakes have similar costs. But accuracy can hide serious failure when one class is much more common than the other."
+            },
+            {
+              "p": "Suppose 1,000 patients are tested for a rare disease, and only 10 actually have it. A model that predicts “healthy” for every patient gets 990 out of 1,000 examples correct, for 99% accuracy. But it catches zero sick patients, so it is useless for screening."
+            },
+            {
+              "image": {
+                "alt": "Accuracy can hide failure on imbalanced data",
+                "src": "assets/module-media/ml6-02-accuracy-can-hide-failure-on-imbalanced-data.svg"
+              }
+            },
+            {
+              "heading": "Confusion Matrix",
+              "level": 3
+            },
+            {
+              "p": "A binary prediction lands in exactly one of four buckets. These four buckets are the building blocks for most classification metrics."
             },
             {
               "table": {
                 "head": [
                   "",
-                  "Predicted +",
-                  "Predicted −"
+                  "Predicted Positive",
+                  "Predicted Negative"
                 ],
                 "rows": [
                   [
-                    "**Actual +**",
-                    "TP",
-                    "FN"
+                    "Actually Positive",
+                    "True Positive (TP)",
+                    "False Negative (FN)"
                   ],
                   [
-                    "**Actual −**",
-                    "FP",
-                    "TN"
+                    "Actually Negative",
+                    "False Positive (FP)",
+                    "True Negative (TN)"
                   ]
                 ]
               }
             },
             {
-              "p": "Everything else is a ratio of these four numbers:"
+              "p": "A false positive is a false alarm. A false negative is a missed positive case. Most metric choices come down to deciding which of these errors is more expensive."
             },
             {
-              "tex": "\\text{Accuracy} = \\frac{TP+TN}{TP+TN+FP+FN}"
+              "image": {
+                "alt": "Confusion matrix layout",
+                "src": "assets/module-media/ml6-04-confusion-matrix-layout.svg"
+              }
             },
             {
-              "tex": "\\text{Precision} = \\frac{TP}{TP+FP} \\qquad\\text{(of those flagged, how many were right)}"
-            },
-            {
-              "tex": "\\text{Recall} = \\text{TPR} = \\text{Sensitivity} = \\frac{TP}{TP+FN} \\qquad\\text{(of the real positives, how many were caught)}"
-            },
-            {
-              "tex": "\\text{Specificity} = \\text{TNR} = \\frac{TN}{TN+FP}, \\qquad \\text{FPR} = 1-\\text{Specificity} = \\frac{FP}{FP+TN}"
-            },
-            {
-              "p": "The distinction that matters: **precision conditions on the prediction, recall conditions on the truth.** Precision's denominator is what you flagged; recall's denominator is what was actually there. They move in opposite directions as the threshold changes, which is why either alone is gameable — predict everything positive for recall 1, predict only your single most confident case for precision 1."
-            },
-            {
-              "heading": "2. Why accuracy fails under imbalance",
+              "heading": "Precision, Recall, Specificity, And FPR",
               "level": 3
             },
             {
-              "p": "With 1% positives, the constant predictor \"always negative\" achieves 99% accuracy, zero recall, and undefined precision. It is useless and it beats most honest models on the metric."
+              "p": "Precision asks: of the examples predicted positive, how many were actually positive?"
             },
             {
-              "p": "The deeper issue: accuracy weights each *example* equally, so with a 99:1 imbalance the negatives contribute 99% of the score, and a model can trade away all positive performance for a fractional gain on negatives."
+              "tex": "\\text{precision}=\\frac{TP}{TP+FP}."
             },
             {
-              "p": "**Balanced accuracy** weights each *class* equally:"
+              "p": "Recall asks: of the examples that were actually positive, how many did we catch?"
             },
             {
-              "tex": "\\text{BA} = \\frac{\\text{TPR}+\\text{TNR}}{2},"
+              "tex": "\\text{recall}=\\frac{TP}{TP+FN}."
             },
             {
-              "p": "giving 0.5 for the constant predictor — the value random guessing deserves."
+              "p": "Specificity asks: of the examples that were actually negative, how many did we correctly clear?"
             },
             {
-              "p": "**Matthews correlation coefficient** uses all four cells:"
+              "tex": "\\text{specificity}=\\frac{TN}{TN+FP}."
             },
             {
-              "tex": "\\text{MCC} = \\frac{TP\\cdot TN - FP\\cdot FN}{\\sqrt{(TP+FP)(TP+FN)(TN+FP)(TN+FN)}} \\in[-1,1]."
+              "p": "The false positive rate is the fraction of actual negatives that were falsely flagged:"
             },
             {
-              "p": "It is the Pearson correlation between the predicted and true binary labels, it is 0 for any constant predictor, and it is the most robust single number under imbalance. Cohen's $\\kappa$ is a related chance-corrected agreement measure."
+              "tex": "\\text{FPR}=\\frac{FP}{FP+TN}=1-\\text{specificity}."
             },
             {
-              "heading": "3. F-score",
-              "level": 3
+              "p": "In the worked example, precision is $3/(3+2)=0.60$ and recall is $3/(3+1)=0.75$."
             },
             {
-              "tex": "F_1 = \\frac{2PR}{P+R} = \\frac{2TP}{2TP+FP+FN},"
-            },
-            {
-              "p": "the **harmonic** mean of precision and recall."
-            },
-            {
-              "p": "**Why harmonic rather than arithmetic.** The harmonic mean is dominated by the smaller value. With $P=1.0$ and $R=0.01$: arithmetic mean $0.505$, harmonic mean $2(0.01)/1.01 = 0.0198$. The arithmetic mean rewards a model that is perfect at one and useless at the other; the harmonic mean does not. Since either metric alone is trivially gameable, refusing to average away a catastrophic value in one is exactly the property required."
-            },
-            {
-              "p": "**$F_\\beta$** weights recall $\\beta$ times as much as precision:"
-            },
-            {
-              "tex": "F_\\beta = (1+\\beta^2)\\frac{PR}{\\beta^2P+R}."
-            },
-            {
-              "p": "$F_2$ favours recall (medical screening — missing a case is worse than a false alarm), $F_{0.5}$ favours precision (spam filtering — a lost real email is worse than a spam that gets through)."
-            },
-            {
-              "p": "Note $F_1$ **ignores true negatives entirely**, which is why it behaves sensibly under imbalance and also why it is asymmetric under swapping which class you call positive."
-            },
-            {
-              "p": "**Multiclass averaging:**"
-            },
-            {
-              "list": [
-                "**Macro**: average the per-class $F_1$ unweighted — treats rare classes as equally important.",
-                "**Micro**: pool all TP/FP/FN, then compute once — dominated by frequent classes, and equals accuracy in single-label multiclass.",
-                "**Weighted**: average per-class $F_1$ weighted by support."
+              "quote": [
+                "**Rule of thumb.** Use precision when false alarms are expensive. Use recall when missed positives are expensive."
               ]
             },
             {
-              "p": "Always say which you used; the three can differ by tens of points."
-            },
-            {
-              "heading": "4. ROC and AUC",
-              "level": 3
-            },
-            {
-              "p": "Sweep the decision threshold from $+\\infty$ to $-\\infty$ and plot TPR against FPR. Each threshold gives one point; the curve traces all of them."
-            },
-            {
-              "list": [
-                "$(0,0)$: threshold above every score, predict all negative.",
-                "$(1,1)$: threshold below every score, predict all positive.",
-                "The diagonal: random guessing.",
-                "$(0,1)$: perfect."
+              "quote": [
+                "**Note** Use precision when false positives are expensive. Use recall when false negatives are expensive."
               ]
             },
             {
-              "p": "**AUC has a probabilistic meaning.**"
-            },
-            {
-              "tex": "\\boxed{\\;\\text{AUC} = P\\big(s(x^+) > s(x^-)\\big)\\;}"
-            },
-            {
-              "p": "for a randomly chosen positive $x^+$ and negative $x^-$ — **the probability the model ranks a random positive above a random negative** (with ties counting half)."
-            },
-            {
-              "p": "*Proof.* Let $F_+$ and $F_-$ be the score CDFs. At threshold $t$, $\\text{TPR}(t) = 1-F_+(t)$ and $\\text{FPR}(t) = 1-F_-(t)$. Substituting $u = \\text{FPR}(t)$, so $du = -f_-(t)\\,dt$:"
-            },
-            {
-              "tex": "\\text{AUC} = \\int_0^1\\text{TPR}\\,d(\\text{FPR}) = \\int_{-\\infty}^{\\infty}\\big(1-F_+(t)\\big)f_-(t)\\,dt = \\int_{-\\infty}^\\infty P(s^+ > t)f_-(t)\\,dt = P(s^+ > s^-). \\ \\blacksquare"
-            },
-            {
-              "p": "This is the **Mann–Whitney U statistic** divided by $n_+n_-$, which is why AUC can be computed from ranks alone:"
-            },
-            {
-              "tex": "\\text{AUC} = \\frac{\\sum_{i\\in\\text{pos}}r_i - \\frac{n_+(n_++1)}{2}}{n_+n_-},"
-            },
-            {
-              "p": "with $r_i$ the rank of positive $i$ in the ascending sorted list of all scores."
-            },
-            {
-              "p": "**Consequences.** AUC depends only on the *ordering* of scores, so it is invariant to any monotone transformation — and therefore says nothing at all about calibration ([2.9](/module/?id=model-evaluation)). A model that outputs $p/1000$ for every example has identical AUC and is grossly miscalibrated."
-            },
-            {
-              "heading": "5. ROC versus PR",
+              "heading": "Threshold Tradeoffs",
               "level": 3
             },
             {
-              "p": "**ROC-AUC is insensitive to class imbalance** — this is usually listed as a virtue and is often a defect."
+              "p": "Most classifiers output a score or probability. The threshold turns that score into a hard label. If the threshold is $0.5$, then scores at least $0.5$ become positive predictions."
             },
             {
-              "p": "FPR has $TN$ in its denominator, and $TN$ is huge when negatives dominate. Concretely: 1,000,000 negatives and 100 positives. A model flags 1000 false positives."
+              "p": "Lowering the threshold makes the model predict positive more often. This usually increases recall because more true positives are caught, but it can decrease precision because more false positives are created."
             },
             {
-              "tex": "\\text{FPR} = \\frac{1000}{1{,}000{,}000} = 0.001 \\quad\\text{(looks excellent)}"
+              "p": "Raising the threshold makes the model predict positive less often. This usually increases precision because the model is more selective, but it can decrease recall because more positives are missed."
             },
             {
-              "tex": "\\text{Precision} = \\frac{100}{100+1000} = 0.0909 \\quad\\text{(91\\% of your alerts are wrong)}"
+              "image": {
+                "alt": "Threshold changes precision and recall",
+                "src": "assets/module-media/ml6-06-threshold-changes-precision-and-recall.svg"
+              }
             },
             {
-              "p": "Both describe the same model. ROC will look near-perfect; the deployed system is unusable."
-            },
-            {
-              "p": "**Precision–recall curves** plot precision against recall and never mention $TN$, so they cannot be flattered by an abundance of easy negatives. The baseline is not 0.5 but the **positive rate** — for 1% positives, a random model has PR-AUC $\\approx 0.01$, so a PR-AUC of 0.3 is a 30× improvement even though it sounds poor."
-            },
-            {
-              "p": "**Average precision** is the standard summary,"
-            },
-            {
-              "tex": "\\text{AP} = \\sum_n (R_n - R_{n-1})P_n,"
-            },
-            {
-              "p": "which is the step-wise area and avoids the optimistic bias of linear interpolation between PR points (PR curves are not linear between points, unlike ROC curves)."
-            },
-            {
-              "p": "**Rule.** Use ROC when the classes are roughly balanced or you care symmetrically about both errors. Use PR when positives are rare and you care about them specifically — retrieval, fraud, detection, rare disease."
-            },
-            {
-              "heading": "6. Reporting honestly",
+              "heading": "F1 And F-beta",
               "level": 3
             },
             {
-              "p": "A single accuracy number on a 1000-example test set has a standard error of about $\\sqrt{0.25/1000} = 1.6$ percentage points, so a 0.5-point difference between two models is noise. Report confidence intervals — bootstrap or the Wilson interval — and use a paired test (McNemar for classification) to compare two models on the same test set, since only the examples they disagree on carry information."
+              "p": "F1 combines precision and recall into one number:"
             },
             {
-              "heading": "From 2.9 ML18: Calibration, Thresholds, and Regression Metrics",
+              "tex": "F_1=\\frac{2\\cdot \\text{precision}\\cdot \\text{recall}}{\\text{precision}+\\text{recall}}."
+            },
+            {
+              "p": "F1 uses the harmonic mean, not the ordinary average. This matters because it punishes imbalance. A model with precision $1.0$ and recall $0.1$ should not look “half good”; it only works in one narrow sense."
+            },
+            {
+              "p": "For the worked example,"
+            },
+            {
+              "tex": "F_1=\\frac{2(0.60)(0.75)}{0.60+0.75}\\approx 0.667."
+            },
+            {
+              "p": "F-beta is a weighted version of F1:"
+            },
+            {
+              "tex": "F_\\beta=\\frac{(1+\\beta^2)\\cdot \\text{precision}\\cdot \\text{recall}}{\\beta^2\\cdot \\text{precision}+\\text{recall}}."
+            },
+            {
+              "p": "Use $\beta>1$ when recall matters more. Use $\beta<1$ when precision matters more."
+            },
+            {
+              "heading": "ROC-AUC",
               "level": 3
             },
             {
-              "heading": "1. Calibration",
-              "level": 3
+              "p": "ROC-AUC evaluates ranking quality across all possible thresholds. The ROC curve plots true positive rate against false positive rate as the threshold moves."
             },
             {
-              "p": "A model is **calibrated** if among examples it assigns probability $p$, a fraction $p$ are actually positive:"
+              "tex": "TPR=\\frac{TP}{TP+FN}, \\qquad FPR=\\frac{FP}{FP+TN}."
             },
             {
-              "tex": "P(y=1\\mid \\hat p = p) = p \\quad\\text{for all } p ."
+              "p": "AUC is the area under this curve. An AUC of $0.875$ means that if we randomly choose one positive example and one negative example, the model gives the positive example a higher score about $87.5\\%$ of the time."
             },
             {
-              "p": "Ranking and calibration are independent properties. A model can have AUC 0.99 and be badly miscalibrated (perfect ordering, wrong probabilities), or be perfectly calibrated with AUC 0.5 (always outputs the base rate, which is honest and uninformative)."
-            },
-            {
-              "p": "Calibration matters whenever the probability *itself* is used: expected-value decisions, thresholding on cost, combining models, or reporting risk to a human."
-            },
-            {
-              "p": "**Reliability diagram.** Bin predictions, plot mean predicted probability against observed frequency per bin. The diagonal is perfect."
-            },
-            {
-              "p": "**Expected calibration error:**"
-            },
-            {
-              "tex": "\\text{ECE} = \\sum_{m=1}^{M}\\frac{|B_m|}{n}\\big|\\text{acc}(B_m) - \\text{conf}(B_m)\\big| ."
-            },
-            {
-              "p": "Report the bin count — ECE is sensitive to it, and too few bins hides miscalibration while too many makes each bin noisy."
-            },
-            {
-              "heading": "2. Who is miscalibrated",
-              "level": 3
-            },
-            {
-              "p": "Modern deep networks are systematically **over-confident**: trained to minimize cross-entropy on data they can memorize, they push probabilities toward 0 and 1 beyond what the evidence supports. Logistic regression is usually well calibrated by construction (its loss is a proper scoring rule and it lacks the capacity to memorize). Naive Bayes is badly over-confident because its independence assumption multiplies correlated evidence repeatedly. SVMs produce distances, not probabilities, at all. Random forests are typically *under*-confident in the middle of the range, since averaging many trees pulls predictions toward 0.5."
-            },
-            {
-              "p": "**Fixes.**"
-            },
-            {
-              "list": [
-                "**Platt scaling**: fit $\\sigma(as+b)$ on a held-out set. Two parameters, works when the miscalibration is a monotone squashing.",
-                "**Temperature scaling**: the single-parameter version, $\\operatorname{softmax}(z/T)$ with $T$ fit on validation. It cannot change the ranking at all, so accuracy and AUC are untouched, and it fixes most of the over-confidence of deep networks. The standard first choice.",
-                "**Isotonic regression**: fit any monotone map. More flexible, needs more data, and can overfit on small validation sets."
+              "quote": [
+                "**Interpretation.** ROC-AUC is a ranking metric, not a statement about the best threshold or the quality of predicted probabilities."
               ]
             },
             {
-              "p": "Always fit calibration on data **not** used for training, or you will calibrate to memorized labels."
+              "p": "ROC-AUC is useful for measuring ranking ability, but it can look overly optimistic on heavily imbalanced datasets because there may be many true negatives."
             },
             {
-              "heading": "3. Proper scoring rules",
+              "heading": "PR-AUC",
               "level": 3
             },
             {
-              "p": "The Brier score $\\frac1n\\sum(\\hat p_i-y_i)^2$ and log loss are *proper*: they are minimized in expectation by reporting the true probability, so they reward honesty. A metric that is not proper can be improved by lying about your uncertainty, which is a fatal defect in anything used to select models."
+              "p": "The precision-recall curve plots precision against recall as the threshold changes. PR-AUC, also called average precision in sklearn, summarizes the area under this curve."
             },
             {
-              "p": "The Brier score decomposes as"
+              "p": "PR-AUC is often more informative than ROC-AUC when the positive class is rare. This is because precision directly depends on false positives, while ROC-AUC can be dominated by the large number of true negatives."
             },
             {
-              "tex": "\\text{Brier} = \\underbrace{\\text{Reliability}}_{\\text{calibration}} - \\underbrace{\\text{Resolution}}_{\\text{discrimination}} + \\underbrace{\\text{Uncertainty}}_{\\text{irreducible}},"
+              "image": {
+                "alt": "ROC and precision recall curves",
+                "src": "assets/module-media/ml6-08-roc-and-precision-recall-curves.svg"
+              }
             },
             {
-              "p": "which separates the two properties cleanly: reliability is what calibration fixes, resolution is what a better model fixes, and uncertainty is the base rate's own variance, which nothing fixes."
-            },
-            {
-              "heading": "4. Choosing a threshold",
+              "heading": "Calibration",
               "level": 3
             },
             {
-              "p": "The default 0.5 is almost never right. If a false negative costs $C_{FN}$ and a false positive costs $C_{FP}$, the expected cost of predicting positive at probability $p$ is $(1-p)C_{FP}$ and of predicting negative is $pC_{FN}$. Predict positive when the first is smaller:"
+              "p": "A model can rank examples well without producing trustworthy probabilities. Calibration asks whether the predicted probability behaves like the real-world frequency it claims to represent."
             },
             {
-              "tex": "(1-p)C_{FP} < pC_{FN} \\;\\Longrightarrow\\; \\boxed{\\;p^\\ast = \\frac{C_{FP}}{C_{FP}+C_{FN}}\\;}"
+              "p": "A calibrated model satisfies:"
             },
             {
-              "p": "If missing a case costs 10× a false alarm, $p^\\ast = 1/11 = 0.091$, not 0.5."
+              "tex": "P(y=1 \\mid \\hat p=s)=s."
             },
             {
-              "p": "**This requires calibrated probabilities.** With an uncalibrated model the formula gives the wrong threshold, which is the practical reason calibration matters."
+              "p": "If a model gives 100 examples a probability near $0.80$, about 80 of them should actually be positive. If only 55 are positive, the model is overconfident."
             },
             {
-              "p": "Alternatives when costs are unknown: maximize $F_\\beta$ on validation, or fix the operating point by a constraint (highest recall subject to precision $\\ge0.9$, or a fixed alert budget of $k$ per day). Choose the threshold on **validation** data and report it with the test metrics — tuning it on the test set is a leak."
-            },
-            {
-              "heading": "5. Regression metrics",
+              "heading": "Reliability Diagram",
               "level": 3
             },
             {
-              "tex": "\\text{MSE} = \\frac1n\\sum(y_i-\\hat y_i)^2, \\qquad \\text{RMSE} = \\sqrt{\\text{MSE}}, \\qquad \\text{MAE} = \\frac1n\\sum|y_i-\\hat y_i| ."
+              "p": "A reliability diagram groups predictions into bins. For each bin, it compares the average predicted probability to the actual fraction of positives. Perfect calibration lies on the diagonal."
             },
             {
-              "p": "MSE penalizes large errors quadratically, so it is dominated by outliers; MAE is robust. They also target different statistics: **the constant minimizing MSE is the mean, the constant minimizing MAE is the median**. That is not a detail — it means the choice of loss changes what the model is estimating. Training with the pinball loss at quantile $\\tau$ estimates the $\\tau$-quantile, which is how prediction intervals are produced directly."
-            },
-            {
-              "tex": "\\text{MAPE} = \\frac{100}{n}\\sum\\left|\\frac{y_i-\\hat y_i}{y_i}\\right|"
-            },
-            {
-              "p": "is scale-free but undefined at $y_i=0$ and asymmetric (it penalizes over-prediction more than under-prediction, since the denominator is the truth). Use SMAPE or a log-scale error instead when the target spans orders of magnitude."
-            },
-            {
-              "tex": "R^2 = 1-\\frac{\\text{RSS}}{\\text{TSS}}"
-            },
-            {
-              "p": "compares against predicting the mean. On a *test* set it can be negative. It is not comparable across datasets, since TSS depends on the target's variance — an $R^2$ of 0.3 on a hard problem may be better work than 0.9 on an easy one. Always report an absolute error alongside it, in the units of the target, so a reader can judge whether the model is useful."
-            },
-            {
-              "heading": "6. Protocol",
+              "heading": "Brier Score",
               "level": 3
             },
             {
-              "p": "**Three splits.** Train (fit parameters), validation (choose hyperparameters and the threshold), test (report once). Touching the test set more than once turns it into a validation set, and its estimate becomes optimistically biased."
+              "p": "The Brier score is the mean squared error of predicted probabilities:"
             },
             {
-              "p": "**Split by the right unit.** If your data has groups — patients, users, images from the same session — split by group. A random row-level split puts correlated rows on both sides and inflates the score, sometimes enormously. Use `GroupKFold`."
+              "tex": "\\text{Brier score}=\\frac1n\\sum_{i=1}^n(\\hat p_i-y_i)^2."
             },
             {
-              "p": "**Split by time** for anything temporal, always training on the past and testing on the future. A random split leaks future information and produces a number that will not survive deployment."
+              "p": "Lower is better. A perfect probabilistic model has Brier score $0$."
             },
             {
-              "p": "**Stratify** on the label for imbalanced classification, so every fold contains positives."
+              "image": {
+                "alt": "Calibration and reliability diagram",
+                "src": "assets/module-media/ml6-10-calibration-and-reliability-diagram.svg"
+              }
             },
             {
-              "p": "**Multiple comparisons.** Trying 100 models and reporting the best validation score is a selection effect ([1.9](/module/?id=statistics-hypothesis-testing)): the maximum of 100 noisy estimates is biased upward even if every model is identical. Use nested CV, or hold out a final test set that is touched exactly once."
+              "heading": "Fixing Calibration",
+              "level": 3
             },
             {
-              "p": "**Report uncertainty.** A single accuracy number on a 1000-example test set has a standard error of about $\\sqrt{0.25/1000} = 1.6$ percentage points, so a 0.5-point difference between two models is noise. Report confidence intervals — bootstrap or the Wilson interval — and use a paired test on the same test set."
+              "p": "Two common calibration methods are Platt scaling and isotonic regression."
             },
             {
-              "p": "**Distribution shift.** Test-set performance estimates future performance only if the future looks like the test set. Covariate shift ($P(x)$ changes), label shift ($P(y)$ changes), and concept drift ($P(y\\mid x)$ changes) all break it. Monitor input distributions in production, not just accuracy, since accuracy needs labels that often arrive late or never."
+              "table": {
+                "head": [
+                  "Method",
+                  "Main Idea",
+                  "Tradeoff"
+                ],
+                "rows": [
+                  [
+                    "Platt scaling",
+                    "Fit a small logistic regression on the model scores",
+                    "Simple and stable, but assumes a sigmoid-shaped correction"
+                  ],
+                  [
+                    "Isotonic regression",
+                    "Fit a flexible non-decreasing calibration curve",
+                    "More flexible, but needs more calibration data"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "Calibration should be learned on held-out calibration data, not the training set and not the final test set."
+            },
+            {
+              "heading": "Choosing A Metric",
+              "level": 3
+            },
+            {
+              "p": "There is no metric that is always best. Choose the metric that matches the decision the model supports."
+            },
+            {
+              "table": {
+                "head": [
+                  "Situation",
+                  "Good Metric",
+                  "Why"
+                ],
+                "rows": [
+                  [
+                    "False positives are costly",
+                    "Precision, $F_{0.5}$",
+                    "You care that flagged positives are trustworthy"
+                  ],
+                  [
+                    "False negatives are costly",
+                    "Recall, $F_2$",
+                    "You care about catching as many positives as possible"
+                  ],
+                  [
+                    "You need one score at a fixed threshold",
+                    "F1 or F-beta",
+                    "It combines precision and recall"
+                  ],
+                  [
+                    "You want threshold-free ranking quality",
+                    "ROC-AUC",
+                    "It measures whether positives outrank negatives"
+                  ],
+                  [
+                    "The positive class is rare",
+                    "PR-AUC",
+                    "It focuses on precision and recall, not true negatives"
+                  ],
+                  [
+                    "The probability value drives decisions",
+                    "Calibration, Brier score",
+                    "A score like $0.9$ needs to mean roughly $90\\%$"
+                  ]
+                ]
+              }
+            },
+            {
+              "heading": "Plotting Curves",
+              "level": 3
             }
           ]
         },
@@ -17304,33 +17271,7 @@
           "title": "Intuition",
           "blocks": [
             {
-              "heading": "From 2.8 ML17: Classification Metrics",
-              "level": 3
-            },
-            {
-              "p": "**Precision and recall answer different questions, and confusing them is the most common evaluation error.** Precision asks: *when the model says yes, how often is it right?* Recall asks: *of the things that were actually there, how many did it find?* A metal detector set to beep at everything has perfect recall and useless precision. One that beeps only for a solid gold bar has perfect precision and misses almost everything. Which failure you can tolerate is a property of your problem, not of your model."
-            },
-            {
-              "p": "**Accuracy is a weighted average, and imbalance sets the weights.** With 99% negatives, accuracy is 99% a measure of how well you handle negatives. Reporting it is like grading a medical exam where 99 of 100 questions are \"is this patient alive?\" — you can score 99 without knowing any medicine."
-            },
-            {
-              "p": "**AUC is a ranking question in disguise.** Pick one random positive and one random negative; AUC is the probability you scored the positive higher. That is why it does not care about the actual values, only their order, and therefore why it tells you nothing about whether \"0.9\" means 90%. It also explains why AUC is unchanged by any monotone rescaling — the ordering is all it sees."
-            },
-            {
-              "p": "**ROC's blind spot is the huge denominator.** FPR divides by the number of negatives, so when negatives are abundant, thousands of false positives barely move it. Precision divides by the number of *alerts*, which is small, so the same thousand false positives destroy it. When positives are rare, precision is asking the question a user actually experiences: \"how many of these alerts were worth my time?\""
-            },
-            {
-              "heading": "From 2.9 ML18: Calibration, Thresholds, and Regression Metrics",
-              "level": 3
-            },
-            {
-              "p": "**Calibration is about honesty, ranking about competence.** A weather forecaster who says 70% and is right 70% of the time is calibrated. One who always says 30% on dry days and 40% on rainy days ranks perfectly but is calibrated terribly — and if you use the number to decide whether to cancel an outdoor event, the ranking does not help you. Deep networks are usually the second kind: excellent order, over-confident magnitudes, fixable by dividing the logits by a single learned temperature."
-            },
-            {
-              "p": "**A threshold is a price, not a convention.** Setting it to 0.5 says \"I am indifferent between a missed case and a false alarm\". Almost no real problem is indifferent, and the formula $C_{FP}/(C_{FP}+C_{FN})$ is just that indifference point written down. Once you see it that way, the reason calibration matters is obvious: the formula multiplies a probability by dollars, so the probability had better be one."
-            },
-            {
-              "p": "**The loss chooses what you are estimating.** Train on squared error and the model aims for the conditional mean; train on absolute error and it aims for the conditional median. On a skewed target — house prices, insurance claims, latency — those are far apart, and reporting MAE for a model trained on MSE compares a model to a target it was never asked to hit."
+              "p": "Evaluation is where a model becomes a decision. A score can look good under one metric and fail the real task, especially when positives are rare. The key habit is to ask what kind of mistake matters, then choose the split, threshold, and metric around that question."
             }
           ]
         },
@@ -17339,227 +17280,7 @@
           "title": "From-Scratch Implementation",
           "blocks": [
             {
-              "heading": "From 2.8 ML17: Classification Metrics",
-              "level": 3
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "",
-                  "",
-                  "def confusion(y_true, y_pred):",
-                  "    tp = int(((y_pred == 1) & (y_true == 1)).sum())",
-                  "    fp = int(((y_pred == 1) & (y_true == 0)).sum())",
-                  "    fn = int(((y_pred == 0) & (y_true == 1)).sum())",
-                  "    tn = int(((y_pred == 0) & (y_true == 0)).sum())",
-                  "    return tp, fp, fn, tn",
-                  "",
-                  "",
-                  "def metrics(y_true, y_pred, eps=1e-12):",
-                  "    tp, fp, fn, tn = confusion(y_true, y_pred)",
-                  "    p = tp / (tp + fp + eps)                      # denominator: what you FLAGGED",
-                  "    r = tp / (tp + fn + eps)                      # denominator: what was THERE",
-                  "    tnr = tn / (tn + fp + eps)",
-                  "    return {",
-                  "        \"accuracy\": (tp + tn) / max(len(y_true), 1),",
-                  "        \"balanced_accuracy\": (r + tnr) / 2,       # 0.5 for any constant predictor",
-                  "        \"precision\": p,",
-                  "        \"recall\": r,",
-                  "        \"specificity\": tnr,",
-                  "        \"f1\": 2 * p * r / (p + r + eps),",
-                  "        \"mcc\": (tp * tn - fp * fn) / (np.sqrt(",
-                  "            float(tp + fp) * (tp + fn) * (tn + fp) * (tn + fn)) + eps),",
-                  "    }",
-                  "",
-                  "",
-                  "def fbeta(p, r, beta=1.0, eps=1e-12):",
-                  "    \"\"\"Harmonic-style mean: dominated by the SMALLER of p and r, which is what",
-                  "    stops a model that is perfect at one and useless at the other from scoring.\"\"\"",
-                  "    b2 = beta ** 2",
-                  "    return (1 + b2) * p * r / (b2 * p + r + eps)",
-                  "",
-                  "",
-                  "def roc_curve(y_true, scores):",
-                  "    order = np.argsort(scores)[::-1]",
-                  "    y = np.asarray(y_true)[order]",
-                  "    tps = np.cumsum(y)",
-                  "    fps = np.cumsum(1 - y)",
-                  "    n_pos, n_neg = max(y.sum(), 1), max((1 - y).sum(), 1)",
-                  "    tpr = np.concatenate([[0.0], tps / n_pos])",
-                  "    fpr = np.concatenate([[0.0], fps / n_neg])",
-                  "    return fpr, tpr",
-                  "",
-                  "",
-                  "def auc_rank(y_true, scores):",
-                  "    \"\"\"AUC = P(score(random positive) > score(random negative)), computed via",
-                  "    the Mann-Whitney U statistic. Ties get rank-averaged, contributing 0.5.\"\"\"",
-                  "    y = np.asarray(y_true)",
-                  "    order = np.argsort(scores)",
-                  "    ranks = np.empty(len(scores), float)",
-                  "    ranks[order] = np.arange(1, len(scores) + 1)",
-                  "    s = np.asarray(scores)[order]",
-                  "    i = 0",
-                  "    while i < len(s):                              # average ranks within ties",
-                  "        j = i",
-                  "        while j + 1 < len(s) and s[j + 1] == s[i]:",
-                  "            j += 1",
-                  "        if j > i:",
-                  "            ranks[order[i:j + 1]] = ranks[order[i:j + 1]].mean()",
-                  "        i = j + 1",
-                  "    n_pos, n_neg = y.sum(), (1 - y).sum()",
-                  "    if n_pos == 0 or n_neg == 0:",
-                  "        return float(\"nan\")",
-                  "    return float((ranks[y == 1].sum() - n_pos * (n_pos + 1) / 2) / (n_pos * n_neg))",
-                  "",
-                  "",
-                  "def pr_curve(y_true, scores):",
-                  "    order = np.argsort(scores)[::-1]",
-                  "    y = np.asarray(y_true)[order]",
-                  "    tps = np.cumsum(y)",
-                  "    fps = np.cumsum(1 - y)",
-                  "    precision = tps / np.maximum(tps + fps, 1)",
-                  "    recall = tps / max(y.sum(), 1)",
-                  "    return recall, precision",
-                  "",
-                  "",
-                  "def average_precision(y_true, scores):",
-                  "    \"\"\"Step-wise sum, NOT trapezoid: PR curves are not linear between points,",
-                  "    so trapezoidal integration is optimistically biased.\"\"\"",
-                  "    r, p = pr_curve(y_true, scores)",
-                  "    r = np.concatenate([[0.0], r])",
-                  "    p = np.concatenate([[p[0] if len(p) else 1.0], p])",
-                  "    return float(((r[1:] - r[:-1]) * p[1:]).sum())",
-                  "",
-                  "",
-                  "def wilson_interval(k, n, z=1.96):",
-                  "    \"\"\"Better than the normal approximation for small n or extreme rates.\"\"\"",
-                  "    if n == 0:",
-                  "        return (0.0, 1.0)",
-                  "    p = k / n",
-                  "    d = 1 + z ** 2 / n",
-                  "    c = (p + z ** 2 / (2 * n)) / d",
-                  "    h = z * np.sqrt(p * (1 - p) / n + z ** 2 / (4 * n ** 2)) / d",
-                  "    return (max(0.0, c - h), min(1.0, c + h))",
-                  "",
-                  "",
-                  "def mcnemar(correct_a, correct_b):",
-                  "    \"\"\"Paired test for two models on the SAME test set. Only the disagreements",
-                  "    carry information, which is why it is far more powerful than comparing",
-                  "    two independent accuracy intervals.\"\"\"",
-                  "    b = int((correct_a & ~correct_b).sum())",
-                  "    c = int((~correct_a & correct_b).sum())",
-                  "    if b + c == 0:",
-                  "        return 0.0, 1.0",
-                  "    chi2 = (abs(b - c) - 1) ** 2 / (b + c)          # continuity-corrected",
-                  "    from math import erfc, sqrt",
-                  "    return chi2, erfc(sqrt(chi2 / 2))               # 1 dof"
-                ]
-              }
-            },
-            {
-              "heading": "From 2.9 ML18: Calibration, Thresholds, and Regression Metrics",
-              "level": 3
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "",
-                  "",
-                  "def reliability(y_true, probs, n_bins=10):",
-                  "    edges = np.linspace(0, 1, n_bins + 1)",
-                  "    idx = np.clip(np.digitize(probs, edges[1:-1]), 0, n_bins - 1)",
-                  "    rows = []",
-                  "    for b in range(n_bins):",
-                  "        m = idx == b",
-                  "        if m.sum() == 0:",
-                  "            continue",
-                  "        rows.append((b, int(m.sum()), float(probs[m].mean()), float(np.asarray(y_true)[m].mean())))",
-                  "    return rows                                    # (bin, count, mean_conf, observed_freq)",
-                  "",
-                  "",
-                  "def ece(y_true, probs, n_bins=10):",
-                  "    \"\"\"Report the bin count alongside: too few hides error, too many is noisy.\"\"\"",
-                  "    n = len(probs)",
-                  "    return sum(cnt / n * abs(obs - conf) for _, cnt, conf, obs in",
-                  "               reliability(y_true, probs, n_bins))",
-                  "",
-                  "",
-                  "def brier(y_true, probs):",
-                  "    return float(np.mean((np.asarray(probs) - np.asarray(y_true)) ** 2))",
-                  "",
-                  "",
-                  "def fit_temperature(logits, y_true, lo=0.05, hi=10.0, iters=200):",
-                  "    \"\"\"One parameter, fit on VALIDATION data. Cannot change the ranking, so",
-                  "    accuracy and AUC are untouched -- it only rescales confidence.\"\"\"",
-                  "    def nll(T):",
-                  "        z = np.asarray(logits) / T",
-                  "        return float(np.mean(np.maximum(z, 0) - np.asarray(y_true) * z",
-                  "                             + np.log1p(np.exp(-np.abs(z)))))",
-                  "    for _ in range(iters):                          # ternary search",
-                  "        m1, m2 = lo + (hi - lo) / 3, hi - (hi - lo) / 3",
-                  "        if nll(m1) < nll(m2):",
-                  "            hi = m2",
-                  "        else:",
-                  "            lo = m1",
-                  "    return (lo + hi) / 2",
-                  "",
-                  "",
-                  "def cost_optimal_threshold(c_fp, c_fn):",
-                  "    \"\"\"Predict positive when (1-p) c_FP < p c_FN. Requires CALIBRATED p.\"\"\"",
-                  "    return c_fp / (c_fp + c_fn)",
-                  "",
-                  "",
-                  "def total_cost(y_true, probs, threshold, c_fp, c_fn):",
-                  "    pred = (np.asarray(probs) >= threshold).astype(int)",
-                  "    y = np.asarray(y_true)",
-                  "    fp = int(((pred == 1) & (y == 0)).sum())",
-                  "    fn = int(((pred == 0) & (y == 1)).sum())",
-                  "    return fp * c_fp + fn * c_fn",
-                  "",
-                  "",
-                  "def best_threshold_by_cost(y_true, probs, c_fp, c_fn):",
-                  "    \"\"\"The empirical version, which is robust to miscalibration.\"\"\"",
-                  "    grid = np.unique(np.concatenate([probs, [0.0, 1.0]]))",
-                  "    costs = [total_cost(y_true, probs, t, c_fp, c_fn) for t in grid]",
-                  "    i = int(np.argmin(costs))",
-                  "    return float(grid[i]), float(costs[i])",
-                  "",
-                  "",
-                  "def regression_metrics(y, yhat):",
-                  "    y, yhat = np.asarray(y, float), np.asarray(yhat, float)",
-                  "    err = y - yhat",
-                  "    ss_res = (err ** 2).sum()",
-                  "    ss_tot = ((y - y.mean()) ** 2).sum()",
-                  "    with np.errstate(divide=\"ignore\", invalid=\"ignore\"):",
-                  "        mape = np.mean(np.abs(err / np.where(y == 0, np.nan, y))) * 100",
-                  "    return {",
-                  "        \"mse\": float((err ** 2).mean()),",
-                  "        \"rmse\": float(np.sqrt((err ** 2).mean())),",
-                  "        \"mae\": float(np.abs(err).mean()),",
-                  "        \"median_ae\": float(np.median(np.abs(err))),",
-                  "        \"mape\": float(mape),",
-                  "        \"r2\": float(1 - ss_res / ss_tot),",
-                  "    }",
-                  "",
-                  "",
-                  "def pinball_loss(y, yhat, tau=0.5):",
-                  "    \"\"\"Minimized by the tau-quantile of y | x. tau = 0.5 recovers MAE/2.\"\"\"",
-                  "    d = np.asarray(y) - np.asarray(yhat)",
-                  "    return float(np.mean(np.maximum(tau * d, (tau - 1) * d)))",
-                  "",
-                  "",
-                  "def bootstrap_ci(y_true, y_pred, metric_fn, n_boot=2000, alpha=0.05, seed=0):",
-                  "    rng = np.random.default_rng(seed)",
-                  "    n = len(y_true)",
-                  "    vals = [metric_fn(np.asarray(y_true)[i], np.asarray(y_pred)[i])",
-                  "            for i in (rng.integers(0, n, n) for _ in range(n_boot))]",
-                  "    return tuple(np.quantile(vals, [alpha / 2, 1 - alpha / 2]))"
-                ]
-              }
+              "p": "Use the notebook code as a reference implementation, then rewrite the core recurrence or objective yourself before reaching for the library version."
             }
           ]
         },
@@ -17568,7 +17289,7 @@
           "title": "Library Usage",
           "blocks": [
             {
-              "heading": "From 2.8 ML17: Classification Metrics",
+              "heading": "Metric Reference Code",
               "level": 3
             },
             {
@@ -17576,64 +17297,64 @@
                 "language": "python",
                 "lines": [
                   "from sklearn.metrics import (",
-                  "    confusion_matrix, classification_report, f1_score, fbeta_score,",
-                  "    matthews_corrcoef, balanced_accuracy_score, roc_auc_score,",
-                  "    average_precision_score, roc_curve, precision_recall_curve,",
+                  "    accuracy_score,",
+                  "    precision_score,",
+                  "    recall_score,",
+                  "    f1_score,",
+                  "    fbeta_score,",
+                  "    confusion_matrix,",
+                  "    roc_auc_score,",
+                  "    average_precision_score,",
+                  "    brier_score_loss,",
                   ")",
                   "",
-                  "print(classification_report(y_true, y_pred, digits=3))     # per class + all averages",
-                  "matthews_corrcoef(y_true, y_pred)                          # best single number under imbalance",
-                  "balanced_accuracy_score(y_true, y_pred)",
+                  "y_true = [1, 1, 0, 1, 0, 1, 0, 0, 0, 0]",
+                  "scores = [0.95, 0.88, 0.81, 0.74, 0.67, 0.45, 0.38, 0.29, 0.18, 0.05]",
                   "",
-                  "roc_auc_score(y_true, y_scores)                            # needs SCORES, not labels",
-                  "average_precision_score(y_true, y_scores)                  # PR-AUC: use when positives are rare",
-                  "fbeta_score(y_true, y_pred, beta=2)                        # recall-weighted",
+                  "threshold = 0.5",
+                  "y_pred = [int(s >= threshold) for s in scores]",
                   "",
-                  "# Multiclass: say which averaging you used.",
-                  "f1_score(y_true, y_pred, average=\"macro\")                  # rare classes count equally",
-                  "f1_score(y_true, y_pred, average=\"micro\")                  # == accuracy in single-label",
-                  "roc_auc_score(y_true, y_proba, multi_class=\"ovr\", average=\"macro\")"
+                  "tn, fp, fn, tp = confusion_matrix(y_true, y_pred).ravel()",
+                  "",
+                  "print(\"TP, FP, FN, TN:\", tp, fp, fn, tn)",
+                  "print(\"accuracy:\", accuracy_score(y_true, y_pred))",
+                  "print(\"precision:\", precision_score(y_true, y_pred))",
+                  "print(\"recall:\", recall_score(y_true, y_pred))",
+                  "print(\"f1:\", f1_score(y_true, y_pred))",
+                  "print(\"f2:\", fbeta_score(y_true, y_pred, beta=2))",
+                  "print(\"roc_auc:\", roc_auc_score(y_true, scores))",
+                  "print(\"pr_auc:\", average_precision_score(y_true, scores))",
+                  "print(\"brier:\", brier_score_loss(y_true, scores))"
                 ]
               }
-            },
-            {
-              "p": "Two traps. `roc_auc_score` needs **scores or probabilities**, not hard labels — passing `y_pred` silently computes the AUC of a two-point curve and gives a much lower, meaningless number. And `f1_score` on multiclass defaults to `average='binary'`, which errors; specify `macro`, `micro`, or `weighted` deliberately and say which in your report."
-            },
-            {
-              "heading": "From 2.9 ML18: Calibration, Thresholds, and Regression Metrics",
-              "level": 3
             },
             {
               "code": {
                 "language": "python",
                 "lines": [
+                  "import matplotlib.pyplot as plt",
+                  "",
+                  "from sklearn.calibration import CalibrationDisplay",
                   "from sklearn.metrics import (",
-                  "    brier_score_loss, log_loss, mean_squared_error, mean_absolute_error,",
-                  "    median_absolute_error, r2_score, mean_absolute_percentage_error,",
+                  "    PrecisionRecallDisplay,",
+                  "    RocCurveDisplay,",
                   ")",
-                  "from sklearn.calibration import CalibratedClassifierCV, calibration_curve",
-                  "from sklearn.model_selection import StratifiedKFold, GroupKFold, TimeSeriesSplit",
                   "",
-                  "# Calibration: fit on data NOT used for training.",
-                  "cal = CalibratedClassifierCV(base_estimator, method=\"isotonic\", cv=5).fit(X_tr, y_tr)",
-                  "frac_pos, mean_pred = calibration_curve(y_true, probs, n_bins=10)",
-                  "brier_score_loss(y_true, probs)",
-                  "log_loss(y_true, probs)",
+                  "# model is any fitted sklearn classifier",
+                  "# X_test, y_test are held-out test examples",
                   "",
-                  "# Regression.",
-                  "mean_squared_error(y, yhat, squared=False)     # RMSE",
-                  "median_absolute_error(y, yhat)                 # robust to outliers",
-                  "r2_score(y, yhat)                              # can be negative on test data",
+                  "scores = model.predict_proba(X_test)[:, 1]",
                   "",
-                  "# Split by the right unit.",
-                  "GroupKFold(5).split(X, y, groups=patient_id)   # never split a patient across folds",
-                  "TimeSeriesSplit(5).split(X)                    # always train on the past",
-                  "StratifiedKFold(5, shuffle=True, random_state=0)   # every fold gets positives"
+                  "RocCurveDisplay.from_predictions(y_test, scores)",
+                  "plt.show()",
+                  "",
+                  "PrecisionRecallDisplay.from_predictions(y_test, scores)",
+                  "plt.show()",
+                  "",
+                  "CalibrationDisplay.from_predictions(y_test, scores, n_bins=10)",
+                  "plt.show()"
                 ]
               }
-            },
-            {
-              "p": "For deep networks, temperature scaling is usually a dozen lines of your own code rather than a library call: collect validation logits once, optimize a single scalar $T$ against NLL with LBFGS, and divide the logits by it at inference. The whole procedure costs one forward pass over the validation set."
             }
           ]
         },
@@ -17642,165 +17363,72 @@
           "title": "Worked Example",
           "blocks": [
             {
-              "heading": "From 2.8 ML17: Classification Metrics",
+              "heading": "Worked Example",
               "level": 3
             },
             {
-              "p": "A fraud detector on 10,000 transactions, of which 100 (1%) are fraudulent. At the default threshold it predicts 150 positive, of which 80 are genuine fraud."
-            },
-            {
-              "p": "**Step 1 — the confusion matrix.**"
-            },
-            {
-              "tex": "TP = 80, \\quad FP = 70, \\quad FN = 20, \\quad TN = 9830 ."
-            },
-            {
-              "p": "**Step 2 — the metrics.**"
-            },
-            {
-              "tex": "\\text{Accuracy} = \\frac{80+9830}{10000} = 0.9910"
-            },
-            {
-              "tex": "\\text{Precision} = \\frac{80}{150} = 0.5333, \\qquad\n\\text{Recall} = \\frac{80}{100} = 0.8000"
-            },
-            {
-              "tex": "\\text{Specificity} = \\frac{9830}{9900} = 0.9929, \\qquad\n\\text{FPR} = 0.0071"
-            },
-            {
-              "tex": "F_1 = \\frac{2(0.5333)(0.8)}{0.5333+0.8} = \\frac{0.8533}{1.3333} = 0.6400"
-            },
-            {
-              "tex": "\\text{Balanced accuracy} = \\frac{0.8+0.9929}{2} = 0.8965"
-            },
-            {
-              "tex": "\\text{MCC} = \\frac{80(9830) - 70(20)}{\\sqrt{150(100)(9900)(9850)}} = \\frac{785{,}000}{1{,}209{,}432} = 0.6491 ."
-            },
-            {
-              "p": "**Step 3 — the comparison that matters.** The \"always negative\" baseline scores **99.00%** accuracy against this model's **99.10%** — a difference of one tenth of a point. On every other metric the gap is total: $F_1$ of 0.64 versus 0, MCC of 0.649 versus 0, balanced accuracy of 0.897 versus 0.500. Accuracy has compressed a large real difference into noise, which is exactly the failure mode."
-            },
-            {
-              "p": "**Step 4 — move the threshold.** Lower it so 400 are flagged and 95 fraud cases are caught:"
-            },
-            {
-              "tex": "TP = 95,\\ FP = 305,\\ FN = 5,\\ TN = 9595 ."
-            },
-            {
-              "tex": "P = \\frac{95}{400} = 0.2375, \\quad R = 0.9500, \\quad F_1 = \\frac{2(0.2375)(0.95)}{1.1875} = 0.3800 ."
-            },
-            {
-              "tex": "\\text{FPR} = \\frac{305}{9900} = 0.0308, \\qquad \\text{Accuracy} = \\frac{9690}{10000} = 0.9690 ."
-            },
-            {
-              "p": "Recall rose from 0.80 to 0.95 while precision collapsed from 0.53 to 0.24. Note how differently the two curves report this. On the ROC, FPR moved from 0.0071 to 0.0308 — both \"excellent\", a small-looking change. On the PR curve, precision more than halved. **The PR curve is describing what an analyst experiences**: at the second threshold, three of every four alerts are wrong."
-            },
-            {
-              "p": "**Step 5 — AUC by ranking.** Take a small subset for a hand calculation: scores $(0.9, 0.8, 0.7, 0.6, 0.4, 0.3)$ with labels $(1,1,0,1,0,0)$, so $n_+ = 3$, $n_- = 3$."
-            },
-            {
-              "p": "Ranks ascending (rank 1 = lowest score $0.3$): $0.3\\to1$, $0.4\\to2$, $0.6\\to3$, $0.7\\to4$, $0.8\\to5$, $0.9\\to6$. The positives are at scores $0.9, 0.8, 0.6$, so ranks $6, 5, 3$, summing to 14."
-            },
-            {
-              "tex": "\\text{AUC} = \\frac{14 - \\frac{3(4)}{2}}{3\\times3} = \\frac{14-6}{9} = \\frac{8}{9} = 0.8889 ."
-            },
-            {
-              "p": "**Step 6 — check by counting pairs.** All $3\\times3 = 9$ (positive, negative) pairs, positive scored higher?"
+              "p": "Suppose ten patients receive risk scores. We predict positive if the score is at least $0.5$."
             },
             {
               "table": {
                 "head": [
-                  "",
-                  "$0.7^-$",
-                  "$0.4^-$",
-                  "$0.3^-$"
+                  "Patient",
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E",
+                  "F",
+                  "G",
+                  "H",
+                  "I",
+                  "J"
                 ],
                 "rows": [
                   [
-                    "$0.9^+$",
-                    "✓",
-                    "✓",
-                    "✓"
+                    "Score",
+                    "0.95",
+                    "0.88",
+                    "0.81",
+                    "0.74",
+                    "0.67",
+                    "0.45",
+                    "0.38",
+                    "0.29",
+                    "0.18",
+                    "0.05"
                   ],
                   [
-                    "$0.8^+$",
-                    "✓",
-                    "✓",
-                    "✓"
+                    "True label",
+                    "1",
+                    "1",
+                    "0",
+                    "1",
+                    "0",
+                    "1",
+                    "0",
+                    "0",
+                    "0",
+                    "0"
                   ],
                   [
-                    "$0.6^+$",
-                    "✗",
-                    "✓",
-                    "✓"
+                    "Predicted at 0.5",
+                    "1",
+                    "1",
+                    "1",
+                    "1",
+                    "1",
+                    "0",
+                    "0",
+                    "0",
+                    "0",
+                    "0"
                   ]
                 ]
               }
             },
             {
-              "p": "8 of 9 ✓ — matching $8/9 = 0.8889$ exactly, which is the probabilistic interpretation made literal."
-            },
-            {
-              "p": "**Step 7 — is a rival model better?** Suppose a second model scores $F_1 = 0.66$ on the same 10,000 transactions. With only 100 positives, the standard error on recall is roughly $\\sqrt{0.8(0.2)/100} = 0.04$ — four points — so a two-point $F_1$ difference is well inside noise. The right test is McNemar on the paired predictions, which uses only the transactions the two models classify differently; with 100 positives you would need a large disagreement to reach significance. Report the interval, not just the point."
-            },
-            {
-              "heading": "From 2.9 ML18: Calibration, Thresholds, and Regression Metrics",
-              "level": 3
-            },
-            {
-              "p": "Continue the fraud detector of [2.8](/module/?id=model-evaluation): 10,000 transactions, 100 fraudulent. Threshold 1 flags 150 and catches 80; threshold 2 flags 400 and catches 95."
-            },
-            {
-              "p": "**Step 1 — the two confusion matrices.**"
-            },
-            {
-              "tex": "\\text{T1: } TP = 80,\\ FP = 70,\\ FN = 20 \\qquad\n\\text{T2: } TP = 95,\\ FP = 305,\\ FN = 5 ."
-            },
-            {
-              "p": "**Step 2 — put costs on the errors.** A missed fraud costs \\$500; investigating a false alert costs \\$20."
-            },
-            {
-              "tex": "\\text{T1: } 20(500) + 70(20) = 10{,}000 + 1{,}400 = \\$11{,}400 ."
-            },
-            {
-              "tex": "\\text{T2: } 5(500) + 305(20) = 2{,}500 + 6{,}100 = \\$8{,}600 ."
-            },
-            {
-              "p": "**The second threshold is better by \\$2,800**, despite having a much worse $F_1$ (0.38 versus 0.64) and worse accuracy (96.9% versus 99.1%). $F_1$ weights precision and recall equally; the costs here weight recall 25× more. Optimizing $F_1$ would have chosen the wrong operating point — a concrete demonstration that the metric must match the decision."
-            },
-            {
-              "p": "**Step 3 — the formula agrees.**"
-            },
-            {
-              "tex": "p^\\ast = \\frac{C_{FP}}{C_{FP}+C_{FN}} = \\frac{20}{520} = 0.0385 ."
-            },
-            {
-              "p": "Flag anything with a calibrated probability above 3.85%. Threshold 2 flags 4% of transactions, which is in the right region; threshold 1 flags 1.5%, which is far too conservative for this cost ratio."
-            },
-            {
-              "p": "**Step 4 — but the model is over-confident.** Suppose the 150 predictions above threshold 1 have a mean confidence of 0.85 while only 53% are truly fraud. That bin contributes"
-            },
-            {
-              "tex": "\\frac{150}{10000}\\,|0.533-0.85| = 0.015(0.317) = 0.00475"
-            },
-            {
-              "p": "to the ECE. If the whole score distribution is inflated this way, applying $p^\\ast = 0.0385$ to the *raw* outputs flags far too many transactions — the model reports 0.05 where the truth is 0.01, so cases that should sit below the threshold clear it."
-            },
-            {
-              "p": "**Step 5 — temperature scaling fixes it.** Fit a single $T$ on a validation set by minimizing NLL. Suppose $T = 1.8$: a raw logit of 1.7 (probability 0.845) becomes $1.7/1.8 = 0.944$, probability 0.720. The whole distribution contracts toward the base rate, the reliability diagram straightens, and the ECE falls by an order of magnitude."
-            },
-            {
-              "p": "Crucially, **AUC is unchanged at 0.8889**: dividing every logit by a positive constant cannot reorder anything. Calibration fixed the magnitudes without touching the ranking, which is exactly the division of labour between the two modules."
-            },
-            {
-              "p": "**Step 6 — now the threshold means something.** With calibrated probabilities, $p^\\ast = 0.0385$ can be applied directly, and the resulting operating point minimizes expected cost by construction. As a cross-check, compute the empirical cost over a grid of thresholds on validation data — the minimum should sit near 0.0385, and if it does not, the calibration is still off."
-            },
-            {
-              "p": "**Step 7 — a regression version of the same trap.** The same team also predicts the dollar amount of each fraudulent transaction. Amounts are heavily skewed: most are under \\$100, a few exceed \\$50,000. A model trained on MSE aims for the conditional *mean* and will over-predict the typical case badly, because the rare enormous transactions dominate the loss. A model trained on MAE aims for the *median* and predicts the typical case well while systematically under-predicting the tail."
-            },
-            {
-              "p": "Neither is wrong — they answer different questions. If the downstream use is \"how much money is at risk in total?\", the mean is correct and MSE is the right loss. If it is \"how large is this particular transaction likely to be?\", the median is correct. Reporting MAE for the MSE-trained model, as is common, scores it against a target it was never asked to hit."
-            },
-            {
-              "p": "**Step 8 — is the \\$2,800 saving real?** With 100 positives, moving from threshold 1 to threshold 2 changed the false-negative count from 20 to 5. The standard error on a count of 20 out of 100 is $\\sqrt{100(0.2)(0.8)} = 4$, so the difference of 15 is roughly 3.7 standard errors — real, but not overwhelming, and worth confirming on a second period of data before committing. Report the cost with a bootstrap interval, not as a point."
+              "p": "Reading the table gives $TP=3$, $FP=2$, $FN=1$, and $TN=4$."
             }
           ]
         },
@@ -17809,31 +17437,24 @@
           "title": "Further Practice",
           "blocks": [
             {
-              "heading": "From 2.8 ML17: Classification Metrics",
+              "heading": "Quick Summary",
               "level": 3
             },
             {
-              "olist": [
-                "Prove that AUC equals the Mann–Whitney U statistic divided by $n_+n_-$, and verify it numerically with ties.",
-                "Construct two models with identical ROC-AUC but very different PR-AUC, and explain the construction.",
-                "Compare macro, micro, and weighted $F_1$ on an imbalanced 10-class problem and explain the gaps.",
-                "Compute a 95% bootstrap CI for $F_1$ and check how many test examples you need for a 1-point difference to be significant.",
-                "Plot ROC and PR curves for the same model at positive rates of 50%, 5%, and 0.5% (by subsampling negatives) and watch only one of them move."
+              "list": [
+                "Accuracy can be misleading when one class dominates.",
+                "The confusion matrix tells you what kind of mistakes the model makes.",
+                "Precision measures trust in positive predictions.",
+                "Recall measures how many true positives you catch.",
+                "Thresholds control the precision-recall tradeoff.",
+                "F1 is a compact fixed-threshold score.",
+                "ROC-AUC measures threshold-free ranking quality.",
+                "PR-AUC is often better for rare positive classes.",
+                "Calibration checks whether probabilities are trustworthy."
               ]
             },
             {
-              "heading": "From 2.9 ML18: Calibration, Thresholds, and Regression Metrics",
-              "level": 3
-            },
-            {
-              "olist": [
-                "Implement temperature scaling on a trained network and plot reliability diagrams before and after. Confirm accuracy is unchanged.",
-                "Sweep the threshold and plot total cost against threshold for several cost ratios; confirm the minimum sits at $C_{FP}/(C_{FP}+C_{FN})$.",
-                "Show empirically that a random split of grouped data inflates the score, by comparing `KFold` and `GroupKFold` on the same dataset.",
-                "Fit the same regression with MSE and with MAE on a skewed target and compare the predicted values against the conditional mean and median.",
-                "Train a quantile regressor at $\\tau = 0.1, 0.5, 0.9$ and check the empirical coverage of the resulting 80% interval.",
-                "Compare Platt scaling, isotonic regression, and temperature scaling on a small validation set and watch isotonic overfit."
-              ]
+              "p": "After the notebook problems, repeat the same classifier under different base rates and thresholds. Track which metrics stay stable and which collapse as positives become rare."
             }
           ]
         }

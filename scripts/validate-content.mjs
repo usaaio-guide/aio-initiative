@@ -41,7 +41,7 @@ const REQUIRED_MODULE_SECTIONS = [
   "Practice Problems",
 ];
 
-const LESSON_BLOCK_KEYS = ["p", "tex", "heading", "list", "olist", "table", "quote", "code", "details"];
+const LESSON_BLOCK_KEYS = ["p", "tex", "heading", "list", "olist", "table", "quote", "code", "details", "image"];
 
 function validateBlocks(blocks, where) {
   if (!Array.isArray(blocks) || !blocks.length) {

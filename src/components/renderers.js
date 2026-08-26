@@ -103,6 +103,25 @@
 
   /* ------------------------------ lesson blocks ---------------------------- */
 
+  function resolveAssetPath(src, root) {
+    const raw = String(src || "");
+    if (/^(https?:|mailto:|data:)/.test(raw)) return raw;
+    if (raw.startsWith("/")) return `${root || ""}${raw.slice(1)}`;
+    return `${root || ""}${raw}`;
+  }
+
+  function renderImageBlock(image, root) {
+    if (!image || !image.src) return "";
+    const src = resolveAssetPath(image.src, root);
+    const alt = image.alt || "Module diagram";
+    return `
+      <figure class="reader-figure">
+        <img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" loading="lazy" />
+        ${image.alt ? `<figcaption>${escapeHtml(image.alt)}</figcaption>` : ""}
+      </figure>
+    `;
+  }
+
   function renderTable(table) {
     const head = Array.isArray(table.head) ? table.head : [];
     const rows = Array.isArray(table.rows) ? table.rows : [];
@@ -140,6 +159,7 @@
           return `<ol class="reader-block-list">${block.olist.map((item) => `<li>${inline(item, root)}</li>`).join("")}</ol>`;
         }
         if (block.table) return renderTable(block.table);
+        if (block.image) return renderImageBlock(block.image, root);
         if (Array.isArray(block.quote)) {
           return `<blockquote class="reader-quote">${block.quote.map((line) => `<p>${inline(line, root)}</p>`).join("")}</blockquote>`;
         }
@@ -553,13 +573,58 @@
     return `<div class="reader-similar-stack">${cards}</div>`;
   }
 
+  function notebookIdFromProblem(problem) {
+    const match = String(problem?.url || "").match(/[?&]nb=([a-z0-9-]+)/);
+    return match ? match[1] : "";
+  }
+
+  function moduleProblemNotebook(moduleId, problems) {
+    return problems.find((problem) =>
+      problem.moduleId === moduleId &&
+      problem.tags.includes("Problem Set") &&
+      notebookIdFromProblem(problem),
+    );
+  }
+
+  function renderProblemNotebookDownload(moduleId, problems, root) {
+    const problem = moduleProblemNotebook(moduleId, problems);
+    if (!problem) return "";
+    const notebookId = notebookIdFromProblem(problem);
+    const href = `${root || ""}notebooks/${notebookId}.ipynb`;
+    const label = problem.title.replace(/\s+Notebook$/, "");
+    const previews = Array.isArray(problem.problemList) && problem.problemList.length
+      ? `
+        <div class="reader-problem-preview" aria-label="${escapeHtml(label)} problem preview">
+          <h3>Problem Preview</h3>
+          <ol>
+            ${problem.problemList.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
+          </ol>
+        </div>
+      `
+      : "";
+    return `
+      <div class="reader-problem-download">
+        <span>
+          <strong>${escapeHtml(label)}</strong>
+          <small>Problems-only notebook. Open the card below to edit and run code cells.</small>
+        </span>
+        <a class="button button-primary reader-download-button" href="${escapeHtml(href)}" download="${escapeHtml(`${label}.ipynb`)}">Download .ipynb</a>
+      </div>
+      ${previews}
+    `;
+  }
+
   // The module's slice of the problemset, as the stacked cards the reader used
   // for problem lists before the usaco.guide reformat. There is deliberately no
   // status control -- tracking lives on the dashboard, not here.
   function renderModuleProblems(moduleId, problems, root) {
     const mine = problems
       .filter((problem) => problem.moduleId === moduleId)
-      .sort((a, b) => difficultyRank(a.difficulty) - difficultyRank(b.difficulty));
+      .sort((a, b) => {
+        const setA = a.tags.includes("Problem Set") ? 0 : 1;
+        const setB = b.tags.includes("Problem Set") ? 0 : 1;
+        return setA - setB || difficultyRank(a.difficulty) - difficultyRank(b.difficulty);
+      });
     if (!mine.length) {
       return `
         <p class="reader-problems-empty">
@@ -624,8 +689,9 @@
     const sections = `${bodySections
       .map((section) => renderLessonSection(section, problemLookup, context.root))
       .join("")}
-      <section class="reader-section" id="lesson-problems">
+      <section class="reader-section reader-problems-section" id="lesson-problems">
         <h2>Problems<a class="reader-anchor" href="#lesson-problems" aria-label="Link to Problems">#</a></h2>
+        ${renderProblemNotebookDownload(module.id, context.problems, context.root)}
         ${renderModuleProblems(module.id, context.problems, context.root)}
       </section>`;
     // In prose a bare "1.11" reads as a cross-reference, but in the
