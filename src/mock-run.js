@@ -545,11 +545,11 @@
     stopTicker();
     if (session.status === "done") {
       els.shell.innerHTML = renderDone();
-      document.title = "Mock complete | AIO Guide";
+      document.title = "Mock complete | AIO Initiative";
       return;
     }
     els.shell.innerHTML = renderRunning();
-    document.title = "Mock in progress | AIO Guide";
+    document.title = "Mock in progress | AIO Initiative";
     startTicker();
     hydrateNotebook();
   }

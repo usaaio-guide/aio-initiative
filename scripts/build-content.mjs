@@ -577,7 +577,7 @@ function parseModule(stage, filename, context) {
       summary,
       outcomes,
       prerequisites,
-      author: "AIO Guide Team",
+      author: "AIO Initiative Team",
       file: `${stage.dir}/${filename}`,
       code,
       number,

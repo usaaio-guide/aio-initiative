@@ -550,7 +550,7 @@
     if (els.subtitle && problem) {
       els.subtitle.textContent = `${problem.difficulty} · ${problem.moduleId} · edits autosave in this browser`;
     }
-    document.title = `${meta.title || notebookId} | AIO Guide`;
+    document.title = `${meta.title || notebookId} | AIO Initiative`;
 
     cells = loadDraft() || cellsFromNotebook(nb);
     if (EMBED) {

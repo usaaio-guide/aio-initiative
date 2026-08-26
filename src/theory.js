@@ -195,7 +195,7 @@
       </p>
     `;
 
-    document.title = `${problem.title} | AIO Guide`;
+    document.title = `${problem.title} | AIO Initiative`;
     wireEvents();
   }
 

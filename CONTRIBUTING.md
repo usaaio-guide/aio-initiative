@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve AIO Guide.
+Thanks for helping improve AIO Initiative.
 
 ## Add a Module
 

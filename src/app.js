@@ -749,7 +749,7 @@
     });
     renderReaderMath();
     initTocSpy();
-    document.title = `${module.title} | AIO Guide`;
+    document.title = `${module.title} | AIO Initiative`;
   }
 
   const PROBLEM_PAGE_SIZE = 12;

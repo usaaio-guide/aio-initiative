@@ -764,7 +764,7 @@
         <div class="reader-nav-top">
           <a class="reader-logo" href="${escapeHtml(`${context.root || "../"}dashboard/`)}">
             ${logoMark}
-            <strong>AIO Guide</strong>
+            <strong>AIO Initiative</strong>
           </a>
           <button class="reader-nav-toggle" type="button" data-reader-nav aria-label="Collapse sidebar" title="Collapse sidebar">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
