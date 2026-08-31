@@ -27,19 +27,21 @@ function readModuleHeader(filePath) {
   };
 }
 
-// The ten sections every module must carry, in the order the reader expects.
-const REQUIRED_MODULE_SECTIONS = [
+// A module is a linear lesson, so it names its own topic headings. Only the two
+// metadata sections the catalog reads are required; everything after them is
+// free-form and becomes one reader section per "## " heading.
+const REQUIRED_MODULE_SECTIONS = ["Prerequisites"];
+
+// Leftovers from the old fixed-section schema. A module still carrying one of
+// these is a conversion that was never finished, not a deliberate topic name.
+const RETIRED_MODULE_SECTIONS = new Set([
   "Learning Outcomes",
-  "Overview",
-  "Prerequisites",
   "Theory",
-  "Intuition",
   "From-Scratch Implementation",
   "Library Usage",
-  "Worked Example",
   "Further Practice",
   "Practice Problems",
-];
+]);
 
 const LESSON_BLOCK_KEYS = ["p", "tex", "heading", "list", "olist", "table", "quote", "code", "details", "image"];
 
@@ -71,6 +73,7 @@ const problemData = loadBrowserGlobal("content/problems.js", "AIO_PROBLEMS");
 const theoryData = loadBrowserGlobal("content/theory.js", "AIO_THEORY");
 
 const errors = [];
+const unconverted = [];
 const moduleIds = new Set();
 const expectedPages = [
   "index.html",
@@ -128,8 +131,13 @@ content.modules.forEach((module) => {
       errors.push(`${module.file}: missing "## ${heading}" section`);
     }
   });
+  // Warn, don't fail: modules are converted to the linear format in batches, so
+  // the ones still on the old schema have to keep building meanwhile.
+  const retired = header.headings.filter((heading) => RETIRED_MODULE_SECTIONS.has(heading));
+  if (retired.length) {
+    unconverted.push(`${module.file}: still on the fixed-section schema (${retired.join(", ")})`);
+  }
 
-  if (!module.outcomes.length) errors.push(`Module ${module.id} has no learning outcomes`);
   module.prerequisites.forEach((prerequisiteId) => {
     if (!content.modules.some((entry) => entry.id === prerequisiteId)) {
       errors.push(`Module ${module.id} lists an unknown prerequisite: ${prerequisiteId}`);
@@ -168,18 +176,30 @@ Object.entries(lessons.lessons).forEach(([moduleId, lesson]) => {
   if (!moduleIds.has(moduleId)) {
     errors.push(`Lesson data references unknown module: ${moduleId}`);
   }
-  // Two of the required headings never become reader sections: "Learning
-  // Outcomes" is lifted into the catalog, and "Practice Problems" is replaced
-  // on the module page by that module's slice of the problemset.
-  const READER_SECTION_COUNT = REQUIRED_MODULE_SECTIONS.length - 2;
-  if (!Array.isArray(lesson.sections) || lesson.sections.length !== READER_SECTION_COUNT) {
-    errors.push(`Lesson ${moduleId} should have ${READER_SECTION_COUNT} reader sections`);
+  // Section count is free-form now, but every module still needs the hoisted
+  // Prerequisites box plus at least one topic of its own.
+  if (!Array.isArray(lesson.sections) || lesson.sections.length < 2) {
+    errors.push(`Lesson ${moduleId} needs Prerequisites plus at least one topic section`);
     return;
   }
+  if (!lesson.sections.some((section) => section.id === "prerequisites")) {
+    errors.push(`Lesson ${moduleId} has no prerequisites section`);
+  }
+  const seenIds = new Set();
   lesson.sections.forEach((section) => {
-    if (!section.id || !section.title) errors.push(`Lesson ${moduleId} has a section without an id or title`);
+    // The "intro" lead-in is deliberately untitled; every other section needs a heading.
+    if (!section.id) errors.push(`Lesson ${moduleId} has a section without an id`);
+    if (!section.title && section.id !== "intro") {
+      errors.push(`Lesson ${moduleId} section ${section.id} has no title`);
+    }
+    // Section ids become page anchors, so a collision would break the TOC.
+    if (seenIds.has(section.id)) errors.push(`Lesson ${moduleId} has duplicate section id ${section.id}`);
+    seenIds.add(section.id);
     validateBlocks(section.blocks, `Lesson ${moduleId} / ${section.id}`);
   });
+  if (!Array.isArray(lesson.anchors) || lesson.anchors.length !== lesson.sections.length) {
+    errors.push(`Lesson ${moduleId} anchors do not match its sections`);
+  }
 });
 
 const problemIds = new Set();
@@ -287,6 +307,11 @@ if (errors.length) {
   console.error("Content validation failed:");
   errors.forEach((error) => console.error(`- ${error}`));
   process.exit(1);
+}
+
+if (unconverted.length) {
+  console.warn(`${unconverted.length} module(s) not yet converted to the linear format:`);
+  unconverted.forEach((warning) => console.warn(`- ${warning}`));
 }
 
 console.log(

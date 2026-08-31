@@ -357,7 +357,7 @@
     return moduleOrder.filter((module) => {
       const matchesFilter = state.filter === "all" || module.section === state.filter;
       const haystack =
-        `${module.title} ${module.summary} ${module.outcomes.join(" ")} ${module.level} ${module.id}`.toLowerCase();
+        `${module.title} ${module.summary} ${module.level} ${module.id}`.toLowerCase();
       return matchesFilter && (!query || haystack.includes(query));
     });
   }
@@ -481,7 +481,7 @@
 
     moduleOrder.forEach((module) => {
       const section = ordering.sectionOrdering[module.section];
-      const body = `${module.summary} ${module.outcomes.join(" ")} ${module.level} ${module.prerequisites.join(" ")}`;
+      const body = `${module.summary} ${module.level} ${module.prerequisites.join(" ")}`;
       const score = scoreSearchResult(query, module.title, body);
       if (score) {
         results.push({
@@ -566,7 +566,6 @@
     return {
       sections: [
         { id: "overview", title: "Overview", body: module.summary },
-        { id: "outcomes", title: "Learning Outcomes", body: module.outcomes.join(" ") },
       ],
     };
   }
@@ -748,7 +747,6 @@
       root,
     });
     renderReaderMath();
-    initTocSpy();
     document.title = `${module.title} | AIO Initiative`;
   }
 
@@ -1395,39 +1393,6 @@
       element.style.setProperty("--reveal-delay", `${(index % 5) * 70}ms`);
       observer.observe(element);
     });
-  }
-
-  let tocSpyObserver = null;
-
-  function initTocSpy() {
-    if (page !== "module" || !("IntersectionObserver" in window)) return;
-    if (tocSpyObserver) {
-      tocSpyObserver.disconnect();
-      tocSpyObserver = null;
-    }
-    const sections = document.querySelectorAll(".reader-section[id], .reader-subhead[id]");
-    const tocLinks = new Map(
-      [...document.querySelectorAll(".article-toc a, .reader-inline-toc a")].map((link) => [
-        link.getAttribute("href"),
-        link,
-      ]),
-    );
-    if (!sections.length || !tocLinks.size) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const link = tocLinks.get(`#${entry.target.id}`);
-          if (!link) return;
-          if (entry.isIntersecting) {
-            tocLinks.forEach((item) => item.classList.remove("active"));
-            link.classList.add("active");
-          }
-        });
-      },
-      { rootMargin: "-15% 0px -70% 0px" },
-    );
-    sections.forEach((section) => observer.observe(section));
-    tocSpyObserver = observer;
   }
 
   renderAll();

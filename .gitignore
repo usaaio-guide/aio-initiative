@@ -1,0 +1,4 @@
+
+# Python bytecode from the figure pipeline
+__pycache__/
+*.pyc
