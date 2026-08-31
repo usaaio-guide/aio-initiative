@@ -43,6 +43,25 @@
           "title": "Theory",
           "blocks": [
             {
+              "heading": "Array semantics before syntax",
+              "level": 3
+            },
+            {
+              "p": "An ndarray is determined by a data buffer, a dtype, a shape, and strides. For an index \\(i=(i_1,\\ldots,i_k)\\), NumPy reads the element at byte offset"
+            },
+            {
+              "p": "\\[ \\operatorname{offset}(i)=\\operatorname{base}+\\sum_{j=1}^{k}i_j s_j, \\]"
+            },
+            {
+              "p": "where \\(s_j\\) is the stride of axis \\(j\\). Basic slicing can therefore return a view by changing the shape, strides, and base offset. Integer-array and boolean indexing cannot usually be represented by one affine offset rule, so they gather values into a new buffer. This is the actual reason fancy indexing returns a copy."
+            },
+            {
+              "p": "Broadcasting compares shapes from the trailing axis. Two axis lengths are compatible when they are equal or one is \\(1\\); the output takes their maximum. A broadcast axis can be represented with stride \\(0\\), so repeated values need not be copied. Before vectorizing, count the output elements. Pairwise differences between arrays of shapes \\((n,1,d)\\) and \\((1,m,d)\\) create \\(nmd\\) values even though both inputs are small."
+            },
+            {
+              "p": "Floating-point arithmetic also needs a quantitative model. Under the standard rounding model, \\[ \\operatorname{fl}(a\\circ b)=(a\\circ b)(1+\\delta),\\qquad |\\delta|\\le u, \\] for a basic operation away from underflow and overflow, where \\(u\\) is unit roundoff. Subtracting nearly equal numbers can amplify the relative error because the absolute rounding error is divided by a small true result."
+            },
+            {
               "heading": "1. The array as strided memory",
               "level": 3
             },
@@ -316,7 +335,7 @@
           "title": "Intuition",
           "blocks": [
             {
-              "p": "Think of an array as a **rectangular grid with a reading order**, and of the strides as the instructions for walking it. Then:"
+              "p": "An array's shape specifies its logical grid, while its strides specify the byte displacement caused by increasing each index. Therefore:"
             },
             {
               "list": [
@@ -492,7 +511,7 @@
           "title": "Overview",
           "blocks": [
             {
-              "p": "USAAIO submissions are notebooks. The grader runs them top to bottom and reads them like a report, so the notebook is both the program and the write-up. That makes two skills load-bearing: manipulating tabular data without hand-written loops, and producing figures and prose that make your reasoning legible."
+              "p": "USAAIO submissions are executable notebooks that are also graded for the reasoning they communicate. The relevant skills here are reliable tabular operations, explicit data checks, and figures whose quantities are labelled clearly."
             },
             {
               "p": "pandas is the tool for the first. Its core object is the `DataFrame`: a dict of aligned, named, typed columns sharing a row index. Almost every pandas bug traces back to *alignment* — operations line up on the index, not on position — so the index deserves as much attention as the values."
@@ -517,6 +536,19 @@
           "id": "theory",
           "title": "Theory",
           "blocks": [
+            {
+              "heading": "What a tabular operation preserves",
+              "level": 3
+            },
+            {
+              "p": "A pandas operation acts on labelled axes. Selection by \\`loc\\` uses labels and includes both endpoints of a label slice; \\`iloc\\` uses zero-based positions and excludes the upper endpoint, matching ordinary Python slicing. A boolean mask is aligned by index before selection. This alignment is useful, but it can silently produce missing values or select the wrong rows when the mask came from a differently indexed frame."
+            },
+            {
+              "p": "For a groupby with key \\(g_i\\) and value \\(x_i\\), an aggregation computes one result per group, \\[ T(k)=A\\{x_i:g_i=k\\}, \\] while a transform returns one result per original row, \\[ z_i=T(g_i). \\] That shape distinction explains why aggregated output cannot be assigned directly to the original frame while transformed output can."
+            },
+            {
+              "p": "A join is defined by its key relation. If key \\(k\\) occurs \\(a_k\\) times on the left and \\(b_k\\) times on the right, an inner join contributes \\(a_kb_k\\) rows for that key. Checking key multiplicities before merging is therefore a correctness condition, not just a performance check."
+            },
             {
               "heading": "1. The DataFrame data model",
               "level": 3
@@ -1029,7 +1061,7 @@
           "title": "Overview",
           "blocks": [
             {
-              "p": "Plotting is not decoration. In a notebook competition, a figure is a compact argument: it shows the grader what you checked and why your next modelling step is reasonable. A good plot can reveal class imbalance, an impossible outlier, a leaked feature, a nonlinear relationship, or a data split problem before you waste time training models."
+              "p": "Plots expose structure that summary tables can miss: class imbalance, impossible values, nonlinear dependence, heteroskedasticity, and differences between training and validation data. The plotted quantity and its estimator should be stated explicitly so the reader can tell what the figure supports."
             },
             {
               "p": "Matplotlib is the base system. It gives you precise control over figures, axes, labels, legends, and saved output. Seaborn is a higher-level layer on top of matplotlib. It understands DataFrames, grouping variables, confidence intervals, and common statistical displays. The skill is knowing when to use seaborn's convenient defaults and when to drop to matplotlib for exact control."
@@ -1055,6 +1087,16 @@
           "id": "theory",
           "title": "Theory",
           "blocks": [
+            {
+              "heading": "A plot is an estimator",
+              "level": 3
+            },
+            {
+              "p": "A histogram with bin \\(B_j=[b_j,b_{j+1})\\) displays counts \\[ n_j=\\sum_{i=1}^{n}\\mathbf 1\\{x_i\\in B_j\\}. \\] Its appearance depends on the bin edges. Dividing by \\(n(b_{j+1}-b_j)\\) gives a density histogram whose total area is \\(1\\). A kernel density estimate replaces each observation with a kernel of bandwidth \\(h\\): \\[ \\widehat f_h(x)=\\frac{1}{nh}\\sum_{i=1}^{n}K\\!\\left(\\frac{x-x_i}{h}\\right). \\] Small \\(h\\) has low smoothing bias and high variance; large \\(h\\) has the reverse tradeoff. Neither display is the distribution itself."
+            },
+            {
+              "p": "Seaborn may aggregate repeated \\(x\\)-values before drawing a line. If the plotted estimator is \\(\\bar y(x)\\), uncertainty bars concern variation around that estimator; they do not show every raw trajectory. For scatter plots, overplotting changes visible density, so transparency, subsampling, or hexagonal binning may be required. Axis limits must also be disclosed when truncation changes the apparent size of an effect."
+            },
             {
               "heading": "1. Figure, axes, and artists",
               "level": 3
@@ -1157,7 +1199,7 @@
               ]
             },
             {
-              "p": "The dangerous default is aggregation. `sns.lineplot` does not merely connect rows; by default it groups repeated x-values and plots an estimate with uncertainty. That is excellent for repeated measurements and wrong for raw traces. Use `estimator=None` when each row is already the thing you want to draw."
+              "p": "By default, `sns.lineplot` groups repeated x-values and plots an estimator with uncertainty. This is appropriate for repeated measurements. For raw trajectories, use `estimator=None` so each row contributes directly to the drawn trace."
             },
             {
               "heading": "4. Honest scales",
@@ -1225,7 +1267,7 @@
           "title": "Intuition",
           "blocks": [
             {
-              "p": "Think of plotting as debugging with your eyes. Tables are exact, but they are bad at shape. A single scatter plot can show curvature, two clusters, heteroskedastic noise, outliers, and a label leak at once."
+              "p": "Tables preserve exact values, while plots make distributional shape easier to inspect. A scatter plot can expose curvature, clustering, heteroskedastic noise, outliers, and a suspiciously predictive feature."
             },
             {
               "p": "Seaborn is fast for asking standard questions. Matplotlib is precise when the answer needs exact layout or styling. In a contest notebook, start with seaborn for exploration, then use matplotlib control for the two or three figures that support your final reasoning."
@@ -1405,6 +1447,19 @@
           "id": "theory",
           "title": "Theory",
           "blocks": [
+            {
+              "heading": "Reproducibility as a dependency condition",
+              "level": 3
+            },
+            {
+              "p": "A notebook defines a directed dependency graph: a cell that reads a variable depends on the cell that last assigned it. The displayed cell order is reproducible only when every dependency points from an earlier cell to a later one and all external inputs are loaded explicitly. Restarting the runtime and running all cells tests this condition by deleting state that is absent from the document."
+            },
+            {
+              "p": "Random seeds control pseudorandom streams, but a seed alone does not guarantee bitwise identical output. Package versions, hardware kernels, parallel reduction order, nondeterministic GPU operations, and data ordering can all change a result. Record the environment and, when exact reproducibility matters, enable deterministic algorithms and state the performance cost."
+            },
+            {
+              "p": "Markdown should identify the question, the method, and the interpretation of the output. Claims about model quality should name the split and metric. This makes the reasoning auditable without turning every code cell into prose."
+            },
             {
               "heading": "1. The fresh-runtime rule",
               "level": 3
@@ -1639,7 +1694,7 @@
               "code": {
                 "language": "markdown",
                 "lines": [
-                  "## Model Choice",
+                  "### Model Choice",
                   "",
                   "The target is imbalanced, so accuracy is not enough. I report F1 and recall.",
                   "",
@@ -1738,6 +1793,19 @@
           "id": "theory",
           "title": "Theory",
           "blocks": [
+            {
+              "heading": "Why fitting preprocessing outside validation is biased",
+              "level": 3
+            },
+            {
+              "p": "Let \\(D=D_{\\mathrm{train}}\\cup D_{\\mathrm{val}}\\), and let a transformer estimate parameters \\(\\widehat\\theta=T(D)\\). If validation rows contribute to \\(\\widehat\\theta\\), predictions on \\(D_{\\mathrm{val}}\\) are functions of their own features through \\(T\\). The validation loss is then no longer an estimate from data independent of the fitted procedure. The size of the bias depends on the transformer and sample size; it is not limited to target-aware preprocessing."
+            },
+            {
+              "p": "In \\(K\\)-fold cross-validation, fold \\(k\\) must fit \\[ \\widehat\\theta_k=T(D\\setminus D_k),\\qquad \\widehat f_k=A_{\\widehat\\theta_k}(D\\setminus D_k), \\] and evaluate only on \\(D_k\\). A pipeline enforces this order because cross-validation clones and fits the whole composite estimator on each training fold. ColumnTransformer supplies the same guarantee when numeric and categorical columns require different fitted transformations."
+            },
+            {
+              "p": "Hyperparameter selection uses the validation folds repeatedly, so its best cross-validation score is optimistic. Nested cross-validation separates the inner selection loop from the outer performance estimate."
+            },
             {
               "heading": "1. The estimator contract",
               "level": 3
@@ -1982,7 +2050,7 @@
           "title": "Intuition",
           "blocks": [
             {
-              "p": "Think of a pipeline as a sealed box. Raw rows go in; predictions come out. Everything the box learns must be learned from training rows only. Cross-validation works by building five sealed boxes, each with its own preprocessing, and testing each one on rows it did not see."
+              "p": "A pipeline defines one fitted map from raw rows to predictions. During cross-validation, each fold receives a separately fitted clone, including separately estimated preprocessing parameters, and is evaluated on rows excluded from that fit."
             },
             {
               "p": "This is why pipelines feel a little verbose. They are writing down the boundary between training information and validation information. That boundary is what makes a score honest."
@@ -2122,7 +2190,7 @@
           "title": "Overview",
           "blocks": [
             {
-              "p": "PyTorch is NumPy with three additions: tensors live on the GPU, operations record themselves onto a graph, and that graph can be differentiated backwards. Everything else in the library is convenience built on those three facts."
+              "p": "PyTorch supplies strided tensors, device-aware kernels, automatic differentiation, and modules for composing trainable functions. These pieces interact through precise rules about storage, graph lifetime, gradient accumulation, and training state."
             },
             {
               "p": "The mental model that matters is **define-by-run**. There is no compilation step and no static graph declaration; the graph is constructed as your Python code executes, and it is discarded after each backward pass. This is why control flow (`if`, `for`, recursion) just works, why debugging with `print` works, and why the same model can take a different code path on every batch. It also means that a graph you accidentally keep alive keeps all its intermediate tensors alive with it, which is the source of most out-of-memory bugs."
@@ -2144,6 +2212,16 @@
           "id": "theory",
           "title": "Theory",
           "blocks": [
+            {
+              "heading": "Reverse-mode differentiation",
+              "level": 3
+            },
+            {
+              "p": "Suppose a computation maps \\(x\\in\\mathbb R^p\\) through intermediate values to a scalar loss \\(L\\). Each graph edge stores a local derivative. Reverse mode propagates adjoints \\[ \\bar v=\\frac{\\partial L}{\\partial v} \\] from the output toward the inputs. If \\(v\\) affects several later nodes \\(u_j\\), the chain rule gives \\[ \\bar v=\\sum_j \\bar u_j\\frac{\\partial u_j}{\\partial v}. \\] One reverse sweep therefore computes all \\(p\\) components of \\(\\nabla_xL\\) at a cost comparable to the forward computation. Forward mode would propagate one input-direction derivative per sweep, making it preferable when inputs are few and outputs are many, and reverse mode preferable for the scalar losses used in training."
+            },
+            {
+              "p": "PyTorch accumulates leaf gradients because several paths and several backward calls contribute sums of derivatives. Clearing gradients before the next optimizer step is part of the mathematical update. Detaching a tensor removes subsequent operations from the derivative graph; retaining references to graph-connected losses retains their saved intermediates and can exhaust memory."
+            },
             {
               "heading": "1. Tensors",
               "level": 3
@@ -2776,6 +2854,16 @@
           "title": "Theory",
           "blocks": [
             {
+              "heading": "Vectors, points, and affine structure",
+              "level": 3
+            },
+            {
+              "p": "A vector belongs to a vector space: vectors can be added and multiplied by scalars, and the space contains a distinguished zero. A point belongs to an affine space, where subtracting two points produces a vector and adding a vector to a point produces another point. There is no coordinate-free operation that adds two points. Once an origin \\(o\\) is chosen, a point \\(p\\) is represented by the coordinate vector \\(p-o\\); this identification depends on the origin. This is the precise context behind the common reuse of \\(\\mathbb R^d\\) notation for both."
+            },
+            {
+              "p": "For \\(u\\ne0\\), the projection of \\(x\\) onto \\(\\operatorname{span}\\{u\\}\\) has the form \\(\\alpha u\\). Orthogonality of the residual requires \\[ u^\\top(x-\\alpha u)=0, \\] so \\(\\alpha=(u^\\top x)/(u^\\top u)\\). Hence \\[ \\operatorname{proj}_u(x)=\\frac{u^\\top x}{u^\\top u}u. \\] The same normal-equation argument gives projection onto the column space of a full-rank matrix \\(A\\): \\(P=A(A^\\top A)^{-1}A^\\top\\). The identities \\(P^\\top=P\\) and \\(P^2=P\\) characterize an orthogonal projector."
+            },
+            {
               "heading": "From 1.4 MA1: Vectors, Norms, and Projection",
               "level": 3
             },
@@ -3161,7 +3249,7 @@
               "level": 3
             },
             {
-              "p": "**A matrix is a machine that moves space.** Feed it the grid $\\mathbb{R}^n$ and it returns a deformed grid: rotated, stretched, sheared, or flattened. The columns tell you exactly where the basis arrows land, so you can read the deformation off the entries. Multiplying matrices is running one machine into another, which is why the definition looks the way it does and why order matters."
+              "p": "A matrix represents a linear map after bases have been chosen. Its \\(j\\)-th column is the image of the \\(j\\)-th basis vector, so the columns determine the map on every input by linearity. Matrix multiplication represents composition: \\(ABx=A(Bx)\\). The order matters because applying \\(B\\) and then \\(A\\) is generally a different map from applying \\(A\\) and then \\(B\\)."
             },
             {
               "p": "**Eigenvectors are the axes the machine does not turn.** Most vectors come out pointing somewhere new. A few come out pointing the same way, only longer or shorter. Those are the eigenvectors, and their scale factors are the eigenvalues. If you look at the transformation in a coordinate system built from those axes, the machine becomes a simple per-axis stretch — that is diagonalization, and it is why $A^k$ is easy once you have it."
@@ -3465,7 +3553,7 @@
           "title": "Overview",
           "blocks": [
             {
-              "p": "A matrix is usually introduced as a grid of numbers, which is the least useful way to think about it. A matrix is a function: it takes a vector in and returns a vector out, and it does so linearly. Every property worth knowing — why matrix multiplication is defined the way it is, what the determinant measures, why eigenvalues exist — falls out of that one reading. The payoff is diagonalization. Most vectors change direction when a matrix acts on them; a few come out pointing exactly the way they went in, only scaled. Those are the eigenvectors, and in a coordinate system built from them the matrix becomes a simple per-axis stretch. For symmetric matrices the spectral theorem promises this always works and that the axes are perpendicular, which is the fact PCA, covariance analysis, and the convergence rate of gradient descent all rest on. Everything here is used constantly later. Covariance matrices are symmetric and their eigenvectors are the principal components. The Hessian of a loss is symmetric and its eigenvalues decide whether you are at a minimum and how fast you get there. The determinant is the volume scale factor, which is how normalizing flows track probability density."
+              "p": "A matrix represents a linear map after bases have been chosen for its domain and codomain. Matrix multiplication represents composition because the \\(j\\)-th column of \\(AB\\) is \\(A\\) applied to the \\(j\\)-th column of \\(B\\). The payoff is diagonalization. Most vectors change direction when a matrix acts on them; a few come out pointing exactly the way they went in, only scaled. Those are the eigenvectors, and in a coordinate system built from them the matrix becomes a simple per-axis stretch. For symmetric matrices the spectral theorem promises this always works and that the axes are perpendicular, which is the fact PCA, covariance analysis, and the convergence rate of gradient descent all rest on. Everything here is used constantly later. Covariance matrices are symmetric and their eigenvectors are the principal components. The Hessian of a loss is symmetric and its eigenvalues decide whether you are at a minimum and how fast you get there. The determinant is the volume scale factor, which is how normalizing flows track probability density."
             }
           ]
         },
@@ -3485,6 +3573,13 @@
           "id": "theory",
           "title": "Theory",
           "blocks": [
+            {
+              "heading": "What the spectral theorem actually assumes",
+              "level": 3
+            },
+            {
+              "p": "For a real symmetric matrix \\(A=A^\\top\\), eigenvectors associated with distinct eigenvalues are orthogonal. If \\(Au=\\lambda u\\) and \\(Av=\\mu v\\), then \\[ \\lambda u^\\top v=(Au)^\\top v=u^\\top A^\\top v=u^\\top Av=\\mu u^\\top v. \\] Thus \\((\\lambda-\\mu)u^\\top v=0\\). Symmetry also guarantees real eigenvalues and enough orthonormal eigenvectors to form a basis, yielding \\[ A=Q\\Lambda Q^\\top,\\qquad Q^\\top Q=I. \\] For \\(x=Qz\\), \\[ x^\\top Ax=z^\\top\\Lambda z=\\sum_i\\lambda_i z_i^2. \\] Consequently \\(A\\) is positive definite exactly when every eigenvalue is positive. The condition number of a positive-definite matrix is \\(\\kappa_2(A)=\\lambda_{\\max}/\\lambda_{\\min}\\), which quantifies the unequal curvature encountered in quadratic optimization."
+            },
             {
               "heading": "1. Linear maps and the matrix that represents them",
               "level": 3
@@ -3703,7 +3798,7 @@
           "title": "Intuition",
           "blocks": [
             {
-              "p": "**A matrix is a machine that moves space.** Feed it the grid $\\mathbb{R}^n$ and it returns a deformed grid: rotated, stretched, sheared, or flattened. The columns tell you exactly where the basis arrows land, so you can read the deformation off the entries. Multiplying matrices is running one machine into another, which is why the definition looks the way it does and why order matters."
+              "p": "A matrix represents a linear map after bases have been chosen. Its \\(j\\)-th column is the image of the \\(j\\)-th basis vector, so the columns determine the map on every input by linearity. Matrix multiplication represents composition: \\(ABx=A(Bx)\\). The order matters because applying \\(B\\) and then \\(A\\) is generally a different map from applying \\(A\\) and then \\(B\\)."
             },
             {
               "p": "**Eigenvectors are the axes the machine does not turn.** Most vectors come out pointing somewhere new. A few come out pointing the same way, only longer or shorter. Those are the eigenvectors, and their scale factors are the eigenvalues. If you look at the transformation in a coordinate system built from those axes, the machine becomes a simple per-axis stretch — that is diagonalization, and it is why $A^k$ is easy once you have it."
@@ -3883,7 +3978,7 @@
               "level": 3
             },
             {
-              "p": "Losses in machine learning are written in matrix notation, and so are their gradients. Differentiating $\\lVert y - Xw\\rVert^2$ with respect to a vector $w$, or a cross-entropy loss with respect to a weight matrix, is a mechanical skill built on a handful of identities — and it is the step between writing down a model and being able to train it. The organising trick is shape checking. A gradient always has the same shape as the thing it differentiates with respect to, so $\\nabla_W \\mathcal{L}$ is the same size as $W$. That single constraint tells you where every transpose goes and catches most algebra errors before you run anything. Everything builds to backpropagation, derived here as repeated application of the chain rule rather than presented as an algorithm. Once you have derived it, the four equations stop being something to remember: they are the only shapes that fit."
+              "p": "Losses in machine learning are written in matrix notation, and so are their gradients. Differentiating $\\lVert y - Xw\\rVert^2$ with respect to a vector $w$, or a cross-entropy loss with respect to a weight matrix, is a mechanical skill built on a handful of identities — and it is the step between writing down a model and being able to train it. The organising trick is shape checking. A gradient always has the same shape as the thing it differentiates with respect to, so $\\nabla_W \\mathcal{L}$ is the same size as $W$. That single constraint tells you where every transpose goes and catches most algebra errors before you run anything. Backpropagation follows by applying the chain rule to each layer and evaluating the resulting Jacobian-vector products from the loss toward the inputs. Shape checking identifies the required transposes, while the derivatives still follow from the local linear maps."
             }
           ]
         },
@@ -3903,6 +3998,16 @@
           "id": "theory",
           "title": "Theory",
           "blocks": [
+            {
+              "heading": "Derivatives as linear approximations",
+              "level": 3
+            },
+            {
+              "p": "For \\(f:\\mathbb R^n\\to\\mathbb R^m\\), differentiability at \\(x\\) means there is a linear map \\(J_f(x)\\) such that \\[ f(x+h)=f(x)+J_f(x)h+r(h),\\qquad \\frac{\\lVert r(h)\\rVert}{\\lVert h\\rVert}\\to0. \\] This definition explains both the Jacobian's shape and the chain rule. Substituting the local approximation of \\(g\\) into that of \\(f\\) gives \\[ J_{f\\circ g}(x)=J_f(g(x))J_g(x). \\] For scalar \\(f\\), the directional derivative in a unit direction \\(d\\) is \\(\\nabla f(x)^\\top d\\). Cauchy--Schwarz gives \\[ \\nabla f(x)^\\top d\\ge-\\lVert\\nabla f(x)\\rVert, \\] with equality at \\(d=-\\nabla f/\\lVert\\nabla f\\rVert\\). This is a local first-order statement; it does not by itself choose a safe finite step size."
+            },
+            {
+              "p": "If the Hessian is continuous near a stationary point, Taylor's theorem gives \\[ f(x+h)=f(x)+\\tfrac12 h^\\top\\nabla^2f(x)h+o(\\lVert h\\rVert^2). \\] Positive definiteness of the Hessian then implies a strict local minimum. Semidefiniteness alone is inconclusive because higher-order terms may decide the sign."
+            },
             {
               "heading": "From 1.6 MA3: Calculus for Learning",
               "level": 3
@@ -4566,7 +4671,7 @@
           "title": "Overview",
           "blocks": [
             {
-              "p": "Every loss function in machine learning is a probabilistic statement in disguise. Squared error is the negative log-likelihood of Gaussian noise; cross-entropy is the negative log-likelihood of a categorical model; regularizers are log-priors. If you can read a loss as a likelihood, you can say what assumption it encodes and when that assumption breaks."
+              "p": "Many standard losses arise from likelihood models. Independent Gaussian noise with fixed variance gives squared error, and a categorical observation model gives cross-entropy. A parameter penalty has a Bayesian interpretation only after a prior and its scale have been specified."
             },
             {
               "p": "Probability also supplies the vocabulary for talking about generalization. A test score is a random variable; its variance tells you how much to trust it. Bias and variance are expectations over the draw of a training set. Concentration inequalities ([4.1](/module/?id=applied-information-theory)) turn those expectations into guarantees."
@@ -4592,6 +4697,16 @@
           "id": "theory",
           "title": "Theory",
           "blocks": [
+            {
+              "heading": "Probability identities from the axioms",
+              "level": 3
+            },
+            {
+              "p": "Conditional probability is defined, for \\(P(B)>0\\), by \\[ P(A\\mid B)=\\frac{P(A\\cap B)}{P(B)}. \\] Writing the same intersection in the other order gives Bayes' theorem: \\[ P(A\\mid B)=\\frac{P(B\\mid A)P(A)}{P(B)}. \\] If \\(\\{A_i\\}\\) partitions the sample space, countable additivity gives \\[ P(B)=\\sum_iP(B\\cap A_i)=\\sum_iP(B\\mid A_i)P(A_i), \\] which supplies the denominator rather than leaving it as an unspecified normalization."
+            },
+            {
+              "p": "For independent \\(X_1,\\ldots,X_n\\) with common variance \\(\\sigma^2\\), \\[ \\operatorname{Var}(\\bar X) =\\frac1{n^2}\\operatorname{Var}\\!\\left(\\sum_iX_i\\right) =\\frac1{n^2}\\left(\\sum_i\\operatorname{Var}(X_i)+2\\sum_{i<j}\\operatorname{Cov}(X_i,X_j)\\right) =\\frac{\\sigma^2}{n}. \\] Independence is used to set the covariance terms to zero; pairwise uncorrelatedness would be sufficient for this variance calculation, although it is weaker than independence."
+            },
             {
               "heading": "1. Axioms and immediate consequences",
               "level": 3
@@ -5147,6 +5262,19 @@
           "title": "Theory",
           "blocks": [
             {
+              "heading": "Expectation and covariance from the joint law",
+              "level": 3
+            },
+            {
+              "p": "For a discrete pair \\((X,Y)\\) with joint mass \\(p(x,y)\\), \\[ \\mathbb E[g(X,Y)]=\\sum_x\\sum_y g(x,y)p(x,y). \\] The continuous version replaces the sums with integrals when a joint density exists. Linearity follows directly from distributing the sum or integral; it does not require independence. Conditioning partitions the same joint law: \\[ \\mathbb E[X] =\\sum_y \\mathbb E[X\\mid Y=y]P(Y=y) =\\mathbb E[\\mathbb E[X\\mid Y]]. \\]"
+            },
+            {
+              "p": "The law of total variance follows by writing \\[ X-\\mathbb E[X] =\\bigl(X-\\mathbb E[X\\mid Y]\\bigr) \\bigl(\\mathbb E[X\\mid Y]-\\mathbb E[X]\\bigr) \\] and expanding the square. The cross term has expectation zero after conditioning on \\(Y\\), so \\[ \\operatorname{Var}(X) =\\mathbb E[\\operatorname{Var}(X\\mid Y)] +\\operatorname{Var}(\\mathbb E[X\\mid Y]). \\] For a random vector \\(X\\), \\(\\Sigma=\\mathbb E[(X-\\mu)(X-\\mu)^\\top]\\) is positive semidefinite because \\(a^\\top\\Sigma a=\\operatorname{Var}(a^\\top X)\\ge0\\) for every \\(a\\)."
+            },
+            {
+              "p": "For iid observations with finite variance, the identity \\[ \\sum_{i=1}^n(X_i-\\bar X)^2 =\\sum_{i=1}^n(X_i-\\mu)^2-n(\\bar X-\\mu)^2 \\] implies an expectation of \\((n-1)\\sigma^2\\). Dividing by \\(n-1\\) therefore makes the sample variance unbiased."
+            },
+            {
               "heading": "From 1.8 PS1: Probability",
               "level": 3
             },
@@ -5768,19 +5896,19 @@
               "level": 3
             },
             {
-              "p": "**An estimator is a machine, and you judge the machine, not one output.** Feed it a random sample and it emits a number. Bias asks: over many samples, does the machine centre on the truth? Variance asks: how much does its output jump around? MSE combines the two, and the surprise is that a slightly-off machine with a steady hand often beats a perfectly-centred machine that shakes."
+              "p": "An estimator is a random variable because its value depends on the sample. Bias is the displacement of its expectation from the target parameter, while variance measures its sampling dispersion. Under squared error, their contribution is exact: \\(\\mathbb E[(\\hat\\theta-\\theta)^2]=\\operatorname{Var}(\\hat\\theta)+\\operatorname{Bias}(\\hat\\theta)^2\\). A biased estimator can therefore have lower mean-squared error when the reduction in variance exceeds the squared increase in bias."
             },
             {
               "p": "**Bessel's correction is about spending information.** You had $n$ numbers, but you used one degree of freedom to estimate the mean before measuring spread around it. Only $n-1$ pieces of independent information remain, so dividing by $n$ over-counts what you had. This is why the correction disappears when $\\mu$ is known: nothing was spent."
             },
             {
-              "p": "**A confidence interval is a claim about a procedure.** Imagine running your whole experiment 100 times and drawing 100 intervals. About 95 of them contain the true value; you cannot know whether yours is one of them. Confidence lives in the method, not in the particular interval on your screen."
+              "p": "**Confidence belongs to the sampling procedure.** Under the model assumptions, a 95% procedure produces intervals containing the fixed parameter in 95% of repeated samples. Once an interval has been computed, the frequentist statement does not assign a 95% posterior probability to that particular interval."
             },
             {
               "p": "**A $p$-value answers a question you probably did not ask.** It answers \"if nothing were going on, how surprising would this data be?\" It does not answer \"how likely is it that nothing is going on?\" Turning one into the other requires a prior, and the two can differ enormously — a $p = 0.04$ result testing an implausible hypothesis is still probably a false positive."
             },
             {
-              "p": "**The bootstrap treats your sample as a stand-in for the population.** You cannot resample the world, but if your sample resembles the world, resampling *it* mimics resampling the world. That is the whole idea, and it is why it fails when the sample is small or the statistic depends on the tails."
+              "p": "**The bootstrap replaces the unknown distribution with the empirical distribution.** Conditional on the sample, drawing with replacement gives iid draws from \\(\\widehat F_n\\). Validity requires the statistic's law under \\(\\widehat F_n\\) to approximate its law under the population distribution; this can fail for extreme-tail statistics, nonsmooth estimators, dependence, or very small samples."
             }
           ]
         },
@@ -6210,7 +6338,7 @@
           "title": "Overview",
           "blocks": [
             {
-              "p": "Every number you report from data is an estimate, and an estimate without an uncertainty is an assertion. This module is about attaching honest error bars: knowing when a 2% accuracy difference is real and when it is noise, and knowing what a $p$-value actually claims."
+              "p": "Statistics separates the unknown population quantity from the random procedure used to estimate it. Confidence intervals and hypothesis tests are calibrated over repeated samples under stated assumptions; a reported number is meaningful only together with that sampling model."
             },
             {
               "p": "The statistical content here does double duty. It is directly examinable — contest problems ask for confidence intervals and for the bias of an estimator — and it is the foundation for model evaluation ([2.8](/module/?id=model-evaluation)) and for the learning theory in [4.1](/module/?id=applied-information-theory). The single most common mistake in a submission is reporting a validation score to four decimal places when the standard error is two percentage points."
@@ -6233,6 +6361,19 @@
           "id": "theory",
           "title": "Theory",
           "blocks": [
+            {
+              "heading": "Sampling statements and their assumptions",
+              "level": 3
+            },
+            {
+              "p": "Let \\(X_1,\\ldots,X_n\\) be iid with mean \\(\\mu\\) and finite variance \\(\\sigma^2\\). Then \\(\\mathbb E[\\bar X]=\\mu\\) and \\(\\operatorname{Var}(\\bar X)=\\sigma^2/n\\). If the observations are Gaussian, \\[ \\frac{\\bar X-\\mu}{S/\\sqrt n}\\sim t_{n-1} \\] exactly. For non-Gaussian observations this statistic is generally only asymptotically \\(N(0,1)\\), and heavy tails or dependence can make the approximation poor."
+            },
+            {
+              "p": "A \\(1-\\alpha\\) confidence procedure constructs random endpoints \\(L(X),U(X)\\) satisfying \\[ P_\\theta\\{L(X)\\le\\theta\\le U(X)\\}=1-\\alpha. \\] After the data are observed, \\(\\theta\\) is fixed in the frequentist model. The probability statement concerns the procedure over repeated samples."
+            },
+            {
+              "p": "For a null hypothesis \\(H_0\\) and statistic \\(T\\), an upper-tail p-value is \\[ p=P_{H_0}(T^\\ast\\ge T_{\\mathrm{obs}}). \\] It is neither \\(P(H_0\\mid\\text{data})\\) nor the probability that the result occurred by chance. With \\(m\\) tests, the union bound gives \\[ P(\\text{at least one false rejection})\\le\\sum_{j=1}^mP(\\text{reject }H_{0j})\\le m\\alpha', \\] which yields Bonferroni's choice \\(\\alpha'=\\alpha/m\\) without an independence assumption."
+            },
             {
               "heading": "1. Populations, samples, estimators",
               "level": 3
@@ -6524,19 +6665,19 @@
           "title": "Intuition",
           "blocks": [
             {
-              "p": "**An estimator is a machine, and you judge the machine, not one output.** Feed it a random sample and it emits a number. Bias asks: over many samples, does the machine centre on the truth? Variance asks: how much does its output jump around? MSE combines the two, and the surprise is that a slightly-off machine with a steady hand often beats a perfectly-centred machine that shakes."
+              "p": "An estimator is a random variable because its value depends on the sample. Bias is the displacement of its expectation from the target parameter, while variance measures its sampling dispersion. Under squared error, their contribution is exact: \\(\\mathbb E[(\\hat\\theta-\\theta)^2]=\\operatorname{Var}(\\hat\\theta)+\\operatorname{Bias}(\\hat\\theta)^2\\). A biased estimator can therefore have lower mean-squared error when the reduction in variance exceeds the squared increase in bias."
             },
             {
               "p": "**Bessel's correction is about spending information.** You had $n$ numbers, but you used one degree of freedom to estimate the mean before measuring spread around it. Only $n-1$ pieces of independent information remain, so dividing by $n$ over-counts what you had. This is why the correction disappears when $\\mu$ is known: nothing was spent."
             },
             {
-              "p": "**A confidence interval is a claim about a procedure.** Imagine running your whole experiment 100 times and drawing 100 intervals. About 95 of them contain the true value; you cannot know whether yours is one of them. Confidence lives in the method, not in the particular interval on your screen."
+              "p": "**Confidence belongs to the sampling procedure.** Under the model assumptions, a 95% procedure produces intervals containing the fixed parameter in 95% of repeated samples. Once an interval has been computed, the frequentist statement does not assign a 95% posterior probability to that particular interval."
             },
             {
               "p": "**A $p$-value answers a question you probably did not ask.** It answers \"if nothing were going on, how surprising would this data be?\" It does not answer \"how likely is it that nothing is going on?\" Turning one into the other requires a prior, and the two can differ enormously — a $p = 0.04$ result testing an implausible hypothesis is still probably a false positive."
             },
             {
-              "p": "**The bootstrap treats your sample as a stand-in for the population.** You cannot resample the world, but if your sample resembles the world, resampling *it* mimics resampling the world. That is the whole idea, and it is why it fails when the sample is small or the statistic depends on the tails."
+              "p": "**The bootstrap replaces the unknown distribution with the empirical distribution.** Conditional on the sample, drawing with replacement gives iid draws from \\(\\widehat F_n\\). Validity requires the statistic's law under \\(\\widehat F_n\\) to approximate its law under the population distribution; this can fail for extreme-tail statistics, nonsmooth estimators, dependence, or very small samples."
             }
           ]
         },
@@ -6787,7 +6928,7 @@
           "title": "Overview",
           "blocks": [
             {
-              "p": "Most of the accuracy in a tabular contest problem comes from preprocessing, not from the model. The dataset arrives with sentinel-coded missing values, a high-cardinality categorical column, a feature that is really an identifier, and one column that leaked from the future. Fixing those is worth more than swapping gradient boosting for a neural network."
+              "p": "Tabular modelling begins by deciding what each column means, when it becomes available, and how its transformation will be estimated. Sentinel-coded missing values, identifiers, high-cardinality categories, and measurements recorded after the target event can otherwise dominate validation results."
             },
             {
               "p": "The theme running through the module is a single invariant: **every parameter of every transformation must be learned from the training split alone**. Means for centering, category lists for encoding, quantiles for binning, target statistics for target encoding — all of them. Violating this inflates your validation score and produces a model that collapses on the hidden test set, which is exactly the trap contest datasets are built to spring."
@@ -6811,6 +6952,19 @@
           "id": "theory",
           "title": "Theory",
           "blocks": [
+            {
+              "heading": "Transformation parameters belong to the fitted procedure",
+              "level": 3
+            },
+            {
+              "p": "Suppose feature \\(j\\) is standardized with training estimates \\(\\widehat\\mu_j,\\widehat\\sigma_j\\): \\[ z_{ij}=\\frac{x_{ij}-\\widehat\\mu_j}{\\widehat\\sigma_j}. \\] For Euclidean methods, scaling changes the metric to \\[ \\lVert z_i-z_k\\rVert_2^2 =\\sum_j\\frac{(x_{ij}-x_{kj})^2}{\\widehat\\sigma_j^2}, \\] so each feature is weighted by inverse empirical variance. For gradient descent on least squares, scaling changes the eigenvalues of \\(X^\\top X\\) and can reduce its condition number. A decision tree only compares \\(x_j\\) with thresholds, so a strictly monotone transformation preserves the set of possible partitions."
+            },
+            {
+              "p": "Any learned transformation must be estimated from the training fold. Target encoding makes the dependence especially clear. A smoothed category value may be written \\[ \\widehat m_c=\\frac{n_c\\bar y_c+\\lambda\\bar y}{n_c+\\lambda}. \\] Computing \\(\\bar y_c\\) for a row using that row's target leaks its label. Out-of-fold encoding estimates each training row's value from other rows, while the final encoder for test data is fitted on the complete training set."
+            },
+            {
+              "p": "Missingness mechanisms are assumptions about the observation process. Under MCAR, missingness is independent of observed and missing values; under MAR it may depend on observed values; under MNAR it still depends on the missing value after conditioning. Imputation alone cannot identify an MNAR mechanism without additional assumptions or data."
+            },
             {
               "heading": "1. Missing data",
               "level": 3
@@ -7087,7 +7241,7 @@
           "title": "Intuition",
           "blocks": [
             {
-              "p": "**Preprocessing is a model.** A scaler has parameters ($\\mu, \\sigma$) fitted to data, exactly like a regression has coefficients. Once you see it that way, \"fit the scaler on the training set only\" stops being a rule to memorise and becomes obvious: you would never fit your *classifier* on the test set either."
+              "p": "**Preprocessing contains estimated parameters.** A scaler estimates \\((\\mu,\\sigma)\\), an imputer estimates replacement values, and an encoder estimates a category vocabulary. Estimating any of these from validation or test rows makes the evaluation data part of the fitted procedure."
             },
             {
               "p": "**Leakage feels like success.** That is what makes it dangerous. The symptom is a score that is too good, which is the one symptom nobody investigates. Train a deliberately weak model — logistic regression on three features — and if it also scores 0.99, something is leaking; no three features are that good."
@@ -7440,6 +7594,22 @@
           "id": "theory",
           "title": "Theory",
           "blocks": [
+            {
+              "heading": "Risk, estimation, and curvature",
+              "level": 3
+            },
+            {
+              "p": "For data \\((X,Y)\\sim P\\), a hypothesis \\(f\\in\\mathcal H\\), and loss \\(\\ell\\), population risk is \\[ R(f)=\\mathbb E_P[\\ell(f(X),Y)], \\] while empirical risk is \\(\\widehat R_n(f)=n^{-1}\\sum_i\\ell(f(x_i),y_i)\\). Minimizing empirical risk selects a random function because the sample is random; generalization concerns the gap \\(R(\\widehat f)-\\widehat R_n(\\widehat f)\\), not training error alone."
+            },
+            {
+              "p": "For least squares \\(L(w)=\\frac12\\lVert Xw-y\\rVert^2\\), \\[ \\nabla L=X^\\top(Xw-y),\\qquad \\nabla^2L=X^\\top X. \\] A minimizer satisfies \\(X^\\top Xw=X^\\top y\\). It is unique exactly when \\(X\\) has full column rank. Otherwise the fitted vector \\(Xw\\) is unique but the coefficients are not; the Moore--Penrose solution \\(X^+y\\) is the minimum-norm minimizer."
+            },
+            {
+              "p": "For logistic regression with \\(p_i=\\sigma(x_i^\\top w)\\), \\[ \\nabla L=X^\\top(p-y),\\qquad \\nabla^2L=X^\\top W X,\\quad W_{ii}=p_i(1-p_i)\\ge0. \\] Thus the negative log-likelihood is convex. If the data are strictly separable, scaling a separating vector drives every logistic loss term toward zero while its norm diverges, so the unregularized likelihood has no finite maximizer."
+            },
+            {
+              "p": "Under \\(Y=f(X)+\\varepsilon\\), \\(\\mathbb E[\\varepsilon\\mid X]=0\\), and \\(\\operatorname{Var}(\\varepsilon\\mid X)=\\sigma^2\\), averaging over training sets \\(D\\) gives \\[ \\mathbb E_{D,\\varepsilon}[(Y-\\widehat f_D(x))^2] =\\sigma^2+\\bigl(f(x)-\\mathbb E_D\\widehat f_D(x)\\bigr)^2 +\\operatorname{Var}_D(\\widehat f_D(x)). \\] The cross terms vanish by the conditional mean-zero assumptions."
+            },
             {
               "heading": "From 1.11 ML2: Linear Regression",
               "level": 3
@@ -7833,7 +8003,7 @@
               ]
             },
             {
-              "p": "Note carefully what the expectation is over: an imagined ensemble of training sets, not the single one you have. Bias and variance are properties of a *procedure*, not of a fitted model."
+              "p": "The expectation is over repeated training sets drawn by the assumed sampling process. Bias and variance therefore describe the learning procedure at a fixed input; they cannot be recovered from one fitted model without further assumptions or resampling."
             },
             {
               "heading": "2. Reading the curve",
@@ -7963,7 +8133,7 @@
               "p": "**kNN is the opposite bet.** Parametric models compress the training set into a few numbers and throw the data away. kNN keeps everything and does the work at query time. That is why it needs no training, and also why it degrades so badly in high dimensions: it is betting that \"close in feature space\" means \"similar label\", and that bet fails when everything is roughly equidistant from everything else."
             },
             {
-              "p": "**$k$ is a smoothing radius.** Think of each prediction as a local poll. A poll of one person is fast and noisy; a poll of everybody returns the national average regardless of who you asked. Increasing $k$ widens the polling district. The right width depends on how quickly the true labels change across the space, which you do not know in advance — hence cross-validation."
+              "p": "**\\(k\\) controls neighborhood size.** Small \\(k\\) gives a local estimate with lower approximation bias and higher sampling variance. Increasing \\(k\\) averages more labels, reducing variance while increasing bias when the conditional class probability changes across the enlarged neighborhood."
             },
             {
               "p": "**Units are a modelling assumption.** Writing $\\lVert a - b\\rVert$ declares that one unit of every feature is equally important. If one column is in millimetres and another in kilometres, that declaration is wrong, and the millimetre column decides every neighbour. Standardizing is how you make the declaration true."
@@ -7973,7 +8143,7 @@
               "level": 3
             },
             {
-              "p": "**Bias and variance are about repeated experiments.** Imagine collecting your training set 100 times and refitting. Bias asks whether the *average* fitted function is right. Variance asks how much the 100 fits differ from each other. A degree-20 polynomial through 20 points is unbiased in a sense — average enough of them and you approach the truth — but any single fit is wild. A constant model never moves but is always wrong. You want the middle."
+              "p": "**Bias and variance average over repeated samples.** At a fixed input \\(x\\), bias is \\(\\mathbb E_D[\\widehat f_D(x)]-f(x)\\), while variance is \\(\\mathbb E_D[(\\widehat f_D(x)-\\mathbb E_D\\widehat f_D(x))^2]\\). Their values depend on the data distribution and fitting procedure."
             },
             {
               "p": "**Cross-validation is a simulation of deployment.** Each fold asks: if I had never seen these rows, how would I do on them? Every step your real pipeline would perform on unseen data — imputing, scaling, selecting features, encoding categories — has to happen *inside* that simulation, or the simulation is measuring something easier than deployment."
@@ -8637,9 +8807,7 @@
               "p": "A classifier should not only classify the training data correctly. It should classify the data with as much separation as possible."
             },
             {
-              "quote": [
-                "**The big idea.** SVMs choose the boundary that separates classes with the widest margin, so the classifier is less sensitive to small changes near the boundary."
-              ]
+              "p": "After fixing the normalization \\(y_i(w^\\top x_i+b)\\ge1\\), the distance from the two supporting hyperplanes to the decision boundary is \\(1/\\lVert w\\rVert\\). Maximizing their total separation is therefore equivalent to minimizing \\(\\frac12\\lVert w\\rVert^2\\) subject to those constraints."
             },
             {
               "image": {
@@ -8666,6 +8834,13 @@
           "id": "theory",
           "title": "Theory",
           "blocks": [
+            {
+              "heading": "Margin and dual representation",
+              "level": 3
+            },
+            {
+              "p": "The signed Euclidean distance from \\(x\\) to \\(w^\\top x+b=0\\) is \\((w^\\top x+b)/\\lVert w\\rVert\\). Because multiplying \\(w,b\\) by a positive constant leaves the boundary unchanged, hard-margin SVM fixes the functional margin at \\(1\\) and solves \\[ \\min_{w,b}\\frac12\\lVert w\\rVert^2 \\quad\\text{subject to}\\quad y_i(w^\\top x_i+b)\\ge1. \\] Introducing multipliers \\(\\alpha_i\\ge0\\) and setting the Lagrangian derivatives to zero gives \\[ w=\\sum_i\\alpha_i y_i x_i,\\qquad \\sum_i\\alpha_i y_i=0. \\] Complementary slackness, \\[ \\alpha_i\\bigl(y_i(w^\\top x_i+b)-1\\bigr)=0, \\] shows that only points on the margin can have nonzero \\(\\alpha_i\\) in the separable problem. Substitution yields a dual objective depending on data only through \\(x_i^\\top x_j\\), which is why a positive-semidefinite kernel can replace the inner product. The PSD requirement ensures that every finite Gram matrix represents inner products in some Hilbert space and keeps the dual concave."
+            },
             {
               "heading": "Linear Classifiers and Hyperplanes",
               "level": 3
@@ -9289,6 +9464,19 @@
           "title": "Theory",
           "blocks": [
             {
+              "heading": "Why averaging trees reduces variance",
+              "level": 3
+            },
+            {
+              "p": "Let \\(T_1(x),\\ldots,T_B(x)\\) be identically distributed tree predictions with variance \\(\\sigma_T^2\\) and pairwise correlation \\(\\rho\\). Their average has \\[ \\operatorname{Var}\\!\\left(\\frac1B\\sum_{b=1}^BT_b(x)\\right) =\\frac{1}{B^2}\\left(B\\sigma_T^2+B(B-1)\\rho\\sigma_T^2\\right) =\\sigma_T^2\\left(\\rho+\\frac{1-\\rho}{B}\\right). \\] Increasing \\(B\\) removes the uncorrelated part but leaves the correlated component. Random forests sample candidate features at each split to reduce \\(\\rho\\), accepting somewhat weaker individual trees in exchange for a lower-variance average."
+            },
+            {
+              "p": "For a classification node with class proportions \\(p_k\\), Gini impurity is \\(1-\\sum_kp_k^2\\), the probability that two independent labels drawn from the node differ. A split is chosen by the weighted reduction \\[ \\Delta I=I(\\text{parent}) -\\frac{n_L}{n}I(L)-\\frac{n_R}{n}I(R). \\] Searching many thresholds makes this an adaptive estimate and favors high-cardinality features unless validation or regularization controls the resulting selection bias."
+            },
+            {
+              "p": "Gradient boosting constructs \\(F_m=F_{m-1}+\\eta h_m\\). A first-order Taylor expansion of empirical loss shows that choosing \\(h_m(x_i)\\) to approximate \\(-\\partial\\ell(y_i,F(x_i))/\\partial F\\) gives a descent direction in function space. Squared error reduces this derivative to the residual."
+            },
+            {
               "p": "Unlike linear models, decision trees do not try to fit one global equation across the entire input space. Instead, they divide the feature space into smaller regions and make simple predictions inside each region. This makes trees useful for problems where the decision rule depends on thresholds, interactions between features, or different behavior in different parts of the data."
             },
             {
@@ -9298,9 +9486,7 @@
               "p": "If income is greater than 70,000 and age is less than 30, predict class 1. This kind of rule is difficult for a linear model to capture unless we manually add interaction features."
             },
             {
-              "quote": [
-                "**The big idea.** Trees learn rules by partitioning the feature space into smaller regions. Ensembles improve trees by averaging or correcting many trees instead of trusting one unstable tree."
-              ]
+              "p": "Trees partition feature space through recursive threshold splits. Bagging averages randomized fits to reduce variance, while boosting adds trees sequentially to reduce the current empirical loss."
             },
             {
               "heading": "Decision Trees",
@@ -10095,7 +10281,7 @@
               "level": 3
             },
             {
-              "p": "Clustering is the canonical unsupervised task: partition data into groups without being told what the groups are. That \"without being told\" makes it fundamentally ill-posed — there is no single right answer, only answers that are useful for some purpose. Two people clustering the same photographs, one by subject and one by colour palette, are both right. Because there is no ground truth, the method encodes the definition, and k-means picks the simplest one available: a cluster is the set of points nearest to a centre. That definition buys an objective you can write in one line, an algorithm that provably decreases it, and a cost of $O(nKd)$ per pass, which is why k-means still runs on datasets no other clustering method can touch. It also buys three assumptions you cannot escape: clusters are roughly spherical, roughly equal in size, and $K$ is known. The rest of this module is about living with those — choosing $K$, escaping bad local optima, and measuring whether the clusters you found mean anything at all."
+              "p": "Clustering estimates structure without observed group labels. The task is underdetermined until an objective, metric, model family, and number or scale of clusters are specified. Different choices can yield incompatible partitions of the same data, so evaluation must be tied to the intended use. Because there is no ground truth, the method encodes the definition, and k-means picks the simplest one available: a cluster is the set of points nearest to a centre. That definition buys an objective you can write in one line, an algorithm that provably decreases it, and a cost of $O(nKd)$ per pass, which is why k-means still runs on datasets no other clustering method can touch. It also buys three assumptions you cannot escape: clusters are roughly spherical, roughly equal in size, and $K$ is known. The rest of this module is about living with those — choosing $K$, escaping bad local optima, and measuring whether the clusters you found mean anything at all."
             },
             {
               "heading": "From 1.21 ML12: Hierarchical Clustering",
@@ -10139,6 +10325,19 @@
           "id": "theory",
           "title": "Theory",
           "blocks": [
+            {
+              "heading": "Objectives and monotonic updates",
+              "level": 3
+            },
+            {
+              "p": "k-means minimizes \\[ J(c,\\mu)=\\sum_{i=1}^n\\lVert x_i-\\mu_{c_i}\\rVert^2. \\] With centroids fixed, assigning each point to its nearest centroid minimizes every summand independently. With assignments fixed, differentiating the contribution of cluster \\(k\\), \\[ \\sum_{i:c_i=k}\\lVert x_i-\\mu_k\\rVert^2, \\] gives \\(2n_k\\mu_k-2\\sum_{i:c_i=k}x_i=0\\), so the mean is its unique minimizer when \\(n_k>0\\). Each Lloyd step therefore cannot increase \\(J\\). Since there are finitely many assignments, the algorithm eventually reaches a fixed assignment, although the attained local optimum depends on initialization."
+            },
+            {
+              "p": "For a Gaussian mixture, posterior responsibilities are \\[ r_{ik}=\\frac{\\pi_k\\mathcal N(x_i;\\mu_k,\\Sigma_k)} {\\sum_j\\pi_j\\mathcal N(x_i;\\mu_j,\\Sigma_j)}. \\] EM increases likelihood by optimizing the evidence lower bound \\[ \\log p(X)= \\mathbb E_q[\\log p(X,Z)]+H(q) +\\operatorname{KL}(q(Z)\\Vert p(Z\\mid X)). \\] The E-step sets \\(q\\) to the current posterior, making the KL term zero; the M-step increases the remaining bound. This proves monotonic likelihood improvement, not convergence to a global optimum."
+            },
+            {
+              "p": "Ward linkage merges clusters \\(A,B\\) by the increase in within-cluster sum of squares: \\[ \\Delta(A,B)=\\frac{|A||B|}{|A|+|B|}\\lVert\\bar x_A-\\bar x_B\\rVert^2. \\] The size factor follows by expanding both clusters around their pooled mean."
+            },
             {
               "heading": "From 1.19 ML10: k-Means Clustering",
               "level": 3
@@ -11666,7 +11865,7 @@
           "title": "Overview",
           "blocks": [
             {
-              "p": "A neural network is a composition of alternating affine maps and elementwise nonlinearities. That is the whole idea. Everything that follows — convolutions, attention, normalization — is a specialization of it, so understanding the MLP thoroughly is understanding the skeleton of every architecture in the rest of the syllabus."
+              "p": "An MLP composes affine maps with nonlinear activation functions. The affine maps mix coordinates; the activations prevent the composition from collapsing to a single affine transformation."
             },
             {
               "p": "What makes the composition powerful is that each layer's parameters are learned rather than designed. Classical models require you to specify a feature map $\\phi$ (or a kernel, which is the same choice in disguise). A network learns $\\phi$ as a side effect of minimizing the loss — the hidden layers *are* the feature map. Backpropagation is what makes that learning tractable: it computes the gradient with respect to all parameters at the cost of roughly one extra forward pass, no matter how many parameters there are."
@@ -11690,6 +11889,19 @@
           "id": "theory",
           "title": "Theory",
           "blocks": [
+            {
+              "heading": "Backpropagation and variance-preserving initialization",
+              "level": 3
+            },
+            {
+              "p": "For a layer \\[ z^\\ell=W^\\ell a^{\\ell-1}+b^\\ell,\\qquad a^\\ell=\\phi(z^\\ell), \\] define \\(\\delta^\\ell=\\partial L/\\partial z^\\ell\\). The chain rule gives \\[ \\delta^\\ell=(W^{\\ell+1})^\\top\\delta^{\\ell+1}\\odot\\phi'(z^\\ell), \\quad \\frac{\\partial L}{\\partial W^\\ell}=\\delta^\\ell(a^{\\ell-1})^\\top, \\quad \\frac{\\partial L}{\\partial b^\\ell}=\\delta^\\ell. \\] The transpose appears because the Jacobian of \\(W^{\\ell+1}a^\\ell\\) with respect to \\(a^\\ell\\) is \\(W^{\\ell+1}\\), and reverse mode multiplies by its transpose."
+            },
+            {
+              "p": "Assume weights are independent, mean zero, independent of activations, and a layer has fan-in \\(n\\). Then \\[ \\operatorname{Var}(z_j)=n\\,\\operatorname{Var}(W_{ji})\\operatorname{Var}(a_i). \\] For a symmetric preactivation, ReLU sets approximately half the values to zero, giving \\(\\mathbb E[\\operatorname{ReLU}(z)^2]\\approx\\frac12\\mathbb E[z^2]\\). Preserving the second moment therefore suggests \\(\\operatorname{Var}(W_{ji})=2/n\\), the He initialization. For linear or approximately variance-preserving activations, \\(1/n\\) gives Xavier's forward criterion; balancing forward and backward variance motivates using both fan-in and fan-out."
+            },
+            {
+              "p": "The universal approximation theorem is an existence result on specified compact domains under conditions on the activation. It does not bound the required width, guarantee trainability, or imply good predictions outside the approximation domain."
+            },
             {
               "heading": "1. The forward pass",
               "level": 3
@@ -12186,7 +12398,7 @@
               "level": 3
             },
             {
-              "p": "Normalization is the reason deep networks train at the depths they do. Standardizing activations inside the network stops each layer from chasing a distribution that shifts as the layers below it learn, and — more importantly, on the current evidence — it smooths the loss surface enough to permit much larger steps than an unnormalized network would tolerate. The variants differ in one respect only: which axis the statistics are computed over. Batch norm averages across the batch, which makes it powerful in convolutional networks and useless at batch size 1. Layer norm averages across features within each example, which makes it batch-independent and is why every transformer uses it. RMSNorm drops the mean subtraction entirely and loses nothing measurable, so it is now standard in large language models. Batch norm's train/eval asymmetry deserves particular attention. It is the only layer in common use whose behaviour differs fundamentally between training and inference, and forgetting to switch modes produces a model that appears to work in training and fails in evaluation, with no error message anywhere."
+              "p": "Normalization is the reason deep networks train at the depths they do. Standardizing activations inside the network stops each layer from chasing a distribution that shifts as the layers below it learn, and — more importantly, on the current evidence — it smooths the loss surface enough to permit much larger steps than an unnormalized network would tolerate. The variants differ in one respect only: which axis the statistics are computed over. Batch norm averages across the batch, which makes it powerful in convolutional networks and useless at batch size 1. Layer norm averages across features within each example, which makes it batch-independent and is why every transformer uses it. RMSNorm drops the mean subtraction entirely and loses nothing measurable, so it is now standard in large language models. Batch normalization uses current-batch moments during training and running moment estimates during evaluation. Dropout also changes behavior between modes, so evaluation requires the model's evaluation state as well as disabled gradient tracking."
             }
           ]
         },
@@ -12207,6 +12419,19 @@
           "id": "theory",
           "title": "Theory",
           "blocks": [
+            {
+              "heading": "What the stochastic layers preserve",
+              "level": 3
+            },
+            {
+              "p": "In inverted dropout, independent masks \\(m_i\\sim\\operatorname{Bernoulli}(q)\\) produce \\[ \\widetilde h_i=\\frac{m_i}{q}h_i. \\] Conditioned on \\(h_i\\), \\[ \\mathbb E[\\widetilde h_i\\mid h_i]=h_i,\\qquad \\operatorname{Var}(\\widetilde h_i\\mid h_i)=\\frac{1-q}{q}h_i^2. \\] The \\(1/q\\) factor preserves the conditional mean, while the variance calculation quantifies the injected noise. Evaluation disables the mask because the training-time scaling already matches the expected activation."
+            },
+            {
+              "p": "For a batch \\(x_1,\\ldots,x_m\\), batch normalization computes \\[ \\mu_B=\\frac1m\\sum_i x_i,\\quad \\sigma_B^2=\\frac1m\\sum_i(x_i-\\mu_B)^2,\\quad \\widehat x_i=\\frac{x_i-\\mu_B}{\\sqrt{\\sigma_B^2+\\varepsilon}}, \\quad y_i=\\gamma\\widehat x_i+\\beta. \\] During evaluation it uses running estimates of population moments. Those estimates are state updated during training; using current-batch moments at inference would make one prediction depend on the other examples placed beside it."
+            },
+            {
+              "p": "For SGD with an \\(\\ell_2\\) term, \\(w_{t+1}=(1-\\eta\\lambda)w_t-\\eta\\nabla L(w_t)\\). Decoupled weight decay applies shrinkage separately from an optimizer's preconditioned gradient. The two coincide for plain SGD under a matching convention but generally differ for Adam because the \\(\\ell_2\\) gradient is divided by the adaptive second-moment estimate."
+            },
             {
               "heading": "From 1.26 DL4: Regularization",
               "level": 3
@@ -12358,7 +12583,7 @@
               "p": "Because the scale is restored by $\\gamma$ afterwards, the preceding linear layer's bias is redundant — subtracting $\\mu_B$ removes it. That is why `nn.Conv2d(..., bias=False)` is standard immediately before a `BatchNorm`."
             },
             {
-              "p": "Benefits: much higher learning rates become stable, initialization matters less, and it acts as a mild regularizer (each example's normalization depends on its batch-mates, injecting noise). The original \"internal covariate shift\" explanation has not held up; the better-supported account is that BN smooths the loss landscape, bounding the gradient magnitudes."
+              "p": "Batch normalization often permits larger learning rates and reduces sensitivity to initialization. Dependence on batch statistics also injects noise. The original internal-covariate-shift explanation is insufficient: some analyses instead connect the benefit to reparameterization and improved conditioning, but those results depend on the architecture and do not provide a universal bound on gradient magnitudes."
             },
             {
               "heading": "2. The train/eval asymmetry",
@@ -12968,6 +13193,22 @@
           "title": "Theory",
           "blocks": [
             {
+              "heading": "What validation estimates",
+              "level": 3
+            },
+            {
+              "p": "Let a training algorithm \\(A_\\lambda\\) depend on hyperparameters \\(\\lambda\\). A held-out loss estimates the risk of the entire fitted procedure \\(A_\\lambda(D_{\\mathrm{train}})\\) when the holdout is independent and sampled from the deployment distribution. Reusing the holdout to choose among many \\(\\lambda\\) values makes the minimum observed loss optimistically biased because it selects both genuine signal and favorable sampling noise."
+            },
+            {
+              "p": "Nested cross-validation separates these roles. For each outer fold, the inner folds choose \\(\\widehat\\lambda\\); the selected procedure is then refit on the outer training data and scored once on the untouched outer fold. The outer scores estimate the performance of the selection procedure, not the performance of a prespecified hyperparameter."
+            },
+            {
+              "p": "For squared error with \\(Y=f(x)+\\varepsilon\\), \\(\\mathbb E[\\varepsilon\\mid x]=0\\), the pointwise bias--variance identity is \\[ \\mathbb E_{D,\\varepsilon}(Y-\\widehat f_D(x))^2 =\\operatorname{Var}(\\varepsilon\\mid x) +\\bigl(f(x)-\\mathbb E_D\\widehat f_D(x)\\bigr)^2 +\\operatorname{Var}_D(\\widehat f_D(x)). \\] It does not hold in this additive form for arbitrary losses."
+            },
+            {
+              "p": "Learning-rate schedules alter the discrete update \\(w_{t+1}=w_t-\\eta_tg_t\\). Under unbiased stochastic gradients with bounded variance, classical convergence conditions use \\(\\sum_t\\eta_t=\\infty\\) and \\(\\sum_t\\eta_t^2<\\infty\\): steps remain large enough to make progress but their accumulated noise is finite. Finite-horizon cosine and one-cycle schedules are practical policies rather than instances of that asymptotic theorem, so they should be selected by validation."
+            },
+            {
               "heading": "From 1.14 ML5: Bias, Variance, and Model Selection",
               "level": 3
             },
@@ -13002,7 +13243,7 @@
               ]
             },
             {
-              "p": "Note carefully what the expectation is over: an imagined ensemble of training sets, not the single one you have. Bias and variance are properties of a *procedure*, not of a fitted model."
+              "p": "The expectation is over repeated training sets drawn by the assumed sampling process. Bias and variance therefore describe the learning procedure at a fixed input; they cannot be recovered from one fitted model without further assumptions or resampling."
             },
             {
               "heading": "2. Reading the curve",
@@ -13356,7 +13597,7 @@
               "level": 3
             },
             {
-              "p": "**Bias and variance are about repeated experiments.** Imagine collecting your training set 100 times and refitting. Bias asks whether the *average* fitted function is right. Variance asks how much the 100 fits differ from each other. A degree-20 polynomial through 20 points is unbiased in a sense — average enough of them and you approach the truth — but any single fit is wild. A constant model never moves but is always wrong. You want the middle."
+              "p": "**Bias and variance average over repeated samples.** At a fixed input \\(x\\), bias is \\(\\mathbb E_D[\\widehat f_D(x)]-f(x)\\), while variance is \\(\\mathbb E_D[(\\widehat f_D(x)-\\mathbb E_D\\widehat f_D(x))^2]\\). Their values depend on the data distribution and fitting procedure."
             },
             {
               "p": "**Cross-validation is a simulation of deployment.** Each fold asks: if I had never seen these rows, how would I do on them? Every step your real pipeline would perform on unseen data — imputing, scaling, selecting features, encoding categories — has to happen *inside* that simulation, or the simulation is measuring something easier than deployment."
@@ -13984,7 +14225,7 @@
           "title": "Overview",
           "blocks": [
             {
-              "p": "Plain gradient descent works, slowly. Every practical improvement on it comes from one of two observations: that consecutive gradients carry information about each other, and that different parameters need different step sizes. Momentum acts on the first. Averaging recent gradients cancels the components that keep reversing and accumulates the ones that keep pointing the same way, which turns a bouncing path down a narrow valley into a direct one. Adaptive methods act on the second. Dividing each coordinate's step by a running estimate of its own gradient magnitude means a parameter that sees tiny gradients still moves, and one that sees huge gradients does not explode. Adam does both at once, which is why it is the default. Understanding it properly means understanding three separate mechanisms — the momentum average, the per-coordinate scaling, and the bias correction that repairs both in the first few hundred steps — and knowing which of them is responsible when a run misbehaves."
+              "p": "First-order optimizers differ in how they combine past gradients and scale coordinates. Their behavior can be analyzed exactly on quadratic objectives and bounded more generally under smoothness assumptions. Momentum acts on the first. Averaging recent gradients cancels the components that keep reversing and accumulates the ones that keep pointing the same way, which turns a bouncing path down a narrow valley into a direct one. Adaptive methods act on the second. Dividing each coordinate's step by a running estimate of its own gradient magnitude means a parameter that sees tiny gradients still moves, and one that sees huge gradients does not explode. Adam does both at once, which is why it is the default. Understanding it properly means understanding three separate mechanisms — the momentum average, the per-coordinate scaling, and the bias correction that repairs both in the first few hundred steps — and knowing which of them is responsible when a run misbehaves."
             }
           ]
         },
@@ -14005,6 +14246,16 @@
           "id": "theory",
           "title": "Theory",
           "blocks": [
+            {
+              "heading": "Descent guarantees and Adam's moment estimates",
+              "level": 3
+            },
+            {
+              "p": "A differentiable function is \\(L\\)-smooth when \\[ \\lVert\\nabla f(x)-\\nabla f(y)\\rVert\\le L\\lVert x-y\\rVert. \\] Integrating the gradient along the segment from \\(x\\) to \\(y\\) gives the descent lemma \\[ f(y)\\le f(x)+\\nabla f(x)^\\top(y-x)+\\frac L2\\lVert y-x\\rVert^2. \\] With \\(y=x-\\eta\\nabla f(x)\\), \\[ f(y)\\le f(x)-\\eta\\left(1-\\frac{L\\eta}{2}\\right)\\lVert\\nabla f(x)\\rVert^2, \\] so \\(0<\\eta<2/L\\) guarantees a decrease unless the gradient is zero. If \\(f\\) is also \\(\\mu\\)-strongly convex, meaning \\[ f(y)\\ge f(x)+\\nabla f(x)^\\top(y-x)+\\frac\\mu2\\lVert y-x\\rVert^2, \\] gradient descent with \\(\\eta=1/L\\) satisfies a geometric error bound such as \\[ f(x_t)-f(x^\\ast)\\le(1-\\mu/L)^t\\,[f(x_0)-f(x^\\ast)]. \\] These are assumptions with quantitative consequences, rather than descriptions of the landscape."
+            },
+            {
+              "p": "Adam forms \\[ m_t=\\beta_1m_{t-1}+(1-\\beta_1)g_t,\\qquad v_t=\\beta_2v_{t-1}+(1-\\beta_2)g_t^2. \\] If \\(g_t\\) has constant mean \\(g\\) and \\(m_0=0\\), then \\(\\mathbb E[m_t]=(1-\\beta_1^t)g\\). Dividing by \\(1-\\beta_1^t\\) removes this initialization bias; the same argument applies to \\(v_t\\). Coordinatewise division by \\(\\sqrt{\\widehat v_t}+\\varepsilon\\) changes the geometry of the update, so Adam is not generally equivalent to SGD with a single learning-rate schedule."
+            },
             {
               "heading": "1. Gradient descent and its variants",
               "level": 3
@@ -14420,7 +14671,7 @@
               "p": "Convolution encodes two facts about images that a dense layer does not know. **Locality**: a pixel is related to its neighbours, so a feature detector only needs a small window. **Translation equivariance**: an edge is an edge wherever it appears, so the same detector should be applied everywhere. Together they replace 150 million parameters with a few thousand, and they mean the network no longer has to learn separately what an edge looks like at each of 50,000 positions."
             },
             {
-              "p": "That is the entire idea, and everything else — pooling, stride, residual connections — is engineering around it."
+              "p": "Pooling and stride change spatial resolution, while residual connections change optimization behavior. They solve separate architectural problems and require their own analysis."
             }
           ]
         },
@@ -14442,6 +14693,19 @@
           "id": "theory",
           "title": "Theory",
           "blocks": [
+            {
+              "heading": "Equivariance, parameter count, and receptive fields",
+              "level": 3
+            },
+            {
+              "p": "For a discrete signal \\(x\\) and kernel \\(k\\), define cross-correlation as used by deep-learning libraries: \\[ (k\\star x)[p]=\\sum_q k[q]x[p+q]. \\] Let translation by \\(a\\) be \\((T_ax)[p]=x[p-a]\\). Away from boundary effects, \\[ (k\\star T_ax)[p] =\\sum_qk[q]x[p+q-a] =(T_a(k\\star x))[p]. \\] Thus convolutional layers are translation equivariant. Padding rules and stride can break exact equivariance at boundaries or for shifts not divisible by the stride. Pooling discards position information within its window but does not provide unrestricted translation invariance."
+            },
+            {
+              "p": "A dense map from \\(HWC_{\\mathrm{in}}\\) inputs to \\(H'W'C_{\\mathrm{out}}\\) outputs has \\(HWC_{\\mathrm{in}}H'W'C_{\\mathrm{out}}\\) weights. A \\(K_h\\times K_w\\) convolution has \\(K_hK_wC_{\\mathrm{in}}C_{\\mathrm{out}}\\) shared weights. The saving follows from the imposed locality and sharing assumptions."
+            },
+            {
+              "p": "Track receptive field size \\(r_\\ell\\) and input-space jump \\(j_\\ell\\), starting with \\(r_0=j_0=1\\). A layer with kernel \\(k_\\ell\\), dilation \\(d_\\ell\\), and stride \\(s_\\ell\\) obeys \\[ r_\\ell=r_{\\ell-1}+(k_\\ell-1)d_\\ell j_{\\ell-1}, \\qquad j_\\ell=s_\\ell j_{\\ell-1}. \\] For a residual block \\(y=x+F(x)\\), backpropagation gives \\[ \\frac{\\partial L}{\\partial x} =\\frac{\\partial L}{\\partial y}\\left(I+J_F(x)\\right), \\] so the identity term provides a gradient path independent of the product of Jacobians inside \\(F\\)."
+            },
             {
               "heading": "1. The convolution operation",
               "level": 3
@@ -15540,26 +15804,26 @@
               "level": 3
             },
             {
-              "p": "**Backpropagation is that computation done in the efficient order.** You could push sensitivities forward from each parameter, but with $P$ parameters that costs $P$ passes. Instead pull them backward from the single scalar output: one pass gives every parameter's sensitivity, because they all share the same downstream path. Reverse-mode is cheap exactly when there is one output and many inputs, which is the shape of every loss function."
+              "p": "Let a computation use $C$ scalar operations to map $P$ parameters to one scalar loss. Forward-mode differentiation propagates one directional derivative per chosen parameter direction, so recovering the full gradient costs $O(PC)$. Reverse mode stores the local derivatives during the forward evaluation and applies the transposed local Jacobians in reverse topological order. Each edge of the computation graph is then visited a constant number of times, giving all $P$ partial derivatives in $O(C)$ arithmetic, plus the memory needed for saved intermediates. This many-input, one-output asymmetry is the reason training uses reverse mode."
             },
             {
-              "p": "**The transposes are bookkeeping, not mystery.** Forward, information flows $a^{(\\ell-1)} \\to z^{(\\ell)}$ through $W^{(\\ell)}$. Backward, sensitivity flows the other way through the same wires, and reversing a linear map's direction is what $W^\\top$ does. If your shapes work out, your transposes are right."
+              "p": "For $z=Wa+b$ and scalar loss $L$, a perturbation satisfies $dL=g_z^\\top dz=g_z^\\top W\\,da+(g_z^\\top db)$. Matching this with $dL=g_a^\\top da+g_b^\\top db$ gives $g_a=W^\\top g_z$ and $g_b=g_z$. The transpose follows from the Euclidean inner product used to identify differentials with gradients. Shape checking catches many mistakes, although compatible shapes alone do not prove that a derivative is correct."
             },
             {
               "heading": "From 1.23 DL1: Neural Networks",
               "level": 3
             },
             {
-              "p": "**A layer is a bend in space.** The affine part stretches, rotates, and shifts; the activation folds. Neither alone separates tangled data — you cannot straighten a spiral by rotating it, and folding without moving does nothing useful. Alternate enough stretch-and-fold operations and any two intertwined regions can be pulled apart, at which point the final linear layer just draws a plane between them. That is what \"learned features\" means geometrically."
+              "p": "A network containing only affine layers remains affine because $(W_2(W_1x+b_1)+b_2)=(W_2W_1)x+(W_2b_1+b_2)$. An elementwise nonlinearity prevents this collapse. A ReLU network is piecewise affine: every activation pattern selects one affine map, and additional layers can create additional regions. Learned features are the intermediate coordinates $h_\\ell(x)$ in which the final linear decision rule is fitted."
             },
             {
-              "p": "**Backpropagation is credit assignment along the same wires.** The forward pass sends activations along the edges; the backward pass sends blame along the identical edges, reversed. A weight's share of blame is the error arriving at its output times the signal that departed from its input — if either is zero the weight learns nothing, which is exactly the dying-ReLU failure and exactly why dead inputs are useless features."
+              "p": "For one dense layer, $z^{(\\ell)}=W^{(\\ell)}a^{(\\ell-1)}+b^{(\\ell)}$, the parameter differential is $dL=(\\delta^{(\\ell)})^\\top dW^{(\\ell)}a^{(\\ell-1)}$. Therefore $\\nabla_{W^{(\\ell)}}L=\\delta^{(\\ell)}(a^{(\\ell-1)})^\\top$. A coordinate receives zero gradient if either its incoming activation or its downstream derivative is zero. For ReLU, a unit that remains at negative preactivation has $\\phi'(z)=0$ on every observed example, so its incoming parameters receive no update from those examples."
             },
             {
-              "p": "**Vanishing gradients are compound interest run backwards.** Each layer multiplies the gradient by a number. If those numbers average 0.25, ten layers multiply by $10^{-6}$; if they average 1.1, ten layers multiply by 2.6 and thirty layers by 17. Nothing about the network is broken — it is just that repeated multiplication is exponential in either direction, and the only stable point is exactly 1. Every initialization scheme and every normalization layer is an attempt to sit near that point."
+              "p": "Across $m$ layers, $\\nabla_{a^{(\\ell)}}L=J_{\\ell+1}^\\top\\cdots J_{\\ell+m}^\\top\\nabla_{a^{(\\ell+m)}}L$. Hence $\\|\\nabla_{a^{(\\ell)}}L\\|\\le\\prod_j\\|J_j\\|_2\\,\\|\\nabla_{a^{(\\ell+m)}}L\\|$. Uniform bounds below one imply exponential decay; bounds above one permit exponential growth. The product depends on singular directions as well as average magnitudes, so a scalar \"average multiplier\" is only a rough diagnostic. Initialization and normalization aim to keep activation and gradient second moments controlled, while residual connections add identity terms to the Jacobian product."
             },
             {
-              "p": "**Initialization matters because it sets the starting multiplier.** Weights too small and the signal dies before reaching the output; too large and it explodes. He initialization solves for the variance that leaves the signal unchanged in size, accounting for ReLU throwing away half of it."
+              "p": "Suppose $z_i=\\sum_{j=1}^{n}W_{ij}a_j$, with independent zero-mean weights and activations. Then $\\operatorname{Var}(z_i)=n\\operatorname{Var}(W_{ij})\\operatorname{Var}(a_j)$. For a symmetric zero-mean preactivation, ReLU gives $\\mathbb E[\\operatorname{ReLU}(z)^2]=\\tfrac12\\mathbb E[z^2]$. Choosing $\\operatorname{Var}(W_{ij})=2/n$ therefore preserves the activation second moment at initialization under these assumptions. This is the He rule; correlations and changes during training mean it is an initialization calculation, not a permanent guarantee."
             }
           ]
         },
@@ -16398,26 +16662,26 @@
               "level": 3
             },
             {
-              "p": "**The SVD says every matrix is a rotation, a stretch, and a rotation.** Feed the unit sphere through $A$ and you get an ellipsoid — always, for any matrix. $V^\\top$ says which input directions become the ellipsoid's axes, $\\Sigma$ says how far each is stretched, $U$ says where those axes point in the output. All the information about the map is in those three pieces, and the singular values are the only part that is intrinsically about \"how much\" the matrix does."
+              "p": "For $A\\in\\mathbb R^{m\\times n}$, the spectral theorem applied to $A^\\top A$ gives orthonormal eigenvectors $v_i$ and nonnegative eigenvalues $\\sigma_i^2$. For every $\\sigma_i>0$, define $u_i=Av_i/\\sigma_i$; then $u_i^\\top u_j=v_i^\\top A^\\top Av_j/(\\sigma_i\\sigma_j)=\\delta_{ij}$. Completing both sets to orthonormal bases yields $A=U\\Sigma V^\\top$. Thus $Av_i=\\sigma_i u_i$, which is the exact directional statement encoded by the decomposition."
             },
             {
-              "p": "**Eckart–Young says greedy is optimal.** You want the best rank-$k$ approximation. There are infinitely many rank-$k$ matrices, and the obvious guess — keep the $k$ biggest pieces of the SVD and throw the rest away — turns out to be exactly the best possible, in both the Frobenius and spectral norms. That is unusual enough to be worth remembering: most approximation problems do not have a closed-form answer."
+              "p": "Write $A_k=\\sum_{i=1}^{k}\\sigma_i u_iv_i^\\top$. Orthogonal invariance gives $\\|A-A_k\\|_F^2=\\sum_{i>k}\\sigma_i^2$ and $\\|A-A_k\\|_2=\\sigma_{k+1}$. For any rank-$k$ matrix $B$, the restriction of $B$ to $\\operatorname{span}(v_1,\\ldots,v_{k+1})$ has a nonzero null vector $x$. Then $\\|(A-B)x\\|=\\|Ax\\|\\ge\\sigma_{k+1}\\|x\\|$, proving the spectral lower bound. The Frobenius result follows from the corresponding unitary-invariant norm argument: a rank-$k$ approximation can retain at most $k$ singular components, so discarding the smallest ones minimizes the squared residual sum."
             },
             {
-              "p": "**The pseudoinverse does the only sensible thing in every direction.** Where the matrix stretches by $\\sigma_i$, undo it by dividing by $\\sigma_i$. Where the matrix collapses a direction entirely, there is nothing to undo, so leave it alone — which means setting that coefficient to zero, and that is precisely the choice that minimizes the norm of the answer."
+              "p": "With $A=U\\Sigma V^\\top$, define $A^+=V\\Sigma^+U^\\top$, where $(\\Sigma^+)_{ii}=1/\\sigma_i$ for nonzero singular values and zero otherwise. Then $AA^+b$ is the orthogonal projection of $b$ onto $\\operatorname{col}(A)$, so $A^+b$ minimizes $\\|Ax-b\\|_2$. Every minimizer differs from it by a vector in $\\ker(A)$; because $A^+b\\in\\operatorname{row}(A)=\\ker(A)^\\perp$, Pythagoras shows that it is the unique minimizer of smallest Euclidean norm."
             },
             {
               "heading": "From 2.2 MA6: Matrix Norms and Conditioning",
               "level": 3
             },
             {
-              "p": "**The condition number is an error magnifier.** $\\sigma_{\\max}$ is the most a matrix can stretch a vector; $\\sigma_{\\min}$ is the least. If the ratio is $10^6$, then a direction that barely registers on the way in must be enormously amplified on the way out, so a tiny error in $b$ along that direction becomes a huge error in $x$. Nothing is wrong with the algorithm — the problem itself is ill-posed, and no algorithm can fix it."
+              "p": "For invertible $A$, perturbing $b$ by $\\delta b$ gives $\\delta x=A^{-1}\\delta b$. Since $\\|b\\|=\\|Ax\\|\\le\\|A\\|\\|x\\|$, we obtain $\\|\\delta x\\|/\\|x\\|\\le\\|A^{-1}\\|\\|A\\|\\,\\|\\delta b\\|/\\|b\\|=\\kappa_2(A)\\,\\|\\delta b\\|/\\|b\\|$. The bound is attained in suitable singular directions. A large condition number is therefore sensitivity of the problem itself, separate from additional error introduced by an algorithm."
             },
             {
-              "p": "**Squaring the matrix squares the trouble.** $A^\\top A$ turns $\\sigma$ into $\\sigma^2$, so a spread of $10^8$ becomes a spread of $10^{16}$, which is exactly the precision of a double. You have converted a solvable problem into an unsolvable one purely by choosing a bad formula, and the answer that comes out will look plausible."
+              "p": "The eigenvalues of $A^\\top A$ are $\\sigma_i(A)^2$, hence $\\kappa_2(A^\\top A)=\\kappa_2(A)^2$. Forming the normal equations also rounds the entries of $A^\\top A$ before solving. When $\\kappa_2(A)$ approaches $u^{-1/2}$ for unit roundoff $u$, the squared condition number approaches $u^{-1}$ and the computed normal-equation solution may lose essentially all relative accuracy. QR avoids this deliberate squaring; SVD additionally exposes numerical rank."
             },
             {
-              "p": "**Orthogonal matrices are the safe moves.** They preserve every norm, so they neither shrink nor stretch error. Every stable algorithm in this area is built out of them — Householder reflections in QR, the orthogonal factors of the SVD — precisely because a computation made of orthogonal steps cannot accumulate amplification, no matter how many steps it takes."
+              "p": "An orthogonal matrix $Q$ satisfies $\\|Qx\\|_2=\\|x\\|_2$ and $\\kappa_2(Q)=1$. Householder QR therefore performs its main transformations without magnifying existing perturbations in the 2-norm. Floating-point roundoff still accumulates, so orthogonality does not make a long computation exact; the relevant result is backward stability: the computed factors are the exact factors of $A+\\Delta A$ with $\\|\\Delta A\\|/\\|A\\|=O(u)$ up to dimension-dependent constants."
             }
           ]
         },
@@ -17271,7 +17535,7 @@
           "title": "Intuition",
           "blocks": [
             {
-              "p": "Evaluation is where a model becomes a decision. A score can look good under one metric and fail the real task, especially when positives are rare. The key habit is to ask what kind of mistake matters, then choose the split, threshold, and metric around that question."
+              "p": "Evaluation estimates performance under a specified deployment distribution. If false positives and false negatives have costs $c_{FP}$ and $c_{FN}$, a thresholded classifier should be compared through expected cost $c_{FP}P(\\hat Y=1,Y=0)+c_{FN}P(\\hat Y=0,Y=1)$, or through a metric justified by that cost. Accuracy folds the two errors together and changes with class prevalence. ROC and PR curves evaluate score rankings across thresholds; calibration asks whether $P(Y=1\\mid \\hat p\\approx p)\\approx p$. The split must remain independent of model and threshold selection or the estimate is optimistically biased."
             }
           ]
         },
@@ -17958,20 +18222,20 @@
               "level": 3
             },
             {
-              "p": "**PCA finds the axes of the cloud.** Picture the data as an elongated ellipsoidal cloud. The first principal component points along its longest axis, the second along the longest remaining direction perpendicular to it, and so on. Projecting onto the first few axes is like photographing the cloud from the angle that makes it look widest — which, by the Pythagoras argument, is also the angle that loses the least."
+              "p": "Let the rows of centred $X\\in\\mathbb R^{n\\times d}$ be the observations. For a unit vector $v$, the projected sample variance is $v^\\top S v$, where $S=X^\\top X/(n-1)$. The Rayleigh quotient is maximized by an eigenvector of $S$ with largest eigenvalue. For an orthonormal $V_k$, $\\|X-XV_kV_k^\\top\\|_F^2=\\|X\\|_F^2-\\|XV_k\\|_F^2$, so maximizing retained variance also minimizes squared reconstruction error. Both statements depend on centring and on measuring error with the Euclidean norm."
             },
             {
-              "p": "**Variance and information are the same thing here, and that is a real assumption.** PCA discards the low-variance directions on the theory that they are noise. Sometimes they are exactly the signal: in a dataset of faces, the direction encoding \"wearing glasses\" has far less variance than \"overall brightness\", and PCA will throw it away first. Variance is a proxy for importance, not a definition of it."
+              "p": "PCA orders directions by marginal variance, without using labels or a downstream loss. Low variance therefore does not imply low predictive information. A binary label may depend on a small displacement along a low-variance direction while a high-variance nuisance variable dominates the first components. The retained dimension should consequently be selected against reconstruction requirements or downstream validation performance, according to the actual use of the representation."
             },
             {
               "heading": "From 2.6 ML15: Kernel PCA",
               "level": 3
             },
             {
-              "p": "**Kernel PCA is the SVM trick again.** Straighten the data by mapping it into a space where the structure is linear, then do the linear thing. You never build the space; the kernel answers every question you need to ask about it. The catch is symmetric too: no explicit map means no interpretable loadings and no easy way back."
+              "p": "Given a positive-semidefinite kernel $k(x,x')=\\langle\\phi(x),\\phi(x')\\rangle$, kernel PCA performs PCA on the centred feature vectors $\\phi(x_i)-\\bar\\phi$. If $K_{ij}=k(x_i,x_j)$ and $H=I-\\mathbf1\\mathbf1^\\top/n$, their centred Gram matrix is $K_c=HKH$. Solving $K_c\\alpha=n\\lambda\\alpha$ gives a feature-space principal direction proportional to $\\sum_i\\alpha_i(\\phi(x_i)-\\bar\\phi)$. The method supplies coordinates through kernel evaluations, although an inverse map to the original input generally requires a separate pre-image approximation."
             },
             {
-              "p": "**Centring inside a space you cannot see.** You want to subtract the mean of $\\phi(x_1),\\dots,\\phi(x_n)$, but you have no coordinates to subtract it from. What you *do* have is every inner product, and an inner product of centred vectors expands into four terms of uncentred ones. $HKH$ is that expansion written as a matrix product, and it is the only way the operation can be performed at all."
+              "p": "Expanding the centred inner product gives $(K_c)_{ij}=K_{ij}-n^{-1}\\sum_rK_{rj}-n^{-1}\\sum_sK_{is}+n^{-2}\\sum_{r,s}K_{rs}$. This is exactly the $(i,j)$ entry of $HKH$. The same training-set means must be included when projecting a new point; centring only the training Gram matrix and then using an uncentred test kernel produces inconsistent coordinates."
             },
             {
               "p": "**The Gram matrix is the data.** Linear PCA diagonalizes a $d\\times d$ covariance and cares about how many features you have. Kernel PCA diagonalizes an $n\\times n$ similarity matrix and cares about how many *points* you have. The two are duals of each other — and the swap is exactly why kernel methods excel on wide, small datasets and collapse on tall ones."
@@ -19351,23 +19615,23 @@
               "level": 3
             },
             {
-              "p": "**The descent lemma is a bowl you can see over.** $L$-smoothness says the function's curvature is bounded, so a parabola of curvature $L$ placed tangent at your current point lies entirely *above* the function. You cannot minimize $f$, but you can minimize that parabola exactly, and the minimizer is guaranteed to be at least as good as the parabola predicts. Step size $1/L$ is exactly the bottom of the parabola. Step past $2/L$ and you land higher than you started on the parabola — and therefore possibly on the function too."
+              "p": "Assume $\\nabla f$ is $L$-Lipschitz. Integrating the gradient along the segment from $x$ to $y$ gives the descent lemma, $f(y)\\le f(x)+\\nabla f(x)^\\top(y-x)+\\tfrac L2\\|y-x\\|^2$. Substituting $y=x-\\eta\\nabla f(x)$ yields $f(y)\\le f(x)-\\eta(1-L\\eta/2)\\|\\nabla f(x)\\|^2$. Thus every $0<\\eta<2/L$ guarantees descent unless the gradient is zero, while $\\eta=1/L$ maximizes this particular guaranteed decrease. It is not universally the empirically optimal step size."
             },
             {
-              "p": "**The condition number is the ratio of the steepest to the flattest direction.** Gradient descent must use one step size for all directions. It must be small enough not to diverge along the steepest ($\\eta < 2/L$), which makes it far too small for the flattest (which needs $\\eta \\sim 1/\\mu$). The mismatch is $\\kappa$, and it appears directly in the iteration count. Momentum helps because the flat direction's gradient is consistent and gets amplified while the steep direction's oscillation cancels — which is worth exactly a square root, and Nesterov's lower bound says nothing can do better."
+              "p": "For the quadratic $f(x)=\\tfrac12x^\\top Hx$ with eigenvalues in $[\\mu,L]$, gradient descent evolves each eigencomponent as $e_{t+1,i}=(1-\\eta\\lambda_i)e_{t,i}$. Minimizing $\\max_{\\lambda\\in[\\mu,L]}|1-\\eta\\lambda|$ gives $\\eta=2/(L+\\mu)$ and contraction $(\\kappa-1)/(\\kappa+1)$, where $\\kappa=L/\\mu$. Accelerated first-order methods attain a factor governed by $\\sqrt\\kappa$ under the same smooth strongly-convex assumptions. The lower bound concerns a specified oracle class; it is not a claim that no algorithm using additional structure can do better."
             },
             {
-              "p": "**Newton's method reshapes the bowl.** Instead of taking one step size in every direction, it multiplies by $H^{-1}$, which stretches the flat directions and compresses the steep ones until the landscape is a perfect sphere. On a sphere, gradient descent solves the problem in one step — which is exactly why Newton solves a quadratic in one step, and why its rate contains no $\\kappa$. The catch is that reshaping costs $O(P^3)$."
+              "p": "Newton's step solves the second-order local model $m(p)=f(x)+\\nabla f(x)^\\top p+\\tfrac12p^\\top H(x)p$, giving $p=-H(x)^{-1}\\nabla f(x)$ when $H(x)$ is positive definite. For a quadratic with constant Hessian this reaches the minimizer in one step. For a general function, quadratic local convergence requires assumptions such as a nonsingular Hessian at the solution and a Lipschitz Hessian nearby; away from that region, damping or a trust region is needed. Dense factorization costs $O(P^3)$, while structured solves and Hessian-vector methods can be much cheaper."
             },
             {
               "heading": "From 2.4 DL7: Stochastic and Non-Convex Optimization",
               "level": 3
             },
             {
-              "p": "**SGD lands in a puddle, not a point.** With a constant step size, each update has a random component that never shrinks. Far from the optimum the systematic pull dominates and you make progress; close in, the noise is comparable to the signal and you bounce around inside a ball of radius $\\propto\\eta\\sigma/\\sqrt{B\\mu}$. Shrinking $\\eta$ shrinks the puddle, which is why every learning-rate drop produces a visible step down in the loss curve — you have not learned anything new, you have just stopped bouncing as far."
+              "p": "Near a strongly convex quadratic, write the minibatch gradient as $Hx_t+\\xi_t$, with $\\mathbb E[\\xi_t\\mid x_t]=0$ and covariance approximately $\\Sigma/B$. The constant-step recursion $x_{t+1}=(I-\\eta H)x_t-\\eta\\xi_t$ has a stationary covariance $C$ satisfying $C=(I-\\eta H)C(I-\\eta H)^\\top+\\eta^2\\Sigma/B$. In one eigendirection of curvature $\\lambda$ and noise variance $\\sigma^2$, $C=\\eta\\sigma^2/[B\\lambda(2-\\eta\\lambda)]\\approx\\eta\\sigma^2/(2B\\lambda)$. Thus the root-mean-square distance scales as $\\sigma\\sqrt{\\eta/(B\\lambda)}$, not linearly in $\\eta$. Learning-rate decay reduces this stationary variance."
             },
             {
-              "p": "**High dimensions are made of saddles, not pits.** To be trapped, the surface must curve upward in *every one* of a million directions at once. Overwhelmingly more likely is that it curves up in most and down in a few — a saddle. The gradient there is near zero and progress stalls, but there is always an escape route, and SGD's noise finds it. That is why \"stuck in a bad local minimum\" is largely a two-dimensional intuition that does not transfer."
+              "p": "A critical point is a strict saddle when $\\nabla f(x)=0$ and the Hessian has a negative eigenvalue. Perturbations with a component in that eigendirection grow under gradient descent, and stochastic gradient noise can supply such a component. Results showing efficient saddle escape require regularity conditions and a strict negative-curvature direction. Neural-network losses may also contain degenerate saddles and broad nearly-flat regions, so dimensionality alone does not prove that saddles dominate or that every local minimum is harmless."
             },
             {
               "p": "**Noise is doing two jobs at once.** It slows you down at the end, which is the noise floor and is purely a cost. It also keeps you out of narrow crevices and pushes you off saddles, which is a benefit you would have to pay for otherwise. That is why removing the noise — enormous batches, tiny learning rates — often *hurts* final accuracy, and why the fix is to add explicit regularization back in."
@@ -20808,23 +21072,23 @@
               "level": 3
             },
             {
-              "p": "**A kernel is a template matcher slid across the image.** The dot product of a $3\\times3$ patch with a $3\\times3$ kernel is large where the patch resembles the kernel. Sliding it produces a map of \"how much does this pattern occur here?\" Early layers learn edges and colour blobs — this is empirically what they converge to, across architectures and datasets — and later layers, seeing combinations of earlier maps, learn textures, then parts, then objects."
+              "p": "For input $X$ and learned kernel $K$, the operation used by most libraries is cross-correlation: $Y_{i,j,c_o}=\\sum_{a,b,c_i}K_{a,b,c_i,c_o}X_{i+a,j+b,c_i}$. Each output is a linear functional of one local patch, and the same coefficients are used at every spatial location. A large response means alignment with the learned coefficients; calling it a semantic \"match\" is justified only after examining what the trained feature actually responds to."
             },
             {
-              "p": "**Weight sharing is a statement about the world.** A vertical edge at the top-left and one at the bottom-right are the same thing. A dense layer must learn both independently and needs enough examples of each; a convolution learns one detector from every edge anywhere in every image. The parameter saving is the visible benefit, but the sample-efficiency gain is the bigger one."
+              "p": "Weight sharing gives translation equivariance away from boundary and stride effects. If $T_\\delta$ is an integer translation, then $K*(T_\\delta X)=T_\\delta(K*X)$ by a change of summation index. A $k\\times k$ convolution therefore uses $k^2C_{in}C_{out}$ weights instead of weights that vary over $H\\times W$ locations. Whether this improves sample efficiency depends on how well translation equivariance matches the task."
             },
             {
-              "p": "**Downsampling is how the network sees the whole picture.** With stride-1 $3\\times3$ convs, the receptive field grows by 2 per layer — after 10 layers a unit sees 21 pixels of a 224-pixel image and cannot possibly recognize an object. Each stride-2 layer doubles the rate of growth thereafter, so a handful of them gets you from 3 pixels to the whole image in a couple of dozen layers. You trade spatial resolution for context, which is exactly the right trade for classification and exactly the wrong one for segmentation — hence dilated convolutions and U-Nets."
+              "p": "Receptive field size obeys $r_\\ell=r_{\\ell-1}+(k_\\ell-1)j_{\\ell-1}$ and effective jump $j_\\ell=j_{\\ell-1}s_\\ell$, starting from $r_0=j_0=1$. Ten stride-1 $3\\times3$ layers therefore have theoretical receptive field $21$, whereas an earlier stride-2 layer increases the spacing of all later kernel taps. Downsampling expands context while reducing output resolution; classification and dense prediction place different values on that tradeoff, so dense models often restore detail through dilation, multiscale features, or skip connections."
             },
             {
-              "p": "**Residual connections make depth safe.** Without them, adding layers to a working network can make it *worse on the training set*, which should be impossible — the extra layers could just learn the identity. They cannot, because learning the identity through a stack of nonlinear layers is hard. Adding $+x$ makes the identity the default and anything else the deviation, so extra depth costs nothing when it is not useful."
+              "p": "A residual block computes $y=x+F(x;\\theta)$, so its input Jacobian is $I+J_F$. Along a chain of blocks, gradients are multiplied by products of $I+J_{F_\\ell}$ rather than products of unconstrained $J_{F_\\ell}$. Setting the residual branch near zero approximates the identity map and gives a direct gradient term. This improves optimization, although it does not guarantee that arbitrary added depth leaves training loss unchanged; normalization, parameterization, and optimizer dynamics still matter."
             },
             {
               "heading": "From 3.23 CV7: Self-Supervised Vision",
               "level": 3
             },
             {
-              "p": "**MAE masks 75% because images are redundant.** BERT masks 15% of words and that is hard, because language is dense — every word carries meaning. Mask 15% of image patches and you can fill them in by blurring the neighbours, which teaches nothing. Only when three-quarters is gone does the model have to actually know what a dog looks like to draw the missing part of one."
+              "p": "MAE uses a high mask ratio because neighbouring image patches are strongly correlated. Under independent masking with visible probability $q=0.25$, the probability that four specified neighbours of a masked patch are all visible is $q^4\\approx0.0039$; local interpolation is therefore unavailable for most masked locations. The value 75% is an empirical design choice, and pixel reconstruction still need not imply semantic understanding, so representations are evaluated with downstream probes."
             },
             {
               "p": "**DINO segments objects nobody labelled.** Train a ViT to make two crops of the same image agree, with no labels and no masks, and then look at what the `[CLS]` token attends to: the object, cleanly outlined against the background. Nothing asked for that. The explanation is that \"what stays the same between two crops\" *is* the object, so an objective that rewards crop-invariance is implicitly an objective that finds objects."
@@ -21626,13 +21890,13 @@
           "title": "Intuition",
           "blocks": [
             {
-              "p": "**A U-Net has to reconcile two opposite requirements.** To know that a blob is a tumour you need context, and context means a large receptive field, and that means throwing away resolution. To draw the tumour's boundary to the pixel you need the resolution you just threw away. The skip connections say: carry the discarded detail forward along a side channel, and hand it back to the decoder once the deep path has figured out *what* the thing is. Deep path answers what, skip answers where."
+              "p": "The encoder increases receptive field and channel capacity while reducing spatial resolution. If a stage downsamples by $2^s$, its deepest feature map cannot by itself represent boundaries finer than that grid without learned upsampling. U-Net concatenates encoder features at matching resolutions with decoder features, so the prediction head receives both large-context features and higher-resolution activations. The skip connection preserves information, but it does not by itself guarantee accurate localization; alignment, padding, and the loss still determine the boundary quality."
             },
             {
-              "p": "**Dice and cross-entropy ask different questions.** Cross-entropy asks \"is each pixel labelled right?\", and answers yes 99% of the time on an image that is 99% background, even if the model has never found a lesion. Dice asks \"how much do the predicted and actual regions overlap?\", which is zero if you found nothing, no matter how much background you got right. When the thing you care about is rare, only the second question is worth asking."
+              "p": "Pixelwise binary cross-entropy is $-\\sum_i[y_i\\log p_i+(1-y_i)\\log(1-p_i)]$ and supplies a local gradient at every pixel. With prevalence $\\pi\\ll1$, the unweighted sum contains roughly $(1-\\pi)/\\pi$ times as many background terms as foreground terms. Soft Dice, $1-(2\\sum_i p_iy_i+\\epsilon)/(\\sum_i p_i+\\sum_i y_i+\\epsilon)$, normalizes by predicted and true foreground mass and therefore responds directly to overlap. Dice gradients couple all pixels and can be unstable for empty masks, so combining Dice with weighted cross-entropy is common; neither loss is universally sufficient."
             },
             {
-              "p": "**The checkerboard is an accounting error made visible.** With stride 2 and a $3\\times3$ kernel, some output pixels are written by two input pixels and their neighbours by one. Nothing in the maths is wrong; the output simply has a periodic gain, and the eye is extremely good at seeing periodic gain. Making the kernel size a multiple of the stride equalizes the counts, which is why the fix is a single number in a constructor."
+              "p": "A transposed convolution inserts stride-dependent spacing and then applies a kernel. When the kernel support is not divisible by the stride, output phases receive different numbers of overlapping kernel contributions; learned unequal weights can amplify the resulting periodic pattern. Choosing kernel sizes divisible by the stride equalizes interior overlap counts, though boundaries and learned filters can still create artifacts. Resize-then-convolve removes the unequal-overlap mechanism by fixing the upsampling operation before a stride-1 convolution."
             }
           ]
         },
@@ -21886,7 +22150,7 @@
               "level": 3
             },
             {
-              "p": "Plain ViT is quartic in resolution and produces a single-scale feature map, which rules it out for detection and segmentation. Swin fixes both by reintroducing exactly what ViT discarded: attend only within local windows, shift those windows between layers so information crosses their boundaries, and merge patches between stages to build a resolution pyramid. The result is a transformer with a CNN's skeleton — locality, hierarchy, linear cost — and it became the standard backbone for dense prediction almost immediately. It is a good demonstration that the convolutional priors were not wrong, only expensive when imposed unconditionally. ConvNeXt then supplied the controlled experiment that the field had skipped. Take a ResNet, apply the transformer *training recipe* and the design choices that came with it, and change nothing fundamental — and most of the reported gap disappears. That result does not vindicate convolutions so much as indict the comparisons, and it is the reason any \"architecture X beats Y\" claim in vision should prompt a question about the training setup."
+              "p": "Plain ViT is quartic in resolution and produces a single-scale feature map, which rules it out for detection and segmentation. Swin fixes both by reintroducing exactly what ViT discarded: attend only within local windows, shift those windows between layers so information crosses their boundaries, and merge patches between stages to build a resolution pyramid. The result combines local attention, hierarchical resolution changes, and cost linear in the number of image patches when window size is fixed. These properties make the representation compatible with multiscale dense-prediction heads while retaining content-dependent mixing inside each window. ConvNeXt then supplied the controlled experiment that the field had skipped. Take a ResNet, apply the transformer *training recipe* and the design choices that came with it, and change nothing fundamental — and most of the reported gap disappears. That result does not vindicate convolutions so much as indict the comparisons, and it is the reason any \"architecture X beats Y\" claim in vision should prompt a question about the training setup."
             },
             {
               "heading": "From 2.18 RP4: Transfer Learning",
@@ -22156,26 +22420,26 @@
               "level": 3
             },
             {
-              "p": "**Swin is a CNN's skeleton with attention for muscle.** Windows give locality, shifting the windows lets information leak across boundaries the way stacked convolutions do, and merging patches gives the resolution pyramid that detection heads need. It is the convolutional prior, reimposed on a transformer, because that prior turned out to be right for dense prediction."
+              "p": "Swin restricts self-attention to $M\\times M$ windows, reducing attention cost from $O((HW)^2d)$ to $O(HW\\,M^2d)$ for fixed window size. Alternating regular and shifted window partitions creates edges between tokens that were in different windows in the preceding block. Patch merging halves each spatial dimension while increasing channels, producing a feature pyramid suitable for dense prediction heads."
             },
             {
-              "p": "**The shift is what stops it being 64 separate models.** Fixed windows mean a patch in the top-left never influences one in the bottom-right, no matter how deep the stack. Offsetting the grid by half a window every other layer puts yesterday's boundary at today's centre, so information crosses — and after a few pairs of layers the whole image is connected, exactly as a stack of $3\\times3$ convolutions connects it."
+              "p": "With a fixed partition, attention defines disconnected components: stacking any number of blocks preserves those components. A shifted partition overlaps the previous components, so two consecutive blocks enlarge each token's reachable set. Global connectivity still requires enough alternating blocks and depends on image size, window size, and stage-wise patch merging; it does not arise after a universal fixed number of layers."
             },
             {
-              "p": "**ConvNeXt is a controlled experiment that everyone should have run first.** The transformer papers compared new architectures trained with new recipes against old architectures trained with old recipes. ConvNeXt held the recipe fixed and found most of the gap disappeared. That is not an argument for convolutions; it is an argument for controlling your variables, and it is why \"architecture X beats Y\" claims in vision deserve scepticism unless the training setup is matched."
+              "p": "ConvNeXt modernized a convolutional baseline through a sequence of measured changes, including patchify-style stems, depthwise convolutions, inverted bottlenecks, LayerNorm, GELU, and updated training. Its ablations show that architecture comparisons are confounded when optimization, augmentation, regularization, and compute budgets differ. The results support matched comparisons; they do not isolate a single universal cause for the remaining performance differences."
             },
             {
-              "p": "**Compound scaling is about not wasting the dimension you increased.** Make a network deeper without widening it and the extra layers have too few channels to represent what the depth is composing. Raise the resolution without adding depth and the receptive field no longer spans the image, so the extra pixels are never integrated. Every dimension has a ceiling set by the others, which is why the exponents come as a triple rather than one at a time."
+              "p": "EfficientNet parameterizes depth, width, and resolution as $d=\\alpha^\\phi$, $w=\\beta^\\phi$, and $r=\\gamma^\\phi$. Convolutional FLOPs scale approximately as $d w^2 r^2$, so doubling the budget per unit $\\phi$ gives the constraint $\\alpha\\beta^2\\gamma^2\\approx2$. The exponents were selected empirically on a baseline model. Compound scaling is therefore a compute allocation rule supported by those experiments, not a theorem that every architecture must scale in those proportions."
             },
             {
               "heading": "From 2.18 RP4: Transfer Learning",
               "level": 3
             },
             {
-              "p": "**Transfer learning works because the first layers of every vision model look the same.** Whatever the task, the first thing you need is edge detectors, and edge detectors trained on a million photographs are better than ones trained on your two thousand. The last layers, by contrast, are specifically about the source task's classes and should be replaced. Everything in between is a judgement call, which is what the freeze-versus-fine-tune decision is."
+              "p": "Transfer helps when source training produces features that reduce the target sample complexity. Early convolutional filters often transfer across natural-image tasks because local statistics overlap, while later features are more source-specific; this empirical pattern weakens under domain shift or different input modalities. Replacing the source head is required when target outputs differ. Whether to freeze or fine-tune the backbone should be selected using target validation data and the available sample size."
             },
             {
-              "p": "**Discriminative learning rates are about who is already right.** The head is random and knows nothing, so it needs big steps. Layer 1 has spent a million images learning what an edge is, and a big step there is vandalism. A geometric decay from head to input encodes exactly that ordering of confidence."
+              "p": "Discriminative learning rates use larger steps for newly initialized parameters and smaller steps for pretrained layers. This limits early displacement of reusable features while the new head is poorly conditioned. A geometric layerwise schedule is a tunable prior rather than a calibrated measure of layer quality; uniform rates, gradual unfreezing, and full fine-tuning remain valid baselines."
             },
             {
               "p": "**LoRA's bet is that adaptation is small.** The pretrained weight matrix is full rank and encodes a great deal. But the *difference* between \"answer questions in general\" and \"answer questions about this codebase\" plausibly lives in a few directions, and if so a rank-8 update captures it. That the bet pays off across so many tasks is an empirical fact about fine-tuning, not a theorem — and it fails when the target task genuinely requires new capabilities rather than a redirection of existing ones."
@@ -22739,7 +23003,7 @@
               "level": 3
             },
             {
-              "p": "Convolutions assume locality and translation equivariance. Recurrent networks assume sequential processing. Attention assumes neither: every position can read from every other position directly, and the network learns which connections matter from the data. The inductive bias is almost empty, which is why transformers need more data than CNNs on small problems and why they win on large ones. The mechanism itself is a soft dictionary lookup. Each position emits a **query** describing what it wants, every position offers a **key** describing what it has and a **value** carrying its content, and the output is a weighted average of values with weights given by query–key similarity. That is the entire idea. Everything else in this module is engineering around that one operation, and each piece exists because something specific breaks without it: the scaling factor keeps the softmax's gradient alive, the heads let several relations be tracked at once, and the mask has to be applied before the softmax rather than after or the output silently shrinks. The block that these are assembled into is [2.14](/module/?id=transformer-fundamentals)."
+              "p": "Convolutions assume locality and translation equivariance. Recurrent networks assume sequential processing. Attention assumes neither: every position can read from every other position directly, and the network learns which connections matter from the data. The inductive bias is almost empty, which is why transformers need more data than CNNs on small problems and why they win on large ones. For each position, learned query–key dot products define logits over source positions; a row-wise softmax normalizes those logits, and the resulting weights average learned value vectors. Query, key, and value projections are separate because the comparison coordinates and returned content are independently parameterized. Everything else in this module is engineering around that one operation, and each piece exists because something specific breaks without it: the scaling factor keeps the softmax's gradient alive, the heads let several relations be tracked at once, and the mask has to be applied before the softmax rather than after or the output silently shrinks. The block that these are assembled into is [2.14](/module/?id=transformer-fundamentals)."
             },
             {
               "heading": "From 2.14 TF2: The Transformer Block",
@@ -22775,7 +23039,7 @@
               "level": 3
             },
             {
-              "heading": "1. Attention as soft lookup",
+              "heading": "1. Scaled dot-product attention",
               "level": 3
             },
             {
@@ -23090,26 +23354,26 @@
               "level": 3
             },
             {
-              "p": "**Attention is a soft dictionary.** A hard lookup asks \"which key equals my query?\" and returns one value. Attention asks \"how much does each key resemble my query?\", turns those similarities into weights that sum to one, and returns the corresponding blend. Softness is what makes it differentiable, and differentiability is what lets the network *learn* what to look for rather than being told."
+              "p": "For one query $q$, scaled dot-product attention forms logits $s_j=q^\\top k_j/\\sqrt{d_k}$, weights $a_j=\\exp(s_j)/\\sum_r\\exp(s_r)$, and output $o=\\sum_j a_jv_j$. The query and keys determine a normalized distribution over positions; the values determine the vectors being averaged. Since $q$, $k_j$, and $v_j$ are learned projections of hidden states, training changes both the comparison space and the information returned."
             },
             {
-              "p": "**The $\\sqrt{d_k}$ exists to keep the softmax awake.** Add up 64 products of unit-variance numbers and you get something with standard deviation 8, so typical logit gaps are in the tens. Softmax over gaps that large is a hard argmax, and a hard argmax has zero gradient everywhere — the model can no longer learn which position to attend to, because nothing tells it that a different choice would have been better. Dividing by $\\sqrt{d_k}$ puts the logits back in the range where the softmax still has an opinion that can be nudged."
+              "p": "Assume the coordinates of $q$ and $k$ are independent across dimensions, have mean zero, variance one, and finite second moments. Then $\\operatorname{Var}(q^\\top k)=\\sum_{i=1}^{d_k}\\operatorname{Var}(q_ik_i)=d_k$. Division by $\\sqrt{d_k}$ makes the logit variance order one at initialization. Without scaling, typical logit differences grow as $\\sqrt{d_k}$; when one softmax probability approaches one, its Jacobian entries $\\partial a_i/\\partial s_j=a_i(\\delta_{ij}-a_j)$ approach zero. The argument is an initialization calculation, since learned queries and keys need not remain independent or unit variance."
             },
             {
-              "p": "**Heads are parallel questions.** One softmax gives one distribution, so one head can follow one relation at a time. But a word in a sentence stands in several relations at once — it is the object of a verb, it refers to an earlier noun, it opens a clause. Eight heads ask eight questions in parallel and concatenate the answers, and because each head is $1/8$ as wide, the whole thing costs the same as one head at full width."
+              "p": "Head $h$ computes its own $Q_h=XW_h^Q$, $K_h=XW_h^K$, and $V_h=XW_h^V$, then the concatenated outputs are mixed by $W^O$. Separate projections permit different attention matrices and value subspaces, but the objective does not guarantee that heads learn distinct linguistic relations. With $H d_h=d_{model}$, the four projection matrices still total about $4d_{model}^2$ parameters; attention-score computation remains $O(n^2d_{model})$, aside from implementation constants."
             },
             {
-              "p": "**The mask is part of the normalization, not a post-process.** Softmax divides by whatever it was given. Remove terms afterwards and you have divided by too much; remove them before and the survivors share the whole probability mass. The distinction sounds pedantic and produces a 40% error in the first output token, as the worked example shows."
+              "p": "A mask specifies the support of the categorical distribution before normalization. Setting forbidden logits to $-\\infty$ gives them zero exponential weight and makes the allowed probabilities sum to one. Multiplying already-normalized weights by zero instead leaves total mass below one unless the row is renormalized, which changes the scale of the output and its gradients."
             },
             {
               "heading": "From 2.14 TF2: The Transformer Block",
               "level": 3
             },
             {
-              "p": "**Attention averages; the FFN thinks.** An attention output is a convex combination of value vectors, so it lives inside their convex hull — it can *select* and *blend* but never produce something genuinely new. The feed-forward layer, applied to each position separately, is where nonlinear transformation happens. Alternating them is the pattern: gather from elsewhere, then process locally, repeat."
+              "p": "For fixed value vectors, each attention head returns a convex combination of their rows. The output projection can then form arbitrary linear combinations across heads, so the full multi-head output is not confined to the convex hull of the original token representations. The positionwise FFN $W_2\\phi(W_1x+b_1)+b_2$ adds a learned nonlinear map over feature coordinates. Attention couples positions; the FFN transforms each position independently with shared parameters."
             },
             {
-              "p": "**Position has to be added because attention throws it away.** Permute the input rows and the output rows permute identically — the mechanism has no notion of order at all. A bag of words with no order is a strange thing to model language with, so position is injected, either into the embeddings (sinusoidal, learned) or into the attention itself (RoPE, ALiBi). The second is now preferred because it encodes *relative* position, which is what the algebra actually needs, and it extrapolates better."
+              "p": "Without position-dependent terms, self-attention is permutation equivariant. For permutation matrix $P$, $Q,K,V$ become $PQ,PK,PV$; row-wise softmax satisfies $\\operatorname{softmax}(PAP^\\top)=P\\operatorname{softmax}(A)P^\\top$, hence $\\operatorname{Attn}(PX)=P\\operatorname{Attn}(X)$. Positional embeddings or position-dependent modifications to the logits break this symmetry. Relative methods can support length extrapolation, but extrapolation quality depends on the method and training regime rather than following automatically from relativity."
             },
             {
               "p": "**The residual stream is a bus, and pre-norm keeps it clean.** Think of $x$ as a shared channel that every layer reads from and writes to, adding its contribution. Pre-norm normalizes only what each layer *reads*, leaving the bus itself untouched, so a gradient can travel from the loss to layer 1 without being rescaled ninety-nine times on the way. Post-norm rescales the bus at every stop, and ninety-nine small rescalings compound into a large one."
@@ -24012,19 +24276,19 @@
               "level": 3
             },
             {
-              "p": "**The residual stream is a shared bus.** Every block reads from it, computes something, and adds the result back. Nothing overwrites; everything accumulates. Pre-norm keeps that bus clean by normalizing only what goes *into* each block, so a gradient travelling backwards has an unobstructed lane all the way to layer 1. Post-norm puts a normalizer on the bus itself, and 24 of those in a row is enough to distort the signal — hence warmup, and hence the switch."
+              "p": "For a pre-norm residual block $x_{\\ell+1}=x_\\ell+F_\\ell(N(x_\\ell))$, the Jacobian is $I+J_{F_\\ell}J_N$. The identity term provides a path through the product of layer Jacobians that does not pass through normalization. A post-norm block $x_{\\ell+1}=N(x_\\ell+F_\\ell(x_\\ell))$ instead left-multiplies every layer Jacobian by $J_N$. This difference helps explain the greater depth stability of pre-norm parameterizations, although initialization and residual scaling also affect the comparison."
             },
             {
-              "p": "**RMSNorm is LayerNorm with the useless half removed.** LayerNorm centres and rescales. Someone checked which part was doing the work, and it was the rescaling. So drop the centring, drop the bias, keep the scale. It is not a clever idea; it is the result of asking whether every part of an inherited component is earning its place."
+              "p": "LayerNorm maps $x$ to $\\gamma\\odot(x-\\bar x)/\\sqrt{d^{-1}\\sum_i(x_i-\\bar x)^2+\\epsilon}+\\beta$. RMSNorm uses $\\gamma\\odot x/\\sqrt{d^{-1}\\sum_ix_i^2+\\epsilon}$ and therefore removes invariance to adding a constant across coordinates while retaining invariance to positive rescaling. It saves the mean computation and often works comparably in transformers; this empirical result does not make centring generally useless."
             },
             {
-              "p": "**A gated FFN lets the network decide what to let through.** A plain FFN applies the same nonlinearity to everything. A gated one computes two things from the same input and multiplies them, so one can act as a valve on the other, opening for some features and closing for others depending on the input. The LSTM's gates work exactly this way, and it is one of the few ideas from the recurrent era that survived intact."
+              "p": "A gated FFN such as SwiGLU computes $W_o[\\operatorname{SiLU}(W_gx)\\odot(W_vx)]$. The elementwise product introduces multiplicative interactions between two learned projections. Parameter comparisons must account for both input projections: gated models commonly reduce the hidden width so their total parameter count matches a conventional two-matrix FFN."
             },
             {
-              "p": "**$6ND$ is worth memorizing.** Each parameter does one multiply-add per token, which is 2 FLOPs; the backward pass costs about twice the forward; so six FLOPs per parameter per token. That single number lets you estimate training cost, compare against Chinchilla's $D \\approx 20N$, and sanity-check any claim about compute budgets — and it holds across essentially every dense transformer."
+              "p": "The estimate $6ND$ counts roughly two floating-point operations per parameter-token in the forward pass and about twice that work in the backward pass, for $N$ parameters and $D$ training tokens. It is a dense-matrix approximation. Embedding lookup, attention's sequence-length-dependent terms, recomputation, sparsity, optimizer updates, and hardware utilization are omitted, so the estimate is useful for order-of-magnitude accounting rather than exact runtime prediction."
             },
             {
-              "p": "**Two-thirds of a transformer is the FFN.** Attention gets the attention, but at $4d^2$ against the FFN's $8d^2$ per layer, the feed-forward blocks hold twice as many parameters. This is where mixture-of-experts targets, where most quantization effort goes, and where interpretability work locates factual knowledge. If you are trying to make a model smaller, the FFN is where the mass is."
+              "p": "With model width $d$ and conventional FFN width $4d$, the attention projections contain about $4d^2$ weights and the FFN contains $2d(4d)=8d^2$, excluding biases and norms. The FFN therefore contributes two-thirds of these block weights under this particular width ratio. Gated FFNs, grouped-query attention, embeddings, and tied output heads change the fraction, so it should be recomputed for the architecture being discussed."
             },
             {
               "heading": "From 3.6 NL6: Pretraining Objectives",
@@ -24500,7 +24764,7 @@
               "level": 3
             },
             {
-              "p": "The organizing idea of modern NLP is the **language model**: a distribution over sequences, $p(w_1,\\dots,w_n)$. It looks like a narrow objective — predict the next token — and it turns out to subsume most of the field, because a model that can complete text can be prompted into translating, summarizing, and answering. Measuring one is straightforward and easy to misreport. Perplexity is the exponentiated cross-entropy, readable as an effective branching factor: perplexity 20 means the model is as uncertain as if it were choosing uniformly among 20 options at each step. It is also incomparable across tokenizers, which is why careful papers report bits per byte instead. Turning a distribution back into text is where the surprises are. The most probable sequence under a well-trained language model is bland, repetitive, and unlike anything a human would write — because human text carries a roughly constant rate of surprise and is therefore never the argmax. That single fact is why nucleus sampling exists, why beam search is right for translation and wrong for stories, and why decoding choices change output quality more than most people expect."
+              "p": "The organizing idea of modern NLP is the **language model**: a distribution over sequences, $p(w_1,\\dots,w_n)$. It looks like a narrow objective — predict the next token — and it turns out to subsume most of the field, because a model that can complete text can be prompted into translating, summarizing, and answering. Measuring one is straightforward and easy to misreport. Perplexity is the exponentiated cross-entropy, readable as an effective branching factor: perplexity 20 means the model is as uncertain as if it were choosing uniformly among 20 options at each step. It is also incomparable across tokenizers, which is why careful papers report bits per byte instead. Decoding converts the conditional distribution into a sequence under a task-dependent objective. Approximate MAP methods such as beam search can work well for constrained generation, while open-ended generation often uses sampling because likelihood, calibration, and human preference do not coincide. No theorem says human text is never a maximum-probability sequence; the practical issue is the mismatch between the model distribution, the decoding rule, and the evaluation criterion."
             },
             {
               "heading": "From 3.9 TF3: Transformer Architecture Families",
@@ -24974,26 +25238,26 @@
               "level": 3
             },
             {
-              "p": "**Perplexity is \"how many coins is the model flipping?\"** A perplexity of 2 means the model is about as uncertain as a fair coin at each token. A perplexity of 20 means a fair 20-sided die. That framing also makes the tokenizer dependence obvious: predicting the next *character* is a 26-way problem and predicting the next *word* is a 50,000-way one, so the numbers are not on the same scale and comparing them is meaningless."
+              "p": "For tokens $x_{1:T}$, per-token negative log-likelihood is $L=-T^{-1}\\sum_t\\log p(x_t\\mid x_{<t})$ and perplexity is $e^L$. If every conditional target probability equals $1/k$, then perplexity is $k$; otherwise it is the exponential of an average log loss and need not correspond to a literal number of equally likely choices. Because changing tokenization changes both $T$ and the prediction events, perplexities are comparable only under the same tokenization. Bits per byte supplies a common normalization."
             },
             {
-              "p": "**Smoothing exists because most of language is unseen.** Even with a billion words of text, most trigrams you will encounter tomorrow did not occur. An unsmoothed model assigns them probability zero, which is not merely inaccurate — it makes the whole sentence impossible and the perplexity infinite. Smoothing is the admission that \"I have never seen this\" is different from \"this cannot happen.\" Neural models solve the same problem more gracefully by using embeddings, so similar contexts share evidence."
+              "p": "The maximum-likelihood $n$-gram estimate assigns zero probability whenever the relevant count is zero. Since sequence probability is a product of conditional probabilities, one unseen $n$-gram makes the sequence probability zero and its log loss infinite. Smoothing reallocates probability mass from observed events to unseen ones while preserving normalization. Neural language models share statistical strength through parameterized representations, although they can still assign extremely small probabilities and require held-out evaluation."
             },
             {
-              "p": "**The most likely text is not the best text.** This is the surprising fact about decoding. Beam search finds high-probability sequences, and high-probability sequences are boring — the safe, generic, repetitive ones. Human writing carries a roughly steady rate of surprise, so it is *never* the argmax. Nucleus sampling works because it removes only the genuinely implausible tail while leaving the model free to be interesting within the plausible region."
+              "p": "Maximum-probability decoding and sampling solve different objectives. Beam search approximates $\\arg\\max_y p(y\\mid x)$ and is appropriate when probability concentration and sequence-level scoring align with the task. Open-ended generation often suffers from model miscalibration, local repetition, and a mismatch between likelihood and human preference, so the MAP sequence can be undesirable; it is not mathematically true that human text is never an argmax. Nucleus sampling renormalizes the smallest token set whose cumulative probability exceeds $p$, trading deterministic optimization for controlled diversity."
             },
             {
-              "p": "**Top-$p$ beats top-$k$ because confidence varies.** After \"the capital of France is\", one token is right and a fixed $k=50$ lets in 49 wrong ones. After \"she opened the door and saw a\", hundreds of continuations are reasonable, and $k=50$ is a straitjacket. Top-$p$ asks \"how many options do I need to cover 90% of the belief?\", which is a small number when the model is sure and a large one when it is not."
+              "p": "Top-$k$ always retains $k$ tokens, whereas top-$p$ retains a variable number determined by the distribution's concentration. This adaptivity is useful for open-ended generation, but it does not establish uniform superiority: the preferred decoder depends on calibration, task loss, repetition controls, and latency constraints. Both methods truncate probability mass and then renormalize, so both alter the model distribution."
             },
             {
               "heading": "From 3.9 TF3: Transformer Architecture Families",
               "level": 3
             },
             {
-              "p": "**The residual stream is a shared bus.** Every block reads from it, computes something, and adds the result back. Nothing overwrites; everything accumulates. Pre-norm keeps that bus clean by normalizing only what goes *into* each block, so a gradient travelling backwards has an unobstructed lane all the way to layer 1. Post-norm puts a normalizer on the bus itself, and 24 of those in a row is enough to distort the signal — hence warmup, and hence the switch."
+              "p": "For pre-norm $x_{\\ell+1}=x_\\ell+F_\\ell(N(x_\\ell))$, differentiation gives $\\partial x_{\\ell+1}/\\partial x_\\ell=I+J_{F_\\ell}J_N$. Post-norm gives $J_N(I+J_{F_\\ell})$. The former preserves an explicit identity contribution at each layer; the latter places normalization inside every gradient factor. This supports the observed depth stability of pre-norm models, with residual scaling and initialization remaining part of the analysis."
             },
             {
-              "p": "**RMSNorm is LayerNorm with the useless half removed.** LayerNorm centres and rescales. Someone checked which part was doing the work, and it was the rescaling. So drop the centring, drop the bias, keep the scale. It is not a clever idea; it is the result of asking whether every part of an inherited component is earning its place."
+              "p": "RMSNorm divides by $\\sqrt{d^{-1}\\sum_i x_i^2+\\epsilon}$ and applies a learned coordinatewise scale. Unlike LayerNorm, it does not subtract the coordinate mean, so it lacks shift invariance but requires less computation. Comparable empirical performance in many transformers justifies its use there; it does not imply that centring is universally redundant."
             },
             {
               "p": "**A gated FFN lets the network decide what to let through.** A plain FFN applies the same nonlinearity to everything. A gated one computes two things from the same input and multiplies them, so one can act as a valve on the other, opening for some features and closing for others depending on the input. The LSTM's gates work exactly this way, and it is one of the few ideas from the recurrent era that survived intact."
@@ -25932,26 +26196,26 @@
               "level": 3
             },
             {
-              "p": "**Attention was invented to fix a bottleneck, and then ate the model.** Compressing a whole sentence into one vector loses information, so Bahdanau let the decoder look back at every encoder state and weight them. The recurrence was still there, doing the sequential work. Then someone asked what would happen if you removed the recurrence and kept only the attention — and that is the transformer."
+              "p": "A fixed-context encoder-decoder conditions every target distribution $p(y_t\\mid y_{<t},x)$ on the same vector $c$. Bahdanau attention replaces it with $c_t=\\sum_i\\alpha_{ti}h_i$, where $\\alpha_{ti}$ is normalized from a learned score of decoder state $s_{t-1}$ and encoder state $h_i$. The source-dependent path to each prediction no longer has to pass through one terminal encoder state. Transformers extend this idea by using attention for the encoder and decoder state updates as well."
             },
             {
-              "p": "**The context vector is a fresh summary written for each output word.** A fixed encoding has to serve every decoding step equally, so it must compress everything. An attended context is computed anew at each step and only has to be right for *this* word — so when the decoder is producing the French verb, it can concentrate on the English verb and ignore the rest. Specialization replaces compression."
+              "p": "Because $\\alpha_{ti}$ depends on the current decoder state, different target positions can select different linear combinations of encoder states. The context $c_t$ remains a convex combination and may combine several source positions; attention weights are therefore useful alignment variables but are not guaranteed to be a unique causal explanation of the output."
             },
             {
-              "p": "**Teacher forcing is training with a safety net that inference removes.** During training the decoder never sees its own mistakes, because every prefix is the correct one. Then at inference it must walk the same path with no net, and its first mistake puts it somewhere it has never been. That gap is the whole of exposure bias, and it explains why generation quality is so much more fragile than the training loss suggests."
+              "p": "Teacher forcing minimizes $-\\sum_t\\log p_\\theta(y_t\\mid y_{<t},x)$ under prefixes drawn from the data. At generation time, prefixes are sampled or decoded from $p_\\theta$, so earlier errors alter the later conditioning distribution. This train-generation distribution shift is called exposure bias. It is one contributor to sequence errors, alongside model misspecification and decoding choices; scheduled sampling changes the prefix distribution but introduces its own objective inconsistency."
             },
             {
               "heading": "From 3.9 TF3: Transformer Architecture Families",
               "level": 3
             },
             {
-              "p": "**The residual stream is a shared bus.** Every block reads from it, computes something, and adds the result back. Nothing overwrites; everything accumulates. Pre-norm keeps that bus clean by normalizing only what goes *into* each block, so a gradient travelling backwards has an unobstructed lane all the way to layer 1. Post-norm puts a normalizer on the bus itself, and 24 of those in a row is enough to distort the signal — hence warmup, and hence the switch."
+              "p": "For pre-norm $x_{\\ell+1}=x_\\ell+F_\\ell(N(x_\\ell))$, the layer Jacobian contains an identity term: $I+J_{F_\\ell}J_N$. In post-norm, $x_{\\ell+1}=N(x_\\ell+F_\\ell(x_\\ell))$, so the Jacobian is $J_N(I+J_{F_\\ell})$. This algebra gives pre-norm a direct gradient path, while actual training stability also depends on initialization and residual scaling."
             },
             {
-              "p": "**RMSNorm is LayerNorm with the useless half removed.** LayerNorm centres and rescales. Someone checked which part was doing the work, and it was the rescaling. So drop the centring, drop the bias, keep the scale. It is not a clever idea; it is the result of asking whether every part of an inherited component is earning its place."
+              "p": "RMSNorm rescales by the root mean square without subtracting the coordinate mean. It retains scale invariance and loses LayerNorm's shift invariance. Its use is supported by transformer experiments and lower computation, not by a general proof that centring contributes nothing."
             },
             {
-              "p": "**A gated FFN lets the network decide what to let through.** A plain FFN applies the same nonlinearity to everything. A gated one computes two things from the same input and multiplies them, so one can act as a valve on the other, opening for some features and closing for others depending on the input. The LSTM's gates work exactly this way, and it is one of the few ideas from the recurrent era that survived intact."
+              "p": "A gated FFN computes two learned projections and multiplies them elementwise, for example $W_o[\\operatorname{SiLU}(W_gx)\\odot W_vx]$. This introduces multiplicative feature interactions. Width must be adjusted when comparing it with a conventional FFN because the gated form has an additional input projection."
             },
             {
               "p": "**$6ND$ is worth memorizing.** Each parameter does one multiply-add per token, which is 2 FLOPs; the backward pass costs about twice the forward; so six FLOPs per parameter per token. That single number lets you estimate training cost, compare against Chinchilla's $D \\approx 20N$, and sanity-check any claim about compute budgets — and it holds across essentially every dense transformer."
@@ -26421,7 +26685,7 @@
               "level": 3
             },
             {
-              "p": "Reconstruction-based objectives ask a model to rebuild its input, which forces it to spend capacity on details — exact pixel values, exact wording — that carry little meaning. Contrastive learning asks a different question: given two views of the same thing and a pile of other things, which pairs go together? Answering that requires representing whatever is shared between the two views and not shared with anything else, which is exactly the content. And because the views are generated by augmentation, *you* choose what counts as the same thing. Crop and recolour an image and you have declared that position and colour are irrelevant; the model will duly discard them. The mechanics are a softmax over similarities, which is ordinary cross-entropy in disguise, with two knobs that matter enormously: the number of negatives, which sets how hard the discrimination is, and the temperature, which decides whether the gradient goes to the single hardest negative or spreads across all of them. The methods that avoid negatives entirely are [2.21](/module/?id=contrastive-learning)."
+              "p": "Reconstruction-based objectives ask a model to rebuild its input, which forces it to spend capacity on details — exact pixel values, exact wording — that carry little meaning. Contrastive learning asks a different question: given two views of the same thing and a pile of other things, which pairs go together? Answering that requires representing whatever is shared between the two views and not shared with anything else, which is exactly the content. And because the views are generated by augmentation, *you* choose what counts as the same thing. Crop and recolour an image and you have declared that position and colour are irrelevant; the model will duly discard them. InfoNCE is cross-entropy over one positive index and a comparison set, with logits given by normalized similarities divided by temperature. The number and sampling distribution of negatives determine the comparison problem; temperature changes both the softmax concentration and the gradient scale. Methods without explicit negatives are covered in [2.21](/module/?id=contrastive-learning)."
             },
             {
               "heading": "From 2.21 RP7: Non-Contrastive Methods",
@@ -26939,26 +27203,26 @@
               "level": 3
             },
             {
-              "p": "**Contrastive learning is a matching game.** Show the model two crops of the same photograph mixed into a pile of crops from other photographs, and ask which one is its partner. To win consistently it must represent what the picture is *of*, because that is the only property shared by two different crops of the same scene and not by crops of other scenes. Colour, position, and scale all differ between the crops, so they are useless for matching and get discarded — which is precisely the invariance you asked for by choosing those augmentations."
+              "p": "For anchor $z_i$, positive $z_{i^+}$, and comparison set $A(i)$, InfoNCE is $-\\log\\{\\exp(s_{i,i^+}/\\tau)/\\sum_{a\\in A(i)}\\exp(s_{i,a}/\\tau)\\}$. The augmentation distribution determines which changes appear within positive pairs, so minimizing the expected loss encourages invariance to those changes only when enough information remains to identify the positive. It does not guarantee semantic content: augmentation artifacts, instance-specific cues, and false negatives can all satisfy or distort the objective."
             },
             {
-              "p": "**Temperature is a knob between \"beat the closest rival\" and \"beat everyone equally.\"** The softmax over similarities gives each negative a weight, and $\\tau$ controls how peaked that distribution is. Turn it down and almost all the gradient goes to the single most confusable negative — free hard-negative mining, but you will also be shoving away things that genuinely are the same class. Turn it up and every negative pushes a little, which is stable and slow."
+              "p": "Let $p_a=\\operatorname{softmax}(s_{i,a}/\\tau)$. Then $\\partial L_i/\\partial s_{i,a}=(p_a-\\mathbf1[a=i^+])/\\tau$. Lower temperature both sharpens $p_a$ toward the largest similarities and multiplies the gradient scale by $1/\\tau$. Consequently hard negatives receive a larger share of the update, while mislabeled false negatives can become disproportionately harmful. Optimizer step size and embedding normalization must be considered when attributing effects to temperature."
             },
             {
-              "p": "**More negatives help because the quiz gets harder.** Distinguishing your partner from 3 others is easy and can be done on superficial cues; distinguishing them from 32,767 others requires actually representing the content. That is the honest version of the mutual-information bound: $\\log(K+1)$ is the number of nats you could in principle certify, and a harder quiz certifies more."
+              "p": "Under the sampling assumptions used in the InfoNCE bound, $I(X;Y)\\ge\\log N-L_{NCE}$ for $N$ candidates. Increasing $N$ raises the largest mutual-information value the bound can certify and usually supplies harder comparisons. It does not ensure better representations: correlated samples violate the idealized negative distribution, false negatives increase, and optimization and memory costs change. The bound is often loose, so downstream performance should not be inferred from $\\log N-L_{NCE}$ alone."
             },
             {
-              "p": "**The projection head is a sacrificial layer.** The loss demands invariance to colour and cropping. If you applied it directly to the features you plan to use, those features would have to throw that information away — but a downstream task might need colour. So put a small MLP in between, let *it* absorb the invariance, and keep the layer below, which is still allowed to remember more. Then throw the MLP away."
+              "p": "If $h=f(x)$ and $z=g(h)$, the contrastive loss constrains $z$ directly while gradients still train both $g$ and $f$. A nonlinear projection head can map several backbone features to similar $z$ values without requiring those features to be identical in $h$. This gives the backbone room to retain information absent from the contrastive space, but retention is empirical rather than guaranteed; comparing probes on $h$ and $z$ measures the effect."
             },
             {
               "heading": "From 2.21 RP7: Non-Contrastive Methods",
               "level": 3
             },
             {
-              "p": "**Collapse is the cheat, and every method is a way to block it.** \"Output the same vector always\" wins the agreement game perfectly. Negatives block it by also requiring disagreement. BYOL blocks it without negatives, by making the target a frozen copy that the gradient cannot reach through — you are chasing a moving target that is not itself trying to be easy to catch. VICReg blocks it by simply demanding that each output dimension have nonzero variance across the batch, which a constant cannot."
+              "p": "For a pure agreement loss, $f(x)=c$ for every input is a global minimizer. Contrastive denominators penalize this because positives become indistinguishable from negatives. VICReg adds explicit variance and covariance terms, so a constant batch violates the variance constraint. BYOL and SimSiam rely on stop-gradient, predictor asymmetry, normalization, and their update dynamics; stop-gradient alone is not a proof that collapse is impossible."
             },
             {
-              "p": "**A stop-gradient changes the dynamics, not the objective.** The loss surface still has collapse as its global minimum. But gradient descent does not follow the loss surface here — it follows a modified update in which half the terms are missing, and that modified update has different fixed points. This is why arguing about BYOL from the loss alone gets you nowhere: the loss is not what the optimizer is descending."
+              "p": "Stop-gradient defines which quantities are treated as constants during each update. The resulting vector field need not be the gradient of the symmetric scalar expression obtained by removing the stop operation, so minima of that surrogate expression are insufficient to characterize training. Collapse analysis must examine the actual coupled updates for online parameters, target parameters, predictor, and normalization; different theoretical results require different assumptions about these components."
             },
             {
               "p": "**VICReg is the honest version.** Where BYOL's mechanism took a year of papers to characterize, VICReg simply writes down \"each dimension must have standard deviation at least 1\" and moves on. It is less elegant and much easier to reason about, and it makes clear what the implicit methods must somehow be achieving: a representation that varies across inputs and does not waste dimensions duplicating each other."
@@ -27869,7 +28133,7 @@
               "tex": "\\text{JSD}(p\\Vert q) = \\tfrac12D_{\\text{KL}}(p\\Vert m) + \\tfrac12D_{\\text{KL}}(q\\Vert m), \\qquad m = \\tfrac12(p+q),"
             },
             {
-              "p": "which is bounded by $\\log 2$, symmetric, finite always, and whose square root is a true metric. GANs implicitly minimize JSD. The **Wasserstein** distance is the other standard alternative, and it stays finite and informative even for distributions with disjoint support — which is why WGAN exists."
+              "p": "which is bounded by $\\log 2$, symmetric, finite for probability distributions, and whose square root is a metric. In the original minimax GAN calculation, substituting the optimal discriminator reduces the generator objective to a constant plus twice this JSD. That statement assumes the discriminator has reached its optimum; it does not describe the gradients produced by alternating finite-step training. The **Wasserstein** distance remains finite for many pairs of distributions with disjoint support and changes continuously when one support moves toward the other, motivating WGAN."
             },
             {
               "heading": "3. Why cross-entropy is the classification loss",
@@ -27902,7 +28166,7 @@
               "level": 3
             },
             {
-              "p": "The asymmetry has a clean behavioural consequence."
+              "p": "The direction determines which distribution supplies the expectation."
             },
             {
               "p": "**Forward KL, $D_{\\text{KL}}(p\\Vert q)$** — averaging over the *data*:"
@@ -27911,7 +28175,7 @@
               "tex": "\\sum_xp(x)\\log\\frac{p(x)}{q(x)}."
             },
             {
-              "p": "Wherever $p(x)>0$ and $q(x)\\approx0$, the term $\\log(p/q)\\to\\infty$. So $q$ is heavily penalized for **missing mass** and must cover every mode of $p$. Result: **mode-covering** (also called zero-avoiding). If $p$ is bimodal and $q$ is a single Gaussian, forward KL puts $q$ between the modes, covering both and placing mass where there is no data."
+              "p": "Here a point contributes in proportion to $p(x)$. If $p(x)>0$ while $q(x)=0$, the divergence is infinite. This makes omitted data support expensive, although the optimum within a restricted family still depends on that family. For example, if $p=\\tfrac12\\mathcal N(-a,s^2)+\\tfrac12\\mathcal N(a,s^2)$ and $q=\\mathcal N(m,v)$, minimizing $D_{\\text{KL}}(p\\Vert q)$ is equivalent to maximum likelihood under $q$. Moment matching gives $m=0$ and $v=a^2+s^2$, so this particular unimodal approximation spans both modes."
             },
             {
               "p": "**Reverse KL, $D_{\\text{KL}}(q\\Vert p)$** — averaging over the *model*:"
@@ -27920,7 +28184,7 @@
               "tex": "\\sum_xq(x)\\log\\frac{q(x)}{p(x)}."
             },
             {
-              "p": "Terms where $q(x)\\approx0$ contribute nothing regardless of $p$. So $q$ is penalized for putting mass where $p$ has none, but not for ignoring parts of $p$. Result: **mode-seeking** (zero-forcing): $q$ locks onto one mode and ignores the rest."
+              "p": "Here a region contributes only when $q$ assigns it mass. With the same well-separated mixture and a narrow unimodal $q$, placing $q$ between the modes incurs a large $-\\log p(x)$ cost, while centering it on either mode avoids the low-density gap. That calculation explains the common mode-selection behaviour. It is not a definition of reverse KL: with a sufficiently expressive $q$, both KL directions are minimized at $q=p$."
             },
             {
               "table": {
@@ -27941,9 +28205,9 @@
                     "spurious mass"
                   ],
                   [
-                    "Behaviour",
-                    "mode-covering",
-                    "mode-seeking"
+                    "Common restricted-family tendency",
+                    "cover separated modes",
+                    "select one separated mode"
                   ],
                   [
                     "Used in",
@@ -27951,15 +28215,15 @@
                     "variational inference, the ELBO, RLHF's KL term"
                   ],
                   [
-                    "Failure",
-                    "blurry samples, mass between modes",
-                    "mode collapse, over-confidence"
+                    "Support penalty",
+                    "infinite if $q=0$ where $p>0$",
+                    "infinite if $p=0$ where $q>0$"
                   ]
                 ]
               }
             },
             {
-              "p": "**This explains real behaviour.** Maximum-likelihood generative models (VAEs, autoregressive models) minimize forward KL and produce blurry, over-dispersed samples — they would rather cover everything than commit. Variational inference minimizes reverse KL and produces over-confident posteriors that under-estimate uncertainty. Both are the objective working as designed, not a bug."
+              "p": "These tendencies help analyze maximum-likelihood fitting and variational inference, but they do not by themselves explain blur, mode collapse, or calibration. Decoder likelihoods, model capacity, optimization, and the chosen variational family also enter those outcomes."
             },
             {
               "heading": "5. Mutual information",
@@ -28015,7 +28279,7 @@
               "p": "The Markov property gives $I(X;Z\\mid Y) = 0$, so $I(X;Y) = I(X;Z)+I(X;Y\\mid Z) \\ge I(X;Z)$ since mutual information is non-negative. $\\blacksquare$"
             },
             {
-              "p": "**What it means: post-processing cannot create information.** Every layer of a network can only lose information about the input, never gain it. A representation $z = f(x)$ satisfies $I(z;y)\\le I(x;y)$ — the features can never be more informative about the label than the raw input was."
+              "p": "For a deterministic representation $Z=f(X)$, the variables form $Y\\to X\\to Z$, hence $I(Y;Z)\\le I(Y;X)$. Equality is possible, so a layer need not lose task information. For deterministic continuous networks, quantities such as $I(X;Z)$ also require care because they can be infinite; the inequality is safest when applied to well-defined discrete variables or noisy channels."
             },
             {
               "p": "This sounds like it makes representation learning pointless, and the resolution is important: the goal is not to *preserve* information but to make it **accessible**. The raw pixels contain everything, but not in a form a linear classifier can use. A good representation discards nuisance information and reorganizes what remains so a simple model can exploit it. That is a computational statement, not an information-theoretic one — which is exactly why linear probes ([2.15](/module/?id=representation-learning-autoencoders-vaes-latent-spaces) §8) are the right evaluation."
@@ -28699,13 +28963,13 @@
               "p": "with $(x_a,y_a,w_a,h_a)$ the anchor."
             },
             {
-              "p": "Three reasons this is the right parameterization:"
+              "p": "This parameterization has three useful properties:"
             },
             {
               "olist": [
                 "**Scale invariance.** Dividing the centre offset by the anchor size means the same $t_x$ describes the same *relative* shift for a small and a large object, so one set of weights works at all scales.",
                 "**The log for size.** Widths are positive and multiplicative — halving and doubling should be equally sized errors. $\\log$ makes them symmetric ($\\log\\frac12 = -\\log2$) and lets the network output any real number without an activation constraint.",
-                "**Learning a residual.** The anchor is already a decent guess, so the network only learns a small correction, which is easier — the same argument as residual connections in [1.28](/module/?id=convolutional-neural-networks) §6."
+                "**Conditioning near a matched anchor.** Positive anchors are selected for overlap with a target, so their center and log-scale offsets are usually closer to zero than raw image coordinates. This reduces target-scale variation; it does not guarantee easier optimization when anchor matching is poor."
               ]
             },
             {
@@ -28781,7 +29045,7 @@
               }
             },
             {
-              "p": "An easy example's contribution is cut 100-fold while a hard one is barely touched, so the **relative** weight of hard examples rises by a factor of 81. Summed over $10^5$ negatives at $p_t = 0.9$, the total drops from 10,540 to 105 — now comparable to the positives instead of drowning them."
+              "p": "An easy example's loss is cut by a factor of 100 while the hard example is multiplied by $0.81$, so the hard-to-easy loss ratio increases by a factor of 81. For $10^5$ negatives all at $p_t=0.9$, their unweighted cross-entropy sums to about $10{,}536$ and the focal terms sum to about $105.4$ before applying $\\alpha_t$. Whether that is comparable to the positive contribution depends on the number and confidence of the positives; focal loss changes the ratio rather than enforcing equality."
             },
             {
               "p": "$\\alpha_t$ handles the residual class imbalance; RetinaNet uses $\\gamma=2$, $\\alpha=0.25$."
@@ -28812,7 +29076,7 @@
               "p": "which removes the sawtooth caused by each new true positive momentarily raising precision. Then AP is the sum of $(\\Delta r)\\cdot p_{\\text{interp}}$ over the recall steps (the \"all-points\" convention; older PASCAL VOC used an 11-point sample)."
             },
             {
-              "p": "**mAP** averages AP over classes. **COCO mAP** additionally averages over IoU thresholds $0.5,0.55,\\dots,0.95$, which is why COCO numbers are much lower than VOC numbers for the same detector — it demands tight localization, not merely correct identification."
+              "p": "**mAP** averages AP over classes. **COCO AP** also averages over IoU thresholds $0.50,0.55,\\dots,0.95$. It is therefore stricter than AP at IoU $0.50$ and should not be compared numerically with VOC-style AP unless the evaluation protocol is matched."
             }
           ]
         },
@@ -29294,7 +29558,7 @@
               "p": "For $224\\times224$ with $P = 16$: $N = (224/16)^2 = 196$ patches, plus a `[CLS]` token, so a sequence of 197. The patch-embedding matrix is $16^2\\cdot3 = 768$ inputs to $D$ outputs — for ViT-Base, $768\\times768 = 589{,}824$ parameters plus bias."
             },
             {
-              "p": "**The patch embedding is a convolution.** A linear projection of non-overlapping $P\\times P$ patches is exactly a `Conv2d` with kernel $P$ and stride $P$. Every implementation does it that way, which is both efficient and a useful reminder that ViT is not as un-convolutional as it sounds — it just has exactly one convolution, at the very start, with no overlap."
+              "p": "A linear projection shared across non-overlapping $P\\times P$ patches is algebraically identical to a `Conv2d` with kernel size and stride $P$. Some implementations use that operation directly; others reshape patches before the matrix multiplication. The equivalence concerns the patch projection, not the later transformer blocks."
             },
             {
               "p": "**ViT-Base:** $D = 768$, 12 layers, 12 heads, $d_{\\text{ff}} = 3072$, 86M parameters. **ViT-Large:** $D=1024$, 24 layers, 307M. **ViT-Huge:** $D=1280$, 32 layers, 632M."
@@ -29310,7 +29574,7 @@
               "p": "A CNN builds in two assumptions ([1.28](/module/?id=convolutional-neural-networks) §2): **locality** (a feature depends on a small window) and **translation equivariance** (the same detector applies everywhere). Both are true of images, and both are free — the model does not have to learn them."
             },
             {
-              "p": "A ViT has neither. Attention is permutation-equivariant, so without position embeddings it does not even know the patches form a grid; and every layer can attend globally, so nothing enforces locality. Everything a CNN knows a priori, a ViT must infer from data."
+              "p": "A plain ViT weakens both assumptions. Before positional information, self-attention is permutation-equivariant over patch tokens. Learned absolute position embeddings then distinguish locations but do not impose the translation-equivariant local operator used by a CNN. The patch projection is still shared over the grid, and augmentation can add further spatial bias, so saying that a ViT has no image prior at all would be too strong."
             },
             {
               "p": "**The empirical consequence** (from the original paper, and the reason it is worth stating precisely):"
@@ -29338,7 +29602,7 @@
               }
             },
             {
-              "p": "The crossover is around 10–100M images. Below it, the convolutional prior is worth more than the transformer's flexibility; above it, the prior becomes a constraint and the flexible model finds better features than the ones we designed."
+              "p": "Those three results do not identify a universal crossover point: model size, optimization, augmentation, pretraining labels, and compute all change the comparison. They establish the narrower claim that the original ViT recipe benefited much more from large-scale pretraining than the ResNet baselines used in that study."
             },
             {
               "p": "**Augmentation and regularization narrow the gap.** DeiT showed that a ViT trained on ImageNet-1k alone can match a CNN, given heavy augmentation (RandAugment, Mixup, CutMix), stochastic depth, and distillation from a convolutional teacher. That does not contradict the scaling result — it says the missing prior can be supplied by data augmentation instead of by data volume, which is the same information arriving by a different route."
@@ -29391,7 +29655,7 @@
             },
             {
               "list": [
-                "**Registers.** Trained ViTs develop high-norm artefact tokens in uninformative background patches, which corrupt attention maps. Adding a few extra learnable tokens that carry no output gives the model somewhere to put that state, and the artefacts disappear — the same phenomenon as the attention sinks of [3.14](/module/?id=efficient-attention-long-context).",
+                "**Registers.** Some trained ViTs develop high-norm patch representations at low-information locations. Extra learned register tokens can absorb internal computation without being tied to image patches, improving feature and attention-map behaviour in the settings studied. This is an empirical architectural result, not proof that every high-norm patch is an artefact.",
                 "**Better patch embeddings.** A small convolutional stem instead of a single strided convolution improves stability and early-training behaviour measurably.",
                 "**Scaling refinements.** QK-normalization, sandwich norms, and other stability measures matter enormously past ViT-Huge, where plain pre-norm training becomes unreliable."
               ]
@@ -29852,10 +30116,10 @@
               "level": 3
             },
             {
-              "p": "**WordPiece** (BERT) merges the pair maximizing the likelihood of the training data rather than raw frequency, i.e. it maximizes $\\frac{P(xy)}{P(x)P(y)}$ — the same pointwise mutual information that appears in [2.17](/module/?id=natural-language-processing-tokenization-embeddings). It prefers pairs that co-occur more than chance rather than pairs that are merely common, so \"th\" (frequent but not surprising) loses to a rarer but tighter pairing."
+              "p": "**WordPiece** is a family of likelihood-motivated subword procedures rather than one fully specified public algorithm. A commonly taught reconstruction scores a candidate merge by $f(xy)/(f(x)f(y))$, which is proportional to a PMI-like association score after normalization. BERT's released vocabulary was produced by an internal WordPiece implementation, so the ratio should be treated as an explanatory approximation, not its exact published training rule."
             },
             {
-              "p": "**SentencePiece** treats the input as a raw byte stream including spaces (marking them `▁`), so it needs no pretokenizer and works on languages without whitespace — Chinese, Japanese, Thai. It also supports a **unigram** model, which starts from a large vocabulary and prunes it by likelihood, and which can produce several segmentations of the same string with probabilities. That enables **subword regularization**: sample a different segmentation each epoch as a form of augmentation."
+              "p": "**SentencePiece** trains directly from raw text after configurable Unicode normalization and treats whitespace as an ordinary symbol, conventionally displayed as `▁`; it does not require a language-specific whitespace pretokenizer. Its base symbols are normally Unicode characters, with an optional byte-fallback mechanism, so calling the default input a byte stream is inaccurate. SentencePiece supports BPE and a **unigram** language-model tokenizer; the latter assigns probabilities to segmentations and permits subword regularization by sampling one during training."
             },
             {
               "p": "**Byte-level BPE** (GPT-2 onward) starts from the 256 bytes, so *every* string is encodable with no `<UNK>` possible at all, including emoji, code, and arbitrary binary. The cost is that non-Latin scripts, whose characters are multiple bytes in UTF-8, start at a disadvantage before any merging happens."
@@ -29917,7 +30181,7 @@
               "tex": "\\max\\ \\sum_{t}\\sum_{-c\\le j\\le c,\\,j\\ne0}\\log p(w_{t+j}\\mid w_t),\n\\qquad\np(o\\mid c) = \\frac{\\exp(u_o^\\top v_c)}{\\sum_{w\\in V}\\exp(u_w^\\top v_c)}."
             },
             {
-              "p": "Each word gets **two** vectors: $v_w$ when it is the centre and $u_w$ when it is the context. Keeping them separate matters — a word rarely appears in its own context window, so tying them would force $v_w^\\top v_w$ to be small, which is the opposite of what a self-similarity should be. The centre vectors are what you keep as the embedding."
+              "p": "Each word gets two parameter vectors: $v_w$ as a centre and $u_w$ as a context. Keeping them separate permits an asymmetric centre-to-context score matrix and gives the factorization two independent factors. Downstream implementations may use the input vectors, output vectors, or their sum; there is no theorem requiring only the centre vectors to be retained."
             },
             {
               "p": "The denominator sums over the whole vocabulary — $10^5$ to $10^6$ terms per training example, which is prohibitive."
@@ -30599,7 +30863,7 @@
               "level": 3
             },
             {
-              "p": "A recurrent network is the most direct thing you can build for sequences: maintain a hidden state, update it with each new input, and use it to predict. The same weights apply at every step, so one parameter set handles any length — the temporal analogue of a convolution's translation sharing. That elegance comes with a defect that took twenty years to fix properly. Training requires unrolling the recurrence into a network as deep as the sequence is long, and the gradient across that depth is a product of $T$ Jacobians. A product of matrices either shrinks exponentially or grows exponentially, and only a knife-edge that gradient descent will not stay on avoids both. The consequences are asymmetric in a way worth understanding. Exploding gradients are loud and fixable by clipping. Vanishing gradients are silent: training proceeds, the loss falls, and the model simply never learns anything that depends on information from more than a few dozen steps back. That asymmetry is why the fix had to be architectural, which is [3.4](/module/?id=sequence-models-transfer-learning)."
+              "p": "A recurrent network is the most direct thing you can build for sequences: maintain a hidden state, update it with each new input, and use it to predict. The same weights apply at every step, so one parameter set handles any length — the temporal analogue of a convolution's translation sharing. Training requires unrolling the recurrence through time, and a distant gradient contains a product of state Jacobians. Depending on their singular values and how their singular directions align, that product can contract, expand, or preserve particular directions. This conditional statement matters: a norm bound can prove sufficient conditions for vanishing, but a bound above one does not prove explosion. The consequences are asymmetric in a way worth understanding. Exploding gradients are loud and fixable by clipping. Vanishing gradients are silent: training proceeds, the loss falls, and the model simply never learns anything that depends on information from more than a few dozen steps back. That asymmetry is why the fix had to be architectural, which is [3.4](/module/?id=sequence-models-transfer-learning)."
             },
             {
               "heading": "From 3.4 NL4: LSTM and GRU",
@@ -30696,7 +30960,7 @@
               "tex": "\\left\\lVert\\frac{\\partial h_t}{\\partial h_k}\\right\\rVert \\le \\big(\\lVert W_{hh}\\rVert\\cdot\\gamma\\big)^{t-k},"
             },
             {
-              "p": "where $\\gamma = \\max|\\tanh'| = 1$. So if $\\lVert W_{hh}\\rVert < 1$ the product decays **exponentially** in the gap $t-k$, and if $\\lVert W_{hh}\\rVert > 1$ it grows exponentially. Only the knife-edge $\\lVert W_{hh}\\rVert = 1$ is stable, and gradient descent will not stay there."
+              "p": "where $\\gamma=\\max|\\tanh'|=1$. Therefore $\\lVert W_{hh}\\rVert<1$ is sufficient for this upper bound to decay exponentially. If $\\lVert W_{hh}\\rVert>1$, the bound grows but the realized gradient need not: saturated activations may still contract it, and expanding singular directions may fail to align across steps. Explosion requires persistent expansion in the actual Jacobian product."
             },
             {
               "p": "Concretely: with $\\lVert W_{hh}\\rVert = 0.9$ and a 100-step gap, the factor is $0.9^{100} = 2.66\\times10^{-5}$. With $1.1$, it is $1.1^{100} = 13{,}781$."
@@ -30709,7 +30973,7 @@
               "level": 3
             },
             {
-              "p": "**Exploding gradients are easy to fix**: clip the global norm ([1.27](/module/?id=neural-network-regularization-dropout-batchnorm) §6), which rescales without changing direction. The signal is intact; it is merely too large, and dividing by its norm recovers it."
+              "p": "Global-norm clipping replaces a finite gradient $g$ by $g\\min(1,c/\\lVert g\\rVert)$. It limits the update and preserves the aggregate direction when clipping occurs. It cannot recover values lost to overflow or undo domination by an unstable singular direction, so it mitigates explosion without fixing the recurrent Jacobian."
             },
             {
               "p": "**Vanishing gradients are not** — you cannot rescale a signal that has already been destroyed by underflow, because the *relative* contributions of distant steps have vanished, not just the magnitude. Multiplying the whole gradient by $10^5$ would scale up the recent contributions equally, leaving the ratio unchanged."
@@ -30787,7 +31051,7 @@
               "level": 3
             },
             {
-              "p": "$\\sigma(1) = 0.73$, so the cell defaults to remembering rather than forgetting, and gradients flow from the start of training. With $b_f = 0$ the default is $\\sigma(0) = 0.5$, and $0.5^{100} \\approx 10^{-31}$ — the LSTM would vanish just like an RNN before it had a chance to learn otherwise."
+              "p": "$\\sigma(1)\\approx0.731$, whereas $\\sigma(0)=0.5$. If the other preactivation terms are initially near zero, the direct cell path over 100 steps is scaled by about $0.731^{100}=2.5\\times10^{-14}$ or $0.5^{100}=7.9\\times10^{-31}$. A positive forget bias lengthens the initial memory timescale, though neither product is close to one."
             },
             {
               "p": "The subtlety is that this is a *bootstrapping* problem, not merely a scale problem. To learn that the gate should be open, the model needs a gradient with respect to $b_f$ from a distant loss term — and that gradient itself travels along the cell path, which is closed. A closed gate prevents the model from learning to open it. Starting it open breaks the circularity, and this one-line change was worth several points in the original papers."
@@ -31988,7 +32252,7 @@
               "p": "**Part B — why the bias initialization matters.** At $b_f = 1$, the initial gate is $\\sigma(1) = 0.7311$, giving $0.7311^{100} = 2.5\\times10^{-14}$ — still small, but the *gradient with respect to $b_f$* is now nonzero and pushes toward opening the gate further."
             },
             {
-              "p": "At $b_f = 0$, $\\sigma(0) = 0.5$ and $0.5^{100} = 7.9\\times10^{-31}$, which is smaller than float32's minimum normal value: the gradient underflows to exactly zero and the model can never learn to open the gate. The circularity is the point — the parameter that controls the gradient's path cannot be trained through a path it has closed."
+              "p": "At $b_f=0$, $0.5^{100}=7.9\\times10^{-31}$. This is still above float32's smallest normal value, about $1.18\\times10^{-38}$, so it does not necessarily underflow to zero. The problem is relative attenuation: nearby contributions can be tens of orders of magnitude larger and dominate the update."
             },
             {
               "p": "**Part C — the horizon, by gate value.** Taking the 1% threshold as in the previous module:"
@@ -32403,7 +32667,7 @@
               "p": "The architecture is useful for four reasons. First, it can use private or changing knowledge without retraining the model. Second, it can cite or expose evidence. Third, it can keep prompts smaller by selecting only relevant context. Fourth, it gives you a component to evaluate: if the right passage was not retrieved, the generator never had a fair chance."
             },
             {
-              "p": "RAG is not magic. A weak retriever gives the model irrelevant context. Bad chunking cuts the answer in half. A stale index returns outdated policy. A model may ignore the evidence and answer from prior knowledge. Good RAG work is therefore mostly systems work: organize the corpus, retrieve evidence, test failures, and only then tune prompts or models."
+              "p": "RAG has two separately measurable stages. Retrieval can fail to return evidence, and generation can fail even when the evidence is present. Chunk boundaries, index freshness, and ranking quality affect the first stage; evidence use and citation faithfulness affect the second. Evaluating them separately prevents a fluent answer from hiding a retrieval failure."
             }
           ]
         },
@@ -32462,7 +32726,13 @@
               "level": 3
             },
             {
-              "p": "**Sparse retrieval** represents text by token counts or weighted token counts. BM25 is the classic baseline. It is excellent for exact names, rare terms, symbols, and IDs."
+              "p": "**Sparse retrieval** represents text by weighted token counts. A common BM25 term contribution is"
+            },
+            {
+              "tex": "\\operatorname{IDF}(t)\\frac{f(t,d)(k_1+1)}\n{f(t,d)+k_1(1-b+b|d|/\\operatorname{avgdl})},"
+            },
+            {
+              "p": "summed over query terms. The fraction saturates repeated term frequency and normalizes document length; IDF weights rare corpus terms more heavily. This explains BM25's strength on names, symbols, and identifiers without treating it as a purely heuristic baseline."
             },
             {
               "p": "**Dense retrieval** uses learned embeddings. It is better when the query and document use different words for the same idea: \"late fee\" vs \"penalty for overdue payment\"."
@@ -32533,7 +32803,7 @@
               "p": "for $N$ chunks and dimension $d$. At millions of chunks this is expensive."
             },
             {
-              "p": "Approximate nearest-neighbor indexes trade a small amount of recall for speed. HNSW builds a graph where nearby vectors are connected; search greedily walks the graph from coarse layers to fine layers. IVF clusters vectors and searches only the nearest clusters. Product quantization compresses vectors to save memory."
+              "p": "Approximate nearest-neighbor indexes trade recall for latency and memory. HNSW builds a multilayer proximity graph and explores a bounded candidate set; its strong empirical scaling is not a worst-case $O(\\log N)$ guarantee. IVF partitions vectors into coarse cells and probes selected cells. Product quantization stores short codes and approximates distances through lookup tables. Index recall and task recall should both be measured, since an exact search can still rank the wrong evidence when the embedding geometry is poor."
             },
             {
               "p": "The key evaluation question is not \"is the index exact?\" It is \"does the answer-containing passage appear in the top k often enough?\""
@@ -32613,7 +32883,7 @@
           "title": "Intuition",
           "blocks": [
             {
-              "p": "Think of RAG as open-book answering. The model is the student; retrieval is the process of choosing which pages are open on the desk. If the wrong pages are open, even a strong student guesses. If too many pages are open, the important paragraph gets buried."
+              "p": "Evaluate retrieval against labelled evidence, then rerun generation with gold evidence supplied. The difference separates retrieval errors from failures to use available evidence. A context-size sweep additionally shows when extra chunks dilute the relevant passage rather than helping."
             },
             {
               "p": "Good retrieval is therefore not \"find vaguely related text.\" It is \"place the smallest sufficient evidence in front of the model.\" The smallest sufficient evidence is usually a passage plus source metadata, not a whole document."
@@ -32808,10 +33078,10 @@
               "tex": "\\tilde q_m = R_{\\Theta,m}q_m, \\qquad \\tilde k_n = R_{\\Theta,n}k_n\n\\;\\Longrightarrow\\;\n\\tilde q_m^\\top\\tilde k_n = q_m^\\top R_{\\Theta,n-m}k_n ,"
             },
             {
-              "p": "using $R_a^\\top R_b = R_{b-a}$. The dot product therefore depends on $n-m$ only — **relative position falls out of the algebra rather than being added on**."
+              "p": "using $R_a^\\top R_b=R_{b-a}$ in each coordinate pair. For fixed unrotated vectors, position enters the bilinear score through $n-m$. The score still depends on token content, and sequence boundaries and masks prevent this identity from making the full model translation-invariant."
             },
             {
-              "p": "The rotation angles are $\\theta_i = \\text{base}^{-2i/d}$ for dimension pair $i$, with base $=10^4$ conventionally. So dimension pair 0 rotates by one radian per position (wavelength $2\\pi \\approx 6$ tokens), and the last pair rotates by $10^{-4}$ radians per position (wavelength $\\approx 63{,}000$ tokens). **High-frequency pairs resolve local offsets; low-frequency pairs encode global position.** That split is the key to everything in §4."
+              "p": "For pair $i\\in\\{0,\\ldots,d/2-1\\}$, the angular frequency is $\\theta_i=\\text{base}^{-2i/d}$ and the wavelength is $2\\pi/\\theta_i$. With base $10^4$, the final pair has frequency $10^{-4+8/d}$, approaching $10^{-4}$ only as $d$ grows. The collection of frequencies represents offsets at several scales; assigning each pair a fixed “local” or “global” semantic role is a heuristic."
             },
             {
               "p": "Two practical properties. RoPE is applied to $q$ and $k$ only, never to $v$ — the values carry content, not position. And it adds no parameters, so it can be swapped into an existing architecture without changing the parameter count."
@@ -32824,7 +33094,7 @@
               "p": "**Relative position bias** (T5) adds a learned scalar $b_{i-j}$ to the attention logits, bucketed by distance with logarithmically-spaced buckets so nearby distances are resolved finely and far ones coarsely. Learned, so it does not extrapolate past the trained buckets, and it costs a lookup per pair."
             },
             {
-              "p": "**ALiBi** adds a fixed linear penalty $-m_h|i-j|$ with a per-head slope $m_h = 2^{-8h/H}$. Because the penalty is a fixed function of distance with no learned parameters, it extrapolates: a model trained at 1024 works at 2048+. The cost is a built-in recency bias — distant tokens are penalized regardless of relevance — so ALiBi models are weak at tasks requiring precise retrieval from far back, which is exactly what long context is usually for."
+              "p": "**ALiBi** adds a head-dependent linear bias proportional to causal distance, usually $-m_h(i-j)$ for $j\\le i$. Implementations choose a geometric collection of slopes, with a separate construction for non-power-of-two head counts. Its formula is defined beyond the training length, but this does not guarantee useful extrapolation because content patterns and attention statistics can still be out of distribution."
             },
             {
               "p": "**NoPE** — no positional encoding at all — turns out to work for decoder-only models, because the causal mask itself breaks permutation symmetry and the model can infer position from it. Quality is competitive at short context and degrades at long; it is a useful reminder that the causal mask is already positional information."
@@ -32885,7 +33155,7 @@
               "p": "A model trained at context 4096 typically fails badly at 8192, because the position encoding is out of distribution."
             },
             {
-              "p": "For RoPE specifically: at position 8000 the low-frequency dimensions have rotated to angles the model has never seen, and the high-frequency ones have wrapped around many times into a configuration that never co-occurred with those low-frequency values. The attention logits become erratic, and the failure is abrupt rather than graceful — perplexity is normal up to the trained length and explodes just past it."
+              "p": "For RoPE, extrapolation exposes relative offsets and joint phase configurations absent during training. Failure may be abrupt or gradual depending on the model and task. Absolute phase alone is insufficient as an explanation because the score identity above uses phase differences; the training distribution of distances and content-position combinations also matters."
             },
             {
               "heading": "4. RoPE scaling",
@@ -32905,7 +33175,7 @@
               "p": "The unifying idea: high-frequency RoPE dimensions encode local position and must not be disturbed; low-frequency ones encode global position and are where the extra range has to come from."
             },
             {
-              "p": "**A fourth approach** is simply to train with a larger base from the start. Several recent models use base $5\\times10^5$ or $10^6$, which lengthens every wavelength and makes long context native rather than retrofitted."
+              "p": "**A fourth approach** is to train with a larger base from the start. This lowers most angular frequencies, but reliable long-context use still requires suitable training lengths and data. Changing the base does not by itself establish an effective context window."
             },
             {
               "heading": "5. Evaluating a context extension",
@@ -33316,7 +33586,7 @@
               "level": 3
             },
             {
-              "heading": "1. Attention as soft lookup",
+              "heading": "1. Cross-attention computation",
               "level": 3
             },
             {
@@ -33382,7 +33652,7 @@
               "p": "They serve three different roles. $W^Q$ encodes *what this position is looking for*; $W^K$ encodes *what this position offers as a match target*; $W^V$ encodes *what this position contributes if selected*."
             },
             {
-              "p": "Tying $Q$ and $K$ would force the attention matrix to be symmetric — \"A attends to B\" would imply \"B attends to A\" — which is wrong for language, where an adjective attends to its noun far more than the reverse. Tying $K$ and $V$ would force the retrieval key to equal the retrieved content, so a position could not be *findable* by one property and *useful* for another."
+              "p": "If $W^Q=W^K$ in self-attention, the unnormalized score matrix $QK^\\top$ is symmetric. Row-wise softmax generally destroys that symmetry because each row has a different normalizer, so tying the projections does not imply equal attention probabilities in both directions. Separate projections instead permit a general low-rank bilinear score $x_i^\\top W^Q(W^K)^\\top x_j$. Separating $K$ and $V$ also lets matching features differ from the representation that is averaged."
             },
             {
               "p": "Only the products $W^Q(W^K)^\\top$ and $W^V W^O$ actually matter to the function computed, which is why the factorization into low-rank pieces is a parameter-efficiency choice as much as a conceptual one."
@@ -33426,7 +33696,7 @@
               "tex": "4d_{\\text{model}}^2 \\text{ parameters, plus biases.}"
             },
             {
-              "p": "Multi-head is free."
+              "p": "At fixed $d_{\\text{model}}$ and total projected width, splitting into heads leaves the leading projection parameter count unchanged. It is not computationally free: each head has a separate softmax and attention matrix, kernel efficiency depends on head size, and storing per-head probabilities can increase overhead."
             },
             {
               "p": "**Why it helps.** A single softmax produces one probability distribution per query, so one head can attend to essentially one thing (or a diffuse blur). Language needs several simultaneous relations: syntactic head, coreferent, adjacent token, matching bracket. Interpretability work finds heads that specialize in exactly such roles — previous-token heads, induction heads, syntactic-dependency heads."
@@ -33548,7 +33818,7 @@
             {
               "list": [
                 "Precompute all $N$ item embeddings **offline**.",
-                "Query cost: one encode plus an approximate-nearest-neighbour search — $O(\\log N)$ with FAISS or HNSW.",
+                "Query cost: one encode plus approximate-nearest-neighbour search. HNSW is often sublinear empirically, but it has no general $O(\\log N)$ worst-case query guarantee.",
                 "Scales to **billions** of items.",
                 "**No interaction**, so fine-grained matching is impossible."
               ]
@@ -33584,20 +33854,20 @@
               "p": "with a learned temperature parameterized as $\\log(1/\\tau)$ and clipped, to keep it from collapsing ([2.20](/module/?id=contrastive-learning) §5)."
             },
             {
-              "p": "The symmetry matters: a one-directional loss lets one encoder degenerate, since only the other side's ranking is constrained."
+              "p": "The two directions optimize different retrieval conditionals: image-to-text normalizes over captions, while text-to-image normalizes over images. Either direction sends gradients through both encoders, so one-directional training does not automatically leave an encoder unconstrained. Averaging the directions directly trains both retrieval tasks and usually improves bidirectional alignment."
             },
             {
               "p": "**What CLIP is good at:** zero-shot classification of anything nameable, image and text retrieval, and as a frozen backbone for downstream vision tasks and for conditioning generative models."
             },
             {
-              "p": "**SigLIP** replaces the softmax with a pairwise sigmoid loss, so no global normalization over the batch is needed. This removes the requirement for enormous batches — CLIP needed 32,768, SigLIP works well at 4,096 — and trains more stably. It is the better default now."
+              "p": "**SigLIP** replaces batch-normalized softmax classification with independent pairwise sigmoid losses. This removes the softmax denominator over all batch candidates and changes how additional negatives affect the objective. Published comparisons show strong results at smaller batch sizes, but the preferred loss still depends on data, compute, and retrieval setup."
             },
             {
               "heading": "5. What CLIP is bad at, and why",
               "level": 3
             },
             {
-              "p": "CLIP is a **bag-of-concepts** matcher. Its objective asks only whether a caption corresponds to an image overall, which is almost always determinable from the set of objects present. Nothing in the loss requires representing *how* the objects relate."
+              "p": "CLIP's global contrastive objective can often be reduced by matching salient concepts without resolving their relations. This creates weak supervision for counting, order, and attribute binding, especially when batches rarely contain hard negatives that share the same objects in different arrangements. Calling the representation literally a bag of concepts is too strong: transformer encoders can represent structure, but the objective and data may not reward using it."
             },
             {
               "p": "Consequences, all documented:"
@@ -34857,14 +35127,14 @@
               "level": 3
             },
             {
-              "p": "Labels are expensive and raw data is not, so a great deal of effort goes into learning representations from unlabelled inputs. The autoencoder is the most direct attempt: compress the input through a narrow bottleneck and reconstruct it, on the theory that anything surviving the squeeze must be the important part. The theory is only half right, and the half that fails is instructive. Reconstruction pressure alone can be satisfied by learning the identity function — through the bottleneck, if the network is clever about packing bits into a few floats. A model can therefore reconstruct perfectly while having learned nothing about the structure of the data. The fixes are what make the family interesting. Corrupt the input and the identity is no longer a solution, which forces the model to learn where the data manifold lies — and connects the objective directly to score estimation and hence to diffusion models. Penalize the average activation and units become selective detectors. Penalize the encoder's Jacobian and the code becomes invariant to everything except the manifold's tangent directions. Each constraint is a different statement about what a good code should be."
+              "p": "An autoencoder trains an encoder and decoder by reconstruction, so its representation is shaped by whichever information the decoder needs to predict the input. A narrow latent limits rank in the linear case, but dimension alone does not specify which nonlinear features will be retained. On a finite training set, a sufficiently expressive encoder–decoder pair can memorize a separate code for every example even with a one-dimensional latent. This does not imply that a continuous encoder can injectively compress an open subset of $\\mathbb R^d$ into a lower-dimensional Euclidean space; it means empirical reconstruction loss constrains only the observed samples. Generalization, neighbourhood geometry, and downstream usefulness need separate measurements. Denoising, sparsity, and contractive penalties add specific constraints. Under additive Gaussian corruption, the optimal squared-error denoiser estimates a conditional mean, and Tweedie's identity relates its residual to the score of the corrupted density. Sparse penalties constrain activation statistics. A Jacobian penalty limits local sensitivity, while reconstruction pressure determines which sensitive directions must remain."
             },
             {
               "heading": "From 2.16 RP2: Variational Autoencoders",
               "level": 3
             },
             {
-              "p": "An autoencoder gives you a code per input and nothing else. Ask it to generate a new sample and there is no procedure: the codes sit wherever training scattered them, and the space between them decodes to nothing in particular. A variational autoencoder fixes that by making the bottleneck a *distribution*. The encoder outputs a mean and a variance rather than a point, and a KL term pulls every input's posterior toward the same standard normal prior. Because the posteriors overlap, the region between two codes must decode to something sensible, and sampling from the prior becomes a legitimate way to generate. The machinery that makes this trainable is worth learning for its own sake. The objective is the ELBO — the same lower bound that justified EM in [1.20](/module/?id=clustering), now with the posterior approximated by a network because the exact one is intractable. And the reparameterization trick, which moves the randomness out of the path the gradient has to travel, is the standard technique for differentiating through a sampling step anywhere it appears."
+              "p": "A deterministic autoencoder does not specify a probability distribution over latent codes. Sampling an arbitrary point therefore has no reason to reproduce the encoder's aggregate code distribution. A VAE instead specifies $p(z)p_\\theta(x\\mid z)$ and learns an approximate posterior $q_\\phi(z\\mid x)$. Its KL term penalizes each posterior for departing from the prior. This encourages prior coverage but does not guarantee that the aggregate posterior equals the prior or that every interpolation decodes well; generation quality remains an empirical property. The ELBO follows from an exact decomposition of $\\log p_\\theta(x)$. For Gaussian posteriors, reparameterization supplies a pathwise gradient by expressing the sample as a differentiable function of parameter-free noise. Score-function estimators remain available when such a pathwise representation is unavailable, though they often have higher variance."
             }
           ]
         },
@@ -34925,17 +35195,23 @@
               "p": "**Undercomplete** ($\\dim z < \\dim x$) forces compression. **Overcomplete** ($\\dim z > \\dim x$) requires another constraint, or the identity is trivially optimal."
             },
             {
-              "p": "**Nonlinear autoencoders** can learn curved manifolds that PCA cannot. But an autoencoder with enough capacity can also learn the identity *through* the bottleneck by encoding the input in the low-order bits of a few floats — a real failure mode, and a reminder that a low reconstruction error is not evidence of a good code. The only honest test is a downstream one: freeze the encoder, fit a linear probe, and measure."
+              "p": "**Nonlinear autoencoders** can represent reconstruction maps outside the linear PCA family. On a finite dataset they can also memorize an arbitrary codebook, so low training reconstruction error does not establish smooth latent geometry or useful transfer. A linear probe measures one kind of downstream accessibility; nonlinear probes, held-out reconstruction, perturbation tests, and task transfer answer different questions."
             },
             {
               "heading": "3. The linear case is exactly PCA",
               "level": 3
             },
             {
-              "p": "**Theorem.** With $f(x) = W_ex$, $g(z) = W_dz$, both linear, and squared loss, the optimal $W_d W_e$ is the rank-$k$ orthogonal projection onto the top-$k$ principal subspace."
+              "p": "**Theorem.** Let the rows of $X\\in\\mathbb R^{n\\times d}$ be centered, use linear maps with no bias, squared reconstruction loss, latent width $k$, and untied encoder/decoder weights. The minimum achievable reconstruction is the projection of the training data onto a top-$k$ right-singular subspace. If $\\sigma_k>\\sigma_{k+1}$, that principal subspace is unique."
             },
             {
-              "p": "*Proof.* $W_dW_e$ has rank at most $k$, and minimizing $\\lVert X - XW_e^\\top W_d^\\top\\rVert_F^2$ over all rank-$k$ maps is exactly the Eckart–Young problem of [2.1](/module/?id=advanced-linear-algebra-projections-svd-low-rank) §3, whose solution is the truncated SVD, i.e. projection onto the top-$k$ right singular subspace of the centred $X$ — the PCA subspace. $\\blacksquare$"
+              "p": "*Proof.* Write the compact SVD $X=U\\Sigma V^\\top$ and set $M=W_e^\\top W_d^\\top$, so $\\operatorname{rank}(M)\\le k$. Every reconstruction $XM$ has rank at most $k$, hence Eckart–Young gives"
+            },
+            {
+              "tex": "\\lVert X-XM\\rVert_F^2\\ge\\sum_{j>k}\\sigma_j^2."
+            },
+            {
+              "p": "Choosing $M=V_kV_k^\\top$ attains equality because $XV_kV_k^\\top=U_k\\Sigma_kV_k^\\top$. Thus the minimum training reconstruction is the truncated SVD. When the singular value at the cutoff is repeated, several top-$k$ subspaces attain the same loss. The product $M$ is also unconstrained away from the row space of $X$, so the theorem concerns the reconstructed training data and its principal subspace, not a unique global linear map. $\\blacksquare$"
             },
             {
               "p": "**Important caveat:** the autoencoder recovers the *subspace*, not the PCA *basis*. Any invertible $A$ gives $W_e' = AW_e$, $W_d' = W_dA^{-1}$ with identical loss, so the learned axes are an arbitrary rotation and scaling of the principal components. They are not ordered, not orthogonal, and not individually interpretable. That is the price of dropping the explicit orthogonality constraint — and the reason a trained autoencoder's latent dimensions should never be read as factors."
@@ -34951,7 +35227,19 @@
               "tex": "\\mathcal{L} = \\mathbb{E}_{\\tilde x\\sim q(\\tilde x\\mid x)}\\big\\lVert x - g(f(\\tilde x))\\big\\rVert^2 ."
             },
             {
-              "p": "The identity is no longer a solution, since it would return the noise. The model must learn the structure that lets it fill in what was removed, which means learning the data manifold: the denoising function points from a corrupted point back toward the manifold, so the model is implicitly learning $\\nabla_x\\log p(x)$ — the score. That connection is exactly what diffusion models exploit ([3.19](/module/?id=diffusion-models))."
+              "p": "For additive Gaussian noise, let $Y=X+\\varepsilon$ with $\\varepsilon\\sim\\mathcal N(0,\\sigma^2I)$. The squared-error optimum is $r^*(y)=\\mathbb E[X\\mid Y=y]$. If $p_\\sigma$ is the density of $Y$, differentiating its Gaussian convolution gives"
+            },
+            {
+              "tex": "\\nabla_y p_\\sigma(y)\n=\\int p(x)\\frac{x-y}{\\sigma^2}\\,\\mathcal N(y;x,\\sigma^2I)\\,dx,"
+            },
+            {
+              "p": "and division by $p_\\sigma(y)$ yields"
+            },
+            {
+              "tex": "\\nabla_y\\log p_\\sigma(y)=\\frac{\\mathbb E[X\\mid Y=y]-y}{\\sigma^2}\n=\\frac{r^*(y)-y}{\\sigma^2}."
+            },
+            {
+              "p": "The denoising residual therefore estimates the score of the *noise-smoothed* density under Gaussian corruption and squared loss. The statement is not automatic for arbitrary corruption distributions or losses."
             },
             {
               "p": "Corruption types: Gaussian noise, masking (dropout on the input), salt-and-pepper. **Masked autoencoders** (MAE) take this to an extreme, masking 75% of image patches, and produce excellent vision representations ([3.23](/module/?id=computer-vision-classification-augmentation))."
@@ -34967,10 +35255,10 @@
               "tex": "\\mathcal{L} = \\lVert x-\\hat x\\rVert^2 + \\lambda\\sum_j \\text{KL}\\big(\\rho\\,\\Vert\\,\\hat\\rho_j\\big),\n\\qquad\n\\hat\\rho_j = \\frac1n\\sum_i a_j(x_i),"
             },
             {
-              "p": "with target sparsity $\\rho\\approx0.05$. Forces each unit to fire rarely, so units become selective feature detectors rather than distributed blurs. This is the basis of the sparse autoencoders now used for interpretability of language models, where an overcomplete sparse code is trained on a model's internal activations in the hope that its units correspond to human-legible features."
+              "p": "for activations $a_j\\in(0,1)$, often sigmoid units, and target mean activation $\\rho$. The Bernoulli KL is minimized at $\\hat\\rho_j=\\rho$ and diverges as $\\hat\\rho_j$ approaches 0 or 1 in the wrong direction. It constrains average activity; selectivity and interpretability still require evaluation rather than following mathematically from sparsity alone."
             },
             {
-              "p": "**Contractive autoencoder.** Penalize the encoder Jacobian, $\\lambda\\lVert J_f(x)\\rVert_F^2$, making $z$ insensitive to small input perturbations — invariance in every direction except those needed for reconstruction, which are precisely the manifold's tangent directions."
+              "p": "**Contractive autoencoder.** Penalize $\\lambda\\lVert J_f(x)\\rVert_F^2$. For a small perturbation $\\delta$, $f(x+\\delta)-f(x)=J_f(x)\\delta+O(\\lVert\\delta\\rVert^2)$, so the penalty bounds first-order sensitivity in all directions. Reconstruction pressure can preserve sensitivity along directions needed to distinguish nearby data; identifying those directions with the exact tangent space requires manifold and optimization assumptions."
             },
             {
               "heading": "6. Practical notes",
@@ -34980,7 +35268,8 @@
               "list": [
                 "**Loss choice matters.** Squared error assumes Gaussian residuals and produces blurry image reconstructions, because the conditional mean of several plausible outputs is their average. Binary cross-entropy on $[0,1]$ pixels is standard for images; a perceptual or adversarial loss produces sharper results at the cost of a harder objective.",
                 "**Tied weights** ($W_d = W_e^\\top$) halve the parameters and act as a mild regularizer; they are common in shallow autoencoders and rare in deep ones.",
-                "**Where they are actually used today:** as a compression front end for diffusion models in latent space, as anomaly detectors (high reconstruction error flags an outlier), for denoising, and — in the sparse form — for interpretability. As a general-purpose pretraining method they have been displaced by masked and contrastive objectives."
+                "**Anomaly scoring:** reconstruction error is a score, not a calibrated probability. Choose a threshold on held-out in-distribution data for a target false-positive rate, then test it under realistic shifts; an expressive autoencoder may reconstruct some anomalies well.",
+                "**Current uses:** learned compression for latent generative models, denoising, anomaly scoring, and sparse dictionaries for interpretability. The best pretraining objective depends on the downstream task and data rather than one family universally replacing another."
               ]
             },
             {
@@ -35011,10 +35300,10 @@
               "tex": "\\boxed{\\;\\mathcal{L}_{\\text{ELBO}} = \\underbrace{\\mathbb{E}_{q_\\phi(z\\mid x)}\\big[\\log p_\\theta(x\\mid z)\\big]}_{\\text{reconstruction}} - \\underbrace{\\text{KL}\\big(q_\\phi(z\\mid x)\\,\\Vert\\,p(z)\\big)}_{\\text{regularizer}}\\;}"
             },
             {
-              "p": "So a VAE is an autoencoder whose bottleneck is a *distribution*, with a KL term pulling every posterior toward the prior. The KL is what makes the latent space continuous and samplable — without it, the encoder could scatter each input to an isolated point and the space between them would decode to nothing."
+              "p": "A VAE is a latent-variable model with an approximate posterior. Continuity comes from the chosen neural maps and distributions, not from KL itself. The KL makes large per-example departures from the prior costly, which encourages but does not guarantee that prior samples fall in well-trained decoder regions."
             },
             {
-              "p": "Note what the bound costs: maximizing the ELBO maximizes $\\log p_\\theta(x)$ *minus* the KL between the approximate and true posteriors. If the encoder family cannot represent the true posterior, that gap is permanent, and the reported ELBO underestimates the true likelihood by exactly that amount."
+              "p": "For fixed $x$, $\\theta$, and $\\phi$, the gap between $\\log p_\\theta(x)$ and the ELBO is exactly $D_{\\mathrm{KL}}(q_\\phi(z\\mid x)\\Vert p_\\theta(z\\mid x))$. Restricting the encoder family can leave a positive approximation gap, while changing $\\theta$ also changes the true posterior and therefore the attainable gap."
             },
             {
               "p": "**The difference from EM.** In EM the E step sets $q$ to the exact posterior, closing the gap at every iteration. Here the exact posterior is intractable, so $q_\\phi$ is a parametric approximation trained by gradient descent alongside $\\theta$ — amortized inference, one network predicting the posterior for any input rather than an optimization per data point."
@@ -35037,7 +35326,7 @@
               "level": 3
             },
             {
-              "p": "The ELBO requires $\\nabla_\\phi\\mathbb{E}_{q_\\phi}[\\cdot]$, but the expectation is over a distribution that depends on $\\phi$ — you cannot differentiate through a sampling operation. Rewrite"
+              "p": "The ELBO requires $\\nabla_\\phi\\mathbb{E}_{q_\\phi}[\\cdot]$. Ordinary backpropagation needs a deterministic path from $\\phi$ to the sampled value. For a diagonal Gaussian, write"
             },
             {
               "tex": "z = \\mu_\\phi(x) + \\sigma_\\phi(x)\\odot\\varepsilon, \\qquad \\varepsilon\\sim\\mathcal{N}(0,I),"
@@ -35049,7 +35338,7 @@
               "tex": "\\nabla_\\phi\\mathbb{E}_{\\varepsilon}[f(z)] = \\mathbb{E}_\\varepsilon\\big[\\nabla_\\phi f(\\mu_\\phi + \\sigma_\\phi\\varepsilon)\\big]."
             },
             {
-              "p": "The alternative, the REINFORCE score-function estimator, is unbiased but has variance orders of magnitude higher — which is why VAEs work and their score-function predecessors largely did not. Discrete latents cannot be reparameterized at all, which is why they need Gumbel-softmax relaxations or vector quantization with a straight-through estimator (VQ-VAE)."
+              "p": "The score-function identity $\\nabla_\\phi\\mathbb E_{q_\\phi}[f(Z)]=\\mathbb E_{q_\\phi}[f(Z)\\nabla_\\phi\\log q_\\phi(Z)]$ is another unbiased estimator when its regularity conditions hold, but it often has substantially higher variance. Exact pathwise gradients are unavailable for a categorical draw under the usual parameterization; continuous relaxations such as Gumbel–softmax and biased estimators such as straight-through quantization are common alternatives."
             },
             {
               "heading": "5. Posterior collapse",
@@ -35073,7 +35362,13 @@
               "level": 3
             },
             {
-              "p": "**$\\beta$-VAE** scales the KL by $\\beta$, and the two terms have a clean information-theoretic reading: the KL is a *rate* (how many nats the code carries about the input) and the reconstruction term is a *distortion*. $\\beta$ slides along the rate–distortion curve."
+              "p": "**$\\beta$-VAE** scales the KL by $\\beta$. If $q(z)=\\int q(z\\mid x)p_{\\text{data}}(x)dx$ is the aggregate posterior, then"
+            },
+            {
+              "tex": "\\mathbb E_x D_{\\mathrm{KL}}(q(z\\mid x)\\Vert p(z))\n=I_q(X;Z)+D_{\\mathrm{KL}}(q(z)\\Vert p(z))."
+            },
+            {
+              "p": "Thus the expected KL upper-bounds the mutual information carried by the code, with an extra aggregate-prior mismatch term. The negative expected log likelihood supplies a distortion determined by the decoder distribution. Varying $\\beta$ traces an empirical rate–distortion tradeoff for this model class, not necessarily the information-theoretic optimum."
             },
             {
               "list": [
@@ -35119,13 +35414,13 @@
               "level": 3
             },
             {
-              "p": "**A VAE's KL term is what makes the space navigable.** A plain autoencoder can scatter its codes anywhere; the region between two codes may decode to garbage, so you cannot sample or interpolate. The KL pulls every input's posterior toward the same unit Gaussian, so the codes pile up in one overlapping blob. Overlap is the point: if two inputs' posteriors overlap, the decoder must produce something sensible in between, and the space becomes continuous."
+              "p": "The per-example KL charges for mean displacement, variance changes, and aggregate mismatch with the prior. This makes isolated codes expensive and usually improves prior sampling. It does not prove that every path between posterior means stays in a high-density aggregate-posterior region, so interpolation and prior-sample quality still need to be checked."
             },
             {
-              "p": "**Reparameterization is a change of variables so you can differentiate.** \"Sample from $\\mathcal{N}(\\mu,\\sigma^2)$\" has no derivative with respect to $\\mu$ — sampling is not a function. But \"draw $\\varepsilon$ from a fixed $\\mathcal{N}(0,1)$, then compute $\\mu+\\sigma\\varepsilon$\" is an ordinary arithmetic expression with the randomness pushed to a leaf that has no parameters. Same distribution, and now the chain rule applies."
+              "p": "For a Gaussian location-scale family, $Z=\\mu+\\sigma\\varepsilon$ with parameter-free $\\varepsilon$ turns an expectation over a moving density into an expectation over fixed noise. Differentiating the resulting arithmetic gives a pathwise estimator. This is one estimator of the gradient; the score-function estimator provides another without differentiating through the sampled value."
             },
             {
-              "p": "**The two terms are pulling in opposite directions, and that is the design.** Reconstruction wants every input to get a distinctive, confident code — small $\\sigma$, spread-out $\\mu$. The KL wants every code to look like a draw from the prior — $\\sigma = 1$, $\\mu = 0$. The equilibrium is a latent space that is informative enough to reconstruct and smooth enough to sample. Remove either force and you get one of the two degenerate answers."
+              "p": "The reconstruction expectation rewards latent samples that help predict $x$; this can favor separated means or reduced posterior variance, but the direction depends on the decoder. The KL is minimized per input at $\\mu=0$ and $\\sigma=1$. Their optimized balance determines rate, distortion, and aggregate-prior mismatch; it does not guarantee smoothness or rule out posterior collapse."
             },
             {
               "p": "**Blurriness is the likelihood being honest.** Given a code that does not fully determine the image, the Gaussian decoder's optimal output is the *mean* of all images consistent with it — and the mean of several sharp images is a blurry one. That is not a failure of optimization; it is what minimizing squared error under genuine uncertainty looks like."
@@ -35423,7 +35718,7 @@
               "p": "At $\\alpha = 1$ the code for the first point is $-2.4995$; at $\\alpha = 10$ it is $-24.995$. Identical reconstructions, latent scale differing by 10×. With $k=2$ the ambiguity is a full invertible $2\\times2$ matrix, so the learned axes need not be orthogonal or ordered at all. **The subspace is determined; the basis is not.**"
             },
             {
-              "p": "**Part C — the identity, learned through a bottleneck.** Take 8-dimensional inputs whose entries are integers in $[0, 255]$, and a bottleneck of width 1. A sufficiently precise encoder can map $x$ to the single number $\\sum_j x_j 256^{j}$, and the decoder can extract the digits back out. Reconstruction error is zero and the code has learned nothing: the latent has no smoothness, no linear structure, and interpolating between two codes decodes to noise."
+              "p": "**Part C — memorization through a bottleneck.** For a finite set of 8-dimensional byte vectors, assign each training example a distinct scalar code and fit an expressive encoder and decoder to those finitely many pairs. Training reconstruction can be zero while interpolation and held-out reconstruction fail. The base-256 formula illustrates an injective code on the discrete byte set, but extracting its digits is discontinuous and numerically fragile; it is not evidence that a continuous network can losslessly compress an open subset of $\\mathbb R^8$ into $\\mathbb R$."
             },
             {
               "p": "Real networks do not do this exactly, but they do it approximately — which is why a low reconstruction error with a small bottleneck is not by itself evidence of a good representation, and why the linear-probe test exists."
@@ -35519,7 +35814,7 @@
               "tex": "\\frac{\\partial\\mathcal{L}}{\\partial\\mu} = 0.7\\cdot\\frac{\\partial z}{\\partial\\mu} = 0.7(1) = 0.7,\n\\qquad\n\\frac{\\partial\\mathcal{L}}{\\partial\\sigma} = 0.7\\cdot\\varepsilon = 0.21 ."
             },
             {
-              "p": "Both are ordinary chain-rule products, because $z = \\mu + \\sigma\\varepsilon$ is ordinary arithmetic. Had the code called a sampler, `z` would be a constant as far as autograd is concerned and both gradients would be zero — the model would train the decoder and never the encoder, which is a failure mode that produces a slowly improving loss and completely uninformative latents."
+              "p": "Both are pathwise chain-rule products because $z=\\mu+\\sigma\\varepsilon$ is explicit arithmetic. A sampling API that detaches its output supplies no pathwise gradient to $\\mu$ or $\\sigma$; a separate score-function estimator could still train the encoder, but ordinary backpropagation through that detached sample could not."
             },
             {
               "p": "**Part D — the KL gradient pushes back.** At the same point, the KL term contributes"
@@ -35597,7 +35892,7 @@
               "level": 3
             },
             {
-              "p": "An autoencoder gives you a code per input and nothing else. Ask it to generate a new sample and there is no procedure: the codes sit wherever training scattered them, and the space between them decodes to nothing in particular. A variational autoencoder fixes that by making the bottleneck a *distribution*. The encoder outputs a mean and a variance rather than a point, and a KL term pulls every input's posterior toward the same standard normal prior. Because the posteriors overlap, the region between two codes must decode to something sensible, and sampling from the prior becomes a legitimate way to generate. The machinery that makes this trainable is worth learning for its own sake. The objective is the ELBO — the same lower bound that justified EM in [1.20](/module/?id=clustering), now with the posterior approximated by a network because the exact one is intractable. And the reparameterization trick, which moves the randomness out of the path the gradient has to travel, is the standard technique for differentiating through a sampling step anywhere it appears."
+              "p": "An autoencoder gives you a code per input and nothing else. Ask it to generate a new sample and there is no procedure: the codes sit wherever training scattered them, and the space between them decodes to nothing in particular. A variational autoencoder makes the bottleneck stochastic and optimizes a lower bound on a latent-variable model. The KL term penalizes each approximate posterior for departing from the prior. This encourages aggregate latent coverage, but overlap does not prove that every interpolated point decodes well, and a finite KL does not guarantee that the aggregate posterior equals the prior. Prior-sample quality has to be evaluated. The machinery that makes this trainable is worth learning for its own sake. The objective is the ELBO — the same lower bound that justified EM in [1.20](/module/?id=clustering), now with the posterior approximated by a network because the exact one is intractable. And the reparameterization trick, which moves the randomness out of the path the gradient has to travel, is the standard technique for differentiating through a sampling step anywhere it appears."
             },
             {
               "heading": "From 3.16 GM1: Generative Model Families",
@@ -35682,7 +35977,7 @@
               "level": 3
             },
             {
-              "p": "The ELBO requires $\\nabla_\\phi\\mathbb{E}_{q_\\phi}[\\cdot]$, but the expectation is over a distribution that depends on $\\phi$ — you cannot differentiate through a sampling operation. Rewrite"
+              "p": "The ELBO requires $\\nabla_\\phi\\mathbb{E}_{q_\\phi}[\\cdot]$. A raw random draw is not a deterministic path for ordinary backpropagation, although score-function estimators can still differentiate the expectation. For a location-scale Gaussian, a lower-variance pathwise estimator is obtained by writing"
             },
             {
               "tex": "z = \\mu_\\phi(x) + \\sigma_\\phi(x)\\odot\\varepsilon, \\qquad \\varepsilon\\sim\\mathcal{N}(0,I),"
@@ -35847,7 +36142,7 @@
             {
               "olist": [
                 "**The likelihood term is usually a Gaussian**, so $\\log p(x\\mid z) \\propto -\\lVert x-\\hat x\\rVert^2$. Squared error's optimum is the **conditional mean**, and averaging over all plausible images consistent with a latent gives a blur. This is the same fact as \"the constant minimizing MSE is the mean\" ([2.9](/module/?id=model-evaluation) §5).",
-                "**Forward KL is mode-covering** ([3.15](/module/?id=information-theory-core) §4). Maximum likelihood penalizes missing mass, so the model spreads out over everything rather than committing — including regions between modes where no data lives.",
+                "**A restricted decoder likelihood averages unresolved outcomes.** With a fixed-variance Gaussian decoder, maximizing $\\mathbb E[\\log p_\\theta(X\\mid Z)]$ is minimizing squared error, so the optimal mean at a latent value is $\\mathbb E[X\\mid Z=z]$. If several sharp images remain plausible at that $z$, their pixelwise mean is blurred. Forward-KL language alone does not establish this result.",
                 "**The bound is loose.** $\\log p(x) = \\text{ELBO} + D_{\\text{KL}}(q\\Vert p(z\\mid x))$, and the gap is the posterior approximation error. Optimizing a loose bound is not optimizing the likelihood."
               ]
             },
@@ -36618,7 +36913,7 @@
               "tex": "\\text{BPB} = \\frac{\\mathcal{L}\\cdot N_{\\text{tokens}}}{\\ln 2\\cdot N_{\\text{bytes}}},"
             },
             {
-              "p": "which is tokenizer-independent and is what modern papers report."
+              "p": "which permits comparison across tokenizers when both operate on the same byte sequence and use the same normalization. It is not invariant to changing the underlying text encoding or preprocessing."
             },
             {
               "heading": "3. $n$-gram models and smoothing",
@@ -36677,7 +36972,7 @@
               "p": "Without normalization, beam search systematically prefers **short** sequences, because every additional token multiplies by a probability less than 1 and so lowers the total log-probability."
             },
             {
-              "p": "**The beam-search curse.** For open-ended generation, larger beams produce *worse* text — flatter, more repetitive, more generic. The reason: the most probable sequence under a language model is not the most human-like one. Human text is surprising, with a roughly constant information rate; maximizing probability systematically selects for the bland. Beam search is right for translation and summarization, where there is a correct answer, and wrong for story generation and dialogue."
+              "p": "For open-ended generation, increasing beam width often reduces diversity and can increase repetition. Beam search approximates the highest model-probability sequence; human preference is a different objective, and locally common continuations can dominate the sequence score. This is an empirical mismatch rather than a theorem that beam search is correct for every translation task and incorrect for every story task. Length normalization, coverage penalties, model calibration, and the evaluation criterion all affect the result."
             },
             {
               "p": "**Sampling.** Draw $w_t\\sim p(\\cdot\\mid w_{<t})$. Diverse but prone to incoherence, because the tail of a 50,000-way distribution holds a lot of total mass, and one bad token derails everything after it."
@@ -36892,7 +37187,7 @@
             {
               "olist": [
                 "**The likelihood term is usually a Gaussian**, so $\\log p(x\\mid z) \\propto -\\lVert x-\\hat x\\rVert^2$. Squared error's optimum is the **conditional mean**, and averaging over all plausible images consistent with a latent gives a blur. This is the same fact as \"the constant minimizing MSE is the mean\" ([2.9](/module/?id=model-evaluation) §5).",
-                "**Forward KL is mode-covering** ([3.15](/module/?id=information-theory-core) §4). Maximum likelihood penalizes missing mass, so the model spreads out over everything rather than committing — including regions between modes where no data lives.",
+                "**The observation model may average unresolved alternatives.** Maximum likelihood minimizes forward KL at the distribution level, but blur follows directly only for likelihoods such as a fixed-variance pixel Gaussian, whose optimal mean is $\\mathbb E[X\\mid Z=z]$. A sufficiently expressive likelihood can represent multiple modes without averaging them.",
                 "**The bound is loose.** $\\log p(x) = \\text{ELBO} + D_{\\text{KL}}(q\\Vert p(z\\mid x))$, and the gap is the posterior approximation error. Optimizing a loose bound is not optimizing the likelihood."
               ]
             },
@@ -36938,7 +37233,7 @@
                 "**Biased by sample count.** FID computed on 1k samples is systematically higher than on 50k. Always report $n$; 50k is the convention.",
                 "**Assumes Gaussian embeddings**, which they are not.",
                 "**Depends on the Inception network**, which was trained on ImageNet, so it measures ImageNet-like features and can be gamed.",
-                "**Insensitive to memorization.** A model that reproduces training images exactly gets FID $\\approx0$."
+                "**Insensitive to memorization.** Reproducing the empirical reference set can make sample means and covariances match closely, producing a very low FID. Exact zero requires the two evaluated feature samples to have exactly the same fitted moments."
               ]
             },
             {
@@ -37988,7 +38283,7 @@
               "level": 3
             },
             {
-              "p": "Early in training $D$ easily rejects $G$'s output, so $D(G(z))\\approx0$ and $\\log(1-D(G(z)))$ is flat — its gradient vanishes exactly when the generator is worst. The standard fix is the **non-saturating** loss: instead of minimizing $\\log(1-D(G(z)))$, **maximize** $\\log D(G(z))$. Same fixed point, strong gradient when $D(G(z))$ is small."
+              "p": "Early in training $D(G(z))$ can be near zero. If $D=\\sigma(a)$, the saturating generator loss has derivative $\\partial\\log(1-D)/\\partial a=-D$, whose magnitude approaches zero. The non-saturating loss $-\\log D$ has derivative $D-1$, whose magnitude approaches one. They share the desired equilibrium while supplying different gradients away from it."
             },
             {
               "p": "This is the same structural issue as pairing a sigmoid with squared error ([1.12](/module/?id=supervised-learning-foundations) §3): a loss whose gradient dies precisely where the model is most wrong. The non-saturating form is not a different game in equilibrium, only a different path to it."
@@ -38017,13 +38312,13 @@
               "tex": "W(p,q) = \\inf_{\\gamma\\in\\Pi(p,q)}\\mathbb{E}_{(x,y)\\sim\\gamma}\\lVert x-y\\rVert\n= \\sup_{\\lVert f\\rVert_L\\le1}\\ \\mathbb{E}_p[f] - \\mathbb{E}_q[f]"
             },
             {
-              "p": "by Kantorovich–Rubinstein duality. The motivation: JSD is **constant at $\\log2$** whenever the supports are disjoint, so it gives no gradient — and for a generator mapping a low-dimensional noise vector into pixel space, the supports are *generically* disjoint measure-zero manifolds. Wasserstein is finite and informative regardless, so the critic always provides a useful signal."
+              "p": "by Kantorovich–Rubinstein duality. If two distributions are mutually singular, their JSD is $\\log2$, so the idealized optimal-discriminator objective does not vary as their supports move. A deterministic generator from a lower-dimensional latent often induces a singular distribution under regularity assumptions, though adding observation noise or using equal intrinsic dimensions changes this argument. Wasserstein distance can vary continuously as separated supports approach. A trained critic provides useful gradients only to the extent that optimization and the Lipschitz constraint approximate the dual problem."
             },
             {
               "p": "Enforcing the 1-Lipschitz constraint: weight clipping (the original, crude and it distorts the critic), **gradient penalty** ($\\lambda(\\lVert\\nabla_{\\hat x}D(\\hat x)\\rVert_2-1)^2$ on interpolates between real and fake, which is the standard), or spectral normalization (divide each weight matrix by its top singular value, cheap and effective)."
             },
             {
-              "p": "A practical benefit worth naming: the WGAN critic's loss *correlates with sample quality*, so it can be used as a progress signal. The original GAN's losses cannot — they measure who is currently winning a game, not how good the samples are."
+              "p": "The estimated critic gap can track training progress when the critic is trained close enough to its constrained optimum. It is not a calibrated quality metric: critic undertraining, regularization, architecture, and changing batches all alter the estimate."
             },
             {
               "heading": "7. Practical stabilizers",
@@ -38677,14 +38972,14 @@
               "level": 3
             },
             {
-              "p": "A diffusion model is built on a deliberately unremarkable idea: destroy an image by adding noise in many small steps, and train a network to undo one step. Because each step is small, undoing it is a tractable regression problem — and because the corruption is Gaussian, the whole forward process collapses into a single closed form that lets you jump to any noise level in one shot. That closed form is what makes training a three-line loop with no adversary, no sequential rollout, and no bound to tighten. The model sees a noisy image and a timestep and predicts the noise; the loss is squared error. It is the most stable training procedure of any generative family, and that stability is most of why diffusion displaced GANs. The theory underneath connects three literatures that were developed separately. Predicting the noise is, up to a scale factor, estimating the score $\\nabla_x\\log p$ — so denoising diffusion and score-based generative modelling are the same algorithm. And both are discretizations of a stochastic differential equation whose deterministic counterpart, the probability-flow ODE, provides exact likelihoods and the fast samplers of [3.20](/module/?id=diffusion-models)."
+              "p": "A diffusion model is built on a deliberately unremarkable idea: destroy an image by adding noise in many small steps, and train a network to undo one step. Because each step is small, undoing it is a tractable regression problem — and because the corruption is Gaussian, the whole forward process collapses into a single closed form that lets you jump to any noise level in one shot. That closed form is what makes training a three-line loop with no adversary, no sequential rollout, and no bound to tighten. The model sees a noisy image and a timestep and predicts the noise; the loss is squared error. It is the most stable training procedure of any generative family, and that stability is most of why diffusion displaced GANs. The noise predictor determines a conditional score under the Gaussian corruption model. Specifically, if $x_t=\\sqrt{\\bar\\alpha_t}x_0+\\sigma_t\\varepsilon$ with $\\sigma_t^2=1-\\bar\\alpha_t$, then the optimal MSE predictor satisfies $\\varepsilon_\\theta^*(x_t,t)=\\mathbb E[\\varepsilon\\mid x_t]$ and Tweedie's identity gives $\\nabla_{x_t}\\log q_t(x_t)=-\\mathbb E[\\varepsilon\\mid x_t]/\\sigma_t$. This establishes the connection to score modelling under the stated corruption process; the training parameterizations and samplers need not be identical algorithms."
             },
             {
               "heading": "From 3.20 GM5: Diffusion Sampling and Guidance",
               "level": 3
             },
             {
-              "p": "A trained diffusion model defines a reverse process, and how you run it is a separate set of choices — ones that change generation speed by a factor of fifty and prompt adherence completely, without touching the weights. DDIM is the key observation: the training objective only constrains the marginals $q(x_t\\mid x_0)$, so any reverse process with those marginals is compatible with the same network. Choosing a deterministic one lets you skip timesteps, which turns 1000 steps into 20, and makes the noise-to-image map a bijection you can invert and interpolate along. Guidance is the other half. Classifier-free guidance trains one model to do both conditional and unconditional prediction and then extrapolates away from the unconditional at sampling time, which sharpens adherence to the prompt at a cost in diversity. It is one formula, two forward passes, and it is what makes text-to-image work."
+              "p": "A trained diffusion model defines a reverse process, and how you run it is a separate set of choices — ones that change generation speed by a factor of fifty and prompt adherence completely, without touching the weights. DDIM constructs a non-Markovian forward family with the same single-time marginals $q(x_t\\mid x_0)$ used for training, then derives reverse updates parameterized by the same noise predictor. Setting its stochasticity parameter to zero gives a deterministic update and permits timestep subsampling. Twenty steps is a common operating point, not a guarantee, and deterministic finite-step inversion is only approximate when the learned predictor and numerical trajectory are imperfect. Guidance is the other half. Classifier-free guidance trains one model to do both conditional and unconditional prediction and then extrapolates away from the unconditional at sampling time, which sharpens adherence to the prompt at a cost in diversity. It is one formula, two forward passes, and it is what makes text-to-image work."
             }
           ]
         },
@@ -38935,7 +39230,7 @@
               "p": "It works but requires training a noise-aware classifier, which is an extra pipeline."
             },
             {
-              "p": "**Classifier-free guidance** (Ho and Salimans) is the standard replacement and is used by every current text-to-image system."
+              "p": "**Classifier-free guidance** trains conditional and dropped-condition examples in one model, avoiding a separate classifier. It is widely used, although not every conditional diffusion system uses it and guidance-free or distilled alternatives also exist."
             },
             {
               "p": "Train **one** model on both conditional and unconditional prediction, by randomly dropping the conditioning (replacing it with a null token) about 10% of the time. At sampling, extrapolate:"
@@ -38963,7 +39258,7 @@
               "p": "**Cost:** two forward passes per step, conditional and unconditional. In practice they are batched together, so it is roughly 2× the compute."
             },
             {
-              "p": "**Negative prompts** fall straight out of the formula: replace $\\varnothing$ with an embedding of what you do *not* want, and the extrapolation pushes away from it rather than merely away from the unconditional average."
+              "p": "Some pipelines implement a negative prompt by replacing the unconditional embedding with the negative-text embedding in the guidance combination. This pushes the prediction away from that conditioning direction, but it is a deployment heuristic rather than the classifier-free-guidance derivation, whose baseline condition is the dropped or null condition used during training."
             },
             {
               "heading": "3. Noise schedules",
@@ -39730,7 +40025,7 @@
               "level": 3
             },
             {
-              "p": "A physics-informed neural network represents the solution of a differential equation as a neural network $u_\\theta(x,t)$, and trains it by **penalizing violation of the equation itself**. There is no mesh, no discretization scheme, and — for a forward problem — no training data at all. The derivatives in the PDE are computed by automatic differentiation of the network with respect to its inputs, which is exact to machine precision rather than being a finite-difference approximation."
+              "p": "A physics-informed neural network represents a candidate solution by $u_\\theta(x,t)$ and penalizes a differential-equation residual at sampled collocation points. It may avoid a connectivity mesh, but it still discretizes the residual integral through finitely many points and uses boundary or initial-condition data. Automatic differentiation computes derivatives of the represented network up to floating-point and implementation error; those derivatives can be exact for the network while the network remains an inaccurate approximation to the PDE solution."
             },
             {
               "p": "This is a genuinely elegant idea and it is worth being precise about where it helps. For a standard forward problem on a simple domain, a classical solver is typically orders of magnitude faster and more accurate, and PINNs are not competitive. Where they earn their place is **inverse problems** (recovering unknown coefficients from sparse measurements), **high-dimensional PDEs** (where mesh-based methods die of the curse of dimensionality), and **data assimilation** (fusing noisy measurements with known physics). Those are real and important, and they are also cases where nothing else works well."
@@ -39809,7 +40104,7 @@
               "level": 3
             },
             {
-              "p": "The residual contains derivatives of $u$. A classical solver approximates them with finite differences on a mesh, incurring a truncation error and requiring the mesh in the first place. A PINN computes them by **differentiating the network with respect to its inputs**, which is exact."
+              "p": "The residual contains derivatives of $u$. Finite-difference methods approximate derivatives of a grid function and incur a truncation error set by the stencil and spacing. A PINN differentiates the finite network $u_\\theta$ with respect to its inputs by the chain rule. This avoids finite-difference truncation in evaluating $u_\\theta$ but does not remove approximation error, optimization error, collocation error, or floating-point error."
             },
             {
               "p": "For the heat equation $u_t = \\alpha u_{xx}$, the loss needs $\\partial u_\\theta/\\partial t$ and $\\partial^2u_\\theta/\\partial x^2$, and then the *gradient of that loss with respect to $\\theta$* — a third-order differentiation. Autograd handles it by building a graph over the derivative computation itself (`create_graph=True` in PyTorch)."
@@ -39907,7 +40202,7 @@
               "level": 3
             },
             {
-              "p": "**Adam then L-BFGS** is the standard recipe. Adam for a few thousand iterations to get into a good basin, then L-BFGS to converge sharply. L-BFGS is unusually effective here because the problem is **full-batch and deterministic** — the collocation points can be held fixed, so there is no minibatch noise, and quasi-Newton methods work exactly as their theory predicts ([2.3](/module/?id=advanced-optimization) §5). This is one of the few settings in modern deep learning where L-BFGS beats Adam decisively."
+              "p": "A common recipe runs Adam first and L-BFGS on a fixed collocation set afterward. L-BFGS can exploit deterministic full-batch gradients and local curvature information, but its memory, line search, and sensitivity to loss scaling remain relevant. It often improves a trained PINN in benchmark problems; it does not uniformly dominate Adam across architectures, sampling schemes, or PDEs."
             },
             {
               "p": "**Adaptive collocation.** Resample points where the residual is largest (RAR: residual-based adaptive refinement), concentrating effort where the solution is hard. The analogue of mesh refinement, and it helps substantially on problems with localized features."
@@ -40054,7 +40349,7 @@
               "level": 3
             },
             {
-              "p": "Because the operator is defined in function space, FNO is **discretization-invariant**: train on a coarse grid and evaluate on a fine one."
+              "p": "An FNO layer parameterizes selected Fourier modes, so the same learned multipliers can be evaluated on grids that resolve those modes. This gives a form of discretization transfer, subject to consistent domain normalization, Fourier conventions, resolved inputs, aliasing, and the retained-mode cutoff. Evaluation on a finer grid cannot recover physical frequencies absent from the coarse training data."
             },
             {
               "p": "The mechanism is that the learned parameters $R$ are indexed by *frequency*, not by grid position. A $64\\times64$ grid and a $256\\times256$ grid share their low frequencies, so the same $R$ applies — the FFT simply returns more modes, and the ones beyond $k$ are discarded either way."
@@ -40985,10 +41280,10 @@
               "level": 3
             },
             {
-              "p": "Information theory answers \"how many bits?\" — and it turns out that almost every objective in machine learning is a bit count in disguise. Cross-entropy is the expected code length under the wrong code. KL divergence is the excess length you pay for being wrong. The ELBO is a KL. InfoNCE bounds a mutual information. Perplexity is an exponentiated entropy."
+              "p": "Information theory gives a common language for prediction and compression. For a discrete source with law $p$, an ideal code matched to a model $q$ assigns length $-\\log_2 q(x)$ to symbol $x$; its expected length is the cross-entropy $H_2(p,q)$. The excess over the source entropy is $D_{\\mathrm{KL},2}(p\\Vert q)$. The same quantities appear in likelihood training, variational bounds, contrastive objectives, and perplexity, although each application adds assumptions that we will state when it is introduced."
             },
             {
-              "p": "Knowing this does not change the arithmetic, but it changes what the numbers mean. A cross-entropy of $2.3$ nats is $3.32$ bits per token, which is a compression rate, which is directly comparable across models with different vocabularies. A KL of 0 means two distributions are identical; a KL of 5 means you would waste 5 nats per sample encoding one with the other's code. And the asymmetry of KL — which most people first meet as a technicality — is what decides whether a variational model averages over modes or picks one."
+              "p": "A cross-entropy of $2.3$ nats is $2.3/\\ln 2\\approx3.32$ bits per token under the same tokenization. Token-level losses are not directly comparable when vocabularies segment the text differently; bits per byte or bits per character fixes the unit. If $p\\ll q$, a KL of 5 nats means an ideal code based on $q$ uses five extra nats per draw on average relative to one based on $p$. The direction of KL also changes which errors receive weight, but “mode covering” and “mode seeking” follow only after the approximating family has been restricted."
             },
             {
               "heading": "From 2.19 RP5: Self-Supervised Learning",
@@ -41036,7 +41331,7 @@
               "p": "Units: **bits** with $\\log_2$, **nats** with $\\ln$. Conversion: $1$ nat $= 1/\\ln2 = 1.4427$ bits."
             },
             {
-              "p": "**Interpretation.** $-\\log p(x)$ is the **surprisal** of outcome $x$: an event of probability $1/8$ carries 3 bits of surprise. Entropy is the average surprisal — the expected number of bits needed to describe one draw, using an optimal code."
+              "p": "For an event with probability $p(x)$, the self-information $-\\log_2 p(x)$ is 3 bits when $p(x)=1/8$. The source-coding interpretation needs a qualification: for one-symbol prefix codes, expected length satisfies $H_2(p)\\le L<H_2(p)+1$; arithmetic coding applied to long blocks makes the per-symbol overhead tend to zero. Thus entropy is the asymptotically achievable average description length, rather than necessarily the length of a codeword for one draw."
             },
             {
               "p": "Properties:"
@@ -41107,10 +41402,10 @@
               "p": "So $D_{\\text{KL}}\\ge0$. Equality requires $q(x)/p(x)$ constant on the support of $p$, which with both summing to 1 forces $p=q$. $\\blacksquare$"
             },
             {
-              "p": "**Consequence: cross-entropy $\\ge$ entropy**, with equality iff $q = p$. Minimizing cross-entropy over $q$ therefore drives $q$ toward $p$, which is exactly why it is the right training loss."
+              "p": "Therefore $H(p,q)\\ge H(p)$ whenever $p$ is absolutely continuous with respect to $q$, with equality iff $p=q$ on the support of $p$. Since $H(p)$ does not depend on the model parameters, minimizing population cross-entropy over a model family is equivalent to minimizing $D_{\\mathrm{KL}}(p\\Vert q)$. It recovers $p$ only when $p$ lies in the family and the population optimum can be reached."
             },
             {
-              "p": "**KL is not a metric.** It is not symmetric ($D_{\\text{KL}}(p\\Vert q)\\ne D_{\\text{KL}}(q\\Vert p)$ in general) and does not satisfy the triangle inequality. It is also **infinite** whenever $q(x)=0$ at some $x$ with $p(x)>0$ — a real problem in practice, and why smoothing and support-matching matter."
+              "p": "$D_{\\mathrm{KL}}$ is a divergence rather than a metric: it is generally asymmetric and fails the triangle inequality. If $p(x)>0$ while $q(x)=0$, then $p\\not\\ll q$ and $D_{\\mathrm{KL}}(p\\Vert q)=\\infty$. Smoothing changes the model so that its support contains the data support; it is not a numerical patch for an otherwise finite term."
             },
             {
               "p": "Symmetric alternatives: the **Jensen–Shannon divergence**"
@@ -41119,7 +41414,7 @@
               "tex": "\\text{JSD}(p\\Vert q) = \\tfrac12D_{\\text{KL}}(p\\Vert m) + \\tfrac12D_{\\text{KL}}(q\\Vert m), \\qquad m = \\tfrac12(p+q),"
             },
             {
-              "p": "which is bounded by $\\log 2$, symmetric, finite always, and whose square root is a true metric. GANs implicitly minimize JSD. The **Wasserstein** distance is the other standard alternative, and it stays finite and informative even for distributions with disjoint support — which is why WGAN exists."
+              "p": "which is symmetric and bounded by $\\log 2$ when both arguments are probability measures; its square root is a metric. The original minimax GAN objective reduces to a Jensen–Shannon expression only after optimizing the discriminator for a fixed generator. Wasserstein distance instead depends on a ground metric and can remain finite for disjoint supports when the relevant first moments are finite."
             },
             {
               "heading": "3. Why cross-entropy is the classification loss",
@@ -41152,25 +41447,25 @@
               "level": 3
             },
             {
-              "p": "The asymmetry has a clean behavioural consequence."
+              "p": "Let $p$ be the target and let $q_\\theta$ range over a restricted family. The two directions weight approximation error under different measures."
             },
             {
-              "p": "**Forward KL, $D_{\\text{KL}}(p\\Vert q)$** — averaging over the *data*:"
+              "p": "For forward KL, the expectation is under $p$:"
             },
             {
               "tex": "\\sum_xp(x)\\log\\frac{p(x)}{q(x)}."
             },
             {
-              "p": "Wherever $p(x)>0$ and $q(x)\\approx0$, the term $\\log(p/q)\\to\\infty$. So $q$ is heavily penalized for **missing mass** and must cover every mode of $p$. Result: **mode-covering** (also called zero-avoiding). If $p$ is bimodal and $q$ is a single Gaussian, forward KL puts $q$ between the modes, covering both and placing mass where there is no data."
+              "p": "Regions with appreciable $p(x)$ and very small $q_\\theta(x)$ contribute strongly. For example, if $q_\\theta=\\mathcal N(\\mu,\\sigma^2)$, differentiating $D_{\\mathrm{KL}}(p\\Vert q_\\theta)$ shows that the optimum satisfies $\\mu=\\mathbb E_p[X]$ and $\\sigma^2=\\operatorname{Var}_p(X)$ whenever those moments exist. A symmetric, well-separated two-component mixture therefore produces a broad Gaussian centered between its modes. This is the quantitative source of the usual “mode-covering” description in that example; it is not a theorem that every forward-KL approximation must look blurry."
             },
             {
-              "p": "**Reverse KL, $D_{\\text{KL}}(q\\Vert p)$** — averaging over the *model*:"
+              "p": "For reverse KL, the expectation is under $q_\\theta$:"
             },
             {
               "tex": "\\sum_xq(x)\\log\\frac{q(x)}{p(x)}."
             },
             {
-              "p": "Terms where $q(x)\\approx0$ contribute nothing regardless of $p$. So $q$ is penalized for putting mass where $p$ has none, but not for ignoring parts of $p$. Result: **mode-seeking** (zero-forcing): $q$ locks onto one mode and ignores the rest."
+              "p": "Regions to which $q_\\theta$ assigns negligible mass contribute negligibly even if $p$ is large there. If $p$ is a mixture of two narrow, well-separated components and $q_\\theta$ is one narrow Gaussian, placing $q_\\theta$ between the modes incurs a large $-\\mathbb E_q\\log p(X)$ term because the mixture density is tiny in the gap. Locating $q_\\theta$ near either component can have lower objective, yielding one of two symmetry-related optima. The conclusion depends on separation and on the chosen family; reverse KL does not universally discard modes."
             },
             {
               "table": {
@@ -41225,7 +41520,7 @@
               "tex": "I(X;Y) = H(X) - H(X\\mid Y) = H(Y) - H(Y\\mid X) = H(X)+H(Y)-H(X,Y)."
             },
             {
-              "p": "Reading: **the reduction in uncertainty about $X$ from learning $Y$.**"
+              "p": "For discrete variables, the entropy identity reads as the expected reduction in uncertainty about one variable after observing the other."
             },
             {
               "p": "Properties: $I\\ge0$ (it is a KL), symmetric, and $I(X;Y)=0$ iff $X\\perp Y$. Also $I(X;X) = H(X)$ — knowing $X$ removes all uncertainty about $X$, so information about yourself is your entropy."
@@ -41240,7 +41535,7 @@
               "p": "positive when $x$ and $y$ co-occur more than chance. This is the quantity word2vec implicitly factorizes ([2.15](/module/?id=representation-learning-autoencoders-vaes-latent-spaces) §5), and the reason word-vector analogies are linear."
             },
             {
-              "p": "**Mutual information versus correlation.** Correlation detects *linear* dependence only. For $X\\sim\\text{Uniform}(-1,1)$ and $Y=X^2$, the correlation is exactly 0 while $I(X;Y)$ is large — $Y$ determines $|X|$ completely. Mutual information catches every kind of dependence, which is why it is the right general-purpose measure and why it is hard to estimate from samples."
+              "p": "Correlation can vanish under nonlinear dependence. For $X\\sim\\operatorname{Uniform}(-1,1)$ and $Y=X^2$, symmetry gives $\\operatorname{Cov}(X,Y)=\\mathbb E[X^3]-\\mathbb E[X]\\mathbb E[X^2]=0$, although $Y$ is determined by $X$. Because these are continuous variables with a deterministic relation, $I(X;Y)$ is actually infinite under the usual differential-entropy definition; calling it merely “large” is incorrect. Adding observation noise, for example $Y=X^2+\\varepsilon$ with Gaussian $\\varepsilon$, makes the mutual information finite while preserving the zero-correlation example."
             },
             {
               "p": "**Estimation is the practical problem.** In high dimensions, MI estimates from finite samples are badly biased and have high variance, and the standard variational bounds (MINE, InfoNCE) are loose — InfoNCE saturates at $\\log(K+1)$ ([2.20](/module/?id=contrastive-learning) §2). Treat any reported MI in high dimensions with suspicion."
@@ -41265,10 +41560,10 @@
               "p": "The Markov property gives $I(X;Z\\mid Y) = 0$, so $I(X;Y) = I(X;Z)+I(X;Y\\mid Z) \\ge I(X;Z)$ since mutual information is non-negative. $\\blacksquare$"
             },
             {
-              "p": "**What it means: post-processing cannot create information.** Every layer of a network can only lose information about the input, never gain it. A representation $z = f(x)$ satisfies $I(z;y)\\le I(x;y)$ — the features can never be more informative about the label than the raw input was."
+              "p": "If $Z=f(X)$ is computed without access to $Y$, then $Y\\to X\\to Z$ is a Markov chain and $I(Y;Z)\\le I(Y;X)$. A deterministic invertible map preserves this mutual information; a non-invertible map may reduce it. The statement concerns Shannon information under a specified joint distribution, not whether a finite classifier can extract the dependence efficiently."
             },
             {
-              "p": "This sounds like it makes representation learning pointless, and the resolution is important: the goal is not to *preserve* information but to make it **accessible**. The raw pixels contain everything, but not in a form a linear classifier can use. A good representation discards nuisance information and reorganizes what remains so a simple model can exploit it. That is a computational statement, not an information-theoretic one — which is exactly why linear probes ([2.15](/module/?id=representation-learning-autoencoders-vaes-latent-spaces) §8) are the right evaluation."
+              "p": "A representation can preserve label information while changing its accessibility to a restricted decoder class. Linear-probe accuracy measures accessibility to affine decision rules; it does not estimate mutual information and low accuracy does not prove the information is absent. Comparisons therefore need a fixed probe protocol and, when the distinction matters, probes with more than one capacity."
             },
             {
               "heading": "7. Source coding",
@@ -41303,19 +41598,25 @@
               "level": 3
             },
             {
-              "p": "Frame representation learning as: find $Z$ that is maximally informative about $Y$ while maximally compressive of $X$."
+              "p": "The information-bottleneck objective searches over conditional distributions $p(z\\mid x)$ under a fixed data law $p(x,y)$:"
             },
             {
               "tex": "\\min_{p(z\\mid x)}\\ I(X;Z) - \\beta\\,I(Z;Y)."
             },
             {
-              "p": "$\\beta$ trades compression against prediction. At $\\beta\\to0$ the optimum is a constant $Z$; at $\\beta\\to\\infty$ it is $Z = X$."
+              "p": "$\\beta$ trades compression against prediction. At $\\beta=0$, any $Z$ independent of $X$ minimizes the objective. For large $\\beta$, the optimizer is driven toward representations that retain as much information about $Y$ as possible; $Z=X$ is feasible, but it need not be uniquely optimal because a sufficient statistic of $X$ for $Y$ can satisfy $I(Z;Y)=I(X;Y)$ with smaller $I(X;Z)$."
             },
             {
               "p": "The **IB theory of deep learning** (Tishby) claimed that training has two phases — a fitting phase where $I(Z;Y)$ rises, then a much longer compression phase where $I(X;Z)$ falls — and that the compression phase explains generalization. It is an appealing story, and it has been substantially challenged: the observed compression depends on using saturating activations (it largely disappears with ReLU), MI in deterministic continuous networks is technically infinite so the measured quantity depends entirely on the binning used, and networks generalize fine without a visible compression phase. Know the framework and know the criticism; do not present it as settled."
             },
             {
-              "p": "The **variational information bottleneck** is the practical descendant, and it is a $\\beta$-VAE ([2.15](/module/?id=representation-learning-autoencoders-vaes-latent-spaces) §4) with a supervised term."
+              "p": "The variational information bottleneck replaces intractable mutual-information terms with bounds. With a variational prior $r(z)$,"
+            },
+            {
+              "tex": "I(X;Z)=\\mathbb E_x D_{\\mathrm{KL}}(p(z\\mid x)\\Vert p(z))\n\\le \\mathbb E_x D_{\\mathrm{KL}}(p(z\\mid x)\\Vert r(z)),"
+            },
+            {
+              "p": "because the difference between the right and left sides is $D_{\\mathrm{KL}}(p(z)\\Vert r(z))\\ge0$. A variational decoder $q(y\\mid z)$ gives $I(Z;Y)\\ge H(Y)+\\mathbb E\\log q(Y\\mid Z)$. Substituting these bounds yields a supervised prediction loss plus a KL regularizer, closely related to a $\\beta$-VAE but with labels replacing reconstruction targets."
             },
             {
               "heading": "From 2.19 RP5: Self-Supervised Learning",
@@ -41481,35 +41782,35 @@
               "level": 3
             },
             {
-              "p": "**Entropy is the average number of yes/no questions.** To identify one of 8 equally likely outcomes you need 3 well-chosen questions, and $\\log_2 8 = 3$. If the outcomes are not equally likely you can do better by asking about the likely ones first — which is exactly what Huffman coding does, and exactly why $H \\le \\log n$ with equality only for the uniform case. Uncertainty and description length are the same quantity."
+              "p": "For eight equiprobable outcomes, every binary prefix code has average length at least $\\log_2 8=3$, and a balanced code attains it. For a nonuniform source, Kraft's inequality and Gibbs' inequality give $L=\\sum_xp(x)\\ell(x)\\ge H_2(p)$ for any prefix-code lengths satisfying $\\sum_x2^{-\\ell(x)}\\le1$. Huffman coding minimizes $L$ among integer-length prefix codes; block or arithmetic coding approaches $H_2(p)$ per symbol."
             },
             {
-              "p": "**Cross-entropy is what you pay for a bad codebook.** Suppose you built a compression scheme assuming one distribution and the data follows another. Every message costs more bits than it needed to, and the excess is the KL divergence. Training a classifier by cross-entropy is literally minimizing the number of wasted bits — and since the data's own entropy is fixed, minimizing waste is minimizing the gap to the truth."
+              "p": "If data follow $p$ and code lengths are chosen from $q$, the ideal expected length is $H_2(p,q)=H_2(p)+D_{\\mathrm{KL},2}(p\\Vert q)$. This identity supplies the coding interpretation of classification cross-entropy. In finite models it identifies the best approximation inside the model family; it does not guarantee recovery of the population distribution from a finite training sample."
             },
             {
-              "p": "**Forward and reverse KL are \"cover everything\" versus \"pick one\".** Forward KL averages over where the *data* is, so any place the data lives and the model does not is a catastrophe — the model spreads out to cover every mode, including the empty space between them. Reverse KL averages over where the *model* is, so ignoring a whole mode is free as long as the model does not claim anything false — it picks one mode and commits. Blurry VAE samples and over-confident variational posteriors are these two behaviours, respectively, working exactly as specified."
+              "p": "The direction of KL determines the sampling measure. Forward KL weights errors by $p$ and reverse KL weights them by $q$. Under a unimodal approximating family and a separated multimodal target, moment matching explains why the forward direction often spans modes, while the $-\\mathbb E_q\\log p$ term explains why the reverse direction may settle on one. These are consequences of the target and family together, so the slogans are unreliable without that setup."
             },
             {
-              "p": "**Mutual information is \"how much does knowing one tell you about the other?\"** Correlation only sees straight lines: $Y = X^2$ has zero correlation and complete dependence. MI sees the dependence because it compares the joint distribution to the product of the marginals, and any structure at all makes them differ. The price of that generality is that estimating it from samples in high dimensions is very hard."
+              "p": "Mutual information is the KL divergence from the joint law to the product of its marginals. It vanishes exactly under independence, subject to the usual measure-theoretic conditions. Nonparametric estimation is difficult in high dimension because both the joint density and the product of marginals must be distinguished from samples; an estimator can have large bias even when a representation benchmark appears stable."
             },
             {
-              "p": "**The data-processing inequality says you cannot un-lose information.** Each layer can only throw things away. So why does depth help? Because the goal was never preservation — the raw pixels contain everything and a linear classifier can do nothing with them. A good representation discards the irrelevant and rearranges the rest into a form a simple model can read. Information theory measures what is *there*; representation learning is about what is *reachable*."
+              "p": "For $Y\\to X\\to Z$, the chain rule gives $I(Y;X)=I(Y;Z)+I(Y;X\\mid Z)$, hence $I(Y;Z)\\le I(Y;X)$. Depth can still improve a restricted decoder's accuracy because data processing does not constrain computational accessibility. A linear probe tests one such restriction and should be reported as a probe result, not as an estimate of retained information."
             },
             {
-              "p": "**A language model is a compressor.** If it predicts the next token well, it assigns it a short code, and the whole text compresses small. That is not an analogy — arithmetic coding turns any next-token predictor into a compressor whose output length is exactly the model's cross-entropy. So \"bits per byte\" is both a compression rate and a loss, and comparing models on it is comparing how well each understands the text."
+              "p": "An autoregressive model supplies conditional probabilities $q(x_t\\mid x_{<t})$. Arithmetic coding can encode a sequence in approximately $-\\sum_t\\log_2q(x_t\\mid x_{<t})$ bits, plus finite-precision and termination overhead. Dividing by the number of source bytes produces bits per byte, which permits comparison across tokenizations. It measures predictive coding performance on the evaluated distribution; “understanding” is a broader claim that this number alone cannot establish."
             },
             {
               "heading": "From 2.19 RP5: Self-Supervised Learning",
               "level": 3
             },
             {
-              "p": "**A pretext task is a bet about what matters.** Choosing rotation prediction is a claim that knowing which way is up requires knowing what the object is. Choosing masked reconstruction is a claim that filling in a hole requires knowing what belongs there. When a pretext task disappoints, the bet was wrong — or, more often, there was a way to win it without the understanding you were trying to force."
+              "p": "A pretext objective determines which statistics of the input are useful during training. Rotation prediction rewards features that predict orientation; masked reconstruction rewards features that predict missing content from visible context. Neither objective by itself guarantees that the learned statistic transfers to a particular downstream task, so transfer has to be measured under a fixed protocol."
             },
             {
-              "p": "**Shortcuts are the network being efficient, not adversarial.** Nothing in gradient descent prefers the intended solution over a cheaper one that scores identically. If chromatic aberration at a patch boundary reveals the patch's position, the model will use it, because that is a much simpler function to learn than object layout. Designing a pretext task is mostly designing away the shortcuts."
+              "p": "If chromatic aberration predicts patch position, empirical risk minimization has no term that prefers object layout over that cue. Controlled augmentations and ablations can remove the cue and show whether downstream performance depended on it. This is why pretext accuracy and representation quality must be evaluated separately."
             },
             {
-              "p": "**Freezing the encoder is what makes the evaluation mean anything.** If you fine-tune, a good score might come from the representation or from the weights being a convenient starting point for gradient descent, and you cannot tell which. Freeze it and fit only a linear map, and the score is a statement about the representation alone. That is the whole reason the protocol exists."
+              "p": "Freezing the encoder isolates performance attainable by the chosen probe class on fixed features. Fine-tuning measures a different quantity that also depends on optimization and parameter adaptability. Reporting linear, nonlinear, and fine-tuned evaluations distinguishes these questions more clearly than treating any one protocol as complete."
             }
           ]
         },
@@ -42200,14 +42501,14 @@
               "level": 3
             },
             {
-              "p": "Training a transformer is a compute problem; serving one is a memory problem, and the memory in question is usually not the weights. The weights are loaded once and shared across every request in the batch. The key–value cache belongs to a single conversation, grows with every token that conversation produces, and must be held for its whole lifetime. At realistic batch sizes the cache exceeds the weights, and it is what determines how many users a machine can serve. That single fact drove the last several years of attention-variant design: multi-query attention, grouped-query attention, and multi-head latent attention are all answers to \"how do we store less per token?\" rather than \"how do we compute faster?\". The variants differ in what they share. MQA collapses all heads onto one key–value pair and loses measurable quality. GQA shares within groups and recovers essentially all of it. MLA compresses keys and values into a low-rank latent and decompresses on the fly, trading a little compute for a much smaller cache. Knowing which is which — and that they are not interchangeable with the multi-head attention of [2.13](/module/?id=transformer-fundamentals) — is the substance of this module."
+              "p": "Autoregressive serving has two memory terms with different scaling. Model parameters are shared across the batch, whereas each sequence owns a key–value cache whose size is proportional to its current length. Whether weights or caches dominate depends on parameter precision, batch size, context length, number of layers, and the number of cached key/value heads. The cache formula below makes that boundary explicit. MQA, GQA, and MLA reduce the per-token cache in different ways. MQA shares one key and value head across all query heads; GQA shares them within groups; MLA stores a lower-dimensional latent from which head-specific quantities are obtained. These changes can also affect projections, memory reads, kernel shapes, and quality, so “cache reduction” is the common motivation rather than a complete performance model."
             },
             {
               "heading": "From 3.12 TF6: FlashAttention",
               "level": 3
             },
             {
-              "p": "Attention's reputation as the expensive part of a transformer is half right. The arithmetic is quadratic, but on modern hardware the arithmetic is not what costs — the data movement is. A GPU can perform roughly 150 floating-point operations in the time it takes to fetch a single number from main memory, and standard attention spends its time writing an $n\\times n$ matrix out to memory, reading it back for the softmax, writing it again, and reading it once more. FlashAttention removes all of that traffic by never forming the matrix. It processes the scores in tiles small enough to live in on-chip SRAM, and it maintains the softmax incrementally so that no global pass over the scores is ever needed. The result is a 2–4× speedup and a drop from $O(n^2)$ to $O(n)$ memory, with **numerically identical output**. That last point is what separates this module from everything in [4.8](/module/?id=efficient-attention-long-context): FlashAttention is a better implementation of the same function, not an approximation of it, so there is no quality trade-off to weigh."
+              "p": "Standard attention performs $O(n^2d)$ arithmetic and, in an unfused implementation, materializes $O(n^2)$ scores and probabilities in high-bandwidth memory. The matrix multiplications can have high arithmetic intensity; the intervening normalization and repeated reads and writes often do not. Which resource limits a kernel is determined by a roofline comparison, not by the asymptotic FLOP count alone. FlashAttention tiles the exact attention calculation so score blocks remain in on-chip memory. Online maxima and normalization sums allow each row's softmax to be accumulated across key blocks. It computes the same real-arithmetic function as ordinary scaled dot-product attention while reducing auxiliary memory from quadratic to linear in sequence length for fixed batch, head count, and head dimension. Floating-point results need not be bitwise equal because the reduction order changes, and measured speedups depend on hardware, dimensions, dtype, masks, and competing fused kernels."
             }
           ]
         },
@@ -42253,20 +42554,20 @@
               "tex": "2(80)(4096)(8192)(2) = 10.7\\text{ GB}."
             },
             {
-              "p": "The weights are 140 GB in fp16 — but they are shared across the batch, while **the cache is per-sequence**. At batch 8 the cache is 86 GB, comparable to the weights; at batch 32 it is 343 GB and dominates completely. This is why serving throughput is limited by cache memory rather than by FLOPs, and why every deployed system attacks it."
+              "p": "The weights are about 140 GB in fp16 and are shared across the batch, while this cache is per sequence. At batch 8 the formula gives about 86 GB; at batch 32 it gives about 344 GB. These are decimal sizes and omit allocator overhead, temporary buffers, tensor parallelism, quantization, and pipeline placement. They establish when cache capacity can exceed parameter capacity; they do not by themselves show whether latency is compute- or bandwidth-limited."
             },
             {
               "heading": "2. Prefill versus decode",
               "level": 3
             },
             {
-              "p": "Processing the prompt (prefill) is one large parallel pass — compute-bound, high arithmetic intensity. Generating each subsequent token (decode) processes a single token against the whole cache — **memory-bound**, since it reads the entire cache to do very little arithmetic."
+              "p": "Prefill processes many query positions together, so its matrix multiplications usually expose more parallelism and arithmetic reuse. Decode adds one or a small number of query positions and reads keys and values for the preceding context. Decode therefore tends to have lower arithmetic intensity and is often bandwidth-limited, although small models, large batches, quantization kernels, or distributed communication can move the bottleneck."
             },
             {
-              "p": "The asymmetry is severe. Prefill of a 2000-token prompt does $2000\\times$ the arithmetic of one decode step in roughly the same wall-clock time, because decode is waiting on memory the whole while. The two phases have completely different bottlenecks, which is why systems increasingly schedule them separately — batching many prefills together, and batching many decodes together, rather than mixing them."
+              "p": "For one layer, causal prefill attention on $n$ tokens performs on the order of $n^2d$ score/value work, while the next-token attention step performs on the order of $nd$. Their arithmetic ratio is therefore $O(n)$, but no fixed wall-clock ratio follows: kernel occupancy, batching, memory traffic, and parameter reads all matter. Separate scheduling is useful because prefill and decode offer different shapes and resource profiles."
             },
             {
-              "p": "It is also why **speculative decoding** works: a small draft model proposes several tokens, and the large model verifies them all in one pass. Verification is a prefill-shaped operation, so checking five tokens costs barely more than generating one."
+              "p": "In speculative decoding, a draft model proposes several tokens and the target model evaluates their conditional probabilities in a parallel block. Exact sampling is preserved by an acceptance-and-correction rule. The gain depends on proposal acceptance, draft cost, block length, and target-model utilization; verifying five proposals is generally more expensive than one decode step, though substantially cheaper than five serial target-model steps on suitable hardware."
             },
             {
               "heading": "3. Multi-query and grouped-query attention",
@@ -42282,13 +42583,13 @@
               "p": "**Grouped-query attention (GQA):** $g$ key/value groups, with $h/g$ query heads sharing each. The cache shrinks by $h/g$. MHA is $g=h$; MQA is $g=1$."
             },
             {
-              "p": "The trade is quality. MQA loses measurable accuracy on some tasks — all query heads must read from the same key space, so heads can no longer specialize their retrieval. GQA at $g=8$ recovers essentially all of MHA's quality at $h/g$ times the saving, which is why it is now standard (LLaMA-2 70B, Mistral, most current models)."
+              "p": "Sharing K/V heads reduces the rank and diversity available to the key and value projections. The quality effect is empirical and depends on model scale, training budget, conversion procedure, and group count. Results for particular large models show that moderate group counts can approach their MHA baselines, but $g=8$ is an engineering choice rather than a general threshold."
             },
             {
               "p": "For the 70B example with $h=64$ and $g=8$: the cache drops from 10.7 GB to $10.7/8 = 1.34$ GB per sequence, so batch 32 needs 43 GB instead of 343 GB — the difference between serving 4 users and 32 on the same hardware."
             },
             {
-              "p": "Note it saves *cache*, not FLOPs: the queries are still $h$-headed and the attention computation is unchanged in size. The keys and values are simply broadcast across their group."
+              "p": "The dominant score and weighted-value work still uses $h$ query heads, so its $O(hn^2d_k)$ prefill and $O(hnd_k)$ decode orders are unchanged. GQA does reduce K/V projection work and cache traffic from $h$ heads to $g$ heads. Thus “no FLOP saving” is accurate only for the attention contractions, not for the entire layer."
             },
             {
               "p": "An existing MHA model can be **uptrained** into a GQA one: mean-pool the key and value heads within each group and fine-tune for a few percent of the original pretraining compute. That is how several GQA models were produced without retraining from scratch."
@@ -42298,7 +42599,7 @@
               "level": 3
             },
             {
-              "p": "MLA (introduced with DeepSeek-V2) takes a different route: rather than sharing key–value heads, **compress** them."
+              "p": "MLA, introduced with DeepSeek-V2, factorizes the cached key/value representation through a lower-dimensional latent."
             },
             {
               "p": "Project the input down to a low-dimensional latent $c_t = W^{DKV}x_t$ with $d_c \\ll hd_k$, cache **only $c_t$**, and reconstruct the per-head keys and values on the fly with up-projections $W^{UK}, W^{UV}$:"
@@ -42307,13 +42608,13 @@
               "tex": "k_t^{(i)} = W^{UK}_i c_t, \\qquad v_t^{(i)} = W^{UV}_i c_t ."
             },
             {
-              "p": "Cache size becomes $L\\cdot n\\cdot d_c\\cdot b\\cdot s$ — one tensor instead of two, and $d_c$ instead of $hd_k$. DeepSeek-V2 reports a cache 93% smaller than MHA's while *matching or beating* MHA quality, because the query heads still see $h$ distinct key spaces (reconstructed from a shared latent) rather than one shared space as in MQA."
+              "p": "Ignoring the separate positional component, cache size becomes $Lnd_cbs$. A percentage reduction must be computed against the exact baseline dimensions and precision; the reported DeepSeek-V2 configuration is one data point, not a general property of latent dimension $d_c$. Head-specific up-projections preserve more parameterization than MQA, while the shared latent still constrains all reconstructed keys and values to a common rank-$d_c$ subspace."
             },
             {
-              "p": "Two details make it work. The up-projections can be **absorbed** into the query and output projections algebraically, so no explicit decompression happens at inference — $W^{UK}$ folds into $W^Q$, and the attention is computed directly against the latent. And RoPE cannot be applied to a compressed key without breaking that absorption, so MLA carries a small **decoupled** set of RoPE dimensions alongside the compressed ones."
+              "p": "For the non-positional key component, bilinearity gives $(W_i^Qx_t)^\\top(W_i^{UK}c_j)=x_t^\\top(W_i^Q)^\\top W_i^{UK}c_j$, so the product $(W_i^Q)^\\top W_i^{UK}$ can be precomputed. A corresponding reassociation absorbs the value up-projection into the output projection. Position-dependent RoPE rotations do not generally commute with this fixed matrix product, so MLA keeps a decoupled positional key/query component in addition to the compressed content latent."
             },
             {
-              "p": "**The distinction from MHA is worth stating plainly**, because the names are similar and the mechanisms are not. MHA gives every head its own cached key and value. MQA gives them all the same one. GQA gives groups of heads a shared one. MLA gives every head its own *reconstructed* key and value, computed from a shared compressed latent — which is why it keeps MHA's expressiveness at less than MQA's memory."
+              "p": "MHA caches independent key/value vectors per head. MQA caches one pair, GQA caches one pair per group, and MLA caches a shared latent plus its positional component. MLA reconstructs head-specific linear functions of that latent, but this does not make it equally expressive to unconstrained MHA: the reconstruction has a rank constraint set by $d_c$."
             },
             {
               "table": {
@@ -42379,7 +42680,7 @@
               "level": 3
             },
             {
-              "p": "Attention's cost is dominated by **memory traffic**, not arithmetic. The standard implementation writes the $n\\times n$ score matrix to high-bandwidth memory, reads it back for the softmax, writes the result, and reads it again for the $AV$ product. On an A100, HBM bandwidth is about 2 TB/s while compute is about 300 TFLOP/s, so moving one float costs the same time as roughly 150 floating-point operations. The matrix is never the bottleneck; the round trips are."
+              "p": "For an illustrative A100 roofline with 300 TFLOP/s peak tensor-core throughput and 2 TB/s HBM bandwidth, the ridge point is $300/2=150$ FLOPs per byte transferred. That is not 150 FLOPs per floating-point number: it is about 300 FLOPs per fp16 element or 600 per fp32 element. An unfused attention implementation writes and rereads $n\\times n$ intermediates, so its elementwise stages have intensity far below this ridge point and are bandwidth-limited. The matrix multiplications may still be compute-limited."
             },
             {
               "p": "The memory hierarchy is what makes this true:"
@@ -42411,20 +42712,20 @@
               }
             },
             {
-              "p": "SRAM is ten times faster and a hundred thousand times smaller. An algorithm that keeps its working set in SRAM wins, and one that streams through HBM does not — regardless of its FLOP count."
+              "p": "The exact capacities and bandwidths vary by GPU and by access pattern. Tiling is beneficial when it increases reuse enough to reduce HBM traffic without creating excessive recomputation, register pressure, or poor occupancy. The roofline bound compares these effects quantitatively."
             },
             {
               "heading": "2. Arithmetic intensity",
               "level": 3
             },
             {
-              "p": "Arithmetic intensity measures this: FLOPs per byte moved. A kernel is compute-bound if its intensity exceeds the hardware's ratio (about 150 for A100 fp16) and memory-bound otherwise."
+              "p": "Arithmetic intensity is FLOPs divided by bytes transferred across the memory interface being modeled. Under the idealized roofline model, attainable throughput is bounded by $\\min(P_{\\max},B_{\\max}I)$; the kernel is bandwidth-limited below the ridge point $P_{\\max}/B_{\\max}$ and compute-limited above it. “About 150” here has units FLOPs/byte and uses peak specifications, so measured ridge points can differ."
             },
             {
               "p": "Standard attention's softmax step has intensity near 1 — it reads and writes $n^2$ elements to do $O(n^2)$ work — so it is severely memory-bound. The matrix multiplies $QK^\\top$ and $AV$ have high intensity and are fine; it is the elementwise operations between them, and the round trips they require, that dominate."
             },
             {
-              "p": "This is the general lesson: **elementwise operations on large tensors are almost always memory-bound**, which is why kernel fusion — doing several of them in one pass — is the single most effective GPU optimization available."
+              "p": "An elementwise kernel that performs $c$ FLOPs while reading and writing $r$ bytes has intensity $c/r$, often well below the ridge point. Fusion can remove intermediate reads and writes and increase that ratio. Whether it helps depends on the fused operation's occupancy, register use, and available library kernels."
             },
             {
               "heading": "3. The online softmax",
@@ -42446,7 +42747,13 @@
               "tex": "O' = e^{m-m'}O + e^{m^{\\text{new}}-m'}O^{\\text{new}} ."
             },
             {
-              "p": "*Why this is exact.* The softmax is shift-invariant: $\\operatorname{softmax}(z) = \\operatorname{softmax}(z-c)$ for any constant. Each rescaling by $e^{m-m'}$ converts terms that were normalized against the old maximum into terms normalized against the new one, and the identity $e^{z-m} = e^{m'-m}\\cdot e^{z-m'}$ makes the conversion exact — no approximation anywhere."
+              "p": "To verify the update, suppose the processed scores form a set $A$ with $m=\\max_{j\\in A}s_j$ and $\\ell=\\sum_{j\\in A}e^{s_j-m}$. For a new block $B$, let $m_B=\\max_{j\\in B}s_j$ and $\\ell_B=\\sum_{j\\in B}e^{s_j-m_B}$. With $m'=\\max(m,m_B)$,"
+            },
+            {
+              "tex": "\\sum_{j\\in A\\cup B}e^{s_j-m'}\n=e^{m-m'}\\ell+e^{m_B-m'}\\ell_B."
+            },
+            {
+              "p": "The value numerator $N=\\sum_j e^{s_j-m}v_j$ obeys the same identity, and the row output is $N'/\\ell'$. This proves equality in real arithmetic. Floating-point implementations can differ slightly because blockwise reductions change rounding and may use different accumulator precision."
             },
             {
               "heading": "4. The tiled algorithm",
@@ -42470,7 +42777,7 @@
               }
             },
             {
-              "p": "The $n\\times n$ matrix is **never materialized**. Memory drops from $O(n^2)$ to $O(n)$, and the speedup is 2–4× purely from avoided data movement."
+              "p": "No full $n\\times n$ score or probability matrix is stored. For fixed head dimension, batch size, and number of heads, auxiliary storage is $O(n)$ rather than $O(n^2)$. The algorithm retains the $O(n^2d)$ arithmetic of exact attention. Reported speedups arise mainly from reduced HBM traffic, but their magnitude is hardware- and shape-dependent."
             },
             {
               "p": "The block sizes are chosen so that $Q_i$, $K_j$, $V_j$, and the score tile fit in SRAM simultaneously — typically 64 or 128 rows each, which for $d = 128$ in fp16 is about 100 KB."
@@ -42480,7 +42787,7 @@
               "level": 3
             },
             {
-              "p": "The backward pass recomputes the attention block rather than storing it — the same memory-for-compute trade as gradient checkpointing. Recomputation costs FLOPs, but FLOPs were never the constraint, so it is nearly free in wall-clock terms."
+              "p": "The backward pass reconstructs score/probability tiles from $Q$, $K$, $V$, the output, and row normalization statistics rather than storing all probabilities. Recomputation adds arithmetic. It can be inexpensive relative to the HBM traffic avoided when the unfused backward pass is bandwidth-limited; it is not generally free, and the trade changes for short sequences or compute-bound shapes."
             },
             {
               "p": "What must be saved from the forward pass is only $O$, and the per-row softmax statistics $m$ and $\\ell$ (or their combination $\\log\\ell + m$, one number per row). That is $O(n)$ instead of $O(n^2)$, and it is enough to reconstruct any score tile exactly."
@@ -42493,7 +42800,7 @@
               "level": 3
             },
             {
-              "p": "**The result is numerically identical** (up to floating-point associativity) to standard attention. This is worth emphasizing: FlashAttention is not an approximation and involves no quality trade-off. It changes the order of operations and the memory traffic, nothing else."
+              "p": "FlashAttention implements the same mathematical attention operator rather than a low-rank, sparse, or kernel approximation. “Numerically identical” should mean agreement within an error tolerance appropriate to the dtype; bitwise identity is not expected because reduction order and accumulation precision may differ. Any comparison still needs to check supported masks, dropout semantics, causal alignment, and backend fallbacks."
             },
             {
               "p": "That makes it categorically different from the methods in [4.8](/module/?id=efficient-attention-long-context) and [4.9](/module/?id=efficient-attention-long-context), all of which compute a *different* function that approximates attention. Those require an accuracy argument; this one requires only a correctness proof. When comparing long-context methods, the first question to ask is which category a method is in — several papers claiming to \"beat quadratic attention\" are compared against an unfused baseline that FlashAttention alone would have beaten without approximating anything."
@@ -42512,26 +42819,26 @@
               "level": 3
             },
             {
-              "p": "**The KV cache, not the weights, is what limits serving.** The weights are loaded once and shared by everyone in the batch. The cache belongs to one conversation and grows with every token that conversation produces. So the question \"how many users can I serve at once?\" is really \"how many caches fit in memory?\", and grouped-query attention answers it by making each cache eight times smaller. It is the single highest-leverage architectural change for deployment."
+              "p": "Serving capacity must satisfy a memory budget containing shared parameters, per-sequence KV state, activations, allocator slack, and runtime workspaces. For MHA the cache term is $2Lnbh_{kv}d_ks$; GQA replaces $h_{kv}=h$ with the chosen group count $g$. The reduction is $h/g$, so an eightfold saving occurs only when $h/g=8$. Latency then depends on bandwidth, batching, parallelism, and kernel efficiency in addition to capacity."
             },
             {
-              "p": "**MQA, GQA, and MLA are three answers to the same question.** All of them ask: what can several heads share without losing what makes them different? MQA shares everything and loses head specialization. GQA shares within a group, so eight distinct key spaces remain — enough, empirically. MLA shares a compressed *summary* and lets each head expand it differently, which keeps every head's own key space while storing only the summary. Increasing sophistication, decreasing memory, and MLA is the one that gives up nothing measurable."
+              "p": "MQA imposes one cached key/value space, GQA imposes one per group, and MLA imposes a shared low-rank latent with head-specific linear maps. These are different constraints, and none has a distribution-independent quality guarantee. Cache bytes can be derived from the shapes; accuracy and throughput have to be measured for the trained model and serving stack."
             },
             {
-              "p": "**Decode is memory-bound, which is a strange place to be.** Generating a token requires reading the entire cache — gigabytes — to perform a few million multiply–adds. The arithmetic finishes long before the data arrives. That is why the FLOPs of a 70B model tell you almost nothing about its generation speed, and why every optimization that matters at inference is about moving less data rather than computing less."
+              "p": "At decode, one query per sequence has little reuse over the context cache. A roofline estimate compares FLOPs with bytes read from parameters and KV tensors; if the resulting intensity lies below the device ridge point, bandwidth bounds throughput. Larger continuous batches increase parameter reuse, while longer contexts increase KV traffic, so the active bottleneck changes with the workload."
             },
             {
               "heading": "From 3.12 TF6: FlashAttention",
               "level": 3
             },
             {
-              "p": "**FlashAttention is a logistics fix, not a math fix.** Modern GPUs can do about 150 arithmetic operations in the time it takes to fetch one number from main memory. Standard attention writes an $n\\times n$ matrix out, reads it back, writes it out again — enormous traffic for very little arithmetic. FlashAttention keeps a tile in fast on-chip memory, does everything to it there, and never writes the big matrix at all. Same answer, 2–4× faster, because the answer was never the expensive part."
+              "p": "FlashAttention changes the I/O schedule of exact scaled dot-product attention. At a ridge point of 150 FLOPs/byte, an unfused elementwise pass with intensity near one cannot approach peak compute. Tiling keeps score blocks on chip and avoids quadratic intermediate traffic, while the $QK^\\top$ and $PV$ arithmetic remains quadratic."
             },
             {
-              "p": "**The online softmax is bookkeeping about a moving maximum.** Softmax needs the largest score to subtract for stability, but you only see the scores block by block. So keep a running maximum and a running total, and whenever a bigger value shows up, rescale everything accumulated so far by $e^{m_{\\text{old}}-m_{\\text{new}}}$. Because softmax does not care what constant you subtract, the rescaling is exact — you end up in precisely the same place as if you had known the maximum from the start."
+              "p": "The online softmax maintains invariants $m_A=\\max_{j\\in A}s_j$, $\\ell_A=\\sum_{j\\in A}e^{s_j-m_A}$, and $N_A=\\sum_{j\\in A}e^{s_j-m_A}v_j$. Combining disjoint blocks rescales both $\\ell$ and $N$ to the new maximum; induction over blocks gives $N/\\ell$ for the full row."
             },
             {
-              "p": "**Recomputation is free when you are memory-bound.** Storing the attention matrix to reuse it later sounds efficient and is not: writing and reading it costs more time than recomputing it from scratch in SRAM. Whenever the hardware ratio is 150 arithmetic operations per fetched byte, \"compute it again\" beats \"look it up\" by a wide margin — which is the same reasoning behind gradient checkpointing, and a good default instinct on modern accelerators."
+              "p": "Recomputation is favorable when the extra FLOPs take less time than the avoided memory transfers. A roofline estimate must count both quantities; 150 FLOPs/byte is a device-level ridge point, not a universal rule that every recomputation wins. FlashAttention's backward algorithm is a concrete case where recomputing tiles commonly beats storing and rereading the full probability matrix."
             }
           ]
         },
@@ -43043,35 +43350,35 @@
               "level": 3
             },
             {
-              "p": "Attention's reputation as the expensive part of a transformer is half right. The arithmetic is quadratic, but on modern hardware the arithmetic is not what costs — the data movement is. A GPU can perform roughly 150 floating-point operations in the time it takes to fetch a single number from main memory, and standard attention spends its time writing an $n\\times n$ matrix out to memory, reading it back for the softmax, writing it again, and reading it once more. FlashAttention removes all of that traffic by never forming the matrix. It processes the scores in tiles small enough to live in on-chip SRAM, and it maintains the softmax incrementally so that no global pass over the scores is ever needed. The result is a 2–4× speedup and a drop from $O(n^2)$ to $O(n)$ memory, with **numerically identical output**. That last point is what separates this module from everything in [4.8](/module/?id=efficient-attention-long-context): FlashAttention is a better implementation of the same function, not an approximation of it, so there is no quality trade-off to weigh."
+              "p": "Unfused attention performs quadratic arithmetic and stores quadratic score/probability intermediates. On modern accelerators, the matrix multiplications may be compute-limited while the normalization and repeated transfers of those intermediates are bandwidth-limited. A roofline calculation, using FLOPs per byte, identifies which regime applies to a particular shape and device. FlashAttention tiles the same scaled dot-product attention operator, retaining score blocks in on-chip memory and combining their maxima, exponential sums, and value numerators online. For fixed head dimension, batch size, and head count, auxiliary memory falls from $O(n^2)$ to $O(n)$ while arithmetic remains $O(n^2d)$. The real-arithmetic result is exact; floating-point outputs can differ slightly because reductions are reordered."
             },
             {
               "heading": "From 3.14 TF8: Sparse and Long-Context Attention",
               "level": 3
             },
             {
-              "p": "FlashAttention makes attention cheap to compute exactly; it does not make it sub-quadratic. For genuinely long inputs the remaining option is to attend to fewer positions — a sliding window, a handful of global tokens, a dilated pattern — which changes the result rather than merely the implementation. The patterns are more interesting than they look. A sliding window stacked over many layers grows its receptive field linearly with depth, exactly as convolutions do, so purely local attention can in principle reach across a hundred thousand tokens. Adding a few global positions gives any pair of tokens a two-hop path, which is enough for the theoretical guarantees and, more usefully, for the practical results. The second half of the module is about two empirical discoveries that changed how long-context systems are built. Attention sinks — the enormous mass that every head dumps on the first token — explain why naive cache eviction destroys a model and how to fix it in one line. And induction heads are the clearest mechanistic account we have of where in-context learning comes from."
+              "p": "FlashAttention does not change the $O(n^2d)$ arithmetic. Sparse attention reduces it by restricting the allowed query–key pairs. With a causal window containing $w$ positions including the query, $L$ layers have a maximum backward reach of $L(w-1)$ positions, but this graph-theoretic path says nothing about how much signal survives repeated mixing. Global positions shorten paths at an additional $O(nk)$ cost for $k$ globals. Attention sinks and induction heads are empirical circuit-level observations rather than universal laws of all heads and models. Sink tokens help explain why retaining a few initial cache positions can stabilize streaming in specific pretrained models. Induction-like heads explain a measurable copying mechanism in small transformers, while broader in-context learning can involve additional circuits and changes with scale and task."
             },
             {
               "heading": "From 4.8 TF9: Linear Attention",
               "level": 3
             },
             {
-              "p": "Attention costs $O(n^2)$ because it computes a score for every pair of positions. Linear attention removes that by a change of association: if the similarity between a query and a key factors as $\\phi(q)^\\top\\phi(k)$, then the sum over keys can be computed once and reused for every query, and the quadratic term disappears. The consequence for generation is more dramatic than the training saving. Causal linear attention is a *recurrence* with a fixed-size state — a $d'\\times d_v$ matrix that does not grow with the sequence — so generation is $O(1)$ per token with no KV cache at all. At a hundred thousand tokens of context that is a transformative difference in serving cost. What stops this from being free is a theorem. The softmax's exponential kernel has no finite-dimensional feature map, so every linear-attention method is necessarily approximating rather than rewriting. The approximation's characteristic failure is sharpness: a softmax can concentrate 99% of its mass on one position, and a low-dimensional factorization cannot — which is precisely what precise retrieval requires."
+              "p": "Attention costs $O(n^2)$ because it computes a score for every pair of positions. Linear attention removes that by a change of association: if the similarity between a query and a key factors as $\\phi(q)^\\top\\phi(k)$, then the sum over keys can be computed once and reused for every query, and the quadratic term disappears. The consequence for generation is more dramatic than the training saving. Causal linear attention is a *recurrence* with a fixed-size state — a $d'\\times d_v$ matrix that does not grow with the sequence — so generation is $O(1)$ per token with no KV cache at all. At a hundred thousand tokens of context that is a transformative difference in serving cost. The exponential dot-product kernel has infinite rank on an unrestricted continuous domain, so no fixed finite-dimensional feature map represents it exactly for every query and key. Kernelized linear attention therefore changes the kernel or approximates it. A rank-$r$ factorization also cannot represent an arbitrary $n\\times n$ attention matrix when $r<n$; near-permutation retrieval patterns provide a concrete obstruction. This establishes a representational limitation, though it does not imply that every retrieval task fails for every finite model."
             },
             {
               "heading": "From 4.9 TF10: Low-Rank and Hashing Attention",
               "level": 3
             },
             {
-              "p": "Linear attention factorizes the *similarity function*; the methods here factorize the *matrix*. The attention matrix is empirically close to low rank — its singular values decay quickly — so a rank-$k$ approximation should capture most of it at a cost linear in the sequence length. Three routes were tried. Linformer projects the keys and values along the sequence dimension with a learned matrix, which is simple and fixes the sequence length and forbids causal masking. Nyströmformer chooses landmark positions and reconstructs the matrix from the blocks they define, which handles variable lengths and can be made causal. Reformer abandons approximation of the matrix and instead hashes queries and keys into buckets, attending only within them, on the theory that a softmax is dominated by its largest entries anyway. The honest assessment came from the Long Range Arena benchmark and from FlashAttention. The benchmark found quality losses larger than the individual papers reported, no method dominating, and vanilla attention competitive on several tasks. FlashAttention then made exact attention 2–4× faster with linear memory, which moved the baseline past most of these methods entirely. This module is as much about how to read such a literature as about the methods themselves."
+              "p": "Low-rank methods posit that the attention operator can be approximated through $k\\ll n$ latent dimensions. The relevant error depends on the singular spectrum of the actual head and input distribution; low average reconstruction error can coexist with large error on sparse retrieval heads. Linformer applies learned projections along the sequence axis, tying a model to a maximum length and making ordinary causal masking awkward because a projected slot can mix future and past positions. Nyström methods reconstruct a kernel matrix from landmark rows and columns and require care for masking and pseudoinverse stability. Reformer uses locality-sensitive hashing to restrict candidate pairs; its cost and error depend on collision probabilities, bucket balancing, and the number of hashing rounds. Benchmark conclusions are conditional on implementations, sequence lengths, hardware, and tasks. FlashAttention changed the appropriate exact baseline by removing quadratic auxiliary memory and much of the avoidable HBM traffic, but it did not remove quadratic arithmetic. Approximate and sparse methods can still matter beyond the exact kernel's compute crossover, provided their quality is tested on the capability being traded away."
             },
             {
               "heading": "From 4.10 XT3: State-Space Models",
               "level": 3
             },
             {
-              "p": "Recurrent networks are cheap at inference and impossible to parallelize at training; transformers are the reverse. That trade looked fundamental until it turned out to depend on the recurrence being nonlinear. A *linear* recurrence unrolls into a convolution with a fixed kernel — so the same model has two exactly equivalent forms: a recurrence costing $O(1)$ per token for generation, and a convolution computable by FFT in $O(n\\log n)$, fully parallel across the sequence, for training. That is the whole idea, and it is why state-space models are the first serious architectural alternative to attention. Making it work took two further ingredients. A random transition matrix forgets exponentially, exactly like a vanilla RNN, and HiPPO supplies a specific one whose state provably compresses the entire history. And a fixed transition cannot decide to remember one token and forget another, which is why S4 fails at selective copying — Mamba makes the parameters input-dependent, destroying the convolutional form, and recovers the parallelism with a hardware-aware scan instead."
+              "p": "A time-invariant linear recurrence can be unrolled into a convolution. With state dimension fixed, recurrent evaluation uses constant memory in sequence length, while the convolutional form supports parallel training through FFT or structured kernels. Nonlinear recurrences can also be parallelized in limited forms, and transformer generation has fixed per-step depth despite a growing cache, so the comparison should be made in terms of work, memory, and parallel depth rather than “possible” versus “impossible.” HiPPO constructs state dynamics whose coordinates track coefficients of a specified online polynomial projection under a chosen measure. S4 uses this initialization and matrix structure to obtain long-memory kernels. Mamba makes selected discretized parameters input-dependent; this removes the fixed convolution kernel, but affine state transitions compose associatively, allowing parallel scan algorithms. The resulting guarantees concern computation of the recurrence, while memory quality and retrieval remain empirical questions."
             }
           ]
         },
@@ -43105,7 +43412,7 @@
               "level": 3
             },
             {
-              "p": "Attention's cost is dominated by **memory traffic**, not arithmetic. The standard implementation writes the $n\\times n$ score matrix to high-bandwidth memory, reads it back for the softmax, writes the result, and reads it again for the $AV$ product. On an A100, HBM bandwidth is about 2 TB/s while compute is about 300 TFLOP/s, so moving one float costs the same time as roughly 150 floating-point operations. The matrix is never the bottleneck; the round trips are."
+              "p": "Using illustrative A100 peaks of 300 TFLOP/s and 2 TB/s, the roofline ridge point is $150$ FLOPs per byte. That corresponds to about 300 FLOPs per fp16 element, not 150 operations per “float.” Unfused score normalization has low arithmetic intensity because it performs a few operations per element transferred, while the $QK^\\top$ and $PV$ matrix multiplications can have much higher intensity."
             },
             {
               "p": "The memory hierarchy is what makes this true:"
@@ -43150,7 +43457,7 @@
               "p": "Standard attention's softmax step has intensity near 1 — it reads and writes $n^2$ elements to do $O(n^2)$ work — so it is severely memory-bound. The matrix multiplies $QK^\\top$ and $AV$ have high intensity and are fine; it is the elementwise operations between them, and the round trips they require, that dominate."
             },
             {
-              "p": "This is the general lesson: **elementwise operations on large tensors are almost always memory-bound**, which is why kernel fusion — doing several of them in one pass — is the single most effective GPU optimization available."
+              "p": "If an elementwise sequence performs $c$ FLOPs and transfers $r$ bytes, its intensity is $c/r$. Fusion removes intermediate transfers and can increase this ratio, though register pressure, occupancy, dtype, and tensor shape determine the measured benefit."
             },
             {
               "heading": "3. The online softmax",
@@ -43196,7 +43503,7 @@
               }
             },
             {
-              "p": "The $n\\times n$ matrix is **never materialized**. Memory drops from $O(n^2)$ to $O(n)$, and the speedup is 2–4× purely from avoided data movement."
+              "p": "The full $n\\times n$ matrix is not stored. Auxiliary storage is $O(n)$ for fixed batch, heads, and head dimension; exact attention arithmetic remains quadratic. Speedups reported for particular kernels and GPUs mostly reflect avoided data movement, but the factor is not architecture-independent."
             },
             {
               "p": "The block sizes are chosen so that $Q_i$, $K_j$, $V_j$, and the score tile fit in SRAM simultaneously — typically 64 or 128 rows each, which for $d = 128$ in fp16 is about 100 KB."
@@ -43206,7 +43513,7 @@
               "level": 3
             },
             {
-              "p": "The backward pass recomputes the attention block rather than storing it — the same memory-for-compute trade as gradient checkpointing. Recomputation costs FLOPs, but FLOPs were never the constraint, so it is nearly free in wall-clock terms."
+              "p": "The backward pass recomputes score/probability tiles from saved inputs, outputs, and row statistics. This trades added FLOPs for avoided quadratic reads and writes. It is favorable when those transfers would dominate; short or compute-bound shapes need not see negligible recomputation cost."
             },
             {
               "p": "What must be saved from the forward pass is only $O$, and the per-row softmax statistics $m$ and $\\ell$ (or their combination $\\log\\ell + m$, one number per row). That is $O(n)$ instead of $O(n^2)$, and it is enough to reconstruct any score tile exactly."
@@ -43242,19 +43549,19 @@
               "p": "**Sliding window** (local): each position attends to $w$ neighbours. Cost $O(nw)$ instead of $O(n^2)$."
             },
             {
-              "p": "The key property: **stacking windows grows the receptive field linearly in depth**, exactly like convolutions ([1.28](/module/?id=convolutional-neural-networks) §3). After $L$ layers with window $w$ (attending $w/2$ each side), the effective field is"
+              "p": "Let a symmetric layer attend to $w=2r+1$ positions, including the query, or let a causal layer attend to the current position and $w-1$ predecessors. The graph-theoretic receptive-field size after $L$ layers is"
             },
             {
-              "tex": "r = 1 + L(w-1) \\quad\\text{for a symmetric window, or } L\\cdot w \\text{ for a causal one.}"
+              "tex": "R_{\\mathrm{sym}}=1+2Lr=1+L(w-1),\\qquad R_{\\mathrm{causal}}=1+L(w-1)."
             },
             {
-              "p": "Mistral 7B uses $w = 4096$ with $L = 32$, giving a theoretical receptive field of $131{,}072$ tokens from purely local attention."
+              "p": "If a causal window contains 4096 positions and there are 32 local-attention layers, the maximum backward distance is $32(4096-1)=131{,}040$, so the field contains 131,041 positions under this convention. Architectural details such as layers without sliding windows change the count."
             },
             {
-              "p": "**Global tokens.** Designate a few positions (a `[CLS]`, or the first $k$ tokens) that attend to everything and are attended by everything. This gives an information bottleneck through which any position can reach any other in two hops, at a cost of $O(nk)$."
+              "p": "**Global tokens.** If $k$ designated positions attend to every token and every token can attend to them, the attention graph has a path of length two between ordinary positions. Information from one ordinary token can affect another after the required two layer updates. The additional pair count is $O(nk)$, and the $k$ global states form a finite communication channel whose width still matters."
             },
             {
-              "p": "**Dilated attention** attends to every $d$-th position, growing the field geometrically — the attention analogue of dilated convolutions."
+              "p": "**Dilated attention** uses strided offsets. Geometric receptive-field growth occurs only when dilation increases across layers, such as $d_\\ell=2^\\ell$; a fixed dilation leaves disconnected residue classes unless combined with local edges."
             },
             {
               "p": "**Longformer** combines sliding window plus global tokens; **BigBird** adds random connections and proves the combination is a universal approximator of full attention. The proofs are reassuring but loose; the practical justification is empirical."
@@ -43270,7 +43577,7 @@
               "p": "**The observation.** In trained language models, a large fraction of attention mass goes to the **first token** — often a `<bos>` or a period — regardless of its content and regardless of what the query is. Removing it destroys the model."
             },
             {
-              "p": "**The explanation.** Softmax rows must sum to 1. Sometimes a head has nothing it needs to retrieve, but it cannot output \"nothing\" — it must put its mass somewhere. So the model learns a **default dump**, and the first token is the natural choice because it is visible to every position under a causal mask. The sink token's *value* vector is typically near zero, so attending to it contributes almost nothing to the output — which is exactly the point."
+              "p": "One proposed mechanism is the normalization constraint: a softmax row must allocate unit mass even when no content key is useful, and early causal positions are visible to many later queries. This makes them plausible default destinations. The account is empirical rather than a theorem; sink behavior varies by layer and head, and a small effective contribution can arise from value vectors, output projections, or cancellation rather than a universally near-zero value vector."
             },
             {
               "p": "**Consequences:**"
@@ -43314,7 +43621,7 @@
               ]
             },
             {
-              "p": "**Why it matters.** Induction heads form abruptly during training, at a specific point visible as a bump in the loss curve — and **in-context learning ability appears at exactly the same moment**. Olsson et al. give substantial evidence that induction heads are the primary mechanism behind in-context learning in small models, which is one of the few mechanistic explanations of a large-scale emergent capability that has held up."
+              "p": "In the small transformer settings studied by Olsson et al., induction-head formation coincided with a change in loss and improved repeated-pattern in-context behavior. This supports a causal account for that circuit and scale. It does not establish that induction heads are the primary mechanism for every form of in-context learning in large instruction-tuned models."
             },
             {
               "p": "**Other identified head types:** previous-token heads, positional heads (attend to a fixed offset), syntactic heads (attend to a dependency parent), duplicate-token heads, name-mover heads (in the indirect-object-identification circuit)."
@@ -43356,7 +43663,7 @@
               "tex": "\\text{out}_i = \\frac{\\sum_j\\phi(q_i)^\\top\\phi(k_j)v_j}{\\sum_j\\phi(q_i)^\\top\\phi(k_j)}\n= \\frac{\\phi(q_i)^\\top\\sum_j\\phi(k_j)v_j^\\top}{\\phi(q_i)^\\top\\sum_j\\phi(k_j)} ."
             },
             {
-              "p": "**This is the whole trick: reassociate.** The sums $\\sum_j\\phi(k_j)v_j^\\top$ (a $d'\\times d_v$ matrix) and $\\sum_j\\phi(k_j)$ (a $d'$ vector) do not depend on $i$, so compute them **once** and reuse for every query."
+              "p": "The sums $S=\\sum_j\\phi(k_j)v_j^\\top\\in\\mathbb R^{d'\\times d_v}$ and $z=\\sum_j\\phi(k_j)\\in\\mathbb R^{d'}$ do not depend on query index $i$. Computing them once gives $o_i=\\phi(q_i)^\\top S/(\\phi(q_i)^\\top z)$. This reassociation is valid when the similarity factors through $\\phi$ and denominators are nonzero."
             },
             {
               "tex": "\\boxed{\\;\\underbrace{(QK^\\top)V}_{O(n^2d)} \\;\\longrightarrow\\; \\underbrace{\\phi(Q)\\big(\\phi(K)^\\top V\\big)}_{O(nd'd_v)}\\;}"
@@ -43441,13 +43748,13 @@
               "level": 3
             },
             {
-              "p": "The attention distribution is no longer a softmax, so it cannot be sharp. A softmax can put 99% of its mass on one position; linear attention's implicit distribution is much flatter, so precise retrieval — \"find the token that said X\" — degrades badly. This is the concrete reason linear attention underperforms on tasks needing exact recall, and induction heads ([3.14](/module/?id=efficient-attention-long-context) §4) are exactly such a task."
+              "p": "A low-dimensional factorization has rank at most $d'$ before row normalization, and multiplying rows by nonzero scalar normalizers does not increase rank. Therefore it cannot equal every full-rank $n\\times n$ attention pattern when $d'<n$. This limits arbitrary one-to-one retrieval patterns. It does not imply every realized distribution is diffuse: particular feature maps and inputs can still concentrate strongly on one key."
             },
             {
               "p": "The mechanism is a rank bound. With a $d'$-dimensional feature map, the implicit attention matrix $\\phi(Q)\\phi(K)^\\top$ has rank at most $d'$. A one-hot attention pattern — every query attending to a different single key — is a permutation matrix of rank $n$. So for $n > d'$ the pattern is not representable, and the model must blur."
             },
             {
-              "p": "**Where it is fine.** Tasks where the useful information is an aggregate rather than a specific token: summarization at a coarse level, many vision tasks, and any setting where the sequence is long precisely because it is redundant."
+              "p": "Linear attention is most plausible when the fixed-dimensional state retains the statistics required by the task. Coarse aggregation and redundant signals are candidate settings, but task-level evaluation must include targeted retrieval and extrapolation tests in addition to average perplexity or accuracy."
             },
             {
               "heading": "6. Modern linear attention",
@@ -43640,7 +43947,7 @@
               ]
             },
             {
-              "p": "**This resolves the RNN's fundamental problem.** An RNN is fast at inference and unparallelizable at training ([3.3](/module/?id=sequence-models-transfer-learning) §2); a transformer is parallel at training and expensive at inference. A state-space model gets both, because linearity lets the recurrence be rewritten as a convolution."
+              "p": "For a time-invariant linear recurrence, the recurrent and convolutional evaluations compute the same map. The recurrent form has work $O(nN)$ and constant sequence-memory per token for state size $N$; structured convolution or scan exposes parallelism during training. This improves the work/depth tradeoff without making either training or inference cost-free."
             },
             {
               "p": "**Why linearity is essential.** A nonlinear recurrence $h_t = \\sigma(Ah_{t-1}+Bx_t)$ cannot be unrolled into a fixed kernel, because $\\sigma$ does not commute with the sum — every term would depend on all the previous ones through the nonlinearity. Linearity is what buys the parallel form, and the model recovers expressiveness by stacking linear SSM layers with pointwise nonlinearities between them."
@@ -43650,10 +43957,10 @@
               "level": 3
             },
             {
-              "p": "A naive random $A$ forgets exponentially, exactly like a vanilla RNN: the kernel $C\\bar A^i\\bar B$ decays as $\\rho(\\bar A)^i$, and the effective memory is $1/\\log(1/\\rho)$ steps."
+              "p": "If $\\bar A$ is diagonalizable, $\\bar A^i=V\\Lambda^iV^{-1}$ and stable eigenmodes with $|\\lambda_j|<1$ decay geometrically. A single mode with magnitude $\\rho$ falls by a factor $e$ after approximately $-1/\\log\\rho$ steps. For non-normal matrices, transient growth and eigenvector conditioning mean the spectral radius alone does not bound every finite-time response."
             },
             {
-              "p": "**HiPPO** derives a specific $A$ that makes $h_t$ the coefficients of an optimal polynomial approximation to the input history — so the state provably compresses the entire past rather than the recent window. Different measures give different variants: HiPPO-LegS weights all of history equally (giving genuinely unbounded memory), HiPPO-LagT applies exponential decay."
+              "p": "HiPPO derives dynamics that update coefficients of an orthogonal-polynomial projection of the history under a chosen time-dependent measure. The optimality is an $L^2$ projection statement for that basis, measure, and state dimension; it does not mean arbitrary details of the entire past are recoverable from finite state. LegS and LagT correspond to different measures and therefore different weighting of history."
             },
             {
               "p": "That, plus a diagonal-plus-low-rank structure making $\\bar A^i$ computable efficiently, is what made **S4** work. Computing the kernel naively would cost $O(n d^2)$ per layer; the structured form reduces it to $O(n + d)$ operations via a generating-function trick, and later work (S4D, S5) showed a purely diagonal $A$ initialized from the HiPPO spectrum works nearly as well and is far simpler."
@@ -43675,17 +43982,17 @@
               "tex": "B_t = \\text{Linear}_B(x_t), \\qquad C_t = \\text{Linear}_C(x_t), \\qquad \\Delta_t = \\text{softplus}\\big(\\text{Linear}_\\Delta(x_t)\\big)."
             },
             {
-              "p": "Now the model gates content-dependently, which is what attention does. Reading the parameters: $\\Delta_t$ large means \"this token matters, update the state substantially\"; $\\Delta_t$ small means \"skip this one\". It is a learned, per-token, per-channel forget gate — the LSTM's idea ([3.4](/module/?id=sequence-models-transfer-learning) §2) in a form that still parallelizes."
+              "p": "These parameters make the discretized transition and input/output maps content-dependent. For stable continuous dynamics with negative real parts, increasing $\\Delta_t$ strengthens decay through $e^{\\Delta_tA}$, while the discretized input term also changes; it cannot generally be read as a scalar “importance” switch. Selectivity is learned jointly through $\\Delta_t$, $B_t$, and $C_t$."
             },
             {
-              "p": "**But input-dependent parameters destroy the convolutional view** — the kernel is no longer fixed, so there is no single $\\bar K$ to FFT. Mamba's answer is a hardware-aware **parallel scan**: the recurrence $h_t = \\bar A_th_{t-1}+\\bar B_tx_t$ is an associative operation, so a prefix-scan computes all $h_t$ in $O(\\log n)$ depth with $O(n)$ work. The implementation keeps the state in SRAM and never materializes it in HBM — the same memory-hierarchy insight as FlashAttention ([3.12](/module/?id=efficient-attention-long-context) §4)."
+              "p": "Input-dependent parameters remove the fixed convolution kernel. Affine transitions can instead be represented by pairs $(A_t,b_t)$ with composition $(A_2,b_2)\\circ(A_1,b_1)=(A_2A_1,A_2b_1+b_2)$, which is associative. A parallel prefix scan therefore has logarithmic parallel depth and linear numbers of compositions, with each composition carrying state-dimension cost. Mamba's fused selective-scan kernel reduces intermediate HBM traffic; statements about all state remaining in SRAM depend on tile and hardware limits."
             },
             {
               "heading": "5. Results and hybrids",
               "level": 3
             },
             {
-              "p": "Mamba matches transformers of the same size on language modelling with **linear** scaling and 5× faster generation. It remains weaker on tasks needing precise long-range retrieval, which is why **hybrid** architectures — a few attention layers interleaved among many Mamba layers (Jamba, Zamba) — currently perform best."
+              "p": "Published Mamba evaluations report competitive language-modeling results and favorable generation throughput for selected sizes and hardware. Neither a fixed “5×” factor nor universal transformer parity follows from the architecture. Fixed-state models often struggle on targeted long-range retrieval, motivating hybrids that insert attention layers, but the best ratio depends on scale, data, context, and serving constraints."
             },
             {
               "p": "The hybrid ratio is informative: roughly one attention layer per seven SSM layers suffices to recover retrieval, which suggests the two mechanisms are complementary rather than competing. The SSM layers handle aggregation and local structure cheaply; the few attention layers supply the sharp lookup that a fixed-size state cannot."
@@ -43739,7 +44046,7 @@
               }
             },
             {
-              "p": "**Use an SSM** when the sequence is very long, generation memory is the constraint, or the task is aggregation rather than lookup — audio, genomics, time series, and long-document processing. **Use attention** when precise retrieval matters. **Use a hybrid** when you want both, which is currently the best-performing option at scale."
+              "p": "Choose among attention, SSMs, and hybrids by measuring quality and throughput at the intended context lengths and batch sizes. Fixed-state recurrence gives sequence-length-independent state memory; attention gives direct content-addressed access to stored positions. Hybrids allocate some layers to each mechanism and should be justified by an ablation rather than a universal recipe."
             }
           ]
         },
@@ -43752,55 +44059,49 @@
               "level": 3
             },
             {
-              "p": "**FlashAttention is a logistics fix, not a math fix.** Modern GPUs can do about 150 arithmetic operations in the time it takes to fetch one number from main memory. Standard attention writes an $n\\times n$ matrix out, reads it back, writes it out again — enormous traffic for very little arithmetic. FlashAttention keeps a tile in fast on-chip memory, does everything to it there, and never writes the big matrix at all. Same answer, 2–4× faster, because the answer was never the expensive part."
+              "p": "The roofline ridge point is peak FLOPs divided by memory bandwidth. At 300 TFLOP/s and 2 TB/s it is 150 FLOPs/byte. An unfused softmax pass over a stored score matrix has intensity far below this value. FlashAttention raises reuse by retaining tiles on chip and removes quadratic intermediate transfers while preserving the quadratic matrix-multiplication work."
             },
             {
-              "p": "**The online softmax is bookkeeping about a moving maximum.** Softmax needs the largest score to subtract for stability, but you only see the scores block by block. So keep a running maximum and a running total, and whenever a bigger value shows up, rescale everything accumulated so far by $e^{m_{\\text{old}}-m_{\\text{new}}}$. Because softmax does not care what constant you subtract, the rescaling is exact — you end up in precisely the same place as if you had known the maximum from the start."
+              "p": "For each processed set $A$, maintain $m_A=\\max_{j\\in A}s_j$, $\\ell_A=\\sum_{j\\in A}e^{s_j-m_A}$, and $N_A=\\sum_{j\\in A}e^{s_j-m_A}v_j$. The combination formula rescales two blocks to $m_{A\\cup B}$ and adds their sums. Associativity in real arithmetic yields the full softmax output $N/\\ell$; floating-point block order changes rounding."
             },
             {
-              "p": "**Recomputation is free when you are memory-bound.** Storing the attention matrix to reuse it later sounds efficient and is not: writing and reading it costs more time than recomputing it from scratch in SRAM. Whenever the hardware ratio is 150 arithmetic operations per fetched byte, \"compute it again\" beats \"look it up\" by a wide margin — which is the same reasoning behind gradient checkpointing, and a good default instinct on modern accelerators."
+              "p": "Backward recomputation is favorable when added tile FLOPs cost less than storing and rereading all probabilities. This is an inequality to measure for a kernel and shape, rather than a general claim that recomputation is free."
             },
             {
               "heading": "From 3.14 TF8: Sparse and Long-Context Attention",
               "level": 3
             },
             {
-              "p": "**A sliding window is a convolution made of attention.** Each layer sees $w$ neighbours; stack $L$ layers and information travels $L\\cdot w$ positions, exactly as receptive fields grow in a CNN. Mistral's 4096-token window over 32 layers reaches 131k tokens in principle. In practice the reach degrades with distance because each hop is lossy, but the mechanism is the same one that lets a CNN see a whole image through $3\\times3$ filters."
+              "p": "For a causal window of $w$ positions including the current token, $L$ layers give maximum backward distance $L(w-1)$. This establishes dependency, not usable signal magnitude. Long-range Jacobians and task accuracy must be measured separately."
             },
             {
-              "p": "**Attention sinks exist because softmax cannot abstain.** Every row must sum to 1, so a head with nothing to retrieve still has to point somewhere. The first token is visible to everyone and is the natural dumping ground, so the model learns to park unwanted mass there and gives it a near-zero value vector so the parking costs nothing. Delete that token and all the parked mass floods onto real content, wrecking the head — which is why \"keep the first four tokens\" is the fix for streaming."
+              "p": "Sink behavior is observed in some pretrained causal transformers. Unit-sum normalization and universal visibility of early tokens offer one mechanism, but value/output projections and head-specific behavior matter. Retaining initial tokens during cache eviction is therefore an empirical intervention whose required sink count must be validated for the model."
             },
             {
-              "p": "**Induction heads are copy-from-earlier machines.** Having seen \"Ms Dursley\" once, when the model next sees \"Ms\" it wants to say \"Dursley\". Doing that needs two steps: an early head that tags each position with what preceded it, and a later head that searches for the tag \"preceded by Ms\" and copies whatever came next. The remarkable part is that these form suddenly during training, at the same moment in-context learning starts working — a rare case of an emergent ability with an identified mechanism."
-            },
-            {
-              "p": "**Theoretical reach is not effective reach.** A stacked window can in principle carry information across 131,000 tokens, and a random-sparse pattern can in principle approximate any attention matrix. Both claims are true and both models fail to retrieve a fact planted 50,000 tokens back, because every hop averages and averaging loses. Treat receptive-field arithmetic as an upper bound and measure the reality with a needle test."
+              "p": "Induction circuits implement repeated-pattern continuation in controlled settings: one component exposes predecessor information and another matches it to copy a following token. Evidence from small models links their formation with a phase of in-context performance; it does not identify every mechanism used by larger models."
             },
             {
               "heading": "From 4.8 TF9: Linear Attention",
               "level": 3
             },
             {
-              "p": "**Linear attention is one application of associativity.** $(QK^\\top)V$ and $Q(K^\\top V)$ are the same product, but the first builds an $n\\times n$ matrix and the second builds a $d\\times d$ one. Change the bracketing and the quadratic term disappears — provided the similarity factors, which is exactly what the softmax refuses to do."
+              "p": "If a kernel factors as $k(q,k)=\\phi(q)^\\top\\phi(k)$, associativity gives $\\phi(Q)(\\phi(K)^\\top V)$ and reduces sequence dependence from quadratic to linear for fixed feature dimension. Causal evaluation maintains prefix sums of $\\phi(k_t)v_t^\\top$ and $\\phi(k_t)$."
             },
             {
-              "p": "**The fixed-size state is the whole prize and the whole cost.** A transformer remembers every token exactly and pays $O(n)$ memory for it. Linear attention compresses the past into one matrix of fixed size, so generation costs nothing extra per token — and anything that did not fit in that matrix is gone. Which of those matters depends entirely on whether your task needs to recall a specific token or a general impression."
+              "p": "The state size is fixed in sequence length but costs $O(d'd_v)$ per head or channel grouping. A rank-$d'$ factorization cannot represent every full-rank attention matrix when $d'<n$; row normalization does not increase rank. This proves an expressiveness limit for arbitrary patterns, not universal failure on retrieval."
             },
             {
-              "p": "**A finite feature map cannot make a sharp distribution.** $\\phi(Q)\\phi(K)^\\top$ has rank at most $d'$, and \"every query attends to its own single key\" is a full-rank permutation matrix. So once the sequence is longer than the feature dimension, sharp attention is not merely hard to learn but impossible to express — and precise retrieval is exactly sharp attention."
-            },
-            {
-              "p": "**Performer's contribution is a variance argument, not a bias one.** Trigonometric random features are unbiased too. The problem is that they are signed, so the denominator $\\sum_j\\phi(q)^\\top\\phi(k_j)$ — which approximates a sum of positives — can come out near zero and blow the whole estimate up. Positive features cannot do that, and the paper's real content is noticing that unbiasedness was never the binding constraint."
+              "p": "Random-feature methods trade feature dimension for approximation variance. Positive features keep kernel estimates nonnegative, reducing one source of denominator cancellation, but finite-sample denominators can still be small and numerical stabilization remains necessary."
             },
             {
               "heading": "From 4.9 TF10: Low-Rank and Hashing Attention",
               "level": 3
             },
             {
-              "p": "**Low-rank approximation assumes the attention matrix is boring, and mostly it is.** Most queries attend to broadly similar regions, so the $n\\times n$ matrix has few distinct rows and its singular values fall away quickly. The trouble is the exceptions: the few heads doing precise retrieval have high-rank, near-permutation patterns, and those are exactly the heads that matter for the tasks long context was wanted for."
+              "p": "For a specific attention matrix $A$, the Eckart–Young theorem gives optimal rank-$k$ Frobenius error $\\sum_{i>k}\\sigma_i^2$. Singular-value decay must be measured by head, layer, and input. A small average error can still obscure large task loss on rare retrieval patterns."
             },
             {
-              "p": "**Linformer's projection destroys causality, and the destruction is not repairable.** Each of the $k$ summary slots is a weighted mixture of *all* $n$ positions. Once position 500's key has been blended into slot 3, a query at position 100 attending to slot 3 has seen the future — and masking afterwards cannot unmix it. That is why the method is confined to encoders."
+              "p": "An unrestricted sequence-axis projection can mix future keys into a summary visible to an earlier query, violating causality. A mask applied only after projection cannot undo that mixing. Causal variants require structured or prefix-dependent projections, which change the original computation and implementation."
             },
             {
               "p": "**Reformer's bet is that a softmax is nearly a max.** If almost all the attention mass goes to a handful of keys, then finding those keys approximately is as good as computing all the scores. That is often true and is exactly false for the diffuse heads — and there is no way to know in advance which head is which, so the failure is uneven across the model."
@@ -43813,16 +44114,13 @@
               "level": 3
             },
             {
-              "p": "**A linear recurrence is secretly a convolution, and that changes everything.** An RNN's nonlinearity forces you to compute $h_1$ before $h_2$, so training cannot be parallelized and the GPU sits idle. Remove the nonlinearity and unroll: each output is a fixed-weight sum of past inputs, which is a convolution, which is an FFT. The model is a recurrence when you want cheap generation and a convolution when you want parallel training, and they are the *same model*."
+              "p": "A time-invariant linear recurrence unrolls to $y_t=\\sum_{i=0}^tC\\bar A^i\\bar Bx_{t-i}$. The recurrence and convolution compute the same map; their practical costs include state dimension, kernel construction, FFT constants, and memory traffic."
             },
             {
-              "p": "**HiPPO is a principled answer to \"what should the state remember?\"** Left to itself, a linear recurrence forgets exponentially and the state is a summary of the last few dozen steps. HiPPO chooses $A$ so that the state is the coefficient vector of the best polynomial fit to the *entire* history — so the compression is optimal in a defined sense rather than accidental. That is the difference between a state that decays and one that summarizes."
+              "p": "HiPPO states track coefficients of an online orthogonal-polynomial projection under a specified measure. Its optimality is an $L^2$ approximation statement at fixed state dimension, not lossless retention of an arbitrary history."
             },
             {
-              "p": "**Selectivity is the LSTM's forget gate, restored.** S4's transition is the same for every token, so it cannot skip filler and hold on to a name — it applies one fixed dynamics to everything. Making $\\Delta$, $B$, and $C$ depend on the input lets the model decide, per token and per channel, how much to update. That is exactly what a gate does, and it is what S4 was missing for language."
-            },
-            {
-              "p": "**The scan is what makes selectivity affordable.** Input-dependent parameters kill the convolution — there is no single kernel any more — which would ordinarily put you back in RNN territory with sequential training. But $h_t = \\bar A_th_{t-1}+\\bar B_tx_t$ is an *associative* recurrence, so a prefix scan computes every $h_t$ in logarithmic depth. The work is linear, the depth is logarithmic, and the GPU stays busy."
+              "p": "Mamba makes discretized parameters input-dependent. For stable $A$, $\\Delta_t$ changes both decay $e^{\\Delta_tA}$ and the input discretization, so it should not be read as a standalone importance scalar. Affine transition pairs compose associatively, enabling parallel scan with logarithmic depth and a linear number of state-sized compositions."
             }
           ]
         },
@@ -44747,7 +45045,7 @@
               "p": "A negative estimate is not merely inaccurate: it enters a denominator that is supposed to be a sum of positives, and a few such terms can drive it toward zero, producing an output of arbitrary magnitude."
             },
             {
-              "p": "**Positive features** estimate the same quantity as an average of positive numbers, so the estimate cannot be negative and its *relative* standard error is bounded. That is the entire content of FAVOR+, and it is why the earlier trigonometric attempts were unstable in a way that looked like a bug rather than a design flaw."
+              "p": "Positive random features make each kernel estimate nonnegative, preventing cancellation into a negative normalizer. Their variance still depends on query/key norms, feature count, and the particular construction; a uniform relative-error bound requires explicit domain and probability assumptions. FAVOR+ combines positive features with variance-reduction techniques such as orthogonal sampling."
             },
             {
               "p": "**Part E — the empirical picture.** Perplexity on a language-modelling benchmark and accuracy on an induction probe, at matched parameters:"
@@ -45188,14 +45486,14 @@
               "level": 3
             },
             {
-              "p": "A single modality is an artificial restriction: the word \"dog\" and a photograph of a dog refer to the same thing, and a model that represents them separately learns everything twice. Alignment is the first and simplest of the multimodal problems — decide whether an image and a caption correspond — and it is the one that scales. It scales because it demands so little. CLIP encodes each side independently and joins them with a dot product, so a billion image embeddings can be computed offline and searched in milliseconds. Nothing about the two representations ever interacts, which is precisely why the approach reaches web scale and precisely why it cannot answer \"is the cup left of the book?\". That limitation is not an implementation detail; it follows from the objective. Picking the right caption out of 32,767 unrelated ones is nearly always decidable from the set of objects present, so no gradient ever rewards encoding *how* objects relate. The result is a bag-of-concepts matcher that is excellent at retrieval and near chance on Winoground, and understanding why is the point of this module."
+              "p": "Image–text systems solve several different statistical problems. Retrieval needs a score that ranks matched pairs above mismatches; visual question answering needs conditioned interaction; captioning and image generation need a conditional distribution over an output modality. The architecture should follow the conditional dependencies required by the task. A dual encoder computes $f(i)$ and $g(t)$ independently and scores $f(i)^\\top g(t)$. Item vectors can therefore be indexed before a query arrives. This factorization limits pair-specific interaction at scoring time, but it does not mathematically prevent either encoder from representing spatial relations or word order. Compositional failures arise from the objective, negative distribution, data, pooling, architecture, and finite capacity together. Random in-batch negatives often differ in their objects and broad scene semantics, so these features can reduce contrastive loss without resolving difficult relation swaps. The gradient for relational features is generally small or noisy in that setting, not identically zero. Hard negatives and diagnostic sets such as Winoground test whether the representation learned the distinctions that ordinary retrieval metrics may miss."
             },
             {
               "heading": "From 4.12 RP9: Vision–Language Models",
               "level": 3
             },
             {
-              "p": "Someone has already spent millions of GPU-hours building a vision encoder that sees and a language model that reasons. The dominant pattern in vision–language modelling is not to repeat that work jointly but to freeze both and train a small **connector** that translates the vision encoder's output into vectors the language model will accept as tokens. LLaVA's connector is two linear layers — about 21 million parameters against a 7-billion-parameter language model, 0.3% — trained on 600k examples in a few GPU-hours, and it is competitive with models trained end-to-end at a hundred times the cost. That it works at all is the surprising result, and it says the two representation spaces were already close enough for a linear map to bridge. The failures are as characteristic as the successes. A model can score well on a benchmark while barely looking at the image, because the language prior is genuinely predictive — bananas are usually yellow. It can describe a microwave that is not there, because that sentence is probable. Both are detectable in one extra evaluation pass, and running that pass is the difference between knowing your model works and hoping."
+              "p": "Many vision–language models reuse pretrained vision and language components and learn a connector between their hidden spaces. Freezing reduces trainable parameters and preserves the starting models, while later instruction tuning may unfreeze the language model or use parameter-efficient updates. Performance depends on whether the frozen features retain the visual information the downstream loss needs; a connector cannot recover information already discarded by pooling or resolution. Language-only correlations can support high benchmark accuracy even when visual evidence is weak. Modality ablation estimates how predictions change when an input is removed, but the replacement must be chosen carefully because a blank or out-of-distribution image can itself change behavior. Counterfactual image pairs, balanced answer priors, grounding metrics, and calibrated ablations provide stronger evidence than one aggregate score."
             }
           ]
         },
@@ -45259,20 +45557,20 @@
               }
             },
             {
-              "p": "The distinction matters because **alignment does not require fusion**. CLIP never lets image and text interact — each is encoded independently and only a dot product joins them. That is what makes it scale to billions of pairs and support precomputed retrieval indices. It is also why CLIP cannot answer \"is the cup to the left of the book?\": the two representations never meet in a way that could compare their internal structure."
+              "p": "Alignment can be trained with independently computed embeddings, which permits precomputation and approximate nearest-neighbor search. Pair-specific fusion is more expressive because a text token can condition directly on image regions. A dual encoder may still encode the relation “cup left of book” in one vector and match it with a corresponding sentence vector; the limitation is that all possible query-relevant distinctions must fit into fixed embeddings before the pair is known."
             },
             {
-              "p": "Confusing the three is the most common design error in multimodal work. This module covers alignment; fusion and translation are [4.12](/module/?id=multimodal-learning)."
+              "p": "The table separates the conditional structure and serving cost of the three settings. This module develops alignment first, then uses fusion and translation in [4.12](/module/?id=multimodal-learning)."
             },
             {
               "heading": "2. Fusion strategies",
               "level": 3
             },
             {
-              "p": "**Early fusion.** Concatenate raw inputs and process jointly. Maximum interaction, but pixels and tokens have incompatible structure — one continuous and spatially arranged, the other discrete and sequential — so a single encoder spends capacity reconciling them. Rarely done directly."
+              "p": "**Early fusion.** Convert both modalities to token-like representations, concatenate them, and process jointly. This allows interaction in every layer, with self-attention cost quadratic in the combined token count. Raw pixels and token IDs are rarely concatenated directly; modality-specific patch/token embeddings are normally used first."
             },
             {
-              "p": "**Late fusion.** Encode each modality separately, combine only at the end by concatenation, averaging, or a dot product. Cheap, modular, allows precomputed embeddings, and **cannot model interactions**. CLIP is late fusion in its purest form."
+              "p": "**Late fusion.** Encode each modality separately and combine the resulting features. A dot-product dual encoder represents only interactions expressible through the fixed embedding coordinates, giving a score matrix of rank at most the embedding dimension over finite item/query sets. Its computational advantage is that item embeddings are reusable."
             },
             {
               "p": "**Cross-attention fusion.** One modality supplies the queries, the other the keys and values:"
@@ -45290,7 +45588,7 @@
               "tex": "\\text{late: } O\\big((n_t+n_v)d^2\\big); \\qquad \\text{cross-attn adds } O(n_tn_vd); \\qquad \\text{joint self-attn: } O\\big((n_t+n_v)^2d\\big)."
             },
             {
-              "p": "At $n_t = 512$, $n_v = 256$: cross-attention adds $131{,}072d$, joint self-attention costs $589{,}824d$ — **4.5× more**, and the extra work is text–text and image–image attention that the two encoders already performed."
+              "p": "At $n_t=512$ and $n_v=256$, one directional cross-attention has $n_tn_v=131{,}072$ score pairs, while joint self-attention has $(n_t+n_v)^2=589{,}824$, a ratio of 4.5 for the score/value contractions. This comparison omits projection and MLP costs and assumes the joint model replaces, rather than duplicates, the unimodal attention blocks."
             },
             {
               "heading": "3. Dual encoder versus cross-encoder",
@@ -45305,9 +45603,9 @@
             {
               "list": [
                 "Precompute all $N$ item embeddings **offline**.",
-                "Query cost: one encode plus an approximate-nearest-neighbour search — $O(\\log N)$ with FAISS or HNSW.",
+                "Query cost: one encode plus approximate-nearest-neighbor search. HNSW often exhibits sublinear empirical query cost, but has no universal $O(\\log N)$ guarantee for arbitrary data and parameters.",
                 "Scales to **billions** of items.",
-                "**No interaction**, so fine-grained matching is impossible."
+                "Pairwise interaction is restricted to the fixed similarity function, so fine-grained matching may require larger embeddings, late interaction, or reranking."
               ]
             },
             {
@@ -45322,7 +45620,7 @@
               ]
             },
             {
-              "p": "**The standard resolution is a two-stage cascade.** Retrieve the top ~100 with the dual encoder, rerank with the cross-encoder. You get the dual encoder's scalability and most of the cross-encoder's accuracy, at 100 forward passes instead of $N$."
+              "p": "A two-stage cascade retrieves $K\\ll N$ candidates with the dual encoder and reranks them with a cross-encoder. Final recall is bounded above by the first stage's recall@$K$; reranking cannot recover a relevant item that was not retrieved. $K$ is therefore selected from a measured latency–recall curve rather than fixed universally at 100."
             },
             {
               "p": "**ColBERT-style late interaction** is the middle ground: store *per-token* embeddings and score by $\\sum_i\\max_j q_i^\\top d_j$ — more expressive than a single dot product, still precomputable, at the cost of much larger indices."
@@ -45341,20 +45639,20 @@
               "p": "with a learned temperature parameterized as $\\log(1/\\tau)$ and clipped, to keep it from collapsing ([2.20](/module/?id=contrastive-learning) §5)."
             },
             {
-              "p": "The symmetry matters: a one-directional loss lets one encoder degenerate, since only the other side's ranking is constrained."
+              "p": "The two directions constrain both image-to-text and text-to-image rankings. A one-directional loss still backpropagates into both encoders, so symmetry is not required merely to prevent one tower from receiving gradients; it changes which conditional retrieval errors are penalized."
             },
             {
               "p": "**What CLIP is good at:** zero-shot classification of anything nameable, image and text retrieval, and as a frozen backbone for downstream vision tasks and for conditioning generative models."
             },
             {
-              "p": "**SigLIP** replaces the softmax with a pairwise sigmoid loss, so no global normalization over the batch is needed. This removes the requirement for enormous batches — CLIP needed 32,768, SigLIP works well at 4,096 — and trains more stably. It is the better default now."
+              "p": "**SigLIP** replaces batch-normalized softmax classification with independent logistic losses on positive and negative pairs. The objective no longer treats every batch row as a normalized multiclass problem, and published experiments show favorable scaling at smaller batch sizes. Batch size, negative sampling, bias initialization, and data still affect optimization; the objective is a design choice rather than a universal default."
             },
             {
               "heading": "5. What CLIP is bad at, and why",
               "level": 3
             },
             {
-              "p": "CLIP is a **bag-of-concepts** matcher. Its objective asks only whether a caption corresponds to an image overall, which is almost always determinable from the set of objects present. Nothing in the loss requires representing *how* the objects relate."
+              "p": "CLIP often behaves like a bag-of-concepts matcher on controlled compositional tests. The contrastive loss does reward any relational distinction that helps separate the observed negatives, but web captions and random in-batch negatives may provide too few minimal relation swaps for that signal to dominate."
             },
             {
               "p": "Consequences, all documented:"
@@ -45374,7 +45672,7 @@
               "p": "**Winoground** isolates this: two images and two captions using *the same words in different orders*, so a bag-of-words model must fail. CLIP-family models score near chance; humans score 85–90%."
             },
             {
-              "p": "**Two structural contributors:** late fusion (the two vectors never interact) and global pooling (both towers discard the spatial and syntactic structure binding requires). Hard negatives that differ only in word order help, and a cross-encoder helps more, but neither solves it."
+              "p": "Two contributors are fixed-vector scoring, which compresses all query-relevant information before the pair is known, and pooling/encoder choices that may discard spatial or syntactic detail. Hard negatives create direct loss on swapped relations; cross-encoders permit region–token interaction. Neither yields a guarantee because data coverage and optimization remain limiting factors."
             },
             {
               "heading": "6. Data",
@@ -45466,7 +45764,7 @@
               "tex": "x \\leftarrow x + \\tanh(\\alpha)\\cdot\\text{CrossAttn}(x, \\text{vision}), \\qquad \\alpha = 0 \\text{ at initialization}."
             },
             {
-              "p": "At $\\alpha=0$ the gate is exactly closed, so the model is **bit-identical to the original LLM** at the start of training. Vision is admitted gradually as $\\alpha$ grows, which prevents randomly-initialized cross-attention from destroying the language model's abilities in the first few steps — the same idea as zero-initialized residual branches."
+              "p": "At $\\alpha=0$, the added residual contribution is mathematically zero, so the initialized function equals the base LLM under the same execution conditions. Bitwise identity is stronger and can fail because of dropout, kernel choice, mixed precision, or numerical exceptions. Since $d\\tanh(\\alpha)/d\\alpha=1$ at zero, gradients can open the gate while the new branch initially leaves the forward function unchanged."
             },
             {
               "table": {
@@ -45522,7 +45820,7 @@
               "p": "**Diffusion with cross-attention conditioning.** Run diffusion in a VAE latent space, inject text by cross-attention at every U-Net block, and use classifier-free guidance for prompt adherence ([3.20](/module/?id=diffusion-models) §3). Stable Diffusion, DALL·E 2/3, Imagen."
             },
             {
-              "p": "Diffusion won on quality, and the reason is instructive: image tokens have **no canonical order**, so the raster-scan factorization an autoregressive model requires is an arbitrary and unhelpful assumption. Diffusion refines the whole image jointly at every step."
+              "p": "Autoregressive and diffusion objectives impose different factorizations and sampling costs. Raster-order image models can achieve high quality despite an arbitrary token order, so ordering alone does not explain historical comparisons. Diffusion models benefited from continuous or latent denoising objectives, multiscale architectures, guidance, and parallel spatial updates during each denoising step, while requiring many sequential denoising evaluations unless distilled."
             },
             {
               "p": "**Which text encoder.** Imagen found that a large **frozen T5** encoder beats CLIP's text tower for generation — scaling the text encoder helped more than scaling the U-Net. CLIP's text encoder was trained to match a *whole caption* to a *whole image*, so it discards the compositional detail generation needs; a pure language model retains it."
@@ -45541,7 +45839,7 @@
               "p": "**Why it happens.** The language prior is genuinely predictive, so the optimizer finds it first; once the loss is low there is little gradient pressure to learn the harder visual pathway. It is a shortcut in the same sense as a pretext-task shortcut ([2.19](/module/?id=contrastive-learning) §5)."
             },
             {
-              "p": "**Detection:** ablate one modality at test time. If performance barely drops, that modality was not being used. **This is the single most useful diagnostic in multimodal work** and should be run routinely."
+              "p": "**Detection:** compare the original input with controlled replacements, shuffled pairings, and counterfactual examples. A small performance change under one blank-image ablation is evidence of weak dependence on that replacement test, though distribution shift can obscure the conclusion. Conditional mutual-information probes or paired counterfactual accuracy can complement the aggregate ablation."
             },
             {
               "p": "**Mitigation:** modality dropout during training, balanced datasets (VQA v2 pairs every question with two images having different answers), and adversarial benchmarks — VQA-CP deliberately reverses answer priors between train and test, and models relying on the prior collapse from ~60% to ~30%."
@@ -45560,7 +45858,7 @@
               "p": "**Mitigation:** better grounding data; contrastive decoding against a vision-free run of the same model, subtracting the language-only logits to amplify what the image contributed; and reinforcement learning against a grounding reward."
             },
             {
-              "p": "The mechanism is the same as modality collapse: a few hundred vision tokens against a model trained on trillions of words, so when the visual evidence is weak the prior wins. That is also why the fix is to strengthen grounding rather than to improve the language model."
+              "p": "Object hallucination can arise from weak visual evidence, biased instruction data, decoding, imperfect object annotations, and a language prior that assigns mass to plausible co-occurrences. Grounding data and vision-conditioned decoding target some of these causes; stronger language modeling can either improve uncertainty handling or amplify fluent unsupported completions, so its effect must be measured."
             },
             {
               "heading": "7. Choosing",
@@ -45601,7 +45899,7 @@
               }
             },
             {
-              "p": "**The default recipe** for a new task with a modest budget: freeze a strong vision encoder (SigLIP or DINOv2) and a strong LLM, train an MLP connector on your data, then instruction-tune the LLM with LoRA ([2.18](/module/?id=modern-vision-architectures-resnet-efficientnet-transfer) §5). It is cheap, it works, and it is what almost every open VLM does."
+              "p": "A modest-budget baseline is a pretrained vision encoder and LLM with an MLP connector, followed by parameter-efficient instruction tuning. Compare it with an unfrozen connector/vision ablation, test resolution and token budgets, and include counterfactual grounding evaluations before choosing a more elaborate connector."
             }
           ]
         },
@@ -45614,32 +45912,32 @@
               "level": 3
             },
             {
-              "p": "**Alignment and fusion are different jobs.** CLIP asks \"do these two things go together?\" and answers by comparing two independently-computed summaries — which is why you can precompute a billion image embeddings and search them in milliseconds. Answering \"is the cup left of the book?\" needs the words and the pixels to actually meet, compare positions, and reason. No dot product between two fixed vectors can do that, however good the vectors are."
+              "p": "Dual-encoder alignment computes reusable modality embeddings and scores them with a fixed similarity. Cross-attention computes query-dependent mixtures of image regions and is therefore more parameter-efficient for arbitrary fine-grained interactions. A dot product can represent compositional relations when the encoders place them in compatible coordinates, but all such distinctions must survive fixed-dimensional compression."
             },
             {
-              "p": "**CLIP is a bag of concepts, and its objective is why.** The training task is: given this image, pick its caption from 32,767 others. Almost always, knowing *which objects are present* suffices — the distractors describe completely different scenes. Nothing ever forces the model to encode *how* the objects relate, so it does not, and it fails exactly where the words are the same and only the arrangement differs."
+              "p": "With random in-batch negatives, object identity and scene type often separate the positive caption from most negatives. Those features receive frequent, consistent gradient signal. Relation-sensitive features receive strong signal only when the batch or data contains confusable pairs, which explains why ordinary retrieval can improve while controlled binding tests remain weak."
             },
             {
-              "p": "**The dual/cross-encoder trade is about when you pay.** A dual encoder does the expensive work offline: encode every item once, store the vector, and a query is a nearest-neighbour lookup. A cross-encoder does the work at query time, once per candidate, buying full interaction at $O(N)$. The universal answer is both — cheap retrieval for 100 candidates, expensive reranking to order them."
+              "p": "A dual encoder pays item-encoding cost offline and supports indexed search. A cross-encoder pays pairwise cost for every candidate it scores. In a cascade, retrieve depth $K$ controls both the ceiling on recall and reranking latency, so it should be selected from measured recall@$K$ rather than assumed."
             },
             {
-              "p": "**The binding problem is what \"bag of words\" means, made concrete.** {red, blue, cube, sphere} is the same set for \"a red cube and a blue sphere\" and for \"a blue cube and a red sphere\". A representation that is a set of concepts with no structure connecting them makes those sentences identical — and both understanding and generation models get them wrong in exactly the way that predicts."
+              "p": "The two captions “a red cube and a blue sphere” and “a blue cube and a red sphere” have identical unigram multisets. Any representation invariant to token order maps them identically. A sequence encoder need not be invariant, but a training distribution that rarely contrasts these captions may still learn scores dominated by their shared concepts."
             },
             {
               "heading": "From 4.12 RP9: Vision–Language Models",
               "level": 3
             },
             {
-              "p": "**Modern VLMs are assembled, not trained.** Rather than repeat the millions of GPU-hours that produced a good vision encoder and a good language model, freeze both and train a small adapter that translates one output into vectors the other accepts as tokens. LLaVA's adapter is two linear layers, and it works — which says the two representations were already close enough for a linear map to bridge."
+              "p": "Reusing pretrained encoders reduces optimization cost. An MLP connector maps vision features into the language model's input space, but successful downstream tuning does not prove the original spaces were globally linearly aligned: the connector, prompt tokens, attention layers, and any unfrozen language parameters jointly adapt on the task distribution."
             },
             {
-              "p": "**Flamingo's zero gate is a careful handshake.** Inserting randomly-initialized cross-attention into a trained language model would inject noise into every layer and wreck it in the first few steps. Multiply the new pathway by $\\tanh(0) = 0$ and the model is *exactly* the original at initialization. The gate opens as training finds vision useful, so the language ability is never at risk."
+              "p": "For $x' = x+\\tanh(\\alpha)F(x,v)$ with $\\alpha=0$, the new branch contributes zero while $\\partial x'/\\partial\\alpha=F(x,v)$. The initialization preserves the base function mathematically and permits the gate to learn. Later updates can still degrade language performance, so retention must be measured rather than inferred from initialization."
             },
             {
-              "p": "**The Q-Former buys context and spends detail.** 576 patch tokens is 14% of a 4096-token window for one image, and tiling makes it much worse. Compressing to 32 learned queries fixes the budget regardless of resolution — but the queries had to decide what to keep, and what they discard is exactly the small text and precise counts that high resolution was for. Which way to trade depends on whether your bottleneck is context length or fine detail."
+              "p": "A Q-Former maps a variable number of vision features to $K$ learned-query outputs, fixing the language-model token budget. Because the map passes through $K d$ scalar coordinates, it is an information bottleneck; whether fine text or counts are lost depends on training and feature dimension. Resolution, $K$, and task accuracy should therefore be swept together."
             },
             {
-              "p": "**Hallucination is the language prior overruling the image.** The language model knows kitchens contain refrigerators, stoves, and microwaves, and that sentence is very probable. If the visual evidence enters weakly — a few hundred tokens against a model trained on trillions of words — the prior wins. That is why the fix is to strengthen grounding rather than to make the language model better."
+              "p": "The decoder estimates $p(y\\mid i,t)$ from visual features and textual context. When the likelihood supplied by visual evidence is weak or the training conditional is biased, common object co-occurrences can dominate the posterior and decoding. Counterfactual image tests, object-level precision/recall, and vision-free logit comparisons help separate this effect from annotation and decoding errors."
             }
           ]
         },
@@ -45815,9 +46113,8 @@
                   "",
                   "",
                   "def gated_cross_attention(x, vision, alpha, attn_fn):",
-                  "    \"\"\"Flamingo. tanh(0) = 0 EXACTLY, so at initialization the model is",
-                  "    bit-identical to the original LLM and the random cross-attention cannot",
-                  "    damage it. Vision is admitted as alpha grows.\"\"\"",
+                  "    \"\"\"At alpha=0 the added branch is mathematically zero while the gate",
+                  "    derivative is nonzero. Bitwise equality still depends on execution details.\"\"\"",
                   "    return x + np.tanh(alpha) * attn_fn(x, vision)",
                   "",
                   "",
@@ -46050,13 +46347,13 @@
               "p": "**Part D — tracing it to the objective.** CLIP's task is: given this image, identify its caption among 32,767 drawn from the batch. Those distractors describe *completely different scenes*."
             },
             {
-              "p": "Consider what suffices to win. If the image contains a dog on a bench and the 32,767 distractors are about kitchens, mountains, and traffic, then matching {dog, bench} against each caption's object set identifies the right one essentially always. Encoding *who is sitting* changes the loss by nothing."
+              "p": "Consider what suffices to win. If the image contains a dog on a bench and most distractors describe unrelated scenes, matching broad object content can classify the pair correctly. Encoding *who is sitting* changes the loss only on negatives or positives for which that relation affects the ranking."
             },
             {
-              "p": "**So the gradient for relational encoding is zero.** Not small — zero, over a billion training steps, because the capability never once helps on the training task. A model learns exactly what its objective requires, and CLIP's never required compositionality."
+              "p": "If no sampled pair differs only in the relation, the minibatch may provide little direct gradient that isolates relational encoding. The gradient is not generally zero: shared parameters, other captions, and correlated features can still affect it. Hard relation-swapped negatives make the relevant ranking error explicit and increase this signal."
             },
             {
-              "p": "**What would change it.** Hard negatives that differ only in word order — include \"a dog sits on a bench and a person stands\" as a negative for the image matching $t_0$. Now the object sets are identical and the only way to win is to encode the relation, so the gradient is non-zero for the first time. Models trained this way (NegCLIP and successors) improve substantially on Winoground while giving up a little retrieval performance."
+              "p": "Hard negatives that differ only in word order—such as a role-swapped caption with the same objects—remove broad object identity as a sufficient discriminator. They directly penalize relation-insensitive scores. NegCLIP-style training reports improved compositional evaluation, with tradeoffs that should be measured on both retrieval and controlled tests."
             },
             {
               "p": "**Part E — the binding test, run.** Twenty synthetic pairs of the form \"a {c1} {o1} and a {c2} {o2}\" versus the colour-swapped version, scored against images that match the first."
@@ -46224,7 +46521,7 @@
               "p": "**Without the gate,** the layer-12 hidden state becomes $x + \\text{noise}$, and layers 13–32 receive an input distribution nothing like what they were trained on. Measured: language perplexity on a held-out text set goes from 8.4 to over 3,000 in the first 50 steps, and much of that damage is not recovered — the model spends most of training repairing itself."
             },
             {
-              "p": "**With the gate** at $\\alpha = 0$: $\\tanh(0) = 0$ exactly, so the output is $x + 0\\cdot\\text{noise} = x$. The model is **bit-identical to the original LLM** at step 0, perplexity is unchanged, and the gradient with respect to $\\alpha$ is non-zero, so the gate opens as soon as the cross-attention becomes useful."
+              "p": "With $\\alpha=0$, the added residual is mathematically zero and $d\\tanh(\\alpha)/d\\alpha=1$, so the gate can receive a gradient. Equality to the base function assumes the same deterministic execution; bitwise identity and unchanged measured perplexity additionally depend on dropout, precision, kernels, and the rest of the implementation."
             },
             {
               "p": "Typical learned values after training: $\\alpha\\approx0.1$ in early layers and $0.5$–$1.0$ in the middle, which says vision is admitted mostly where the model does its semantic work rather than at the input."
@@ -46388,35 +46685,35 @@
               "level": 3
             },
             {
-              "p": "Supervised learning maps inputs to labels; reinforcement learning chooses actions whose consequences arrive later, possibly much later, and only as a scalar reward. That shift requires a different formalism, and the Markov decision process is it: states, actions, a transition rule, a reward, and a discount. The Markov property is what makes the problem tractable at all. If the current state contains everything relevant to the future, then the optimal action depends only on where you are, not on how you got there — so the object to be learned is a function of the state rather than of the entire history. Bellman's equation follows immediately: the value of a state is the reward you get now plus the discounted value of where you land. That looks circular and is not, because the discount makes the corresponding operator a contraction, and a contraction has exactly one fixed point that you reach by iterating from anywhere. That theorem is the foundation of everything else in reinforcement learning, and it is worth proving once carefully."
+              "p": "Reinforcement learning optimizes decisions whose effects alter later observations and rewards. A Markov decision process specifies a state space, action space, transition kernel, reward law, and objective. The state is Markov when the conditional law of the next state and reward given the full history and current action depends only on the current state and action. For a time-homogeneous discounted MDP with bounded rewards and $0\\le\\gamma<1$, an optimal stationary Markov policy exists under standard finite-space assumptions. If observations omit relevant history, this reduction fails and the problem is partially observed; a belief state or recurrent history representation is then required. Bellman equations follow from conditioning the return on the first transition. The optimality operator is a $\\gamma$-contraction in the sup norm, which gives a unique bounded fixed point and the quantitative error bound $\\|T^kV-V^*\\|_\\infty\\le\\gamma^k\\|V-V^*\\|_\\infty$."
             },
             {
               "heading": "From 4.4 RF2: Temporal-Difference Learning",
               "level": 3
             },
             {
-              "p": "Value iteration solves an MDP whose transition kernel you know. Reinforcement learning proper begins when you do not: the agent must estimate values from the transitions it actually experiences, one at a time. Two approaches present themselves. Monte Carlo waits for the episode to end and updates toward the realized return — unbiased by construction, and noisy, because that return sums dozens of random rewards. Temporal-difference learning updates after a single step, using its own current estimate of the next state's value in place of the rest of the episode. That is biased whenever the estimate is wrong, and it is dramatically less noisy, and the bias fades on its own as the estimates improve. The control versions differ by one symbol, and it matters enormously. SARSA bootstraps from the action it actually took; Q-learning bootstraps from the best available action. The first learns the value of the policy it is following, exploration included; the second learns the optimal policy's value while behaving however it likes — which is what makes replay buffers, and hence deep RL, possible."
+              "p": "Value iteration solves an MDP whose transition kernel you know. Reinforcement learning proper begins when you do not: the agent must estimate values from the transitions it actually experiences, one at a time. For an episodic policy, a Monte Carlo return has conditional expectation $V^\\pi(s)$ when sampled from the policy after visiting $s$. Its variance depends on reward covariance and horizon, so it is not determined merely by the number of summed terms. TD(0) replaces the unobserved tail with $V_t(S_{t+1})$; conditional on the current estimate, its target bias is $\\gamma\\mathbb E[V_t(S_{t+1})-V^\\pi(S_{t+1})\\mid S_t]$. That bias vanishes only if the estimates converge appropriately. SARSA uses the next action sampled from its behavior/target policy. Q-learning uses a greedy target and can learn off-policy in the finite tabular setting when every state–action pair is visited sufficiently often and step-size conditions hold. Replay remains useful with function approximation, but old transitions are not automatically equally informative: coverage, nonstationarity, importance weighting, and extrapolation error still matter."
             },
             {
               "heading": "From 4.5 RF3: Deep Q-Networks",
               "level": 3
             },
             {
-              "p": "Tabular Q-learning stores one number per state–action pair, which is fine for a gridworld and impossible for anything with a camera. Replacing the table with a neural network is the obvious move, and it fails immediately for three separate reasons. The samples are correlated, because consecutive frames of an episode are nearly identical and gradient descent assumes independence. The target moves, because it is computed from the same parameters being updated, so the network is chasing itself. And the maximization bias of the previous module now compounds through a function approximator that generalizes its own errors. DQN's contribution is one fix for each — a replay buffer, a target network, and (in the double variant) decoupled selection and evaluation — and the resulting algorithm learned to play Atari from pixels. What it did not fix is the deeper problem: function approximation, bootstrapping, and off-policy training together can provably diverge, which is why deep RL remains unstable in a way supervised learning is not."
+              "p": "Replacing a Q-table with $Q_\\theta(s,a)$ couples errors across states and turns the Bellman target into a moving regression target. Replay sampling reduces temporal correlation and reuses data; it does not make samples independent, and ordinary SGD does not require literal independence at each step. A target network slows target drift. Double DQN separates greedy action selection from evaluation to reduce maximization bias. The “deadly triad” names function approximation, bootstrapping, and off-policy sampling. Counterexamples show divergence for some combinations and algorithms, but “any two are safe” is too broad without assumptions on linearity, sampling, projections, and step sizes. DQN is a successful stabilized algorithm, not a general convergence result for nonlinear off-policy control."
             },
             {
               "heading": "From 4.6 RF4: Policy Gradient Methods",
               "level": 3
             },
             {
-              "p": "Q-learning learns a value and derives a policy from it by taking the argmax, which requires enumerating the actions and produces a deterministic policy. Policy gradient methods skip the intermediary: parameterize the policy directly and ascend the expected return. The theorem that makes this possible is a one-line trick — write the gradient of an expectation as an expectation of a gradient of a log — and its most important consequence is that the environment's dynamics cancel. You never need to know the transition kernel, only to be able to sample from it, which is what makes the method model-free. The difficulty is variance. The raw estimator weights each action's log-probability by the whole episode's return, and if all returns are positive, every action is reinforced. Subtracting a state-dependent baseline is provably unbiased and reduces the estimator's second moment by orders of magnitude, and the best baseline is the value function — which is what makes the method an actor–critic. PPO adds the last practical ingredient: a clipped objective that permits several gradient steps on one batch of data without the policy moving so far that the data becomes invalid."
+              "p": "Q-learning learns a value and derives a policy from it by taking the argmax, which requires enumerating the actions and produces a deterministic policy. Policy gradient methods skip the intermediary: parameterize the policy directly and ascend the expected return. For environment dynamics independent of $\\theta$, differentiating the trajectory density leaves score terms only from the policy: $\\nabla_\\theta\\log p_\\theta(\\tau)=\\sum_t\\nabla_\\theta\\log\\pi_\\theta(a_t\\mid s_t)$. This yields an expectation that can be estimated from sampled trajectories without differentiating the transition kernel. The interchange of gradient and integral and finite return require the usual regularity and integrability assumptions. Subtracting an action-independent baseline preserves expectation because $\\mathbb E_{a\\sim\\pi}[\\nabla\\log\\pi(a\\mid s)b(s)]=0$. $V^\\pi(s)$ is a practical baseline, but the variance-minimizing scalar baseline at a state is generally $\\mathbb E[Q\\|\\nabla\\log\\pi\\|^2\\mid s]/\\mathbb E[\\|\\nabla\\log\\pi\\|^2\\mid s]$, which equals $V^\\pi$ only under additional conditions. PPO's clipped surrogate discourages some large sampled probability-ratio changes; it is not a hard trust region and does not guarantee a bounded KL or monotonic improvement."
             },
             {
               "heading": "From 4.7 RF5: RLHF and Preference Optimization",
               "level": 3
             },
             {
-              "p": "A pretrained language model predicts text; it does not, by default, produce the text a person wanted. Supervised fine-tuning teaches the format, and preference optimization teaches the rest — helpfulness, tone, refusal behaviour, length — by learning from comparisons rather than from demonstrations. Comparisons are the key practical choice. People are unreliable at scoring a response out of ten and reliable at saying which of two is better, so the data is collected as pairs and fitted with the Bradley–Terry model, which converts a set of pairwise preferences into a scalar reward. Optimizing that reward with PPO, subject to a KL penalty keeping the policy near its starting point, is RLHF. The penalty is the load-bearing part. A reward model is only valid near the distribution it was trained on, and an unconstrained optimizer finds inputs that score enormously and are nonsense — reliably, within a few hundred steps. DPO then makes the striking observation that the whole RL loop is unnecessary: the KL-constrained problem has a closed-form optimum, inverting it expresses the reward in terms of the policy, and substituting into Bradley–Terry gives a plain classification loss in which the intractable partition function cancels."
+              "p": "A pretrained language model predicts text; it does not, by default, produce the text a person wanted. Supervised fine-tuning teaches the format, and preference optimization teaches the rest — helpfulness, tone, refusal behaviour, length — by learning from comparisons rather than from demonstrations. Comparisons are the key practical choice. People are unreliable at scoring a response out of ten and reliable at saying which of two is better, so the data is collected as pairs and fitted with the Bradley–Terry model, which converts a set of pairwise preferences into a scalar reward. Optimizing that reward with PPO, subject to a KL penalty keeping the policy near its starting point, is RLHF. A KL penalty controls departure from a reference policy and can reduce exploitation of reward-model errors, though it does not certify that the reward model is valid inside a KL ball. DPO derives a preference loss by combining a KL-regularized contextual-bandit optimum with a Bradley–Terry preference model and a fixed reference policy. The partition function cancels for response pairs sharing a prompt. These assumptions define a different optimization procedure; they do not prove that online RL is unnecessary when rewards are interactive, exploration matters, or preferences must be collected on-policy."
             }
           ]
         },
@@ -46463,7 +46760,7 @@
               "p": "**Return.** $G_t = \\sum_{k=0}^{\\infty}\\gamma^kr_{t+k+1}$."
             },
             {
-              "p": "**Why discount.** Three reasons: it keeps the sum finite for infinite horizons ($|G|\\le r_{\\max}/(1-\\gamma)$), it encodes a preference for sooner rewards, and it reduces the variance of long-horizon estimates. The **effective horizon** is about $1/(1-\\gamma)$ steps: at $\\gamma = 0.99$ that is 100 steps, at $\\gamma = 0.999$ it is 1000."
+              "p": "**Why discount.** If $|R_t|\\le r_{\\max}$ and $0\\le\\gamma<1$, then $|G_t|\\le r_{\\max}/(1-\\gamma)$. Discounting may encode time preference or termination probability and often attenuates distant reward noise, but variance need not decrease under every covariance structure. The sum of geometric weights is $1/(1-\\gamma)$; another horizon convention is the half-life $\\log(1/2)/\\log\\gamma$. Neither is a hard cutoff."
             },
             {
               "heading": "2. Value functions",
@@ -46529,7 +46826,7 @@
               "tex": "\\lVert V_k - V^\\ast\\rVert_\\infty \\le \\gamma^k\\lVert V_0-V^\\ast\\rVert_\\infty ."
             },
             {
-              "p": "This is the theoretical foundation of the whole subject — and note it depends on $\\gamma < 1$. At $\\gamma = 1$ the operator is non-expansive rather than contracting, uniqueness fails, and convergence requires additional structure (a proper policy reaching a terminal state)."
+              "p": "The sup-norm proof depends on $\\gamma<1$. At $\\gamma=1$ the operator is at most non-expansive under the same argument, so Banach's fixed-point theorem no longer applies. Episodic stochastic-shortest-path and average-reward formulations use additional assumptions and different convergence arguments; uniqueness does not automatically fail in every undiscounted problem."
             },
             {
               "heading": "5. Dynamic programming",
@@ -46572,7 +46869,7 @@
               "tex": "V(s_t) \\leftarrow V(s_t) + \\alpha\\big[G_t - V(s_t)\\big]."
             },
             {
-              "p": "Unbiased ($\\mathbb{E}[G_t] = V^\\pi(s_t)$ by definition), but $G_t$ sums many random rewards, so the **variance is high** and it needs complete episodes."
+              "p": "Conditional on $S_t=s$ and subsequent actions following $\\pi$, $\\mathbb E[G_t\\mid S_t=s]=V^\\pi(s)$. Its variance is $\\sum_{i,j\\ge0}\\gamma^{i+j}\\operatorname{Cov}(R_{t+i},R_{t+j}\\mid S_t=s)$, so horizon and reward covariance determine whether it is large. A full return requires reaching the chosen truncation or terminal condition."
             },
             {
               "p": "Two variants: **first-visit** MC averages returns following the first visit to a state in each episode, **every-visit** averages all visits. Both converge; first-visit is unbiased at every sample count, every-visit only asymptotically."
@@ -46588,7 +46885,7 @@
               "tex": "V(s_t) \\leftarrow V(s_t) + \\alpha\\underbrace{\\big[r_{t+1}+\\gamma V(s_{t+1}) - V(s_t)\\big]}_{\\text{TD error }\\delta_t}."
             },
             {
-              "p": "**Biased** (the target uses $V(s_{t+1})$, which is wrong early on) but **much lower variance** (one random reward and one transition instead of a whole trajectory), and it works online without waiting for the episode to end."
+              "p": "Given current estimate $V_t$, the expected TD target differs from the Bellman target for $V^\\pi$ by $\\gamma P^\\pi(V_t-V^\\pi)$. Its conditional variance includes randomness in both $R_{t+1}$ and $V_t(S_{t+1})$ and can be lower or higher than a Monte Carlo target in particular problems. TD supports online updates without complete episodes."
             },
             {
               "p": "The TD error $\\delta_t$ is the central object of the whole subject: it is the discrepancy between the prediction made at $t$ and the better-informed prediction available at $t+1$. Everything from SARSA to actor–critic is a rule for what to do with $\\delta$."
@@ -46597,7 +46894,7 @@
               "p": "**TD($\\lambda$)** interpolates via eligibility traces, with $\\lambda=0$ giving TD(0) and $\\lambda=1$ giving Monte Carlo. An eligibility trace is a decaying record of recently-visited states, so one TD error updates all of them in proportion to how recently they were seen — credit assignment over a window rather than one step."
             },
             {
-              "p": "**Which wins.** TD usually, and by a lot. The bias vanishes as the estimates improve, while the variance reduction is permanent — and TD can learn from incomplete episodes, which matters in continuing tasks."
+              "p": "Neither estimator dominates uniformly. TD often learns faster when bootstrapping sharply reduces target variance and its approximation bias is manageable; Monte Carlo can be preferable when unbiased episodic returns are available and bootstrapping compounds approximation error. The comparison is empirical outside tabular convergence settings."
             },
             {
               "p": "**Convergence.** For tabular TD(0) with a fixed policy and step sizes satisfying the Robbins–Monro conditions ($\\sum\\alpha_t = \\infty$, $\\sum\\alpha_t^2<\\infty$, [2.4](/module/?id=advanced-optimization) §3), $V\\to V^\\pi$ with probability 1. The proof is a stochastic-approximation argument on top of the contraction of [4.3](/module/?id=reinforcement-learning)."
@@ -46651,7 +46948,7 @@
               "level": 3
             },
             {
-              "p": "An agent that always acts greedily never discovers a better action, and one that acts randomly never exploits what it knows."
+              "p": "A greedy policy may fail to visit actions whose current estimates are too low. Persistent uniform exploration ensures coverage but incurs ongoing regret. Exploration schedules are analyzed through visitation probabilities or regret, not through an absolute greedy/random dichotomy."
             },
             {
               "list": [
@@ -46681,7 +46978,7 @@
               "tex": "Q_1(s,a)\\leftarrow Q_1(s,a) + \\alpha\\Big[r + \\gamma Q_2\\big(s', \\arg\\max_{a'}Q_1(s',a')\\big) - Q_1(s,a)\\Big],"
             },
             {
-              "p": "alternating which is updated. Since the noise in $Q_2$ is independent of the selection made with $Q_1$, the expectation is unbiased."
+              "p": "alternating which is updated. If the two estimation errors are independent and each evaluator is unbiased for every action, selection with $Q_1$ followed by evaluation with $Q_2$ removes the positive selection bias. Learned tables share data and are generally correlated, so Double Q-learning reduces bias without guaranteeing exact unbiasedness."
             },
             {
               "heading": "From 4.5 RF3: Deep Q-Networks",
@@ -46747,7 +47044,7 @@
               "level": 3
             },
             {
-              "p": "Function approximation + bootstrapping + off-policy training can **diverge**, and any two of the three are safe. This is not a bug to be fixed but a theorem (Baird's counterexample), and it is why deep RL is unstable in a way supervised learning is not."
+              "p": "Function approximation, bootstrapping, and off-policy sampling can interact to produce divergence; Baird's counterexample demonstrates this for a specific linear off-policy TD construction. Convergence of any subset still requires assumptions on the update, features, sampling distribution, and step sizes. The triad is a risk diagnosis rather than a theorem that classifies every algorithm."
             },
             {
               "p": "The mechanism: with a table, an update to one state affects only that state. With function approximation, updating $Q(s,a)$ changes $Q$ at *other* states through shared parameters — including $s'$, whose value is in the target. Off-policy data means the states being updated are not distributed according to the policy generating the targets, so the errors need not shrink and can amplify."
@@ -46841,7 +47138,13 @@
               "tex": "\\mathbb{E}\\big[\\nabla_\\theta\\log\\pi_\\theta(a\\mid s)\\,b(s)\\big] = b(s)\\sum_a\\pi_\\theta(a\\mid s)\\frac{\\nabla_\\theta\\pi_\\theta(a\\mid s)}{\\pi_\\theta(a\\mid s)} = b(s)\\nabla_\\theta\\sum_a\\pi_\\theta(a\\mid s) = b(s)\\nabla_\\theta1 = 0 ."
             },
             {
-              "p": "$\\blacksquare$ So it adds no bias — and it can hugely reduce variance. The best choice is $b(s) = V^\\pi(s)$, making the weight the **advantage** $A^\\pi(s,a) = Q - V$."
+              "p": "$\\blacksquare$ Thus an action-independent baseline does not change the expected score-function gradient. For a scalar baseline minimizing the conditional second moment, differentiate $\\mathbb E[\\|g(a,s)\\|^2(Q-b)^2\\mid s]$ with $g=\\nabla\\log\\pi$ to obtain"
+            },
+            {
+              "tex": "b^*(s)=\\frac{\\mathbb E[\\|g\\|^2Q\\mid s]}{\\mathbb E[\\|g\\|^2\\mid s]}."
+            },
+            {
+              "p": "$V^\\pi(s)$ is a convenient approximation and yields the advantage $Q-V$; it is exactly optimal only when the score norm is effectively action-independent or under related weighting conditions."
             },
             {
               "p": "**Why it matters so much.** Without a baseline, if all returns are positive, every action's probability is pushed *up* and only the relative magnitudes distinguish them — an enormous amount of common-mode signal with no information in it. Subtracting $V(s)$ centres the weights so good actions go up and bad ones go down."
@@ -46895,12 +47198,15 @@
             },
             {
               "list": [
-                "**$\\hat A_t > 0$** (the action was good). Increasing $r_t$ increases the objective — but once $r_t > 1+\\epsilon$ the clipped term caps it, so there is no further gradient. **You cannot increase a good action's probability by more than $1+\\epsilon$ in one update.**",
-                "**$\\hat A_t < 0$** (the action was bad). Decreasing $r_t$ increases the objective, capped at $r_t = 1-\\epsilon$. **You cannot suppress a bad action by more than $1-\\epsilon$.**"
+                "**$\\hat A_t > 0$.** For that sampled term, the surrogate becomes flat once $r_t>1+\\epsilon$ in the favorable direction.",
+                "**$\\hat A_t < 0$.** For that sampled term, the surrogate becomes flat once $r_t<1-\\epsilon$ in the favorable direction."
               ]
             },
             {
-              "p": "**Why the `min` and not just the clip.** The `min` makes the objective a **pessimistic lower bound**. When the ratio moves in the *unfavourable* direction — say $\\hat A_t>0$ but $r_t < 1-\\epsilon$, meaning the update made a good action *less* likely — the unclipped term is smaller, the `min` selects it, and the gradient still flows to correct the mistake. Clipping alone would zero the gradient there and leave the policy stuck. This asymmetry is the detail that makes PPO work and is easy to miss."
+              "p": "These statements concern gradients of sampled surrogate terms. Shared parameters, repeated minibatch epochs, and other samples can still move a ratio beyond the interval; PPO does not impose a hard probability-ratio constraint."
+            },
+            {
+              "p": "The `min` selects the smaller of the unclipped and clipped sampled surrogates. Favorable ratio changes are capped; unfavorable changes retain the unclipped gradient. It is a pointwise pessimistic modification of the first-order importance-weighted surrogate, not a proven lower bound on the true policy return. Implementations therefore monitor approximate KL and may stop epochs early."
             },
             {
               "p": "**The full objective:**"
@@ -46912,7 +47218,7 @@
               "p": "with the entropy bonus encouraging exploration by penalizing over-confident policies."
             },
             {
-              "p": "PPO is the default deep-RL algorithm: simple to implement, robust to hyperparameters, and it works across continuous control, games, and language-model fine-tuning."
+              "p": "PPO is widely used because it is comparatively simple and supports several epochs per on-policy batch. It remains sensitive to advantage normalization, value clipping, entropy coefficients, learning rate, batch construction, and KL drift; environment-specific comparisons with off-policy methods are still required."
             },
             {
               "heading": "5. Continuous actions and other members of the family",
@@ -47034,7 +47340,7 @@
               "level": 3
             },
             {
-              "p": "**The KL penalty is not optional.** The reward model is trained on the SFT model's output distribution and is only valid near it. Without the penalty the policy finds adversarial inputs that score enormously and are gibberish — **reward hacking**, and it happens reliably within a few hundred steps."
+              "p": "The KL penalty regularizes the policy toward a reference and limits one route to reward-model exploitation. The reward model's error is not a known function of KL distance, so the penalty is neither necessary in every preference-optimization formulation nor sufficient for trustworthy outputs. Its coefficient is a tunable tradeoff."
             },
             {
               "p": "The mechanism is straightforward: the reward model is a neural network fitted to a finite sample, so it has regions of wildly wrong output away from its training distribution, and an optimizer whose only instruction is \"maximize this\" will find them. The KL term says \"and stay where the reward model is trustworthy\"."
@@ -47083,7 +47389,7 @@
               "p": "a **binary classification loss** computable from four forward passes and nothing else."
             },
             {
-              "p": "**What replaced what.** PPO-based RLHF needs: a reward model (a second network, separately trained), online sampling from the policy, a value network, GAE, the clipped objective, and a KL controller. DPO needs: a forward pass through the policy and the frozen reference on each of two responses, and a sigmoid. **The RL was never necessary** — it was an artefact of treating the reward model as something that had to exist."
+              "p": "DPO avoids an explicit reward model, value function, and online PPO loop for a fixed offline preference dataset. Its derivation assumes a Bradley–Terry form and a KL-regularized contextual-bandit optimum relative to the reference. Online RL remains relevant when actions affect future states, new exploration is needed, or the preference distribution must track the changing policy."
             },
             {
               "heading": "5. Where each still wins",
@@ -47125,80 +47431,68 @@
               "level": 3
             },
             {
-              "p": "**Bellman's equation is \"one step plus the rest\".** The value of a state is what you get now plus the discounted value of wherever you land. Writing that down turns an infinite-horizon planning problem into a fixed-point equation, and the discount factor makes the map a contraction — so iterating it converges, geometrically, from any starting guess. That single observation is the foundation of the entire field."
+              "p": "Conditioning the discounted return on the first transition gives $V^\\pi=r^\\pi+\\gamma P^\\pi V^\\pi$. For finite states, $I-\\gamma P^\\pi$ is invertible when $\\gamma<1$ because $\\rho(\\gamma P^\\pi)\\le\\gamma<1$, so $V^\\pi=(I-\\gamma P^\\pi)^{-1}r^\\pi=\\sum_{k\\ge0}\\gamma^k(P^\\pi)^kr^\\pi$."
             },
             {
-              "p": "**The discount is a horizon in disguise.** $\\gamma = 0.99$ means a reward 100 steps away is worth $0.37$ of one now, and a reward 500 steps away is worth $0.007$ — effectively invisible. So $\\gamma$ is not really a preference parameter but a statement about how far ahead the agent plans, and $1/(1-\\gamma)$ is the number of steps it can see."
+              "p": "The geometric weights sum to $1/(1-\\gamma)$, which motivates one effective-horizon convention. It is not a hard planning limit: at lag $k$ the weight is $\\gamma^k$, and transition dynamics can make distant events important or unreachable. Discount can encode time preference, random termination, or a device for obtaining a contraction."
             },
             {
-              "p": "**Contraction is why iteration works at all.** The Bellman equation defines $V^\\ast$ in terms of itself, which sounds like it could have many solutions or none. The $\\gamma$ in front of the future term means each application of the operator shrinks any disagreement by a factor of $\\gamma$ — so two different guesses converge to each other, and therefore to a single answer. Everything downstream depends on that factor being strictly less than 1."
+              "p": "For the optimality operator, $|\\max_a x_a-\\max_a y_a|\\le\\max_a|x_a-y_a|$ and stochastic transition rows have $\\ell_1$ norm one. Therefore $\\|TV-TW\\|_\\infty\\le\\gamma\\|V-W\\|_\\infty$. This inequality supplies uniqueness and the geometric iteration bound under the stated assumptions."
             },
             {
-              "p": "**The advantage function is the reward with the baseline removed.** Knowing that an action returns 100 tells you nothing without knowing what the alternatives return. $A(s,a) = Q(s,a) - V(s)$ subtracts the state's own value, so it says \"better or worse than average, here\" — and because it averages to zero under the policy, it is a signal with no constant offset for the optimizer to chase."
+              "p": "The advantage $A^\\pi(s,a)=Q^\\pi(s,a)-V^\\pi(s)$ satisfies $\\sum_a\\pi(a\\mid s)A^\\pi(s,a)=0$. It compares an action with the policy's action average at that state; it is not an immediate reward and depends on all discounted future consequences."
             },
             {
               "heading": "From 4.4 RF2: Temporal-Difference Learning",
               "level": 3
             },
             {
-              "p": "**TD learning updates a guess toward a better guess.** Monte Carlo waits for the truth and then corrects, which is unbiased but noisy and requires the episode to end. TD says: I predicted 10 from here; I got a reward of 2 and now predict 7 from the next state, so I should have said 9 — adjust. It is bootstrapping, and it is biased whenever the next state's estimate is wrong, but the noise reduction is worth it and the bias shrinks on its own."
+              "p": "Monte Carlo targets have zero conditional bias for $V^\\pi$ under on-policy complete returns. TD targets replace the remaining return with $V_t(S_{t+1})$, giving conditional bias $\\gamma P^\\pi(V_t-V^\\pi)$ and a different covariance structure. This is the actual bias–variance comparison; neither method has uniformly lower mean-squared error."
             },
             {
-              "p": "**Q-learning is optimistic about itself.** Its update assumes you will act optimally from the next state onward, so it learns the optimal policy's value even while behaving randomly. SARSA assumes you will keep behaving the way you are, exploration included, and so learns a policy that is safe *given that you sometimes do something stupid*. On the cliff, Q-learning walks the edge and falls off during training; SARSA takes the long way round."
+              "p": "SARSA evaluates the exploratory policy appearing in its target. Tabular Q-learning targets the greedy Bellman operator while data may come from another behavior policy. Its convergence theorem still requires sufficient coverage and diminishing step sizes; nonlinear replay-based variants do not inherit the theorem automatically."
             },
             {
-              "p": "**Off-policy is what makes old data useful.** SARSA's target asks \"what would my current policy do next?\", so a transition recorded under a policy you no longer follow is answering the wrong question. Q-learning's target asks \"what is the best thing available from there?\", which does not depend on any policy at all — so a transition from a million steps ago is exactly as informative as one from now. That single property is why replay buffers exist."
+              "p": "Replay allows transitions collected under older policies to be reused because the off-policy target is defined independently of the sampled next action. The state–action distribution still affects optimization and extrapolation. Old data can become misleading when dynamics, rewards, observations, or policy support change."
             },
             {
-              "p": "**The max is an optimist and optimists are wrong on average.** Take ten noisy estimates of the same true value and report the largest: you have selected for whichever happened to have the most positive noise, so your report is too high — by about $\\sigma\\sqrt{2\\ln 10} \\approx 2.1\\sigma$. Q-learning does this at every step and feeds the result into the next state's target, so the error compounds. Using one estimate to choose and a second to evaluate breaks the correlation, which is the entire content of double Q-learning."
+              "p": "For unbiased noisy estimates $\\hat q_a$, convexity gives $\\mathbb E\\max_a\\hat q_a\\ge\\max_a q_a$. The approximation $\\sigma\\sqrt{2\\log n}$ assumes independent Gaussian errors with equal means and is asymptotic. Double estimators reduce selection bias when their errors are weakly correlated; shared replay and function features prevent exact independence."
             },
             {
               "heading": "From 4.5 RF3: Deep Q-Networks",
               "level": 3
             },
             {
-              "p": "**A replay buffer turns RL into supervised learning, briefly.** SGD assumes independent samples, and consecutive frames of a game are anything but. Storing a million transitions and drawing a random batch restores approximate independence — and reuses each experience many times, which matters when experience is the expensive resource. It is only legal because Q-learning's target does not care which policy generated the data."
+              "p": "Replay randomizes temporal order and reuses transitions, reducing but not eliminating dependence. A target network holds the bootstrap parameters fixed over an interval, lowering feedback between predictions and targets. Both are stabilization heuristics; neither turns the update into stationary supervised regression over the full run."
             },
             {
-              "p": "**The target network stops the dog chasing its tail.** Regression needs a fixed target. If the target is computed from the parameters being updated, then every step moves both the prediction and the thing it is predicting, and the two can chase each other into divergence. Freezing a copy for a few thousand steps makes each interval an ordinary regression problem, and updating the copy afterwards moves to the next one."
-            },
-            {
-              "p": "**The deadly triad is a theorem, not a bug.** Function approximation shares parameters between states, bootstrapping makes each target depend on another state's estimate, and off-policy data means you are updating states in a different proportion than the targets assume. Any two are provably fine. All three together can diverge, and Baird's counterexample is four states long. Deep RL uses all three and manages, which is worth remembering when it does not."
-            },
-            {
-              "p": "**Dueling heads exploit that most actions do not matter.** In most states of most games, every action leads to roughly the same outcome — the difference between them is small compared with how good the state is. Estimating $Q$ directly forces the network to learn that shared value $|\\mathcal{A}|$ separate times. Splitting into $V(s)$ plus a centred advantage learns it once."
+              "p": "The deadly-triad warning is supported by concrete divergence examples, including Baird's seven-state counterexample. It does not say every algorithm using all three diverges or every algorithm using only two converges. Dueling networks parameterize $Q(s,a)=V(s)+A(s,a)-|\\mathcal A|^{-1}\\sum_{a'}A(s,a')$ to remove the non-identifiability of adding a constant to $V$ and subtracting it from $A$."
             },
             {
               "heading": "From 4.6 RF4: Policy Gradient Methods",
               "level": 3
             },
             {
-              "p": "**The policy gradient is supervised learning with the labels weighted by how it went.** Take the actions you happened to choose, treat them as targets, and weight each one's log-likelihood by the return that followed. Good outcomes make their actions more likely, bad ones less. The remarkable part is that the environment's dynamics cancel out of the derivative, so you never need a model — only the ability to sample."
+              "p": "The likelihood-ratio identity gives $\\nabla J=\\mathbb E[\\sum_t\\nabla\\log\\pi(A_t\\mid S_t)G_t]$ when dynamics do not depend on policy parameters and regularity permits differentiation under the integral. Reward-to-go removes terms preceding each action because their conditional score expectation is zero."
             },
             {
-              "p": "**Without a baseline, everything gets louder and nothing gets clearer.** If every return is around 100, then every action is reinforced with weight 100, and the differences between them — which is the entire signal — are a 2% perturbation on a large common term. The gradient estimator's second moment is dominated by the constant. Subtracting the state's value removes the constant and leaves only the part that says which action was better than average."
+              "p": "An action-independent baseline preserves the expected gradient. Its variance effect depends on covariance with the score norm; $V^\\pi$ is common and convenient, while the exact scalar minimizer is score-norm weighted. Actor–critic methods estimate this baseline and introduce critic approximation error in exchange for lower-variance updates."
             },
             {
-              "p": "**PPO's clip is a leash, and the `min` is what lets you pull back.** The clip stops the policy from moving too far in the direction the data supports, because past a certain distance the data no longer describes the policy. But if an update has moved the policy the *wrong* way, you want a gradient to fix it — and that is what the `min` provides, by selecting the unclipped term whenever it is the more pessimistic one. Clip without `min` and the policy can get stuck at its own mistakes."
-            },
-            {
-              "p": "**On-policy is expensive and honest; off-policy is cheap and fragile.** PPO throws its data away after a few epochs because the policy has moved and the data no longer describes it — costly, and it never diverges. SAC and DQN keep a million old transitions and reuse them, which is far more sample-efficient and brings the deadly triad along with it. The choice is usually made by whether environment steps or wall-clock stability is the scarce resource."
+              "p": "PPO clips sampled surrogate terms in favorable directions. It neither constrains every action's ratio nor guarantees a trust region or non-divergence. Multiple epochs are justified pragmatically and monitored with KL, entropy, value error, and performance. Off-policy methods can reuse more data but require corrections or robustness to distribution mismatch."
             },
             {
               "heading": "From 4.7 RF5: RLHF and Preference Optimization",
               "level": 3
             },
             {
-              "p": "**People are good at comparing and bad at scoring.** Ask ten annotators to rate a response out of ten and you get ten different scales. Ask them which of two is better and they mostly agree. Bradley–Terry is the bridge: it takes those relative judgements and reconstructs a scalar, identified up to an additive constant — which is fine, because only differences ever matter."
+              "p": "Pairwise preferences avoid some rater-scale calibration issues, but agreement is task- and population-dependent. Bradley–Terry assumes a scalar latent utility and logistic comparison noise; violations such as intransitivity, annotator heterogeneity, and prompt-dependent criteria are modeling errors rather than mere label noise."
             },
             {
-              "p": "**Reward hacking is the optimizer doing exactly what you asked.** The reward model is a network fitted on a sample; away from that sample its outputs are arbitrary. Tell an optimizer to maximize it and nothing else, and it will find the arbitrary region — reliably, and fast. The KL penalty is the missing half of the instruction: maximize this, *and stay where it means something*."
+              "p": "Optimizing a learned reward outside its training support can exploit approximation error. KL regularization limits policy movement relative to a reference but does not define a certified region of reward validity. Held-out human evaluation, adversarial sampling, and uncertainty-aware reward modeling remain necessary."
             },
             {
-              "p": "**DPO's cancellation is the whole trick.** The optimal policy under a KL constraint is the reference tilted by $e^{r/\\beta}$, normalized by a sum over every possible response — which cannot be computed. But turn the equation around and the reward is a log-ratio *plus* that intractable term; and Bradley–Terry only ever asks for a difference of two rewards at the same prompt, where the intractable term appears twice with opposite signs. It vanishes, and what is left is logistic regression."
-            },
-            {
-              "p": "**Each stage of the pipeline is smaller than the last.** Pretraining reads trillions of tokens and builds capability; SFT reads ten thousand examples and fixes the format; preference optimization reads ten thousand comparisons and adjusts the taste. The model is nearly finished before alignment starts, which is why alignment can be done cheaply — and why it cannot fix a model that lacks the underlying capability."
+              "p": "For a fixed prompt, the KL-regularized optimum satisfies $\\pi^*(y\\mid x)\\propto\\pi_{\\rm ref}(y\\mid x)e^{r(x,y)/\\beta}$. In a Bradley–Terry difference, the prompt-only log partition cancels, yielding the DPO log-ratio loss. The derivation explains the objective under its assumptions; it does not establish equivalence to arbitrary online RLHF pipelines or multi-step environments."
             }
           ]
         },
@@ -47484,10 +47778,10 @@
                   "",
                   "",
                   "def deadly_triad_check(uses_function_approx, uses_bootstrapping, is_off_policy):",
-                  "    \"\"\"Any TWO are provably safe. All three can diverge (Baird). DQN uses all",
-                  "    three, so monitor the value estimates for unbounded growth.\"\"\"",
+                  "    \"\"\"Report whether all three risk factors are present. This is a warning,",
+                  "    not a convergence classifier; safety of any subset still needs assumptions.\"\"\"",
                   "    n = sum([uses_function_approx, uses_bootstrapping, is_off_policy])",
-                  "    return {\"components\": n, \"can_diverge\": n == 3}",
+                  "    return {\"components\": n, \"has_deadly_triad\": n == 3}",
                   "",
                   "",
                   "def value_estimate_monitor(q_values, achievable_return):",
@@ -48639,21 +48933,21 @@
               "level": 3
             },
             {
-              "p": "Graphs are the natural representation for anything relational — molecules, social networks, citations, transactions, meshes. Two properties make them awkward for every other architecture in this syllabus: there is **no fixed ordering** of nodes, so permuting the input must permute the output identically, and there is **no fixed neighbourhood size**, so a convolution's fixed kernel does not apply. Message passing solves both. Each node aggregates from its neighbours with a permutation-invariant operator, transforms the result, and updates. Stack $L$ layers and each node sees its $L$-hop neighbourhood — the graph analogue of a receptive field, with one crucial difference: the neighbourhood grows exponentially rather than linearly. That exponential growth is the practical story of this module. It makes full-batch training impossible past a few million nodes, which is why sampling is not an optimization but a precondition. And it interacts with a quieter assumption: aggregation *averages* a node with its neighbours, which helps only if neighbours are similar. On a graph where they are not, the standard architecture actively destroys the signal, and one line of code tells you which world you are in."
+              "p": "For node-level prediction, relabeling vertices by a permutation $P$ should transform outputs by the same permutation: $f(PX,PAP^\\top)=Pf(X,A)$. Graph-level outputs should be invariant. Message passing satisfies this when parameters are shared and neighborhood aggregation is a permutation-invariant function of a multiset. After $L$ local layers, a node can depend only on vertices at graph distance at most $L$. The number reached is graph-dependent: it is at most $1+\\Delta\\sum_{j=0}^{L-1}(\\Delta-1)^j$ for maximum degree $\\Delta$ on a tree-like neighborhood, but overlaps, cycles, paths, and disconnected components can make growth much smaller. Sampling controls computation for high-degree or large graphs; full-batch training can remain practical for graphs that fit device memory. Neighbor averaging is useful under some feature/label relationships and harmful under others. A single edge-homophily fraction is not decisive because class imbalance, directed edges, degree, higher-order structure, and the task all matter. Architecture selection should compare against a graph-free baseline and use split-specific structural diagnostics."
             },
             {
               "heading": "From 4.14 XT5: Spectral Graph Networks",
               "level": 3
             },
             {
-              "p": "A convolution on an image is a multiplication in the Fourier domain — that identity is what makes signal processing work, and it is the reason a convolution is the natural local operator on a grid. Graphs have no grid, but they do have a Laplacian, and its eigenvectors play exactly the role the Fourier basis plays: the eigenvalue measures how much a signal oscillates across edges. Once you have that basis, filtering is straightforward — transform, scale each frequency, transform back — and equally impractical, since the eigendecomposition costs $O(n^3)$ and the resulting filter touches every node from every node. Both problems are fixed at once by approximating the filter with a low-order polynomial in the Laplacian, because the $k$-th power of a sparse matrix reaches exactly $k$ hops. Take that polynomial to first order, tie its two coefficients, and add self-loops for numerical stability, and out comes $\\hat D^{-1/2}\\hat A\\hat D^{-1/2}HW$ — the GCN layer, in one line, with a derivation behind every symbol. The same eigenvectors also turn out to be useful as features in their own right, which is how a message-passing model is most cheaply lifted past its expressive-power ceiling."
+              "p": "For an undirected weighted graph, the symmetric Laplacian $L=U\\Lambda U^\\top$ has an orthonormal eigenbasis. The Dirichlet energy is $x^\\top Lx=\\sum_i\\lambda_i(U^\\top x)_i^2=\\tfrac12\\sum_{u,v}A_{uv}(x_u-x_v)^2$, so eigencomponents with larger $\\lambda_i$ contribute more edgewise variation. A spectral multiplier is $Ug(\\Lambda)U^\\top x$. A dense full eigendecomposition has cubic worst-case cost, although sparse iterative methods can compute a few eigenpairs more cheaply. An unconstrained spectral multiplier is generally dense and basis-dependent across graphs. If $g(L)$ is a degree-$K$ polynomial, it can be evaluated with sparse matrix products and $(g(L))_{uv}=0$ whenever graph distance exceeds $K$; “at most $K$ hops” is the correct statement. The common GCN propagation matrix can be motivated from a first-order Chebyshev approximation, coefficient tying, and a renormalization heuristic. Those are modeling choices, not a unique derivation of every symbol. Laplacian eigenvectors used as positional features can increase distinguishability under additional handling of signs and repeated eigenspaces, but do not automatically remove all 1-WL limitations."
             },
             {
               "heading": "From 4.15 XT6: Expressive Power and the Limits of GNNs",
               "level": 3
             },
             {
-              "p": "Most limits in deep learning are empirical — a model does poorly on something and nobody quite knows why. Graph neural networks are unusual in that their limits are theorems, sharp and well understood, and knowing them is what separates using a GNN from understanding one. The first is an expressiveness ceiling. A node's update is a function of its own state and the multiset of its neighbours' states, which is exactly what the Weisfeiler–Lehman colour-refinement test computes — so no message-passing network can distinguish two graphs that 1-WL cannot. There is a six-node counterexample, and it happens to be the difference between a benzene ring and two separate triangles. The other two are about depth. Stacking layers to see further makes every representation converge to the same vector (over-smoothing, which is power iteration) while simultaneously compressing exponentially many nodes into a fixed-width vector (over-squashing, which is a funnel). They pull in opposite directions: one says do not go deep, the other says you must and it will not help anyway. That impasse is why the fixes all change the graph rather than the depth."
+              "p": "For standard message-passing neural networks with shared updates and permutation-invariant multiset aggregation, equality under 1-WL refinement implies equality of the corresponding node representations when initial features agree. This yields concrete indistinguishable graph pairs such as a six-cycle and two disjoint triangles with constant node features. Added identifiers, positional encodings, higher-order states, or subgraph features change the assumptions. Over-smoothing has a clean linear analysis for repeated normalized propagation: under connectivity and aperiodicity, powers of the propagation matrix suppress components outside its dominant eigenspace. Learned weights, nonlinearities, normalization, and residuals modify this argument. Over-squashing concerns sensitivity transmitted through narrow graph cuts and bounded hidden states; exponential decay requires assumptions on graph growth and layer Jacobians. The two effects are useful diagnoses, not universal depth laws."
             }
           ]
         },
@@ -48695,7 +48989,7 @@
               "p": "**Permutation invariance is the essential constraint.** A graph has no canonical node ordering, so if $P$ is a permutation matrix the model must satisfy $f(PX, PAP^\\top) = Pf(X,A)$. Any aggregator depending on the *order* of neighbours violates this, which rules out concatenation and RNN-style aggregation without an ordering convention — and forces $\\bigoplus$ to be a function of a **multiset**."
             },
             {
-              "p": "**Receptive field.** After $L$ layers, node $v$'s representation depends on its $L$-hop neighbourhood. Exactly the CNN picture ([1.28](/module/?id=convolutional-neural-networks) §3), with one crucial difference: the neighbourhood **grows exponentially**. In a graph with average degree $d$ it holds roughly $d^L$ nodes — at $d=10$, $L=4$ reaches 10,000."
+              "p": "**Dependency radius.** By induction on layers, $h_v^{(L)}$ depends only on nodes connected to $v$ by a walk of length at most $L$. Average degree alone does not determine neighborhood size. With maximum degree $\\Delta$ and no early collisions, a tree bound is $1+\\Delta\\sum_{j=0}^{L-1}(\\Delta-1)^j$; paths grow linearly and dense or cyclic graphs saturate at $|V|$."
             },
             {
               "heading": "2. GCN",
@@ -48716,7 +49010,7 @@
             {
               "list": [
                 "**Self-loops** ($A+I$): without them a node's own features are discarded and only its neighbours matter.",
-                "**Symmetric normalization** $\\hat D^{-1/2}\\hat A\\hat D^{-1/2}$: bounds the spectrum to $[-1,1]$, preventing activations from exploding as they propagate. Random-walk normalization $\\hat D^{-1}\\hat A$ also works and is not symmetric.",
+                "**Symmetric normalization** $S=\\hat D^{-1/2}\\hat A\\hat D^{-1/2}$: $S$ is similar to the row-stochastic matrix $\\hat D^{-1}\\hat A$, so its eigenvalues lie in $[-1,1]$ for an undirected graph and it has eigenvalue 1. This controls the propagation operator's spectral norm; learned $W$, nonlinearities, and residual additions can still amplify activations.",
                 "**Shared $W$** across all nodes: the graph analogue of a convolution's weight sharing."
               ]
             },
@@ -48753,7 +49047,7 @@
               "tex": "\\alpha_{vu} = \\frac{\\exp\\big(\\text{LeakyReLU}(a^\\top[Wh_v\\Vert Wh_u])\\big)}{\\sum_{k\\in\\mathcal{N}(v)}\\exp\\big(\\text{LeakyReLU}(a^\\top[Wh_v\\Vert Wh_k])\\big)},\n\\qquad\nh_v' = \\sigma\\Big(\\sum_u\\alpha_{vu}Wh_u\\Big)."
             },
             {
-              "p": "This is [2.13](/module/?id=transformer-fundamentals)'s attention restricted to the graph's edges — **the mask *is* the adjacency matrix**. Multi-head is used for the same reason as in a transformer. Cost is $O(|E|d)$ rather than $O(n^2d)$, so the graph's sparsity is what makes it affordable."
+              "p": "GAT normalizes scores over each node's adjacency list (usually including self-loops), so only edges participate. Computing projected features costs $O(|V|d_{in}d)$ and edge scores/aggregation cost $O(|E|d)$ per head. Multi-head concatenation or averaging increases capacity and can stabilize optimization, but has no single guaranteed specialization mechanism."
             },
             {
               "p": "GAT's advantage over GCN is that the aggregation weights are learned from content rather than fixed by degree, which helps when some neighbours are far more relevant than others."
@@ -48803,7 +49097,7 @@
             },
             {
               "list": [
-                "**Transductive**: the whole graph including test nodes is available at training time; only the *labels* are hidden. Standard for citation networks (Cora, Citeseer). The model never generalizes to a new graph.",
+                "**Transductive**: the particular evaluation graph, including unlabeled test-node features and edges, is available during fitting. A trained parameterization may still execute on another graph; the reported protocol has simply not measured that inductive generalization.",
                 "**Inductive**: the model must handle unseen nodes or entirely new graphs. Standard for molecules, and what GraphSAGE was designed for."
               ]
             },
@@ -48820,13 +49114,13 @@
               "tex": "h = \\frac{|\\{(u,v)\\in E: y_u = y_v\\}|}{|E|}."
             },
             {
-              "p": "Standard GNNs implicitly assume it, because aggregation *averages* a node with its neighbours — which helps only if neighbours are similar. Citation networks have $h\\approx0.8$, which is why GCNs do well on them."
+              "p": "Edge homophily summarizes one relation between labels and edges. Raw $h$ is inflated by majority classes and ignores which class pairs connect, so adjusted homophily or a class-mixing matrix is often more informative. GCN performance also depends on features, split, degree, and higher-order structure."
             },
             {
-              "p": "**On heterophilic graphs** ($h < 0.3$ — dating networks, fraud rings, some web graphs) plain GCNs can perform **worse than an MLP that ignores the graph entirely**. Fixes: separate self and neighbour representations (GraphSAGE's concatenation), use higher-order neighbourhoods (2-hop may be homophilic when 1-hop is not), or learn signed aggregation weights so a neighbour can be *subtracted*."
+              "p": "On some heterophilic benchmarks a plain GCN performs below an MLP, but no universal threshold such as $h<0.3$ determines this. Useful responses include preserving self features, modeling class-conditioned or signed relations, using higher-order neighborhoods when validated, and comparing with graph-free and label-propagation baselines."
             },
             {
-              "p": "**Always measure homophily before choosing an architecture.** It is one line of code and it determines whether the graph structure is helping or hurting."
+              "p": "Measure edge homophily, adjusted homophily, class mixing, degree, and split leakage, then compare a GNN with an MLP on the same features. The observed performance difference determines whether the chosen graph operator helps on that protocol."
             },
             {
               "heading": "7. Scaling",
@@ -48867,7 +49161,7 @@
               "tex": "\\frac{x^\\top Lx}{x^\\top x} = \\frac{\\sum_{(u,v)\\in E}(x_u-x_v)^2}{\\sum_vx_v^2}"
             },
             {
-              "p": "measures how much $x$ varies across edges — the graph analogue of frequency. Small eigenvalues are smooth signals, large ones oscillatory."
+              "p": "measures edgewise variation. If $Lu_i=\\lambda_i u_i$ and $\\|u_i\\|_2=1$, then $u_i^\\top Lu_i=\\lambda_i$; this is the precise reason eigenvectors are ordered from smooth to rapidly varying."
             },
             {
               "p": "**Two facts worth keeping.** The multiplicity of the zero eigenvalue equals the number of connected components, and the smallest non-zero eigenvalue $\\lambda_2$ (the **Fiedler value**, or spectral gap) measures how well connected the graph is — small means there is a bottleneck."
@@ -48883,7 +49177,7 @@
               "tex": "g_\\theta * x = Ug_\\theta(\\Lambda)U^\\top x ."
             },
             {
-              "p": "Transform to the frequency domain, scale each frequency by a learned amount, transform back. Exactly the image-processing picture, with $U$ in place of the DFT matrix."
+              "p": "Writing $\\hat x=U^\\top x$, a spectral multiplier produces $Ug(\\Lambda)\\hat x$. This definition is tied to the chosen graph Laplacian; independently learned coefficients per eigenvector do not transfer naturally across unrelated graphs."
             },
             {
               "p": "**Two problems:**"
@@ -48916,7 +49210,7 @@
             {
               "list": [
                 "**No eigendecomposition.** The polynomial is in $L$ itself, evaluated by sparse matrix–vector products at $O(K|E|)$.",
-                "**$K$-localized.** $\\tilde L^k$ has a non-zero $(u,v)$ entry only if $u$ and $v$ are within $k$ hops, so the filter touches exactly the $K$-hop neighbourhood.",
+                "**At most $K$-localized.** $(\\tilde L^k)_{uv}=0$ when $d(u,v)>k$, because every nonzero product corresponds to a length-$k$ walk with possible diagonal stays. Coefficient cancellation can also make entries within $K$ hops zero.",
                 "**$K+1$ parameters**, independent of $n$, so the filter transfers across graphs."
               ]
             },
@@ -48955,7 +49249,7 @@
               "tex": "H^{(\\ell+1)} = \\sigma\\big(\\hat D^{-1/2}\\hat A\\hat D^{-1/2}H^{(\\ell)}W^{(\\ell)}\\big). \\qquad\\blacksquare"
             },
             {
-              "p": "**So a GCN is a first-order localized spectral filter**, and its apparent simplicity is the endpoint of that derivation rather than an arbitrary choice. Every symbol has a reason: self-loops keep a node's own features, symmetric normalization bounds the spectrum, and the shared $W$ is the graph analogue of a convolution's weight sharing."
+              "p": "The GCN rule is commonly motivated as a first-order localized spectral approximation followed by coefficient tying and renormalization. The final $A+I$ normalization is a stability and optimization heuristic, not an algebraic consequence forced by the original spectral objective. Shared $W$ supplies permutation equivariance across node relabelings."
             },
             {
               "p": "**What was given up.** $K=1$ means one hop per layer, so reaching further requires depth — and depth on a graph brings over-smoothing ([4.15](/module/?id=graph-neural-networks) §3). ChebNet at $K=3$ reaches three hops in one layer without that cost, and it is sometimes the better choice for exactly this reason, despite being less used."
@@ -48965,7 +49259,7 @@
               "level": 3
             },
             {
-              "p": "**Laplacian positional encodings.** Append the $k$ smallest non-trivial eigenvectors of $L$ as node features. These are the graph's smoothest non-constant signals, and they encode global position in a way message passing cannot compute locally. Cheap, and it lifts a model above the 1-WL expressiveness bound ([4.15](/module/?id=graph-neural-networks) §2) — the standard first move for graph transformers."
+              "p": "**Laplacian positional encodings.** Appending low-frequency eigenvectors supplies global, graph-dependent coordinates. Computing them is not always cheap on very large graphs. They can distinguish cases unresolved by local message passing, but repeated eigenvalues permit arbitrary rotations and graph symmetries can still leave nodes indistinguishable; exceeding 1-WL requires specifying how the encodings are constructed and processed."
             },
             {
               "p": "**The sign ambiguity.** Eigenvectors are determined only up to sign (and up to rotation within an eigenspace when eigenvalues repeat), so $v$ and $-v$ are equally valid. Naively appending them makes the model's output depend on an arbitrary choice made by the eigensolver. Fixes: random sign flipping during training as an augmentation, or a sign-invariant network (SignNet) that processes $f(v) + f(-v)$."
@@ -49010,7 +49304,7 @@
               "p": "*Inductive step:* suppose the claim holds at $t$, and $c_v^{(t+1)} = c_w^{(t+1)}$. Then $v$ and $w$ had the same colour and the same neighbour-colour multiset at step $t$. By the hypothesis their own representations match and their neighbour multisets of representations match. The MPNN update is a **function** of exactly those two things, so $h_v^{(t+1)} = h_w^{(t+1)}$. $\\blacksquare$"
             },
             {
-              "p": "**A function cannot separate equal inputs.** That is the whole argument, and it holds regardless of depth, width, or training."
+              "p": "The induction applies while both models receive equal initial features and each layer uses the standard message-passing inputs. Node identifiers, random features, higher-order tuples, or nonlocal structural encodings alter the inputs and fall outside this bound."
             },
             {
               "p": "**The canonical counterexample.** Two 6-node graphs: $G_1$ is one 6-cycle, $G_2$ is two disjoint triangles. Both are 2-regular, so under 1-WL every node in both has colour \"degree 2 with two degree-2 neighbours\", forever. **No message-passing GNN can distinguish a hexagon from two triangles**, even though they differ in connectivity, girth, and number of components."
@@ -49026,7 +49320,7 @@
               "p": "**GIN achieves the 1-WL bound**, which requires two things."
             },
             {
-              "p": "**1. Sum aggregation.** 1-WL hashes a *multiset*, so matching it requires an **injective** function on multisets. Mean and max are not injective:"
+              "p": "**1. Sum aggregation.** Matching 1-WL requires an injective representation of bounded multisets. Raw scalar sum is not injective in general—for example $\\{1,4\\}$ and $\\{2,3\\}$ collide—but for countable inputs and bounded multiset size there exists an injective element map $f$ such that $\\sum_{x\\in X}f(x)$ uniquely represents $X$. GIN relies on learned transformations approximating this construction. Mean and max have immediate multiplicity collisions:"
             },
             {
               "list": [
@@ -49036,7 +49330,7 @@
               ]
             },
             {
-              "p": "**2. An MLP** after aggregation, which by universal approximation ([1.23](/module/?id=neural-networks-perceptrons-mlps-activations) §5) can represent the injective function the hash requires — sum alone is injective, but the composition with a learned map must preserve that."
+              "p": "**2. An MLP** after aggregation. Universal approximation on a compact domain permits approximation of the required continuous map, subject to width and optimization. The theorem is an existence result under bounded/countable feature assumptions; finite trained networks do not automatically attain the 1-WL bound."
             },
             {
               "tex": "h_v^{(\\ell+1)} = \\text{MLP}\\Big((1+\\varepsilon)h_v^{(\\ell)} + \\sum_{u\\in\\mathcal{N}(v)}h_u^{(\\ell)}\\Big),"
@@ -49059,7 +49353,7 @@
                 "**Positional/structural encodings**: Laplacian eigenvectors ([4.14](/module/?id=graph-neural-networks) §5), random-walk statistics, or precomputed substructure counts. Cheap, effective, and it fixes the ring-counting problem directly.",
                 "**Random node features** break symmetry and provably increase expressiveness, at the cost of determinism.",
                 "**Subgraph GNNs** run a GNN on many perturbed copies (each with one node deleted) and aggregate.",
-                "**Graph transformers** use full attention over all node pairs plus a structural encoding, escaping the WL hierarchy entirely at $O(n^2)$."
+                "**Graph transformers** use all-pairs attention at $O(n^2)$ plus structural encodings. Full attention alone remains permutation equivariant and does not automatically escape 1-WL-style symmetries; the added positional or pairwise structure determines expressiveness."
               ]
             },
             {
@@ -49070,13 +49364,13 @@
               "p": "As layers accumulate, node representations converge to the same value and become indistinguishable."
             },
             {
-              "p": "**Why.** A GCN layer without the nonlinearity is $H \\leftarrow SHW$ with $S = \\hat D^{-1/2}\\hat A\\hat D^{-1/2}$. $S$ is symmetric with spectral radius exactly 1, and for a connected graph $\\lambda_1 = 1$ is **simple** with eigenvector $v_1\\propto\\hat D^{1/2}\\mathbf{1}$. Decomposing $x = \\sum_ic_iv_i$:"
+              "p": "For the simplified propagation $H\\leftarrow SH$ with no learned $W$, nonlinearity, normalization, or residual, $S=\\hat D^{-1/2}\\hat A\\hat D^{-1/2}$ is symmetric. If the self-looped graph is connected, its stochastic counterpart is irreducible and aperiodic, so eigenvalue 1 is simple and all other eigenvalues have magnitude below 1. With orthonormal eigenvectors $v_i$ and $x=\\sum_i c_iv_i$:"
             },
             {
               "tex": "S^Lx = \\sum_i c_i\\lambda_i^Lv_i \\to c_1v_1 \\quad\\text{as } L\\to\\infty,"
             },
             {
-              "p": "since $|\\lambda_i|<1$ for $i\\ge2$. **This is power iteration.** Every node converges to the same value up to a degree-dependent scale, and all feature information beyond the single scalar $c_1 = v_1^\\top x$ is destroyed. The rate is governed by $\\lambda_2$ — the graph's **spectral gap**."
+              "p": "The convergence rate is governed by $\\max_{i\\ge2}|\\lambda_i|$, not necessarily the algebraically second eigenvalue. Multiple components produce a multidimensional eigenvalue-1 space. Learned transformations and nonlinearities change the dynamics, so this calculation explains one smoothing mechanism rather than proving every deep GNN converges identically."
             },
             {
               "p": "Empirically, GCN performance peaks at **2–3 layers** and degrades sharply beyond, which is the opposite of the depth story everywhere else in deep learning."
@@ -49101,10 +49395,10 @@
               "p": "Information from an exponentially-growing neighbourhood is compressed into a fixed-size vector."
             },
             {
-              "p": "**Why.** At $L$ layers with average degree $d$, node $v$'s receptive field contains $O(d^L)$ nodes — at $d=10$, $L=5$, that is 100,000. All of it must fit in one $h$-dimensional vector, so the compression ratio is $O(d^L/h)$, exponentially bad."
+              "p": "On a tree-like region with branching factor $b>1$, the number of potential sources at distance $L$ is $O(b^L)$. A fixed-width state and a small graph cut can then limit simultaneous sensitivity to those sources. Average degree alone does not imply this growth, and dimension counting by itself is not a proof because real-valued vectors can encode infinitely many inputs without robustness constraints."
             },
             {
-              "p": "Formally, the sensitivity $\\big|\\partial h_v^{(L)}/\\partial x_u\\big|$ for $u$ at distance $L$ decays exponentially in $L$, and the decay is governed by the **Ricci curvature** of the edges on the path (Topping et al.). **Negatively curved** edges — bottlenecks joining two otherwise-separate regions — are worst, because exponentially many paths must funnel through them."
+              "p": "Sensitivity bounds multiply layer Jacobians and normalized aggregation weights along walks. Under bounded Lipschitz constants and expanding neighborhoods, individual long-range influences can decay rapidly. Curvature-based analyses relate graph bottlenecks to this decay for particular message-passing assumptions; exponential decay is not unconditional for every architecture or parameter setting."
             },
             {
               "p": "**Fixes — all change the graph, not the depth:**"
@@ -49149,9 +49443,9 @@
                     "rewiring, virtual nodes, transformers"
                   ],
                   [
-                    "Prescription",
-                    "**do not go deep**",
-                    "**you must go deep, and it still fails**"
+                    "Typical response",
+                    "preserve early features or alter propagation",
+                    "shorten paths, widen channels, or change aggregation"
                   ]
                 ]
               }
@@ -49160,7 +49454,7 @@
               "p": "They are often conflated because both worsen with depth, but the mechanisms and remedies differ — residual connections fix over-smoothing and do **nothing** for over-squashing."
             },
             {
-              "p": "**Together they explain why GNNs are shallow**, why long-range tasks on graphs are hard, and why graph transformers are increasingly used despite their cost. The Long Range Graph Benchmark was built to expose exactly this failure."
+              "p": "Both mechanisms can limit long-range graph learning, with strength determined by topology, propagation, width, and optimization. The Long Range Graph Benchmark contains tasks designed to stress these dependencies, and should be interpreted alongside graph-specific ablations."
             }
           ]
         },
@@ -49173,57 +49467,39 @@
               "level": 3
             },
             {
-              "p": "**A GNN is a CNN whose neighbourhoods are irregular.** A convolution sums a fixed $3\\times3$ patch with fixed weights, which works because an image grid has the same local structure everywhere. A graph does not: one node has three neighbours, another three hundred, and there is no \"up\" or \"left\". So you replace the weighted sum over a fixed grid with a permutation-invariant aggregate over whatever neighbours exist, and share the transformation across all nodes. Stacking layers, growing the receptive field, and weight sharing all carry over directly."
+              "p": "Permutation equivariance is checked algebraically. If $M(A,H)$ forms one message per edge with shared parameters and `AGG` is invariant to neighbor order, then relabeling by $P$ gives $M(PAP^\\top,PH)=PM(A,H)$ and the node update gives $PH'$. Ordered concatenation would violate this unless the ordering were itself a permutation-equivariant construction."
             },
             {
-              "p": "**Permutation invariance is not a nicety, it is the whole constraint.** Relabel the nodes and the graph is the same graph, so the model's output must relabel identically. That single requirement rules out anything order-dependent and forces the aggregator to be a function of a *multiset* — which is why sum, mean, and max are the options, and why the choice among them determines expressive power."
+              "p": "GAT computes content-dependent edge weights and normalizes them within each adjacency list. Its cost is linear in $|E|$ for fixed width after node projections. Full attention changes the graph operator by admitting nonedges and still needs positional/structural features if edge semantics should remain available."
             },
             {
-              "p": "**GAT is a transformer with the adjacency matrix as its mask.** Full attention over $n$ nodes would be $O(n^2)$ and would also throw away the graph, treating every pair as equally connected. Masking the scores to the actual edges keeps the structure as an inductive bias and drops the cost to $O(|E|)$, which on a sparse graph is a very large saving."
-            },
-            {
-              "p": "**Check homophily before you reach for a GNN.** Averaging with your neighbours helps if your neighbours are like you and hurts if they are not. On a fraud network where fraudsters preferentially connect to legitimate accounts, a GCN's smoothing actively destroys the signal and an MLP ignoring the graph does better. One line of code tells you which world you are in."
-            },
-            {
-              "p": "**The neighbour explosion is why sampling exists.** Two hops on a degree-100 graph is ten thousand nodes; three hops is a million. There is no batching strategy that makes the full computation affordable — you have to look at fewer neighbours, and the surprise is how little accuracy that costs."
+              "p": "Homophily is one diagnostic, not a model-selection rule. Compute class-adjusted statistics and compare against an MLP under the same split. For sampling, use maximum/fan-out calculations rather than average-degree exponentiation: with fan-outs $s_1,\\ldots,s_L$, a seed batch touches at most approximately $B\\prod_\\ell s_\\ell$ leaf samples before deduplication."
             },
             {
               "heading": "From 4.14 XT5: Spectral Graph Networks",
               "level": 3
             },
             {
-              "p": "**The Laplacian's eigenvectors are the graph's sine waves.** On a line graph they literally are sine waves; on a general graph they are the signals that vary least across edges (small $\\lambda$) through to those that flip sign at nearly every edge (large $\\lambda$). Once you accept that $\\lambda$ measures frequency, everything else — low-pass filtering, smoothness penalties, spectral clustering — is the ordinary signal-processing toolkit transplanted onto a graph."
+              "p": "For $L=U\\Lambda U^\\top$, the identity $u_i^\\top Lu_i=\\lambda_i$ orders unit eigenvectors by Dirichlet energy. A spectral filter $Ug(\\Lambda)U^\\top$ is generally dense and requires eigeninformation. Partial sparse eigensolvers can be subcubic, so cost should be stated for the chosen number of eigenpairs and graph sparsity."
             },
             {
-              "p": "**Exact spectral filtering is correct and useless.** It costs an $O(n^3)$ eigendecomposition and produces a dense operator, so a single \"convolution\" mixes every node with every other. The whole reason convolutions are good is that they are local and cheap, and the exact spectral version is neither."
+              "p": "For a polynomial $g(L)=\\sum_{k=0}^K\\theta_kL^k$, an entry at distance greater than $K$ is zero. This gives localization without eigendecomposition. The first-order GCN motivation then adds coefficient tying and renormalization; those approximations should remain visible rather than being presented as an inevitable derivation."
             },
             {
-              "p": "**A polynomial in $L$ is automatically local.** $L$ connects neighbours, $L^2$ connects nodes two hops apart, $L^k$ exactly $k$. So truncating the filter to degree $K$ is the same as restricting it to the $K$-hop neighbourhood — locality falls out of the algebra rather than being imposed, and no eigendecomposition is needed because you never leave the vertex domain."
-            },
-            {
-              "p": "**The GCN is the $K=1$ case with two extra simplifications.** Tie the two coefficients (fewer parameters), then swap the propagation matrix for a renormalized version whose spectrum does not exceed 1 (numerical stability under stacking). What is left is one sparse matrix multiply, which is why the layer looks like it was guessed rather than derived."
-            },
-            {
-              "p": "**Eigenvectors as features fix what message passing cannot see.** A node computing local aggregates has no way to know where it sits in the graph globally. The Fiedler vector tells it which side of the graph's main bottleneck it is on — a genuinely global fact, computable once, appended as a feature. That is why nearly every graph transformer starts with Laplacian encodings."
+              "p": "Laplacian coordinates encode global structure but have sign ambiguity and arbitrary rotations in repeated eigenspaces. The Fiedler vector can reflect a sparse cut when $\\lambda_2$ is simple, yet its orientation is arbitrary and it need not give a unique coordinate to every node."
             },
             {
               "heading": "From 4.15 XT6: Expressive Power and the Limits of GNNs",
               "level": 3
             },
             {
-              "p": "**Message passing cannot see cycles.** A node knows its own state and the multiset of its neighbours' states, and that is all. On a hexagon every node reports \"I have two neighbours, each of whom has two neighbours\"; on two triangles every node reports exactly the same thing. The information distinguishing them — whether a path returns to where it started — is simply not in the messages. That is the WL bound, and it is a theorem, not a training problem."
+              "p": "With constant initial features, 1-WL assigns the same color forever to every vertex of a six-cycle and of two disjoint triangles. Standard MPNNs inherit this indistinguishability. The broader statement “message passing cannot see cycles” is false: some cycles can be distinguished by degrees, features, depth, or supplied substructure counts."
             },
             {
-              "p": "**Sum beats mean because averaging forgets how many.** Mean pooling maps $\\{1,1\\}$ and $\\{1,1,1\\}$ to the same number, so a node with two neighbours is indistinguishable from one with three when the features match. For molecules, where a carbon with two bonds and one with three are entirely different atoms, that is fatal. Sum keeps the count, and keeping the count is what makes GIN maximally expressive."
+              "p": "Mean and max lose multiplicity immediately. Sum can preserve multiplicity after an injective element embedding on bounded multisets, which is the assumption behind GIN's expressiveness result; raw sum alone has collisions."
             },
             {
-              "p": "**Over-smoothing is power iteration.** Each GCN layer multiplies by a matrix whose largest eigenvalue is 1 and whose eigenvector is nearly constant across nodes. Apply it enough times and every representation converges to a multiple of that constant vector — the graph's degree-weighted average — and all distinctions vanish. This is why GCNs peak at two or three layers, a strange thing to have to say, and why the fix is the same residual connection that let CNNs reach 152."
-            },
-            {
-              "p": "**Over-squashing is a funnel.** To see a node five hops away you need five layers, and five layers of a degree-10 graph means 100,000 nodes feed into one 256-dimensional vector. Everything from the far side has to squeeze through the few edges connecting the regions, and those edges are exactly the negatively-curved bottlenecks. Adding a virtual node connected to everything is crude, and it works because it replaces a five-hop funnel with a two-hop broadcast."
-            },
-            {
-              "p": "**The impasse is why the fixes change the graph.** Go deep and over-smoothing destroys the distinctions; stay shallow and distant nodes are invisible. There is no depth that works for a genuinely long-range task, so every real remedy — virtual nodes, rewiring, full attention — shortens the paths instead of lengthening the network."
+              "p": "For linear normalized propagation, spectral decomposition shows decay outside the dominant eigenspace at rate $\\max_{i\\ge2}|\\lambda_i|^L$. Over-squashing instead concerns long-range Jacobians and graph cuts. Residuals, rewiring, virtual nodes, width, normalization, and attention affect these mechanisms differently, so remedies should be validated by separating smoothing metrics from long-range sensitivity tests."
             }
           ]
         },
@@ -50086,7 +50362,7 @@
               "p": "**Step 4 — renormalize.** $\\hat A = A+I$, $\\hat d = (2,3,2)$, and $\\hat D^{-1/2}\\hat A\\hat D^{-1/2}$ has eigenvalues $(1,\\ 0.5,\\ -0.1667)$ — **spectral radius exactly 1**. Stacking is now stable: the top component is preserved rather than amplified, and everything else decays."
             },
             {
-              "p": "**That is the entire content of the renormalization trick**, and it is why the self-loop is inside the normalization rather than added afterwards. Note the cost: the spectral radius is exactly 1, so repeated application converges to the top eigenvector — stability bought at the price of over-smoothing, which is the subject of [4.15](/module/?id=graph-neural-networks) §3."
+              "p": "For this graph the renormalized propagation matrix has spectral radius one. Placing self-loops before degree normalization gives every self-message the same degree-based scaling rule as edge messages. Repeated *linear* propagation converges toward the eigenvalue-one eigenspace when the remaining eigenvalues have magnitude below one; learned weights, nonlinearities, and residuals alter that conclusion."
             },
             {
               "p": "**Part E — one ChebNet layer versus three GCN layers.** Both reach 3 hops. On a node-classification benchmark with long-range dependencies:"
