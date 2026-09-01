@@ -47,7 +47,8 @@ def view_versus_copy():
     ax.bar(np.arange(10) + 0.2, np.arange(10), width=0.4, color="#e5e7eb",
            label="a as originally built")
     ax.annotate("slice wrote through", xy=(2, 999), xytext=(3.4, 720),
-                arrowprops=dict(arrowstyle="->", color="#dc2626"), color="#dc2626")
+                arrowprops=dict(arrowstyle="->", color="#dc2626"), color="#dc2626",
+            bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
     ax.set_xticks(range(10))
     ax.set_xlabel("index")
     ax.set_title("A slice is a view; fancy indexing is a copy")
@@ -136,7 +137,8 @@ def leakage_vs_pipeline():
     ax.barh(["select inside the fold\n(Pipeline)", "select on all data\n(leakage)"],
             [honest, leaky], color=["#059669", "#dc2626"], height=0.55)
     ax.axvline(0.5, color="#111827", ls="--", lw=1.5)
-    ax.text(0.505, -0.42, "true accuracy: the data is pure noise", fontsize=9.5, color="#111827")
+    ax.text(0.505, -0.42, "true accuracy: the data is pure noise", fontsize=9.5, color="#111827",
+            bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
     ax.set_xlim(0, 1)
     ax.set_xlabel("cross-validated accuracy")
     ax.set_title("Fitting a transform outside the fold invents skill")
@@ -160,7 +162,8 @@ def linear_map_unit_square():
 
     for vec, color in [(A[:, 0], "#dc2626"), (A[:, 1], "#059669")]:
         ax.annotate("", xy=vec, xytext=(0, 0),
-                    arrowprops=dict(arrowstyle="->", color=color, lw=2.5))
+                    arrowprops=dict(arrowstyle="->", color=color, lw=2.5),
+            bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
     ax.text(*A[:, 0], "  A e₁", color="#dc2626", fontsize=11)
     ax.text(*A[:, 1], "  A e₂", color="#059669", fontsize=11)
     ax.text(1.4, 0.25, f"area × |det A| = {abs(np.linalg.det(A)):.2f}", fontsize=10)
@@ -188,10 +191,13 @@ def eigenvectors_are_fixed_directions():
     for i, color in enumerate(["#dc2626", "#059669"]):
         v = vecs[:, i]
         ax.annotate("", xy=v * vals[i], xytext=(0, 0),
-                    arrowprops=dict(arrowstyle="->", color=color, lw=2.5))
+                    arrowprops=dict(arrowstyle="->", color=color, lw=2.5),
+            bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
         ax.annotate("", xy=v, xytext=(0, 0),
-                    arrowprops=dict(arrowstyle="->", color=color, lw=1.2, alpha=0.5))
-        ax.text(*(v * vals[i] * 1.06), f"  λ={vals[i]:.0f}", color=color, fontsize=11)
+                    arrowprops=dict(arrowstyle="->", color=color, lw=1.2, alpha=0.5),
+            bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
+        ax.text(*(v * vals[i] * 1.06), f"  λ={vals[i]:.0f}", color=color, fontsize=11,
+                bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
     ax.set_aspect("equal")
     ax.set_title("Eigenvectors keep their direction; only the length changes")
     ax.legend(loc="lower right", fontsize=9)
@@ -246,7 +252,7 @@ def bayes_posterior_update():
         ax.plot(theta, beta_pdf(2 + heads, 2 + flips - heads), color=color, lw=2.2,
                 label=f"after {heads}/{flips} heads")
     ax.axvline(0.6, color="#111827", ls="--", lw=1.2)
-    ax.text(0.615, 6.0, "true rate 0.6", fontsize=9.5)
+    ax.text(0.615, 6.0, "true rate 0.6", fontsize=9.5, bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
     ax.set_xlabel("P(heads)")
     ax.set_ylabel("density")
     ax.set_title("Evidence concentrates the posterior")
@@ -414,7 +420,8 @@ def choosing_k_silhouette():
     ax.plot(list(ks), inertia, "-o", color="#2563eb", lw=2.2)
     ax.axvline(4, color="#dc2626", ls="--", lw=1.6)
     ax.annotate("true K = 4", xy=(4, inertia[2]), xytext=(4.6, inertia[1]),
-                arrowprops=dict(arrowstyle="->", color="#dc2626"), color="#dc2626")
+                arrowprops=dict(arrowstyle="->", color="#dc2626"), color="#dc2626",
+            bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
     ax.set_xlabel("K"), ax.set_ylabel("inertia (within-cluster SSE)")
     ax.set_title("Inertia always falls, so the elbow is a judgement call")
     return f
@@ -446,7 +453,8 @@ def activation_functions():
     axes[0].set_title("activation"), axes[1].set_title("its gradient")
     axes[1].axhline(0, color="#9ca3af", lw=1)
     axes[0].legend(fontsize=9)
-    axes[1].text(-3.8, 0.85, "sigmoid and tanh\nflatten out here", fontsize=9, color="#dc2626")
+    axes[1].text(-3.8, 0.85, "sigmoid and tanh\nflatten out here", fontsize=9, color="#dc2626",
+                 bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
     return f
 
 
@@ -503,7 +511,8 @@ def regularization_curves():
     ax.axvline(22, color="#dc2626", lw=1.4, ls=":")
     ax.annotate("validation turns up:\nmemorising starts here", xy=(22, val_plain[21]),
                 xytext=(30, 0.62), arrowprops=dict(arrowstyle="->", color="#dc2626"),
-                color="#dc2626", fontsize=9.5)
+                color="#dc2626", fontsize=9.5,
+            bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
     ax.set_xlabel("epoch"), ax.set_ylabel("loss")
     ax.set_title("Regularization trades training loss for the gap")
     ax.legend(fontsize=9, ncol=2)
@@ -856,10 +865,12 @@ def entropy_of_a_coin():
     ax.plot(p, H, color="#2563eb", lw=2.6)
     ax.axvline(0.5, color="#9ca3af", ls="--", lw=1.2)
     ax.annotate("1 bit: maximum surprise", xy=(0.5, 1.0), xytext=(0.56, 0.72),
-                arrowprops=dict(arrowstyle="->", color="#111827"), fontsize=10)
+                arrowprops=dict(arrowstyle="->", color="#111827"), fontsize=10,
+            bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
     ax.annotate("a certain outcome\ncosts nothing to send", xy=(0.03, 0.19),
                 xytext=(0.1, 0.42), arrowprops=dict(arrowstyle="->", color="#dc2626"),
-                color="#dc2626", fontsize=9.5)
+                color="#dc2626", fontsize=9.5,
+            bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
     ax.set_xlabel("P(heads)"), ax.set_ylabel("entropy (bits)")
     ax.set_title("Entropy peaks when you know least")
     return f
@@ -964,7 +975,8 @@ def token_frequency_zipf():
     ax.annotate(f"{k} tokens cover 80% of text", xy=(k, freq[k]),
                 xytext=(k * 1.6, freq[k] * 12),
                 arrowprops=dict(arrowstyle="->", color="#dc2626"), color="#dc2626",
-                fontsize=9.5)
+                fontsize=9.5,
+            bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
     ax.set_xlabel("rank"), ax.set_ylabel("frequency")
     ax.set_title("A few tokens do most of the work; the tail is enormous")
     return f
@@ -982,7 +994,8 @@ def rnn_gradient_horizon():
                             (1.0, "#059669", "gated cell (LSTM/GRU)")]:
         ax.semilogy(steps, w ** steps, lw=2.4, color=color, label=label)
     ax.axhline(1e-3, color="#9ca3af", ls="--", lw=1.2)
-    ax.text(2, 1.4e-3, "below here the signal is lost in float noise", fontsize=9)
+    ax.text(2, 1.4e-3, "below here the signal is lost in float noise", fontsize=9,
+            bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
     ax.set_xlabel("timesteps back")
     ax.set_ylabel("gradient magnitude (log)")
     ax.set_title("How far back a recurrent gradient survives")
@@ -1114,7 +1127,8 @@ def gan_training_dynamics():
     ax.plot(steps, d_loss, color="#2563eb", lw=1.4, label="discriminator")
     ax.plot(steps, g_loss, color="#dc2626", lw=1.4, label="generator")
     ax.axhline(np.log(2), color="#059669", ls="--", lw=1.6)
-    ax.text(430, np.log(2) + 0.05, "log 2: the balanced point", color="#059669", fontsize=9.5)
+    ax.text(430, np.log(2) + 0.05, "log 2: the balanced point", color="#059669", fontsize=9.5,
+            bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
     ax.set_xlabel("step"), ax.set_ylabel("loss")
     ax.set_title("Neither loss falls: the two players chase each other")
     ax.legend(fontsize=9)
@@ -1188,7 +1202,7 @@ def attention_cost_scaling():
     ax.loglog(n, n * np.log2(n), color="#d97706", lw=2.2, label="sparse / windowed  O(n log n)")
     ax.loglog(n, n, color="#059669", lw=2.2, label="linear attention  O(n)")
     ax.axvline(4096, color="#9ca3af", ls="--", lw=1.2)
-    ax.text(4400, 3e3, "typical context", fontsize=9.5)
+    ax.text(4400, 3e3, "typical context", fontsize=9.5, bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
     ax.set_xlabel("sequence length n"), ax.set_ylabel("relative work (log)")
     ax.set_title("Why long context forces a different attention")
     ax.legend(fontsize=9)
@@ -1267,7 +1281,7 @@ def exploration_tradeoff():
         ax.plot(np.cumsum(rewards) / np.arange(1, steps + 1), color=color, lw=2.0,
                 label=f"ε = {eps}")
     ax.axhline(true.max(), color="#059669", ls="--", lw=1.4)
-    ax.text(60, true.max() + 0.012, "best arm", color="#059669", fontsize=9.5)
+    ax.text(60, true.max() + 0.012, "best arm", color="#059669", fontsize=9.5, bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
     ax.set_xlabel("step"), ax.set_ylabel("average reward")
     ax.set_title("Pure greed locks onto the first arm that looks good")
     ax.legend(fontsize=9)
@@ -1561,7 +1575,7 @@ def cross_entropy_and_perplexity():
     for bits, label in [(1, "coin flip"), (3.3, "1 in 10"), (4.7, "1 in 26")]:
         axes[1].plot(bits, 2 ** bits, "o", color="#111827", ms=6)
         axes[1].annotate(label, xy=(bits, 2 ** bits), xytext=(bits - 1.5, 2 ** bits + 3),
-                         fontsize=9)
+                         fontsize=9, bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
     axes[1].set_xlabel("cross-entropy (bits)"), axes[1].set_ylabel("perplexity")
     axes[1].set_title("perplexity = effective number of choices", fontsize=11)
     return f
@@ -1641,7 +1655,8 @@ def tree_depth_overfits():
     best = depths[np.argmax(val)]
     ax.axvline(best, color="#059669", ls="--", lw=1.6)
     ax.annotate(f"best depth ≈ {best}", xy=(best, val.max()), xytext=(best + 1.6, 0.80),
-                arrowprops=dict(arrowstyle="->", color="#059669"), color="#059669", fontsize=9.5)
+                arrowprops=dict(arrowstyle="->", color="#059669"), color="#059669", fontsize=9.5,
+                bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
     ax.set_xlabel("max_depth"), ax.set_ylabel("accuracy")
     ax.set_title("A deep tree reaches perfect training accuracy and stops generalising")
     ax.legend(fontsize=9)
@@ -1947,7 +1962,7 @@ def mutual_information_bound():
     ax.semilogx(n_neg + 1, bound, "-o", color="#2563eb", lw=2.4)
     ax.axhline(6, color="#dc2626", ls="--", lw=1.6)
     ax.text(2, 6.15, "true MI of the data: the bound has to reach it", color="#dc2626",
-            fontsize=9.5)
+            fontsize=9.5, bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
     ax.set_xlabel("batch size (1 positive + negatives)")
     ax.set_ylabel("InfoNCE bound on I(x; y)  (bits)")
     ax.set_title("InfoNCE can never report more than log N bits")
@@ -2011,14 +2026,16 @@ def linear_attention_associativity():
     import matplotlib.pyplot as plt
     import numpy as np
 
-    n = np.logspace(2, 4.6, 200)
+    # Start below n = d so the crossing point is actually on screen.
+    n = np.logspace(1.3, 4.6, 200)
     d = 64
     f, ax = plt.subplots(figsize=(7.2, 3.1))
     ax.loglog(n, n ** 2 * d, color="#dc2626", lw=2.4, label="(QKᵀ)V  —  O(n²d)")
     ax.loglog(n, n * d ** 2, color="#059669", lw=2.4, label="Q(KᵀV)  —  O(nd²)")
     cross = d
     ax.axvline(cross, color="#9ca3af", ls="--", lw=1.4)
-    ax.text(cross * 1.2, 2e7, f"they cross at n = d = {d}", fontsize=9.5)
+    ax.text(cross * 1.35, 3e8, f"they cross at n = d = {d}", fontsize=9.5,
+            bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
     ax.set_xlabel("sequence length n"), ax.set_ylabel("multiply-adds (log)")
     ax.set_title("Reassociating the product is the whole trick")
     ax.legend(fontsize=9)
@@ -2093,7 +2110,8 @@ def rlhf_kl_penalty():
     ax.axvline(best, color="#059669", ls="--", lw=1.6)
     ax.annotate("past here the policy is\ngaming the reward model",
                 xy=(best, true_quality.max()), xytext=(best + 3, 1.6),
-                arrowprops=dict(arrowstyle="->", color="#059669"), color="#059669", fontsize=9.5)
+                arrowprops=dict(arrowstyle="->", color="#059669"), color="#059669", fontsize=9.5,
+                bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
     ax.set_xlabel("KL from the reference policy"), ax.set_ylabel("score")
     ax.set_title("Why RLHF keeps a leash on the KL")
     ax.legend(fontsize=9)
@@ -2242,7 +2260,8 @@ def threshold_precision_recall():
     ax.plot(thresholds, precision, color="#2563eb", lw=2.5, label="precision")
     ax.plot(thresholds, recall, color="#dc2626", lw=2.5, label="recall")
     ax.axvline(0.5, color="#111827", ls="--", lw=1.5)
-    ax.annotate("threshold = 0.5", xy=(0.52, 0.12), color="#111827", fontsize=10)
+    ax.annotate("threshold = 0.5", xy=(0.52, 0.12), color="#111827", fontsize=10,
+                bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
     ax.set_xlabel("decision threshold")
     ax.set_ylabel("score")
     ax.set_ylim(0, 1.12)
@@ -2260,7 +2279,8 @@ def accuracy_hides_failure():
         ax.text(x, v + 20, f"{v}", ha="center", fontsize=11)
     ax.set_ylabel("patients")
     ax.set_title('Predicting "healthy" for everyone: 99% accuracy, 0% recall')
-    ax.text(0.5, 700, "the model never predicts the class\nthat the test exists to find",
+    # Sits over the empty half of the axes, clear of both bars.
+    ax.text(1, 620, "the model never predicts\nthe class the test exists to find",
             ha="center", fontsize=10, color="#dc2626")
     ax.set_ylim(0, 1120)
     plt.show()
@@ -2338,7 +2358,7 @@ def primal_versus_dual():
     ax.axhline(n_samples ** 2, color="#2563eb", lw=2.4,
                label="dual: solve in $n$ unknowns")
     ax.axvline(n_samples, color="#9ca3af", ls="--", lw=1.4)
-    ax.text(n_samples * 1.25, 4e3, "d = n", fontsize=10)
+    ax.text(n_samples * 1.25, 4e3, "d = n", fontsize=10, bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
     ax.set_xlabel("feature dimension $d$")
     ax.set_ylabel("work (log)")
     ax.set_title("The dual replaces $d$ by $n$, so infinite-dimensional features become usable")
@@ -2570,7 +2590,8 @@ def random_forest_decorrelates():
         v = r + (1 - r) / B
         ax.plot(r, v, "o", ms=9, color=c)
         ax.annotate(name, xy=(r, v), xytext=(r - 0.32, v + 0.16),
-                    arrowprops=dict(arrowstyle="->", color=c), color=c, fontsize=9.5)
+                    arrowprops=dict(arrowstyle="->", color=c), color=c, fontsize=9.5,
+            bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
     ax.set_xlabel("correlation ρ between trees")
     ax.set_ylabel("variance of the ensemble average")
     ax.set_title("Averaging only helps to the extent the trees disagree")
