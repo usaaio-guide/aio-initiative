@@ -750,6 +750,86 @@
     document.title = `${module.title} | AIO Initiative`;
   }
 
+  function notebookSource(lines) {
+    return lines.map((line, index) => `${line}${index === lines.length - 1 ? "" : "\n"}`);
+  }
+
+  function moduleNotebookFilename(module) {
+    const base = `${module.code || module.id}-problems`
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+    return `${base || "module-problems"}.ipynb`;
+  }
+
+  function moduleProblemNotebook(module, problems) {
+    const cells = [
+      {
+        cell_type: "markdown",
+        metadata: {},
+        source: notebookSource([
+          `# ${module.code || ""}${module.code ? ": " : ""}${module.title} Problems`,
+          "",
+          "This notebook contains the practice problems attached to this AIO Initiative module.",
+        ]),
+      },
+    ];
+
+    problems.forEach((problem, index) => {
+      const lines = [
+        `## Problem ${index + 1}: ${problem.title}`,
+        "",
+        `**Difficulty:** ${problem.difficulty}`,
+        `**Source:** ${problem.source}`,
+      ];
+      if (problem.url && !problem.url.startsWith("/editor/")) lines.push(`**Link:** ${problem.url}`);
+      if (problem.prompt) lines.push("", problem.prompt);
+      cells.push({ cell_type: "markdown", metadata: {}, source: notebookSource(lines) });
+      if (problem.tags.includes("Coding") || problem.tags.includes("Notebook") || problem.url?.includes("/editor/")) {
+        cells.push({
+          cell_type: "code",
+          execution_count: null,
+          metadata: {},
+          outputs: [],
+          source: notebookSource(["# Write your solution here"]),
+        });
+      }
+    });
+
+    return {
+      cells,
+      metadata: {
+        kernelspec: {
+          display_name: "Python 3",
+          language: "python",
+          name: "python3",
+        },
+        language_info: {
+          name: "python",
+          pygments_lexer: "ipython3",
+        },
+      },
+      nbformat: 4,
+      nbformat_minor: 5,
+    };
+  }
+
+  function downloadModuleNotebook(moduleId) {
+    const module = moduleLookup.get(moduleId);
+    if (!module) return;
+    const problems = problemData.problems.filter((problem) => problem.moduleId === module.id);
+    if (!problems.length) return;
+    const notebook = moduleProblemNotebook(module, problems);
+    const blob = new Blob([JSON.stringify(notebook, null, 1)], { type: "application/x-ipynb+json" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = moduleNotebookFilename(module);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(link.href), 0);
+  }
+
   const PROBLEM_PAGE_SIZE = 12;
 
   function renderProblems() {
@@ -912,6 +992,12 @@
       } catch (error) {
         /* private browsing */
       }
+      return;
+    }
+
+    const moduleNotebookButton = event.target.closest("[data-download-module-notebook]");
+    if (moduleNotebookButton) {
+      downloadModuleNotebook(moduleNotebookButton.dataset.downloadModuleNotebook);
       return;
     }
 
