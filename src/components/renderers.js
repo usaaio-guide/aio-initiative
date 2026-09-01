@@ -599,29 +599,36 @@
     );
   }
 
-  function renderProblemNotebookDownload(moduleId, problems, root) {
-    const problem = moduleProblemNotebook(moduleId, problems);
-    if (!problem) return "";
+  function renderProblemNotebookDownload(module, problems, root) {
+    const moduleProblems = problems.filter((problem) => problem.moduleId === module.id);
+    if (!moduleProblems.length) return "";
+    const problem = moduleProblemNotebook(module.id, problems);
     const notebookId = notebookIdFromProblem(problem);
-    const href = `${root || ""}notebooks/${notebookId}.ipynb`;
-    const label = problem.title.replace(/\s+Notebook$/, "");
-    const previews = Array.isArray(problem.problemList) && problem.problemList.length
+    const href = notebookId ? `${root || ""}notebooks/${notebookId}.ipynb` : "";
+    const label = problem ? problem.title.replace(/\s+Notebook$/, "") : `${module.code || module.title} Problems`;
+    const previewItems = problem?.problemList?.length
+      ? problem.problemList
+      : moduleProblems.map((item) => item.title);
+    const previews = previewItems.length
       ? `
         <div class="reader-problem-preview" aria-label="${escapeHtml(label)} problem preview">
           <h3>Problem Preview</h3>
           <ol>
-            ${problem.problemList.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
+            ${previewItems.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
           </ol>
         </div>
       `
       : "";
+    const downloadControl = href
+      ? `<a class="button button-primary reader-download-button" href="${escapeHtml(href)}" download="${escapeHtml(`${label}.ipynb`)}">Download .ipynb</a>`
+      : `<button class="button button-primary reader-download-button" type="button" data-download-module-notebook="${escapeHtml(module.id)}">Download .ipynb</button>`;
     return `
       <div class="reader-problem-download">
         <span>
           <strong>${escapeHtml(label)}</strong>
           <small>Problems-only notebook. Open the card below to edit and run code cells.</small>
         </span>
-        <a class="button button-primary reader-download-button" href="${escapeHtml(href)}" download="${escapeHtml(`${label}.ipynb`)}">Download .ipynb</a>
+        ${downloadControl}
       </div>
       ${previews}
     `;
@@ -720,7 +727,7 @@
       .join("")}
       <section class="reader-section reader-notebook-cell reader-problems-section" id="lesson-problems">
         <h2>Problems<a class="reader-anchor" href="#lesson-problems" aria-label="Link to Problems">#</a></h2>
-        ${renderProblemNotebookDownload(module.id, context.problems, context.root)}
+        ${renderProblemNotebookDownload(module, context.problems, context.root)}
         ${renderModuleProblems(module.id, context.problems, context.root)}
       </section>`;
     // In prose a bare "1.11" reads as a cross-reference, but in the
@@ -855,7 +862,38 @@
     `;
 
     return `
-      <article class="reader-article reader-notebook-article">
+      <aside class="reader-sidenav" aria-label="${escapeHtml(section.label)} modules">
+        <div class="reader-nav-top">
+          <a class="reader-logo" href="${escapeHtml(`${context.root || "../"}dashboard/`)}">
+            ${logoMark}
+            <strong>AIO Initiative</strong>
+          </a>
+          <button class="reader-nav-toggle" type="button" data-reader-nav aria-label="Collapse sidebar" title="Collapse sidebar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <details class="reader-stage">
+          <summary>${escapeHtml(section.label)}</summary>
+          <div class="reader-stage-menu">${stageMenu}</div>
+        </details>
+        <div class="reader-nav-scroll">
+          ${sidebarChapters}
+        </div>
+        <div class="reader-nav-footer">
+          <a href="${escapeHtml(`${context.root || ""}problems/`)}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Problems
+          </a>
+          <a href="${escapeHtml(`${context.root || ""}contact/`)}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Contact Us
+          </a>
+        </div>
+      </aside>
+      <button class="reader-nav-fab" type="button" data-reader-nav aria-label="Open sidebar" title="Open sidebar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <article class="reader-article">
         ${topBar}
         <header class="reader-head">
           <h1>${escapeHtml(module.title)}</h1>
@@ -865,14 +903,6 @@
             <span>${escapeHtml(section.label)} · module ${escapeHtml(moduleIndex + 1)} of ${escapeHtml(stageModules.length)}</span>
           </p>
         </header>
-        <div class="reader-topnote">
-          <strong>${escapeHtml(section.label)} module.</strong>
-          <span>${escapeHtml(module.summary)}</span>
-        </div>
-        <nav class="reader-inline-toc" aria-label="Table of contents">
-          <a href="#lesson-outcomes">Learning Outcomes</a>
-          ${toc}
-        </nav>
         ${prerequisites}
         <section class="reader-section reader-notebook-cell reader-outcomes-cell" id="lesson-outcomes">
           <h2>Learning Outcomes<a class="reader-anchor" href="#lesson-outcomes" aria-label="Link to Learning Outcomes">#</a></h2>
@@ -886,6 +916,13 @@
           <a href="${escapeHtml(`${context.root || ""}contact/`)}">Contact us →</a>
         </aside>
       </article>
+      <aside class="reader-toc-panel">
+        <nav class="article-toc" aria-label="Lesson table of contents">
+          <h2>Table of Contents</h2>
+          <a href="#lesson-outcomes">Learning Outcomes</a>
+          ${toc}
+        </nav>
+      </aside>
     `;
   }
 
