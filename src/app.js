@@ -112,9 +112,8 @@
     `;
   }
 
-  // Keep the saved-workspace routes available for direct links without adding
-  // them to the original site's primary navigation.
-  const SHOW_DASHBOARD = false;
+  // The planner stays reachable by direct link only; the dashboard is in the nav.
+  const SHOW_DASHBOARD = true;
   const SHOW_PLANNER = false;
 
   function renderTopNav() {
@@ -151,6 +150,10 @@
         <button class="nav-login-button" type="button" data-auth-open>Login</button>
       </span>
     `;
+    // renderAll() runs again once progress syncs, which is after auth resolves.
+    // Without this the slot above would overwrite the signed-in nav with the
+    // default Login button.
+    if (window.AIO_AUTH_READY) updateAuthUi(window.AIO_AUTH_SESSION);
   }
 
   function loadSupabaseClient() {

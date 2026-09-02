@@ -7503,3 +7503,30 @@ body.mock-fs-active .site-header {
   transform: translateX(-50%);
   background: var(--reader-link);
 }
+
+/* --- signed-out notice ------------------------------------------------------
+   Shown on the dashboard while there is no session. `updateAuthUi` toggles the
+   `hidden` attribute on [data-auth-when] elements, so this and the stats panel
+   swap without any page-specific script. */
+.signin-notice {
+  max-width: 34rem;
+  margin: 4rem auto;
+  padding: 2rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  text-align: center;
+}
+
+.signin-notice h1 {
+  margin: 0 0 0.75rem;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.signin-notice p {
+  margin: 0 0 1.5rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
