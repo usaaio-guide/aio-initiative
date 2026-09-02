@@ -24,7 +24,7 @@ const STAGES = [
     "route": "round1/",
     "level": "Core",
     "seoTitle": "Round 1 for USA AI Olympiad",
-    "description": "Foundational Python, math, probability, classical ML, deep learning, and CNN tools for Round 1."
+    "description": "Python and NumPy, the linear algebra and probability you keep reusing, and the first classical and neural models."
   },
   {
     "id": "round2",
@@ -33,7 +33,7 @@ const STAGES = [
     "route": "round2/",
     "level": "Core",
     "seoTitle": "Round 2 for AIO",
-    "description": "Backpropagation, advanced linear algebra, evaluation, vision, transformers, and representation learning for Round 2."
+    "description": "Backpropagation worked by hand, the SVD, honest model evaluation, convolutional vision, and the transformer block."
   },
   {
     "id": "camp",
@@ -42,7 +42,7 @@ const STAGES = [
     "route": "camp/",
     "level": "Advanced",
     "seoTitle": "AIO Camp Preparation",
-    "description": "Information theory, modern vision, NLP, attention variants, representation learning, generative models, and extra topics."
+    "description": "Information theory, detection and vision transformers, sequence models and RAG, autoencoders, GANs, and diffusion."
   },
   {
     "id": "advanced",
@@ -51,7 +51,7 @@ const STAGES = [
     "route": "advanced/",
     "level": "Advanced",
     "seoTitle": "Advanced AIO Topics",
-    "description": "Extension topics including applied information theory, efficient attention, multimodal learning, RL, and graphs."
+    "description": "Optional depth: long-context attention, multimodal models, reinforcement learning, and graph networks."
   }
 ];
 

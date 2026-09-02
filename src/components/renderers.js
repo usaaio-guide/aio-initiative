@@ -437,7 +437,7 @@
       </div>
       <article class="dashboard-card activity-card">
         <div class="activity-head">
-          <h2>Problems solved</h2>
+          <h2>Activity</h2>
           <div class="activity-legend" aria-hidden="true">
             <span>Less</span>
             <i class="activity-square level-0"></i>
@@ -591,7 +591,7 @@
     if (!mine.length) {
       return `
         <p class="reader-problems-empty">
-          No problems are filed against this module yet.
+          No problems for this module yet.
           <a href="${escapeHtml(`${root || ""}problems/`)}">Browse the full problemset →</a>
         </p>
       `;
@@ -861,7 +861,7 @@
         ${pageNav}
         <aside class="reader-help">
           <strong>Stuck on this module?</strong>
-          <p>Tell us which part did not land and we will rewrite it.</p>
+          <p>Tell us which part was unclear and we will rewrite it.</p>
           <a href="${escapeHtml(`${context.root || ""}contact/`)}">Contact us →</a>
         </aside>
       </article>
