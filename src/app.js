@@ -226,6 +226,10 @@
     });
   }
 
+  function isSignedIn() {
+    return Boolean(window.AIO_AUTH_SESSION && window.AIO_AUTH_SESSION.user);
+  }
+
   async function getAuthClient() {
     if (window.AIO_AUTH) return window.AIO_AUTH;
     const supabaseLib = await loadSupabaseClient();
@@ -733,7 +737,7 @@
     const module = moduleLookup.get(state.selectedModuleId) || moduleOrder[0];
     state.selectedModuleId = module.id;
     const currentStatus = state.appState.moduleStatus[module.id] || "not-started";
-    if (page === "module" && currentStatus === "not-started") {
+    if (page === "module" && isSignedIn() && currentStatus === "not-started") {
       state.appState = storage.setModuleStatus(module.id, "in-progress");
     }
     const sectionLabel = ordering.sectionOrdering[module.section].label;
@@ -743,6 +747,7 @@
       sectionLabel,
       appState: state.appState,
       problems: problemData.problems,
+      isSignedIn: isSignedIn(),
       ordering,
       moduleLookup,
       prev: findNeighbors(module.id).prev,
@@ -1169,6 +1174,12 @@
 
   document.addEventListener("change", (event) => {
     if (event.target.matches("[data-module-status]")) {
+      if (!isSignedIn()) {
+        const moduleId = event.target.dataset.moduleStatus;
+        event.target.value = state.appState.moduleStatus[moduleId] || "not-started";
+        openAuthModal();
+        return;
+      }
       syncAppState(storage.setModuleStatus(event.target.dataset.moduleStatus, event.target.value));
       return;
     }

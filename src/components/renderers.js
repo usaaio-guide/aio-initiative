@@ -647,6 +647,21 @@
     const section = context.ordering.sectionOrdering[module.section];
     const stageModules = section.chapters.flatMap((chapter) => chapter.items);
     const moduleIndex = stageModules.indexOf(module.id);
+    const currentStatus = context.appState.moduleStatus[module.id] || "not-started";
+    const moduleStatusControl = context.isSignedIn
+      ? `
+        <label class="reader-head-status">
+          <span class="sr-only">Module Status</span>
+          <select class="reader-status-select" data-module-status="${escapeHtml(module.id)}" aria-label="Module status for ${escapeHtml(module.title)}">
+            ${statusOptions(currentStatus)}
+          </select>
+        </label>
+      `
+      : `
+        <div class="reader-head-status">
+          <button class="reader-status-login" type="button" data-auth-open>Sign in to save</button>
+        </div>
+      `;
     // Prerequisites are hoisted out of the section flow into a box directly
     // under the title, so the reader sees what it needs before the prose
     // starts rather than as body section two.
@@ -840,12 +855,15 @@
         ${topBar}
         ${progressRow}
         <header class="reader-head">
-          <h1>${escapeHtml(module.title)}</h1>
-          <p class="reader-meta">
-            <span class="reader-chip accent">${escapeHtml(module.level)}</span>
-            <span>${escapeHtml(section.label)} · module ${escapeHtml(moduleIndex + 1)} of ${escapeHtml(stageModules.length)}</span>
-          </p>
+          <div class="reader-head-main">
+            <h1>${escapeHtml(module.title)}</h1>
+          </div>
+          ${moduleStatusControl}
         </header>
+        <p class="reader-meta">
+          <span class="reader-chip accent">${escapeHtml(module.level)}</span>
+          <span>${escapeHtml(section.label)} · module ${escapeHtml(moduleIndex + 1)} of ${escapeHtml(stageModules.length)}</span>
+        </p>
         <p class="reader-lede">${escapeHtml(module.summary)}</p>
         ${prerequisites}
         ${sections}
