@@ -177,6 +177,8 @@
     return new URL(root || "./", window.location.href).href;
   }
 
+  const AUTH_CONTROL_SELECTOR = "#authNavSlot, [data-auth-open], [data-auth-login], [data-auth-logout], [data-auth-status]";
+
   function displayUser(user) {
     if (!user) return "";
     return (
@@ -304,7 +306,7 @@
   }
 
   async function initAuth() {
-    if (!document.querySelector("#authNavSlot, [data-auth-login], [data-auth-logout], [data-auth-status]")) return;
+    if (!document.querySelector(AUTH_CONTROL_SELECTOR)) return;
     ensureAuthModal();
     updateAuthUi(null, "Checking sign-in status...");
     try {
@@ -313,10 +315,12 @@
       if (error) throw error;
       window.AIO_AUTH_READY = true;
       updateAuthUi(data.session, data.session ? "You are signed in." : "You are signed out.");
+      renderAll();
       void storage.syncWithSession(data.session);
       client.auth.onAuthStateChange((_event, session) => {
         window.AIO_AUTH_READY = true;
         updateAuthUi(session, session ? "You are signed in." : "You are signed out.");
+        renderAll();
         void storage.syncWithSession(session);
       });
     } catch (error) {
