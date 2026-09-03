@@ -647,7 +647,6 @@
     const section = context.ordering.sectionOrdering[module.section];
     const stageModules = section.chapters.flatMap((chapter) => chapter.items);
     const moduleIndex = stageModules.indexOf(module.id);
-    const currentStatus = context.appState.moduleStatus[module.id] || "not-started";
     // Prerequisites are hoisted out of the section flow into a box directly
     // under the title, so the reader sees what it needs before the prose
     // starts rather than as body section two.
@@ -672,7 +671,6 @@
       .join("");
     // The row above the title: level on the left where usaco.guide puts its
     // frequency dots, solved-count meter on the right.
-    const moduleStatus = (context.appState && context.appState.moduleStatus[module.id]) || "not-started";
     const moduleProblems = context.problems.filter((problem) => problem.moduleId === module.id);
     const solvedCount = moduleProblems.filter(
       (problem) => context.appState && context.appState.problemStatus[problem.id] === "complete",
@@ -842,18 +840,7 @@
         ${topBar}
         ${progressRow}
         <header class="reader-head">
-          <div class="reader-head-row">
-            <div>
-              <h1>${escapeHtml(module.title)}</h1>
-              <p class="reader-lede">${escapeHtml(module.summary)}</p>
-            </div>
-            <label class="reader-toolbar">
-              <span>Module Status</span>
-              <select class="status-select" data-module-status="${escapeHtml(module.id)}" aria-label="Module status for ${escapeHtml(module.title)}">
-                ${statusOptions(currentStatus)}
-              </select>
-            </label>
-          </div>
+          <h1>${escapeHtml(module.title)}</h1>
           <p class="reader-meta">
             <span class="reader-chip accent">${escapeHtml(module.level)}</span>
             <span>${escapeHtml(section.label)} · module ${escapeHtml(moduleIndex + 1)} of ${escapeHtml(stageModules.length)}</span>

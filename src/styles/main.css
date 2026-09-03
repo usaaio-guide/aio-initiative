@@ -2624,17 +2624,6 @@ body[data-page="module"] {
   border-bottom: 1px solid var(--line-soft);
 }
 
-.reader-head-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1.5rem;
-}
-
-.reader-head-row > div {
-  min-width: 0;
-}
-
 .reader-head h1 {
   margin: 0;
   color: var(--ink);
@@ -4684,15 +4673,6 @@ details p {
 
   .reader-head h1 {
     font-size: 1.7rem;
-  }
-
-  .reader-head-row {
-    display: grid;
-    gap: 1rem;
-  }
-
-  .reader-toolbar {
-    width: 100%;
   }
 
   .reader-pagenav {
