@@ -3,25 +3,25 @@
     {
       title: "NumPy Learn",
       type: "Docs",
-      summary: "A vetted starting point for array programming, notebooks, broadcasting, and numerical computing.",
+      summary: "Start here for arrays, broadcasting, and dtypes. The absolute-basics page covers most of what Round 1 needs.",
       href: "https://numpy.org/learn/",
     },
     {
       title: "scikit-learn User Guide",
       type: "Docs",
-      summary: "Reference for classical ML models, preprocessing, cross-validation, and evaluation.",
+      summary: "The reference for every classical model, and the place to check what a preprocessing step actually does before you use it.",
       href: "https://scikit-learn.org/stable/user_guide.html",
     },
     {
       title: "PyTorch Tutorials",
       type: "Docs",
-      summary: "Official tutorials for tensors, autograd, modules, training loops, computer vision, and NLP.",
+      summary: "Official tutorials. The 60-minute blitz is enough to start; come back for the autograd mechanics when something breaks.",
       href: "https://docs.pytorch.org/tutorials/",
     },
     {
       title: "Google ML Crash Course",
       type: "Course",
-      summary: "A practical supplement for supervised learning, loss, validation, and model debugging.",
+      summary: "Short interactive lessons on loss, generalization, and validation. Useful if a module moved faster than you wanted.",
       href: "https://developers.google.com/machine-learning/crash-course",
     },
   ];
@@ -30,36 +30,36 @@
     {
       date: "Jun 2026-Jan 2027",
       title: "Build foundations",
-      body: "Learn Python notebooks, vectors, probability, and the first supervised learning models.",
+      body: "Python and NumPy, then the linear algebra and probability. Do not rush this part; everything later assumes it.",
     },
     {
       date: "Dec-Jan",
       title: "Round 1 sprint",
-      body: "Practice timed mixed tasks, Colab markdown explanations, CPU-only workflows, and shape debugging.",
+      body: "Sit whole papers under time. Most lost marks here are shape bugs and unexplained answers, not missing knowledge.",
     },
     {
       date: "Feb 19, 2027",
       title: "Round 1",
-      body: "Take the proctored contest onsite. Save time for written reasoning, not just final code.",
+      body: "Proctored and onsite. Budget time for the written reasoning — a correct answer with no working scores badly.",
     },
     {
       date: "Mar-Apr 2027",
       title: "Round 2",
-      body: "Expect the full syllabus, potentially including GPU-backed work and deeper model analysis.",
+      body: "The full syllabus is fair game, and problems combine topics. GPU work may appear.",
     },
     {
       date: "Jun 2027",
       title: "AIO camp",
-      body: "Selection camp focuses on stronger theory, implementation speed, and team-level readiness.",
+      body: "Selection camp. You get asked to explain unfamiliar ideas on the spot, so derivations need to be reproducible without notes.",
     },
   ];
 
   const checklistItems = [
-    "Confirm registration, eligibility, rules, and proctoring on the official USAAIO site.",
-    "Prepare a clean Google Colab workflow with markdown math and reproducible code cells.",
-    "Practice at least one full Round 1 under timed, quiet, proctored-like conditions.",
-    "Make a one-page shape/debug checklist for NumPy and PyTorch tensor work.",
-    "Review every past problem twice: once for correctness, once for explanation quality.",
+    "Check registration, eligibility, and proctoring on usaaio.org — those change year to year.",
+    "Get a Colab workflow you trust: markdown maths that renders, and cells that run top to bottom after a restart.",
+    "Sit at least one full Round 1 under time, in one go, without looking anything up.",
+    "Write yourself a one-page list of the shape bugs you keep hitting in NumPy and PyTorch.",
+    "Go back over past problems and check whether your written explanation would convince a grader.",
   ];
 
   window.AIO_SITE_DATA = {

@@ -333,15 +333,10 @@
       .join("");
   }
 
-  // Modules list seven or eight outcomes; a card only has room for a taste of
-  // them, so the rest are summarised. The reader page still shows every one.
-  const CARD_OUTCOME_LIMIT = 3;
-
   function renderModuleCard(module, sectionLabel, appState) {
-    const visibleOutcomes = module.outcomes.slice(0, CARD_OUTCOME_LIMIT);
-    const extraOutcomes = module.outcomes.length - visibleOutcomes.length;
-    const prerequisites = module.prerequisites.length
-      ? `<p class="module-prereq">Prereq: ${module.prerequisites.map(escapeHtml).join(", ")}</p>`
+    const prerequisiteNames = module.prerequisiteTitles || module.prerequisites;
+    const prerequisites = prerequisiteNames.length
+      ? `<p class="module-prereq">Prereq: ${prerequisiteNames.map(escapeHtml).join(", ")}</p>`
       : `<p class="module-prereq">Prereq: Start here</p>`;
 
     return `
@@ -351,10 +346,6 @@
         </div>
         <h3>${escapeHtml(module.title)}</h3>
         <p>${escapeHtml(module.summary)}</p>
-        <ul class="module-list">
-          ${visibleOutcomes.map((item) => `<li>${inline(item)}</li>`).join("")}
-          ${extraOutcomes ? `<li class="module-list-more">+${escapeHtml(extraOutcomes)} more outcomes</li>` : ""}
-        </ul>
         ${prerequisites}
         <div class="module-actions">
           <button class="complete-button" type="button" data-open-module="${escapeHtml(module.id)}">Open Module</button>
@@ -446,7 +437,7 @@
       </div>
       <article class="dashboard-card activity-card">
         <div class="activity-head">
-          <h2>Problems solved</h2>
+          <h2>Activity</h2>
           <div class="activity-legend" aria-hidden="true">
             <span>Less</span>
             <i class="activity-square level-0"></i>
@@ -586,54 +577,6 @@
     return `<div class="reader-similar-stack">${cards}</div>`;
   }
 
-  function notebookIdFromProblem(problem) {
-    const match = String(problem?.url || "").match(/[?&]nb=([a-z0-9-]+)/);
-    return match ? match[1] : "";
-  }
-
-  function moduleProblemNotebook(moduleId, problems) {
-    return problems.find((problem) =>
-      problem.moduleId === moduleId &&
-      problem.tags.includes("Problem Set") &&
-      notebookIdFromProblem(problem),
-    );
-  }
-
-  function renderProblemNotebookDownload(module, problems, root) {
-    const moduleProblems = problems.filter((problem) => problem.moduleId === module.id);
-    if (!moduleProblems.length) return "";
-    const problem = moduleProblemNotebook(module.id, problems);
-    const notebookId = notebookIdFromProblem(problem);
-    const href = notebookId ? `${root || ""}notebooks/${notebookId}.ipynb` : "";
-    const label = problem ? problem.title.replace(/\s+Notebook$/, "") : `${module.code || module.title} Problems`;
-    const previewItems = problem?.problemList?.length
-      ? problem.problemList
-      : moduleProblems.map((item) => item.title);
-    const previews = previewItems.length
-      ? `
-        <div class="reader-problem-preview" aria-label="${escapeHtml(label)} problem preview">
-          <h3>Problem Preview</h3>
-          <ol>
-            ${previewItems.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
-          </ol>
-        </div>
-      `
-      : "";
-    const downloadControl = href
-      ? `<a class="button button-primary reader-download-button" href="${escapeHtml(href)}" download="${escapeHtml(`${label}.ipynb`)}">Download .ipynb</a>`
-      : `<button class="button button-primary reader-download-button" type="button" data-download-module-notebook="${escapeHtml(module.id)}">Download .ipynb</button>`;
-    return `
-      <div class="reader-problem-download">
-        <span>
-          <strong>${escapeHtml(label)}</strong>
-          <small>Problems-only notebook. Open the card below to edit and run code cells.</small>
-        </span>
-        ${downloadControl}
-      </div>
-      ${previews}
-    `;
-  }
-
   // The module's slice of the problemset, as the stacked cards the reader used
   // for problem lists before the usaco.guide reformat. There is deliberately no
   // status control -- tracking lives on the dashboard, not here.
@@ -648,7 +591,7 @@
     if (!mine.length) {
       return `
         <p class="reader-problems-empty">
-          No problems are filed against this module yet.
+          No problems for this module yet.
           <a href="${escapeHtml(`${root || ""}problems/`)}">Browse the full problemset →</a>
         </p>
       `;
@@ -677,9 +620,14 @@
   function renderLessonSection(section, problemLookup, root) {
     const anchor = `lesson-${escapeHtml(section.id)}`;
     const headingPrefix = `lesson-${slugify(section.id)}`;
+    // The lead-in carries no title: its prose runs straight under the module
+    // heading rather than under a heading of its own.
+    const label = section.title
+      ? `<h2 class="reader-section-label">${escapeHtml(section.title)}<a class="reader-anchor" href="#${anchor}" aria-label="Link to ${escapeHtml(section.title)}">#</a></h2>`
+      : "";
     return `
       <section class="reader-section reader-notebook-cell" id="${anchor}">
-        <h2 class="reader-section-label">${escapeHtml(section.title)}<a class="reader-anchor" href="#${anchor}" aria-label="Link to ${escapeHtml(section.title)}">#</a></h2>
+        ${label}
         ${renderBlocks(section.blocks, root, { headingPrefix })}
         ${renderSectionBody(section.body)}
         ${renderSectionList(section.keyIdeas, "reader-key-list", false, "Key ideas")}
@@ -703,50 +651,52 @@
     // Prerequisites are hoisted out of the section flow into a box directly
     // under the title, so the reader sees what it needs before the prose
     // starts rather than as body section two.
-    const prereqSection = lesson.sections.find((entry) => entry.id === "prerequisites");
     const bodySections = lesson.sections.filter((entry) => entry.id !== "prerequisites");
-    const lessonTocItems = bodySections.flatMap((section) => {
-      const headingItems = (section.blocks || [])
-        .map((block, index) =>
-          block && block.heading
-            ? {
-                href: `#lesson-${slugify(section.id)}-${index}-${slugify(block.heading)}`,
-                title: block.heading,
-              }
-            : null,
-        )
-        .filter(Boolean);
-      return headingItems.length
-        ? headingItems
-        : [{ href: `#lesson-${section.id}`, title: section.title }];
-    });
-    const toc = `${lessonTocItems
-      .map((item) => `<a href="${escapeHtml(item.href)}">${inline(item.title, context.root)}</a>`)
-      .join("")}<a href="#lesson-problems">Problems</a>`;
     const sections = `${bodySections
       .map((section) => renderLessonSection(section, problemLookup, context.root))
       .join("")}
       <section class="reader-section reader-notebook-cell reader-problems-section" id="lesson-problems">
         <h2>Problems<a class="reader-anchor" href="#lesson-problems" aria-label="Link to Problems">#</a></h2>
-        ${renderProblemNotebookDownload(module, context.problems, context.root)}
         ${renderModuleProblems(module.id, context.problems, context.root)}
       </section>`;
-    // In prose a bare "1.11" reads as a cross-reference, but in the
-    // prerequisites box the reader wants to know what the module is called, so
-    // number-only labels are swapped for the target's title.
-    const titleiseLinks = (html) =>
-      html.replace(
-        /(<a\b[^>]*module\/\?id=([^"'&\s>]+)[^>]*>)([\d.]+)(<\/a>)/g,
-        (match, open, id, label, close) => {
-          const target = context.moduleLookup.get(decodeURIComponent(id));
-          return target ? `${open}${escapeHtml(target.title)}${close}` : match;
-        },
-      );
-    const prerequisites = prereqSection
+    // Built from the resolved prerequisite ids rather than the Markdown blocks,
+    // so the box is always a row of titled links to real modules.
+    const prerequisiteLinks = (module.prerequisites || [])
+      .map((id) => {
+        const target = context.moduleLookup.get(id);
+        if (!target) return "";
+        const href = `${context.root || ""}module/?id=${encodeURIComponent(id)}`;
+        return `<li><a href="${escapeHtml(href)}" data-open-module="${escapeHtml(id)}">${escapeHtml(target.title)}</a></li>`;
+      })
+      .filter(Boolean)
+      .join("");
+    // The row above the title: level on the left where usaco.guide puts its
+    // frequency dots, solved-count meter on the right.
+    const moduleStatus = (context.appState && context.appState.moduleStatus[module.id]) || "not-started";
+    const moduleProblems = context.problems.filter((problem) => problem.moduleId === module.id);
+    const solvedCount = moduleProblems.filter(
+      (problem) => context.appState && context.appState.problemStatus[problem.id] === "complete",
+    ).length;
+    const solvedPct = moduleProblems.length ? Math.round((solvedCount / moduleProblems.length) * 100) : 0;
+    const progressRow = `
+      <div class="reader-progress-row">
+        <span class="reader-level">${escapeHtml(module.level)}</span>
+        ${
+          moduleProblems.length
+            ? `<span class="reader-progress">
+                <span class="reader-progress-track"><span class="reader-progress-fill" style="width: ${solvedPct}%"></span></span>
+                <span class="reader-progress-count">${escapeHtml(solvedCount)}/${escapeHtml(moduleProblems.length)}</span>
+              </span>`
+            : ""
+        }
+      </div>
+    `;
+
+    const prerequisites = prerequisiteLinks
       ? `
-        <section class="reader-prereqs" aria-labelledby="reader-prereqs-title">
+        <section class="reader-infocard" aria-labelledby="reader-prereqs-title">
           <h2 id="reader-prereqs-title">Prerequisites</h2>
-          ${titleiseLinks(renderBlocks(prereqSection.blocks, context.root))}
+          <ul class="reader-prereq-list">${prerequisiteLinks}</ul>
         </section>
       `
       : "";
@@ -803,12 +753,6 @@
         `;
       })
       .join("");
-    // Outcomes are authored alongside the lesson text, so they carry the same
-    // inline math and emphasis.
-    const outcomes = module.outcomes
-      .map((outcome) => `<li>${inline(outcome, context.root)}</li>`)
-      .join("");
-
     // Prev · breadcrumb · Next, sitting above the article the way usaco.guide
     // frames a module. The same two targets are repeated as cards at the foot.
     const stageRoute = `${context.root || ""}${section.route || ""}`;
@@ -894,8 +838,9 @@
       <button class="reader-nav-fab" type="button" data-reader-nav aria-label="Open sidebar" title="Open sidebar">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
-      <article class="reader-article">
+      <article class="reader-article reader-notebook-article">
         ${topBar}
+        ${progressRow}
         <header class="reader-head">
           <div class="reader-head-row">
             <div>
@@ -914,26 +859,16 @@
             <span>${escapeHtml(section.label)} · module ${escapeHtml(moduleIndex + 1)} of ${escapeHtml(stageModules.length)}</span>
           </p>
         </header>
+        <p class="reader-lede">${escapeHtml(module.summary)}</p>
         ${prerequisites}
-        <section class="reader-section reader-notebook-cell reader-outcomes-cell" id="lesson-outcomes">
-          <h2>Learning Outcomes<a class="reader-anchor" href="#lesson-outcomes" aria-label="Link to Learning Outcomes">#</a></h2>
-          <ul class="reader-key-list">${outcomes}</ul>
-        </section>
         ${sections}
         ${pageNav}
         <aside class="reader-help">
           <strong>Stuck on this module?</strong>
-          <p>Tell us which part did not land and we will rewrite it.</p>
+          <p>Tell us which part was unclear and we will rewrite it.</p>
           <a href="${escapeHtml(`${context.root || ""}contact/`)}">Contact us →</a>
         </aside>
       </article>
-      <aside class="reader-toc-panel">
-        <nav class="article-toc" aria-label="Lesson table of contents">
-          <h2>Table of Contents</h2>
-          <a href="#lesson-outcomes">Learning Outcomes</a>
-          ${toc}
-        </nav>
-      </aside>
     `;
   }
 

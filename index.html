@@ -10,16 +10,16 @@
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=JetBrains+Mono:wght@400;600&display=swap" />
-    <link rel="icon" type="image/svg+xml" href="public/assets/logo.svg?v=20260902-module-status" />
-    <link rel="stylesheet" href="src/styles/main.css?v=20260902-module-status" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Outfit:wght@100..900&family=JetBrains+Mono:wght@400;600&display=swap" />
+    <link rel="icon" type="image/svg+xml" href="public/assets/logo.svg?v=20260902-dash" />
+    <link rel="stylesheet" href="src/styles/main.css?v=20260902-dash" />
   </head>
   <body data-page="home" data-root="">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <nav class="nav-shell" aria-label="Primary navigation">
         <a class="brand" href="./" aria-label="AIO Initiative home">
-          <img class="brand-mark" src="public/assets/logo.svg?v=20260902-module-status" alt="" aria-hidden="true" width="40" height="40" />
+          <img class="brand-mark" src="public/assets/logo.svg?v=20260902-dash" alt="" aria-hidden="true" width="40" height="40" />
           <span><strong>AIO Initiative</strong><small>AI Olympiad prep</small></span>
         </a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
@@ -37,12 +37,11 @@
         <div class="splash-glow" aria-hidden="true"></div>
 
         <div class="splash-content">
-          <img class="splash-logo" src="public/assets/logo.svg?v=20260902-module-status" alt="" aria-hidden="true" width="92" height="92" />
+          <img class="splash-logo" src="public/assets/logo.svg?v=20260902-dash" alt="" aria-hidden="true" width="92" height="92" />
           <h1 id="home-title" class="splash-title">AIO <span>GUIDE</span></h1>
           <p class="splash-copy">
             Lessons, worked derivations, and auto-graded practice for the USA AI Olympiad, from Round&nbsp;1 through Camp.
           </p>
-          <!-- Dashboard is hidden (see SHOW_DASHBOARD in src/app.js); this pointed at dashboard/ -->
           <a class="splash-button" href="round1/">
             EXPLORE
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -57,115 +56,14 @@
         </p>
       </section>
 
-      <section class="home-included" aria-labelledby="included-title">
-        <div class="home-section-inner">
-          <div class="home-section-heading">
-            <p class="eyebrow">What's Included</p>
-            <h2 id="included-title">A structured path for AI olympiad prep.</h2>
-            <p>
-              AIO Initiative organizes the AI olympiad path into lessons, derivations, notebooks, and practice so students can spend less time hunting for material and more time learning.
-            </p>
-          </div>
-
-          <div class="home-feature-grid">
-            <div class="home-preview-panel" aria-hidden="true">
-              <div class="home-preview-head">Modules</div>
-              <div class="home-preview-row">
-                <span>PY</span>
-                <strong>Vectorized Python</strong>
-                <small>NumPy, tensors, notebooks</small>
-              </div>
-              <div class="home-preview-row">
-                <span>ML</span>
-                <strong>Classical ML</strong>
-                <small>losses, trees, kernels</small>
-              </div>
-              <div class="home-preview-row">
-                <span>DL</span>
-                <strong>Deep Learning</strong>
-                <small>optimization, CNNs, RNNs</small>
-              </div>
-              <div class="home-preview-row">
-                <span>TF</span>
-                <strong>Transformers</strong>
-                <small>attention and language models</small>
-              </div>
-            </div>
-            <article class="home-feature-copy">
-              <div class="home-feature-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  <path d="M5 5.5h14M5 12h14M5 18.5h10" />
-                  <path d="M4 3.5h16v17H4z" />
-                </svg>
-              </div>
-              <h3>Curated modules</h3>
-              <p>Follow the 55-module path from Python and math foundations through classical ML, deep learning, transformers, generative models, and reinforcement learning.</p>
-            </article>
-          </div>
-
-          <div class="home-feature-grid reverse">
-            <article class="home-feature-copy">
-              <div class="home-feature-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  <path d="M8 7h8M8 12h8M8 17h5" />
-                  <path d="M5 3.5h14v17H5z" />
-                  <path d="M16 16l1.5 1.5L21 14" />
-                </svg>
-              </div>
-              <h3>Extensive problemsets</h3>
-              <p>Practice with USAAIO-style theory and coding problems matched to the modules, with enough structure to know what each problem is meant to reinforce.</p>
-            </article>
-            <div class="home-preview-panel problem-panel" aria-hidden="true">
-              <div class="home-preview-head">Practice Problems</div>
-              <div class="home-preview-row">
-                <span>Source</span>
-                <strong>Problem Name</strong>
-                <small>Difficulty</small>
-              </div>
-              <div class="home-preview-row">
-                <span>AIO</span>
-                <strong>Gradient Descent</strong>
-                <small>Core</small>
-              </div>
-              <div class="home-preview-row">
-                <span>AIO</span>
-                <strong>Attention Weights</strong>
-                <small>R2</small>
-              </div>
-              <div class="home-preview-row">
-                <span>AIO</span>
-                <strong>Policy Updates</strong>
-                <small>Adv</small>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="home-community" aria-labelledby="community-title">
-        <div class="home-section-inner">
-          <div>
-            <p class="eyebrow">Community Built</p>
-            <h2 id="community-title">Trusted by thousands.</h2>
-            <p>
-              This guide is written by USAAIO and CAIO campers, and top IAIO competitors who want AI olympiad preparation to be easier to find, follow, and practice.
-            </p>
-          </div>
-          <div class="home-stat">
-            <strong>###</strong>
-            <span>Pageviews</span>
-          </div>
-          <a class="button button-primary" href="round1/">View Guide</a>
-        </div>
-      </section>
     </main>
 
-    <script src="content/ordering.js?v=20260902-module-status" defer></script>
-    <script src="content/catalog.js?v=20260902-module-status" defer></script>
-    <script src="content/problems.js?v=20260902-module-status" defer></script>
-    <script src="src/data/site-data.js?v=20260902-module-status" defer></script>
-    <script src="src/lib/progress.js?v=20260902-module-status" defer></script>
-    <script src="src/components/renderers.js?v=20260902-module-status" defer></script>
-    <script src="src/app.js?v=20260902-module-status" defer></script>
+    <script src="content/ordering.js?v=20260902-dash" defer></script>
+    <script src="content/catalog.js?v=20260902-dash" defer></script>
+    <script src="content/problems.js?v=20260902-dash" defer></script>
+    <script src="src/data/site-data.js?v=20260902-dash" defer></script>
+    <script src="src/lib/progress.js?v=20260902-dash" defer></script>
+    <script src="src/components/renderers.js?v=20260902-dash" defer></script>
+    <script src="src/app.js?v=20260902-dash" defer></script>
   </body>
 </html>

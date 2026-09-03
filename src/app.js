@@ -112,9 +112,8 @@
     `;
   }
 
-  // Keep the saved-workspace routes available for direct links without adding
-  // them to the original site's primary navigation.
-  const SHOW_DASHBOARD = false;
+  // The planner stays reachable by direct link only; the dashboard is in the nav.
+  const SHOW_DASHBOARD = true;
   const SHOW_PLANNER = false;
 
   function renderTopNav() {
@@ -151,6 +150,10 @@
         <button class="nav-login-button" type="button" data-auth-open>Login</button>
       </span>
     `;
+    // renderAll() runs again once progress syncs, which is after auth resolves.
+    // Without this the slot above would overwrite the signed-in nav with the
+    // default Login button.
+    if (window.AIO_AUTH_READY) updateAuthUi(window.AIO_AUTH_SESSION);
   }
 
   function loadSupabaseClient() {
@@ -357,7 +360,7 @@
     return moduleOrder.filter((module) => {
       const matchesFilter = state.filter === "all" || module.section === state.filter;
       const haystack =
-        `${module.title} ${module.summary} ${module.outcomes.join(" ")} ${module.level} ${module.id}`.toLowerCase();
+        `${module.title} ${module.summary} ${module.level} ${module.id}`.toLowerCase();
       return matchesFilter && (!query || haystack.includes(query));
     });
   }
@@ -481,7 +484,7 @@
 
     moduleOrder.forEach((module) => {
       const section = ordering.sectionOrdering[module.section];
-      const body = `${module.summary} ${module.outcomes.join(" ")} ${module.level} ${module.prerequisites.join(" ")}`;
+      const body = `${module.summary} ${module.level} ${module.prerequisites.join(" ")}`;
       const score = scoreSearchResult(query, module.title, body);
       if (score) {
         results.push({
@@ -566,7 +569,6 @@
     return {
       sections: [
         { id: "overview", title: "Overview", body: module.summary },
-        { id: "outcomes", title: "Learning Outcomes", body: module.outcomes.join(" ") },
       ],
     };
   }
@@ -748,7 +750,6 @@
       root,
     });
     renderReaderMath();
-    initTocSpy();
     document.title = `${module.title} | AIO Initiative`;
   }
 
@@ -1481,39 +1482,6 @@
       element.style.setProperty("--reveal-delay", `${(index % 5) * 70}ms`);
       observer.observe(element);
     });
-  }
-
-  let tocSpyObserver = null;
-
-  function initTocSpy() {
-    if (page !== "module" || !("IntersectionObserver" in window)) return;
-    if (tocSpyObserver) {
-      tocSpyObserver.disconnect();
-      tocSpyObserver = null;
-    }
-    const sections = document.querySelectorAll(".reader-section[id], .reader-subhead[id]");
-    const tocLinks = new Map(
-      [...document.querySelectorAll(".article-toc a, .reader-inline-toc a")].map((link) => [
-        link.getAttribute("href"),
-        link,
-      ]),
-    );
-    if (!sections.length || !tocLinks.size) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const link = tocLinks.get(`#${entry.target.id}`);
-          if (!link) return;
-          if (entry.isIntersecting) {
-            tocLinks.forEach((item) => item.classList.remove("active"));
-            link.classList.add("active");
-          }
-        });
-      },
-      { rootMargin: "-15% 0px -70% 0px" },
-    );
-    sections.forEach((section) => observer.observe(section));
-    tocSpyObserver = observer;
   }
 
   renderAll();
