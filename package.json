@@ -9,7 +9,8 @@
     "serve": "python3 -m http.server 4173",
     "build:content": "node scripts/build-content.mjs",
     "validate": "node scripts/validate-content.mjs",
-    "check": "node scripts/validate-content.mjs"
+    "check": "node scripts/validate-content.mjs",
+    "build:slides": "python3 scripts/slides/build_slides.py"
   },
   "keywords": [
     "usaaio",
