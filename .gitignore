@@ -5,3 +5,6 @@ __pycache__/
 
 # Local venv for the figure pipeline
 .venv/
+
+# macOS folder metadata
+.DS_Store

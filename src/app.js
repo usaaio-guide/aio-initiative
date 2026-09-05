@@ -150,10 +150,6 @@
         <button class="nav-login-button" type="button" data-auth-open>Login</button>
       </span>
     `;
-    // renderAll() runs again once progress syncs, which is after auth resolves.
-    // Without this the slot above would overwrite the signed-in nav with the
-    // default Login button.
-    if (window.AIO_AUTH_READY) updateAuthUi(window.AIO_AUTH_SESSION);
   }
 
   function loadSupabaseClient() {
@@ -176,6 +172,8 @@
   function authRedirectUrl() {
     return new URL(root || "./", window.location.href).href;
   }
+
+  const AUTH_CONTROL_SELECTOR = "#authNavSlot, [data-auth-open], [data-auth-login], [data-auth-logout], [data-auth-status]";
 
   function displayUser(user) {
     if (!user) return "";
@@ -224,6 +222,10 @@
     document.querySelectorAll("[data-auth-status]").forEach((item) => {
       item.textContent = statusText || (user ? "You are signed in." : "You are signed out.");
     });
+  }
+
+  function isSignedIn() {
+    return Boolean(window.AIO_AUTH_SESSION && window.AIO_AUTH_SESSION.user);
   }
 
   async function getAuthClient() {
@@ -300,7 +302,7 @@
   }
 
   async function initAuth() {
-    if (!document.querySelector("#authNavSlot, [data-auth-login], [data-auth-logout], [data-auth-status]")) return;
+    if (!document.querySelector(AUTH_CONTROL_SELECTOR)) return;
     ensureAuthModal();
     updateAuthUi(null, "Checking sign-in status...");
     try {
@@ -309,10 +311,12 @@
       if (error) throw error;
       window.AIO_AUTH_READY = true;
       updateAuthUi(data.session, data.session ? "You are signed in." : "You are signed out.");
+      renderAll();
       void storage.syncWithSession(data.session);
       client.auth.onAuthStateChange((_event, session) => {
         window.AIO_AUTH_READY = true;
         updateAuthUi(session, session ? "You are signed in." : "You are signed out.");
+        renderAll();
         void storage.syncWithSession(session);
       });
     } catch (error) {
@@ -733,7 +737,7 @@
     const module = moduleLookup.get(state.selectedModuleId) || moduleOrder[0];
     state.selectedModuleId = module.id;
     const currentStatus = state.appState.moduleStatus[module.id] || "not-started";
-    if (page === "module" && currentStatus === "not-started") {
+    if (page === "module" && isSignedIn() && currentStatus === "not-started") {
       state.appState = storage.setModuleStatus(module.id, "in-progress");
     }
     const sectionLabel = ordering.sectionOrdering[module.section].label;
@@ -743,6 +747,7 @@
       sectionLabel,
       appState: state.appState,
       problems: problemData.problems,
+      isSignedIn: isSignedIn(),
       ordering,
       moduleLookup,
       prev: findNeighbors(module.id).prev,
@@ -1193,6 +1198,12 @@
 
   document.addEventListener("change", (event) => {
     if (event.target.matches("[data-module-status]")) {
+      if (!isSignedIn()) {
+        const moduleId = event.target.dataset.moduleStatus;
+        event.target.value = state.appState.moduleStatus[moduleId] || "not-started";
+        openAuthModal();
+        return;
+      }
       syncAppState(storage.setModuleStatus(event.target.dataset.moduleStatus, event.target.value));
       return;
     }
