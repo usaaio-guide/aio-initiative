@@ -1323,30 +1323,6 @@ def message_passing_receptive_field():
     return f
 
 
-# ------------------------------------------------------------ PY4 notebooks ---
-def out_of_order_execution():
-    import matplotlib.pyplot as plt
-
-    f, ax = plt.subplots(figsize=(7.2, 3.0))
-    cells = [("In [1]", "x = 10", "#2563eb"),
-             ("In [3]", "x = x + 5", "#2563eb"),
-             ("In [2]", "print(x)", "#dc2626")]
-    for i, (label, code, color) in enumerate(cells):
-        y = 2 - i
-        ax.add_patch(plt.Rectangle((0.06, y - 0.32), 0.86, 0.62,
-                                   facecolor="#f8fafc", edgecolor="#e5e7eb", lw=1.4))
-        ax.text(0.10, y, label, fontsize=11, color=color, va="center", fontweight="bold")
-        ax.text(0.30, y, code, fontsize=12, va="center", family="monospace", color="#111827")
-    ax.text(0.06, -0.75, "Read top to bottom it prints 15. Run in the order shown it prints 10.",
-            fontsize=10.5, color="#dc2626")
-    ax.text(0.06, -1.05, "Restart and Run All is the only order that matters.",
-            fontsize=10.5, color="#059669")
-    ax.set_xlim(0, 1), ax.set_ylim(-1.4, 2.6)
-    ax.axis("off")
-    ax.set_title("Execution counts, not position, decide what a notebook did")
-    return f
-
-
 # ------------------------------------------------------------- PY6 PyTorch ---
 def autograd_graph_and_loss():
     import matplotlib.pyplot as plt
@@ -2284,34 +2260,6 @@ def accuracy_hides_failure():
             ha="center", fontsize=10, color="#dc2626")
     ax.set_ylim(0, 1120)
     plt.show()
-
-
-def confusion_matrix_layout():
-    import matplotlib.pyplot as plt
-
-    cells = [[("True Positive", "caught it", "#ecfdf5", "#059669"),
-              ("False Negative", "missed it", "#fef2f2", "#dc2626")],
-             [("False Positive", "false alarm", "#fef2f2", "#dc2626"),
-              ("True Negative", "correctly cleared", "#ecfdf5", "#059669")]]
-
-    f, ax = plt.subplots(figsize=(7.0, 3.4))
-    for r in range(2):
-        for c in range(2):
-            name, note, fill, edge = cells[r][c]
-            ax.add_patch(plt.Rectangle((c, -r), 0.94, 0.88, facecolor=fill,
-                                       edgecolor=edge, lw=2.2))
-            ax.text(c + 0.47, -r + 0.55, name, ha="center", fontsize=11.5, color="#111827")
-            ax.text(c + 0.47, -r + 0.28, note, ha="center", fontsize=10, color="#4b5563")
-    for c, lab in enumerate(["Predicted Positive", "Predicted Negative"]):
-        ax.text(c + 0.47, 1.02, lab, ha="center", fontsize=11, fontweight="bold")
-    for r, lab in enumerate(["Actually\nPositive", "Actually\nNegative"]):
-        ax.text(-0.12, -r + 0.44, lab, ha="right", va="center", fontsize=11, fontweight="bold")
-    ax.set_xlim(-0.75, 2.05), ax.set_ylim(-1.15, 1.25)
-    ax.axis("off")
-    ax.grid(False)
-    plt.show()
-
-
 def max_margin_hyperplane():
     import matplotlib.pyplot as plt
     import numpy as np
@@ -2673,10 +2621,6 @@ FIGURES = [
     ("1.3-PY3-plotting-matplotlib-seaborn.md", ("## Figure, axes, and artists", 3),
      "py3-distribution-shapes", "Mean and median agree only when the distribution is symmetric",
      distribution_shapes),
-
-    ("1.4-PY4-colab-markdown-notebooks.md", ("## The fresh-runtime rule", 2),
-     "py4-execution-order", "Cell execution order, not position on the page, decides the result",
-     out_of_order_execution),
 
     ("1.5-PY5-scikit-learn-api-ml-pipelines.md", ("## The estimator contract", 4),
      "py5-leakage", "Fitting a transform outside the fold invents accuracy that is not there",
@@ -3080,9 +3024,6 @@ FIGURES = [
     ("2.3-ML6-model-evaluation.md", ("## Why Accuracy Can Mislead", "wall"),
      "ml6-accuracy-hides-failure", "Predicting the majority class gives 99% accuracy and 0% recall",
      accuracy_hides_failure),
-    ("2.3-ML6-model-evaluation.md", ("## Confusion Matrix", "wall"),
-     "ml6-confusion-layout", "The four outcomes of a binary prediction",
-     confusion_matrix_layout),
     ("1.15-ML3-kernel-methods-svms.md", ("## The Margin", "wall"),
      "ml3-max-margin", "Only the support vectors set the maximum-margin boundary",
      max_margin_hyperplane),
@@ -3115,5 +3056,4 @@ FIGURES = [
      boosting_sequential_residuals),
     ("1.16-ML4-tree-based-models-ensembles.md", ("## Adaboost", "wall"),
      "ml4-adaboost-weights", "Misclassified examples gain weight so the next tree focuses on them",
-     adaboost_reweights),
-]
+     adaboost_reweights)]

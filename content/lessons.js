@@ -1623,63 +1623,39 @@
               ]
             },
             {
-              "p": "Hidden state violates this rule. Common examples:"
+              "p": "Hidden state violates this rule. The execution count in the gutter, not the position on the page, records what actually ran:"
             },
             {
-              "image": {
-                "alt": "Cell execution order, not position on the page, decides the result",
-                "src": "assets/module-media/py4-execution-order.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.0))",
-                        "cells = [(\"In [1]\", \"x = 10\", \"#2563eb\"),",
-                        "         (\"In [3]\", \"x = x + 5\", \"#2563eb\"),",
-                        "         (\"In [2]\", \"print(x)\", \"#dc2626\")]",
-                        "for i, (label, code, color) in enumerate(cells):",
-                        "    y = 2 - i",
-                        "    ax.add_patch(plt.Rectangle((0.06, y - 0.32), 0.86, 0.62,",
-                        "                               facecolor=\"#f8fafc\", edgecolor=\"#e5e7eb\", lw=1.4))",
-                        "    ax.text(0.10, y, label, fontsize=11, color=color, va=\"center\", fontweight=\"bold\")",
-                        "    ax.text(0.30, y, code, fontsize=12, va=\"center\", family=\"monospace\", color=\"#111827\")",
-                        "ax.text(0.06, -0.75, \"Read top to bottom it prints 15. Run in the order shown it prints 10.\",",
-                        "        fontsize=10.5, color=\"#dc2626\")",
-                        "ax.text(0.06, -1.05, \"Restart and Run All is the only order that matters.\",",
-                        "        fontsize=10.5, color=\"#059669\")",
-                        "ax.set_xlim(0, 1), ax.set_ylim(-1.4, 2.6)",
-                        "ax.axis(\"off\")",
-                        "ax.set_title(\"Execution counts, not position, decide what a notebook did\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
+              "code": {
+                "language": "text",
+                "lines": [
+                  "In [1]:  x = 10",
+                  "In [3]:  x = x + 5",
+                  "In [2]:  print(x)"
                 ]
               }
+            },
+            {
+              "p": "Read top to bottom, that prints 15. Run in the order the counts show — `x = 10`, then `print(x)`, then `x = x + 5` — and the print happens while `x` is still 10. The notebook on screen and the notebook that ran are different programs."
+            },
+            {
+              "p": "You can reproduce it in one cell:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "x = 10",
+                  "print(x)   # the In [2] cell: prints 10",
+                  "x = x + 5  # the In [3] cell: runs afterwards, so the printed value is stale"
+                ]
+              }
+            },
+            {
+              "p": "Restart and Run All is the only order that matters."
+            },
+            {
+              "p": "Hidden state shows up as:"
             },
             {
               "list": [
@@ -19537,65 +19513,6 @@
             },
             {
               "p": "We reuse these ten patients for the rest of the module, so every metric below can be checked by hand against this one table."
-            },
-            {
-              "image": {
-                "alt": "The four outcomes of a binary prediction",
-                "src": "assets/module-media/ml6-confusion-layout.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "cells = [[(\"True Positive\", \"caught it\", \"#ecfdf5\", \"#059669\"),",
-                        "          (\"False Negative\", \"missed it\", \"#fef2f2\", \"#dc2626\")],",
-                        "         [(\"False Positive\", \"false alarm\", \"#fef2f2\", \"#dc2626\"),",
-                        "          (\"True Negative\", \"correctly cleared\", \"#ecfdf5\", \"#059669\")]]",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.0, 3.4))",
-                        "for r in range(2):",
-                        "    for c in range(2):",
-                        "        name, note, fill, edge = cells[r][c]",
-                        "        ax.add_patch(plt.Rectangle((c, -r), 0.94, 0.88, facecolor=fill,",
-                        "                                   edgecolor=edge, lw=2.2))",
-                        "        ax.text(c + 0.47, -r + 0.55, name, ha=\"center\", fontsize=11.5, color=\"#111827\")",
-                        "        ax.text(c + 0.47, -r + 0.28, note, ha=\"center\", fontsize=10, color=\"#4b5563\")",
-                        "for c, lab in enumerate([\"Predicted Positive\", \"Predicted Negative\"]):",
-                        "    ax.text(c + 0.47, 1.02, lab, ha=\"center\", fontsize=11, fontweight=\"bold\")",
-                        "for r, lab in enumerate([\"Actually\\nPositive\", \"Actually\\nNegative\"]):",
-                        "    ax.text(-0.12, -r + 0.44, lab, ha=\"right\", va=\"center\", fontsize=11, fontweight=\"bold\")",
-                        "ax.set_xlim(-0.75, 2.05), ax.set_ylim(-1.15, 1.25)",
-                        "ax.axis(\"off\")",
-                        "ax.grid(False)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
             },
             {
               "code": {
