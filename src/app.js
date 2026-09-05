@@ -750,7 +750,31 @@
       root,
     });
     renderReaderMath();
-    document.title = `${module.title} | AIO Initiative`;
+    setPageMeta(`${module.title} | AIO Initiative`, module.summary);
+  }
+
+  /**
+   * The 55 modules and every theory problem share one URL each
+   * (/module/?id=... and /theory/?id=...), so the title and description in the
+   * markup describe none of them. Update both, plus the social tags, once the
+   * page knows which one it is rendering.
+   */
+  function setPageMeta(title, description) {
+    document.title = title;
+    const set = (selector, value) => {
+      const el = document.head.querySelector(selector);
+      if (el && value) el.setAttribute("content", value);
+    };
+    set('meta[name="description"]', description);
+    // The markup's canonical points at /module/ with no query, which would tell
+    // search engines all 55 modules are the same page. Point it at this one.
+    const canonical = document.head.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.setAttribute("href", `https://aioinitiative.com${window.location.pathname}${window.location.search}`);
+    set('meta[property="og:url"]', `https://aioinitiative.com${window.location.pathname}${window.location.search}`);
+    set('meta[property="og:title"]', title);
+    set('meta[property="og:description"]', description);
+    set('meta[name="twitter:title"]', title);
+    set('meta[name="twitter:description"]', description);
   }
 
   function notebookSource(lines) {

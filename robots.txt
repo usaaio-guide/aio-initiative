@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+
+# The dashboard, planner, editor, search and mock pages carry a noindex meta
+# tag instead of a Disallow. Blocking them here would stop crawlers fetching
+# the page, so they would never see the noindex and could still list the bare
+# URL. Letting them crawl and obey the tag is the reliable way to keep those
+# pages out of the index.
+
+Sitemap: https://aioinitiative.com/sitemap.xml

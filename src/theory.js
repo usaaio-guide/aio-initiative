@@ -195,7 +195,27 @@
       </p>
     `;
 
+    // Every theory problem shares /theory/?id=..., so the markup's title and
+    // description describe none of them until this runs.
     document.title = `${problem.title} | AIO Initiative`;
+    // overview is an array of content blocks; take the first plain paragraph.
+    const firstText = (problem.overview || []).find((block) => typeof block === "string");
+    const summary = firstText || `Multi-part USAAIO-style theory problem: ${problem.title}.`;
+    [
+      ['meta[name="description"]', summary],
+      ['meta[property="og:title"]', document.title],
+      ['meta[property="og:description"]', summary],
+      ['meta[name="twitter:title"]', document.title],
+      ['meta[name="twitter:description"]', summary],
+    ].forEach(([selector, value]) => {
+      const el = document.head.querySelector(selector);
+      if (el && value) el.setAttribute("content", String(value).slice(0, 300));
+    });
+    const here = `https://aioinitiative.com${window.location.pathname}${window.location.search}`;
+    const canonical = document.head.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.setAttribute("href", here);
+    const ogUrl = document.head.querySelector('meta[property="og:url"]');
+    if (ogUrl) ogUrl.setAttribute("content", here);
     wireEvents();
   }
 

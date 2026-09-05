@@ -2,3 +2,6 @@
 # Python bytecode from the figure pipeline
 __pycache__/
 *.pyc
+
+# Local venv for the figure pipeline
+.venv/
