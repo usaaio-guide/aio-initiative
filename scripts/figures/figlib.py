@@ -45,7 +45,8 @@ def style():
             "legend.edgecolor": "white",
             "legend.fontsize": 10,
             "font.size": 11,
-            "figure.dpi": 130,
+            # 2x the 832px content column, so figures stay sharp on retina screens.
+            "figure.dpi": 280,
             "savefig.bbox": "tight",
             "savefig.pad_inches": 0.25,
             # Keeps a suptitle clear of the panel titles beneath it.

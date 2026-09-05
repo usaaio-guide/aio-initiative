@@ -154,7 +154,7 @@ def linear_map_unit_square():
     square = np.array([[0, 1, 1, 0, 0], [0, 0, 1, 1, 0]])
     mapped = A @ square
 
-    f, ax = plt.subplots(figsize=(6.4, 3.6))
+    f, ax = plt.subplots(figsize=(7.8, 4.4))
     ax.plot(square[0], square[1], color="#9ca3af", lw=2, label="unit square")
     ax.fill(square[0], square[1], color="#9ca3af", alpha=0.15)
     ax.plot(mapped[0], mapped[1], color="#2563eb", lw=2.5, label="after A")
@@ -185,7 +185,7 @@ def eigenvectors_are_fixed_directions():
     circle = np.stack([np.cos(theta), np.sin(theta)])
     mapped = A @ circle
 
-    f, ax = plt.subplots(figsize=(6.4, 3.6))
+    f, ax = plt.subplots(figsize=(7.8, 4.4))
     ax.plot(circle[0], circle[1], color="#9ca3af", lw=1.8, label="unit circle")
     ax.plot(mapped[0], mapped[1], color="#2563eb", lw=2.2, label="image under A")
     for i, color in enumerate(["#dc2626", "#059669"]):
@@ -779,7 +779,7 @@ def attention_heatmap():
     attn = np.exp(scores)
     attn /= attn.sum(1, keepdims=True)
 
-    f, ax = plt.subplots(figsize=(6.0, 4.2))
+    f, ax = plt.subplots(figsize=(7.8, 5.5))
     im = ax.imshow(attn, cmap="Blues", vmin=0, vmax=attn.max())
     ax.set_xticks(range(n), tokens, rotation=45, ha="right")
     ax.set_yticks(range(n), tokens)
@@ -1481,7 +1481,7 @@ def segmentation_metrics():
     overlay[truth & pred] = [0.02, 0.59, 0.41]
     overlay[~truth & ~pred] = [1, 1, 1]
 
-    f, ax = plt.subplots(figsize=(4.6, 3.6))
+    f, ax = plt.subplots(figsize=(7.4, 5.8))
     ax.imshow(overlay)
     ax.set_xticks([]), ax.set_yticks([])
     ax.grid(False)
@@ -1522,7 +1522,7 @@ def encoder_decoder_attention():
         [0.04, 0.06, 0.06, 0.84],
     ])
 
-    f, ax = plt.subplots(figsize=(5.4, 3.6))
+    f, ax = plt.subplots(figsize=(7.6, 5.1))
     im = ax.imshow(A, cmap="Blues", vmin=0, vmax=1)
     ax.set_xticks(range(4), src)
     ax.set_yticks(range(4), tgt)
@@ -1597,7 +1597,7 @@ def multimodal_alignment_matrix():
     sim = np.exp(sim - sim.max(1, keepdims=True))
     sim /= sim.sum(1, keepdims=True)
 
-    f, ax = plt.subplots(figsize=(5.2, 3.6))
+    f, ax = plt.subplots(figsize=(7.4, 5.1))
     im = ax.imshow(sim, cmap="Blues", vmin=0, vmax=1)
     ax.set_xlabel("captions"), ax.set_ylabel("images")
     ax.set_title("CLIP trains the diagonal to win each row and column")
