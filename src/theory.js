@@ -211,7 +211,7 @@
       const el = document.head.querySelector(selector);
       if (el && value) el.setAttribute("content", String(value).slice(0, 300));
     });
-    const here = `https://aioinitiative.com${window.location.pathname}${window.location.search}`;
+    const here = `https://www.aioinitiative.com${window.location.pathname}${window.location.search}`;
     const canonical = document.head.querySelector('link[rel="canonical"]');
     if (canonical) canonical.setAttribute("href", here);
     const ogUrl = document.head.querySelector('meta[property="og:url"]');

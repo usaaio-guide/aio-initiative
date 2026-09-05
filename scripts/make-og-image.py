@@ -51,7 +51,7 @@ ax.text(2.15, 2.72, "Lessons, worked derivations, and auto-graded practice",
         color=INK, fontsize=25, family="DejaVu Sans", zorder=6)
 ax.text(2.15, 2.12, "for the USA AI Olympiad, from Round 1 through Camp.",
         color=INK, fontsize=25, family="DejaVu Sans", zorder=6)
-ax.text(2.15, 1.20, "aioinitiative.com  ·  unofficial student guide",
+ax.text(2.15, 1.20, "www.aioinitiative.com  ·  unofficial student guide",
         color=MUTED, fontsize=19, family="DejaVu Sans", zorder=6)
 
 fig.savefig("public/assets/og-card.png", facecolor=PAPER)

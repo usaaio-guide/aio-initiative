@@ -10,6 +10,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -665,6 +666,83 @@ function banner(body) {
   return `(function () {\n${body}\n})();\n`;
 }
 
+/* --------------------------------- sitemap -------------------------------- */
+
+// The canonical origin. The apex redirects here, so every URL emitted anywhere
+// -- sitemap, robots, canonical tags -- must carry the www.
+const ORIGIN = "https://www.aioinitiative.com";
+
+// Routes worth indexing, most important first. Utility routes (dashboard,
+// planner, editor, search, mock, login) are deliberately absent: they carry a
+// noindex tag and render nothing without a session or a query string. The
+// redirect stubs (contests, dl, foundation, ml, practice, roadmap, settings)
+// are absent too, since they are duplicates of the pages they point at.
+const SITEMAP_ROUTES = [
+  ["/", "1.0"],
+  ["/round1/", "0.9"],
+  ["/round2/", "0.9"],
+  ["/camp/", "0.9"],
+  ["/advanced/", "0.8"],
+  ["/problems/", "0.8"],
+  ["/resources/", "0.6"],
+  ["/official/", "0.6"],
+  ["/about/", "0.5"],
+  ["/contact/", "0.4"],
+];
+
+function writeSitemap(modules) {
+  const lastmod = new Date().toISOString().slice(0, 10);
+  const entries = SITEMAP_ROUTES.map(([route, priority]) => ({
+    loc: `${ORIGIN}${route}`,
+    priority,
+  }));
+
+  modules.forEach((module) => {
+    entries.push({ loc: `${ORIGIN}/module/?id=${encodeURIComponent(module.id)}`, priority: "0.7" });
+  });
+
+  // Theory problems live in a hand-maintained file, so read the ids from it
+  // rather than duplicating the list here.
+  const theorySource = fs.readFileSync(path.join(repoRoot, "content/theory.js"), "utf8");
+  const sandbox = { window: {} };
+  vm.runInNewContext(theorySource, sandbox, { filename: "content/theory.js" });
+  (sandbox.window.AIO_THEORY?.problems || []).forEach((problem) => {
+    entries.push({ loc: `${ORIGIN}/theory/?id=${encodeURIComponent(problem.id)}`, priority: "0.5" });
+  });
+
+  const body = entries
+    .map(
+      (entry) =>
+        `  <url>\n    <loc>${entry.loc}</loc>\n` +
+        `    <lastmod>${lastmod}</lastmod>\n    <priority>${entry.priority}</priority>\n  </url>`,
+    )
+    .join("\n");
+
+  fs.writeFileSync(
+    path.join(repoRoot, "sitemap.xml"),
+    `<?xml version="1.0" encoding="UTF-8"?>\n` +
+      `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`,
+  );
+
+  fs.writeFileSync(
+    path.join(repoRoot, "robots.txt"),
+    [
+      "User-agent: *",
+      "Allow: /",
+      "",
+      "# The dashboard, planner, editor, search and mock pages carry a noindex",
+      "# meta tag rather than a Disallow. Blocking them here would stop crawlers",
+      "# fetching the page, so they would never see the noindex and could still",
+      "# list the bare URL.",
+      "",
+      `Sitemap: ${ORIGIN}/sitemap.xml`,
+      "",
+    ].join("\n"),
+  );
+
+  console.log(`Wrote sitemap.xml (${entries.length} URLs) and robots.txt for ${ORIGIN}.`);
+}
+
 function build() {
   const idByFilename = new Map();
   const filesByStage = new Map();
@@ -784,6 +862,8 @@ function build() {
 
   window.AIO_LESSONS = { lessons };`),
   );
+
+  writeSitemap(modules);
 
   const blockCount = Object.values(lessons).reduce(
     (sum, lesson) => sum + lesson.sections.reduce((inner, section) => inner + section.blocks.length, 0),

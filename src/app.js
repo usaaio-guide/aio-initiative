@@ -774,8 +774,8 @@
     // The markup's canonical points at /module/ with no query, which would tell
     // search engines all 55 modules are the same page. Point it at this one.
     const canonical = document.head.querySelector('link[rel="canonical"]');
-    if (canonical) canonical.setAttribute("href", `https://aioinitiative.com${window.location.pathname}${window.location.search}`);
-    set('meta[property="og:url"]', `https://aioinitiative.com${window.location.pathname}${window.location.search}`);
+    if (canonical) canonical.setAttribute("href", `https://www.aioinitiative.com${window.location.pathname}${window.location.search}`);
+    set('meta[property="og:url"]', `https://www.aioinitiative.com${window.location.pathname}${window.location.search}`);
     set('meta[property="og:title"]', title);
     set('meta[property="og:description"]', description);
     set('meta[name="twitter:title"]', title);
