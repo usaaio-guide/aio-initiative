@@ -7,8 +7,19 @@ PDF for handing out, `.pptx` for Google Slides.
 npm run slides:setup                 # once — builds .venv, installs deps
 npm run build:slides                 # 55 PDFs  -> slides/
 npm run build:slides:pptx            # 55 .pptx -> slides/ + manifest + .gs
+npm run slides                       # browse the decks locally
 sh scripts/slides/run.sh scripts/slides/build_slides.py clustering   # just one
 ```
+
+## Just looking at them
+
+`npm run slides` regenerates `slides/index.html`, serves the repo and opens
+a browser: deck list on the left, the PDF in the pane on the right, filter
+box, arrow keys to move between decks. Nothing to upload and no Google
+account involved — this is the fast path when you only want to read them.
+
+It serves rather than opening `file://` because Chrome will not load a local
+PDF into an iframe from a `file://` page.
 
 The builders need pymupdf, python-pptx and matplotlib, which are rarely
 installed system-wide, so `run.sh` routes every invocation through the
