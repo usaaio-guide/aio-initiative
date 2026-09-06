@@ -10,8 +10,9 @@
     "build:content": "node scripts/build-content.mjs",
     "validate": "node scripts/validate-content.mjs",
     "check": "node scripts/validate-content.mjs",
-    "build:slides": "python3 scripts/slides/build_slides.py",
-    "build:slides:pptx": "python3 scripts/slides/build_pptx.py"
+    "build:slides": "sh scripts/slides/run.sh scripts/slides/build_slides.py",
+    "build:slides:pptx": "sh scripts/slides/run.sh scripts/slides/build_pptx.py && sh scripts/slides/run.sh scripts/slides/make_manifest.py && sh scripts/slides/run.sh scripts/slides/make_apps_script.py",
+    "slides:setup": "python3 -m venv .venv && ./.venv/bin/pip install -q -r scripts/slides/requirements.txt && echo 'Slide builders ready.'"
   },
   "keywords": [
     "usaaio",

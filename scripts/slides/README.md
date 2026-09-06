@@ -4,10 +4,17 @@ One 16:9 deck per module, in the CP Initiative template, in two formats:
 PDF for handing out, `.pptx` for Google Slides.
 
 ```bash
+npm run slides:setup                 # once — builds .venv, installs deps
 npm run build:slides                 # 55 PDFs  -> slides/
-npm run build:slides:pptx            # 55 .pptx -> slides/
-python3 scripts/slides/build_slides.py clustering   # just one
+npm run build:slides:pptx            # 55 .pptx -> slides/ + manifest + .gs
+sh scripts/slides/run.sh scripts/slides/build_slides.py clustering   # just one
 ```
+
+The builders need pymupdf, python-pptx and matplotlib, which are rarely
+installed system-wide, so `run.sh` routes every invocation through the
+repo's `.venv` and prints the setup command if the packages are missing.
+Calling `python3 scripts/slides/...` directly skips that and will fail
+with `ModuleNotFoundError`.
 
 `slides/` is gitignored: the decks are build output and regenerate from
 `content/lessons.js`, the same file the site reader uses, so a deck cannot
@@ -21,11 +28,9 @@ heading, paragraph and table stays editable after import, and the fonts
 (Roboto, Roboto Mono) are ones Google Slides ships with, so nothing gets
 substituted.
 
-```bash
-npm run build:slides:pptx
-python3 scripts/slides/make_manifest.py       # slides/manifest.csv
-python3 scripts/slides/make_apps_script.py    # scripts/slides/import_to_drive.gs
-```
+`npm run build:slides:pptx` also regenerates `slides/manifest.csv` and
+`scripts/slides/import_to_drive.gs`, so those never go stale against the
+decks.
 
 Then: upload all 55 `.pptx` to one Drive folder, paste
 `import_to_drive.gs` into a new script.google.com project, set
@@ -44,12 +49,8 @@ as rendered images and are the better-looking of the two.
 
 ## Requirements
 
-The figure pipeline's virtualenv already covers it:
-
-```bash
-python3 -m venv .venv && ./.venv/bin/pip install -r scripts/figures/requirements.txt
-./.venv/bin/pip install pymupdf
-```
+`npm run slides:setup` handles it — `python3 -m venv .venv` plus
+`scripts/slides/requirements.txt` (matplotlib, numpy, pymupdf, python-pptx).
 
 ## Where the template came from
 
