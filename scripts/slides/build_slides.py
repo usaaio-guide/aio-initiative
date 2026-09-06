@@ -517,7 +517,8 @@ def build(module, lesson):
     return deck.save(OUT / f"{module['id']}.pdf")
 
 
-def main():
+def load_content():
+    """Modules and lesson blocks, read from the built site data."""
     node = subprocess.run(
         ["node", "-e", """
 const fs=require('fs'),vm=require('vm');
@@ -526,7 +527,11 @@ const C={window:{}}; vm.runInNewContext(fs.readFileSync('content/catalog.js','ut
 process.stdout.write(JSON.stringify({modules:C.window.AIO_CONTENT.modules,
                                      lessons:L.window.AIO_LESSONS.lessons}));
 """], cwd=ROOT, capture_output=True, text=True, check=True)
-    data = json.loads(node.stdout)
+    return json.loads(node.stdout)
+
+
+def main():
+    data = load_content()
     only = sys.argv[1] if len(sys.argv) > 1 else None
     total = 0
     for module in data["modules"]:

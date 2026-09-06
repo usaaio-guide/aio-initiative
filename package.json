@@ -10,7 +10,8 @@
     "build:content": "node scripts/build-content.mjs",
     "validate": "node scripts/validate-content.mjs",
     "check": "node scripts/validate-content.mjs",
-    "build:slides": "python3 scripts/slides/build_slides.py"
+    "build:slides": "python3 scripts/slides/build_slides.py",
+    "build:slides:pptx": "python3 scripts/slides/build_pptx.py"
   },
   "keywords": [
     "usaaio",

@@ -1,15 +1,46 @@
 # Module slide decks
 
-One 16:9 PDF deck per module, in the CP Initiative template.
+One 16:9 deck per module, in the CP Initiative template, in two formats:
+PDF for handing out, `.pptx` for Google Slides.
 
 ```bash
-npm run build:slides                 # all 55 modules -> slides/
+npm run build:slides                 # 55 PDFs  -> slides/
+npm run build:slides:pptx            # 55 .pptx -> slides/
 python3 scripts/slides/build_slides.py clustering   # just one
 ```
 
 `slides/` is gitignored: the decks are build output and regenerate from
 `content/lessons.js`, the same file the site reader uses, so a deck cannot
 drift from the module it is made of.
+
+## Getting them into Google Slides
+
+Google Slides imports `.pptx`, not PDF, which is why both formats exist.
+The `.pptx` decks are built from native shapes and text boxes — every
+heading, paragraph and table stays editable after import, and the fonts
+(Roboto, Roboto Mono) are ones Google Slides ships with, so nothing gets
+substituted.
+
+```bash
+npm run build:slides:pptx
+python3 scripts/slides/make_manifest.py       # slides/manifest.csv
+python3 scripts/slides/make_apps_script.py    # scripts/slides/import_to_drive.gs
+```
+
+Then: upload all 55 `.pptx` to one Drive folder, paste
+`import_to_drive.gs` into a new script.google.com project, set
+`FOLDER_ID`, and run `importDecks`. It converts each deck to Google
+Slides and drops a spreadsheet in the same folder with stage, code,
+module, slide count, the Slides link and the module page URL. Re-running
+is safe — anything already converted is reused, so a run cut short by
+the 6-minute execution limit just needs running again.
+
+`slides/manifest.csv` is the same table with the link column blank, for
+filling in by hand if you would rather not run the script.
+
+Only display equations are images; inline maths is flattened to Unicode
+so the sentence around it stays editable. The PDF decks keep inline maths
+as rendered images and are the better-looking of the two.
 
 ## Requirements
 
