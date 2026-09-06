@@ -70,6 +70,14 @@ Links to other modules are written as ordinary relative Markdown links and are r
 
 Diagrams live in `assets/module-media/` and are referenced with a normal image link: `![Confusion matrix layout](assets/module-media/ml6-04-confusion-matrix-layout.svg)`.
 
+Generated diagrams are managed by `scripts/figures/` and carry a `<!-- figure:slug -->`
+marker plus a collapsible block holding the code that drew them. A few concepts are
+architecture diagrams that matplotlib draws badly; those use a freely-licensed diagram
+from Wikimedia Commons instead, marked `<!-- web-figure:slug -->` and followed by a
+credit line. They are declared in `scripts/figures/web_media.py`, downloaded by running
+it, and their provenance is recorded in `content/media-credits.json`. Attribution is not
+optional — every one is CC BY or CC BY-SA and the credit line is the licence condition.
+
 ## Grouping
 
 `scripts/build-content.mjs` also owns the stage -> chapter -> module grouping (`Math Foundations`, `Classical Machine Learning`, ...). Adding a module means adding its id to a chapter in that file; the build fails if a module is in no chapter, in two chapters, or in a chapter belonging to another stage.

@@ -24876,6 +24876,15 @@
               "p": "Plain ViT is quartic in resolution and produces a single-scale feature map, which rules it out for detection and segmentation. Swin reintroduces what ViT discarded: attend only within local windows, shift those windows between layers so information crosses their boundaries, and merge patches between stages to build a resolution pyramid."
             },
             {
+              "image": {
+                "alt": "A residual block adds the input back to the output, so the layers only have to learn the difference",
+                "src": "assets/module-media/web/cv4-residual.png"
+              }
+            },
+            {
+              "p": "*Diagram: [ResNet block](https://commons.wikimedia.org/wiki/File:ResNet_block.svg) by Aston Zhang, Zachary C. Lipton, Mu Li, Alexander J. Smola, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0).*"
+            },
+            {
               "p": "The result is a transformer with a CNN's skeleton — locality, hierarchy, linear cost — and it became the standard backbone for dense prediction. The convolutional priors were not wrong, only expensive when imposed unconditionally."
             },
             {
@@ -24887,56 +24896,6 @@
             },
             {
               "p": "Partition the feature map into non-overlapping $M\\times M$ windows (typically $M=7$) and attend only within each. Cost becomes linear in $N$:"
-            },
-            {
-              "image": {
-                "alt": "Without a shortcut, deeper eventually means worse",
-                "src": "assets/module-media/cv4-residual.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "depths = np.array([8, 14, 20, 32, 44, 56, 110])",
-                        "plain = np.array([9.0, 8.6, 8.9, 10.1, 11.6, 13.2, 17.5])",
-                        "resnet = np.array([9.2, 8.1, 7.5, 6.9, 6.5, 6.2, 6.0])",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
-                        "ax.plot(depths, plain, \"-o\", color=\"#dc2626\", lw=2.2, label=\"plain stack\")",
-                        "ax.plot(depths, resnet, \"-o\", color=\"#2563eb\", lw=2.2, label=\"with residual connections\")",
-                        "ax.set_xlabel(\"layers\"), ax.set_ylabel(\"test error (%)\")",
-                        "ax.set_title(\"Without a shortcut, deeper eventually means worse\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
             },
             {
               "tex": "\\Omega(\\text{W-MSA}) = 4ND^2 + 2M^2ND \\quad\\text{versus}\\quad \\Omega(\\text{MSA}) = 4ND^2 + 2N^2D ."
@@ -26714,6 +26673,15 @@
               "p": "The transformer block is a specification. A model that trains at scale is that specification plus a dozen choices, each fixing a specific problem."
             },
             {
+              "image": {
+                "alt": "In an encoder, self-attention lets every token attend to every other token",
+                "src": "assets/module-media/web/tf2-families.png"
+              }
+            },
+            {
+              "p": "*Diagram: [Encoder self-attention, block diagram](https://commons.wikimedia.org/wiki/File:Encoder_self-attention,_block_diagram.png) by dvgodoy, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0).*"
+            },
+            {
               "p": "Some choices are structural: which of the three attention arrangements to use, which decides what the model can do. Decoder-only won, on signal density and simplicity rather than any representational advantage."
             },
             {
@@ -27005,63 +26973,6 @@
             },
             {
               "p": "**A gated FFN lets the network decide what to let through.** A plain FFN applies the same nonlinearity to everything. A gated one computes two things from the same input and multiplies them, so one can act as a valve on the other, opening for some features and closing for others depending on the input. The LSTM's gates work exactly this way, and it is one of the few ideas from the recurrent era that survived intact."
-            },
-            {
-              "image": {
-                "alt": "Each family is defined by what a token is allowed to attend to",
-                "src": "assets/module-media/tf2-families.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "f, axes = plt.subplots(1, 3, figsize=(7.8, 2.9))",
-                        "specs = [",
-                        "    (\"encoder-only\\n(BERT)\", np.ones((6, 6)), \"#2563eb\"),",
-                        "    (\"decoder-only\\n(GPT)\", np.tril(np.ones((6, 6))), \"#dc2626\"),",
-                        "    (\"encoder–decoder\\n(T5)\", np.block([[np.ones((3, 3)), np.zeros((3, 3))],",
-                        "                                        [np.ones((3, 3)), np.tril(np.ones((3, 3)))]]),",
-                        "     \"#059669\"),",
-                        "]",
-                        "for ax, (title, mask, color) in zip(axes, specs):",
-                        "    ax.imshow(mask, cmap=\"Blues\", vmin=0, vmax=1.5)",
-                        "    ax.set_title(title, fontsize=10.5)",
-                        "    ax.set_xlabel(\"attends to\", fontsize=9)",
-                        "    ax.set_xticks(range(6)), ax.set_yticks(range(6))",
-                        "    ax.grid(False)",
-                        "axes[0].set_ylabel(\"token\", fontsize=9)",
-                        "f.suptitle(\"The family is decided by what each token is allowed to see\",",
-                        "           fontsize=12.5, fontweight=\"bold\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
             },
             {
               "p": "**$6ND$ is worth memorizing.** Each parameter does one multiply-add per token, which is 2 FLOPs; the backward pass costs about twice the forward; so six FLOPs per parameter per token. That single number lets you estimate training cost, compare against Chinchilla's $D \\approx 20N$, and sanity-check any claim about compute budgets — and it holds across essentially every dense transformer."
@@ -28227,6 +28138,15 @@
               "p": "The transformer block is a specification. A model that trains at scale is that specification plus a dozen choices, each fixing a specific problem."
             },
             {
+              "image": {
+                "alt": "Causal masking stops a decoder token from attending to anything after it",
+                "src": "assets/module-media/web/tf3-families.png"
+              }
+            },
+            {
+              "p": "*Diagram: [Decoder self-attention with causal masking, detailed diagram](https://commons.wikimedia.org/wiki/File:Decoder_self-attention_with_causal_masking,_detailed_diagram.png) by dvgodoy, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0).*"
+            },
+            {
               "p": "Some choices are structural: which of the three attention arrangements to use, which decides what the model can do. Decoder-only won, on signal density and simplicity rather than any representational advantage."
             },
             {
@@ -28466,63 +28386,6 @@
             },
             {
               "p": "**A gated FFN lets the network decide what to let through.** A plain FFN applies the same nonlinearity to everything. A gated one computes two things from the same input and multiplies them, so one can act as a valve on the other, opening for some features and closing for others depending on the input. The LSTM's gates work exactly this way, and it is one of the few ideas from the recurrent era that survived intact."
-            },
-            {
-              "image": {
-                "alt": "Encoder-only, decoder-only, and encoder-decoder attention masks",
-                "src": "assets/module-media/tf3-families.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "f, axes = plt.subplots(1, 3, figsize=(7.8, 2.9))",
-                        "specs = [",
-                        "    (\"encoder-only\\n(BERT)\", np.ones((6, 6)), \"#2563eb\"),",
-                        "    (\"decoder-only\\n(GPT)\", np.tril(np.ones((6, 6))), \"#dc2626\"),",
-                        "    (\"encoder–decoder\\n(T5)\", np.block([[np.ones((3, 3)), np.zeros((3, 3))],",
-                        "                                        [np.ones((3, 3)), np.tril(np.ones((3, 3)))]]),",
-                        "     \"#059669\"),",
-                        "]",
-                        "for ax, (title, mask, color) in zip(axes, specs):",
-                        "    ax.imshow(mask, cmap=\"Blues\", vmin=0, vmax=1.5)",
-                        "    ax.set_title(title, fontsize=10.5)",
-                        "    ax.set_xlabel(\"attends to\", fontsize=9)",
-                        "    ax.set_xticks(range(6)), ax.set_yticks(range(6))",
-                        "    ax.grid(False)",
-                        "axes[0].set_ylabel(\"token\", fontsize=9)",
-                        "f.suptitle(\"The family is decided by what each token is allowed to see\",",
-                        "           fontsize=12.5, fontweight=\"bold\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
             },
             {
               "p": "**$6ND$ is worth memorizing.** Each parameter does one multiply-add per token, which is 2 FLOPs; the backward pass costs about twice the forward; so six FLOPs per parameter per token. That single number lets you estimate training cost, compare against Chinchilla's $D \\approx 20N$, and sanity-check any claim about compute budgets — and it holds across essentially every dense transformer."
@@ -29175,6 +29038,15 @@
               "p": "The transformer block is a specification. A model that trains at scale is that specification plus a dozen choices, each fixing a specific problem."
             },
             {
+              "image": {
+                "alt": "The full encoder-decoder transformer, with cross-attention joining the two stacks",
+                "src": "assets/module-media/web/tf4-families.png"
+              }
+            },
+            {
+              "p": "*Diagram: [The-Transformer-model-architecture](https://commons.wikimedia.org/wiki/File:The-Transformer-model-architecture.png) by Yuening Jia, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0).*"
+            },
+            {
               "p": "Some choices are structural: which of the three attention arrangements to use, which decides what the model can do. Decoder-only won, on signal density and simplicity rather than any representational advantage."
             },
             {
@@ -29414,63 +29286,6 @@
             },
             {
               "p": "**A gated FFN lets the network decide what to let through.** A plain FFN applies the same nonlinearity to everything. A gated one computes two things from the same input and multiplies them, so one can act as a valve on the other, opening for some features and closing for others depending on the input. The LSTM's gates work exactly this way, and it is one of the few ideas from the recurrent era that survived intact."
-            },
-            {
-              "image": {
-                "alt": "T5 combines a bidirectional encoder with a causal decoder",
-                "src": "assets/module-media/tf4-families.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "f, axes = plt.subplots(1, 3, figsize=(7.8, 2.9))",
-                        "specs = [",
-                        "    (\"encoder-only\\n(BERT)\", np.ones((6, 6)), \"#2563eb\"),",
-                        "    (\"decoder-only\\n(GPT)\", np.tril(np.ones((6, 6))), \"#dc2626\"),",
-                        "    (\"encoder–decoder\\n(T5)\", np.block([[np.ones((3, 3)), np.zeros((3, 3))],",
-                        "                                        [np.ones((3, 3)), np.tril(np.ones((3, 3)))]]),",
-                        "     \"#059669\"),",
-                        "]",
-                        "for ax, (title, mask, color) in zip(axes, specs):",
-                        "    ax.imshow(mask, cmap=\"Blues\", vmin=0, vmax=1.5)",
-                        "    ax.set_title(title, fontsize=10.5)",
-                        "    ax.set_xlabel(\"attends to\", fontsize=9)",
-                        "    ax.set_xticks(range(6)), ax.set_yticks(range(6))",
-                        "    ax.grid(False)",
-                        "axes[0].set_ylabel(\"token\", fontsize=9)",
-                        "f.suptitle(\"The family is decided by what each token is allowed to see\",",
-                        "           fontsize=12.5, fontweight=\"bold\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
             },
             {
               "p": "**$6ND$ is worth memorizing.** Each parameter does one multiply-add per token, which is 2 FLOPs; the backward pass costs about twice the forward; so six FLOPs per parameter per token. That single number lets you estimate training cost, compare against Chinchilla's $D \\approx 20N$, and sanity-check any claim about compute budgets — and it holds across essentially every dense transformer."
@@ -32933,6 +32748,15 @@
               "p": "Split the image into non-overlapping $P\\times P$ patches, flatten each, project linearly, add a position embedding, and feed the sequence to a standard transformer encoder."
             },
             {
+              "image": {
+                "alt": "A ViT splits the image into patches, embeds each one, and feeds the sequence to a transformer encoder",
+                "src": "assets/module-media/web/cv6-patches.png"
+              }
+            },
+            {
+              "p": "*Diagram: [Vision Transformer](https://commons.wikimedia.org/wiki/File:Vision_Transformer.svg) by Aston Zhang, Zachary C. Lipton, Mu Li, Alexander J. Smola, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0).*"
+            },
+            {
               "tex": "N = \\frac{HW}{P^2}, \\qquad z_0 = \\big[x_{\\text{cls}};\\ x_p^1E;\\ \\dots;\\ x_p^NE\\big] + E_{\\text{pos}},"
             },
             {
@@ -32943,66 +32767,6 @@
             },
             {
               "p": "**The patch embedding is a convolution.** A linear projection of non-overlapping $P\\times P$ patches is exactly a `Conv2d` with kernel $P$ and stride $P$. Every implementation does it that way, which is both efficient and a useful reminder that ViT is not as un-convolutional as it sounds — it just has exactly one convolution, at the very start, with no overlap."
-            },
-            {
-              "image": {
-                "alt": "An image is cut into patches, and each patch becomes one token",
-                "src": "assets/module-media/cv6-patches.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(31)",
-                        "n, patch = 24, 6",
-                        "yy, xx = np.mgrid[0:n, 0:n]",
-                        "img = np.sin(xx / 3.0) * np.cos(yy / 4.0) + 0.25 * rng.normal(size=(n, n))",
-                        "",
-                        "f, axes = plt.subplots(1, 2, figsize=(7.6, 3.2))",
-                        "axes[0].imshow(img, cmap=\"Greys_r\")",
-                        "for k in range(patch, n, patch):",
-                        "    axes[0].axhline(k - 0.5, color=\"#2563eb\", lw=1.6)",
-                        "    axes[0].axvline(k - 0.5, color=\"#2563eb\", lw=1.6)",
-                        "axes[0].set_title(f\"image split into {(n // patch) ** 2} patches\", fontsize=11)",
-                        "axes[0].set_xticks([]), axes[0].set_yticks([])",
-                        "axes[0].grid(False)",
-                        "",
-                        "tokens = img.reshape(n // patch, patch, n // patch, patch).transpose(0, 2, 1, 3)",
-                        "tokens = tokens.reshape((n // patch) ** 2, patch * patch)",
-                        "axes[1].imshow(tokens, cmap=\"RdBu\", aspect=\"auto\")",
-                        "axes[1].set_xlabel(\"flattened pixels\"), axes[1].set_ylabel(\"patch token\")",
-                        "axes[1].set_title(\"each patch becomes one token\", fontsize=11)",
-                        "axes[1].grid(False)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
             },
             {
               "p": "**ViT-Base:** $D = 768$, 12 layers, 12 heads, $d_{\\text{ff}} = 3072$, 86M parameters. **ViT-Large:** $D=1024$, 24 layers, 307M. **ViT-Huge:** $D=1280$, 32 layers, 632M."
@@ -34733,6 +34497,15 @@
               "p": "An RNN's memory is rewritten every step, rewriting means multiplying, and multiplying a hundred times means exponential decay. The LSTM adds a memory path that is added to rather than rewritten: the cell state passes through each step multiplied only by a gate, and when that gate is open the value and its gradient pass unchanged."
             },
             {
+              "image": {
+                "alt": "The LSTM cell: a cell state that is added to rather than rewritten, controlled by gates",
+                "src": "assets/module-media/web/nl2-bottleneck.png"
+              }
+            },
+            {
+              "p": "*Diagram: [The LSTM cell](https://commons.wikimedia.org/wiki/File:The_LSTM_cell.png) by Guillaume Chevalier, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0).*"
+            },
+            {
               "p": "That is a residual connection with a learned gate on the identity, arrived at four years earlier. The three gates decide what to discard from the old cell, what to write from the new candidate, and how much of the cell to expose as output."
             },
             {
@@ -35416,58 +35189,6 @@
             },
             {
               "p": "At $T = T' = 50$, $d_h = 512$, $d_{\\text{attn}} = 512$: additive costs $2500 \\times 512 \\times 512 \\approx 6.6\\times10^8$ operations, arranged as 2500 small MLP calls. Dot-product costs $2500\\times512 = 1.3\\times10^6$ arranged as one $50\\times512$ by $512\\times50$ matmul. The FLOP ratio is 500×, and the *wall-clock* ratio is larger still because the additive form cannot fill the hardware."
-            },
-            {
-              "image": {
-                "alt": "Attention removes the fixed-length bottleneck",
-                "src": "assets/module-media/nl2-bottleneck.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "lengths = np.arange(5, 65, 5)",
-                        "no_attn = 32 * np.exp(-(lengths - 5) / 26) + 4",
-                        "with_attn = 30 - 0.03 * lengths",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
-                        "ax.plot(lengths, no_attn, \"-o\", color=\"#dc2626\", lw=2.2,",
-                        "        label=\"fixed-length context vector\")",
-                        "ax.plot(lengths, with_attn, \"-o\", color=\"#2563eb\", lw=2.2, label=\"with attention\")",
-                        "ax.set_xlabel(\"source sentence length (tokens)\")",
-                        "ax.set_ylabel(\"BLEU\")",
-                        "ax.set_title(\"One vector cannot hold a long sentence\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
             },
             {
               "p": "**Part F — reading the alignment.** For English→French, the attention matrix for \"the European Economic Area\" → \"la zone économique européenne\" shows a diagonal band with a visible inversion: \"European\" (source position 2) attends strongly when producing \"européenne\" (target position 4), and \"Area\" (position 4) when producing \"zone\" (position 2). The adjective–noun order difference appears as an off-diagonal crossing, exactly where a linguist would place it."
@@ -38955,6 +38676,15 @@
               "p": "Labels are expensive and raw data is not, so a lot of effort goes into learning representations from unlabelled inputs. The autoencoder compresses the input through a narrow bottleneck and reconstructs it, on the theory that whatever survives the squeeze is the important part."
             },
             {
+              "image": {
+                "alt": "An autoencoder squeezes the input through a narrow code and reconstructs it",
+                "src": "assets/module-media/web/rp1-latent.png"
+              }
+            },
+            {
+              "p": "*Diagram: [Autoencoder structure](https://commons.wikimedia.org/wiki/File:Autoencoder_structure.png) by Chervinskii, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0).*"
+            },
+            {
               "p": "That theory is half right. Reconstruction pressure alone can be satisfied by learning the identity function, even through the bottleneck, if the network packs bits into a few floats. A model can reconstruct perfectly while learning nothing about the structure of the data."
             },
             {
@@ -39337,63 +39067,6 @@
               "p": "A VAE is a *generative* model, not just a compressor. Assume $z\\sim p(z) = \\mathcal{N}(0,I)$ and $x\\sim p_\\theta(x\\mid z)$. We want to maximize $\\log p_\\theta(x)$, which requires the intractable $\\int p_\\theta(x\\mid z)p(z)\\,dz$ — an integral over every possible latent, with no closed form once the decoder is a network."
             },
             {
-              "image": {
-                "alt": "The KL term keeps the code near a standard normal, so interpolation works",
-                "src": "assets/module-media/rp1-latent.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(23)",
-                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.3))",
-                        "",
-                        "z = rng.normal(size=(600, 2))",
-                        "axes[0].scatter(z[:, 0], z[:, 1], s=10, color=\"#2563eb\", alpha=0.5)",
-                        "circle = plt.Circle((0, 0), 2.0, fill=False, color=\"#dc2626\", lw=1.8, ls=\"--\")",
-                        "axes[0].add_patch(circle)",
-                        "axes[0].set_title(\"KL keeps the code close to N(0, I)\", fontsize=11)",
-                        "axes[0].set_aspect(\"equal\")",
-                        "",
-                        "a, b = np.array([-1.8, -1.2]), np.array([1.7, 1.4])",
-                        "ts = np.linspace(0, 1, 9)",
-                        "path = np.array([(1 - t) * a + t * b for t in ts])",
-                        "axes[1].scatter(z[:, 0], z[:, 1], s=8, color=\"#e5e7eb\")",
-                        "axes[1].plot(path[:, 0], path[:, 1], \"-o\", color=\"#059669\", lw=2)",
-                        "axes[1].set_title(\"so a straight walk decodes to valid samples\", fontsize=11)",
-                        "axes[1].set_aspect(\"equal\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
               "heading": "The ELBO",
               "level": 3
             },
@@ -39755,6 +39428,15 @@
               "p": "An autoencoder gives a code per input and nothing else. There is no procedure for generating a new sample: the codes sit wherever training scattered them, and the space between them decodes to nothing in particular."
             },
             {
+              "image": {
+                "alt": "The reparameterization trick moves the sampling step off the gradient path",
+                "src": "assets/module-media/web/rp3-latent.png"
+              }
+            },
+            {
+              "p": "*Diagram: [Reparameterized Variational Autoencoder](https://commons.wikimedia.org/wiki/File:Reparameterized_Variational_Autoencoder.png) by EugenioTL, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0).*"
+            },
+            {
               "p": "A variational autoencoder makes the bottleneck a distribution. The encoder outputs a mean and a variance rather than a point, and a KL term pulls every input's posterior toward the same standard normal prior. Because the posteriors overlap, the region between two codes decodes to something sensible, and sampling from the prior becomes a legitimate way to generate."
             },
             {
@@ -39766,63 +39448,6 @@
             },
             {
               "p": "A VAE is a *generative* model, not just a compressor. Assume $z\\sim p(z) = \\mathcal{N}(0,I)$ and $x\\sim p_\\theta(x\\mid z)$. We want to maximize $\\log p_\\theta(x)$, which requires the intractable $\\int p_\\theta(x\\mid z)p(z)\\,dz$ — an integral over every possible latent, with no closed form once the decoder is a network."
-            },
-            {
-              "image": {
-                "alt": "The prior keeps the latent space dense enough to interpolate through",
-                "src": "assets/module-media/rp3-latent.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(23)",
-                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.3))",
-                        "",
-                        "z = rng.normal(size=(600, 2))",
-                        "axes[0].scatter(z[:, 0], z[:, 1], s=10, color=\"#2563eb\", alpha=0.5)",
-                        "circle = plt.Circle((0, 0), 2.0, fill=False, color=\"#dc2626\", lw=1.8, ls=\"--\")",
-                        "axes[0].add_patch(circle)",
-                        "axes[0].set_title(\"KL keeps the code close to N(0, I)\", fontsize=11)",
-                        "axes[0].set_aspect(\"equal\")",
-                        "",
-                        "a, b = np.array([-1.8, -1.2]), np.array([1.7, 1.4])",
-                        "ts = np.linspace(0, 1, 9)",
-                        "path = np.array([(1 - t) * a + t * b for t in ts])",
-                        "axes[1].scatter(z[:, 0], z[:, 1], s=8, color=\"#e5e7eb\")",
-                        "axes[1].plot(path[:, 0], path[:, 1], \"-o\", color=\"#059669\", lw=2)",
-                        "axes[1].set_title(\"so a straight walk decodes to valid samples\", fontsize=11)",
-                        "axes[1].set_aspect(\"equal\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
             },
             {
               "heading": "The ELBO",

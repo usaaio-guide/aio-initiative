@@ -715,7 +715,7 @@
       "title": "GPT and Causal LM",
       "section": "round2",
       "level": "Core",
-      "time": "2 weeks",
+      "time": "1-2 weeks",
       "summary": "Understand decoder-only transformers, causal masks, next-token prediction, sampling, and perplexity.",
       "prerequisites": [
         "transformer-fundamentals",
