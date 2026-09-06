@@ -14441,13 +14441,13 @@
           "title": "Overview",
           "blocks": [
             {
-              "p": "A fully connected layer on a $224\\times224\\times3$ image has 150,528 inputs; one hidden layer of 1000 units is 150 million parameters, for one layer. Worse, it treats each pixel as an unrelated feature — shift the image one pixel right and every input changes, so nothing learned about the original position transfers."
+              "p": "Imagine training a network to recognize a handwritten 7. At first, every example is near the centre of the image. Then someone writes the same 7 in a corner. The strokes have moved, but we would still like to use what the network learned about them."
             },
             {
-              "p": "Convolution encodes two facts about images that a dense layer does not know. **Locality**: a pixel is related to its neighbours, so a feature detector only needs a small window. **Translation equivariance**: an edge is an edge wherever it appears, so the same detector should be applied everywhere. Together they replace 150 million parameters with a few thousand, and they mean the network no longer has to learn separately what an edge looks like at each of 50,000 positions."
+              "p": "A fully connected layer gives each pixel position its own weights. It can learn to recognize both versions, but learning a useful pattern in one location does not automatically install the same detector everywhere else. We could build that reuse into the network: learn a small detector, then apply it at every position."
             },
             {
-              "p": "That is the entire idea, and everything else — pooling, stride, residual connections — is engineering around it."
+              "p": "That is the starting point of a convolutional neural network. We will first make a detector whose output we can calculate by hand. Then we will see how several detectors can work together, how deeper layers combine their responses, and what is lost when we reduce the image's resolution."
             }
           ]
         },
@@ -14470,268 +14470,205 @@
           "title": "Theory",
           "blocks": [
             {
-              "heading": "1. The convolution operation",
+              "heading": "1. Build one detector",
               "level": 3
             },
             {
-              "p": "For input $X\\in\\mathbb{R}^{H\\times W\\times C_{\\text{in}}}$ and kernel $K\\in\\mathbb{R}^{k\\times k\\times C_{\\text{in}}\\times C_{\\text{out}}}$:"
+              "p": "Take a row of grayscale pixels. A simple way to find a transition from dark to bright is to subtract the pixel on the left from the pixel on the right. The weights $[-1,0,1]$ do exactly that."
             },
             {
-              "tex": "Y[i,j,c_{\\text{out}}] = \\sum_{u=0}^{k-1}\\sum_{v=0}^{k-1}\\sum_{c=0}^{C_{\\text{in}}-1} X[i\\!\\cdot\\! s+u-p,\\ j\\!\\cdot\\! s+v-p,\\ c]\\;K[u,v,c,c_{\\text{out}}] \\;+\\; b[c_{\\text{out}}] ."
+              "p": "On a patch $[2,2,8]$, the response is $-2+0+8=6$. On a flat patch $[5,5,5]$, it is zero. Reversing the transition gives a negative response. We have turned a visual question into a dot product."
             },
             {
-              "p": "Strictly this is a **cross-correlation**; true convolution flips the kernel. Since the kernel is learned, the flip is irrelevant and every framework calls the unflipped version \"convolution\"."
+              "p": "Slide those same weights along the row and record each response. The result tells us where the transitions occur. In two dimensions, the weights form a small grid called a **kernel** or **filter**, and the grid of responses is a **feature map**. During training, the network adjusts the kernel entries using backpropagation; we do not need to prescribe an edge detector ourselves."
             },
             {
-              "p": "**Output size.**"
+              "p": "For a colour image, a patch contains red, green, and blue values. A filter has weights for all three channels, and sums their contributions into one response. With $C_{\\text{in}}$ input channels and $C_{\\text{out}}$ filters, a layer produces $C_{\\text{out}}$ feature maps."
             },
             {
-              "tex": "\\boxed{\\;H_{\\text{out}} = \\left\\lfloor\\frac{H + 2p - k}{s}\\right\\rfloor + 1\\;}"
+              "p": "Let the input be $X\\in\\mathbb{R}^{H\\times W\\times C_{\\text{in}}}$. For a square kernel of width $k$, stride $s$, and zero padding $p$, the operation is"
             },
             {
-              "p": "Two common cases:"
+              "tex": "Y[i,j,o]=b[o]+\\sum_{u=0}^{k-1}\\sum_{v=0}^{k-1}\\sum_{c=0}^{C_{\\text{in}}-1}K[u,v,c,o]X[is+u-p,js+v-p,c]."
             },
             {
-              "list": [
-                "**\"same\" padding:** $s=1$, $p = (k-1)/2$ for odd $k$ preserves the size. This is why kernels are odd — an even kernel has no centre pixel and cannot be padded symmetrically.",
-                "**\"valid\" padding:** $p=0$, so the output shrinks by $k-1$ each layer."
-              ]
+              "p": "Read the three sums as “visit each row of the patch, each column, and each input channel.” Values outside the image are treated as zero. The index $o$ chooses which detector we are applying."
             },
             {
-              "p": "**Parameters.** $k^2 C_{\\text{in}}C_{\\text{out}} + C_{\\text{out}}$, **independent of $H$ and $W$**. A $3\\times3$ conv with 64 input and 128 output channels has $9(64)(128)+128 = 73{,}856$ parameters whether the image is $32\\times32$ or $2048\\times2048$."
+              "p": "This unflipped operation is technically cross-correlation. Mathematical convolution reverses the kernel. For a learned filter, either convention can represent the same detectors, but when checking a hand-written kernel against code, its orientation must agree."
             },
             {
-              "p": "**FLOPs.** $\\approx 2\\,H_{\\text{out}}W_{\\text{out}}\\,k^2C_{\\text{in}}C_{\\text{out}}$ (multiply and add). Unlike the parameter count, this *does* scale with resolution — which is why compute, not memory, is what limits high-resolution vision."
-            },
-            {
-              "p": "**The saving.** Connecting a $224\\times224\\times3$ input to a $224\\times224\\times64$ output densely would need $150{,}528 \\times 3{,}211{,}264 \\approx 4.83\\times10^{11}$ parameters. The $3\\times3$ conv does it with $9(3)(64)+64 = 1{,}792$. A factor of about $2.7\\times10^8$."
-            },
-            {
-              "heading": "2. The two inductive biases",
+              "heading": "2. Count where the filter fits",
               "level": 3
             },
             {
-              "p": "**Locality.** Each output depends on a $k\\times k$ window. Justified because image statistics are local: correlation between pixels decays quickly with distance."
+              "p": "A width-3 filter fits into a width-7 row at starting positions $0,1,2,3,4$. There are five outputs. With stride 2, the starting positions become $0,2,4$, giving three outputs. **Stride** is the distance between successive placements."
             },
             {
-              "p": "**Weight sharing.** The same kernel is applied at every position. Justified by translation equivariance, and it is where almost all the parameter saving comes from. A *locally connected* layer — local but unshared — would still need $H\\cdot W\\cdot k^2C_{\\text{in}}C_{\\text{out}}$ parameters."
+              "p": "Padding adds $p$ entries at each end, making the available width $W+2p$. The last permitted starting position is $W+2p-k$. Counting the stride-sized steps from zero and including the first placement gives"
             },
             {
-              "p": "**Equivariance theorem.** Let $T_\\delta$ shift an image by $\\delta$. Then for convolution $f$ with no padding effects:"
+              "tex": "W_{\\text{out}}=\\left\\lfloor\\frac{W+2p-k}{s}\\right\\rfloor+1."
             },
             {
-              "tex": "f(T_\\delta X) = T_\\delta f(X)."
+              "p": "Use the same argument for height. This formula assumes dilation 1 and a kernel that fits in the padded input."
             },
             {
-              "p": "*Proof.* Write $(T_\\delta X)[i,j] = X[i-\\delta_1, j-\\delta_2]$. Then"
+              "p": "With stride 1 and an odd kernel, $p=(k-1)/2$ preserves the size. With no padding, the size shrinks by $k-1$ at stride 1. Even kernels are also usable; preserving size can require unequal padding on the two sides."
             },
             {
-              "tex": "f(T_\\delta X)[i,j] = \\sum_{u,v}X[i-\\delta_1+u,\\ j-\\delta_2+v]K[u,v] = f(X)[i-\\delta_1,j-\\delta_2] = T_\\delta f(X)[i,j]. \\ \\blacksquare"
+              "p": "Each output filter needs $k^2C_{\\text{in}}$ weights and one bias. The layer therefore has"
             },
             {
-              "p": "Shifting the input shifts the feature map identically. Note this is **equivariance**, not invariance: the response moves."
+              "tex": "k^2C_{\\text{in}}C_{\\text{out}}+C_{\\text{out}}"
             },
             {
-              "p": "**Invariance** — the same output regardless of position — is what classification needs, and it comes from pooling and from global average pooling at the end. It is only approximate: strided pooling breaks exact equivariance because a shift of one pixel can change which element wins a max, so a CNN's prediction is not perfectly shift-invariant. Anti-aliased downsampling (blur before stride) narrows the gap."
+              "p": "parameters. A $3\\times3$ layer from 3 to 64 channels has $9(3)(64)+64=1{,}792$ parameters. Applying it to a larger image reuses these weights more times; it does not create new weights."
             },
             {
-              "p": "**What convolution is not equivariant to:** rotation and scale. Those must come from data augmentation or from architectures built for them."
+              "p": "The computation does grow with image size. Counting a multiplication and an addition separately, and ignoring biases and activations, gives approximately"
             },
             {
-              "heading": "3. Receptive field",
+              "tex": "2H_{\\text{out}}W_{\\text{out}}k^2C_{\\text{in}}C_{\\text{out}}"
+            },
+            {
+              "p": "floating-point operations per image. Larger feature maps also take more memory, especially when saved for backpropagation."
+            },
+            {
+              "heading": "3. What weight sharing gives us",
               "level": 3
             },
             {
-              "p": "The receptive field is the input region that can influence one output unit. The recurrence, layer by layer:"
+              "p": "Two design choices reduced the number of parameters. **Locality** limits each detector to a patch. **Weight sharing** reuses that detector at every location. A locally connected layer could make the first choice without the second, learning a different kernel at every position."
             },
             {
-              "tex": "\\boxed{\\;r_\\ell = r_{\\ell-1} + (k_\\ell - 1)\\prod_{i<\\ell}s_i\\;}, \\qquad r_0 = 1 ."
+              "p": "Now move an edge three pixels to the right. Away from boundaries, a stride-1 convolution applies the same calculation to the moved patch, so its response also moves three pixels right. This is **translation equivariance**."
             },
             {
-              "p": "Each layer adds $k-1$ pixels scaled by the **product of all earlier strides** — because a step of one pixel at layer $\\ell$ corresponds to $\\prod_{i<\\ell}s_i$ pixels in the input."
+              "p": "Let $T_\\delta$ shift the input by $\\delta$. In one dimension, with an infinite input or compatible boundary handling,"
             },
             {
-              "p": "Consequences:"
+              "tex": "f(T_\\delta x)[i]=\\sum_u K[u]x[i+u-\\delta]=f(x)[i-\\delta]=T_\\delta f(x)[i]."
             },
             {
-              "list": [
-                "Stacking $3\\times3$ convs at stride 1 grows the field by 2 per layer: $1, 3, 5, 7, \\dots$ — **linear** growth, so reaching a 224-pixel field would take 111 layers.",
-                "Any stride-2 layer doubles the increment thereafter — **geometric** growth. This is why every classification CNN downsamples.",
-                "Dilated convolution inserts gaps in the kernel, giving an effective size $k + (k-1)(d-1)$, which grows the field without downsampling. Standard in segmentation, where you need resolution *and* context."
-              ]
+              "p": "The feature map still records where the edge is. For image classification, we may eventually want the same class prediction wherever the object appears; for segmentation, we need the prediction to move with the object. These tasks ask for different behaviour from the final output."
             },
             {
-              "p": "**Why two $3\\times3$ beats one $5\\times5$.** Both have a $5\\times5$ receptive field. Parameters: $2(9C^2) = 18C^2$ versus $25C^2$ — 28% fewer. And the stack has two nonlinearities instead of one, so it is strictly more expressive. Three $3\\times3$ ($27C^2$) versus one $7\\times7$ ($49C^2$) is a 45% saving. This observation is the entire design of VGG, and it is why $3\\times3$ became the default."
+              "p": "Stride and boundaries complicate the shift calculation. A one-pixel move can change which patches a stride-2 layer visits. Convolution also does not automatically reuse a detector across rotations or changes of scale. We can encourage those behaviours with appropriate training examples or additional architectural choices."
             },
             {
-              "heading": "4. Pooling and downsampling",
+              "heading": "4. How a local detector gains context",
               "level": 3
             },
             {
-              "p": "**Max pooling** takes the maximum in each window: no parameters, provides small-shift invariance, and keeps the strongest response. Backward pass routes the gradient only to the argmax and zero elsewhere."
+              "p": "One $3\\times3$ layer sees only a small patch. But the next layer operates on feature maps whose entries already summarize patches. Combining three adjacent responses in each direction brings a larger part of the original image into view."
             },
             {
-              "p": "**Average pooling** takes the mean and distributes the gradient equally."
+              "p": "Two stride-1 $3\\times3$ layers have a $5\\times5$ **receptive field**: the outer responses reach one pixel beyond the first layer's patch on every side. Three such layers reach $7\\times7$."
             },
             {
-              "p": "**Global average pooling** reduces $H\\times W\\times C$ to $1\\times1\\times C$. It replaced the flatten-plus-dense head of early CNNs, removing millions of parameters, making the network accept any input size, and acting as a strong regularizer. It is what every modern architecture uses."
+              "p": "To handle strides, track two quantities. Let $r$ be the receptive-field width and $j$ the spacing, in original input pixels, between neighbouring feature-map entries. Start with $r=1,j=1$. A layer with kernel width $k$ and stride $s$ updates them as"
             },
             {
-              "p": "**Strided convolution** achieves downsampling with learnable parameters and is now often preferred to pooling."
+              "tex": "r_{\\text{new}}=r+(k-1)j,\\qquad j_{\\text{new}}=sj."
             },
             {
-              "p": "**A $1\\times1$ convolution** has no spatial extent but mixes channels: it is a per-pixel linear layer across channels, used to change channel count cheaply. It costs $C_{\\text{in}}C_{\\text{out}}$ parameters and is the core of the bottleneck block ($1\\times1$ down, $3\\times3$, $1\\times1$ up), which makes deep ResNets affordable."
+              "p": "The kernel spans $k$ centres, so the first and last are $(k-1)j$ pixels apart. Stride changes the spacing used by the *next* layer. For dilation $d$, replace $k-1$ with $d(k-1)$."
             },
             {
-              "heading": "5. Backward pass",
+              "p": "Small stacked kernels can save parameters when channel widths are comparable. At a constant width $C$, two $3\\times3$ layers use $18C^2$ weights, whereas one $5\\times5$ layer uses $25C^2$. The stack also permits a nonlinearity between the two operations. If the first layer changes channel width substantially, calculate the counts again; the saving is not automatic."
+            },
+            {
+              "heading": "5. Pooling, channel mixing, and the classifier",
               "level": 3
             },
             {
-              "p": "Convolution is linear, so its backward pass is also a convolution."
+              "p": "Suppose a detector returns the values $[1,7,2,0]$ in a $2\\times2$ patch. **Max pooling** keeps 7. We retain the strongest response but lose its exact location within the patch. **Average pooling** keeps $2.5$, summarizing the overall response instead."
             },
             {
-              "p": "**Gradient with respect to the input.** With $Y = X \\ast K$,"
+              "p": "Pooling can make an output insensitive to some small movements, but a response crossing a pooling-window boundary can still change the result. Downsampling trades spatial detail for fewer feature-map entries; this is useful when computation is expensive, but it can discard information needed to locate a thin boundary or a small object."
             },
             {
-              "tex": "\\frac{\\partial\\mathcal{L}}{\\partial X} = \\frac{\\partial\\mathcal{L}}{\\partial Y} \\ast \\text{rot180}(K),"
+              "p": "A strided convolution also downsamples, with learned weights. A $1\\times1$ convolution does something different: it combines channels at each location without looking at adjacent locations. If several channels describe different local patterns, this layer learns combinations of those descriptions."
             },
             {
-              "p": "a **full** convolution of the output gradient with the 180°-rotated kernel. The rotation appears because in the forward pass $X[i+u]$ contributes to $Y[i]$, so on the way back $Y[i]$ contributes to $X[i+u]$ — the index offset reverses."
+              "p": "At the end of a classifier, **global average pooling** averages each feature map into one number. A $H\\times W\\times C$ tensor becomes a vector of length $C$, which a dense layer can map to class scores. This avoids giving the classifier a separate weight for every spatial position. It supports varying spatial sizes as long as the earlier layers can process them."
             },
             {
-              "p": "**Gradient with respect to the kernel.**"
-            },
-            {
-              "tex": "\\frac{\\partial\\mathcal{L}}{\\partial K[u,v]} = \\sum_{i,j}\\frac{\\partial\\mathcal{L}}{\\partial Y[i,j]}\\,X[i+u,\\,j+v],"
-            },
-            {
-              "p": "a correlation of the input with the output gradient. Because the kernel is shared across all positions, its gradient **sums over every position** — the same fan-out summation as in [1.3](/module/?id=pytorch-essentials), just with a very large fan-out."
-            },
-            {
-              "p": "**Implementation: im2col.** Extract every $k\\times k\\times C_{\\text{in}}$ patch as a row of a matrix, so the convolution becomes one dense matrix multiply:"
-            },
-            {
-              "tex": "\\underbrace{Y}_{(H_oW_o)\\times C_{\\text{out}}} = \\underbrace{\\text{col}(X)}_{(H_oW_o)\\times(k^2C_{\\text{in}})}\\ \\underbrace{K_{\\text{flat}}}_{(k^2C_{\\text{in}})\\times C_{\\text{out}}} ."
-            },
-            {
-              "p": "This wastes memory (each pixel is duplicated up to $k^2$ times) but converts the operation into a GEMM, which hardware executes near peak throughput. It is what most CPU implementations do; GPUs use it or a Winograd/FFT method."
-            },
-            {
-              "heading": "6. Classic architectures",
+              "heading": "6. Follow a gradient through a filter",
               "level": 3
+            },
+            {
+              "p": "Use the one-dimensional forward operation $y_i=\\sum_u k_u x_{i+u}$, with stride 1 and no padding. Write $g_i=\\partial\\mathcal{L}/\\partial y_i$."
+            },
+            {
+              "p": "Changing weight $k_u$ changes every output where that weight was used. Each output contributes its own chain-rule term, so"
+            },
+            {
+              "tex": "\\frac{\\partial\\mathcal{L}}{\\partial k_u}=\\sum_i g_i x_{i+u}."
+            },
+            {
+              "p": "An input pixel also participates in several patches. To find its gradient, collect those uses:"
+            },
+            {
+              "tex": "\\frac{\\partial\\mathcal{L}}{\\partial x_j}=\\sum_i g_i k_{j-i},"
+            },
+            {
+              "p": "where kernel indices outside its range contribute zero. The reversed offset explains why descriptions of the backward pass involve a flipped filter. Keeping track of the indices is safer than memorizing a flip rule without its padding convention."
+            },
+            {
+              "p": "The implementation below groups all patches into columns, multiplies them by the flattened filters, and sends gradients back into the overlapping patches. When two patches include the same pixel, their gradients must be added."
+            },
+            {
+              "heading": "7. Residual blocks and training choices",
+              "level": 3
+            },
+            {
+              "p": "As we add layers, we give the model more opportunities to combine features, but also change the optimization problem. A **residual block** passes its input forward and adds a learned correction:"
+            },
+            {
+              "tex": "y=x+F(x),\\qquad \\frac{\\partial y}{\\partial x}=I+J_F(x)."
+            },
+            {
+              "p": "If no correction is useful, the residual branch can produce zero. If its derivative is small, the whole block's derivative remains close to the identity. This helps explain why residual connections can make deep networks easier to train. It is not a guarantee against vanishing or exploding gradients: the learned Jacobians can still cancel or amplify directions."
+            },
+            {
+              "p": "Different CNN designs emphasize different choices:"
             },
             {
               "table": {
                 "head": [
-                  "Model",
-                  "Year",
-                  "Key idea"
+                  "Architecture",
+                  "Design to examine"
                 ],
                 "rows": [
                   [
-                    "LeNet-5",
-                    "1998",
-                    "conv–pool–conv–pool–FC; the template"
-                  ],
-                  [
-                    "AlexNet",
-                    "2012",
-                    "ReLU, dropout, GPUs; won ImageNet by 10 points"
+                    "LeNet",
+                    "Alternate local filtering and downsampling"
                   ],
                   [
                     "VGG",
-                    "2014",
-                    "only $3\\times3$; depth as the variable"
+                    "Stack small convolutions to build larger receptive fields"
                   ],
                   [
-                    "GoogLeNet",
-                    "2014",
-                    "Inception: parallel kernel sizes; $1\\times1$ bottlenecks"
+                    "Inception",
+                    "Combine branches with different spatial scales"
                   ],
                   [
                     "ResNet",
-                    "2015",
-                    "residual connections; 152 layers trainable"
+                    "Learn corrections through residual blocks"
                   ]
                 ]
               }
             },
             {
-              "p": "**Residual connections.** The block computes"
+              "p": "Training also needs examples of the variations the task permits. A horizontal flip often preserves an animal's identity but may change a symbol. A crop can preserve a class label until it removes the object. Choose augmentations by checking what happens to the target."
             },
             {
-              "tex": "y = F(x) + x ."
+              "p": "**Mixup** constructs $\\tilde x=\\lambda x_i+(1-\\lambda)x_j$ and a matching soft target $\\tilde y=\\lambda y_i+(1-\\lambda)y_j$. It trains the classifier to assign intermediate predictions to these blended inputs. Crops, colour changes, and mixup impose different assumptions, so compare their effects separately."
             },
             {
-              "p": "Differentiating:"
-            },
-            {
-              "tex": "\\frac{\\partial y}{\\partial x} = \\frac{\\partial F}{\\partial x} + I ."
-            },
-            {
-              "p": "The identity term guarantees a path along which the gradient passes **undiminished**, no matter how small $\\partial F/\\partial x$ becomes. Across $L$ blocks the gradient contains a term $\\prod_\\ell(I + \\partial F_\\ell/\\partial x)$, which expands into a sum over subsets of blocks — including the empty subset, which is the identity. So there is always a short path from the loss to every layer, and the vanishing-gradient product of [1.23](/module/?id=neural-networks-perceptrons-mlps-activations) §3 no longer applies."
-            },
-            {
-              "p": "The other framing: the block only has to learn the *residual* $F(x) = y - x$. If the optimal map for a layer is close to the identity — which it often is, deep in a network — then driving $F$ to zero is far easier than driving a stack of weight layers to the identity. Before ResNets, a 56-layer plain CNN had *higher training error* than a 20-layer one, which is an optimization failure, not overfitting."
-            },
-            {
-              "heading": "7. Data augmentation",
-              "level": 3
-            },
-            {
-              "p": "Augmentation encodes the invariances the task should have, and on image tasks it is typically the single most effective regularizer."
-            },
-            {
-              "table": {
-                "head": [
-                  "Transform",
-                  "Encodes"
-                ],
-                "rows": [
-                  [
-                    "Random crop + resize",
-                    "scale and translation"
-                  ],
-                  [
-                    "Horizontal flip",
-                    "left–right symmetry"
-                  ],
-                  [
-                    "Colour jitter",
-                    "lighting variation"
-                  ],
-                  [
-                    "Rotation (small)",
-                    "camera tilt"
-                  ],
-                  [
-                    "Cutout / random erasing",
-                    "occlusion"
-                  ],
-                  [
-                    "Mixup / CutMix",
-                    "linear behaviour between classes"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "**Choose by task, not by habit.** Horizontal flip is right for natural photographs and wrong for digit recognition (a flipped 2 is not a 2) and for text. Vertical flip is wrong for almost everything except satellite and microscopy imagery. Rotation is wrong for 6 versus 9."
-            },
-            {
-              "p": "**Mixup** trains on convex combinations:"
-            },
-            {
-              "tex": "\\tilde x = \\lambda x_i + (1-\\lambda)x_j, \\qquad \\tilde y = \\lambda y_i + (1-\\lambda)y_j, \\qquad \\lambda\\sim\\text{Beta}(\\alpha,\\alpha)."
-            },
-            {
-              "p": "It pushes the model toward linear behaviour between training examples, which reduces over-confident predictions far from the data."
-            },
-            {
-              "p": "**Normalization** by dataset channel statistics (for ImageNet, mean $(0.485,0.456,0.406)$ and std $(0.229,0.224,0.225)$) is standard, and pretrained models require exactly the statistics they were trained with."
-            },
-            {
-              "p": "Augment training data only. Applying random crops at validation makes the metric noisy; the standard test-time procedure is a centre crop, or test-time augmentation with averaged predictions when you can afford it."
+              "p": "For a pretrained model, begin with the preprocessing supplied with its weights. Keep validation preprocessing deterministic unless you deliberately evaluate a defined test-time augmentation procedure."
             }
           ]
         },
@@ -14740,16 +14677,13 @@
           "title": "Intuition",
           "blocks": [
             {
-              "p": "**A kernel is a template matcher slid across the image.** The dot product of a $3\\times3$ patch with a $3\\times3$ kernel is large where the patch resembles the kernel. Sliding it produces a map of \"how much does this pattern occur here?\" Early layers learn edges and colour blobs — this is empirically what they converge to, across architectures and datasets — and later layers, seeing combinations of earlier maps, learn textures, then parts, then objects."
+              "p": "Picture a feature map as a page of measurements. Its coordinates say *where* a measurement was taken; its channel says *which detector* took it. Moving across the page changes location. Moving between channels changes the question being asked about that location."
             },
             {
-              "p": "**Weight sharing is a statement about the world.** A vertical edge at the top-left and one at the bottom-right are the same thing. A dense layer must learn both independently and needs enough examples of each; a convolution learns one detector from every edge anywhere in every image. The parameter saving is the visible benefit, but the sample-efficiency gain is the bigger one."
+              "p": "This gives us a way to read a network's shape changes. If a layer keeps height and width but adds channels, it can describe each location in more ways. If it halves height and width, the descriptions become less finely located. Later filters combine nearby descriptions, so their outputs can depend on larger arrangements of the original pixels."
             },
             {
-              "p": "**Downsampling is how the network sees the whole picture.** With stride-1 $3\\times3$ convs, the receptive field grows by 2 per layer — after 10 layers a unit sees 21 pixels of a 224-pixel image and cannot possibly recognize an object. Each stride-2 layer doubles the rate of growth thereafter, so a handful of them gets you from 3 pixels to the whole image in a couple of dozen layers. You trade spatial resolution for context, which is exactly the right trade for classification and exactly the wrong one for segmentation — hence dilated convolutions and U-Nets."
-            },
-            {
-              "p": "**Residual connections make depth safe.** Without them, adding layers to a working network can make it *worse on the training set*, which should be impossible — the extra layers could just learn the identity. They cannot, because learning the identity through a stack of nonlinear layers is hard. Adding $+x$ makes the identity the default and anything else the deviation, so extra depth costs nothing when it is not useful."
+              "p": "For a digit classifier, coarse evidence of a top bar and a diagonal stroke may be useful together. For a task that marks the stroke's boundary, we also need to retain or recover precise positions. The same convolution operation can serve both tasks, but the choice of downsampling and readout should follow what the answer needs to contain."
             }
           ]
         },
@@ -14757,6 +14691,12 @@
           "id": "from-scratch",
           "title": "From-Scratch Implementation",
           "blocks": [
+            {
+              "p": "The forward pass turns each input patch into a column, then applies the filters with a matrix product. In the backward pass, `col2im` adds patch gradients back at their original positions. Read those two functions together: overlapping patches explain the addition in `col2im`."
+            },
+            {
+              "p": "The code assumes positive kernel sizes and strides, nonnegative padding, and kernels that fit the padded input. It implements dilation 1 and ordinary, ungrouped convolution."
+            },
             {
               "code": {
                 "language": "python",
@@ -14781,8 +14721,8 @@
                   "",
                   "",
                   "def col2im(cols, X_shape, k, s=1, p=0):",
-                  "    \"\"\"Inverse of im2col, ACCUMULATING overlapping contributions -- required for",
-                  "    the backward pass, since one input pixel feeds many output positions.\"\"\"",
+                  "    \"\"\"Scatter patch values back into the image, adding overlapping entries.",
+                  "    This is the adjoint of patch extraction, not an inverse.\"\"\"",
                   "    N, C, H, W = X_shape",
                   "    Ho = (H + 2 * p - k) // s + 1",
                   "    Wo = (W + 2 * p - k) // s + 1",
@@ -14799,7 +14739,7 @@
                   "class Conv2d:",
                   "    def __init__(self, cin, cout, k, stride=1, pad=0, seed=0):",
                   "        rng = np.random.default_rng(seed)",
-                  "        fan_in = cin * k * k                                # He init, as in 1.23",
+                  "        fan_in = cin * k * k                                # He initialization",
                   "        self.W = rng.normal(0, np.sqrt(2.0 / fan_in), (cout, cin, k, k))",
                   "        self.b = np.zeros(cout)",
                   "        self.k, self.s, self.p = k, stride, pad",
@@ -14817,7 +14757,7 @@
                   "        N, cout, Ho, Wo = dout.shape",
                   "        d = dout.reshape(N, cout, Ho * Wo)",
                   "        self.db = d.sum(axis=(0, 2))",
-                  "        # kernel gradient SUMS over every spatial position -- that is weight sharing",
+                  "        # Every use of a shared weight contributes to its gradient.",
                   "        self.dW = np.einsum(\"noj,nij->oi\", d, self.cols).reshape(self.W.shape)",
                   "        Wf = self.W.reshape(cout, -1)",
                   "        dcols = np.einsum(\"oi,noj->nij\", Wf, d)",
@@ -14843,8 +14783,8 @@
                   "        return flat.max(-1)",
                   "",
                   "    def backward(self, dout):",
-                  "        \"\"\"Gradient goes ONLY to the argmax; every other element in the window",
-                  "        had no influence on the output, so it gets exactly zero.\"\"\"",
+                  "        \"\"\"Route each gradient to its selected maximum.",
+                  "        At ties, the forward pass selects the first maximum.\"\"\"",
                   "        N, C, H, W = self.X_shape",
                   "        dX = np.zeros(self.X_shape)",
                   "        k, s = self.k, self.s",
@@ -14891,6 +14831,9 @@
           "title": "Library Usage",
           "blocks": [
             {
+              "p": "This example uses natural-image augmentations and a small classifier. Check that crops and flips preserve your labels before using the same transforms for another task."
+            },
+            {
               "code": {
                 "language": "python",
                 "lines": [
@@ -14899,7 +14842,7 @@
                   "",
                   "train_tf = transforms.Compose([",
                   "    transforms.RandomResizedCrop(224, scale=(0.6, 1.0)),",
-                  "    transforms.RandomHorizontalFlip(),          # WRONG for digits or text",
+                  "    transforms.RandomHorizontalFlip(),          # Requires label-preserving flips.",
                   "    transforms.ColorJitter(0.2, 0.2, 0.2),",
                   "    transforms.ToTensor(),",
                   "    transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),",
@@ -14926,7 +14869,7 @@
                   "            block(32, 64), block(64, 64), nn.MaxPool2d(2),",
                   "            block(64, 128), block(128, 128),",
                   "        )",
-                  "        self.pool = nn.AdaptiveAvgPool2d(1)     # GAP: any input size, few parameters",
+                  "        self.pool = nn.AdaptiveAvgPool2d(1)     # One value per channel.",
                   "        self.fc = nn.Linear(128, n_classes)",
                   "",
                   "    def forward(self, x):",
@@ -14934,17 +14877,24 @@
                   "        return self.fc(x)",
                   "",
                   "",
-                  "# transfer learning: freeze the backbone, replace the head",
+                  "# Transfer learning; downloads pretrained weights if they are not cached.",
                   "from torchvision.models import resnet18, ResNet18_Weights",
-                  "m = resnet18(weights=ResNet18_Weights.DEFAULT)",
+                  "n_classes = 10",
+                  "weights = ResNet18_Weights.DEFAULT",
+                  "m = resnet18(weights=weights)",
+                  "pretrained_eval_tf = weights.transforms()",
                   "for p in m.parameters():",
                   "    p.requires_grad = False",
-                  "m.fc = nn.Linear(m.fc.in_features, n_classes)   # new head, requires_grad=True by default"
+                  "m.fc = nn.Linear(m.fc.in_features, n_classes)   # new head, requires_grad=True by default",
+                  "m.eval()  # Keep backbone BatchNorm running statistics fixed during head-only training."
                 ]
               }
             },
             {
-              "p": "`bias=False` before a BatchNorm because BN's $\\beta$ already provides a shift, making the conv bias redundant. And a pretrained model must be fed exactly the normalization statistics it was trained with — using your own dataset's statistics with ImageNet weights quietly degrades accuracy."
+              "p": "Batch normalization centres the preceding activations and supplies a learned shift, so a convolutional bias immediately before it is usually redundant. For head-only transfer learning, freezing parameters does not freeze BatchNorm's running statistics; evaluation mode does. Evaluation mode still permits gradients through the new linear head."
+            },
+            {
+              "p": "Start evaluation with `pretrained_eval_tf`, the preprocessing associated with the selected weights. If you change it, measure the effect rather than assuming normalization choices are interchangeable."
             }
           ]
         },
@@ -14953,158 +14903,145 @@
           "title": "Worked Example",
           "blocks": [
             {
-              "p": "**Trace shapes, parameters, and receptive field through a small CNN on a $32\\times32\\times3$ input.**"
+              "heading": "Trace a small network",
+              "level": 3
+            },
+            {
+              "p": "Consider a $32\\times32$ RGB input, four biased convolutions, two pooling layers, and a ten-class head. This example counts convolution biases and omits batch normalization; it is a smaller architecture than `SmallCNN` below the implementation."
             },
             {
               "table": {
                 "head": [
                   "Layer",
-                  "Config",
+                  "Kernel, stride, padding",
                   "Output",
-                  "Params"
+                  "Parameters"
                 ],
                 "rows": [
                   [
-                    "Input",
-                    "",
-                    "$32\\times32\\times3$",
-                    "0"
-                  ],
-                  [
-                    "Conv1",
-                    "$3\\times3$, 32ch, $s{=}1$, $p{=}1$",
+                    "Conv1, 32 channels",
+                    "$3,1,1$",
                     "$32\\times32\\times32$",
-                    "$9(3)(32)+32 = 896$"
+                    "$9(3)(32)+32=896$"
                   ],
                   [
-                    "Conv2",
-                    "$3\\times3$, 32ch, $s{=}1$, $p{=}1$",
+                    "Conv2, 32 channels",
+                    "$3,1,1$",
                     "$32\\times32\\times32$",
-                    "$9(32)(32)+32 = 9{,}248$"
+                    "$9(32)(32)+32=9{,}248$"
                   ],
                   [
-                    "Pool1",
-                    "$2\\times2$, $s{=}2$",
+                    "Max pool",
+                    "$2,2,0$",
                     "$16\\times16\\times32$",
                     "0"
                   ],
                   [
-                    "Conv3",
-                    "$3\\times3$, 64ch, $s{=}1$, $p{=}1$",
+                    "Conv3, 64 channels",
+                    "$3,1,1$",
                     "$16\\times16\\times64$",
-                    "$9(32)(64)+64 = 18{,}496$"
+                    "$9(32)(64)+64=18{,}496$"
                   ],
                   [
-                    "Conv4",
-                    "$3\\times3$, 64ch, $s{=}1$, $p{=}1$",
+                    "Conv4, 64 channels",
+                    "$3,1,1$",
                     "$16\\times16\\times64$",
-                    "$9(64)(64)+64 = 36{,}928$"
+                    "$9(64)(64)+64=36{,}928$"
                   ],
                   [
-                    "Pool2",
-                    "$2\\times2$, $s{=}2$",
+                    "Max pool",
+                    "$2,2,0$",
                     "$8\\times8\\times64$",
                     "0"
                   ],
                   [
-                    "GAP",
-                    "",
-                    "$1\\times1\\times64$",
+                    "Global average pool",
+                    "all spatial entries",
+                    "64",
                     "0"
                   ],
                   [
-                    "FC",
+                    "Dense head",
                     "$64\\to10$",
                     "10",
-                    "$640+10 = 650$"
-                  ],
-                  [
-                    "",
-                    "",
-                    "**Total**",
-                    "**66,218**"
+                    "$64(10)+10=650$"
                   ]
                 ]
               }
             },
             {
-              "p": "**Check one output size.** Conv1: $\\lfloor(32 + 2(1) - 3)/1\\rfloor + 1 = \\lfloor31\\rfloor+1 = 32$ ✓ — \"same\" padding, as expected for $k=3$, $p=1$."
+              "p": "The total is $66{,}218$. For Conv1, the output width is $\\lfloor(32+2-3)/1\\rfloor+1=32$. Try applying the same calculation to the first pool before reading on."
             },
             {
-              "p": "**Receptive field**, using $r_\\ell = r_{\\ell-1} + (k_\\ell-1)\\prod_{i<\\ell}s_i$:"
+              "p": "The receptive-field calculation tracks how far one entry can see:"
             },
             {
               "table": {
                 "head": [
-                  "After",
-                  "$k$",
-                  "$s$",
-                  "jump before",
-                  "$r$"
+                  "After layer",
+                  "Receptive-field width $r$",
+                  "Spacing $j$"
                 ],
                 "rows": [
                   [
+                    "Input",
+                    "1",
+                    "1"
+                  ],
+                  [
                     "Conv1",
                     "3",
-                    "1",
-                    "1",
-                    "$1 + 2(1) = 3$"
+                    "1"
                   ],
                   [
                     "Conv2",
-                    "3",
-                    "1",
-                    "1",
-                    "$3 + 2(1) = 5$"
+                    "5",
+                    "1"
                   ],
                   [
                     "Pool1",
-                    "2",
-                    "2",
-                    "1",
-                    "$5 + 1(1) = 6$"
+                    "6",
+                    "2"
                   ],
                   [
                     "Conv3",
-                    "3",
-                    "1",
-                    "2",
-                    "$6 + 2(2) = 10$"
+                    "10",
+                    "2"
                   ],
                   [
                     "Conv4",
-                    "3",
-                    "1",
-                    "2",
-                    "$10 + 2(2) = 14$"
+                    "14",
+                    "2"
                   ],
                   [
                     "Pool2",
-                    "2",
-                    "2",
-                    "2",
-                    "$14 + 1(2) = 16$"
+                    "16",
+                    "4"
                   ]
                 ]
               }
             },
             {
-              "p": "So each unit after Pool2 sees a $16\\times16$ region — a quarter of the $32\\times32$ image, which is adequate for CIFAR-scale objects. Notice the jump doubling at each pool: Conv3 and Conv4 each add 4 pixels rather than 2, purely because Pool1 came before them."
+              "p": "Conv3 adds four pixels to the receptive field because its three centres are now two input pixels apart. After Pool2, an interior unit has a theoretical $16\\times16$ receptive field. Global averaging then combines all 64 spatial positions in each channel, so the final classifier uses evidence from across the image."
             },
             {
-              "p": "**FLOPs.** Conv2 is the most expensive relative to its size:"
+              "p": "Conv2 uses approximately $2(32)(32)(9)(32)(32)=18{,}874{,}368$ operations. Conv4 has the same count: it has a quarter as many spatial positions, but four times as many input-output channel pairs. This explains why doubling channel width while halving resolution can keep the cost of comparable layers roughly constant."
             },
             {
-              "tex": "2(32)(32)(9)(32)(32) = 18{,}874{,}368 \\approx 18.9\\text{ MFLOPs}."
+              "p": "Replacing global averaging with a flattened 512-unit dense layer would require $4096(512)+512=2{,}097{,}664$ parameters before the final classifier. We would gain a location-dependent readout, at a much larger parameter cost."
             },
             {
-              "p": "Conv4: $2(16)(16)(9)(64)(64) = 18{,}874{,}368$ — identical, because halving each spatial dimension (÷4) and doubling both channel counts (×4) exactly cancel. That is the standard CNN design rule: **double the channels every time you halve the resolution**, which keeps per-layer cost roughly constant down the network."
+              "heading": "Check a backward pass by hand",
+              "level": 3
             },
             {
-              "p": "**Compare against a dense alternative.** Replacing GAP with flatten-plus-dense would give $8\\cdot8\\cdot64 = 4096$ inputs; a 512-unit hidden layer costs $4096(512)+512 = 2{,}097{,}664$ parameters — **32× the entire rest of the network**. That single comparison is why global average pooling replaced the dense head."
+              "p": "Take $x=[1,2,4]$ and $k=[-1,1]$. The outputs are $y=[1,2]$. If the upstream gradients are $g=[3,5]$, then"
             },
             {
-              "p": "**Two $3\\times3$ versus one $5\\times5$.** Conv1+Conv2 give a $5\\times5$ receptive field for $896 + 9{,}248 = 10{,}144$ parameters. A single $5\\times5$, 32-channel conv from 3 channels then 32 channels would be $25(3)(32)+32 = 2{,}432$ and $25(32)(32)+32 = 25{,}632$. Matching a $5\\times5$ field in one layer at the 32-channel stage costs $25{,}632$ against $9{,}248$ — 2.8× more, with one fewer nonlinearity."
+              "tex": "\\nabla_k\\mathcal{L}=[3(1)+5(2),\\;3(2)+5(4)]=[13,26]."
+            },
+            {
+              "p": "The middle input belongs to both patches. Its two contributions are $3(1)$ and $5(-1)$, giving $-2$. The full input gradient is $[-3,-2,5]$. This overlap is what `col2im` accumulates."
             }
           ]
         },
@@ -15114,13 +15051,13 @@
           "blocks": [
             {
               "olist": [
-                "Implement `im2col` and verify your `Conv2d` against `torch.nn.Conv2d` to within $10^{-6}$.",
-                "Derive and implement the max-pool backward pass, then gradient-check it.",
-                "Compute the receptive field of ResNet-18 layer by layer and compare it with the 224-pixel input.",
-                "Train the same small CNN with and without residual connections at depths 8, 20, and 56, and reproduce the degradation problem.",
-                "Visualize the first-layer filters of a trained CNN and check whether they resemble Gabor edge detectors.",
-                "Measure the accuracy contribution of each augmentation by ablating them one at a time.",
-                "Implement mixup and measure its effect on both accuracy and calibration (expected calibration error)."
+                "Apply $[-1,0,1]$ to a row containing one bright region. Predict the signs of the responses before calculating them.",
+                "Check the NumPy convolution against a direct loop for stride 1 and stride 2, then compare with PyTorch using identical weights.",
+                "Shift an input by one pixel and compare feature maps before and after stride-2 pooling. Identify the boundary where the responses stop lining up.",
+                "Compare two $3\\times3$ layers with one $5\\times5$ layer at constant channel width, then repeat when the first layer expands from 3 to 32 channels.",
+                "Gradient-check the convolution and max-pool implementations on small inputs, avoiding tied maxima in the pooling check.",
+                "Train with and without a chosen augmentation, keeping the validation procedure fixed. Explain which label-preserving variation it was intended to teach.",
+                "Compare shallow and deeper plain and residual networks. Measure training loss as well as validation accuracy; a training failure and overfitting need different explanations."
               ]
             }
           ]
@@ -35232,18 +35169,16 @@
           "title": "Overview",
           "blocks": [
             {
-              "heading": "From 2.15 RP1: Autoencoders",
-              "level": 3
+              "p": "Suppose each photograph in a dataset has thousands of pixel values, but the photographs show the same object under a few changing conditions: its angle, position, and lighting. We might hope to describe an image with far fewer numbers than its pixel count."
             },
             {
-              "p": "Labels are expensive and raw data is not, so a great deal of effort goes into learning representations from unlabelled inputs. The autoencoder is the most direct attempt: compress the input through a narrow bottleneck and reconstruct it, on the theory that anything surviving the squeeze must be the important part. The theory is only half right, and the half that fails is instructive. Reconstruction pressure alone can be satisfied by learning the identity function — through the bottleneck, if the network is clever about packing bits into a few floats. A model can therefore reconstruct perfectly while having learned nothing about the structure of the data. The fixes are what make the family interesting. Corrupt the input and the identity is no longer a solution, which forces the model to learn where the data manifold lies — and connects the objective directly to score estimation and hence to diffusion models. Penalize the average activation and units become selective detectors. Penalize the encoder's Jacobian and the code becomes invariant to everything except the manifold's tangent directions. Each constraint is a different statement about what a good code should be."
+              "p": "One way to try is to train two networks together. The first turns the image into a short code. The second receives only that code and tries to reconstruct the image. If the reconstruction is good on new examples, the code has retained information that the decoder can use."
             },
             {
-              "heading": "From 2.16 RP2: Variational Autoencoders",
-              "level": 3
+              "p": "But retained information is not necessarily the information we wanted. A code might describe lighting very accurately while making object identity hard to extract. We will use this tension to understand autoencoders: what the reconstruction objective asks for, what extra constraints change, and how to evaluate what the model actually learned."
             },
             {
-              "p": "An autoencoder gives you a code per input and nothing else. Ask it to generate a new sample and there is no procedure: the codes sit wherever training scattered them, and the space between them decodes to nothing in particular. A variational autoencoder fixes that by making the bottleneck a *distribution*. The encoder outputs a mean and a variance rather than a point, and a KL term pulls every input's posterior toward the same standard normal prior. Because the posteriors overlap, the region between two codes must decode to something sensible, and sampling from the prior becomes a legitimate way to generate. The machinery that makes this trainable is worth learning for its own sake. The objective is the ELBO — the same lower bound that justified EM in [1.20](/module/?id=clustering), now with the posterior approximated by a network because the exact one is intractable. And the reparameterization trick, which moves the randomness out of the path the gradient has to travel, is the standard technique for differentiating through a sampling step anywhere it appears."
+              "p": "Then we will ask a different question. If we want a new image, where should its code come from? A variational autoencoder adds a distribution over codes and trains the decoder with that sampling procedure in mind."
             }
           ]
         },
@@ -35253,12 +35188,10 @@
           "blocks": [
             {
               "list": [
-                "[1.17 ML5](/module/?id=clustering)",
-                "[2.4 ML7](/module/?id=dimensionality-reduction)",
-                "[2.2 MA5](/module/?id=advanced-linear-algebra-projections-svd-low-rank)",
-                "[1.18 DL1](/module/?id=neural-networks-perceptrons-mlps-activations)",
-                "[3.1 PS4](/module/?id=information-theory-core)",
-                "[2.6 CV2](/module/?id=computer-vision-classification-augmentation)"
+                "[2.4 ML7](/module/?id=dimensionality-reduction): PCA and reconstruction.",
+                "[2.2 MA5](/module/?id=advanced-linear-algebra-projections-svd-low-rank): projections and the SVD.",
+                "[1.18 DL1](/module/?id=neural-networks-perceptrons-mlps-activations): neural networks and the chain rule.",
+                "[3.1 PS4](/module/?id=information-theory-core): entropy and KL divergence."
               ]
             }
           ]
@@ -35268,211 +35201,255 @@
           "title": "Theory",
           "blocks": [
             {
-              "heading": "From 2.15 RP1: Autoencoders",
+              "heading": "1. What reconstruction teaches",
               "level": 3
             },
             {
-              "heading": "1. What makes a representation good",
+              "p": "Write the encoder as $z=f_\\phi(x)$ and decoder as $\\hat x=g_\\theta(z)$. With squared error, their training objective is"
+            },
+            {
+              "tex": "\\mathcal{L}=\\frac1n\\sum_{i=1}^n\\|x_i-g_\\theta(f_\\phi(x_i))\\|^2."
+            },
+            {
+              "p": "The target is the input itself, so this training does not require class labels. A narrow, **undercomplete** latent has fewer coordinates than the input. The networks must find a way to reconstruct from that smaller description."
+            },
+            {
+              "p": "Imagine an input containing two measurements $(t,2t)$. It has two coordinates, but only one freely varying quantity. The encoder can keep $t$ and the decoder can return $(t,2t)$. This is useful compression because the relation continues to hold for unseen values of $t$."
+            },
+            {
+              "p": "Now imagine a large network that assigns each training example a separate code and memorizes its reconstruction. It may fit the training set perfectly without learning how to handle new examples. A bottleneck limits dimension, but dimension alone does not specify the number of bits, the smoothness of the encoding, or its generalization."
+            },
+            {
+              "p": "An **overcomplete** latent has more coordinates than the input, so an identity map is especially easy to represent. Such models can still be useful when constraints such as sparsity or denoising change what counts as a good solution."
+            },
+            {
+              "p": "Evaluate according to the intended use. For compression, inspect held-out reconstruction and storage cost. For classification, freeze the encoder and fit a simple classifier using training labels, then evaluate on held-out labels. For transfer, use a task or dataset excluded from representation training. These tests can disagree because they ask different questions of the code."
+            },
+            {
+              "heading": "2. The linear autoencoder and PCA",
               "level": 3
             },
             {
-              "p": "A representation $z = f(x)$ is useful if it makes downstream tasks easy. Measurable properties:"
+              "p": "First remove the nonlinearities. Let $f(x)=W_ex$ and $g(z)=W_dz$, with a latent width $k$. Centre the data and place examples in the rows of $X$. Reconstruction becomes"
             },
             {
-              "list": [
-                "**Linearly separable** for the classes you care about — the standard test is a linear probe.",
-                "**Disentangled**: separate factors of variation live in separate coordinates.",
-                "**Smooth**: nearby $z$ decode to semantically similar $x$.",
-                "**Compact**: fewer dimensions than the input, with the discarded directions being noise.",
-                "**Transferable**: useful for tasks not seen during training."
-              ]
+              "tex": "\\hat X=XW_e^\\top W_d^\\top."
             },
             {
-              "p": "The last is the real criterion and the hardest to optimize directly, which is why the field proceeds by proxy objectives."
+              "p": "Every reconstructed example lies in the column space of $W_d$, whose dimension is at most $k$. For a fixed candidate subspace, the nearest reconstruction of each input is its orthogonal projection. We therefore need the $k$-dimensional subspace that minimizes the total squared projection error. This is precisely the reconstruction problem solved by PCA."
             },
             {
-              "heading": "2. The basic autoencoder",
+              "p": "If $X=U\\Sigma V^\\top$ and $V_k$ contains $k$ leading right singular vectors, one global optimum is"
+            },
+            {
+              "tex": "W_e=V_k^\\top,\\qquad W_d=V_k,\\qquad \\hat X=XV_kV_k^\\top."
+            },
+            {
+              "p": "The squared error is $\\sum_{j>k}\\sigma_j^2$. This describes a global optimum; it does not promise that any training run reaches it. Tied singular values can leave several equally good principal subspaces, and the training loss does not determine a linear map's action in directions absent from the data."
+            },
+            {
+              "p": "Even when the principal subspace is unique, its latent coordinates are not. Multiply the encoder by an invertible matrix $B$ and the decoder by $B^{-1}$:"
+            },
+            {
+              "tex": "W_e'=BW_e,\\qquad W_d'=W_dB^{-1},\\qquad W_d'W_e'=W_dW_e."
+            },
+            {
+              "p": "The reconstruction is unchanged. With a one-dimensional code, multiplying all codes by ten and dividing the decoder by ten already gives this ambiguity. So compare reconstructed subspaces when testing the PCA connection; do not expect the learned weights to equal the PCA axes."
+            },
+            {
+              "p": "Nonlinear encoders and decoders can describe curved sets of inputs. That extra flexibility is useful when a straight subspace is a poor fit, but also gives the model more ways to memorize. Held-out evaluation is still needed."
+            },
+            {
+              "heading": "3. Denoising changes the question",
               "level": 3
             },
             {
-              "p": "An encoder $f$ and decoder $g$ trained to reconstruct:"
+              "p": "Instead of asking the model to copy its input, corrupt the input and ask it to recover the clean target:"
             },
             {
-              "tex": "\\mathcal{L} = \\frac1n\\sum_i\\lVert x_i - g(f(x_i))\\rVert^2 ."
+              "tex": "\\mathcal{L}_{\\text{denoise}}=\\mathbb{E}_{x,\\tilde x\\mid x}\\|x-r(\\tilde x)\\|^2,\\qquad r=g_\\theta\\circ f_\\phi."
             },
             {
-              "p": "**Undercomplete** ($\\dim z < \\dim x$) forces compression. **Overcomplete** ($\\dim z > \\dim x$) requires another constraint, or the identity is trivially optimal."
+              "p": "If we erase part of a digit, returning the damaged digit no longer achieves zero error. The model has to use regularities in the training data to estimate what was missing. Different corruptions teach different recovery problems: masking asks for missing entries, while Gaussian noise asks for a clean value near the observed one."
             },
             {
-              "p": "**Nonlinear autoencoders** can learn curved manifolds that PCA cannot. But an autoencoder with enough capacity can also learn the identity *through* the bottleneck by encoding the input in the low-order bits of a few floats — a real failure mode, and a reminder that a low reconstruction error is not evidence of a good code. The only honest test is a downstream one: freeze the encoder, fit a linear probe, and measure."
+              "p": "Squared error has a helpful property: the best unrestricted prediction given $\\tilde x$ is the conditional mean $r^*(\\tilde x)=\\mathbb{E}[x\\mid\\tilde x]$. If several clean inputs could explain the same noisy input, this prediction averages them. It need not recover the particular clean sample that was corrupted."
             },
             {
-              "heading": "3. The linear case is exactly PCA",
+              "p": "For additive Gaussian noise with variance $\\tau^2I$, let $p_\\tau$ denote the density of the *noisy* inputs. Under the usual differentiability assumptions, the optimal denoiser satisfies"
+            },
+            {
+              "tex": "r^*(\\tilde x)-\\tilde x=\\tau^2\\nabla_{\\tilde x}\\log p_\\tau(\\tilde x)."
+            },
+            {
+              "p": "The reconstruction displacement points toward increasing noisy-data density. Dividing it by the noise variance gives the **score** of that density. At a finite noise level this is not generally the score of the clean distribution. The worked example below makes the difference explicit. This connection is developed by [Alain and Bengio](https://www.jmlr.org/papers/v15/alain14a.html) and helps motivate noise-based generative modelling."
+            },
+            {
+              "heading": "4. Other constraints on the code",
               "level": 3
             },
             {
-              "p": "**Theorem.** With $f(x) = W_ex$, $g(z) = W_dz$, both linear, and squared loss, the optimal $W_d W_e$ is the rank-$k$ orthogonal projection onto the top-$k$ principal subspace."
+              "p": "A **sparse autoencoder** asks that only a small portion of its units be active for a given input. One option is an activation penalty such as $\\lambda\\|z\\|_1$. For activations in $(0,1)$, another is a Bernoulli KL penalty on each unit's average activation:"
             },
             {
-              "p": "*Proof.* $W_dW_e$ has rank at most $k$, and minimizing $\\lVert X - XW_e^\\top W_d^\\top\\rVert_F^2$ over all rank-$k$ maps is exactly the Eckart–Young problem of [2.1](/module/?id=advanced-linear-algebra-projections-svd-low-rank) §3, whose solution is the truncated SVD, i.e. projection onto the top-$k$ right singular subspace of the centred $X$ — the PCA subspace. $\\blacksquare$"
+              "tex": "\\lambda\\sum_j\\left[\\rho\\log\\frac{\\rho}{\\hat\\rho_j}+(1-\\rho)\\log\\frac{1-\\rho}{1-\\hat\\rho_j}\\right]."
             },
             {
-              "p": "**Important caveat:** the autoencoder recovers the *subspace*, not the PCA *basis*. Any invertible $A$ gives $W_e' = AW_e$, $W_d' = W_dA^{-1}$ with identical loss, so the learned axes are an arbitrary rotation and scaling of the principal components. They are not ordered, not orthogonal, and not individually interpretable. That is the price of dropping the explicit orthogonality constraint — and the reason a trained autoencoder's latent dimensions should never be read as factors."
+              "p": "Here $\\hat\\rho_j$ is the average activation and $\\rho$ is the target. This formula requires probability-valued averages. Applying it directly to unrestricted latent values can produce invalid logarithms. Sparsity encourages selective use of units; it does not guarantee that each unit has a single human interpretation."
             },
             {
-              "heading": "4. Denoising autoencoders",
+              "p": "A **contractive autoencoder** penalizes the encoder's sensitivity to its input:"
+            },
+            {
+              "tex": "\\mathcal{L}_{\\text{contractive}}=\\mathcal{L}_{\\text{recon}}+\\lambda\\mathbb{E}_x\\|J_f(x)\\|_F^2."
+            },
+            {
+              "p": "For a small perturbation $\\delta$, the code changes approximately by $J_f(x)\\delta$. Reducing the Jacobian discourages large code changes from small input changes. Reconstruction pushes back, since a completely constant code cannot reconstruct varied inputs. The balance can favour useful local stability, but it does not automatically identify all meaningful directions of variation."
+            },
+            {
+              "p": "Choose the constraint by the failure you want to discourage:"
+            },
+            {
+              "table": {
+                "head": [
+                  "Constraint",
+                  "Pressure added to reconstruction"
+                ],
+                "rows": [
+                  [
+                    "Narrow latent",
+                    "Describe the input with fewer coordinates"
+                  ],
+                  [
+                    "Denoising",
+                    "Recover clean targets from a chosen corruption"
+                  ],
+                  [
+                    "Sparsity",
+                    "Use relatively few active units"
+                  ],
+                  [
+                    "Contraction",
+                    "Change the code less under small input perturbations"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "The reconstruction loss also encodes a choice. Squared error fits continuous values under a fixed-variance Gaussian likelihood. Binary cross-entropy is the negative log-likelihood for Bernoulli outputs; it is often used as a surrogate for scaled pixel values. Both can favour average predictions under uncertainty. Changing MSE to BCE alone does not guarantee sharper images."
+            },
+            {
+              "heading": "5. From reconstructing to generating",
               "level": 3
             },
             {
-              "p": "Corrupt the input, reconstruct the clean version:"
+              "p": "An ordinary autoencoder tells us how to encode a supplied example. It does not specify which latent codes should be sampled to make new examples. One could fit a separate distribution to its codes, but sampling an arbitrary standard Gaussian has no justification from reconstruction training alone."
             },
             {
-              "tex": "\\mathcal{L} = \\mathbb{E}_{\\tilde x\\sim q(\\tilde x\\mid x)}\\big\\lVert x - g(f(\\tilde x))\\big\\rVert^2 ."
+              "p": "A VAE starts with a generative model:"
             },
             {
-              "p": "The identity is no longer a solution, since it would return the noise. The model must learn the structure that lets it fill in what was removed, which means learning the data manifold: the denoising function points from a corrupted point back toward the manifold, so the model is implicitly learning $\\nabla_x\\log p(x)$ — the score. That connection is exactly what diffusion models exploit ([3.19](/module/?id=diffusion-models))."
+              "tex": "z\\sim p(z)=\\mathcal{N}(0,I),\\qquad x\\sim p_\\theta(x\\mid z)."
             },
             {
-              "p": "Corruption types: Gaussian noise, masking (dropout on the input), salt-and-pepper. **Masked autoencoders** (MAE) take this to an extreme, masking 75% of image patches, and produce excellent vision representations ([3.23](/module/?id=computer-vision-classification-augmentation))."
+              "p": "The decoder specifies a distribution over outputs given a code. To assess an observed $x$, we would like to add up the probability contributed by every possible code:"
             },
             {
-              "heading": "5. Sparse and contractive autoencoders",
+              "tex": "p_\\theta(x)=\\int p_\\theta(x\\mid z)p(z)\\,dz."
+            },
+            {
+              "p": "A nonlinear decoder usually makes this integral intractable. We introduce an encoder distribution $q_\\phi(z\\mid x)$ that proposes plausible codes for each input and gives us a tractable training objective."
+            },
+            {
+              "heading": "6. Derive the objective",
               "level": 3
             },
             {
-              "p": "**Sparse autoencoder.** Penalize the average activation:"
+              "p": "Insert $q_\\phi(z\\mid x)$ into the integral, then use Jensen's inequality for the concave logarithm:"
             },
             {
-              "tex": "\\mathcal{L} = \\lVert x-\\hat x\\rVert^2 + \\lambda\\sum_j \\text{KL}\\big(\\rho\\,\\Vert\\,\\hat\\rho_j\\big),\n\\qquad\n\\hat\\rho_j = \\frac1n\\sum_i a_j(x_i),"
+              "tex": "\\log p_\\theta(x)=\\log\\mathbb{E}_{q_\\phi}\\left[\\frac{p_\\theta(x,z)}{q_\\phi(z\\mid x)}\\right]\\ge\\mathbb{E}_{q_\\phi}\\left[\\log\\frac{p_\\theta(x,z)}{q_\\phi(z\\mid x)}\\right]."
             },
             {
-              "p": "with target sparsity $\\rho\\approx0.05$. Forces each unit to fire rarely, so units become selective feature detectors rather than distributed blurs. This is the basis of the sparse autoencoders now used for interpretability of language models, where an overcomplete sparse code is trained on a model's internal activations in the hope that its units correspond to human-legible features."
+              "p": "The right side is the **evidence lower bound**, or ELBO. Using $p_\\theta(x,z)=p_\\theta(x\\mid z)p(z)$ separates it into"
             },
             {
-              "p": "**Contractive autoencoder.** Penalize the encoder Jacobian, $\\lambda\\lVert J_f(x)\\rVert_F^2$, making $z$ insensitive to small input perturbations — invariance in every direction except those needed for reconstruction, which are precisely the manifold's tangent directions."
+              "tex": "\\operatorname{ELBO}(x)=\\mathbb{E}_{q_\\phi(z\\mid x)}[\\log p_\\theta(x\\mid z)]-\\operatorname{KL}(q_\\phi(z\\mid x)\\|p(z))."
             },
             {
-              "heading": "6. Practical notes",
+              "p": "The first term rewards codes from which the decoder assigns high probability to the input. The second charges the encoder for departing from the sampling distribution we chose at the start."
+            },
+            {
+              "p": "For example, moving an input's posterior mean far away may help distinguish that input, but increases its KL cost. Giving it an extremely narrow posterior may make decoding more precise, but is also expensive relative to a unit Gaussian prior. The model must balance those costs with the benefit to reconstruction."
+            },
+            {
+              "p": "The exact gap is"
+            },
+            {
+              "tex": "\\log p_\\theta(x)-\\operatorname{ELBO}(x)=\\operatorname{KL}(q_\\phi(z\\mid x)\\|p_\\theta(z\\mid x))."
+            },
+            {
+              "p": "It vanishes if the encoder equals the true model posterior. Unlike an exact E-step in EM, a neural encoder is a restricted approximation shared across inputs. This is called **amortized inference**: evaluating one network replaces solving a separate inference problem for every example. The original [VAE paper](https://arxiv.org/abs/1312.6114) develops this training method."
+            },
+            {
+              "p": "Prior matching encourages overlap between regions visited during encoding and regions visited during generation. It does not guarantee meaningful interpolation everywhere, or that every prior sample decodes well."
+            },
+            {
+              "heading": "7. Make sampling differentiable",
               "level": 3
             },
             {
-              "list": [
-                "**Loss choice matters.** Squared error assumes Gaussian residuals and produces blurry image reconstructions, because the conditional mean of several plausible outputs is their average. Binary cross-entropy on $[0,1]$ pixels is standard for images; a perceptual or adversarial loss produces sharper results at the cost of a harder objective.",
-                "**Tied weights** ($W_d = W_e^\\top$) halve the parameters and act as a mild regularizer; they are common in shallow autoencoders and rare in deep ones.",
-                "**Where they are actually used today:** as a compression front end for diffusion models in latent space, as anomaly detectors (high reconstruction error flags an outlier), for denoising, and — in the sparse form — for interpretability. As a general-purpose pretraining method they have been displaced by masked and contrastive objectives."
-              ]
+              "p": "A common encoder outputs $\\mu_\\phi(x)$ and $\\log\\sigma_\\phi^2(x)$ for a diagonal Gaussian. Its KL to the standard normal is"
             },
             {
-              "heading": "From 2.16 RP2: Variational Autoencoders",
+              "tex": "\\operatorname{KL}=\\frac12\\sum_j\\left(\\mu_j^2+\\sigma_j^2-\\log\\sigma_j^2-1\\right)."
+            },
+            {
+              "p": "No sampling is needed to evaluate this term. Sampling is needed for the reconstruction expectation, and its distribution depends on the encoder parameters."
+            },
+            {
+              "p": "Represent that draw as"
+            },
+            {
+              "tex": "\\varepsilon\\sim\\mathcal{N}(0,I),\\qquad z=\\mu+\\sigma\\odot\\varepsilon."
+            },
+            {
+              "p": "Hold the sampled $\\varepsilon$ fixed during backpropagation. Moving $\\mu_j$ by a small amount moves $z_j$ by that amount. Moving $\\sigma_j$ changes $z_j$ at rate $\\varepsilon_j$. We now have ordinary derivatives through an arithmetic expression, while the resulting $z$ still has the desired distribution."
+            },
+            {
+              "p": "This is the **reparameterization trick**. In code, use an operation with this gradient path, such as the explicit expression above or an appropriate distribution's `rsample`. A detached sample loses the reconstruction gradient into the encoder. Score-function estimators offer another route, including for discrete variables, but can have higher variance; the comparison depends on the problem and estimator. Discrete draws do not have the same smooth Gaussian pathwise derivative and need other estimators or relaxations."
+            },
+            {
+              "heading": "8. When the decoder ignores the code",
               "level": 3
             },
             {
-              "heading": "1. The model",
+              "p": "Suppose the decoder can explain the data without using $z$. Reconstruction then gives the encoder little incentive to convey information. The KL term still rewards matching the prior, so $q_\\phi(z\\mid x)$ may become nearly the same for every $x$. This is **posterior collapse**."
+            },
+            {
+              "p": "Inspect KL by coordinate across many inputs, variation in posterior means, and whether changing $z$ changes decoder predictions. A zero-KL coordinate for one input is not enough to establish collapse across the dataset. Mean variation is also only a diagnostic: posterior variance can depend on the input."
+            },
+            {
+              "p": "KL annealing starts with a small KL weight so reconstruction can encourage use of the latent early in training. A free-bits objective stops charging additional KL below a selected allowance. Limiting decoder capacity can make information from $z$ more useful. These interventions change incentives; none guarantees that training finds an informative solution."
+            },
+            {
+              "heading": "9. The information–reconstruction trade",
               "level": 3
             },
             {
-              "p": "A VAE is a *generative* model, not just a compressor. Assume $z\\sim p(z) = \\mathcal{N}(0,I)$ and $x\\sim p_\\theta(x\\mid z)$. We want to maximize $\\log p_\\theta(x)$, which requires the intractable $\\int p_\\theta(x\\mid z)p(z)\\,dz$ — an integral over every possible latent, with no closed form once the decoder is a network."
+              "p": "A $\\beta$-VAE minimizes negative reconstruction log-likelihood plus $\\beta$ times KL. Increasing $\\beta$ makes departures from the prior more expensive. Reconstruction may worsen as a result. Decreasing it can improve reconstruction while allowing a larger mismatch with the chosen prior."
             },
             {
-              "heading": "2. The ELBO",
-              "level": 3
+              "p": "The average KL has a precise decomposition. If $q(z)$ is the encoder distribution averaged over data, then"
             },
             {
-              "p": "Introduce an encoder $q_\\phi(z\\mid x)$ and use the ELBO decomposition of [1.20](/module/?id=clustering) §3:"
+              "tex": "\\mathbb{E}_x\\operatorname{KL}(q(z\\mid x)\\|p(z))=I_q(X;Z)+\\operatorname{KL}(q(z)\\|p(z))."
             },
             {
-              "tex": "\\log p_\\theta(x) = \\underbrace{\\mathbb{E}_{q_\\phi}\\!\\left[\\log\\frac{p_\\theta(x,z)}{q_\\phi(z\\mid x)}\\right]}_{\\text{ELBO}} + \\underbrace{\\text{KL}\\big(q_\\phi(z\\mid x)\\,\\Vert\\,p_\\theta(z\\mid x)\\big)}_{\\ge0} ."
+              "p": "It charges both information about the input and mismatch of the aggregate code distribution to the prior. Calling the KL “exactly the information in the code” misses the second term. Also, $\\beta=0$ removes this charge but does not by itself turn a stochastic encoder into a deterministic one."
             },
             {
-              "p": "Rearranging the ELBO:"
-            },
-            {
-              "tex": "\\boxed{\\;\\mathcal{L}_{\\text{ELBO}} = \\underbrace{\\mathbb{E}_{q_\\phi(z\\mid x)}\\big[\\log p_\\theta(x\\mid z)\\big]}_{\\text{reconstruction}} - \\underbrace{\\text{KL}\\big(q_\\phi(z\\mid x)\\,\\Vert\\,p(z)\\big)}_{\\text{regularizer}}\\;}"
-            },
-            {
-              "p": "So a VAE is an autoencoder whose bottleneck is a *distribution*, with a KL term pulling every posterior toward the prior. The KL is what makes the latent space continuous and samplable — without it, the encoder could scatter each input to an isolated point and the space between them would decode to nothing."
-            },
-            {
-              "p": "Note what the bound costs: maximizing the ELBO maximizes $\\log p_\\theta(x)$ *minus* the KL between the approximate and true posteriors. If the encoder family cannot represent the true posterior, that gap is permanent, and the reported ELBO underestimates the true likelihood by exactly that amount."
-            },
-            {
-              "p": "**The difference from EM.** In EM the E step sets $q$ to the exact posterior, closing the gap at every iteration. Here the exact posterior is intractable, so $q_\\phi$ is a parametric approximation trained by gradient descent alongside $\\theta$ — amortized inference, one network predicting the posterior for any input rather than an optimization per data point."
-            },
-            {
-              "heading": "3. The KL term, in closed form",
-              "level": 3
-            },
-            {
-              "p": "With $q = \\mathcal{N}(\\mu,\\operatorname{diag}(\\sigma^2))$ and $p = \\mathcal{N}(0,I)$:"
-            },
-            {
-              "tex": "\\text{KL} = \\frac12\\sum_{j=1}^{d}\\big(\\mu_j^2 + \\sigma_j^2 - \\log\\sigma_j^2 - 1\\big)."
-            },
-            {
-              "p": "It is zero exactly when $\\mu = 0$ and $\\sigma = 1$, and grows quadratically in $\\mu$. Having it in closed form is why the diagonal Gaussian is the default posterior family: no sampling is needed for the regularizer, so only the reconstruction term carries Monte Carlo noise."
-            },
-            {
-              "heading": "4. The reparameterization trick",
-              "level": 3
-            },
-            {
-              "p": "The ELBO requires $\\nabla_\\phi\\mathbb{E}_{q_\\phi}[\\cdot]$, but the expectation is over a distribution that depends on $\\phi$ — you cannot differentiate through a sampling operation. Rewrite"
-            },
-            {
-              "tex": "z = \\mu_\\phi(x) + \\sigma_\\phi(x)\\odot\\varepsilon, \\qquad \\varepsilon\\sim\\mathcal{N}(0,I),"
-            },
-            {
-              "p": "moving the randomness into a parameter-free $\\varepsilon$. Now $z$ is a deterministic differentiable function of $\\phi$ and a fixed random draw, so the gradient flows:"
-            },
-            {
-              "tex": "\\nabla_\\phi\\mathbb{E}_{\\varepsilon}[f(z)] = \\mathbb{E}_\\varepsilon\\big[\\nabla_\\phi f(\\mu_\\phi + \\sigma_\\phi\\varepsilon)\\big]."
-            },
-            {
-              "p": "The alternative, the REINFORCE score-function estimator, is unbiased but has variance orders of magnitude higher — which is why VAEs work and their score-function predecessors largely did not. Discrete latents cannot be reparameterized at all, which is why they need Gumbel-softmax relaxations or vector quantization with a straight-through estimator (VQ-VAE)."
-            },
-            {
-              "heading": "5. Posterior collapse",
-              "level": 3
-            },
-            {
-              "p": "If the decoder is powerful enough to model $x$ without $z$ (an autoregressive decoder, say), the optimizer drives $q_\\phi(z\\mid x)\\to p(z)$, zeroing the KL term and making the latent uninformative. The symptom is a KL term that falls to near zero while the reconstruction term stops improving — and a latent space in which interpolation produces no change at all."
-            },
-            {
-              "p": "Fixes:"
-            },
-            {
-              "list": [
-                "**KL annealing:** ramp $\\beta$ from 0, so the model first learns to use $z$ and only later is asked to match the prior.",
-                "**Free bits:** do not penalize KL below a floor per dimension, so no dimension is driven all the way to the prior.",
-                "**A weaker decoder**, or one whose access to $x$'s history is deliberately limited (word dropout in a text decoder)."
-              ]
-            },
-            {
-              "heading": "6. $\\beta$ and the rate–distortion view",
-              "level": 3
-            },
-            {
-              "p": "**$\\beta$-VAE** scales the KL by $\\beta$, and the two terms have a clean information-theoretic reading: the KL is a *rate* (how many nats the code carries about the input) and the reconstruction term is a *distortion*. $\\beta$ slides along the rate–distortion curve."
-            },
-            {
-              "list": [
-                "$\\beta > 1$: lower rate, more prior-like and often more disentangled latents, blurrier reconstructions.",
-                "$\\beta < 1$: higher rate, sharper reconstructions, a latent space that samples badly.",
-                "$\\beta = 0$: a plain autoencoder."
-              ]
-            },
-            {
-              "p": "Disentanglement claims for $\\beta$-VAE should be treated carefully — later work showed that unsupervised disentanglement is not identifiable without inductive biases, so the improvement depends on the dataset and the metric."
-            },
-            {
-              "heading": "7. Where VAEs sit",
-              "level": 3
-            },
-            {
-              "p": "Compared with the other generative families ([3.16](/module/?id=vae-encoder-decoder-generation)): VAEs give fast one-shot sampling, a usable encoder, and a likelihood bound, at the cost of blurry samples — the Gaussian likelihood's conditional mean averages over everything consistent with the code. GANs are sharper with no encoder or likelihood; diffusion models are sharper still with slow sampling."
-            },
-            {
-              "p": "Their most important current role is as the **latent space** of latent diffusion models: a VAE compresses images to a small grid, and the diffusion model operates there rather than in pixel space, which is what makes high-resolution image generation affordable."
+              "p": "VAEs provide an encoder, a specified sampling distribution, and a likelihood bound. Gaussian decoders can give blurry mean predictions when the code leaves image details uncertain. Other decoder likelihoods and training objectives change that behaviour. Autoencoders can also provide a compressed space for another generative model, such as a diffusion model, to learn in."
             }
           ]
         },
@@ -35481,33 +35458,13 @@
           "title": "Intuition",
           "blocks": [
             {
-              "heading": "From 2.15 RP1: Autoencoders",
-              "level": 3
+              "p": "Think of the code as instructions sent to someone who must redraw the input without seeing it. If all training images show the same shape, a position and an angle might be enough. If texture varies independently, the instructions also need to describe texture, or the decoder must guess it."
             },
             {
-              "p": "**A bottleneck is a budget.** Force everything through 32 numbers and the network must spend them on whatever matters most for reconstruction. If the data really lies near a 32-dimensional manifold, that budget buys a faithful code. If you give it 3000 numbers instead, there is no pressure at all and the cheapest solution is to copy the input — which is why an overcomplete autoencoder learns nothing without an additional constraint."
+              "p": "What gets kept depends on the scoring rule. Pixel error may reward accurately reproducing a large background even when a small symbol determines the class. A classifier trained on the code tests whether the symbol's identity remains accessible. It can disagree with reconstruction error without either measurement being wrong."
             },
             {
-              "p": "**Denoising works because the identity stops being an option.** Add noise and \"output your input\" now returns the noise, which is wrong. The only way to reconstruct the clean version is to know what clean data looks like — where the manifold is, and which direction points back toward it. That is a much more demanding thing to learn than compression, and it is the same quantity diffusion models estimate."
-            },
-            {
-              "p": "**Reconstruction error measures the wrong thing.** A model that reconstructs perfectly may have learned an elaborate identity map; a model with visible reconstruction error may have learned exactly the semantic factors you want. The loss is a training signal, not an evaluation. Judge the code by what a linear probe can do with it."
-            },
-            {
-              "heading": "From 2.16 RP2: Variational Autoencoders",
-              "level": 3
-            },
-            {
-              "p": "**A VAE's KL term is what makes the space navigable.** A plain autoencoder can scatter its codes anywhere; the region between two codes may decode to garbage, so you cannot sample or interpolate. The KL pulls every input's posterior toward the same unit Gaussian, so the codes pile up in one overlapping blob. Overlap is the point: if two inputs' posteriors overlap, the decoder must produce something sensible in between, and the space becomes continuous."
-            },
-            {
-              "p": "**Reparameterization is a change of variables so you can differentiate.** \"Sample from $\\mathcal{N}(\\mu,\\sigma^2)$\" has no derivative with respect to $\\mu$ — sampling is not a function. But \"draw $\\varepsilon$ from a fixed $\\mathcal{N}(0,1)$, then compute $\\mu+\\sigma\\varepsilon$\" is an ordinary arithmetic expression with the randomness pushed to a leaf that has no parameters. Same distribution, and now the chain rule applies."
-            },
-            {
-              "p": "**The two terms are pulling in opposite directions, and that is the design.** Reconstruction wants every input to get a distinctive, confident code — small $\\sigma$, spread-out $\\mu$. The KL wants every code to look like a draw from the prior — $\\sigma = 1$, $\\mu = 0$. The equilibrium is a latent space that is informative enough to reconstruct and smooth enough to sample. Remove either force and you get one of the two degenerate answers."
-            },
-            {
-              "p": "**Blurriness is the likelihood being honest.** Given a code that does not fully determine the image, the Gaussian decoder's optimal output is the *mean* of all images consistent with it — and the mean of several sharp images is a blurry one. That is not a failure of optimization; it is what minimizing squared error under genuine uncertainty looks like."
+              "p": "For a VAE, the instructions include uncertainty. Two similar inputs may produce overlapping distributions of codes, leaving the decoder unable to identify exactly which input supplied a particular draw. With a Gaussian output model, averaging plausible reconstructions is then a reasonable prediction. This explains both the value and the cost of sharing latent space: codes become usable under a common sampling procedure, while some details can become ambiguous."
             }
           ]
         },
@@ -35516,8 +35473,7 @@
           "title": "From-Scratch Implementation",
           "blocks": [
             {
-              "heading": "From 2.15 RP1: Autoencoders",
-              "level": 3
+              "p": "The first function constructs one optimal linear encoder-decoder pair using the SVD. It establishes a reference for a learned linear autoencoder; it is not a gradient-descent training procedure."
             },
             {
               "code": {
@@ -35527,162 +35483,92 @@
                   "",
                   "",
                   "def linear_autoencoder_closed_form(X, k):",
-                  "    \"\"\"Trained to optimum, a linear AE spans the top-k PCA subspace (Eckart-Young).",
-                  "    The learned BASIS is an arbitrary rotation of it -- unordered, non-orthogonal.\"\"\"",
-                  "    Xc = X - X.mean(0)",
-                  "    U, s, Vt = np.linalg.svd(Xc, full_matrices=False)",
-                  "    We = Vt[:k]                 # encoder: (k, d)",
-                  "    Wd = Vt[:k].T               # decoder: (d, k)",
-                  "    return We, Wd, ((Xc - Xc @ We.T @ Wd.T) ** 2).sum()",
+                  "    mean = X.mean(axis=0)",
+                  "    Xc = X - mean",
+                  "    _, _, Vt = np.linalg.svd(Xc, full_matrices=False)",
+                  "    We = Vt[:k]",
+                  "    Wd = We.T",
+                  "    recon = Xc @ We.T @ Wd.T + mean",
+                  "    return mean, We, Wd, recon",
                   "",
                   "",
-                  "def subspace_distance(A, B):",
-                  "    \"\"\"Compare subspaces, not bases: ||P_A - P_B||_F where P are the projectors.\"\"\"",
-                  "    Qa, _ = np.linalg.qr(A.T if A.shape[0] < A.shape[1] else A)",
-                  "    Qb, _ = np.linalg.qr(B.T if B.shape[0] < B.shape[1] else B)",
-                  "    return np.linalg.norm(Qa @ Qa.T - Qb @ Qb.T)",
-                  "",
-                  "",
-                  "def add_noise(X, kind=\"gaussian\", level=0.3, rng=None):",
-                  "    rng = rng or np.random.default_rng(0)",
-                  "    if kind == \"gaussian\":",
-                  "        return X + level * rng.standard_normal(X.shape)",
-                  "    if kind == \"mask\":",
-                  "        return X * (rng.random(X.shape) > level)      # input dropout",
-                  "    if kind == \"saltpepper\":",
-                  "        m = rng.random(X.shape)",
-                  "        Xc = X.copy()",
-                  "        Xc[m < level / 2] = 0.0",
-                  "        Xc[m > 1 - level / 2] = 1.0",
-                  "        return Xc",
-                  "    raise ValueError(kind)",
+                  "def linear_probe_r2(Z_train, y_train, Z_test, y_test):",
+                  "    # Fit on training labels; score on a separate set.",
+                  "    train = np.column_stack([Z_train, np.ones(len(Z_train))])",
+                  "    test = np.column_stack([Z_test, np.ones(len(Z_test))])",
+                  "    w = np.linalg.lstsq(train, y_train, rcond=None)[0]",
+                  "    residual = np.sum((y_test - test @ w) ** 2)",
+                  "    total = np.sum((y_test - y_test.mean()) ** 2)",
+                  "    return 1 - residual / total if total > 0 else np.nan",
                   "",
                   "",
                   "class DenoisingAE:",
-                  "    \"\"\"Corrupt the input, reconstruct the CLEAN target. The identity is no longer",
-                  "    optimal, so the model must learn where the data manifold is.\"\"\"",
-                  "",
-                  "    def __init__(self, d_in, d_hid, seed=0):",
+                  "    def __init__(self, d_in, d_hidden, seed=0):",
                   "        rng = np.random.default_rng(seed)",
-                  "        s = np.sqrt(2.0 / d_in)",
-                  "        self.W1 = rng.normal(0, s, (d_in, d_hid)); self.b1 = np.zeros(d_hid)",
-                  "        self.W2 = rng.normal(0, s, (d_hid, d_in)); self.b2 = np.zeros(d_in)",
+                  "        self.W1 = rng.normal(0, np.sqrt(2 / d_in), (d_in, d_hidden))",
+                  "        self.b1 = np.zeros(d_hidden)",
+                  "        self.W2 = rng.normal(0, np.sqrt(2 / d_hidden), (d_hidden, d_in))",
+                  "        self.b2 = np.zeros(d_in)",
                   "",
-                  "    def forward(self, X):",
-                  "        self.H = np.maximum(0.0, X @ self.W1 + self.b1)",
-                  "        return self.H @ self.W2 + self.b2",
+                  "    def forward(self, x):",
+                  "        h = np.maximum(x @ self.W1 + self.b1, 0)",
+                  "        return h @ self.W2 + self.b2",
                   "",
-                  "    def step(self, X_noisy, X_clean, lr=1e-3):",
-                  "        n = X_clean.shape[0]",
-                  "        R = self.forward(X_noisy)",
-                  "        d = 2.0 * (R - X_clean) / n                    # target is the CLEAN input",
-                  "        gW2 = self.H.T @ d",
-                  "        gb2 = d.sum(0)",
-                  "        dh = (d @ self.W2.T) * (self.H > 0)",
-                  "        gW1 = X_noisy.T @ dh",
-                  "        gb1 = dh.sum(0)",
-                  "        for p, g in ((self.W1, gW1), (self.b1, gb1), (self.W2, gW2), (self.b2, gb2)):",
-                  "            p -= lr * g",
-                  "        return float(((R - X_clean) ** 2).mean())",
+                  "    def step(self, noisy, clean, lr=1e-3):",
+                  "        h = np.maximum(noisy @ self.W1 + self.b1, 0)",
+                  "        recon = h @ self.W2 + self.b2",
+                  "        loss = np.mean(np.sum((recon - clean) ** 2, axis=1))",
+                  "        dr = 2 * (recon - clean) / len(clean)",
+                  "        dW2, db2 = h.T @ dr, dr.sum(axis=0)",
+                  "        dh = (dr @ self.W2.T) * (h > 0)",
+                  "        dW1, db1 = noisy.T @ dh, dh.sum(axis=0)",
+                  "        # Compute all gradients before changing either weight matrix.",
+                  "        self.W1 -= lr * dW1",
+                  "        self.b1 -= lr * db1",
+                  "        self.W2 -= lr * dW2",
+                  "        self.b2 -= lr * db2",
+                  "        return float(loss)",
                   "",
                   "",
                   "def kl_sparsity(rho, rho_hat, eps=1e-8):",
-                  "    \"\"\"Bernoulli KL, summed over units: forces each to fire on ~rho of inputs,",
-                  "    so units become selective detectors rather than distributed blurs.\"\"\"",
-                  "    rho_hat = np.clip(rho_hat, eps, 1 - eps)",
-                  "    return float((rho * np.log(rho / rho_hat) +",
-                  "                  (1 - rho) * np.log((1 - rho) / (1 - rho_hat))).sum())",
+                  "    if not 0 < rho < 1 or np.any((rho_hat < 0) | (rho_hat > 1)):",
+                  "        raise ValueError('Sparsity targets and averages must be probabilities.')",
+                  "    q = np.clip(rho_hat, eps, 1 - eps)",
+                  "    return np.sum(rho * np.log(rho / q)",
+                  "                  + (1 - rho) * np.log((1 - rho) / (1 - q)))",
                   "",
                   "",
-                  "def contractive_penalty(H, W1):",
-                  "    \"\"\"||J_f||_F^2 for a ReLU encoder: the Jacobian row for unit j is W1[:, j]",
-                  "    when the unit is active and zero otherwise.\"\"\"",
-                  "    active = (H > 0).astype(float)",
-                  "    return float((active @ (W1 ** 2).sum(0)).mean())",
-                  "",
-                  "",
-                  "def linear_probe_score(Z, y):",
-                  "    \"\"\"The only honest evaluation of a code: can a LINEAR model use it?\"\"\"",
-                  "    Z1 = np.hstack([Z, np.ones((Z.shape[0], 1))])",
-                  "    w = np.linalg.lstsq(Z1, y, rcond=None)[0]",
-                  "    pred = Z1 @ w",
-                  "    return float(1 - ((y - pred) ** 2).sum() / ((y - y.mean()) ** 2).sum())"
-                ]
-              }
-            },
-            {
-              "heading": "From 2.16 RP2: Variational Autoencoders",
-              "level": 3
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
+                  "def contractive_penalty_relu(x, W, b):",
+                  "    active = (x @ W + b > 0)",
+                  "    # Each active output's Jacobian row is the corresponding column of W.",
+                  "    return np.mean(active @ np.sum(W ** 2, axis=0))",
                   "",
                   "",
                   "def reparameterize(mu, logvar, rng):",
-                  "    \"\"\"z = mu + sigma * eps with eps ~ N(0, I). The randomness now sits in a",
-                  "    parameter-free leaf, so d z / d mu = 1 and the gradient flows -- which is",
-                  "    impossible if you 'sample from N(mu, sigma^2)' directly.\"\"\"",
-                  "    std = np.exp(0.5 * logvar)",
                   "    eps = rng.standard_normal(mu.shape)",
-                  "    return mu + std * eps, eps",
+                  "    return mu + np.exp(0.5 * logvar) * eps",
                   "",
                   "",
-                  "def kl_gaussian(mu, logvar):",
-                  "    \"\"\"KL(N(mu, sigma^2) || N(0, I)), closed form. Zero iff mu = 0, sigma = 1.\"\"\"",
-                  "    return 0.5 * np.sum(mu ** 2 + np.exp(logvar) - logvar - 1.0, axis=-1)",
+                  "def kl_per_dimension(mu, logvar):",
+                  "    return 0.5 * (mu ** 2 + np.exp(logvar) - logvar - 1)",
                   "",
                   "",
-                  "def elbo(x, x_recon, mu, logvar, beta=1.0):",
-                  "    recon = -np.sum((x - x_recon) ** 2, axis=-1)       # Gaussian log-likelihood, up to const",
-                  "    return float(np.mean(recon - beta * kl_gaussian(mu, logvar)))",
+                  "def gaussian_vae_loss(x, mean_x, mu, logvar, beta=1.0):",
+                  "    # Unit-variance Gaussian decoder, omitting its constant log-normalizer.",
+                  "    recon = 0.5 * np.sum((x - mean_x) ** 2, axis=-1)",
+                  "    kl = np.sum(kl_per_dimension(mu, logvar), axis=-1)",
+                  "    return np.mean(recon + beta * kl)",
                   "",
                   "",
-                  "def kl_anneal(step, warmup=10000, beta_max=1.0):",
-                  "    \"\"\"Ramp beta from 0 to avoid posterior collapse: early on, let the model use",
-                  "    the latent freely; only later require it to match the prior.\"\"\"",
-                  "    return beta_max * min(1.0, step / warmup)",
-                  "",
-                  "",
-                  "def free_bits(mu, logvar, floor=0.05):",
-                  "    \"\"\"Do not penalize KL below a per-dimension floor, so no dimension is",
-                  "    driven all the way to the prior and rendered useless.\"\"\"",
-                  "    per_dim = 0.5 * (mu ** 2 + np.exp(logvar) - logvar - 1.0)",
-                  "    return np.sum(np.maximum(per_dim, floor), axis=-1)",
-                  "",
-                  "",
-                  "def active_units(mu_batch, threshold=1e-2):",
-                  "    \"\"\"A collapsed dimension has near-zero variance of mu ACROSS inputs: the",
-                  "    encoder outputs the same value regardless of x. The standard diagnostic.\"\"\"",
-                  "    return int((mu_batch.var(axis=0) > threshold).sum())",
-                  "",
-                  "",
-                  "def score_function_estimator(f_vals, log_probs):",
-                  "    \"\"\"REINFORCE: unbiased, works for discrete z, and has variance orders of",
-                  "    magnitude larger -- which is why reparameterization is used where possible.\"\"\"",
-                  "    return float(np.mean(f_vals * log_probs))",
-                  "",
-                  "",
-                  "def importance_weighted_bound(x, decoder, mu, logvar, k, rng):",
-                  "    \"\"\"IWAE: k samples give a TIGHTER bound than the ELBO, and the bound",
-                  "    converges to log p(x) as k -> infinity.\"\"\"",
-                  "    logws = []",
-                  "    for _ in range(k):",
-                  "        z, _ = reparameterize(mu, logvar, rng)",
-                  "        log_px_z = -np.sum((x - decoder(z)) ** 2, axis=-1)",
-                  "        log_pz = -0.5 * np.sum(z ** 2, axis=-1)",
-                  "        log_qz = -0.5 * np.sum((z - mu) ** 2 / np.exp(logvar) + logvar, axis=-1)",
-                  "        logws.append(log_px_z + log_pz - log_qz)",
-                  "    logws = np.stack(logws)",
-                  "    m = logws.max(0)",
-                  "    return float(np.mean(m + np.log(np.exp(logws - m).mean(0))))"
+                  "def free_bits_penalty(mu, logvar, allowance=0.05):",
+                  "    # Here the allowance is applied to each coordinate's batch-average KL.",
+                  "    mean_kl = kl_per_dimension(mu, logvar).mean(axis=0)",
+                  "    return np.maximum(mean_kl, allowance).sum()"
                 ]
               }
             },
             {
-              "p": "`active_units` is the diagnostic to reach for first when a VAE's samples look like the dataset mean: it counts how many latent dimensions actually vary with the input, and a collapsed model reports a number close to zero."
+              "p": "Add Gaussian noise with `noisy = clean + tau * rng.standard_normal(clean.shape)` before each denoising step. The target stays clean. The contractive function is specific to a single ReLU encoder layer; the VAE functions calculate the sampling and loss pieces, leaving automatic differentiation to the next implementation."
             }
           ]
         },
@@ -35691,87 +35577,61 @@
           "title": "Library Usage",
           "blocks": [
             {
-              "heading": "From 2.15 RP1: Autoencoders",
-              "level": 3
+              "p": "This self-contained PyTorch example uses continuous inputs and a unit-variance Gaussian decoder. Both loss terms sum over coordinates and average over examples, so changing batch size does not change their relative weight."
             },
             {
               "code": {
                 "language": "python",
                 "lines": [
-                  "import torch, torch.nn as nn",
+                  "import torch",
+                  "from torch import nn",
                   "",
-                  "# A plain undercomplete autoencoder.",
-                  "encoder = nn.Sequential(nn.Linear(784, 256), nn.ReLU(), nn.Linear(256, 32))",
-                  "decoder = nn.Sequential(nn.Linear(32, 256), nn.ReLU(), nn.Linear(256, 784), nn.Sigmoid())",
-                  "",
-                  "# Denoising: corrupt the INPUT, keep the target clean.",
-                  "noisy = x + 0.3 * torch.randn_like(x)",
-                  "loss = nn.functional.binary_cross_entropy(decoder(encoder(noisy)), x)",
-                  "",
-                  "# Sparse: penalize the mean activation of each hidden unit.",
-                  "h = encoder(x)",
-                  "rho_hat = h.abs().mean(0)",
-                  "sparse_pen = (rho * torch.log(rho / rho_hat) +",
-                  "              (1 - rho) * torch.log((1 - rho) / (1 - rho_hat))).sum()",
-                  "",
-                  "# Contractive: the encoder Jacobian, via autograd.",
-                  "x.requires_grad_(True)",
-                  "h = encoder(x)",
-                  "J = torch.autograd.grad(h.sum(), x, create_graph=True)[0]",
-                  "loss = recon + lam * (J ** 2).sum()",
-                  "",
-                  "# Anomaly detection: high reconstruction error flags an outlier.",
-                  "scores = ((decoder(encoder(x)) - x) ** 2).mean(dim=1)"
-                ]
-              }
-            },
-            {
-              "p": "Use `BCELoss` (or `BCEWithLogitsLoss` without the final sigmoid) for pixels in $[0,1]$ and MSE for unbounded targets — mixing them up produces reconstructions that are systematically too grey, since the two losses have different optima under uncertainty."
-            },
-            {
-              "heading": "From 2.16 RP2: Variational Autoencoders",
-              "level": 3
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import torch, torch.nn as nn",
                   "",
                   "class VAE(nn.Module):",
-                  "    def __init__(self, d_in=784, d_hid=400, d_z=20):",
+                  "    def __init__(self, d_in=8, d_hidden=32, d_z=2):",
                   "        super().__init__()",
-                  "        self.enc = nn.Sequential(nn.Linear(d_in, d_hid), nn.ReLU())",
-                  "        self.mu = nn.Linear(d_hid, d_z)",
-                  "        self.logvar = nn.Linear(d_hid, d_z)          # predict LOG variance",
-                  "        self.dec = nn.Sequential(nn.Linear(d_z, d_hid), nn.ReLU(),",
-                  "                                 nn.Linear(d_hid, d_in))",
+                  "        self.features = nn.Sequential(nn.Linear(d_in, d_hidden), nn.ReLU())",
+                  "        self.mu = nn.Linear(d_hidden, d_z)",
+                  "        self.logvar = nn.Linear(d_hidden, d_z)",
+                  "        self.decoder = nn.Sequential(nn.Linear(d_z, d_hidden), nn.ReLU(),",
+                  "                                     nn.Linear(d_hidden, d_in))",
+                  "        self.d_z = d_z",
                   "",
                   "    def forward(self, x):",
-                  "        h = self.enc(x)",
+                  "        h = self.features(x)",
                   "        mu, logvar = self.mu(h), self.logvar(h)",
-                  "        std = torch.exp(0.5 * logvar)",
-                  "        z = mu + std * torch.randn_like(std)         # NOT torch.normal(mu, std)",
-                  "        return self.dec(z), mu, logvar",
+                  "        z = mu + torch.exp(0.5 * logvar) * torch.randn_like(mu)",
+                  "        return self.decoder(z), mu, logvar",
                   "",
                   "",
-                  "def vae_loss(x, logits, mu, logvar, beta=1.0):",
-                  "    recon = nn.functional.binary_cross_entropy_with_logits(logits, x, reduction=\"sum\")",
-                  "    kld = -0.5 * torch.sum(1 + logvar - mu.pow(2) - logvar.exp())",
-                  "    return recon + beta * kld",
+                  "torch.manual_seed(0)",
+                  "model = VAE()",
+                  "optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)",
+                  "x = torch.randn(16, 8)  # Synthetic batch for checking the training step.",
+                  "mean_x, mu, logvar = model(x)",
+                  "recon = 0.5 * (x - mean_x).square().sum(dim=1).mean()",
+                  "kl = 0.5 * (mu.square() + logvar.exp() - logvar - 1).sum(dim=1).mean()",
+                  "loss = recon + kl",
+                  "optimizer.zero_grad()",
+                  "loss.backward()",
+                  "optimizer.step()",
                   "",
-                  "",
-                  "# KL annealing: let reconstruction dominate first, or the latent collapses.",
-                  "beta = min(1.0, step / warmup_steps)",
-                  "",
-                  "# Generation: sample the prior and decode.",
+                  "model.eval()",
                   "with torch.no_grad():",
-                  "    samples = model.dec(torch.randn(64, d_z)).sigmoid()"
+                  "    z = torch.randn(4, model.d_z)",
+                  "    generated_means = model.decoder(z)",
+                  "    generated_samples = generated_means + torch.randn_like(generated_means)"
                 ]
               }
             },
             {
-              "p": "Two traps. Predict `logvar` rather than `var` or `std`: the log is unconstrained so a plain linear layer works, and it keeps the KL numerically stable. And write the sample as `mu + std * randn_like(std)` rather than `torch.normal(mu, std)` — the second is not differentiable with respect to `mu` and `std`, which is the whole point of the reparameterization trick and a silent failure if you get it wrong."
+              "p": "The decoder output is a Gaussian mean. Adding unit Gaussian noise samples the observation model assumed by this loss. For images you would choose and justify an observation model suited to the task; displaying its mean is different from sampling it."
+            },
+            {
+              "p": "Predicting log variance keeps the encoder output unconstrained while making the variance positive after exponentiation. Very large log variances can still overflow, so inspect their range if training becomes nonfinite."
+            },
+            {
+              "p": "For a plain sparse encoder, an L1 penalty such as `h.abs().sum(dim=1).mean()` works on unrestricted activations. For a contractive encoder, calculate the full Jacobian or a justified estimator of its squared norm. `autograd.grad(h.sum(), x)` only gives the sum of Jacobian rows; squaring that result is generally a different penalty."
             }
           ]
         },
@@ -35780,143 +35640,86 @@
           "title": "Worked Example",
           "blocks": [
             {
-              "heading": "From 2.15 RP1: Autoencoders",
+              "heading": "1. Compression without mysterious coordinates",
               "level": 3
             },
             {
-              "p": "**Part A — the linear autoencoder recovers PCA.** Take the four points of [2.5](/module/?id=dimensionality-reduction): $(2,1),(3,3),(4,3),(5,5)$, and $k=1$."
+              "p": "Take centred points $(2,1),(-2,-1),(2,-1),(-2,1)$. Their covariance using divisor $n$ is $\\operatorname{diag}(4,1)$. With one latent coordinate, PCA retains the horizontal direction."
             },
             {
-              "p": "PCA gave the top direction $w_1 = (0.6154, 0.7882)$ with $\\lambda_1 = 4.2282$ and a reconstruction error of $0.3153$."
+              "p": "Use $z=x_1$ and decode as $(z,0)$. Each point loses a vertical coordinate of magnitude 1, so the total squared reconstruction error is 4. Encoding $z=10x_1$ and decoding $(z/10,0)$ gives exactly the same answer. The code's scale changed while its retained information did not."
             },
             {
-              "p": "A linear autoencoder $W_e\\in\\mathbb{R}^{1\\times2}$, $W_d\\in\\mathbb{R}^{2\\times1}$ minimizes $\\lVert X_c - X_cW_e^\\top W_d^\\top\\rVert_F^2$, which by Eckart–Young is minimized when $W_d W_e$ is the projector onto $\\operatorname{span}(w_1)$. So the optimal error is also $0.3153$ ✓."
+              "p": "If a downstream label were the sign of $x_2$, this optimal rank-1 reconstruction would discard it. The example shows why reconstruction and classification can favour different representations."
             },
             {
-              "p": "**Part B — but the parameters are not unique.** Any $(W_e, W_d) = (\\alpha w_1^\\top,\\ \\frac{1}{\\alpha}w_1)$ gives the same projector for any $\\alpha\\ne0$:"
-            },
-            {
-              "tex": "W_dW_e = \\frac{1}{\\alpha}w_1\\cdot\\alpha w_1^\\top = w_1w_1^\\top ."
-            },
-            {
-              "p": "At $\\alpha = 1$ the code for the first point is $-2.4995$; at $\\alpha = 10$ it is $-24.995$. Identical reconstructions, latent scale differing by 10×. With $k=2$ the ambiguity is a full invertible $2\\times2$ matrix, so the learned axes need not be orthogonal or ordered at all. **The subspace is determined; the basis is not.**"
-            },
-            {
-              "p": "**Part C — the identity, learned through a bottleneck.** Take 8-dimensional inputs whose entries are integers in $[0, 255]$, and a bottleneck of width 1. A sufficiently precise encoder can map $x$ to the single number $\\sum_j x_j 256^{j}$, and the decoder can extract the digits back out. Reconstruction error is zero and the code has learned nothing: the latent has no smoothness, no linear structure, and interpolating between two codes decodes to noise."
-            },
-            {
-              "p": "Real networks do not do this exactly, but they do it approximately — which is why a low reconstruction error with a small bottleneck is not by itself evidence of a good representation, and why the linear-probe test exists."
-            },
-            {
-              "p": "**Part D — denoising, and the score.** Take one-dimensional data concentrated at $x = 0$ with density $p(x) \\propto e^{-x^2/2}$, and corrupt with $\\tilde x = x + \\sigma\\varepsilon$, $\\sigma = 0.5$. Tweedie's formula says the optimal denoiser is"
-            },
-            {
-              "tex": "\\mathbb{E}[x\\mid \\tilde x] = \\tilde x + \\sigma^2\\,\\nabla_{\\tilde x}\\log p(\\tilde x)."
-            },
-            {
-              "p": "Here the noisy density is $\\mathcal{N}(0, 1 + \\sigma^2) = \\mathcal{N}(0, 1.25)$, whose score is $-\\tilde x/1.25$. So the optimal denoiser is"
-            },
-            {
-              "tex": "\\hat x = \\tilde x - 0.25\\frac{\\tilde x}{1.25} = 0.8\\,\\tilde x ."
-            },
-            {
-              "p": "At $\\tilde x = 2$ the denoiser returns $1.6$ — it has moved the point toward the origin, which is where the data actually lives. A trained denoising autoencoder learns exactly this shrinkage, and reading it backwards gives the score: $\\nabla\\log p(\\tilde x) = (\\hat x - \\tilde x)/\\sigma^2 = -0.4\\tilde x/0.25 \\cdot 0.25 = -1.6$ at $\\tilde x = 2$, matching $-2/1.25$ ✓."
-            },
-            {
-              "p": "**Part E — sparsity, in numbers.** A hidden layer of 100 units with target sparsity $\\rho = 0.05$. Suppose a unit fires with average activation $\\hat\\rho_j = 0.5$ — it is on half the time, so it carries almost no selectivity. Its penalty is"
-            },
-            {
-              "tex": "0.05\\log\\frac{0.05}{0.5} + 0.95\\log\\frac{0.95}{0.5} = 0.05(-2.303) + 0.95(0.642) = -0.115 + 0.610 = 0.495 \\text{ nats}."
-            },
-            {
-              "p": "A unit at $\\hat\\rho_j = 0.05$ contributes exactly 0. Summed over 100 units, a fully dense layer costs about 50 nats against the reconstruction term — enough to force real sparsity if $\\lambda$ is set so that the two terms are comparable, which is the whole tuning problem for this method."
-            },
-            {
-              "heading": "From 2.16 RP2: Variational Autoencoders",
+              "heading": "2. Calculate a denoiser",
               "level": 3
             },
             {
-              "p": "**Part A — the KL, numerically.** A 3-dimensional latent with $\\mu = (0.5, -1.0, 0.0)$ and $\\sigma = (0.8, 1.2, 1.0)$, so $\\log\\sigma^2 = (-0.4463,\\ 0.3646,\\ 0)$."
+              "p": "Let $x\\sim\\mathcal{N}(0,1)$ and observe $\\tilde x=x+0.5\\varepsilon$, with independent standard normal $\\varepsilon$. The noisy density is $p_\\tau=\\mathcal{N}(0,1.25)$, so"
             },
             {
-              "tex": "\\text{KL} = \\tfrac12\\sum_j\\big(\\mu_j^2+\\sigma_j^2-\\log\\sigma_j^2-1\\big)."
+              "tex": "\\nabla\\log p_\\tau(\\tilde x)=-\\frac{\\tilde x}{1.25},\\qquad r^*(\\tilde x)=\\tilde x-0.25\\frac{\\tilde x}{1.25}=0.8\\tilde x."
+            },
+            {
+              "p": "At an observation of 2, the prediction is 1.6. The denoiser shrinks toward the centre because some of the observed displacement is likely to be noise. Reading the score back from this displacement gives $(1.6-2)/0.25=-1.6$, agreeing with $-2/1.25$."
+            },
+            {
+              "heading": "3. Calculate a VAE's KL",
+              "level": 3
+            },
+            {
+              "p": "Let $\\mu=(0.5,-1,0)$ and $\\sigma=(0.8,1.2,1)$. Each coordinate contributes half of the expression in the middle column:"
             },
             {
               "table": {
                 "head": [
-                  "$j$",
-                  "$\\mu_j^2$",
-                  "$\\sigma_j^2$",
-                  "$-\\log\\sigma_j^2$",
-                  "$-1$",
-                  "sum"
+                  "Coordinate",
+                  "$\\mu_j^2+\\sigma_j^2-\\log\\sigma_j^2-1$",
+                  "KL contribution"
                 ],
                 "rows": [
                   [
                     "1",
-                    "0.25",
-                    "0.64",
-                    "0.4463",
-                    "−1",
-                    "0.3363"
+                    "$0.25+0.64-\\log(0.64)-1$",
+                    "$0.16814$"
                   ],
                   [
                     "2",
-                    "1.00",
-                    "1.44",
-                    "−0.3646",
-                    "−1",
-                    "1.0754"
+                    "$1+1.44-\\log(1.44)-1$",
+                    "$0.53768$"
                   ],
                   [
                     "3",
-                    "0.00",
-                    "1.00",
-                    "0.0000",
-                    "−1",
-                    "0.0000"
+                    "$0+1-\\log(1)-1$",
+                    "$0$"
                   ]
                 ]
               }
             },
             {
-              "tex": "\\text{KL} = \\tfrac12(0.3363+1.0754+0) = \\tfrac12(1.4117) = 0.7058 \\text{ nats}."
+              "p": "The total is approximately $0.70582$ nats. Coordinate 3 matches the prior for this example. To decide whether it is unused throughout the dataset, repeat the measurement across inputs and inspect the decoder's response."
             },
             {
-              "p": "Dimension 3 contributes exactly zero, as it must: $\\mu=0$, $\\sigma=1$ *is* the prior. Dimension 2 contributes most, driven by $\\mu^2 = 1$ — the KL punishes a displaced mean quadratically, which is the force that keeps the posteriors overlapping."
+              "heading": "4. Follow one sampled gradient",
+              "level": 3
             },
             {
-              "p": "**Part B — dimension 3 is collapsed.** A dimension whose KL is zero for *every* input is carrying no information: the encoder outputs the prior regardless of $x$, so the decoder learns to ignore that coordinate. On a healthy VAE with 20 latent dimensions it is common to find only 10–12 active, and counting them (the variance of $\\mu$ across a batch) is the standard health check."
+              "p": "Take $\\mu=2$, $\\log\\sigma^2=0$, and $\\varepsilon=0.3$. Then $z=2.3$. Suppose the reconstruction loss has derivative $\\partial\\mathcal{L}_{\\text{recon}}/\\partial z=0.7$. The chain rule gives"
             },
             {
-              "p": "**Part C — the reparameterized gradient, by hand.** Take a one-dimensional latent, $\\mu = 2$, $\\log\\sigma^2 = 0$ so $\\sigma = 1$, and a draw $\\varepsilon = 0.3$, giving $z = 2.3$. Suppose the decoder's reconstruction loss has gradient $\\partial\\mathcal{L}/\\partial z = 0.7$."
+              "tex": "\\frac{\\partial\\mathcal{L}_{\\text{recon}}}{\\partial\\mu}=0.7,\\qquad \\frac{\\partial\\mathcal{L}_{\\text{recon}}}{\\partial\\log\\sigma^2}=0.7\\left(\\frac12\\sigma\\varepsilon\\right)=0.105."
             },
             {
-              "p": "Then"
+              "p": "The KL derivative with respect to $\\mu$ is $\\mu=2$. At $\\beta=1$, the total mean gradient is $2.7$, so gradient descent reduces $\\mu$. In this particular draw both terms push in the same direction; reconstruction and KL do not have to oppose one another at every step."
             },
             {
-              "tex": "\\frac{\\partial\\mathcal{L}}{\\partial\\mu} = 0.7\\cdot\\frac{\\partial z}{\\partial\\mu} = 0.7(1) = 0.7,\n\\qquad\n\\frac{\\partial\\mathcal{L}}{\\partial\\sigma} = 0.7\\cdot\\varepsilon = 0.21 ."
+              "heading": "5. What changing beta actually tells us",
+              "level": 3
             },
             {
-              "p": "Both are ordinary chain-rule products, because $z = \\mu + \\sigma\\varepsilon$ is ordinary arithmetic. Had the code called a sampler, `z` would be a constant as far as autograd is concerned and both gradients would be zero — the model would train the decoder and never the encoder, which is a failure mode that produces a slowly improving loss and completely uninformative latents."
-            },
-            {
-              "p": "**Part D — the KL gradient pushes back.** At the same point, the KL term contributes"
-            },
-            {
-              "tex": "\\frac{\\partial}{\\partial\\mu}\\Big[\\tfrac12(\\mu^2+\\sigma^2-\\log\\sigma^2-1)\\Big] = \\mu = 2 ."
-            },
-            {
-              "p": "So the reconstruction term pulls $\\mu$ one way with force 0.7 and the prior pulls it back toward zero with force 2. At this point the KL is winning, and the encoder will move $\\mu$ toward the origin unless reconstruction gets more insistent. The equilibrium is where the two forces balance, which is the trade the ELBO encodes."
-            },
-            {
-              "p": "**Part E — posterior collapse in miniature.** Suppose the decoder learns to ignore $z$. The reconstruction term becomes constant in $\\phi$, so the only $\\phi$-dependent term is $-\\text{KL}$, and the optimizer maximizes it by driving KL to 0 — that is, $\\mu\\to0$ and $\\sigma\\to1$ for every input. The encoder now outputs the prior regardless of $x$, so $z$ carries **zero** information and the model is a plain decoder-only generative model with a useless latent."
-            },
-            {
-              "p": "With KL annealing ($\\beta = 0$ for the first 10,000 steps) the reconstruction term is the only pressure early, so the model first learns to *use* $z$, and by the time $\\beta$ reaches 1 the reconstruction gradient is strong enough to resist collapse. With free bits at a floor of 0.05 nats per dimension, the KL gradient simply switches off for any dimension already below the floor, so a dimension carrying a little information is never pushed to carry none."
-            },
-            {
-              "p": "**Part F — what $\\beta$ does to the numbers.** Take a model at equilibrium with reconstruction $-100$ nats and KL $30$ nats, so the ELBO is $-130$. Double $\\beta$ to 2 and the optimizer re-equilibrates: typically the KL falls to around 18 and reconstruction worsens to about $-115$. The latent now carries 18 nats instead of 30 — a genuinely lower-rate code, more prior-like and easier to sample from, at a visible cost in reconstruction sharpness. That trade is the rate–distortion curve, traced by $\\beta$."
+              "p": "For a fixed set of model parameters, suppose the negative reconstruction log-likelihood is 100 and KL is 30 per example. The weighted loss is 130 at $\\beta=1$ and 160 at $\\beta=2$. This arithmetic says how the same model is scored. It does not predict the new reconstruction or KL after retraining; those require an experiment."
             }
           ]
         },
@@ -35925,30 +35728,14 @@
           "title": "Further Practice",
           "blocks": [
             {
-              "heading": "From 2.15 RP1: Autoencoders",
-              "level": 3
-            },
-            {
               "olist": [
-                "Train a linear autoencoder by gradient descent and confirm it converges to the PCA *subspace* (compare projectors, not weights).",
-                "Compare plain, denoising, and sparse autoencoders on the same data by linear-probe accuracy, not reconstruction error.",
-                "Build an overcomplete autoencoder with no regularization and confirm it learns the identity; then add a sparsity penalty and watch features appear.",
-                "Verify Tweedie's formula numerically: train a denoiser at a fixed $\\sigma$ and compare $(\\hat x - \\tilde x)/\\sigma^2$ against the analytic score of the noisy density.",
-                "Use reconstruction error as an anomaly score on a dataset with known outliers and plot the ROC curve."
-              ]
-            },
-            {
-              "heading": "From 2.16 RP2: Variational Autoencoders",
-              "level": 3
-            },
-            {
-              "olist": [
-                "Implement a VAE on MNIST and interpolate between two latents; then remove the KL term and interpolate again.",
-                "Reproduce posterior collapse deliberately with a strong autoregressive decoder, then fix it with free bits.",
-                "Count active units as a function of latent width and $\\beta$, and plot the surface.",
-                "Compare `mu + std * randn_like(std)` against `torch.normal(mu, std)` by checking whether the encoder's gradients are non-zero.",
-                "Implement the IWAE bound with $k = 1, 5, 50$ and confirm it increases monotonically toward the true log-likelihood.",
-                "Sweep $\\beta$ from 0 to 8 and plot the resulting rate (KL) against distortion (reconstruction error)."
+                "Train a linear autoencoder on the four-point example and compare its reconstruction matrix with the PCA projector. Rescale its latent and check that the reconstruction can stay unchanged.",
+                "Add a low-variance feature that determines a class label. Compare reconstruction error and held-out linear-probe accuracy as you change bottleneck width.",
+                "Fit a denoiser to Gaussian data and check whether its slope approaches $1/(1+\\tau^2)$. Use fresh noisy inputs for evaluation.",
+                "Compare sparse and contractive penalties with ordinary reconstruction training. Inspect which quantities each penalty changes rather than assuming useful features must appear.",
+                "Sweep the VAE's KL weight and record held-out reconstruction, KL by coordinate, and prior samples. Check whether the reconstruction–information trade is consistent across seeds.",
+                "Detach the sampled latent deliberately and inspect the encoder gradients from reconstruction alone. Restore reparameterization and compare.",
+                "Investigate the importance-weighted bound as an extension. Its expected bound improves with sample count under suitable assumptions; individual Monte Carlo estimates need not increase monotonically."
               ]
             }
           ]
@@ -49014,25 +48801,16 @@
           "title": "Overview",
           "blocks": [
             {
-              "heading": "From 4.13 XT4: Message-Passing Neural Networks",
-              "level": 3
+              "p": "Suppose we want to predict something about an atom in a molecule. Knowing the element helps, but the atoms bonded to it also matter. We could collect their features and let the prediction use that local context."
             },
             {
-              "p": "Graphs are the natural representation for anything relational — molecules, social networks, citations, transactions, meshes. Two properties make them awkward for every other architecture in this syllabus: there is **no fixed ordering** of nodes, so permuting the input must permute the output identically, and there is **no fixed neighbourhood size**, so a convolution's fixed kernel does not apply. Message passing solves both. Each node aggregates from its neighbours with a permutation-invariant operator, transforms the result, and updates. Stack $L$ layers and each node sees its $L$-hop neighbourhood — the graph analogue of a receptive field, with one crucial difference: the neighbourhood grows exponentially rather than linearly. That exponential growth is the practical story of this module. It makes full-batch training impossible past a few million nodes, which is why sampling is not an optimization but a precondition. And it interacts with a quieter assumption: aggregation *averages* a node with its neighbours, which helps only if neighbours are similar. On a graph where they are not, the standard architecture actively destroys the signal, and one line of code tells you which world you are in."
+              "p": "On an image, a convolution collects context from a fixed grid. A molecule has no universal “pixel to the left,” and different atoms can have different numbers of neighbours. We need a rule that accepts however many neighbours are present and gives the same answer when we renumber the atoms."
             },
             {
-              "heading": "From 4.14 XT5: Spectral Graph Networks",
-              "level": 3
+              "p": "A graph neural network supplies such a rule. Each node receives messages from its neighbours, combines them, and updates its representation. After one round it has information from nearby nodes; after another, information can arrive from neighbours of neighbours."
             },
             {
-              "p": "A convolution on an image is a multiplication in the Fourier domain — that identity is what makes signal processing work, and it is the reason a convolution is the natural local operator on a grid. Graphs have no grid, but they do have a Laplacian, and its eigenvectors play exactly the role the Fourier basis plays: the eigenvalue measures how much a signal oscillates across edges. Once you have that basis, filtering is straightforward — transform, scale each frequency, transform back — and equally impractical, since the eigendecomposition costs $O(n^3)$ and the resulting filter touches every node from every node. Both problems are fixed at once by approximating the filter with a low-order polynomial in the Laplacian, because the $k$-th power of a sparse matrix reaches exactly $k$ hops. Take that polynomial to first order, tie its two coefficients, and add self-loops for numerical stability, and out comes $\\hat D^{-1/2}\\hat A\\hat D^{-1/2}HW$ — the GCN layer, in one line, with a derivation behind every symbol. The same eigenvectors also turn out to be useful as features in their own right, which is how a message-passing model is most cheaply lifted past its expressive-power ceiling."
-            },
-            {
-              "heading": "From 4.15 XT6: Expressive Power and the Limits of GNNs",
-              "level": 3
-            },
-            {
-              "p": "Most limits in deep learning are empirical — a model does poorly on something and nobody quite knows why. Graph neural networks are unusual in that their limits are theorems, sharp and well understood, and knowing them is what separates using a GNN from understanding one. The first is an expressiveness ceiling. A node's update is a function of its own state and the multiset of its neighbours' states, which is exactly what the Weisfeiler–Lehman colour-refinement test computes — so no message-passing network can distinguish two graphs that 1-WL cannot. There is a six-node counterexample, and it happens to be the difference between a benzene ring and two separate triangles. The other two are about depth. Stacking layers to see further makes every representation converge to the same vector (over-smoothing, which is power iteration) while simultaneously compressing exponentially many nodes into a fixed-width vector (over-squashing, which is a funnel). They pull in opposite directions: one says do not go deep, the other says you must and it will not help anyway. That impasse is why the fixes all change the graph rather than the depth."
+              "p": "We will build this operation on a three-node path, then ask what gets preserved and what gets lost. Those questions lead to attention, spectral filtering, and the limits of ordinary message passing."
             }
           ]
         },
@@ -49042,12 +48820,11 @@
           "blocks": [
             {
               "list": [
-                "[1.22 CV1](/module/?id=convolutional-neural-networks)",
-                "[2.9 TF1](/module/?id=transformer-fundamentals)",
-                "[1.14 ML2](/module/?id=supervised-learning-foundations)",
-                "[1.8 MA2](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)",
-                "[2.2 MA5](/module/?id=advanced-linear-algebra-projections-svd-low-rank)",
-                "[1.18 DL1](/module/?id=neural-networks-perceptrons-mlps-activations)"
+                "[1.7 MA1](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations): adjacency matrices and matrix multiplication.",
+                "[1.8 MA2](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory): eigenvectors and powers of a symmetric matrix.",
+                "[1.18 DL1](/module/?id=neural-networks-perceptrons-mlps-activations): learned transformations and nonlinearities.",
+                "[1.22 CV1](/module/?id=convolutional-neural-networks): local filters and receptive fields.",
+                "[2.9 TF1](/module/?id=transformer-fundamentals): attention weights."
               ]
             }
           ]
@@ -49057,489 +48834,317 @@
           "title": "Theory",
           "blocks": [
             {
-              "heading": "From 4.13 XT4: Message-Passing Neural Networks",
+              "heading": "1. Collect information from neighbours",
               "level": 3
             },
             {
-              "heading": "1. Message passing",
+              "p": "Consider a path with nodes $0,1,2$ and edges $0\\! -\\!1$ and $1\\! -\\!2$. Give the nodes scalar features $1,10,100$. If every node sums its neighbours' features, the new values are $10,101,10$."
+            },
+            {
+              "p": "The endpoints now agree even though their original values were different. We discarded each node's own feature. Including a self-message gives $11,111,110$ instead. We could then apply a learned transformation to these summaries."
+            },
+            {
+              "p": "For general vectors, a message-passing layer has three pieces:"
+            },
+            {
+              "tex": "m_{vu}^{(\\ell)}=\\psi_\\ell(h_v^{(\\ell)},h_u^{(\\ell)},e_{vu}),\\qquad a_v^{(\\ell)}=\\operatorname{AGG}_{u\\in\\mathcal{N}(v)}m_{vu}^{(\\ell)},"
+            },
+            {
+              "tex": "h_v^{(\\ell+1)}=\\phi_\\ell(h_v^{(\\ell)},a_v^{(\\ell)})."
+            },
+            {
+              "p": "The **message function** chooses what neighbour $u$ sends to $v$, possibly using edge features $e_{vu}$. The **aggregator** combines the messages into a fixed-size vector. The **update function** combines that summary with the node's current state. The same learned functions are used throughout the graph."
+            },
+            {
+              "p": "A local layer can move information across one edge. After $L$ layers, a node can depend on inputs at most $L$ hops away, assuming the initial features contain no additional global information. This is a reach limit, not a guarantee that every reachable feature is preserved."
+            },
+            {
+              "heading": "2. Renumbering must not change the prediction",
               "level": 3
             },
             {
-              "tex": "\\boxed{\\;h_v^{(\\ell+1)} = \\phi\\Big(h_v^{(\\ell)},\\ \\bigoplus_{u\\in\\mathcal{N}(v)}\\psi\\big(h_v^{(\\ell)},h_u^{(\\ell)},e_{uv}\\big)\\Big)\\;}"
+              "p": "If we store a node's neighbours as $[u,w]$ today and $[w,u]$ tomorrow, their relationships have not changed. An unordered-neighbour aggregator should return the same result. Sum, mean, and coordinatewise max meet this requirement."
             },
             {
-              "p": "with $\\psi$ the message function, $\\bigoplus$ a **permutation-invariant** aggregator (sum, mean, max), and $\\phi$ the update."
+              "p": "The input is a **multiset**: order does not matter, but repeated values do. Two neighbours carrying the value 1 are different evidence from three neighbours carrying 1, even though the set of distinct feature values is the same."
             },
             {
-              "p": "**Permutation invariance is the essential constraint.** A graph has no canonical node ordering, so if $P$ is a permutation matrix the model must satisfy $f(PX, PAP^\\top) = Pf(X,A)$. Any aggregator depending on the *order* of neighbours violates this, which rules out concatenation and RNN-style aggregation without an ordering convention — and forces $\\bigoplus$ to be a function of a **multiset**."
+              "p": "At the whole-graph level, let $P$ be a permutation matrix that reorders nodes. If node features are the rows of $H$ and adjacency is $A$, the reordered input is $(PH,PAP^\\top)$. A node-output model should obey"
             },
             {
-              "p": "**Receptive field.** After $L$ layers, node $v$'s representation depends on its $L$-hop neighbourhood. Exactly the CNN picture ([1.28](/module/?id=convolutional-neural-networks) §3), with one crucial difference: the neighbourhood **grows exponentially**. In a graph with average degree $d$ it holds roughly $d^L$ nodes — at $d=10$, $L=4$ reaches 10,000."
+              "tex": "f(PH,PAP^\\top)=Pf(H,A)."
             },
             {
-              "heading": "2. GCN",
+              "p": "Its output rows reorder with the nodes; this is **permutation equivariance**. A graph-level scalar prediction, such as a molecular property, should remain unchanged. We can obtain that invariance by pooling the final node representations with an order-independent operation."
+            },
+            {
+              "heading": "3. GCN: normalize before mixing",
               "level": 3
             },
             {
-              "tex": "H^{(\\ell+1)} = \\sigma\\Big(\\hat D^{-1/2}\\hat A\\hat D^{-1/2}H^{(\\ell)}W^{(\\ell)}\\Big),\n\\qquad \\hat A = A + I,\\ \\hat D_{ii} = \\sum_j\\hat A_{ij}."
+              "p": "Summing neighbours creates a scale problem. A node with a hundred neighbours can receive a much larger vector than a node with two, even if all messages have similar size. Normalization makes the aggregation account for degree."
             },
             {
-              "p": "Per node:"
+              "p": "For an undirected graph with nonnegative edge weights, define"
             },
             {
-              "tex": "h_v^{(\\ell+1)} = \\sigma\\Big(\\sum_{u\\in\\mathcal{N}(v)\\cup\\{v\\}}\\frac{1}{\\sqrt{\\hat d_v\\hat d_u}}W^{(\\ell)}h_u^{(\\ell)}\\Big)."
+              "tex": "\\hat A=A+I,\\qquad \\hat d_v=\\sum_u\\hat A_{vu},\\qquad S=\\hat D^{-1/2}\\hat A\\hat D^{-1/2}."
             },
             {
-              "p": "Three choices, each with a reason:"
+              "p": "Each edge contribution is weighted by $1/\\sqrt{\\hat d_v\\hat d_u}$. A **graph convolutional network** layer computes"
             },
             {
-              "list": [
-                "**Self-loops** ($A+I$): without them a node's own features are discarded and only its neighbours matter.",
-                "**Symmetric normalization** $\\hat D^{-1/2}\\hat A\\hat D^{-1/2}$: bounds the spectrum to $[-1,1]$, preventing activations from exploding as they propagate. Random-walk normalization $\\hat D^{-1}\\hat A$ also works and is not symmetric.",
-                "**Shared $W$** across all nodes: the graph analogue of a convolution's weight sharing."
-              ]
+              "tex": "H^{(\\ell+1)}=\\sigma\\left(SH^{(\\ell)}W^{(\\ell)}\\right)."
             },
             {
-              "p": "The formula is not arbitrary — it is the endpoint of a spectral derivation, given in [4.14](/module/?id=graph-neural-networks)."
+              "p": "Read this from left to right as operations on $H$: mix node information using $S$, mix feature channels using $W$, then apply a nonlinearity. Self-loops retain a direct contribution from the node itself. Sharing $W$ means the same feature transformation can be applied to graphs with different numbers of nodes."
             },
             {
-              "heading": "3. GraphSAGE",
+              "p": "The normalized matrix has eigenvalues in $[-1,1]$, so repeatedly applying $S$ alone cannot amplify its eigenmodes. Learned weight matrices can still amplify activations; normalization is not a guarantee that the full network stays stable."
+            },
+            {
+              "p": "Random-walk normalization $\\hat D^{-1}\\hat A$ is another option. Its rows sum to one, so it literally averages each node with its neighbours. Symmetric normalization is generally not a row-wise average. Keeping these two forms separate will help when interpreting their limits under repeated propagation."
+            },
+            {
+              "heading": "4. Three ways to change the aggregation",
               "level": 3
             },
             {
-              "p": "Sample a fixed number of neighbours and aggregate:"
+              "p": "**GraphSAGE** can keep self-information separate from the neighbour summary. A mean-aggregation version uses"
             },
             {
-              "tex": "h_v^{(\\ell+1)} = \\sigma\\Big(W\\cdot\\text{concat}\\big[h_v^{(\\ell)},\\ \\text{AGG}\\big(\\{h_u^{(\\ell)}: u\\in\\mathcal{S}(v)\\}\\big)\\big]\\Big)."
+              "tex": "h_v'=\\sigma\\left(W_{\\text{self}}h_v+W_{\\text{nbr}}\\operatorname{mean}_{u\\in\\mathcal{S}(v)}h_u\\right),"
             },
             {
-              "p": "Two departures from GCN that matter:"
+              "p": "where $\\mathcal{S}(v)$ is a sampled subset of neighbours. Separate matrices let the layer treat the node and its context differently. Sampling can also bound the amount of context processed for each training target. Concatenating the two vectors and applying one matrix is an equivalent way to express this linear combination."
             },
             {
-              "list": [
-                "**Neighbour sampling** bounds the per-node cost, making minibatch training on huge graphs possible (§7).",
-                "**Concatenating** the self representation, rather than summing it in, keeps a node's own features distinct from its neighbourhood's — which is what helps on heterophilic graphs (§6)."
-              ]
+              "p": "**Graph attention networks (GAT)** learn which neighbours to emphasize. First transform features into $z_v$. Then calculate a score $e_{vu}$ and normalize scores over the selected neighbours, here including the node itself:"
             },
             {
-              "heading": "4. GAT",
-              "level": 3
+              "tex": "e_{vu}=\\operatorname{LeakyReLU}(a^\\top[z_v\\Vert z_u]),\\qquad \\alpha_{vu}=\\frac{\\exp(e_{vu})}{\\sum_{k\\in\\mathcal{N}(v)\\cup\\{v\\}}\\exp(e_{vk})},"
             },
             {
-              "p": "Learn the aggregation weights by attention:"
+              "tex": "h_v'=\\sigma\\left(\\sum_{u\\in\\mathcal{N}(v)\\cup\\{v\\}}\\alpha_{vu}z_u\\right)."
             },
             {
-              "tex": "\\alpha_{vu} = \\frac{\\exp\\big(\\text{LeakyReLU}(a^\\top[Wh_v\\Vert Wh_u])\\big)}{\\sum_{k\\in\\mathcal{N}(v)}\\exp\\big(\\text{LeakyReLU}(a^\\top[Wh_v\\Vert Wh_k])\\big)},\n\\qquad\nh_v' = \\sigma\\Big(\\sum_u\\alpha_{vu}Wh_u\\Big)."
+              "p": "This resembles attention with a graph-defined mask, although the original GAT scoring function differs from transformer dot-product attention. A sparse implementation scores edges instead of every node pair. With feature width $d$, aggregation costs roughly $O(|E|d)$, plus node feature projections. A dense masked implementation still allocates an $n\\times n$ score array."
             },
             {
-              "p": "This is [2.13](/module/?id=transformer-fundamentals)'s attention restricted to the graph's edges — **the mask *is* the adjacency matrix**. Multi-head is used for the same reason as in a transformer. Cost is $O(|E|d)$ rather than $O(n^2d)$, so the graph's sparsity is what makes it affordable."
+              "p": "**Graph isomorphism networks (GIN)** use a sum and an MLP:"
             },
             {
-              "p": "GAT's advantage over GCN is that the aggregation weights are learned from content rather than fixed by degree, which helps when some neighbours are far more relevant than others."
+              "tex": "h_v'=\\operatorname{MLP}\\left((1+\\varepsilon)h_v+\\sum_{u\\in\\mathcal{N}(v)}h_u\\right)."
             },
             {
-              "heading": "5. GIN",
-              "level": 3
+              "p": "Why a sum? The mean of $\\{1,1\\}$ and $\\{1,1,1\\}$ is 1 in both cases, while their sums retain the count. But raw sums are not injective on arbitrary vectors: $\\{1,3\\}$ and $\\{2,2\\}$ both sum to 4. GIN's expressiveness result requires suitable feature encodings and injective update/readout functions under the theorem's assumptions. It does not say every trained sum-and-MLP network distinguishes every multiset. We will return to the bound in section 9."
             },
             {
-              "tex": "h_v^{(\\ell+1)} = \\text{MLP}\\Big((1+\\varepsilon)h_v^{(\\ell)} + \\sum_{u\\in\\mathcal{N}(v)}h_u^{(\\ell)}\\Big)."
-            },
-            {
-              "p": "Designed to be **maximally expressive** among message-passing networks. The sum aggregator and the MLP are both essential and $\\varepsilon$ (learned or fixed) distinguishes the node from its neighbours — the argument for each is in [4.15](/module/?id=graph-neural-networks) §2."
-            },
-            {
-              "heading": "6. Tasks, evaluation, and homophily",
+              "heading": "5. Decide what is being predicted",
               "level": 3
             },
             {
               "table": {
                 "head": [
-                  "Level",
-                  "Output",
+                  "Task",
+                  "Example",
                   "Readout"
                 ],
                 "rows": [
                   [
-                    "**Node**",
-                    "one label per node",
-                    "the node's final embedding"
+                    "Node prediction",
+                    "Classify an atom's environment",
+                    "Use that node's representation"
                   ],
                   [
-                    "**Edge**",
-                    "one per edge/pair",
-                    "a function of both endpoints"
+                    "Edge prediction",
+                    "Predict whether two nodes are linked",
+                    "Combine endpoint representations"
                   ],
                   [
-                    "**Graph**",
-                    "one per graph",
-                    "pooling over all nodes"
+                    "Graph prediction",
+                    "Predict a molecular property",
+                    "Pool node representations"
                   ]
                 ]
               }
             },
             {
-              "p": "**Transductive versus inductive.**"
+              "p": "For graph-level outputs, the pooling operation should retain what the target needs. Ten identical node vectors and a hundred identical node vectors have the same mean, but different sums. A model predicting total mass needs access to size or counts. A mean readout can still be used if that information is supplied separately."
             },
             {
-              "list": [
-                "**Transductive**: the whole graph including test nodes is available at training time; only the *labels* are hidden. Standard for citation networks (Cora, Citeseer). The model never generalizes to a new graph.",
-                "**Inductive**: the model must handle unseen nodes or entirely new graphs. Standard for molecules, and what GraphSAGE was designed for."
-              ]
+              "p": "Now decide what is available during training. In **transductive** node prediction, the test nodes and permitted features or edges may be present, while their labels are withheld. In **inductive** prediction, evaluation includes nodes or graphs unavailable during training. Test-node features influencing a training representation can be legitimate in the first setting and inappropriate in the second."
             },
             {
-              "p": "**The evaluation trap.** In the transductive setting, message passing lets **test node features** influence training node representations even when the test labels are hidden. That is legitimate in the transductive framing but makes the reported number an over-estimate of inductive performance — and the two are frequently conflated. If you intend to deploy on new graphs, evaluate inductively."
+              "p": "Design the split around deployment. If future transactions are the target, information from later transactions must not enter earlier training features or edges. If the target is new molecules, hold out entire molecules. A random node split on a fixed graph answers a different question. For link prediction, also specify whether held-out edges are removed from the message-passing graph."
             },
             {
-              "p": "**Splitting is also dangerous.** A random node split leaves test nodes adjacent to training nodes, so a model can often succeed by copying a neighbour's label. Report on standard splits, and prefer a structural split (by connected component, or by time) when deployment demands it — the graph version of grouped-data leakage ([1.14](/module/?id=supervised-learning-foundations) §6)."
+              "p": "**Homophily** measures a tendency for connected nodes to share labels. One edge-based measure is"
             },
             {
-              "p": "**Homophily** is the tendency of connected nodes to share labels:"
+              "tex": "h=\\frac{\\#\\{(u,v)\\in E:y_u=y_v\\}}{|E|}."
             },
             {
-              "tex": "h = \\frac{|\\{(u,v)\\in E: y_u = y_v\\}|}{|E|}."
+              "p": "Neighbour averaging can help when useful signals are shared locally. It can erase a signal when adjacent nodes play different roles. However, this scalar is not an architecture-selection rule: class proportions, node features, and the pattern of cross-class edges also matter. Estimate label-based statistics only from labels available under the evaluation protocol, and compare the GNN with a model that uses node features alone."
             },
             {
-              "p": "Standard GNNs implicitly assume it, because aggregation *averages* a node with its neighbours — which helps only if neighbours are similar. Citation networks have $h\\approx0.8$, which is why GCNs do well on them."
-            },
-            {
-              "p": "**On heterophilic graphs** ($h < 0.3$ — dating networks, fraud rings, some web graphs) plain GCNs can perform **worse than an MLP that ignores the graph entirely**. Fixes: separate self and neighbour representations (GraphSAGE's concatenation), use higher-order neighbourhoods (2-hop may be homophilic when 1-hop is not), or learn signed aggregation weights so a neighbour can be *subtracted*."
-            },
-            {
-              "p": "**Always measure homophily before choosing an architecture.** It is one line of code and it determines whether the graph structure is helping or hurting."
-            },
-            {
-              "heading": "7. Scaling",
+              "heading": "6. How far does the computation spread?",
               "level": 3
             },
             {
-              "p": "Full-batch training needs the whole graph in memory, which fails past a few million nodes."
+              "p": "On a tree where the root has $d$ neighbours and each later node has $d-1$ new neighbours, the number of nodes within $L$ hops is"
             },
             {
-              "list": [
-                "**Neighbour sampling** (GraphSAGE): sample $k$ neighbours per layer, giving $O(k^L)$ per node. Fan-outs like $(25, 10)$ are typical.",
-                "**Cluster-GCN**: partition the graph with METIS and train on subgraphs, preserving most edges within a batch.",
-                "**GraphSAINT**: sample subgraphs and correct the resulting bias with normalization coefficients.",
-                "**Historical embeddings** (GNNAutoScale): cache neighbours' embeddings from previous epochs rather than recomputing."
-              ]
+              "tex": "1+d\\sum_{j=0}^{L-1}(d-1)^j."
             },
             {
-              "p": "**The neighbour explosion** is the core difficulty: naive $L$-layer full-neighbourhood computation touches $O(d^L)$ nodes per target, so a 3-layer GNN on a graph of average degree 100 touches a million nodes per training example. Sampling is not an optimization here — it is what makes training possible."
+              "p": "This can grow rapidly. Real graphs may revisit the same nodes, contain many short cycles, or run out of nodes, so average degree alone does not determine a receptive-field size. Full-graph computation can also reuse intermediate representations instead of recomputing a separate tree for every target."
             },
             {
-              "heading": "From 4.14 XT5: Spectral Graph Networks",
+              "p": "Neighbour sampling limits the fan-out. If each target samples 25 first-hop neighbours and each of those samples 10 more, the computation tree has at most $1+25+250=276$ node occurrences before deduplication. Sampling makes cost more predictable, while changing the messages the model sees."
+            },
+            {
+              "p": "Other approaches trade memory, sampling, and reuse differently. Cluster-GCN processes graph partitions; GraphSAINT samples subgraphs with normalization corrections; historical-embedding methods cache representations. The appropriate choice depends on graph size, density, memory, and the task's need for distant information."
+            },
+            {
+              "heading": "7. A graph version of frequency",
               "level": 3
             },
             {
-              "heading": "1. The graph Laplacian",
+              "p": "There is another way to understand neighbour mixing. Give each node a scalar $x_v$ and ask how much the signal changes along edges. For an undirected unweighted graph, with each edge counted once,"
+            },
+            {
+              "tex": "\\sum_{\\{u,v\\}\\in E}(x_u-x_v)^2=x^\\top(D-A)x."
+            },
+            {
+              "p": "The matrix $L=D-A$ is the **graph Laplacian**. A constant signal has zero energy. A signal that alternates sharply across many edges has larger energy. Thus $x^\\top Lx/\\|x\\|^2$ measures variation relative to signal size."
+            },
+            {
+              "p": "Since $L$ is symmetric, choose an orthonormal eigenbasis $L=U\\Lambda U^\\top$. For a unit eigenvector $u_j$, the energy is $u_j^\\top Lu_j=\\lambda_j$. Small eigenvalues label smoothly varying modes; large eigenvalues label more rapidly varying ones. This plays the role of frequency even when the graph is not a regular grid."
+            },
+            {
+              "p": "For the combinatorial Laplacian, each connected component contributes one zero eigenvalue. On a connected graph with at least two nodes, the second-smallest eigenvalue is the Fiedler value; it helps describe connectivity. Its eigenvector can separate weakly connected regions, which motivates spectral clustering."
+            },
+            {
+              "p": "A normalized version is $L_{\\text{sym}}=I-D^{-1/2}AD^{-1/2}$ for nodes of positive degree. It has spectrum in $[0,2]$. Isolated nodes require a stated convention; our code gives them zero Laplacian rows and columns. The simple edge-difference identity above refers to the combinatorial $L$."
+            },
+            {
+              "p": "A spectral filter transforms a signal into eigenvector coordinates, weights those coordinates, and transforms back:"
+            },
+            {
+              "tex": "y=Ug(\\Lambda)U^\\top x."
+            },
+            {
+              "p": "This is useful for reasoning and small examples. Computing a full dense eigenbasis costs about $O(n^3)$, and a general filter gives a dense operator even when the graph is sparse. Learning an unrelated weight for every eigenvector also ties the parameterization to that graph."
+            },
+            {
+              "heading": "8. Make the filter local with a polynomial",
               "level": 3
             },
             {
-              "tex": "L = D - A, \\qquad L_{\\text{sym}} = D^{-1/2}LD^{-1/2} = I - D^{-1/2}AD^{-1/2}."
+              "p": "Suppose we choose $g(\\lambda)=\\theta_0+\\theta_1\\lambda+\\theta_2\\lambda^2$. Substituting $L=U\\Lambda U^\\top$ gives"
             },
             {
-              "p": "$L_{\\text{sym}}$ is symmetric positive semidefinite with eigenvalues in $[0,2]$, and its eigendecomposition $L = U\\Lambda U^\\top$ defines the **graph Fourier transform**: $\\hat x = U^\\top x$."
+              "tex": "Ug(\\Lambda)U^\\top x=\\theta_0x+\\theta_1Lx+\\theta_2L^2x."
             },
             {
-              "p": "**Why this is a Fourier transform.** The eigenvector for $\\lambda = 0$ is constant — the graph's \"DC component\" — and eigenvectors with larger $\\lambda$ oscillate more across edges. Formally, the Rayleigh quotient"
+              "p": "No eigenvectors are needed to evaluate the right side. Multiplying by $L$ mixes a node with adjacent nodes. Multiplying again can reach nodes two hops away. A degree-$K$ polynomial has support within $K$ hops; it need not assign nonzero weight to every node in that region."
             },
             {
-              "tex": "\\frac{x^\\top Lx}{x^\\top x} = \\frac{\\sum_{(u,v)\\in E}(x_u-x_v)^2}{\\sum_vx_v^2}"
+              "p": "**ChebNet** expresses this polynomial using Chebyshev polynomials on a rescaled Laplacian $\\tilde L=2L/\\lambda_{\\max}-I$:"
             },
             {
-              "p": "measures how much $x$ varies across edges — the graph analogue of frequency. Small eigenvalues are smooth signals, large ones oscillatory."
+              "tex": "T_0(\\tilde L)x=x,\\qquad T_1(\\tilde L)x=\\tilde Lx,\\qquad T_k(\\tilde L)x=2\\tilde L T_{k-1}(\\tilde L)x-T_{k-2}(\\tilde L)x."
             },
             {
-              "p": "**Two facts worth keeping.** The multiplicity of the zero eigenvalue equals the number of connected components, and the smallest non-zero eigenvalue $\\lambda_2$ (the **Fiedler value**, or spectral gap) measures how well connected the graph is — small means there is a bottleneck."
+              "p": "The recurrence avoids explicit matrix powers. Rescaling the spectrum to $[-1,1]$ keeps the scalar Chebyshev polynomials bounded there. For scalar features, sparse evaluation costs $O(K(|E|+n))$ and uses $K+1$ coefficients. Multiple feature channels add learned channel-mixing matrices."
             },
             {
-              "heading": "2. Spectral convolution",
+              "p": "We can now motivate the GCN from section 3. Use the normalized Laplacian, degree 1, and the approximation $\\lambda_{\\max}=2$. Then $\\tilde L=-D^{-1/2}AD^{-1/2}$. Tying $\\theta_0=-\\theta_1=\\theta$ produces"
+            },
+            {
+              "tex": "\\theta(I+D^{-1/2}AD^{-1/2})x."
+            },
+            {
+              "p": "The matrix in parentheses can have an eigenvalue of 2, so its repeated application can amplify a component by $2^L$. GCN replaces it with $S=\\hat D^{-1/2}(A+I)\\hat D^{-1/2}$, whose spectral radius is at most one. This **renormalization** is a design change, not an algebraic equality. The [GCN paper](https://arxiv.org/abs/1609.02907) motivates its layer through these approximations."
+            },
+            {
+              "p": "Two extensions use the same spectral picture. **Laplacian positional encodings** append low-frequency eigenvectors as node features. They can provide global structural information missing from local messages. Eigenvector signs are arbitrary, and repeated eigenvalues permit rotations within an eigenspace, so the model must handle those ambiguities. Random sign augmentation addresses signs but not general basis rotations."
+            },
+            {
+              "p": "**Diffusion propagation**, such as a personalized-PageRank-style sum $\\sum_{k\\ge0}\\alpha(1-\\alpha)^kS^k$, combines several propagation distances. The repeated contribution of the original input can retain information lost by a single large power $S^L$. This decouples how far information travels from the number of learned transformations; it does not remove every limitation of graph aggregation."
+            },
+            {
+              "heading": "9. What identical messages cannot reveal",
               "level": 3
             },
             {
-              "p": "Filtering in the graph Fourier basis:"
+              "p": "Draw a hexagon and, separately, two disconnected triangles. Both graphs have six nodes, and every node has two neighbours. Give all nodes the same initial feature."
             },
             {
-              "tex": "g_\\theta * x = Ug_\\theta(\\Lambda)U^\\top x ."
+              "p": "After one message-passing layer, every node has received two identical messages, so every node still has the same representation in both graphs. The same argument applies at the next layer, and the next. An invariant readout sees six copies of the same vector in either graph."
             },
             {
-              "p": "Transform to the frequency domain, scale each frequency by a learned amount, transform back. Exactly the image-processing picture, with $U$ in place of the DFT matrix."
+              "p": "Yet one graph is connected and the other is not. Training longer cannot extract that difference from identical intermediate inputs. Extra features describing components or other structure would change the problem, which is why the assumption about initial features matters."
             },
             {
-              "p": "**Two problems:**"
+              "p": "The **one-dimensional Weisfeiler–Lehman test**, or **1-WL**, formalizes this comparison. It repeatedly replaces each node's colour by a new identifier for its current colour and multiset of neighbour colours. When comparing graphs, the identifiers must have the same meaning across both graphs. If the colour histograms differ, the graphs cannot be isomorphic. Matching histograms do not prove isomorphism."
             },
             {
-              "olist": [
-                "**Cost.** Computing $U$ requires an eigendecomposition, $O(n^3)$ — impossible past a few thousand nodes.",
-                "**Locality.** $g_\\theta(\\Lambda)$ is an arbitrary diagonal, so the resulting operator $Ug_\\theta(\\Lambda)U^\\top$ is generally dense: every output node depends on every input node. A convolution's whole point is locality, and this has none."
-              ]
+              "p": "Ordinary neighbourhood-aggregation GNNs with matched initial features and invariant graph readouts are no more discriminative than this refinement. The induction is short: equal colours imply equal node states; equal multisets of colours then imply equal multisets of messages; the same update applied to these equal inputs yields equal new states."
             },
             {
-              "p": "A third, subtler problem: the filter has $n$ free parameters, one per eigenvalue, so it does not transfer between graphs of different sizes."
+              "p": "Under suitable injectivity assumptions, GIN can attain this level of discrimination. See [Xu et al.](https://arxiv.org/abs/1810.00826) for the precise assumptions. Structural encodings, higher-order methods, and subgraph models can expose information outside the ordinary setup. Full attention alone does not automatically give a model unlimited graph expressiveness."
             },
             {
-              "heading": "3. ChebNet",
+              "heading": "10. Two ways distant information can be lost",
               "level": 3
             },
             {
-              "p": "Approximate $g_\\theta(\\Lambda)$ by a degree-$K$ Chebyshev polynomial:"
+              "p": "**Over-smoothing** concerns repeated mixing. To isolate it, omit learned weights and nonlinearities and apply $S$ repeatedly on a connected undirected graph with self-loops. Write"
             },
             {
-              "tex": "g_\\theta * x \\approx \\sum_{k=0}^{K}\\theta_kT_k(\\tilde L)x, \\qquad \\tilde L = \\frac{2L}{\\lambda_{\\max}}-I,"
+              "tex": "x=\\sum_i c_i v_i,\\qquad S^Lx=\\sum_i c_i\\lambda_i^L v_i."
             },
             {
-              "p": "using the recurrence $T_0(z) = 1$, $T_1(z) = z$, $T_k(z) = 2zT_{k-1}(z) - T_{k-2}(z)$."
+              "p": "The top eigenvalue is 1 with $v_1\\propto\\sqrt{\\hat d}$. Other eigenvalues have magnitude below 1, so their contributions decay. The limit is $(v_1^\\top x)v_1$. Nodes need not converge to equal numerical values; their surviving pattern depends on degree. What is lost is most of the input-dependent variation."
             },
             {
-              "p": "**This solves all three problems at once.**"
+              "p": "The slowest remaining mode has magnitude $\\rho=\\max_{i\\ge2}|\\lambda_i|$. This gives a mixing-rate calculation for this linear propagation model. A trained nonlinear GNN has additional transformations, so its useful depth cannot be read exactly from one spectral gap."
             },
             {
-              "list": [
-                "**No eigendecomposition.** The polynomial is in $L$ itself, evaluated by sparse matrix–vector products at $O(K|E|)$.",
-                "**$K$-localized.** $\\tilde L^k$ has a non-zero $(u,v)$ entry only if $u$ and $v$ are within $k$ hops, so the filter touches exactly the $K$-hop neighbourhood.",
-                "**$K+1$ parameters**, independent of $n$, so the filter transfers across graphs."
-              ]
+              "p": "Initial residuals repeatedly reintroduce the input, for example $h^{(\\ell+1)}=(1-\\alpha)Sh^{(\\ell)}+\\alpha h^{(0)}$. Jumping Knowledge lets a readout use earlier layers. PairNorm controls representation dispersion, and DropEdge changes the mixing graph during training. Each changes a part of the mechanism; validation should determine whether it helps the task."
             },
             {
-              "p": "**Why Chebyshev specifically.** Any polynomial basis gives locality; Chebyshev polynomials are the minimax-optimal choice for approximating a function on an interval, and the recurrence is numerically stable, whereas the monomial basis $\\{I, L, L^2,\\dots\\}$ becomes badly conditioned as $K$ grows. Rescaling to $\\tilde L$ maps the spectrum into $[-1,1]$, which is where that optimality holds."
+              "p": "**Over-squashing** concerns how much relevant information can travel through limited intermediate representations. Imagine two large regions connected by one edge. A node on the left may need several independent facts from the right, but messages crossing the bridge have a fixed width. More layers allow more communication, yet do not necessarily make those facts easy to transmit and recover."
             },
             {
-              "heading": "4. Deriving the GCN",
-              "level": 3
-            },
-            {
-              "p": "Take $K=1$ and $\\lambda_{\\max}\\approx2$. Then $\\tilde L = L - I = -D^{-1/2}AD^{-1/2}$, and"
-            },
-            {
-              "tex": "g_\\theta*x \\approx \\theta_0x + \\theta_1\\big(-D^{-1/2}AD^{-1/2}\\big)x ."
-            },
-            {
-              "p": "**Tie the parameters,** $\\theta = \\theta_0 = -\\theta_1$, halving the count and reducing overfitting:"
-            },
-            {
-              "tex": "g_\\theta*x \\approx \\theta\\big(I + D^{-1/2}AD^{-1/2}\\big)x ."
-            },
-            {
-              "p": "**The renormalization trick.** $I + D^{-1/2}AD^{-1/2}$ has eigenvalues in $[0,2]$, and repeated application amplifies the top of that range, so a deep stack is numerically unstable. Replace it with"
-            },
-            {
-              "tex": "\\hat D^{-1/2}\\hat A\\hat D^{-1/2}, \\qquad \\hat A = A + I,"
-            },
-            {
-              "p": "whose spectrum is bounded in $[-1,1]$ and which folds the self-loop in naturally."
-            },
-            {
-              "p": "**Result:**"
-            },
-            {
-              "tex": "H^{(\\ell+1)} = \\sigma\\big(\\hat D^{-1/2}\\hat A\\hat D^{-1/2}H^{(\\ell)}W^{(\\ell)}\\big). \\qquad\\blacksquare"
-            },
-            {
-              "p": "**So a GCN is a first-order localized spectral filter**, and its apparent simplicity is the endpoint of that derivation rather than an arbitrary choice. Every symbol has a reason: self-loops keep a node's own features, symmetric normalization bounds the spectrum, and the shared $W$ is the graph analogue of a convolution's weight sharing."
-            },
-            {
-              "p": "**What was given up.** $K=1$ means one hop per layer, so reaching further requires depth — and depth on a graph brings over-smoothing ([4.15](/module/?id=graph-neural-networks) §3). ChebNet at $K=3$ reaches three hops in one layer without that cost, and it is sometimes the better choice for exactly this reason, despite being less used."
-            },
-            {
-              "heading": "5. Spectral methods beyond the GCN",
-              "level": 3
-            },
-            {
-              "p": "**Laplacian positional encodings.** Append the $k$ smallest non-trivial eigenvectors of $L$ as node features. These are the graph's smoothest non-constant signals, and they encode global position in a way message passing cannot compute locally. Cheap, and it lifts a model above the 1-WL expressiveness bound ([4.15](/module/?id=graph-neural-networks) §2) — the standard first move for graph transformers."
-            },
-            {
-              "p": "**The sign ambiguity.** Eigenvectors are determined only up to sign (and up to rotation within an eigenspace when eigenvalues repeat), so $v$ and $-v$ are equally valid. Naively appending them makes the model's output depend on an arbitrary choice made by the eigensolver. Fixes: random sign flipping during training as an augmentation, or a sign-invariant network (SignNet) that processes $f(v) + f(-v)$."
-            },
-            {
-              "p": "**Spectral clustering** partitions a graph by $k$-means on the smallest Laplacian eigenvectors, and is the classical ancestor of all of this. It is also what Cluster-GCN's METIS partitioning approximates cheaply."
-            },
-            {
-              "p": "**Diffusion-based propagation** (PPNP, GDC) replaces the adjacency with a personalized-PageRank or heat-kernel matrix, $\\sum_k\\alpha_k S^k$, decoupling propagation from the number of learned layers — so you can propagate for ten hops with two layers of parameters, avoiding over-smoothing while keeping a wide receptive field."
-            },
-            {
-              "heading": "From 4.15 XT6: Expressive Power and the Limits of GNNs",
-              "level": 3
-            },
-            {
-              "heading": "1. The Weisfeiler–Lehman bound",
-              "level": 3
-            },
-            {
-              "p": "**The 1-WL test** (colour refinement) for graph isomorphism:"
-            },
-            {
-              "olist": [
-                "Initialize every node's colour to its degree (or a constant).",
-                "Repeat: $c_v^{(t+1)} = \\text{HASH}\\big(c_v^{(t)},\\ \\{\\!\\{c_u^{(t)}: u\\in\\mathcal{N}(v)\\}\\!\\}\\big)$, with $\\{\\!\\{\\cdot\\}\\!\\}$ a multiset.",
-                "If the colour histograms of two graphs ever differ, they are **not** isomorphic."
-              ]
-            },
-            {
-              "p": "The test can fail to distinguish non-isomorphic graphs, but never claims two isomorphic graphs are different."
-            },
-            {
-              "p": "**Theorem (Xu et al. / Morris et al.).** A message-passing GNN is **at most as expressive as 1-WL**: if 1-WL cannot distinguish two graphs, no MPNN can."
-            },
-            {
-              "p": "*Proof.* Both compute the same recursion. Claim, by induction on $t$: if $c_v^{(t)} = c_w^{(t)}$ then $h_v^{(t)} = h_w^{(t)}$ for any MPNN."
-            },
-            {
-              "p": "*Base case:* nodes with the same initial colour have the same initial features, by construction."
-            },
-            {
-              "p": "*Inductive step:* suppose the claim holds at $t$, and $c_v^{(t+1)} = c_w^{(t+1)}$. Then $v$ and $w$ had the same colour and the same neighbour-colour multiset at step $t$. By the hypothesis their own representations match and their neighbour multisets of representations match. The MPNN update is a **function** of exactly those two things, so $h_v^{(t+1)} = h_w^{(t+1)}$. $\\blacksquare$"
-            },
-            {
-              "p": "**A function cannot separate equal inputs.** That is the whole argument, and it holds regardless of depth, width, or training."
-            },
-            {
-              "p": "**The canonical counterexample.** Two 6-node graphs: $G_1$ is one 6-cycle, $G_2$ is two disjoint triangles. Both are 2-regular, so under 1-WL every node in both has colour \"degree 2 with two degree-2 neighbours\", forever. **No message-passing GNN can distinguish a hexagon from two triangles**, even though they differ in connectivity, girth, and number of components."
-            },
-            {
-              "p": "This is not academic: counting rings matters in molecular property prediction, and a plain GNN cannot count them."
-            },
-            {
-              "heading": "2. Reaching the bound: why sum",
-              "level": 3
-            },
-            {
-              "p": "**GIN achieves the 1-WL bound**, which requires two things."
-            },
-            {
-              "p": "**1. Sum aggregation.** 1-WL hashes a *multiset*, so matching it requires an **injective** function on multisets. Mean and max are not injective:"
-            },
-            {
-              "list": [
-                "Mean cannot distinguish $\\{1,1\\}$ from $\\{1,1,1\\}$ — both average 1, so a node with two neighbours is indistinguishable from one with three.",
-                "Max cannot distinguish $\\{1,2\\}$ from $\\{1,1,2\\}$ — both max 2, discarding everything but the extreme.",
-                "Sum distinguishes both: $2$ vs $3$, and $3$ vs $4$."
-              ]
-            },
-            {
-              "p": "**2. An MLP** after aggregation, which by universal approximation ([1.23](/module/?id=neural-networks-perceptrons-mlps-activations) §5) can represent the injective function the hash requires — sum alone is injective, but the composition with a learned map must preserve that."
-            },
-            {
-              "tex": "h_v^{(\\ell+1)} = \\text{MLP}\\Big((1+\\varepsilon)h_v^{(\\ell)} + \\sum_{u\\in\\mathcal{N}(v)}h_u^{(\\ell)}\\Big),"
-            },
-            {
-              "p": "with $\\varepsilon$ distinguishing a node's own contribution from its neighbours'; without it a node's feature is interchangeable with a neighbour's."
-            },
-            {
-              "p": "**The same argument applies to graph-level pooling.** Mean pooling is invariant to graph *size* — 10 identical nodes and 100 identical nodes pool identically — so it cannot represent extensive properties like molecular weight or total charge. Sum can. Hierarchical alternatives (DiffPool, TopKPool) learn to coarsen the graph, the analogue of CNN pooling."
-            },
-            {
-              "p": "**When to use the others anyway.** Mean is more stable when degrees vary enormously (a hub with 10,000 neighbours would dominate a sum), and max detects the presence of a feature anywhere in the neighbourhood. Concatenating all three is a common practical compromise."
-            },
-            {
-              "p": "**Going beyond 1-WL:**"
-            },
-            {
-              "list": [
-                "**$k$-WL** generalizations operate on $k$-tuples and are strictly more expressive — at $O(n^k)$ cost.",
-                "**Positional/structural encodings**: Laplacian eigenvectors ([4.14](/module/?id=graph-neural-networks) §5), random-walk statistics, or precomputed substructure counts. Cheap, effective, and it fixes the ring-counting problem directly.",
-                "**Random node features** break symmetry and provably increase expressiveness, at the cost of determinism.",
-                "**Subgraph GNNs** run a GNN on many perturbed copies (each with one node deleted) and aggregate.",
-                "**Graph transformers** use full attention over all node pairs plus a structural encoding, escaping the WL hierarchy entirely at $O(n^2)$."
-              ]
-            },
-            {
-              "heading": "3. Over-smoothing",
-              "level": 3
-            },
-            {
-              "p": "As layers accumulate, node representations converge to the same value and become indistinguishable."
-            },
-            {
-              "p": "**Why.** A GCN layer without the nonlinearity is $H \\leftarrow SHW$ with $S = \\hat D^{-1/2}\\hat A\\hat D^{-1/2}$. $S$ is symmetric with spectral radius exactly 1, and for a connected graph $\\lambda_1 = 1$ is **simple** with eigenvector $v_1\\propto\\hat D^{1/2}\\mathbf{1}$. Decomposing $x = \\sum_ic_iv_i$:"
-            },
-            {
-              "tex": "S^Lx = \\sum_i c_i\\lambda_i^Lv_i \\to c_1v_1 \\quad\\text{as } L\\to\\infty,"
-            },
-            {
-              "p": "since $|\\lambda_i|<1$ for $i\\ge2$. **This is power iteration.** Every node converges to the same value up to a degree-dependent scale, and all feature information beyond the single scalar $c_1 = v_1^\\top x$ is destroyed. The rate is governed by $\\lambda_2$ — the graph's **spectral gap**."
-            },
-            {
-              "p": "Empirically, GCN performance peaks at **2–3 layers** and degrades sharply beyond, which is the opposite of the depth story everywhere else in deep learning."
-            },
-            {
-              "p": "**Fixes:**"
-            },
-            {
-              "list": [
-                "**Residual connections** ($h^{(\\ell+1)} = h^{(\\ell)} + \\text{MPNN}(\\cdot)$) — the same fix as [1.28](/module/?id=convolutional-neural-networks) §6, working for the same reason.",
-                "**Initial residuals** (GCNII): $h^{(\\ell+1)} = (1-\\alpha)Sh^{(\\ell)} + \\alpha h^{(0)}$, keeping a fixed fraction of the input at every layer. This provably prevents convergence to the dominant eigenvector, and GCNII trains at 64 layers.",
-                "**PairNorm** and related normalizations that explicitly preserve the pairwise distance between representations.",
-                "**Jumping knowledge**: concatenate all layers' outputs, so early unsmoothed representations remain available.",
-                "**DropEdge**: randomly remove edges each epoch, slowing the mixing."
-              ]
-            },
-            {
-              "heading": "4. Over-squashing",
-              "level": 3
-            },
-            {
-              "p": "Information from an exponentially-growing neighbourhood is compressed into a fixed-size vector."
-            },
-            {
-              "p": "**Why.** At $L$ layers with average degree $d$, node $v$'s receptive field contains $O(d^L)$ nodes — at $d=10$, $L=5$, that is 100,000. All of it must fit in one $h$-dimensional vector, so the compression ratio is $O(d^L/h)$, exponentially bad."
-            },
-            {
-              "p": "Formally, the sensitivity $\\big|\\partial h_v^{(L)}/\\partial x_u\\big|$ for $u$ at distance $L$ decays exponentially in $L$, and the decay is governed by the **Ricci curvature** of the edges on the path (Topping et al.). **Negatively curved** edges — bottlenecks joining two otherwise-separate regions — are worst, because exponentially many paths must funnel through them."
-            },
-            {
-              "p": "**Fixes — all change the graph, not the depth:**"
-            },
-            {
-              "list": [
-                "**Graph rewiring**: add edges to relieve bottlenecks. Stochastic discrete Ricci flow (SDRF) targets the most negatively-curved edges specifically.",
-                "**Master/virtual node**: add one node connected to all others, so any pair is 2 hops apart. Crude, effective, and standard in molecular property prediction.",
-                "**Graph transformers**: full attention makes every node 1 hop from every other, eliminating squashing entirely — at $O(n^2)$ cost."
-              ]
-            },
-            {
-              "heading": "5. The two together",
-              "level": 3
+              "p": "Graph rewiring can add communication paths. A virtual node can reduce hop distances, although its own vector may become a bottleneck. Full attention permits direct communication between distant nodes at greater cost, but still aggregates into finite-width states. Wider representations or changes to the message function can also matter."
             },
             {
               "table": {
                 "head": [
-                  "",
-                  "Over-smoothing",
-                  "Over-squashing"
+                  "Diagnostic question",
+                  "What to examine"
                 ],
                 "rows": [
                   [
-                    "Cause",
-                    "repeated averaging (power iteration)",
-                    "exponential neighbourhood into fixed width"
+                    "Are node representations becoming similar as layers increase?",
+                    "Over-smoothing; inspect input-dependent variation and earlier layers"
                   ],
                   [
-                    "Symptom",
-                    "all nodes look the same",
-                    "distant information never arrives"
+                    "Does changing a distant task-relevant feature barely affect the target output?",
+                    "Communication and possible over-squashing; inspect paths and sensitivity"
                   ],
                   [
-                    "Depends on",
-                    "spectral gap",
-                    "topology, bottleneck curvature"
-                  ],
-                  [
-                    "Fixed by",
-                    "residuals, PairNorm, JK",
-                    "rewiring, virtual nodes, transformers"
-                  ],
-                  [
-                    "Prescription",
-                    "**do not go deep**",
-                    "**you must go deep, and it still fails**"
+                    "Does the feature lie beyond the receptive field?",
+                    "It cannot arrive through the current local layers at all"
                   ]
                 ]
               }
             },
             {
-              "p": "They are often conflated because both worsen with depth, but the mechanisms and remedies differ — residual connections fix over-smoothing and do **nothing** for over-squashing."
-            },
-            {
-              "p": "**Together they explain why GNNs are shallow**, why long-range tasks on graphs are hard, and why graph transformers are increasingly used despite their cost. The Long Range Graph Benchmark was built to expose exactly this failure."
+              "p": "These failures can coexist. Residual connections can preserve local information without supplying a missing communication path. Rewiring can shorten paths while also changing smoothing behaviour. Diagnose the failure on the actual task before choosing a modification."
             }
           ]
         },
@@ -49548,61 +49153,16 @@
           "title": "Intuition",
           "blocks": [
             {
-              "heading": "From 4.13 XT4: Message-Passing Neural Networks",
-              "level": 3
+              "p": "Imagine each node writing a short description of itself, then revising it after reading its neighbours' descriptions. One round can reveal that an atom is next to oxygen. Two rounds can reveal something about what that oxygen is bonded to. Every revision is a summary, so the rule for summarizing determines which details survive."
             },
             {
-              "p": "**A GNN is a CNN whose neighbourhoods are irregular.** A convolution sums a fixed $3\\times3$ patch with fixed weights, which works because an image grid has the same local structure everywhere. A graph does not: one node has three neighbours, another three hundred, and there is no \"up\" or \"left\". So you replace the weighted sum over a fixed grid with a permutation-invariant aggregate over whatever neighbours exist, and share the transformation across all nodes. Stacking layers, growing the receptive field, and weight sharing all carry over directly."
+              "p": "A mean describes a typical neighbour but loses a repeated count. A sum retains counts of encoded features but can grow with degree. Attention can emphasize some messages, yet cannot recover a detail that was already discarded by an earlier summary."
             },
             {
-              "p": "**Permutation invariance is not a nicety, it is the whole constraint.** Relabel the nodes and the graph is the same graph, so the model's output must relabel identically. That single requirement rules out anything order-dependent and forces the aggregator to be a function of a *multiset* — which is why sum, mean, and max are the options, and why the choice among them determines expressive power."
+              "p": "The spectral picture follows the same process from another angle. Instead of tracking individual messages, decompose a signal into patterns of variation across the graph. Repeated averaging reduces some patterns faster than others. The message view helps us design a local update; the spectral view helps us see what repeated updates do to a whole signal."
             },
             {
-              "p": "**GAT is a transformer with the adjacency matrix as its mask.** Full attention over $n$ nodes would be $O(n^2)$ and would also throw away the graph, treating every pair as equally connected. Masking the scores to the actual edges keeps the structure as an inductive bias and drops the cost to $O(|E|)$, which on a sparse graph is a very large saving."
-            },
-            {
-              "p": "**Check homophily before you reach for a GNN.** Averaging with your neighbours helps if your neighbours are like you and hurts if they are not. On a fraud network where fraudsters preferentially connect to legitimate accounts, a GCN's smoothing actively destroys the signal and an MLP ignoring the graph does better. One line of code tells you which world you are in."
-            },
-            {
-              "p": "**The neighbour explosion is why sampling exists.** Two hops on a degree-100 graph is ten thousand nodes; three hops is a million. There is no batching strategy that makes the full computation affordable — you have to look at fewer neighbours, and the surprise is how little accuracy that costs."
-            },
-            {
-              "heading": "From 4.14 XT5: Spectral Graph Networks",
-              "level": 3
-            },
-            {
-              "p": "**The Laplacian's eigenvectors are the graph's sine waves.** On a line graph they literally are sine waves; on a general graph they are the signals that vary least across edges (small $\\lambda$) through to those that flip sign at nearly every edge (large $\\lambda$). Once you accept that $\\lambda$ measures frequency, everything else — low-pass filtering, smoothness penalties, spectral clustering — is the ordinary signal-processing toolkit transplanted onto a graph."
-            },
-            {
-              "p": "**Exact spectral filtering is correct and useless.** It costs an $O(n^3)$ eigendecomposition and produces a dense operator, so a single \"convolution\" mixes every node with every other. The whole reason convolutions are good is that they are local and cheap, and the exact spectral version is neither."
-            },
-            {
-              "p": "**A polynomial in $L$ is automatically local.** $L$ connects neighbours, $L^2$ connects nodes two hops apart, $L^k$ exactly $k$. So truncating the filter to degree $K$ is the same as restricting it to the $K$-hop neighbourhood — locality falls out of the algebra rather than being imposed, and no eigendecomposition is needed because you never leave the vertex domain."
-            },
-            {
-              "p": "**The GCN is the $K=1$ case with two extra simplifications.** Tie the two coefficients (fewer parameters), then swap the propagation matrix for a renormalized version whose spectrum does not exceed 1 (numerical stability under stacking). What is left is one sparse matrix multiply, which is why the layer looks like it was guessed rather than derived."
-            },
-            {
-              "p": "**Eigenvectors as features fix what message passing cannot see.** A node computing local aggregates has no way to know where it sits in the graph globally. The Fiedler vector tells it which side of the graph's main bottleneck it is on — a genuinely global fact, computable once, appended as a feature. That is why nearly every graph transformer starts with Laplacian encodings."
-            },
-            {
-              "heading": "From 4.15 XT6: Expressive Power and the Limits of GNNs",
-              "level": 3
-            },
-            {
-              "p": "**Message passing cannot see cycles.** A node knows its own state and the multiset of its neighbours' states, and that is all. On a hexagon every node reports \"I have two neighbours, each of whom has two neighbours\"; on two triangles every node reports exactly the same thing. The information distinguishing them — whether a path returns to where it started — is simply not in the messages. That is the WL bound, and it is a theorem, not a training problem."
-            },
-            {
-              "p": "**Sum beats mean because averaging forgets how many.** Mean pooling maps $\\{1,1\\}$ and $\\{1,1,1\\}$ to the same number, so a node with two neighbours is indistinguishable from one with three when the features match. For molecules, where a carbon with two bonds and one with three are entirely different atoms, that is fatal. Sum keeps the count, and keeping the count is what makes GIN maximally expressive."
-            },
-            {
-              "p": "**Over-smoothing is power iteration.** Each GCN layer multiplies by a matrix whose largest eigenvalue is 1 and whose eigenvector is nearly constant across nodes. Apply it enough times and every representation converges to a multiple of that constant vector — the graph's degree-weighted average — and all distinctions vanish. This is why GCNs peak at two or three layers, a strange thing to have to say, and why the fix is the same residual connection that let CNNs reach 152."
-            },
-            {
-              "p": "**Over-squashing is a funnel.** To see a node five hops away you need five layers, and five layers of a degree-10 graph means 100,000 nodes feed into one 256-dimensional vector. Everything from the far side has to squeeze through the few edges connecting the regions, and those edges are exactly the negatively-curved bottlenecks. Adding a virtual node connected to everything is crude, and it works because it replaces a five-hop funnel with a two-hop broadcast."
-            },
-            {
-              "p": "**The impasse is why the fixes change the graph.** Go deep and over-smoothing destroys the distinctions; stay shallow and distant nodes are invisible. There is no depth that works for a genuinely long-range task, so every real remedy — virtual nodes, rewiring, full attention — shortens the paths instead of lengthening the network."
+              "p": "The hexagon example exposes a separate issue: sometimes the summaries never contain the needed fact, even before repeated averaging erases anything. All nodes report the same local evidence. We must change what information is supplied or how it is represented to separate the graphs."
             }
           ]
         },
@@ -49611,435 +49171,135 @@
           "title": "From-Scratch Implementation",
           "blocks": [
             {
-              "heading": "From 4.13 XT4: Message-Passing Neural Networks",
-              "level": 3
+              "p": "These NumPy routines use dense matrices so the operations are visible on small graphs. Their memory cost is quadratic in node count; use sparse graph libraries for large graphs. We assume undirected simple graphs with nonnegative weights, and use binary edges for the WL comparison."
             },
             {
               "code": {
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
-                  "",
-                  "def normalize_adjacency(A, add_self_loops=True, mode=\"sym\"):",
-                  "    \"\"\"GCN's D^-1/2 (A+I) D^-1/2. Self-loops keep a node's own features;",
-                  "    symmetric normalization bounds the spectrum so repeated application does",
-                  "    not explode.\"\"\"",
-                  "    A = np.asarray(A, float)",
-                  "    if add_self_loops:",
-                  "        A = A + np.eye(A.shape[0])",
-                  "    d = A.sum(1)",
-                  "    if mode == \"sym\":",
-                  "        dinv = 1.0 / np.sqrt(np.maximum(d, 1e-12))",
-                  "        return A * dinv[:, None] * dinv[None, :]",
-                  "    dinv = 1.0 / np.maximum(d, 1e-12)                 # random-walk",
-                  "    return A * dinv[:, None]",
-                  "",
-                  "",
-                  "def permutation_equivariance_check(f, X, A, rng=None):",
-                  "    \"\"\"f(PX, PAP^T) must equal P f(X, A). Any order-dependent aggregator fails",
-                  "    this, which is why the aggregator must be a function of a MULTISET.\"\"\"",
-                  "    rng = rng or np.random.default_rng(0)",
-                  "    n = X.shape[0]",
-                  "    p = rng.permutation(n)",
-                  "    P = np.eye(n)[p]",
-                  "    lhs = f(P @ X, P @ A @ P.T)",
-                  "    rhs = P @ f(X, A)",
-                  "    return {\"max_diff\": float(np.abs(lhs - rhs).max()), \"equivariant\": np.allclose(lhs, rhs)}",
-                  "",
-                  "",
-                  "def homophily(A, y):",
-                  "    \"\"\"Fraction of edges joining same-label nodes. MEASURE THIS FIRST: below",
-                  "    ~0.3 a plain GCN can do worse than an MLP that ignores the graph.\"\"\"",
-                  "    A = np.asarray(A)",
-                  "    iu = np.triu_indices_from(A, k=1)",
-                  "    edges = A[iu] > 0",
-                  "    same = (np.asarray(y)[iu[0]] == np.asarray(y)[iu[1]])",
-                  "    return float(same[edges].mean()) if edges.sum() else 0.0",
-                  "",
-                  "",
-                  "def gcn_layer(H, A_norm, W, activation=None):",
-                  "    \"\"\"A first-order localized spectral filter -- see 4.14 for where the",
-                  "    formula comes from.\"\"\"",
-                  "    out = A_norm @ H @ W",
-                  "    return out if activation is None else activation(out)",
-                  "",
-                  "",
-                  "def graphsage_layer(H, adj_list, W, rng, n_sample=25, agg=\"mean\"):",
-                  "    \"\"\"Two departures from GCN that matter: neighbour SAMPLING bounds the",
-                  "    per-node cost, and CONCATENATING the self representation keeps it distinct",
-                  "    from the neighbourhood -- which is what helps on heterophilic graphs.\"\"\"",
-                  "    n, d = H.shape",
-                  "    agg_feats = np.zeros((n, d))",
-                  "    for v in range(n):",
-                  "        nbrs = adj_list[v]",
-                  "        if len(nbrs) == 0:",
-                  "            continue",
-                  "        s = rng.choice(nbrs, size=min(n_sample, len(nbrs)), replace=False)",
-                  "        block = H[s]",
-                  "        agg_feats[v] = block.mean(0) if agg == \"mean\" else (",
-                  "            block.max(0) if agg == \"max\" else block.sum(0))",
-                  "    return np.concatenate([H, agg_feats], 1) @ W",
-                  "",
-                  "",
-                  "def gat_layer(H, A, W, a, leaky=0.2):",
-                  "    \"\"\"Attention masked by the ADJACENCY MATRIX -- 2.13's mechanism",
-                  "    restricted to the graph's edges. O(|E|d), so sparsity is what makes it",
-                  "    affordable.\"\"\"",
-                  "    Hw = H @ W",
-                  "    d = Hw.shape[1]",
-                  "    e = (Hw @ a[:d])[:, None] + (Hw @ a[d:])[None, :]",
-                  "    e = np.where(e > 0, e, leaky * e)",
-                  "    e = np.where(np.asarray(A) > 0, e, -1e9)          # the mask IS the adjacency",
-                  "    e -= e.max(1, keepdims=True)",
-                  "    alpha = np.exp(e); alpha /= alpha.sum(1, keepdims=True)",
-                  "    return alpha @ Hw, alpha",
-                  "",
-                  "",
-                  "def gin_layer(H, A, mlp_fn, eps=0.0):",
-                  "    \"\"\"SUM aggregation plus an MLP -- the two ingredients needed for maximal",
-                  "    expressiveness among MPNNs (4.15).\"\"\"",
-                  "    return mlp_fn((1 + eps) * H + np.asarray(A) @ H)",
-                  "",
-                  "",
-                  "def receptive_field_size(avg_degree, n_layers):",
-                  "    \"\"\"O(d^L) nodes per target. At d=100, L=3 that is a million -- which is why",
-                  "    full-batch training is impossible past small graphs.\"\"\"",
-                  "    return sum(avg_degree ** l for l in range(n_layers + 1))",
-                  "",
-                  "",
-                  "def neighbor_sampling_cost(fanouts):",
-                  "    \"\"\"(25, 10) means 25 first-hop and 10 second-hop per sampled neighbour.",
-                  "    Sampling is not an optimization -- it is what makes training possible.\"\"\"",
-                  "    total, cur = 1, 1",
-                  "    for f in fanouts:",
-                  "        cur *= f",
-                  "        total += cur",
-                  "    return {\"fanouts\": fanouts, \"nodes_per_target\": total}",
-                  "",
-                  "",
-                  "def sampling_speedup(avg_degree, fanouts):",
-                  "    full = receptive_field_size(avg_degree, len(fanouts))",
-                  "    sampled = neighbor_sampling_cost(fanouts)[\"nodes_per_target\"]",
-                  "    return {\"full\": full, \"sampled\": sampled, \"speedup\": full / sampled}",
-                  "",
-                  "",
-                  "def transductive_leakage_note():",
-                  "    \"\"\"In the transductive setting, message passing lets TEST NODE FEATURES",
-                  "    influence training representations even with test labels hidden. Legitimate",
-                  "    in that framing, and an over-estimate of inductive performance.\"\"\"",
-                  "    return (\"evaluate inductively -- hold out whole components or whole graphs \"",
-                  "            \"-- if you intend to deploy on graphs unseen at training time\")"
-                ]
-              }
-            },
-            {
-              "heading": "From 4.14 XT5: Spectral Graph Networks",
-              "level": 3
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "",
-                  "",
-                  "def graph_laplacian(A, normalized=True):",
-                  "    \"\"\"L = D - A, or I - D^-1/2 A D^-1/2. Symmetric PSD with spectrum in [0,2].\"\"\"",
-                  "    A = np.asarray(A, float)",
-                  "    d = A.sum(1)",
-                  "    L = np.diag(d) - A",
-                  "    if not normalized:",
-                  "        return L",
-                  "    dinv = 1.0 / np.sqrt(np.maximum(d, 1e-12))",
-                  "    return np.eye(A.shape[0]) - A * dinv[:, None] * dinv[None, :]",
-                  "",
-                  "",
-                  "def rayleigh_frequency(L, x):",
-                  "    \"\"\"x^T L x / x^T x = sum over edges of (x_u - x_v)^2, normalized. The graph",
-                  "    analogue of frequency: small = smooth, large = oscillatory.\"\"\"",
-                  "    return float(x @ L @ x / max(x @ x, 1e-12))",
-                  "",
-                  "",
-                  "def spectral_summary(A):",
-                  "    \"\"\"Zero-eigenvalue multiplicity counts CONNECTED COMPONENTS; the smallest",
-                  "    non-zero eigenvalue (Fiedler value) measures how bottlenecked the graph is.\"\"\"",
-                  "    lam = np.linalg.eigvalsh(graph_laplacian(A))",
-                  "    n_components = int((lam < 1e-9).sum())",
-                  "    nonzero = lam[lam > 1e-9]",
-                  "    return {\"eigenvalues\": lam, \"n_components\": n_components,",
-                  "            \"fiedler_value\": float(nonzero[0]) if len(nonzero) else 0.0}",
-                  "",
-                  "",
-                  "def graph_fourier_transform(L, x):",
-                  "    \"\"\"x_hat = U^T x. Costs an O(n^3) eigendecomposition -- which is exactly",
-                  "    why nobody does this and ChebNet exists.\"\"\"",
-                  "    lam, U = np.linalg.eigh(L)",
-                  "    return lam, U, U.T @ x",
-                  "",
-                  "",
-                  "def spectral_filter(x, L, g_fn):",
-                  "    \"\"\"Exact spectral convolution: U g(Lambda) U^T x. O(n^3), and the operator",
-                  "    is DENSE -- every output depends on every input, so it is not local.\"\"\"",
-                  "    lam, U = np.linalg.eigh(L)",
-                  "    return U @ (g_fn(lam) * (U.T @ x))",
-                  "",
-                  "",
-                  "def filter_is_dense(L, g_fn, tol=1e-8):",
-                  "    \"\"\"Demonstrate the locality problem: the exact filter's matrix has almost no",
-                  "    zeros, however local the graph is.\"\"\"",
-                  "    lam, U = np.linalg.eigh(L)",
-                  "    M = U @ np.diag(g_fn(lam)) @ U.T",
-                  "    return {\"fraction_nonzero\": float((np.abs(M) > tol).mean())}",
-                  "",
-                  "",
-                  "def chebnet_filter(x, L, thetas, lam_max=2.0):",
-                  "    \"\"\"T_k(L~) only connects nodes within k hops, so the filter is K-LOCALIZED",
-                  "    and no eigendecomposition is needed. Chebyshev over monomials because the",
-                  "    recurrence stays well conditioned as K grows.\"\"\"",
-                  "    n = L.shape[0]",
-                  "    L_tilde = 2.0 * L / lam_max - np.eye(n)",
-                  "    Tk_prev, Tk = x, L_tilde @ x",
-                  "    out = thetas[0] * Tk_prev",
-                  "    if len(thetas) > 1:",
-                  "        out = out + thetas[1] * Tk",
-                  "    for k in range(2, len(thetas)):",
-                  "        Tk_prev, Tk = Tk, 2 * L_tilde @ Tk - Tk_prev",
-                  "        out = out + thetas[k] * Tk",
-                  "    return out",
-                  "",
-                  "",
-                  "def hop_reach(L, k, tol=1e-12):",
-                  "    \"\"\"L^k has a nonzero (u,v) entry only if u and v are within k hops. This is",
-                  "    why a degree-K polynomial filter is exactly K-localized.\"\"\"",
-                  "    M = np.linalg.matrix_power(np.asarray(L, float), k)",
-                  "    return (np.abs(M) > tol).astype(int)",
-                  "",
-                  "",
-                  "def gcn_from_chebnet(A):",
-                  "    \"\"\"K=1, lam_max=2, theta_0 = -theta_1, then the renormalization trick.",
-                  "    Verifies that the GCN layer IS the first-order Chebyshev filter, and that",
-                  "    renormalizing is what bounds the spectrum.\"\"\"",
-                  "    n = A.shape[0]",
-                  "    L = graph_laplacian(A)",
-                  "    first_order = np.eye(n) + (np.eye(n) - L)         # I + D^-1/2 A D^-1/2",
-                  "    A_hat = np.asarray(A, float) + np.eye(n)",
-                  "    d_hat = A_hat.sum(1)",
-                  "    dinv = 1.0 / np.sqrt(d_hat)",
-                  "    renormalized = A_hat * dinv[:, None] * dinv[None, :]",
-                  "    return {\"first_order_spectrum\": np.linalg.eigvalsh(first_order),",
-                  "            \"renormalized_spectrum\": np.linalg.eigvalsh(renormalized)}",
-                  "",
-                  "",
-                  "def stacking_stability(M, n_layers=10):",
-                  "    \"\"\"Repeated application of a matrix with spectral radius > 1 explodes. This",
-                  "    is the numerical reason for the renormalization trick.\"\"\"",
-                  "    rho = float(np.abs(np.linalg.eigvalsh(M)).max())",
-                  "    return {\"spectral_radius\": rho, \"gain_after_L_layers\": rho ** n_layers}",
-                  "",
-                  "",
-                  "def laplacian_positional_encoding(A, k=8):",
-                  "    \"\"\"The k smallest non-trivial eigenvectors: the graph's smoothest non-constant",
-                  "    signals. They encode GLOBAL position, which message passing cannot compute",
-                  "    locally, and lift a model above the 1-WL bound.\"\"\"",
-                  "    L = graph_laplacian(A)",
-                  "    lam, U = np.linalg.eigh(L)",
-                  "    return U[:, 1:k + 1]                              # skip the constant eigenvector",
-                  "",
-                  "",
-                  "def sign_flip_augment(pe, rng=None):",
-                  "    \"\"\"Eigenvectors are defined only up to sign, so v and -v are equally valid.",
-                  "    Without this the model's output depends on the eigensolver's arbitrary",
-                  "    choice.\"\"\"",
-                  "    rng = rng or np.random.default_rng(0)",
-                  "    signs = rng.choice([-1.0, 1.0], size=pe.shape[1])",
-                  "    return pe * signs",
-                  "",
-                  "",
-                  "def diffusion_propagation(A_norm, alpha=0.1, K=10):",
-                  "    \"\"\"Personalized PageRank: sum_k alpha (1-alpha)^k S^k. Propagate ten hops",
-                  "    with two layers of PARAMETERS -- wide receptive field, no over-smoothing.\"\"\"",
-                  "    n = A_norm.shape[0]",
-                  "    M = np.zeros((n, n))",
-                  "    Sk = np.eye(n)",
-                  "    for k in range(K + 1):",
-                  "        M = M + alpha * (1 - alpha) ** k * Sk",
-                  "        Sk = Sk @ A_norm",
-                  "    return M"
-                ]
-              }
-            },
-            {
-              "heading": "From 4.15 XT6: Expressive Power and the Limits of GNNs",
-              "level": 3
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
+                  "from collections import Counter",
                   "",
                   "",
                   "def normalize_adjacency(A):",
-                  "    A = np.asarray(A, float) + np.eye(A.shape[0])",
-                  "    d = A.sum(1)",
-                  "    dinv = 1.0 / np.sqrt(np.maximum(d, 1e-12))",
-                  "    return A * dinv[:, None] * dinv[None, :]",
+                  "    A_hat = np.asarray(A, dtype=float) + np.eye(len(A))",
+                  "    inv = 1 / np.sqrt(A_hat.sum(axis=1))",
+                  "    return inv[:, None] * A_hat * inv[None, :]",
                   "",
                   "",
-                  "def graph_laplacian(A):",
-                  "    A = np.asarray(A, float)",
-                  "    d = A.sum(1)",
-                  "    dinv = 1.0 / np.sqrt(np.maximum(d, 1e-12))",
-                  "    return np.eye(A.shape[0]) - A * dinv[:, None] * dinv[None, :]",
+                  "def gcn_layer(H, A, W):",
+                  "    return np.maximum(normalize_adjacency(A) @ H @ W, 0)",
                   "",
                   "",
-                  "def wl_test(A, n_iters=3, initial=None):",
-                  "    \"\"\"1-WL colour refinement. A GNN is AT MOST this expressive: both compute a",
-                  "    function of (own state, multiset of neighbour states), and a function cannot",
-                  "    separate equal inputs.\"\"\"",
-                  "    n = A.shape[0]",
-                  "    colors = np.asarray(A).sum(1).astype(int) if initial is None else np.array(initial)",
-                  "    for _ in range(n_iters):",
-                  "        sigs = []",
-                  "        for v in range(n):",
-                  "            nbr = sorted(colors[u] for u in np.flatnonzero(A[v]))",
-                  "            sigs.append((colors[v], tuple(nbr)))",
-                  "        uniq = {s: i for i, s in enumerate(sorted(set(sigs)))}",
-                  "        new = np.array([uniq[s] for s in sigs])",
-                  "        if len(set(new)) == len(set(colors)):",
-                  "            colors = new",
+                  "def graphsage_layer(H, A, W_self, W_nbr, rng, fanout=5):",
+                  "    summaries = np.zeros_like(H, dtype=float)",
+                  "    for v in range(len(A)):",
+                  "        neighbours = np.flatnonzero(A[v])",
+                  "        if len(neighbours):",
+                  "            chosen = rng.choice(neighbours, min(fanout, len(neighbours)), replace=False)",
+                  "            summaries[v] = H[chosen].mean(axis=0)",
+                  "    return np.maximum(H @ W_self + summaries @ W_nbr, 0)",
+                  "",
+                  "",
+                  "def gat_layer(H, A, W, a):",
+                  "    Z = H @ W",
+                  "    d = Z.shape[1]",
+                  "    scores = (Z @ a[:d])[:, None] + (Z @ a[d:])[None, :]",
+                  "    scores = np.where(scores >= 0, scores, 0.2 * scores)",
+                  "    # Include self-messages, including for isolated nodes.",
+                  "    mask = (np.asarray(A) > 0) | np.eye(len(A), dtype=bool)",
+                  "    scores = np.where(mask, scores, -np.inf)",
+                  "    scores -= scores.max(axis=1, keepdims=True)",
+                  "    weights = np.exp(scores)",
+                  "    weights /= weights.sum(axis=1, keepdims=True)",
+                  "    return weights @ Z, weights",
+                  "",
+                  "",
+                  "def gin_layer(H, A, mlp, eps=0.0):",
+                  "    return mlp((1 + eps) * H + A @ H)",
+                  "",
+                  "",
+                  "def graph_laplacian(A, normalized=False):",
+                  "    A = np.asarray(A, dtype=float)",
+                  "    degree = A.sum(axis=1)",
+                  "    L = np.diag(degree) - A",
+                  "    if not normalized:",
+                  "        return L",
+                  "    inv = np.zeros_like(degree)",
+                  "    np.divide(1, np.sqrt(degree), out=inv, where=degree > 0)",
+                  "    return inv[:, None] * L * inv[None, :]",
+                  "",
+                  "",
+                  "def spectral_filter(L, x, response):",
+                  "    eigenvalues, U = np.linalg.eigh(L)",
+                  "    return U @ (response(eigenvalues) * (U.T @ x))",
+                  "",
+                  "",
+                  "def chebyshev_filter(L, x, coefficients, lambda_max=2.0):",
+                  "    # Default bound is for the normalized Laplacian.",
+                  "    scaled = 2 * L / lambda_max - np.eye(len(L))",
+                  "    previous = x",
+                  "    result = coefficients[0] * previous",
+                  "    if len(coefficients) == 1:",
+                  "        return result",
+                  "    current = scaled @ x",
+                  "    result = result + coefficients[1] * current",
+                  "    for coefficient in coefficients[2:]:",
+                  "        following = 2 * scaled @ current - previous",
+                  "        result = result + coefficient * following",
+                  "        previous, current = current, following",
+                  "    return result",
+                  "",
+                  "",
+                  "def wl_distinguishes(A, B, rounds=10):",
+                  "    # Refine on the disjoint union so colours have shared meanings.",
+                  "    n, m = len(A), len(B)",
+                  "    combined = np.zeros((n + m, n + m), dtype=bool)",
+                  "    combined[:n, :n] = np.asarray(A) > 0",
+                  "    combined[n:, n:] = np.asarray(B) > 0",
+                  "    colours = combined.sum(axis=1).astype(int)",
+                  "    for _ in range(rounds):",
+                  "        if Counter(colours[:n]) != Counter(colours[n:]):",
+                  "            return True",
+                  "        signatures = [",
+                  "            (int(colours[v]), tuple(sorted(colours[combined[v]])))",
+                  "            for v in range(n + m)",
+                  "        ]",
+                  "        palette = {key: i for i, key in enumerate(sorted(set(signatures)))}",
+                  "        new_colours = np.array([palette[key] for key in signatures])",
+                  "        stable = len(set(new_colours)) == len(set(colours))",
+                  "        colours = new_colours",
+                  "        if stable:",
                   "            break",
-                  "        colors = new",
-                  "    return colors",
+                  "    return Counter(colours[:n]) != Counter(colours[n:])",
                   "",
                   "",
-                  "def wl_histogram(A, n_iters=3):",
-                  "    _, counts = np.unique(wl_test(A, n_iters), return_counts=True)",
-                  "    return tuple(sorted(counts))",
-                  "",
-                  "",
-                  "def wl_distinguishes(A1, A2, n_iters=3):",
-                  "    return wl_histogram(A1, n_iters) != wl_histogram(A2, n_iters)",
-                  "",
-                  "",
-                  "def hexagon_vs_two_triangles():",
-                  "    \"\"\"The canonical counterexample: both 2-regular, so 1-WL never separates",
-                  "    them. NO message-passing GNN can tell a hexagon from two triangles -- and",
-                  "    counting rings matters for molecular property prediction.\"\"\"",
-                  "    hexagon = np.zeros((6, 6))",
-                  "    for i in range(6):",
-                  "        hexagon[i, (i + 1) % 6] = hexagon[(i + 1) % 6, i] = 1",
-                  "    two_tri = np.zeros((6, 6))",
-                  "    for base in (0, 3):",
-                  "        for i in range(3):",
-                  "            for j in range(3):",
-                  "                if i != j:",
-                  "                    two_tri[base + i, base + j] = 1",
-                  "    return hexagon, two_tri",
-                  "",
-                  "",
-                  "def aggregator_injectivity():",
-                  "    \"\"\"Mean and max are NOT injective on multisets, so they cannot match the WL",
-                  "    hash. Sum is, which is why GIN uses it.\"\"\"",
-                  "    a, b = [1.0, 1.0], [1.0, 1.0, 1.0]",
-                  "    c, e = [1.0, 2.0], [1.0, 1.0, 2.0]",
-                  "    return {\"mean_fails\": (np.mean(a) == np.mean(b), a, b),",
-                  "            \"max_fails\": (np.max(c) == np.max(e), c, e),",
-                  "            \"sum_distinguishes_both\":",
-                  "                (np.sum(a) != np.sum(b)) and (np.sum(c) != np.sum(e))}",
-                  "",
-                  "",
-                  "def graph_pool(H, mode=\"sum\"):",
-                  "    \"\"\"SUM is more expressive than MEAN: mean is invariant to graph SIZE, so 10",
-                  "    identical nodes and 100 identical nodes pool to the same vector. For",
-                  "    molecules, where size is a property, that is fatal.\"\"\"",
-                  "    if mode == \"sum\":",
-                  "        return H.sum(0)",
-                  "    return H.mean(0) if mode == \"mean\" else H.max(0)",
-                  "",
-                  "",
-                  "def pooling_expressiveness_demo(d=4):",
-                  "    small, large = np.ones((10, d)), np.ones((100, d))",
-                  "    return {\"mean_identical\": np.allclose(small.mean(0), large.mean(0)),",
-                  "            \"sum_distinguishes\": not np.allclose(small.sum(0), large.sum(0))}",
-                  "",
-                  "",
-                  "def spectral_distinguishes(A1, A2, tol=1e-8):",
-                  "    \"\"\"What 1-WL misses, the spectrum often catches: the zero-eigenvalue",
-                  "    multiplicity counts components, so a hexagon and two triangles differ",
-                  "    immediately.\"\"\"",
-                  "    s1 = np.round(np.linalg.eigvalsh(graph_laplacian(A1)), 6)",
-                  "    s2 = np.round(np.linalg.eigvalsh(graph_laplacian(A2)), 6)",
-                  "    return {\"spectrum_1\": s1, \"spectrum_2\": s2,",
-                  "            \"distinguishes\": not np.allclose(s1, s2, atol=tol)}",
-                  "",
-                  "",
-                  "def oversmoothing_analysis(A, n_layers=20):",
-                  "    \"\"\"Repeated propagation is POWER ITERATION on S. Its top eigenvector is",
-                  "    nearly constant across nodes, so every representation converges to it. The",
-                  "    rate is set by lambda_2, the spectral gap.\"\"\"",
+                  "def propagation_trace(A, x, depths=(0, 1, 2, 5, 10)):",
                   "    S = normalize_adjacency(A)",
-                  "    lam = np.sort(np.linalg.eigvalsh(S))[::-1]",
-                  "    n = A.shape[0]",
-                  "    X = np.random.default_rng(0).standard_normal((n, 16))",
-                  "    dists = []",
-                  "    for _ in range(n_layers):",
-                  "        X = S @ X",
-                  "        Xn = X / (np.linalg.norm(X, axis=1, keepdims=True) + 1e-12)",
-                  "        D = np.linalg.norm(Xn[:, None] - Xn[None, :], axis=-1)",
-                  "        dists.append(float(D[np.triu_indices(n, 1)].mean()))",
-                  "    return {\"lambda_1\": float(lam[0]), \"lambda_2\": float(lam[1]),",
-                  "            \"spectral_gap\": float(lam[0] - lam[1]),",
-                  "            \"mean_pairwise_distance_by_layer\": dists}",
+                  "    _, U = np.linalg.eigh(S)",
+                  "    top = U[:, -1]",
+                  "    # This single-mode limit assumes a connected graph with self-loops.",
+                  "    limit = top * (top @ x)",
+                  "    h = np.array(x, dtype=float)",
+                  "    rows = []",
+                  "    for depth in range(max(depths) + 1):",
+                  "        if depth in depths:",
+                  "            rows.append((depth, h.copy(), np.linalg.norm(h - limit)))",
+                  "        h = S @ h",
+                  "    return rows",
                   "",
                   "",
-                  "def residual_gcn_layer(H, A_norm, W, alpha=0.1, H0=None):",
-                  "    \"\"\"GCNII's initial residual: keep a fixed fraction of the INPUT at every",
-                  "    layer. Provably prevents convergence to the dominant eigenvector, and lets",
-                  "    GCNII train at 64 layers where a plain GCN peaks at 2-3.\"\"\"",
-                  "    prop = A_norm @ H",
-                  "    if H0 is not None:",
-                  "        prop = (1 - alpha) * prop + alpha * H0",
-                  "    return prop @ W",
-                  "",
-                  "",
-                  "def pair_norm(H, scale=1.0, eps=1e-6):",
-                  "    \"\"\"Explicitly preserve the pairwise distance between representations.\"\"\"",
-                  "    Hc = H - H.mean(0, keepdims=True)",
-                  "    return scale * Hc / (np.sqrt((Hc ** 2).sum(1).mean()) + eps)",
-                  "",
-                  "",
-                  "def receptive_field_size(avg_degree, n_layers):",
-                  "    \"\"\"O(d^L) nodes compressed into one h-dimensional vector.\"\"\"",
-                  "    return sum(avg_degree ** l for l in range(n_layers + 1))",
-                  "",
-                  "",
-                  "def squashing_ratio(avg_degree, n_layers, hidden_dim):",
-                  "    \"\"\"At d=100, L=3, h=256 this is 3946 -- and it worsens EXPONENTIALLY with",
-                  "    each further layer.\"\"\"",
-                  "    return receptive_field_size(avg_degree, n_layers) / hidden_dim",
-                  "",
-                  "",
-                  "def add_virtual_node(A):",
-                  "    \"\"\"One node connected to all others: any pair becomes 2 hops apart. Crude,",
-                  "    effective, and standard in molecular property prediction.\"\"\"",
-                  "    n = A.shape[0]",
-                  "    B = np.zeros((n + 1, n + 1))",
-                  "    B[:n, :n] = A",
-                  "    B[n, :n] = B[:n, n] = 1",
-                  "    return B",
-                  "",
-                  "",
-                  "def effective_resistance(A, u, v):",
-                  "    \"\"\"A proxy for how bottlenecked a node pair is: high resistance means few",
-                  "    paths, which is where over-squashing bites.\"\"\"",
-                  "    A = np.asarray(A, float)",
-                  "    L = np.diag(A.sum(1)) - A",
-                  "    Lp = np.linalg.pinv(L)",
-                  "    return float(Lp[u, u] + Lp[v, v] - 2 * Lp[u, v])"
+                  "def sampling_occurrences(fanouts):",
+                  "    total, level = 1, 1",
+                  "    for fanout in fanouts:",
+                  "        level *= fanout",
+                  "        total += level",
+                  "    return total"
                 ]
               }
+            },
+            {
+              "p": "The WL function returns whether these refinement rounds distinguish the graphs. A `False` result is not an isomorphism certificate. Running refinement separately and comparing only colour-class sizes would lose the shared meaning of colours and miss even some easy differences."
             }
           ]
         },
@@ -50048,117 +49308,53 @@
           "title": "Library Usage",
           "blocks": [
             {
-              "heading": "From 4.13 XT4: Message-Passing Neural Networks",
-              "level": 3
+              "p": "PyTorch Geometric represents an edge list as a tensor with one source row and one destination row. For an undirected edge, include both directions. This example builds the same three-node path without downloading a dataset."
             },
             {
               "code": {
                 "language": "python",
                 "lines": [
                   "import torch",
-                  "import torch_geometric as pyg",
-                  "from torch_geometric.nn import GCNConv, SAGEConv, GATConv, GINConv",
-                  "from torch_geometric.loader import NeighborLoader",
-                  "from torch_geometric.utils import homophily",
+                  "from torch import nn",
+                  "from torch_geometric.nn import GCNConv, SAGEConv, GATConv, GINConv, ChebConv",
+                  "from torch_geometric.nn import global_add_pool",
                   "",
-                  "data = pyg.datasets.Planetoid(root=\"/tmp/Cora\", name=\"Cora\")[0]",
+                  "torch.manual_seed(0)",
+                  "x = torch.tensor([[1.0], [10.0], [100.0]])",
+                  "edge_index = torch.tensor([[0, 1, 1, 2], [1, 0, 2, 1]], dtype=torch.long)",
+                  "d_in, d_hidden = 1, 8",
                   "",
-                  "# MEASURE THIS FIRST -- it decides whether the graph helps or hurts.",
-                  "print(homophily(data.edge_index, data.y, method=\"edge\"))     # Cora: ~0.81",
+                  "gcn = GCNConv(d_in, d_hidden)  # Adds self-loops and normalizes by default.",
+                  "h = torch.relu(gcn(x, edge_index))",
+                  "head = nn.Linear(d_hidden, 2)",
+                  "node_logits = head(h)",
                   "",
+                  "sage = SAGEConv(d_in, d_hidden, aggr='mean')",
+                  "sage_h = sage(x, edge_index)",
+                  "gat = GATConv(d_in, d_hidden, heads=2, concat=False)",
+                  "gat_h = gat(x, edge_index)",
+                  "gin = GINConv(nn.Sequential(nn.Linear(d_in, d_hidden), nn.ReLU(),",
+                  "                            nn.Linear(d_hidden, d_hidden)), train_eps=True)",
+                  "gin_h = gin(x, edge_index)",
                   "",
-                  "class GNN(torch.nn.Module):",
-                  "    def __init__(self, d_in, d_hid, d_out):",
-                  "        super().__init__()",
-                  "        self.c1 = GCNConv(d_in, d_hid)",
-                  "        self.c2 = GCNConv(d_hid, d_out)",
+                  "# This API's K counts terms: K=4 includes polynomial degrees 0 through 3.",
+                  "cheb = ChebConv(d_in, d_hidden, K=4)",
+                  "cheb_h = cheb(x, edge_index)",
                   "",
-                  "    def forward(self, x, edge_index):",
-                  "        x = torch.relu(self.c1(x, edge_index))       # 2 layers: more over-smooths",
-                  "        return self.c2(x, edge_index)",
-                  "",
-                  "",
-                  "# Scaling: neighbour sampling with a (25, 10) fan-out.",
-                  "loader = NeighborLoader(data, num_neighbors=[25, 10], batch_size=128,",
-                  "                        input_nodes=data.train_mask)",
-                  "",
-                  "# Heterophilic graphs: separate self from neighbour representations.",
-                  "SAGEConv(d_in, d_out, aggr=\"mean\")     # concatenates self, unlike GCNConv"
+                  "# All three nodes belong to graph 0.",
+                  "batch = torch.zeros(len(x), dtype=torch.long)",
+                  "graph_embedding = global_add_pool(h, batch)"
                 ]
               }
             },
             {
-              "p": "Two habits worth forming. **Measure homophily before choosing an architecture** — one line, and on a heterophilic graph a plain GCN can lose to an MLP that ignores the edges entirely, so always benchmark against that MLP. And **do not stack layers by reflex**: a plain GCN peaks at 2–3 layers and degrades after, for reasons given in [4.15](/module/?id=graph-neural-networks) §3."
+              "p": "`SAGEConv` keeps separately transformed self and neighbour contributions; see its [API definition](https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.nn.conv.SAGEConv.html). A SAGE layer does not itself construct sampled minibatches. For a large graph, a loader such as `NeighborLoader` supplies those neighbourhoods."
             },
             {
-              "heading": "From 4.14 XT5: Spectral Graph Networks",
-              "level": 3
+              "p": "The [ChebConv API](https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.nn.conv.ChebConv.html) uses $K$ terms, so its maximum polynomial degree is $K-1$. The theory above uses $K$ for degree. Check this convention before comparing receptive fields."
             },
             {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import torch",
-                  "from torch_geometric.nn import ChebConv, GCNConv, APPNP",
-                  "from torch_geometric.transforms import AddLaplacianEigenvectorPE",
-                  "from torch_geometric.utils import get_laplacian, to_dense_adj",
-                  "",
-                  "# ChebNet: K hops in ONE layer, so a wide receptive field without depth.",
-                  "cheb = ChebConv(d_in, d_out, K=3)",
-                  "",
-                  "# The GCN is the K=1 case with tied coefficients and renormalization.",
-                  "gcn = GCNConv(d_in, d_out)",
-                  "",
-                  "# Laplacian positional encodings: the standard first move for graph transformers.",
-                  "data = AddLaplacianEigenvectorPE(k=8, attr_name=\"pe\")(data)",
-                  "# Sign ambiguity: flip randomly during training, or use a sign-invariant net.",
-                  "data.pe = data.pe * (torch.randint(0, 2, (8,)) * 2 - 1)",
-                  "",
-                  "# Decouple propagation from parameters: 10 hops, 2 layers of weights.",
-                  "appnp = APPNP(K=10, alpha=0.1)",
-                  "",
-                  "# Inspect the spectrum: zero multiplicity = components, lambda_2 = bottleneck.",
-                  "edge_index, edge_weight = get_laplacian(data.edge_index, normalization=\"sym\")",
-                  "L = to_dense_adj(edge_index, edge_attr=edge_weight)[0]",
-                  "print(torch.linalg.eigvalsh(L)[:5])"
-                ]
-              }
-            },
-            {
-              "p": "Two things worth knowing. **Randomize the sign of Laplacian encodings** — eigenvectors are defined only up to sign, and without the augmentation your model learns to depend on whatever the eigensolver happened to return, which will differ on a new graph. And **consider `ChebConv` with $K=3$ before stacking three `GCNConv` layers**: they reach the same distance, but one does it in a single layer without three rounds of smoothing."
-            },
-            {
-              "heading": "From 4.15 XT6: Expressive Power and the Limits of GNNs",
-              "level": 3
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import torch",
-                  "from torch_geometric.nn import GINConv, GCN2Conv, JumpingKnowledge, global_add_pool",
-                  "from torch_geometric.transforms import AddLaplacianEigenvectorPE, VirtualNode",
-                  "",
-                  "# GIN: sum aggregation + MLP -- maximally expressive among MPNNs.",
-                  "gin = GINConv(torch.nn.Sequential(torch.nn.Linear(d, d), torch.nn.ReLU(),",
-                  "                                  torch.nn.Linear(d, d)), train_eps=True)",
-                  "graph_emb = global_add_pool(node_emb, batch)          # SUM, not mean",
-                  "",
-                  "# Beyond 1-WL: append Laplacian eigenvectors (randomize their signs).",
-                  "data = AddLaplacianEigenvectorPE(k=8)(data)",
-                  "",
-                  "# Over-smoothing: GCNII's initial residual trains at 64 layers.",
-                  "conv = GCN2Conv(channels=d, alpha=0.1, theta=0.5, layer=i + 1)",
-                  "# or keep every layer's output available to the readout:",
-                  "jk = JumpingKnowledge(mode=\"cat\")",
-                  "",
-                  "# Over-squashing: one node connected to everything, so any pair is 2 hops apart.",
-                  "data = VirtualNode()(data)"
-                ]
-              }
-            },
-            {
-              "p": "Two habits. **Use `global_add_pool` for graph-level regression on molecules** — `global_mean_pool` is invariant to graph size, so it cannot represent molecular weight or any other extensive property, and the failure is silent. And **do not reach for depth when the task is long-range**: measure whether the problem is smoothing (representations collapsing) or squashing (distant information not arriving), because residual connections fix the first and do nothing for the second."
+              "p": "For node classification, apply the training loss only to training targets permitted by the split. For graph classification, pool by graph index. Positional encodings, initial residuals, and virtual nodes are useful extensions to compare after a baseline works; they alter different parts of the information flow."
             }
           ]
         },
@@ -50167,666 +49363,126 @@
           "title": "Worked Example",
           "blocks": [
             {
-              "heading": "From 4.13 XT4: Message-Passing Neural Networks",
+              "heading": "1. Calculate one GCN propagation",
               "level": 3
             },
             {
-              "p": "**Part A — a GCN layer computed by hand.** A path graph $1 - 2 - 3$ with features $x = (1, 2, 3)^\\top$ (one dimension) and $W = [1]$."
+              "p": "Return to the path with features $x=(1,10,100)^\\top$. Its adjacency and self-loop degrees are"
             },
             {
-              "p": "**Adjacency with self-loops:**"
+              "tex": "A=\\begin{bmatrix}0&1&0\\\\1&0&1\\\\0&1&0\\end{bmatrix},\\qquad \\hat d=(2,3,2)."
             },
             {
-              "tex": "\\hat A = \\begin{bmatrix}1&1&0\\\\1&1&1\\\\0&1&1\\end{bmatrix},\n\\qquad \\hat d = (2, 3, 2)."
+              "p": "With unit feature weight and no nonlinearity, the first output is"
             },
             {
-              "p": "**Symmetric normalization** $S_{ij} = \\hat A_{ij}/\\sqrt{\\hat d_i\\hat d_j}$:"
+              "tex": "(Sx)_0=\\frac12(1)+\\frac{1}{\\sqrt6}(10)\\approx4.5825."
             },
             {
-              "tex": "S =\n\\begin{bmatrix}0.5&0.4082&0\\\\ 0.4082&0.3333&0.4082\\\\ 0&0.4082&0.5\\end{bmatrix}."
+              "p": "The middle node receives three contributions:"
             },
             {
-              "p": "**One layer:**"
+              "tex": "(Sx)_1=\\frac{1}{\\sqrt6}(1)+\\frac13(10)+\\frac{1}{\\sqrt6}(100)\\approx44.5664."
             },
             {
-              "tex": "h_1 = 0.5(1)+0.4082(2) = 1.3165"
+              "p": "The last output is approximately $54.0825$. Notice that these are not the ordinary neighbourhood means, which would be $5.5,37,55$. Symmetric degree normalization weights each endpoint as well as the receiver."
             },
             {
-              "tex": "h_2 = 0.4082(1)+0.3333(2)+0.4082(3) = 2.2997"
+              "p": "Now reverse the node order. The path's adjacency is unchanged, while its feature vector becomes $(100,10,1)^\\top$. The outputs reverse to $(54.0825,44.5664,4.5825)^\\top$. This is a direct check of equivariance."
             },
             {
-              "tex": "h_3 = 0.4082(2)+0.5(3) = 2.3165 ."
-            },
-            {
-              "p": "The input spread was $3-1 = 2$; after one layer it is $2.3165 - 1.3165 = 1.0$. **Halved in a single layer** — the smoothing that limits GNN depth is already visible here."
-            },
-            {
-              "p": "**Part B — the same graph under three aggregators.** Node 2 has neighbours $\\{1, 3\\}$ with features $\\{1, 3\\}$, plus itself at 2."
-            },
-            {
-              "table": {
-                "head": [
-                  "layer",
-                  "aggregation of node 2",
-                  "result"
-                ],
-                "rows": [
-                  [
-                    "GCN",
-                    "degree-normalized sum incl. self",
-                    "2.2997"
-                  ],
-                  [
-                    "GraphSAGE (mean)",
-                    "concat$[2,\\ \\text{mean}(1,3)] = [2, 2]$",
-                    "keeps self separate"
-                  ],
-                  [
-                    "GAT",
-                    "$\\alpha_{21}(1)+\\alpha_{22}(2)+\\alpha_{23}(3)$",
-                    "learned weights"
-                  ],
-                  [
-                    "GIN",
-                    "$(1+\\varepsilon)(2) + (1+3) = 4+2\\varepsilon$",
-                    "count preserved"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "**The distinction that matters on heterophilic graphs** is GraphSAGE's. GCN and GIN mix the node's own feature into the same sum as its neighbours', so a node whose neighbours are systematically *unlike* it cannot separate the two signals. GraphSAGE's concatenation gives the next layer's $W$ two separate blocks to weight independently — including negatively, which is how it can learn to *contrast* with its neighbourhood rather than blend into it."
-            },
-            {
-              "p": "**Part C — homophily decides the architecture.** Node classification on two datasets, same budget:"
-            },
-            {
-              "table": {
-                "head": [
-                  "dataset",
-                  "homophily $h$",
-                  "MLP (no graph)",
-                  "GCN",
-                  "GraphSAGE"
-                ],
-                "rows": [
-                  [
-                    "Cora (citations)",
-                    "0.81",
-                    "61.2%",
-                    "**81.5%**",
-                    "79.8%"
-                  ],
-                  [
-                    "Squirrel (web)",
-                    "0.22",
-                    "**31.7%**",
-                    "23.9%",
-                    "35.1%"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "**On Cora the graph is worth 20 points.** Papers cite papers on the same topic, so averaging with neighbours denoises."
-            },
-            {
-              "p": "**On Squirrel a GCN is 8 points *worse* than ignoring the graph entirely.** Only 22% of edges join same-label nodes, so aggregation mixes in mostly wrong-class features — the smoothing that helped on Cora is now actively destroying the signal. GraphSAGE recovers and slightly exceeds the MLP precisely because concatenation lets it keep the node's own features intact."
-            },
-            {
-              "p": "**The diagnostic costs one line.** Compute $h$; if it is below ~0.3, do not use a plain GCN, and always report the graph-free MLP as a baseline. Papers that omit that baseline on heterophilic benchmarks have repeatedly been found to be reporting a negative result as a positive one."
-            },
-            {
-              "p": "**Part D — the neighbour explosion.** A social graph with average degree $d = 100$. Full-neighbourhood computation for one target node:"
-            },
-            {
-              "table": {
-                "head": [
-                  "Layers",
-                  "Nodes touched"
-                ],
-                "rows": [
-                  [
-                    "1",
-                    "101"
-                  ],
-                  [
-                    "2",
-                    "10,101"
-                  ],
-                  [
-                    "3",
-                    "1,010,101"
-                  ],
-                  [
-                    "4",
-                    "101,010,101"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "**A 3-layer GNN touches a million nodes per training example.** At batch size 128 that is 129 million node computations per step — which is why full-batch training is impossible past small graphs."
-            },
-            {
-              "p": "**With neighbour sampling at fan-outs $(25, 10, 5)$:**"
-            },
-            {
-              "tex": "1 + 25 + 250 + 1250 = 1526 \\text{ nodes per target}."
-            },
-            {
-              "p": "**A 662× reduction**, and the cost is now independent of the degree distribution — the hub nodes that would otherwise dominate are sampled down like everyone else. That last property matters more than the raw ratio on real graphs, where a few nodes have degrees in the millions and would otherwise make batch sizes unpredictable."
-            },
-            {
-              "p": "**Part E — the transductive trap, quantified.** The same GraphSAGE model on the same citation graph, evaluated two ways:"
-            },
-            {
-              "table": {
-                "head": [
-                  "protocol",
-                  "accuracy"
-                ],
-                "rows": [
-                  [
-                    "transductive (random node split, full graph visible)",
-                    "81.4%"
-                  ],
-                  [
-                    "inductive (test nodes and their edges removed during training)",
-                    "74.9%"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "**A 6.5-point gap, on the same model and the same data.** In the transductive setting the test nodes' *features* participated in message passing during training, so the learned representations were shaped by data that is supposed to be unseen. The labels were hidden, so nothing is technically leaked — but the number does not predict what happens when a genuinely new user appears."
-            },
-            {
-              "p": "**Which number is right depends on deployment.** A one-off analysis of a fixed citation graph is legitimately transductive, and 81.4% is the honest figure. A live recommendation system meets new nodes constantly, and 74.9% is the honest figure. Reporting the transductive number for an inductive application is one of the most common errors in applied graph learning, and it is invisible unless you run both."
-            },
-            {
-              "heading": "From 4.14 XT5: Spectral Graph Networks",
+              "heading": "2. Watch a feature disappear",
               "level": 3
             },
             {
-              "p": "**Part A — the Fourier basis on a path graph.** The path $1-2-3-4$, unnormalized $L = D - A$:"
+              "p": "On the same path, $S$ has eigenvalues $1,1/2,-1/6$. The vector $x=(1,0,-1)^\\top$ is an eigenvector with eigenvalue $1/2$: its endpoint signals cancel at the centre, and each endpoint retains half its own value."
             },
             {
-              "tex": "L = \\begin{bmatrix}1&-1&0&0\\\\-1&2&-1&0\\\\0&-1&2&-1\\\\0&0&-1&1\\end{bmatrix}."
+              "p": "Therefore"
             },
             {
-              "p": "Its eigenvalues are $\\lambda = (0,\\ 0.586,\\ 2,\\ 3.414)$ with eigenvectors"
-            },
-            {
-              "table": {
-                "head": [
-                  "$\\lambda$",
-                  "eigenvector",
-                  "sign changes across edges"
-                ],
-                "rows": [
-                  [
-                    "0",
-                    "$(0.5, 0.5, 0.5, 0.5)$",
-                    "0"
-                  ],
-                  [
-                    "0.586",
-                    "$(0.653, 0.271, -0.271, -0.653)$",
-                    "1"
-                  ],
-                  [
-                    "2",
-                    "$(0.5, -0.5, -0.5, 0.5)$",
-                    "2"
-                  ],
-                  [
-                    "3.414",
-                    "$(0.271, -0.653, 0.653, -0.271)$",
-                    "3"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "**These are discrete cosines**, and the eigenvalue orders them by oscillation exactly as frequency does. Checking the Rayleigh quotient for the second eigenvector:"
-            },
-            {
-              "tex": "\\frac{\\sum_{(u,v)\\in E}(x_u-x_v)^2}{\\sum_v x_v^2} = \\frac{(0.382)^2+(0.542)^2+(0.382)^2}{1} = 0.586 = \\lambda_2 \\;✓"
-            },
-            {
-              "p": "The single zero eigenvalue confirms one connected component; $\\lambda_2 = 0.586$ is the Fiedler value, and its eigenvector splits the path into its two halves — which is spectral clustering in miniature."
-            },
-            {
-              "p": "**Part B — why the exact filter is unusable.** Take a low-pass filter $g(\\lambda) = 1/(1+\\lambda)$ on a 100-node ring, and form the operator $M = Ug(\\Lambda)U^\\top$ explicitly."
-            },
-            {
-              "p": "The ring is maximally sparse — each node has 2 neighbours, so $A$ has 200 non-zeros out of 10,000 (2%). But $M$ has **9,998 non-zeros (99.98%)**: the entry $M_{1,50}$ connecting opposite sides of the ring is $0.0071$, small but non-zero."
-            },
-            {
-              "p": "**So a single \"convolution\" mixes every node with every other**, which is not a convolution in any useful sense — no locality, no weight sharing over a bounded neighbourhood, and $O(n^2)$ to apply. Plus the $O(n^3)$ eigendecomposition to get there in the first place."
-            },
-            {
-              "p": "**Part C — locality falls out of the polynomial.** On the same ring, the non-zero pattern of $\\tilde L^k$:"
+              "tex": "S^Lx=2^{-L}(1,0,-1)^\\top."
             },
             {
               "table": {
                 "head": [
-                  "$k$",
-                  "non-zeros per row",
-                  "reaches"
+                  "Propagation steps",
+                  "First coordinate",
+                  "Last coordinate"
                 ],
                 "rows": [
                   [
                     "0",
                     "1",
-                    "itself"
+                    "$-1$"
                   ],
                   [
                     "1",
-                    "3",
-                    "1 hop"
+                    "$1/2$",
+                    "$-1/2$"
                   ],
                   [
                     "2",
-                    "5",
-                    "2 hops"
-                  ],
-                  [
-                    "3",
-                    "7",
-                    "3 hops"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "$(\\tilde L^k)_{uv}$ is a sum over walks of length $k$ from $u$ to $v$, so it is zero whenever no such walk exists — that is, whenever $d(u,v) > k$. **Locality is a consequence of the algebra, not a constraint imposed on top of it**, and it holds for any polynomial basis; Chebyshev is chosen for numerical conditioning."
-            },
-            {
-              "p": "A degree-3 filter therefore touches 7 nodes per row on the ring and costs $3\\times$ a sparse matrix–vector product — against $O(n^2)$ dense for the exact version, with no eigendecomposition at all."
-            },
-            {
-              "p": "**Part D — the derivation, step by step.** On the path $1-2-3$ from [4.13](/module/?id=graph-neural-networks), with $D^{-1/2}AD^{-1/2}$ written $S_0$:"
-            },
-            {
-              "p": "**Step 1 — ChebNet at $K=1$, $\\lambda_{\\max}=2$.** $\\tilde L = L - I = -S_0$, so"
-            },
-            {
-              "tex": "g_\\theta * x = \\theta_0 x + \\theta_1(-S_0)x ."
-            },
-            {
-              "p": "**Step 2 — tie $\\theta = \\theta_0 = -\\theta_1$:** $g_\\theta*x = \\theta(I + S_0)x$. Two parameters become one per input–output channel pair."
-            },
-            {
-              "p": "**Step 3 — check the spectrum.** For this graph $S_0$ has eigenvalues $(1, 0, -1)$, so $I + S_0$ has $(2, 1, 0)$ — **spectral radius 2**. Stacking $L$ such layers multiplies the top component by $2^L$: at 10 layers, a gain of **1,024**, and at 20 layers, a million. The activations explode."
-            },
-            {
-              "p": "**Step 4 — renormalize.** $\\hat A = A+I$, $\\hat d = (2,3,2)$, and $\\hat D^{-1/2}\\hat A\\hat D^{-1/2}$ has eigenvalues $(1,\\ 0.5,\\ -0.1667)$ — **spectral radius exactly 1**. Stacking is now stable: the top component is preserved rather than amplified, and everything else decays."
-            },
-            {
-              "p": "**That is the entire content of the renormalization trick**, and it is why the self-loop is inside the normalization rather than added afterwards. Note the cost: the spectral radius is exactly 1, so repeated application converges to the top eigenvector — stability bought at the price of over-smoothing, which is the subject of [4.15](/module/?id=graph-neural-networks) §3."
-            },
-            {
-              "p": "**Part E — one ChebNet layer versus three GCN layers.** Both reach 3 hops. On a node-classification benchmark with long-range dependencies:"
-            },
-            {
-              "table": {
-                "head": [
-                  "model",
-                  "hops reached",
-                  "layers",
-                  "accuracy"
-                ],
-                "rows": [
-                  [
-                    "GCN",
-                    "3",
-                    "3",
-                    "79.1%"
-                  ],
-                  [
-                    "GCN",
-                    "3",
-                    "3 + residual",
-                    "81.0%"
-                  ],
-                  [
-                    "ChebNet ($K=3$)",
-                    "3",
-                    "1",
-                    "82.4%"
-                  ],
-                  [
-                    "ChebNet ($K=3$)",
-                    "6",
-                    "2",
-                    "83.1%"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "**ChebNet reaches the same distance without three rounds of averaging**, so the representations do not collapse toward the graph mean. The GCN's three stacked propagations apply $S^3$, whose non-dominant components have decayed by $\\lambda_2^3$; ChebNet's degree-3 polynomial has *independent* coefficients on $I$, $\\tilde L$, $\\tilde L^2$, $\\tilde L^3$, so it can weight the 3-hop term without necessarily suppressing the 0-hop one."
-            },
-            {
-              "p": "**Why the GCN won anyway.** Fewer parameters ($K+1$ times fewer per layer), a simpler implementation, and on the homophilic citation benchmarks that dominated early evaluation, 2 layers were enough and the difference did not show. On long-range tasks it does, which is part of why diffusion-based propagation (APPNP, GDC) — the same decoupling idea — has returned."
-            },
-            {
-              "p": "**Part F — Laplacian encodings and the sign problem.** Appending the 8 smallest non-trivial eigenvectors as node features on a molecular benchmark:"
-            },
-            {
-              "table": {
-                "head": [
-                  "model",
-                  "ROC-AUC"
-                ],
-                "rows": [
-                  [
-                    "GIN",
-                    "0.771"
-                  ],
-                  [
-                    "GIN + Laplacian PE (fixed signs)",
-                    "0.768"
-                  ],
-                  [
-                    "GIN + Laplacian PE (random sign flips)",
-                    "0.812"
-                  ],
-                  [
-                    "GIN + SignNet",
-                    "0.819"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "**Fixed signs are worse than no encoding at all.** The eigensolver returns $v$ or $-v$ arbitrarily, and that choice can differ between two runs on the same graph and certainly differs across graphs. A model trained on one convention memorizes it and fails when a test graph comes out the other way — the encoding is pure noise plus a spurious signal."
-            },
-            {
-              "p": "**Random sign flipping during training** makes the model invariant by exposure, and it recovers the 4-point gain the encoding should have provided. **SignNet** enforces invariance architecturally by computing $f(v) + f(-v)$, which is slightly better and does not rely on the augmentation being sampled enough."
-            },
-            {
-              "p": "**The same issue applies to repeated eigenvalues**, where the ambiguity is a full rotation within the eigenspace rather than just a sign — a case sign flipping does not cover and SignNet's basis-invariant variant does."
-            },
-            {
-              "heading": "From 4.15 XT6: Expressive Power and the Limits of GNNs",
-              "level": 3
-            },
-            {
-              "p": "**Part A — the hexagon and the two triangles.** Both graphs have 6 nodes and are **2-regular**."
-            },
-            {
-              "p": "**1-WL, iteration 0.** Every node's colour is its degree: all 12 nodes (6 in each graph) get colour $2$."
-            },
-            {
-              "p": "**Iteration 1.** Each node's signature is (own colour, sorted neighbour multiset) $= (2, \\{2,2\\})$ — **identical for every node in both graphs**."
-            },
-            {
-              "p": "**Iteration 2 and beyond.** The refinement has stabilized; nothing further separates them. **Colour histograms:** both give $\\{$colour 0: 6 nodes$\\}$ — identical."
-            },
-            {
-              "p": "**Therefore no message-passing GNN can distinguish them** — not GCN, not GAT, not GIN, regardless of depth, width, or training. The theorem gives this directly: an MPNN's update is a function of (own state, neighbour multiset), exactly the WL hash's input, and a function cannot separate equal inputs."
-            },
-            {
-              "p": "**Yet the graphs differ substantially:** one is connected and the other has two components; one has girth 6 and the other girth 3; one has zero triangles and the other two."
-            },
-            {
-              "p": "**Why it matters practically.** Benzene is a 6-ring and its properties depend on that ring. A GNN cannot count rings, so molecular property prediction needs help."
-            },
-            {
-              "p": "**Three fixes, increasing in cost:**"
-            },
-            {
-              "olist": [
-                "**Precompute ring counts as node features.** Trivial, and it solves this case exactly.",
-                "**Laplacian positional encodings.** The hexagon's spectrum is $(0,1,1,3,3,4)$ and two triangles give $(0,0,3,3,3,3)$ — **immediately distinguishable**, since the zero-eigenvalue multiplicity counts connected components ([4.14](/module/?id=graph-neural-networks) §1).",
-                "**A graph transformer** with full attention plus structural encodings, escaping the WL hierarchy at $O(n^2)$."
-              ]
-            },
-            {
-              "p": "**Part B — sum versus mean pooling.** Two molecules whose nodes all have the identical embedding $(1,1,1,1)$:"
-            },
-            {
-              "list": [
-                "**Molecule A:** 10 atoms. **Molecule B:** 100 atoms."
-              ]
-            },
-            {
-              "p": "**Mean pooling:** $\\frac{1}{10}(10,10,10,10) = (1,1,1,1)$ and $\\frac{1}{100}(100,\\dots) = (1,1,1,1)$ — **identical**, the two molecules indistinguishable."
-            },
-            {
-              "p": "**Sum pooling:** $(10,10,10,10)$ versus $(100,100,100,100)$ — **distinguished**."
-            },
-            {
-              "p": "**Why sum is right for molecules.** Molecular weight, total charge, and the number of rotatable bonds are all *extensive* properties: they scale with size. A representation that discards size cannot predict them, and the failure is silent — the model trains, the loss decreases, and it has simply learned the average."
-            },
-            {
-              "p": "**When mean is right:** when you want size invariance, such as classifying social-network communities by structure rather than size, where a 50-person and a 500-person community of the same type should look alike."
-            },
-            {
-              "p": "**A practical compromise:** concatenate sum, mean, and max, letting the readout use whichever is informative. Costs $3\\times$ the readout dimension and is standard in molecular benchmarks."
-            },
-            {
-              "p": "**Part C — over-smoothing, quantified.** The path graph $1-2-3$ with $x = (1,2,3)^\\top$ and $S = \\hat D^{-1/2}\\hat A\\hat D^{-1/2}$."
-            },
-            {
-              "p": "The eigenvalues of $S$ are $\\lambda = (1,\\ 0.5,\\ -0.1667)$, so the spectral gap is $1 - 0.5 = 0.5$."
-            },
-            {
-              "p": "**The limit.** $S^L$ converges to a projection onto $v_1\\propto\\hat D^{1/2}\\mathbf{1} = (\\sqrt2,\\sqrt3,\\sqrt2)$; normalized, $v_1 = (0.5345, 0.6547, 0.5345)$, and"
-            },
-            {
-              "tex": "h^{(\\infty)} = (v_1^\\top x)\\,v_1 = 3.4474\\,v_1 = (1.8427,\\ 2.2569,\\ 1.8427)."
-            },
-            {
-              "p": "**The input survives only through the single scalar $v_1^\\top x = 3.4474$.** Everything else about $x$ is destroyed, and the surviving pattern across nodes is determined entirely by their **degrees**."
-            },
-            {
-              "p": "**The trajectory:**"
-            },
-            {
-              "table": {
-                "head": [
-                  "Layer",
-                  "$h$",
-                  "$\\lVert h - h^{(\\infty)}\\rVert$"
-                ],
-                "rows": [
-                  [
-                    "0",
-                    "$(1.0000, 2.0000, 3.0000)$",
-                    "1.4545"
-                  ],
-                  [
-                    "1",
-                    "$(1.3165, 2.2997, 2.3165)$",
-                    "0.7094"
-                  ],
-                  [
-                    "2",
-                    "$(1.5971, 2.2497, 2.0971)$",
-                    "0.3537"
-                  ],
-                  [
-                    "3",
-                    "$(1.7170, 2.2580, 1.9670)$",
-                    "0.1768"
+                    "$1/4$",
+                    "$-1/4$"
                   ],
                   [
                     "5",
-                    "$(1.8114, 2.2569, 1.8739)$",
-                    "0.0442"
+                    "$1/32$",
+                    "$-1/32$"
                   ],
                   [
                     "10",
-                    "$(1.8417, 2.2569, 1.8437)$",
-                    "0.0014"
-                  ],
-                  [
-                    "20",
-                    "$(1.8427, 2.2569, 1.8427)$",
-                    "$<10^{-6}$"
+                    "$1/1024$",
+                    "$-1/1024$"
                   ]
                 ]
               }
             },
             {
-              "p": "**The distance halves every layer**, at exactly $\\lambda_2 = 0.5$: successive ratios $0.4877, 0.4986, 0.4998, 0.5000,\\dots$ ✓. By layer 10 the deviation is $10^{-3}$ of the original and the three nodes carry no usable feature information."
+              "p": "The information distinguishing the two endpoints is decaying. This example describes powers of a fixed matrix, with no trained weights or activation functions."
             },
             {
-              "p": "Note the *spread* does not go to zero — it settles at $0.4141$, the limit vector's own spread — so measuring collapse by spread alone is misleading. **What matters is that the spread stops depending on $x$.** Feed in any input and after ten layers you get the same shape, scaled by one number."
+              "p": "Add an initial residual with $\\alpha=0.1$. For this mode, the recurrence is $c_{\\ell+1}=0.45c_\\ell+0.1$. Its fixed point is $c=0.1/(1-0.45)=2/11$. Reintroducing the input preserves a nonzero part of this particular signal instead of letting it vanish."
             },
             {
-              "p": "**With GCNII's initial residual** at $\\alpha = 0.1$ ($h^{(\\ell+1)} = 0.9\\,Sh^{(\\ell)} + 0.1\\,h^{(0)}$), the deviation stabilizes at **0.2588** and stops decreasing — the iteration reaches a fixed point that still depends on $h^{(0)}$ rather than collapsing onto $v_1$. Against a plain GCN's $10^{-6}$ at layer 20, that is the difference between retaining the input signal and destroying it, and it is why GCNII trains at 64 layers."
+              "heading": "3. Measure graph frequency by hand",
+              "level": 3
             },
             {
-              "p": "**Part D — the spectral gap sets the rate.** The same experiment on three graphs, measuring layers until the mean pairwise distance falls below 10% of its initial value:"
+              "p": "The combinatorial Laplacian of the path is"
             },
             {
-              "table": {
-                "head": [
-                  "graph",
-                  "$\\lambda_2$",
-                  "spectral gap",
-                  "layers to collapse"
-                ],
-                "rows": [
-                  [
-                    "complete graph $K_{50}$",
-                    "0.02",
-                    "0.98",
-                    "2"
-                  ],
-                  [
-                    "Erdős–Rényi ($p=0.1$)",
-                    "0.31",
-                    "0.69",
-                    "3"
-                  ],
-                  [
-                    "2D grid $10\\times10$",
-                    "0.95",
-                    "0.05",
-                    "45"
-                  ],
-                  [
-                    "path graph $P_{50}$",
-                    "0.996",
-                    "0.004",
-                    "580"
-                  ]
-                ]
-              }
+              "tex": "L=\\begin{bmatrix}1&-1&0\\\\-1&2&-1\\\\0&-1&1\\end{bmatrix}."
             },
             {
-              "p": "**The gap predicts the depth budget exactly.** A well-connected graph mixes in two layers; a path graph tolerates hundreds. This is why the \"GNNs must be shallow\" folklore is really a statement about the datasets people use — citation networks are well connected — and why the same architecture behaves completely differently on a molecular graph, which is closer to a path."
+              "p": "Its eigenvectors can be chosen proportional to $(1,1,1)$, $(1,0,-1)$, and $(1,-2,1)$, with eigenvalues $0,1,3$. The first is constant. The second changes gradually from one endpoint to the other. The third reverses sign on both edges."
             },
             {
-              "p": "**Practical use:** compute $\\lambda_2$ of your propagation matrix before choosing depth. It costs one sparse eigensolve and it tells you how many layers you have before the representations stop depending on the input."
+              "p": "For $x=(1,0,-1)$, the edge-difference energy is $(1-0)^2+(0+1)^2=2$, and $\\|x\\|^2=2$, giving a quotient of 1. For $(1,-2,1)$, the energy is $9+9=18$ and the squared norm is 6, giving 3. These are the corresponding eigenvalues."
             },
             {
-              "p": "**Part E — the neighbour explosion and over-squashing.** A social graph with average degree $d = 100$."
+              "p": "An exact filter with $g(\\lambda)=1/(1+\\lambda)$ preserves the constant mode, halves the second mode, and quarters the third. A polynomial approximation can imitate such responses while limiting how far one layer communicates."
             },
             {
-              "table": {
-                "head": [
-                  "Layers",
-                  "Nodes in receptive field",
-                  "compression into $h=256$"
-                ],
-                "rows": [
-                  [
-                    "1",
-                    "101",
-                    "0.4"
-                  ],
-                  [
-                    "2",
-                    "10,101",
-                    "39"
-                  ],
-                  [
-                    "3",
-                    "1,010,101",
-                    "3,946"
-                  ],
-                  [
-                    "4",
-                    "101,010,101",
-                    "394,571"
-                  ]
-                ]
-              }
+              "heading": "4. A limit of local summaries",
+              "level": 3
             },
             {
-              "p": "**A million nodes' information compressed into 256 numbers at 3 layers**, and exponentially worse with each further one. The sensitivity $|\\partial h_v^{(L)}/\\partial x_u|$ for a distant $u$ decays accordingly, so the gradient carrying information from the far side of the graph is numerically negligible long before it is conceptually irrelevant."
+              "p": "Give every node in a hexagon and in two triangles the feature 1. Under 1-WL, every node starts with degree colour 2 and sees the multiset $\\{2,2\\}$. Every later round assigns the same colour to all six nodes in both graphs."
             },
             {
-              "p": "**And over-smoothing pulls the other way.** From Part C, three layers on a well-connected graph already collapses most of the distinguishing signal. So:"
+              "p": "The combinatorial Laplacian spectra are $(0,1,1,3,3,4)$ and $(0,0,3,3,3,3)$. Their zero multiplicities reveal one versus two components. This supplies a distinguishing structural feature that was absent from the original messages. It does not imply that spectra distinguish every pair of non-isomorphic graphs."
             },
             {
-              "list": [
-                "**Go deeper** to reach distant nodes → over-smoothing destroys the distinctions and over-squashing prevents the information arriving anyway.",
-                "**Stay shallow** → distant nodes are invisible."
-              ]
+              "heading": "5. Estimate a sampling budget",
+              "level": 3
             },
             {
-              "p": "**There is no depth that works** for genuinely long-range tasks on this graph."
+              "p": "A rooted tree with degree 100 has $1+100+100(99)+100(99)^2=990{,}101$ nodes within three hops if none of these branches overlap. Sampling fan-outs $(25,10,5)$ instead gives at most $1+25+250+1250=1{,}526$ occurrences per target before deduplication."
             },
             {
-              "p": "**Part F — the fixes, compared on a long-range benchmark.** A task requiring information from nodes 8+ hops apart:"
-            },
-            {
-              "table": {
-                "head": [
-                  "model",
-                  "layers",
-                  "accuracy"
-                ],
-                "rows": [
-                  [
-                    "GCN",
-                    "2",
-                    "21.4%"
-                  ],
-                  [
-                    "GCN",
-                    "8",
-                    "19.8%"
-                  ],
-                  [
-                    "GCN + residuals",
-                    "8",
-                    "34.1%"
-                  ],
-                  [
-                    "GCN + virtual node",
-                    "4",
-                    "58.7%"
-                  ],
-                  [
-                    "GCN + Ricci rewiring",
-                    "4",
-                    "61.2%"
-                  ],
-                  [
-                    "graph transformer + Laplacian PE",
-                    "4",
-                    "67.9%"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "**Reading the table.** Going from 2 to 8 layers makes it *worse* — that is over-smoothing. Residual connections recover 14 points by fixing smoothing, but stay far below the rest because the information still has to funnel through the bottlenecks: **residuals do nothing for over-squashing**."
-            },
-            {
-              "p": "The virtual node adds 25 points over that by making every pair 2 hops apart, and rewiring adds a little more by targeting the negatively-curved edges specifically. The transformer wins by eliminating the graph-distance problem entirely — every node is 1 hop from every other — at $O(n^2)$, which is affordable here and would not be on a million-node graph."
-            },
-            {
-              "p": "**The pattern is the lesson:** the three best results all **shorten the paths** rather than lengthen the network. Once you can classify a failure as smoothing or squashing, the remedy follows, and applying the wrong one produces exactly the 34.1% row — a real improvement that stops well short of the actual problem."
+              "p": "These are counts under stated graph and sampling assumptions, not a measured training speedup. Reuse between targets, feature width, sparse operations, and data loading all affect runtime."
             }
           ]
         },
@@ -50835,45 +49491,15 @@
           "title": "Further Practice",
           "blocks": [
             {
-              "heading": "From 4.13 XT4: Message-Passing Neural Networks",
-              "level": 3
-            },
-            {
               "olist": [
-                "Verify permutation equivariance numerically for GCN, GAT, and an order-dependent aggregator.",
-                "Compare GCN, GraphSAGE, and GAT on a homophilic and a heterophilic dataset and confirm the ordering flips.",
-                "Measure homophily on five public datasets and correlate it with the GCN-minus-MLP gap.",
-                "Train the same model transductively and inductively and quantify the gap.",
-                "Measure accuracy against fan-out size and find where sampling stops costing accuracy.",
-                "Implement Cluster-GCN partitioning and compare its throughput with neighbour sampling."
-              ]
-            },
-            {
-              "heading": "From 4.14 XT5: Spectral Graph Networks",
-              "level": 3
-            },
-            {
-              "olist": [
-                "Compute the Laplacian spectrum of a path, a ring, and a complete graph, and check the Rayleigh quotient against each eigenvalue.",
-                "Verify that the exact spectral filter's operator is dense while a degree-3 polynomial's is $3$-local.",
-                "Implement `gcn_from_chebnet` and confirm the spectral radii are 2 before renormalization and 1 after.",
-                "Compare ChebNet at $K=3$ against a 3-layer GCN on a long-range benchmark.",
-                "Add Laplacian encodings with fixed and randomized signs and measure the difference.",
-                "Use the Fiedler vector to partition a graph and compare against METIS."
-              ]
-            },
-            {
-              "heading": "From 4.15 XT6: Expressive Power and the Limits of GNNs",
-              "level": 3
-            },
-            {
-              "olist": [
-                "Implement 1-WL and verify it cannot distinguish the hexagon from two triangles, then show the Laplacian spectrum can.",
-                "Verify that mean and max aggregation fail on the multiset examples and that sum does not.",
-                "Plot mean pairwise distance against layer depth for GCN and GCNII on three graphs of different spectral gaps.",
-                "Correlate $\\lambda_2$ with the depth at which accuracy peaks, across five datasets.",
-                "Compute effective resistance for node pairs and check whether it predicts where a GNN fails.",
-                "Add a virtual node to a long-range benchmark and measure the improvement against adding residuals."
+                "Permute a small graph's nodes and verify the GCN outputs reorder accordingly. Compare with an aggregator that concatenates neighbours in storage order.",
+                "Use the two multisets $\\{1,3\\}$ and $\\{2,2\\}$ to show that raw summation can collide. Find a feature map that separates this pair after summation.",
+                "Run shared-colour WL refinement on a hexagon and two triangles, then on a path and a cycle. Explain a failure to distinguish without treating it as proof of isomorphism.",
+                "Check the Laplacian energy identity and eigenvectors on the three-node path. Compare a polynomial filter evaluated directly and through its spectral response.",
+                "Repeat the over-smoothing example using a general input. Project onto the dominant mode before measuring the disappearing component.",
+                "Construct two regions joined by one bridge and a task requiring a distant feature. Compare depth, width, an added edge, and initial residuals. Measure sensitivity to the distant feature as well as accuracy.",
+                "On a labelled dataset, compare a feature-only MLP with a GNN under one fixed split. Estimate homophily from permitted training labels and check whether it explains the errors you actually observe.",
+                "Compare a sampled computation tree with the number of unique visited nodes. Explain the difference using repeated paths in the graph."
               ]
             }
           ]

@@ -95,6 +95,15 @@ The full solution.
 
 ## Style Rules
 
+- Begin with a concrete situation the learner can picture. Let a limitation or a question in that example motivate the next mathematical idea.
+- Explain what an operation does before presenting its general formula. Introduce symbols close to where they are used, and carry a small example through the calculation.
+- Give each paragraph a clear job. Expand compressed causal claims into the missing steps, but do not restate the same conclusion in the overview, theory, intuition, and worked example.
+- Use the Intuition section to connect or reinterpret ideas already developed. Intuition belongs throughout the lesson, not only in that section.
+- Replace vague emphasis such as "that distinction matters" with the consequence: what prediction, calculation, or design choice changes?
+- Keep the voice conversational through clear reasoning and natural transitions. Do not manufacture informality with slang, filler questions, or exaggerated claims.
+- Preserve assumptions and mathematical substance. Simplifying prose must not turn a tendency into a guarantee or delete the derivation a learner needs.
+- Use reproducible numerical examples. Attribute empirical results to a source and setting; do not present invented benchmark numbers as observations.
+- Give practice questions open outcomes when experiments could go either way. Ask learners to measure and explain results, rather than to confirm a promised improvement.
 - Keep module IDs lowercase and hyphenated; the id is the slug part of the filename.
 - Add the module id to a chapter in the `CHAPTERS` table in `scripts/build-content.mjs`.
 - Never hand-edit `content/ordering.js`, `content/catalog.js`, or `content/lessons.js` — they are generated.
