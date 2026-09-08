@@ -5404,6 +5404,61 @@ body[data-page="editor"] .page-hero p:not(.eyebrow) {
   stroke-linejoin: round;
 }
 
+/* IOAI team members: gold frame + corner tag. The frame is a 1px border plus a
+   1px inset ring rather than a 2px border, so the card does not shift by a
+   pixel relative to its non-gold neighbours in the grid. */
+.team-card.is-ioai {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold), var(--shadow-md);
+}
+
+.team-card.is-ioai:hover,
+.team-card.is-ioai:focus-within {
+  border-color: var(--gold);
+  box-shadow:
+    inset 0 0 0 1px var(--gold),
+    0 24px 56px -24px color-mix(in srgb, var(--gold) 58%, transparent),
+    var(--shadow-md);
+}
+
+.team-card.is-ioai .team-photo-placeholder {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--gold) 70%, var(--line));
+  box-shadow:
+    inset 0 0 0 8px rgba(255, 255, 255, 0.62),
+    0 0 0 3px color-mix(in srgb, var(--gold) 30%, transparent);
+}
+
+.team-ioai-tag {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.3rem 0.62rem;
+  border: 1px solid color-mix(in srgb, var(--gold) 62%, var(--line));
+  border-radius: 999px;
+  background: var(--amber-soft);
+  color: var(--ochre);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+}
+
+.team-ioai-tag svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 @media (hover: none) {
   .team-links {
     opacity: 1;
