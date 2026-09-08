@@ -17,7 +17,7 @@
           "title": "Overview",
           "blocks": [
             {
-              "p": "Suppose you have a table of measurements and want to subtract each column's average. A loop can visit every entry, but the calculation has a repeated structure: the same column average is subtracted from every row. NumPy lets us express that structure directly."
+              "p": "Suppose each row of a table records a student's height and weight. To centre the height column, subtract the average height from every height; do the same with the weights and their average. In NumPy, `X - X.mean(axis=0, keepdims=True)` performs both calculations. We will unpack how NumPy matches each average to the right column, then look at how those arrays are stored in memory."
             },
             {
               "p": "To use arrays confidently, we need to track more than their values. We need to know which axis represents examples, which represents features, and whether a new array shares storage with an old one. These details explain why an expression produces the right numbers, why an assignment sometimes changes another variable, and why a short expression can still allocate a large amount of memory."
@@ -65,14 +65,14 @@
               "p": "**Worked shape.** A `float64` array of shape $(3,4)$ has $b = 8$, so $s_1 = 8$ and $s_0 = 8 \\cdot 4 = 32$. Element $(2,1)$ sits at byte $2 \\cdot 32 + 1 \\cdot 8 = 72$, i.e. flat index 9. Check: row-major flat index is $2 \\cdot 4 + 1 = 9$. ✓"
             },
             {
-              "p": "This single formula explains a great deal:"
+              "p": "Changing the shape or strides changes how we read the buffer. Several familiar array operations use this:"
             },
             {
               "list": [
                 "**Transpose creates a view.** `A.T` swaps the shape and strides tuples and returns a *view*. No element moves. It is $O(1)$.",
                 "In this example the transpose is not C-contiguous. After the swap, walking one row steps through the original columns. Some operations handle this layout efficiently; others benefit from a contiguous copy. A reshape may need to copy, depending on the requested shape.",
                 "**Basic slicing creates a view.** `A[1:3, ::2]` adjusts the offset, shape, and strides — a negative or larger stride, but still a view.",
-                "**Fancy indexing is not free.** `A[[0,2,1]]` cannot be expressed by a stride pattern, so NumPy must copy."
+                "**Integer-array indexing creates a copy.** `A[[0,2,1]]` cannot be expressed by a stride pattern, so NumPy must copy."
               ]
             },
             {
@@ -81,7 +81,7 @@
               ]
             },
             {
-              "p": "The consequence that bites people:"
+              "p": "A slice and its original array share the same entries in memory. In this example, `b[0]` and `a[2]` refer to the same entry, so assigning to one changes what we read from the other:"
             },
             {
               "code": {
@@ -169,7 +169,7 @@
               }
             },
             {
-              "p": "The failing case above is the single most common NumPy bug: you meant to divide each *row* by a per-row constant, but a shape-$(3,)$ array aligns to the *columns*. The fix is `keepdims=True` (or `[:, None]`), which preserves the axis as size 1:"
+              "p": "In the failing case above, you meant to divide each *row* by a per-row constant, but a shape-$(3,)$ array aligns to the *columns*. The fix is `keepdims=True` (or `[:, None]`), which preserves the axis as size 1:"
             },
             {
               "tex": "\\underbrace{X}_{(n,d)} \\;/\\; \\underbrace{\\texttt{X.sum(axis=1, keepdims=True)}}_{(n,1)} \\;\\longrightarrow\\; (n,d) \\ \\checkmark"
@@ -247,7 +247,7 @@
               "level": 3
             },
             {
-              "p": "This deserves its own section because it appears in kNN, k-means, kernel methods, and attention."
+              "p": "In kNN and k-means, we repeatedly compare a point with many other points. Computing all those distances with Python loops can be slow. Expanding the square lets us collect the dot products into a matrix multiplication."
             },
             {
               "p": "For $a, b \\in \\mathbb{R}^d$, expand the squared Euclidean distance:"
@@ -262,7 +262,7 @@
               "tex": "\\boxed{\\;D = \\underbrace{\\lVert x_i \\rVert^2}_{(n,1)} \\;-\\; 2 XY^\\top \\;+\\; \\underbrace{\\lVert y_j \\rVert^2}_{(1,m)}\\;}"
             },
             {
-              "p": "where the two norm terms broadcast. The cost is one $n \\times d$ by $d \\times m$ matrix product — a single BLAS call — instead of $nm$ separate distance computations. For $n = m = 5000$, $d = 100$, that is roughly a 100× speedup."
+              "p": "Entry $(i,j)$ of $XY^\\top$ is $x_i^\\top y_j$, so it supplies the middle term for that pair of points. The column of $x_i$ norms repeats across the $m$ candidates; the row of $y_j$ norms repeats down the $n$ queries. Each entry of $D$ therefore contains the same three terms as the single-pair formula above. This arrangement uses an optimized matrix multiplication and avoids constructing an $(n,m,d)$ array of coordinate differences. Its speed depends on the array sizes and the numerical library."
             },
             {
               "p": "**The numerical caveat.** The expansion is a difference of similar-magnitude quantities. When $x_i \\approx y_j$, the true value is near 0 but $\\lVert x_i \\rVert^2$ and $2x_i^\\top y_j$ are both large, so catastrophic cancellation can produce a small **negative** result. Taking a square root then yields `nan`. Always clip:"
@@ -276,7 +276,7 @@
               }
             },
             {
-              "p": "If you only need *rankings* (nearest neighbours), skip the square root entirely — $\\sqrt{\\cdot}$ is monotonic, so squared distances give the same ordering for free."
+              "p": "For nearest-neighbour selection, we only need to know which distance is smaller. Squared distances 4 and 9 correspond to distances 2 and 3: taking the square root changes their values but preserves their order. We can therefore select the neighbours using $D$ directly. Take square roots when the actual distances are needed."
             },
             {
               "heading": "6. Floating point",
@@ -2936,7 +2936,7 @@
             },
             {
               "quote": [
-                "**A matrix's columns are the images of the basis vectors.** This is the single most useful fact for reading a matrix geometrically."
+                "**A matrix's columns are the images of the basis vectors.** Multiplying by $e_j$ selects column $j$, so that column shows where the transformation sends a unit step along coordinate $j$."
               ]
             },
             {
@@ -3484,7 +3484,7 @@
             },
             {
               "quote": [
-                "**A matrix's columns are the images of the basis vectors.** This is the single most useful fact for reading a matrix geometrically."
+                "**A matrix's columns are the images of the basis vectors.** Multiplying by $e_j$ selects column $j$, so that column shows where the transformation sends a unit step along coordinate $j$."
               ]
             },
             {
@@ -4060,7 +4060,7 @@
               "p": "**Hessian.** $\\nabla^2_w \\mathcal{L} = 2X^\\top X$, which is positive semidefinite because $z^\\top X^\\top X z = \\lVert Xz\\rVert^2 \\ge 0$. So the loss is convex and any stationary point is a global minimum."
             },
             {
-              "p": "**Reading the gradient.** $X^\\top r$ credits each feature with the residual of every example it touched, weighted by how strongly it touched it. At the optimum $X^\\top r = 0$: the residual is orthogonal to every feature, so no feature has anything left to say about what remains."
+              "p": "**Reading the gradient.** In $X^\\top r$, component $j$ is $\\sum_i x_{ij}r_i$: multiply each example's residual by its value of feature $j$, then add. This measures how changing coefficient $j$ would affect the loss. At a least-squares optimum, all these sums are zero. No small change to a single coefficient can further reduce the loss."
             },
             {
               "heading": "3. Logistic regression gradient",
@@ -4079,7 +4079,7 @@
               "tex": "\\frac{\\partial \\mathcal{L}_i}{\\partial p} = -\\frac{y}{p} + \\frac{1-y}{1-p}, \\qquad \\frac{\\partial p}{\\partial z} = p(1-p)."
             },
             {
-              "p": "Multiply, and watch the cancellation:"
+              "p": "The chain rule multiplies these derivatives. Distributing $p(1-p)$ removes each denominator:"
             },
             {
               "tex": "\\frac{\\partial\\mathcal{L}_i}{\\partial z} = \\left(-\\frac{y}{p} + \\frac{1-y}{1-p}\\right)p(1-p) = -y(1-p) + (1-y)p = p - y ."
@@ -4091,7 +4091,10 @@
               "tex": "\\boxed{\\;\\nabla_w \\mathcal{L} = \\sum_i (p_i - y_i)\\,x_i = X^\\top(\\sigma(Xw) - y)\\;}"
             },
             {
-              "p": "Same \"error times input\" shape as least squares. That is not coincidence: both are generalized linear models, and in both the sigmoid/identity link is the one that makes the $p(1-p)$ factor cancel."
+              "p": "For one example, $(p-y)x$ tells us how each weight should change. Suppose $y=1$ but the model predicts $p=0.2$. Then $p-y=-0.8$. Gradient descent subtracts this negative multiple of $x$, increasing the logit $w^\\top x$ and hence the predicted probability. If $y=0$ and $p=0.8$, the sign reverses and the update lowers the logit."
+            },
+            {
+              "p": "Least squares also gives a prediction error multiplied by the input. Here, the sigmoid derivative $p(1-p)$ cancels with the denominators from binary cross-entropy, leaving $p-y$. In least squares the prediction is linear in the logit, so its derivative is already 1. The resulting gradients have a similar form, but their predictions and losses differ."
             },
             {
               "p": "**Hessian.** $\\nabla^2_w\\mathcal{L} = X^\\top D X$ with $D = \\operatorname{diag}(p_i(1-p_i)) \\succeq 0$, so the loss is convex here too."
@@ -4174,7 +4177,7 @@
               "p": "**Shape check.** $\\delta^{(\\ell)}$ is $n_\\ell\\times1$ and $a^{(\\ell-1)}$ is $n_{\\ell-1}\\times1$, so the outer product is $n_\\ell \\times n_{\\ell-1}$ — exactly the shape of $W^{(\\ell)}$ ✓."
             },
             {
-              "p": "**Cost.** One forward pass and one backward pass, each $O(\\sum_\\ell n_\\ell n_{\\ell-1})$. The backward pass is a constant factor (about 2×) more expensive than the forward pass, independent of the number of parameters. That is the whole reason reverse-mode is used rather than forward-mode."
+              "p": "**Cost.** For these dense layers, a forward pass and a reverse-mode backward pass each cost $O(\\sum_\\ell n_\\ell n_{\\ell-1})$. The backward pass computes derivatives with respect to all weights by reusing intermediate derivatives. Computing the same gradient with separate forward-mode passes for each weight would repeat much of that work. Reverse mode is well suited to a scalar loss with many parameters."
             },
             {
               "heading": "6. Numerical gradient checking",
@@ -4404,7 +4407,7 @@
               "tex": "H = \\begin{bmatrix}\n2y + y^2 e^{xy} & 2x + e^{xy} + xy\\,e^{xy} \\\\\n2x + e^{xy} + xy\\,e^{xy} & x^2 e^{xy}\n\\end{bmatrix}\n\\;\\xrightarrow{\\;(1,0)\\;}\\;\n\\begin{bmatrix} 0 & 3 \\\\ 3 & 1 \\end{bmatrix}."
             },
             {
-              "p": "It is symmetric ✓, as the equality of mixed partials guarantees for any twice-continuously-differentiable $f$. That symmetry is a free correctness check on the algebra: if your two off-diagonal entries disagree, you made a mistake."
+              "p": "The two off-diagonal entries describe mixed derivatives: how the slope in $x$ changes when we move in $y$, and how the slope in $y$ changes when we move in $x$. For this twice-continuously-differentiable function, those derivatives must agree. Both evaluate to 3, as expected. Unequal results here would mean that one of the differentiations needs checking."
             },
             {
               "p": "**Step 5 — curvature from the eigenvalues.** $\\operatorname{tr}H = 1$ and $\\det H = 0 - 9 = -9$, so the eigenvalues satisfy $\\lambda_1 + \\lambda_2 = 1$ and $\\lambda_1\\lambda_2 = -9$. Solving $\\lambda^2 - \\lambda - 9 = 0$ gives"
@@ -4413,7 +4416,13 @@
               "tex": "\\lambda = \\frac{1 \\pm \\sqrt{1 + 36}}{2} = \\frac{1 \\pm \\sqrt{37}}{2} \\approx 3.541 \\text{ and } -2.541 ."
             },
             {
-              "p": "One positive, one negative — the surface curves up along one axis and down along the perpendicular one. Note we never needed the point to be stationary to read the curvature; had $\\nabla f$ been zero here, these signs would classify it as a **saddle**."
+              "p": "The eigenvectors give two perpendicular directions through $(1,0)$. To see how their eigenvalues describe bending, let $u$ be a unit eigenvector and move a small distance $t$ along it. The local approximation is"
+            },
+            {
+              "tex": "f((1,0)+tu) \\approx f(1,0)+t\\nabla f(1,0)^\\top u+\\tfrac12\\lambda t^2."
+            },
+            {
+              "p": "Along the eigenvector with $\\lambda\\approx3.541$, the quadratic term bends the graph upward relative to its tangent line. Along the other eigenvector, $\\lambda\\approx-2.541$ bends it downward. These directions need not be the coordinate axes. The point is not a stationary point because its gradient is $(0,2)^\\top$; opposite curvature signs would classify a stationary point as a saddle."
             },
             {
               "p": "**Step 6 — a first-order prediction, and its error.** Step from $(1,0)$ by $\\Delta = (0.1, 0.1)$. The linear model predicts $f + \\nabla f^\\top\\Delta = 1 + 0.2 = 1.2$, since $f(1,0) = 0 + 1 = 1$."
@@ -4422,7 +4431,7 @@
               "p": "The true value is $f(1.1, 0.1) = (1.21)(0.1) + e^{0.11} = 0.121 + 1.116278 = 1.237278$."
             },
             {
-              "p": "The error is $0.0373$. The second-order term predicts it: $\\tfrac12\\Delta^\\top H\\Delta = \\tfrac12(0.01)(0 + 3 + 3 + 1) = 0.035$, which accounts for almost all of the gap ✓. This is the whole reason a learning rate must be finite — the gradient is only trustworthy in a neighbourhood whose size the curvature sets."
+              "p": "The error is about $0.0373$. The quadratic term predicts an additional $\\tfrac12\\Delta^\\top H\\Delta = \\tfrac12(0.01)(0+3+3+1)=0.035$, bringing the estimate to $1.235$. That is much closer to the actual value $1.237278$. The gradient alone describes the tangent plane; the Hessian accounts for how the surface bends away from it. A larger optimization step can make this bending too large to ignore."
             },
             {
               "heading": "Matrix Calculus",
@@ -7147,7 +7156,7 @@
               }
             },
             {
-              "p": "**Why the Pipeline is not optional.** If you scale first and cross-validate second, each fold's scaler has already seen the held-out rows. Inside a `Pipeline`, `cross_val_score` refits every step on each training fold. The three arguments worth knowing: `handle_unknown=\"ignore\"` prevents a crash on categories that appear only at test time, `min_frequency` pools rare levels automatically, and `add_indicator=True` gives you the `was_missing` column for free."
+              "p": "**Why the Pipeline is not optional.** If you scale first and cross-validate second, each fold's scaler has already seen the held-out rows. Inside a `Pipeline`, `cross_val_score` refits every step on each training fold. The three arguments worth knowing: `handle_unknown=\"ignore\"` prevents a crash on categories that appear only at test time, `min_frequency` pools rare levels automatically, and `add_indicator=True` gives you a missingness-indicator column alongside the imputed values."
             }
           ]
         },
@@ -7361,7 +7370,7 @@
               "p": "and **empirical risk minimization** picks $\\hat f = \\arg\\min_{f\\in\\mathcal{H}} \\hat R_n(f)$."
             },
             {
-              "p": "The whole subject lives in the gap $R(\\hat f) - \\hat R_n(\\hat f)$. Making $\\mathcal{H}$ richer drives $\\hat R_n$ down and the gap up."
+              "p": "The gap $R(\\hat f)-\\hat R_n(\\hat f)$ compares error on new data with error on the training sample. A richer hypothesis class can fit the sample more closely. Whether that improvement carries over to new data depends on the data, the model, and how training selects among possible fits."
             },
             {
               "p": "**Regression vs classification.** $y \\in \\mathbb{R}$ versus $y \\in \\{1,\\dots,C\\}$. The distinction is in the loss, and via [1.8](/module/?id=probability-foundations) each loss is a likelihood:"
@@ -7454,7 +7463,7 @@
               "tex": "X^\\top r = X^\\top y - X^\\top X\\hat w = 0,"
             },
             {
-              "p": "so the residual is orthogonal to every feature. With an intercept, orthogonality to the all-ones column gives $\\sum_i r_i = 0$ — a free correctness check on any implementation."
+              "p": "so the residual is orthogonal to every feature. With an intercept, orthogonality to the all-ones column gives $\\sum_i r_i = 0$ — a check for an unregularized least-squares fit with an intercept: the residuals should sum to approximately zero, allowing for numerical error."
             },
             {
               "p": "The diagonal entry $H_{ii}$ is the **leverage** of point $i$: how strongly its own observation pulls its own fitted value. Since $\\operatorname{tr}H = \\operatorname{rank}(X) = d$, average leverage is $d/n$, and a point with $H_{ii}$ near 1 is one the fit is bending to accommodate."
@@ -7555,7 +7564,7 @@
               "p": "Derived in [1.7](/module/?id=backpropagation-mechanics) §8; the $p(1-p)$ from the sigmoid cancels against the $1/p$ from the log, leaving the same \"error times input\" shape as least squares."
             },
             {
-              "p": "The cancellation is the whole reason for the pairing. Use squared error with a sigmoid instead and the gradient carries an extra $\\sigma'(z) = p(1-p)$ factor, which vanishes when $p$ is near 0 or 1 — including when the model is confidently *wrong*, exactly the case that most needs a large step."
+              "p": "With binary cross-entropy, the logit gradient is $p-y$, so a confidently wrong prediction still produces a substantial correction. With squared error applied to the sigmoid output, the gradient also contains $p(1-p)$. That factor becomes small near 0 or 1, weakening the update even when the prediction is wrong."
             },
             {
               "heading": "4. Hessian and convexity",
@@ -9062,7 +9071,7 @@
               "p": "With $C$ large, the objective pays $C\\xi_3$ for leaving $x_3$ misclassified, so it prefers to swing the boundary past it — the margin collapses toward zero and the fit is dominated by one suspicious point. With $C$ small, the objective happily pays for $\\xi_3$ and keeps the wide symmetric boundary from Part A, treating $x_3$ as noise. At the crossover the two solutions have equal objective value, which is where a $C$ sweep shows a sharp change in the number of support vectors."
             },
             {
-              "p": "**Part D — what scaling would have done.** Multiply the first coordinate of every point by 1000. The geometry is unchanged in any meaningful sense, but the constraint $y_i(w_1 x_{i1} + w_2 x_{i2} + b) \\ge 1$ can now be satisfied with $w_1$ a thousand times smaller, so the $\\lVert w\\rVert^2$ penalty essentially stops constraining that direction. The fitted boundary tilts to use the inflated feature almost for free. Standardizing first removes the artefact."
+              "p": "**Part D — what scaling would have done.** Multiply the first coordinate of every point by 1000. To keep the same decision score, divide $w_1$ by 1000. Its contribution $w_1^2$ to the regularization penalty then falls by a factor of one million, even though its contribution to the predictions stays the same. The optimization problem therefore favours using this feature more strongly. Standardizing the features first makes the penalty less dependent on their original units."
             },
             {
               "heading": "Kernel Methods",
@@ -9322,7 +9331,7 @@
                     "no extrapolation; piecewise-constant regression"
                   ],
                   [
-                    "interactions come free",
+                    "successive splits combine feature conditions",
                     "depth $d$ encodes up to $d$-way interactions"
                   ]
                 ]
@@ -9346,7 +9355,7 @@
               "tex": "\\operatorname{Var}\\!\\left(\\frac1B\\sum_b f_b\\right) = \\frac{1}{B^2}\\Big[B\\sigma^2 + B(B-1)\\rho\\sigma^2\\Big] = \\rho\\sigma^2 + \\frac{1-\\rho}{B}\\sigma^2 ."
             },
             {
-              "p": "The second term vanishes as $B\\to\\infty$, but the first does not. **Reducing $\\rho$ matters more than increasing $B$.**"
+              "p": "If the predictors were uncorrelated, $\\rho=0$ and the variance would be $\\sigma^2/B$: averaging more predictions would steadily reduce it. If they made identical errors, $\\rho=1$ and averaging would leave the variance at $\\sigma^2$. For intermediate correlations, the term $\\rho\\sigma^2$ remains even as $B$ grows. Once the other term is small, adding trees has little effect unless we also reduce their correlation."
             },
             {
               "p": "Note what bagging does *not* do: the bias is unchanged, since the average of $B$ identically distributed estimators has the same expectation as one of them. That is why bagging is paired with deliberately low-bias base learners — deep, unpruned trees — rather than with stumps."
@@ -9362,10 +9371,10 @@
               "p": "The parameter $m$ is the one real knob. Small $m$ decorrelates hard but weakens each tree (raising $\\sigma^2$ while lowering $\\rho$); large $m$ approaches plain bagging. **Extremely randomized trees** (`ExtraTrees`) push the idea one step further by choosing the split *threshold* at random too, trading yet more individual accuracy for yet less correlation — often a win, and always faster, since no threshold search is performed."
             },
             {
-              "p": "**Out-of-bag error.** Each bootstrap omits about $(1-1/n)^n \\to e^{-1} \\approx 36.8\\%$ of the data. Predicting each point with only the trees that did not see it gives a validation estimate for free — no separate split, no extra fits."
+              "p": "**Out-of-bag error.** A bootstrap sample draws $n$ times with replacement from $n$ rows. A particular row has probability $1-1/n$ of being missed by one draw, so its probability of being missed by all $n$ draws is $(1-1/n)^n\\to e^{-1}\\approx36.8\\%$. To evaluate that row, average predictions only from trees whose bootstrap samples omitted it. This reuses the fitted trees to estimate performance on rows they did not train on."
             },
             {
-              "p": "More trees never hurt a forest's accuracy: the variance formula is monotone in $B$, so `n_estimators` is bounded only by patience. This is the sharpest practical difference from boosting."
+              "p": "Under the variance model above, adding trees reduces the variable part of the ensemble's error, with diminishing returns. That does not guarantee that accuracy on a particular test set improves with every added tree. Choose enough trees for predictions to stabilize within the available computation budget."
             },
             {
               "heading": "3. Gradient boosting",
@@ -10673,7 +10682,7 @@
                   "",
                   "",
                   "def _log_gauss(X, mu, Sigma):",
-                  "    \"\"\"Log density via Cholesky: stable, and gives log|Sigma| for free.\"\"\"",
+                  "    \"\"\"Log density via Cholesky: reuse the factor to compute log|Sigma|.\"\"\"",
                   "    d = X.shape[1]",
                   "    L = np.linalg.cholesky(Sigma)",
                   "    diff = X - mu",
@@ -11175,7 +11184,7 @@
               "p": "**Ward, for the third opinion.** Merging $\\{1,2\\}$ costs $\\frac{1\\cdot1}{2}(1)^2 = 0.5$; merging $\\{9,10\\}$ likewise $0.5$. Then adding $\\{4\\}$ to $\\{1,2\\}$ (centroid 1.5) costs $\\frac{2\\cdot1}{3}(4-1.5)^2 = \\frac{2}{3}(6.25) = 4.17$, while joining $\\{9,10\\}$ (centroid 9.5) to $\\{20\\}$ costs $\\frac{2\\cdot1}{3}(10.5)^2 = 73.5$. So Ward also builds $\\{1,2,4\\}$ next, at a merge cost of 4.17."
             },
             {
-              "p": "**Where they would disagree.** Insert bridge points at $x = 5, 6, 7$. Single linkage now merges everything from 1 to 10 in a chain of steps of size 1 or 2, producing one long cluster; complete linkage still sees a maximum distance of 9 across that span and keeps the ends apart until late. Same data, opposite conclusions — which is the whole reason linkage is a modelling decision."
+              "p": "**Where they would disagree.** Insert bridge points at $x = 5, 6, 7$. Single linkage now merges everything from 1 to 10 in a chain of steps of size 1 or 2, producing one long cluster; complete linkage still sees a maximum distance of 9 across that span and keeps the ends apart until late. Single linkage treats a chain of nearby points as connected; complete linkage asks whether all points in the proposed cluster remain close. Choose the criterion that matches the kind of group you intend to find."
             },
             {
               "heading": "Gaussian Mixture Models",
@@ -12481,7 +12490,7 @@
               }
             },
             {
-              "p": "The `model.train()` / `model.eval()` switch is the single most common source of confusing evaluation numbers. Dropout stays active in train mode, so a validation loop that forgets to switch reports a loss that is both noisy and pessimistic — and if the model contains batch norm, the running statistics are silently corrupted by the validation data as well."
+              "p": "Check the `model.train()` / `model.eval()` switch when validation results are unexpectedly noisy. Dropout stays active in train mode, so a validation loop that forgets to switch reports a loss that is both noisy and pessimistic — and if the model contains batch norm, the running statistics are silently corrupted by the validation data as well."
             },
             {
               "heading": "Normalization",
@@ -13393,7 +13402,7 @@
               }
             },
             {
-              "p": "The `model.train()` / `model.eval()` switch is the single most common source of confusing evaluation numbers. Dropout stays active in train mode, so a validation loop that forgets to switch reports a loss that is both noisy and pessimistic — and if the model contains batch norm, the running statistics are silently corrupted by the validation data as well."
+              "p": "Check the `model.train()` / `model.eval()` switch when validation results are unexpectedly noisy. Dropout stays active in train mode, so a validation loop that forgets to switch reports a loss that is both noisy and pessimistic — and if the model contains batch norm, the running statistics are silently corrupted by the validation data as well."
             }
           ]
         },
@@ -14865,7 +14874,7 @@
               "p": "**Hessian.** $\\nabla^2_w \\mathcal{L} = 2X^\\top X$, which is positive semidefinite because $z^\\top X^\\top X z = \\lVert Xz\\rVert^2 \\ge 0$. So the loss is convex and any stationary point is a global minimum."
             },
             {
-              "p": "**Reading the gradient.** $X^\\top r$ credits each feature with the residual of every example it touched, weighted by how strongly it touched it. At the optimum $X^\\top r = 0$: the residual is orthogonal to every feature, so no feature has anything left to say about what remains."
+              "p": "**Reading the gradient.** In $X^\\top r$, component $j$ is $\\sum_i x_{ij}r_i$: multiply each example's residual by its value of feature $j$, then add. This measures how changing coefficient $j$ would affect the loss. At a least-squares optimum, all these sums are zero. No small change to a single coefficient can further reduce the loss."
             },
             {
               "heading": "3. Logistic regression gradient",
@@ -14884,7 +14893,7 @@
               "tex": "\\frac{\\partial \\mathcal{L}_i}{\\partial p} = -\\frac{y}{p} + \\frac{1-y}{1-p}, \\qquad \\frac{\\partial p}{\\partial z} = p(1-p)."
             },
             {
-              "p": "Multiply, and watch the cancellation:"
+              "p": "The chain rule multiplies these derivatives. Distributing $p(1-p)$ removes each denominator:"
             },
             {
               "tex": "\\frac{\\partial\\mathcal{L}_i}{\\partial z} = \\left(-\\frac{y}{p} + \\frac{1-y}{1-p}\\right)p(1-p) = -y(1-p) + (1-y)p = p - y ."
@@ -14896,7 +14905,10 @@
               "tex": "\\boxed{\\;\\nabla_w \\mathcal{L} = \\sum_i (p_i - y_i)\\,x_i = X^\\top(\\sigma(Xw) - y)\\;}"
             },
             {
-              "p": "Same \"error times input\" shape as least squares. That is not coincidence: both are generalized linear models, and in both the sigmoid/identity link is the one that makes the $p(1-p)$ factor cancel."
+              "p": "For one example, $(p-y)x$ tells us how each weight should change. Suppose $y=1$ but the model predicts $p=0.2$. Then $p-y=-0.8$. Gradient descent subtracts this negative multiple of $x$, increasing the logit $w^\\top x$ and hence the predicted probability. If $y=0$ and $p=0.8$, the sign reverses and the update lowers the logit."
+            },
+            {
+              "p": "Least squares also gives a prediction error multiplied by the input. Here, the sigmoid derivative $p(1-p)$ cancels with the denominators from binary cross-entropy, leaving $p-y$. In least squares the prediction is linear in the logit, so its derivative is already 1. The resulting gradients have a similar form, but their predictions and losses differ."
             },
             {
               "p": "**Hessian.** $\\nabla^2_w\\mathcal{L} = X^\\top D X$ with $D = \\operatorname{diag}(p_i(1-p_i)) \\succeq 0$, so the loss is convex here too."
@@ -14979,7 +14991,7 @@
               "p": "**Shape check.** $\\delta^{(\\ell)}$ is $n_\\ell\\times1$ and $a^{(\\ell-1)}$ is $n_{\\ell-1}\\times1$, so the outer product is $n_\\ell \\times n_{\\ell-1}$ — exactly the shape of $W^{(\\ell)}$ ✓."
             },
             {
-              "p": "**Cost.** One forward pass and one backward pass, each $O(\\sum_\\ell n_\\ell n_{\\ell-1})$. The backward pass is a constant factor (about 2×) more expensive than the forward pass, independent of the number of parameters. That is the whole reason reverse-mode is used rather than forward-mode."
+              "p": "**Cost.** For these dense layers, a forward pass and a reverse-mode backward pass each cost $O(\\sum_\\ell n_\\ell n_{\\ell-1})$. The backward pass computes derivatives with respect to all weights by reusing intermediate derivatives. Computing the same gradient with separate forward-mode passes for each weight would repeat much of that work. Reverse mode is well suited to a scalar loss with many parameters."
             },
             {
               "heading": "6. Numerical gradient checking",
@@ -16198,7 +16210,7 @@
               }
             },
             {
-              "p": "Running `lstsq_qr` and `lstsq_normal` on a Hilbert matrix of size 12 is the single most convincing demonstration in this module: the two answers disagree in the first digit."
+              "p": "Compare `lstsq_qr` and `lstsq_normal` on a Hilbert matrix of size 12. This matrix is ill-conditioned, so rounding errors can strongly affect the coefficients. Report both the coefficient error against a known solution and the residual norm; a small residual alone can hide an inaccurate solution."
             }
           ]
         },
@@ -16587,7 +16599,7 @@
               "tex": "\\text{Specificity} = \\text{TNR} = \\frac{TN}{TN+FP}, \\qquad \\text{FPR} = 1-\\text{Specificity} = \\frac{FP}{FP+TN}"
             },
             {
-              "p": "The distinction that matters: **precision conditions on the prediction, recall conditions on the truth.** Precision's denominator is what you flagged; recall's denominator is what was actually there. They move in opposite directions as the threshold changes, which is why either alone is gameable — predict everything positive for recall 1, predict only your single most confident case for precision 1."
+              "p": "Precision starts with the rows the model flagged. If it flags 20 and 15 are truly positive, its precision is $15/20=0.75$. Recall starts with all the actual positives. If there were 30, catching the same 15 gives recall $15/30=0.5$. Lowering a decision threshold can catch more positives while also admitting more false alarms; the two denominators let us measure those effects separately."
             },
             {
               "heading": "2. Why accuracy fails under imbalance",
@@ -18517,7 +18529,7 @@
             {
               "olist": [
                 "Reproduce the Swiss roll: show PCA fails, Isomap unrolls it, and identify the $k$ at which a short-circuit edge breaks Isomap.",
-                "Run t-SNE on uniform random noise in $\\mathbb{R}^{50}$ and observe that it produces apparent clusters. This is the single most important t-SNE experiment.",
+                "Run t-SNE on uniform random noise in $\\mathbb{R}^{50}$ and observe that it produces apparent clusters. Compare the apparent groups across random seeds before interpreting them as structure in the data.",
                 "Verify the JL lemma empirically: project 10,000 random points and measure the worst pairwise distortion against the predicted $\\varepsilon$.",
                 "Compare t-SNE and UMAP on the same data at matched neighbourhood sizes; measure how much global structure each preserves by correlating embedded distances with original ones.",
                 "Implement Isomap end to end and plot the residual variance against the embedding dimension to estimate the intrinsic dimension of a dataset."
@@ -18660,7 +18672,7 @@
               "p": "Bound the integrand with Cauchy–Schwarz and $L$-smoothness: it is at most $Lt\\lVert y-x\\rVert^2$. Integrating $\\int_0^1 Lt\\,dt = L/2$ gives the result. $\\blacksquare$"
             },
             {
-              "p": "This is the single most useful inequality in the subject: it gives an explicit **upper bound** on $f$ that is a quadratic you can minimize exactly."
+              "p": "The first two terms describe the tangent plane at $x$. The final term allows for upward bending as we move toward $y$; its size grows with both the smoothness bound $L$ and the squared step length. Because the resulting quadratic lies above $f$, lowering this upper bound below $f(x)$ guarantees a decrease in the actual objective."
             },
             {
               "heading": "3. Gradient descent: the optimal step size",
@@ -20441,7 +20453,7 @@
               "level": 3
             },
             {
-              "p": "Augmentation encodes the invariances the task should have, and on image tasks it is typically the single most effective regularizer."
+              "p": "Augmentation encodes the invariances the task should have, and on image tasks it can reduce overfitting by exposing the model to more versions of each training image."
             },
             {
               "table": {
@@ -21855,7 +21867,7 @@
               }
             },
             {
-              "p": "The single most important line is the second: for almost every practical problem, the architecture question is downstream of \"which pretrained checkpoint should I start from?\""
+              "p": "For transfer learning, compare the available pretrained checkpoints as well as their architectures. The pretraining data and task can affect how useful the features are for your own dataset."
             },
             {
               "heading": "Transfer Learning",
@@ -22563,6 +22575,9 @@
               "tex": "\\boxed{\\;\\text{Attention}(Q,K,V) = \\operatorname{softmax}\\!\\left(\\frac{QK^\\top}{\\sqrt{d_k}}\\right)V\\;}"
             },
             {
+              "p": "For one query, the corresponding row of $QK^\\top$ contains a score for every key. Dividing by $\\sqrt{d_k}$ rescales those scores before softmax turns the row into nonnegative weights summing to 1. Multiplication by $V$ then adds the value vectors using those weights. With two weights $0.881$ and $0.119$, the result is $0.881v_1+0.119v_2$; it lies closer to $v_1$ than to $v_2$."
+            },
+            {
               "p": "Shapes, with $n$ query positions, $m$ key positions:"
             },
             {
@@ -22600,7 +22615,7 @@
               }
             },
             {
-              "p": "Each output row is a convex combination of the value rows. Attention **cannot** produce anything outside the convex hull of $V$ — a real constraint, and part of why the feed-forward layer that follows is necessary."
+              "p": "For a single head before its output projection, the weighted average lies in the convex hull of the value vectors. Later projections, residual additions, and feed-forward layers transform this result further. The convex-hull statement applies to the averaging operation, rather than to the full transformer block."
             },
             {
               "p": "**Self-attention** takes $Q$, $K$, $V$ all from the same sequence $X\\in\\mathbb{R}^{n\\times d}$:"
@@ -23453,13 +23468,13 @@
               }
             },
             {
-              "p": "**Why decoder-only won.** Three reasons, in order of importance:"
+              "p": "**How the causal objective supports generation.** A decoder predicts the next token from the preceding ones. This has several consequences for training and use:"
             },
             {
               "olist": [
-                "**Signal density.** Causal LM produces a training target at every position; MLM at 15% ([3.6](/module/?id=transformer-architectures-bert-mlm) §3). Roughly 6× more learning per forward pass.",
-                "**Generation is free.** The objective *is* generation, so no architectural addition is needed, and any task expressible as text completion is available by prompting.",
-                "**Simplicity.** One stack, one attention type, one objective — which matters enormously for scaling infrastructure."
+                "**Prediction targets.** Causal language modelling uses each next token as a target. Masked language modelling uses the selected masked positions. This changes the number of supervised positions in a sequence, but target count alone does not measure how much the model learns.",
+                "**Generating a sequence.** At inference time, predict a token, append it to the context, and repeat. This uses the same kind of prediction the model practised during training, although generation still requires computation at every step.",
+                "**Architecture.** A decoder-only model uses one stack with causal attention. An encoder–decoder model separates input processing from output generation and adds cross-attention between them."
               ]
             },
             {
@@ -23728,7 +23743,7 @@
             {
               "olist": [
                 "**Compute efficiency** — every token is a target.",
-                "**Generation comes free**, and generation subsumes understanding at scale: a model that can write can be asked to classify.",
+                "**Generation uses the training task.** A causal model can generate by repeatedly predicting and appending a token. Classification can also be expressed as a text-completion task, although performance still depends on training and prompting.",
                 "**One model, all tasks** — no task-specific head, so the same checkpoint serves everything through prompting."
               ]
             },
@@ -24113,7 +24128,7 @@
               ]
             },
             {
-              "p": "Ratio $= 511/77 = 6.6\\times$. So MLM extracts about one-sixth the learning signal per forward pass, and needs correspondingly more compute for the same amount of learning. That, plus the fact that generation comes for free, is why decoder-only causal LM won for general-purpose models."
+              "p": "The ratio $511/77\\approx6.6$ compares the number of prediction targets in this example. It does not imply 6.6 times as much learning: the tasks expose different context and their targets are correlated. Causal prediction also directly trains the operation used to generate the next token, whereas masked prediction trains reconstruction from surrounding context."
             },
             {
               "p": "Of BERT's 77 masked positions: 61.4 become `[MASK]`, 7.7 become a random token, and 7.7 stay as they are."
@@ -24510,13 +24525,13 @@
               }
             },
             {
-              "p": "**Why decoder-only won.** Three reasons, in order of importance:"
+              "p": "**How the causal objective supports generation.** A decoder predicts the next token from the preceding ones. This has several consequences for training and use:"
             },
             {
               "olist": [
-                "**Signal density.** Causal LM produces a training target at every position; MLM at 15% ([3.6](/module/?id=transformer-architectures-bert-mlm) §3). Roughly 6× more learning per forward pass.",
-                "**Generation is free.** The objective *is* generation, so no architectural addition is needed, and any task expressible as text completion is available by prompting.",
-                "**Simplicity.** One stack, one attention type, one objective — which matters enormously for scaling infrastructure."
+                "**Prediction targets.** Causal language modelling uses each next token as a target. Masked language modelling uses the selected masked positions. This changes the number of supervised positions in a sequence, but target count alone does not measure how much the model learns.",
+                "**Generating a sequence.** At inference time, predict a token, append it to the context, and repeat. This uses the same kind of prediction the model practised during training, although generation still requires computation at every step.",
+                "**Architecture.** A decoder-only model uses one stack with causal attention. An encoder–decoder model separates input processing from output generation and adds cross-attention between them."
               ]
             },
             {
@@ -25437,13 +25452,13 @@
               }
             },
             {
-              "p": "**Why decoder-only won.** Three reasons, in order of importance:"
+              "p": "**How the causal objective supports generation.** A decoder predicts the next token from the preceding ones. This has several consequences for training and use:"
             },
             {
               "olist": [
-                "**Signal density.** Causal LM produces a training target at every position; MLM at 15% ([3.6](/module/?id=transformer-architectures-bert-mlm) §3). Roughly 6× more learning per forward pass.",
-                "**Generation is free.** The objective *is* generation, so no architectural addition is needed, and any task expressible as text completion is available by prompting.",
-                "**Simplicity.** One stack, one attention type, one objective — which matters enormously for scaling infrastructure."
+                "**Prediction targets.** Causal language modelling uses each next token as a target. Masked language modelling uses the selected masked positions. This changes the number of supervised positions in a sequence, but target count alone does not measure how much the model learns.",
+                "**Generating a sequence.** At inference time, predict a token, append it to the context, and repeat. This uses the same kind of prediction the model practised during training, although generation still requires computation at every step.",
+                "**Architecture.** A decoder-only model uses one stack with causal attention. An encoder–decoder model separates input processing from output generation and adds cross-attention between them."
               ]
             },
             {
@@ -26228,7 +26243,7 @@
               "level": 3
             },
             {
-              "p": "The model learns to be invariant to exactly whatever the augmentations change. This is the single most important design decision, and it is a statement about your downstream task, not about the data."
+              "p": "The training objective rewards agreement between augmented views. If an augmentation removes information needed for the downstream task, that agreement can teach the model to ignore something useful. For example, colour jitter may help when colour is incidental, but hurt when the label is determined by colour."
             },
             {
               "p": "The SimCLR ablations found:"
@@ -27483,7 +27498,7 @@
               "p": "So $D_{\\text{KL}}\\ge0$. Equality requires $q(x)/p(x)$ constant on the support of $p$, which with both summing to 1 forces $p=q$. $\\blacksquare$"
             },
             {
-              "p": "**Consequence: cross-entropy $\\ge$ entropy**, with equality iff $q = p$. Minimizing cross-entropy over $q$ therefore drives $q$ toward $p$, which is exactly why it is the right training loss."
+              "p": "Since $H(p,q)=H(p)+D_{\\mathrm{KL}}(p\\|q)$ and KL divergence is nonnegative, cross-entropy cannot be smaller than $H(p)$. When the target distribution $p$ is fixed, lowering cross-entropy lowers the KL divergence to $p$. Equality is attained at $q=p$."
             },
             {
               "p": "**KL is not a metric.** It is not symmetric ($D_{\\text{KL}}(p\\Vert q)\\ne D_{\\text{KL}}(q\\Vert p)$ in general) and does not satisfy the triangle inequality. It is also **infinite** whenever $q(x)=0$ at some $x$ with $p(x)>0$ — a real problem in practice, and why smoothing and support-matching matter."
@@ -27957,7 +27972,7 @@
               "tex": "= 0.5 + 0.5 + 0.375 + 0.25 + 0.3125 = 1.9375 \\text{ bits}."
             },
             {
-              "p": "A fair die has $\\log_26 = 2.585$ bits, so the loading saves $0.647$ bits per roll — 25% compression, available for free just by knowing the distribution."
+              "p": "A fair die has entropy $\\log_2 6\\approx2.585$ bits per roll. The loaded distribution has entropy lower by about $0.647$ bits, or 25%. A code adapted to that distribution can use shorter descriptions for the more probable outcomes. These entropy values describe the limiting average for long sequences; a practical finite-length code also has overhead."
             },
             {
               "p": "**Huffman check.** Because every probability is a power of two, Huffman achieves the entropy exactly with lengths $(1,2,3,4,5,5)$:"
@@ -28313,7 +28328,7 @@
               "p": "A network has a fixed output shape but an image has a variable number of objects. The standard resolution: predefine a dense grid of **anchor** boxes at several scales and aspect ratios, and for each one predict (a) an objectness score, (b) a class distribution, (c) four offsets refining the box."
             },
             {
-              "p": "**The parameterization** (Faster R-CNN, used almost universally):"
+              "p": "**A box parameterization used in Faster R-CNN:**"
             },
             {
               "tex": "t_x = \\frac{x - x_a}{w_a}, \\quad t_y = \\frac{y-y_a}{h_a}, \\quad t_w = \\log\\frac{w}{w_a}, \\quad t_h = \\log\\frac{h}{h_a},"
@@ -28322,13 +28337,13 @@
               "p": "with $(x_a,y_a,w_a,h_a)$ the anchor."
             },
             {
-              "p": "Three reasons this is the right parameterization:"
+              "p": "The four offsets describe changes relative to the anchor. For example, moving a width-100 anchor 10 pixels right gives $t_x=0.1$; moving a width-20 anchor 2 pixels right gives the same value. The normalization makes these proportional shifts comparable:"
             },
             {
               "olist": [
                 "**Scale invariance.** Dividing the centre offset by the anchor size means the same $t_x$ describes the same *relative* shift for a small and a large object, so one set of weights works at all scales.",
                 "**The log for size.** Widths are positive and multiplicative — halving and doubling should be equally sized errors. $\\log$ makes them symmetric ($\\log\\frac12 = -\\log2$) and lets the network output any real number without an activation constraint.",
-                "**Learning a residual.** The anchor is already a decent guess, so the network only learns a small correction, which is easier — the same argument as residual connections in [1.28](/module/?id=convolutional-neural-networks) §6."
+                "**Learning a correction.** When an anchor is close to the target box, its offsets are small. A poorly matched anchor still needs a large correction, so the choice of anchors affects the regression task."
               ]
             },
             {
@@ -30723,7 +30738,7 @@
             {
               "olist": [
                 "**Compute efficiency** — every token is a target.",
-                "**Generation comes free**, and generation subsumes understanding at scale: a model that can write can be asked to classify.",
+                "**Generation uses the training task.** A causal model can generate by repeatedly predicting and appending a token. Classification can also be expressed as a text-completion task, although performance still depends on training and prompting.",
                 "**One model, all tasks** — no task-specific head, so the same checkpoint serves everything through prompting."
               ]
             },
@@ -31754,11 +31769,11 @@
             {
               "olist": [
                 "*\"It answers in three paragraphs when we want two sentences.\"* — behaviour. Fifty SFT examples in the desired format fix it, and no amount of retrieval will.",
-                "*\"It states our refund window as 14 days; it is 30.\"* — knowledge. Fine-tuning can teach the fact, but it will be expensive, hard to update when the policy changes, and unreliable (the model may still produce the pretrained answer under a slightly different phrasing). Putting the policy document in the context fixes it immediately, auditably, and updates for free."
+                "*\"It states our refund window as 14 days; it is 30.\"* — knowledge. Fine-tuning can teach the fact, but it will be expensive, hard to update when the policy changes, and unreliable (the model may still produce the pretrained answer under a slightly different phrasing). Providing the current policy document in context gives the model a source it can use without retraining. Check that the answer follows the document; access to the correct text does not guarantee that it will."
               ]
             },
             {
-              "p": "Misdiagnosing the second as the first is the single most common expensive mistake in applied LLM work."
+              "p": "Before fine-tuning, check whether the failure concerns how the model responds or which information it has available. That diagnosis determines whether to adjust training examples, provide a source document, or address both."
             },
             {
               "heading": "Pretraining Objectives",
@@ -31774,7 +31789,7 @@
               ]
             },
             {
-              "p": "Ratio $= 511/77 = 6.6\\times$. So MLM extracts about one-sixth the learning signal per forward pass, and needs correspondingly more compute for the same amount of learning. That, plus the fact that generation comes for free, is why decoder-only causal LM won for general-purpose models."
+              "p": "The ratio $511/77\\approx6.6$ compares the number of prediction targets in this example. It does not imply 6.6 times as much learning: the tasks expose different context and their targets are correlated. Causal prediction also directly trains the operation used to generate the next token, whereas masked prediction trains reconstruction from surrounding context."
             },
             {
               "p": "Of BERT's 77 masked positions: 61.4 become `[MASK]`, 7.7 become a random token, and 7.7 stay as they are."
@@ -32543,7 +32558,7 @@
                   "",
                   "",
                   "def alibi_slopes(n_heads):",
-                  "    \"\"\"Fixed per-head linear penalty. Extrapolates for free, at the cost of a",
+                  "    \"\"\"Fixed per-head linear penalty. Applies at unseen distances, while imposing a",
                   "    permanent recency bias.\"\"\"",
                   "    return 2.0 ** (-8.0 * (np.arange(n_heads) + 1) / n_heads)",
                   "",
@@ -32851,6 +32866,9 @@
               "tex": "\\boxed{\\;\\text{Attention}(Q,K,V) = \\operatorname{softmax}\\!\\left(\\frac{QK^\\top}{\\sqrt{d_k}}\\right)V\\;}"
             },
             {
+              "p": "For one query, the corresponding row of $QK^\\top$ contains a score for every key. Dividing by $\\sqrt{d_k}$ rescales those scores before softmax turns the row into nonnegative weights summing to 1. Multiplication by $V$ then adds the value vectors using those weights. With two weights $0.881$ and $0.119$, the result is $0.881v_1+0.119v_2$; it lies closer to $v_1$ than to $v_2$."
+            },
+            {
               "p": "Shapes, with $n$ query positions, $m$ key positions:"
             },
             {
@@ -32888,7 +32906,7 @@
               }
             },
             {
-              "p": "Each output row is a convex combination of the value rows. Attention **cannot** produce anything outside the convex hull of $V$ — a real constraint, and part of why the feed-forward layer that follows is necessary."
+              "p": "For a single head before its output projection, the weighted average lies in the convex hull of the value vectors. Later projections, residual additions, and feed-forward layers transform this result further. The convex-hull statement applies to the averaging operation, rather than to the full transformer block."
             },
             {
               "p": "**Self-attention** takes $Q$, $K$, $V$ all from the same sequence $X\\in\\mathbb{R}^{n\\times d}$:"
@@ -33309,7 +33327,7 @@
               "p": "**Why it happens.** The language prior is genuinely predictive, so the optimizer finds it first; once the loss is low there is little gradient pressure to learn the harder visual pathway. It is a shortcut in the same sense as a pretext-task shortcut ([2.19](/module/?id=contrastive-learning) §5)."
             },
             {
-              "p": "**Detection:** ablate one modality at test time. If performance barely drops, that modality was not being used. **This is the single most useful diagnostic in multimodal work** and should be run routinely."
+              "p": "**Detection:** evaluate the model after removing one modality at a time. A small performance drop suggests the remaining inputs contain enough information for this test set. It may indicate that the model underuses the removed modality, but redundancy between inputs is another possible explanation."
             },
             {
               "p": "**Mitigation:** modality dropout during training, balanced datasets (VQA v2 pairs every question with two images having different answers), and adversarial benchmarks — VQA-CP deliberately reverses answer priors between train and test, and models relying on the prior collapse from ~60% to ~30%."
@@ -33677,7 +33695,7 @@
                   "",
                   "",
                   "def modality_ablation(model_fn, img, txt, null_img, null_txt, y):",
-                  "    \"\"\"The single most useful multimodal diagnostic: if performance barely drops",
+                  "    \"\"\"Measure the effect of removing each modality: if performance barely drops",
                   "    when you remove a modality, that modality was not being used.\"\"\"",
                   "    full = float(np.mean(model_fn(img, txt) == y))",
                   "    no_img = float(np.mean(model_fn(null_img, txt) == y))",
@@ -34987,10 +35005,13 @@
               "tex": "\\boxed{\\;\\mathcal{L}_{\\text{ELBO}} = \\underbrace{\\mathbb{E}_{q_\\phi(z\\mid x)}\\big[\\log p_\\theta(x\\mid z)\\big]}_{\\text{reconstruction}} - \\underbrace{\\text{KL}\\big(q_\\phi(z\\mid x)\\,\\Vert\\,p(z)\\big)}_{\\text{regularizer}}\\;}"
             },
             {
-              "p": "So a VAE is an autoencoder whose bottleneck is a *distribution*, with a KL term pulling every posterior toward the prior. The KL is what makes the latent space continuous and samplable — without it, the encoder could scatter each input to an isolated point and the space between them would decode to nothing."
+              "p": "The reconstruction term asks whether a latent drawn from the encoder can explain this input: a larger $\\log p_\\theta(x\\mid z)$ means the decoder assigns it higher probability. The KL term penalizes differences between the encoder's distribution and the prior. Increasing reconstruction quality may require encoding more information about $x$, while staying near the prior limits how freely the encoder can do so."
             },
             {
-              "p": "Note what the bound costs: maximizing the ELBO maximizes $\\log p_\\theta(x)$ *minus* the KL between the approximate and true posteriors. If the encoder family cannot represent the true posterior, that gap is permanent, and the reported ELBO underestimates the true likelihood by exactly that amount."
+              "p": "At generation time we draw from the prior, so we want the decoder to work in regions the prior visits. The KL penalty encourages overlap with the encoder distributions used during training. It does not guarantee that every point between two encodings decodes well."
+            },
+            {
+              "p": "In the first equation, the nonnegative KL term measures the gap between the ELBO and the log-likelihood. It is zero only when the encoder matches the model's true posterior for this input. Restricting the encoder to a simple family may leave a gap even after optimization, so an ELBO value should not be reported as the exact log-likelihood."
             },
             {
               "p": "**The difference from EM.** In EM the E step sets $q$ to the exact posterior, closing the gap at every iteration. Here the exact posterior is intractable, so $q_\\phi$ is a parametric approximation trained by gradient descent alongside $\\theta$ — amortized inference, one network predicting the posterior for any input rather than an optimization per data point."
@@ -39102,7 +39123,7 @@
               "p": "Neural networks trained by gradient descent learn **low frequencies first** — the *spectral bias* or *frequency principle*, established by Rahaman et al. and analyzed via the neural tangent kernel. Low-frequency components of the target correspond to large NTK eigenvalues, and gradient descent converges along an eigendirection at a rate proportional to its eigenvalue."
             },
             {
-              "p": "For PINNs this is a direct problem: solutions with sharp gradients, boundary layers, shocks, or high-frequency oscillations converge extremely slowly or not at all. It is the single most common reason a PINN fails on a problem a classical solver handles easily."
+              "p": "For PINNs this is a direct problem: solutions with sharp gradients, boundary layers, shocks, or high-frequency oscillations converge extremely slowly or not at all. Inspect whether the learned solution misses these sharp or rapidly varying features, even when the average residual is small."
             },
             {
               "p": "**Fixes:**"
@@ -40283,7 +40304,7 @@
               "p": "So $D_{\\text{KL}}\\ge0$. Equality requires $q(x)/p(x)$ constant on the support of $p$, which with both summing to 1 forces $p=q$. $\\blacksquare$"
             },
             {
-              "p": "**Consequence: cross-entropy $\\ge$ entropy**, with equality iff $q = p$. Minimizing cross-entropy over $q$ therefore drives $q$ toward $p$, which is exactly why it is the right training loss."
+              "p": "Since $H(p,q)=H(p)+D_{\\mathrm{KL}}(p\\|q)$ and KL divergence is nonnegative, cross-entropy cannot be smaller than $H(p)$. When the target distribution $p$ is fixed, lowering cross-entropy lowers the KL divergence to $p$. Equality is attained at $q=p$."
             },
             {
               "p": "**KL is not a metric.** It is not symmetric ($D_{\\text{KL}}(p\\Vert q)\\ne D_{\\text{KL}}(q\\Vert p)$ in general) and does not satisfy the triangle inequality. It is also **infinite** whenever $q(x)=0$ at some $x$ with $p(x)>0$ — a real problem in practice, and why smoothing and support-matching matter."
@@ -41038,7 +41059,7 @@
               "tex": "= 0.5 + 0.5 + 0.375 + 0.25 + 0.3125 = 1.9375 \\text{ bits}."
             },
             {
-              "p": "A fair die has $\\log_26 = 2.585$ bits, so the loading saves $0.647$ bits per roll — 25% compression, available for free just by knowing the distribution."
+              "p": "A fair die has entropy $\\log_2 6\\approx2.585$ bits per roll. The loaded distribution has entropy lower by about $0.647$ bits, or 25%. A code adapted to that distribution can use shorter descriptions for the more probable outcomes. These entropy values describe the limiting average for long sequences; a practical finite-length code also has overhead."
             },
             {
               "p": "**Huffman check.** Because every probability is a power of two, Huffman achieves the entropy exactly with lengths $(1,2,3,4,5,5)$:"
@@ -41569,7 +41590,7 @@
               "p": "Standard attention's softmax step has intensity near 1 — it reads and writes $n^2$ elements to do $O(n^2)$ work — so it is severely memory-bound. The matrix multiplies $QK^\\top$ and $AV$ have high intensity and are fine; it is the elementwise operations between them, and the round trips they require, that dominate."
             },
             {
-              "p": "This is the general lesson: **elementwise operations on large tensors are almost always memory-bound**, which is why kernel fusion — doing several of them in one pass — is the single most effective GPU optimization available."
+              "p": "An elementwise operation may read and write many bytes while doing only a few arithmetic operations per entry. In that case, memory traffic limits its speed. Fusing consecutive operations can help by keeping intermediate values on the chip instead of writing and rereading them from device memory."
             },
             {
               "heading": "3. The online softmax",
@@ -42252,7 +42273,7 @@
               "p": "Standard attention's softmax step has intensity near 1 — it reads and writes $n^2$ elements to do $O(n^2)$ work — so it is severely memory-bound. The matrix multiplies $QK^\\top$ and $AV$ have high intensity and are fine; it is the elementwise operations between them, and the round trips they require, that dominate."
             },
             {
-              "p": "This is the general lesson: **elementwise operations on large tensors are almost always memory-bound**, which is why kernel fusion — doing several of them in one pass — is the single most effective GPU optimization available."
+              "p": "An elementwise operation may read and write many bytes while doing only a few arithmetic operations per entry. In that case, memory traffic limits its speed. Fusing consecutive operations can help by keeping intermediate values on the chip instead of writing and rereading them from device memory."
             },
             {
               "heading": "3. The online softmax",
@@ -44570,7 +44591,7 @@
               "p": "**Why it happens.** The language prior is genuinely predictive, so the optimizer finds it first; once the loss is low there is little gradient pressure to learn the harder visual pathway. It is a shortcut in the same sense as a pretext-task shortcut ([2.19](/module/?id=contrastive-learning) §5)."
             },
             {
-              "p": "**Detection:** ablate one modality at test time. If performance barely drops, that modality was not being used. **This is the single most useful diagnostic in multimodal work** and should be run routinely."
+              "p": "**Detection:** evaluate the model after removing one modality at a time. A small performance drop suggests the remaining inputs contain enough information for this test set. It may indicate that the model underuses the removed modality, but redundancy between inputs is another possible explanation."
             },
             {
               "p": "**Mitigation:** modality dropout during training, balanced datasets (VQA v2 pairs every question with two images having different answers), and adversarial benchmarks — VQA-CP deliberately reverses answer priors between train and test, and models relying on the prior collapse from ~60% to ~30%."
@@ -44857,7 +44878,7 @@
                   "",
                   "",
                   "def modality_ablation(model_fn, img, txt, null_img, null_txt, y):",
-                  "    \"\"\"The single most useful multimodal diagnostic: if performance barely drops",
+                  "    \"\"\"Measure the effect of removing each modality: if performance barely drops",
                   "    when you remove a modality, that modality was not being used.\"\"\"",
                   "    full = float(np.mean(model_fn(img, txt) == y))",
                   "    no_img = float(np.mean(model_fn(null_img, txt) == y))",
@@ -45417,10 +45438,28 @@
           "title": "Theory",
           "blocks": [
             {
-              "p": "Consider two states. From $s_0$, action `wait` returns to $s_0$ with reward 1, while `finish` ends with reward 5. With discount $\\gamma=0.9$, waiting forever has value $1/(1-0.9)=10$, so discounted return prefers it to finishing immediately."
+              "p": "Suppose an agent has two actions. It can `finish`, receive 5, and end the episode. Or it can `wait`, receive 1, and face the same choice again. Call the ongoing state $s_0$ and the terminal state $s_T$."
             },
             {
-              "p": "This example shows that the reward and discount together define the objective. The Bellman equation then expresses a value as immediate reward plus discounted value of the next state under the transition and policy."
+              "p": "To compare choices, we need a way to add rewards received at different times. Let each one-step delay multiply a reward by $\\gamma=0.9$. Finishing now gives 5. Waiting once and then finishing gives $1+0.9(5)=5.5$. Waiting twice before finishing gives $1+0.9+0.9^2(5)=5.95$."
+            },
+            {
+              "p": "What if the agent always waits? Its total discounted reward is"
+            },
+            {
+              "tex": "v=1+0.9+0.9^2+\\cdots."
+            },
+            {
+              "p": "After receiving the first 1, it is back in the same state and will follow the same rule. The remaining reward stream has value $v$ again, but starts one step later. We can therefore write"
+            },
+            {
+              "tex": "v=\\underbrace{1}_{\\text{reward now}}+\\underbrace{0.9v}_{\\text{value of continuing one step later}},\n\\qquad v=\\frac{1}{1-0.9}=10."
+            },
+            {
+              "p": "This is a Bellman equation for the policy that always waits. It describes an infinite reward stream using one step and the value of what follows. Later, we will allow random transitions and policies that choose different actions; the sums in the general equation will average over those possibilities."
+            },
+            {
+              "p": "Under these rewards and this discount, always waiting is worth more than finishing immediately. If we intended the agent to finish promptly, we would need to change the objective we gave it. We will now define the pieces needed to describe such choices more generally."
             },
             {
               "heading": "Markov Decision Processes",
@@ -45440,10 +45479,25 @@
               "p": "When the property fails, the problem is a **POMDP** (partially observed MDP), and the standard fix is to make the state a summary of history — a belief state, a stack of recent frames, or a recurrent network's hidden state. The formalism does not change; the state does."
             },
             {
-              "p": "**Return.** $G_t = \\sum_{k=0}^{\\infty}\\gamma^kr_{t+k+1}$."
+              "p": "**Return.** Starting at time $t$, we add the next reward at full weight, the following reward at weight $\\gamma$, and so on:"
             },
             {
-              "p": "**Why discount.** Three reasons: it keeps the sum finite for infinite horizons ($|G|\\le r_{\\max}/(1-\\gamma)$), it encodes a preference for sooner rewards, and it reduces the variance of long-horizon estimates. The **effective horizon** is about $1/(1-\\gamma)$ steps: at $\\gamma = 0.99$ that is 100 steps, at $\\gamma = 0.999$ it is 1000."
+              "tex": "G_t=\\sum_{k=0}^{\\infty}\\gamma^k r_{t+k+1}\n=r_{t+1}+\\gamma r_{t+2}+\\gamma^2r_{t+3}+\\cdots."
+            },
+            {
+              "p": "The subscript $t+k+1$ picks the reward received $k+1$ steps after the current state. The exponent $k$ counts how many extra steps we must wait for it."
+            },
+            {
+              "p": "**Discounting.** Multiplying by $\\gamma<1$ gives a smaller weight to a reward received later. With $\\gamma=0.9$, a reward of 5 next step contributes 4.5 to today's return. This preference is part of the objective, even when future rewards are certain."
+            },
+            {
+              "p": "Discounting also lets us add an infinite stream of bounded rewards. If $|r_t|\\le r_{\\max}$, the geometric series gives"
+            },
+            {
+              "tex": "|G_t|\\le r_{\\max}\\sum_{k=0}^{\\infty}\\gamma^k\n=\\frac{r_{\\max}}{1-\\gamma}."
+            },
+            {
+              "p": "The quantity $1/(1-\\gamma)$ is a rough **effective horizon**: it is the total weight of the discounted stream measured in units of an immediate reward. It equals 100 at $\\gamma=0.99$ and 1000 at $\\gamma=0.999$. It is not a cutoff; rewards beyond that many steps still contribute."
             },
             {
               "heading": "2. Value functions",
@@ -45453,7 +45507,7 @@
               "tex": "V^\\pi(s) = \\mathbb{E}_\\pi[G_t\\mid s_t = s], \\qquad Q^\\pi(s,a) = \\mathbb{E}_\\pi[G_t\\mid s_t=s, a_t=a]."
             },
             {
-              "p": "**Advantage.** $A^\\pi(s,a) = Q^\\pi(s,a)-V^\\pi(s)$ — how much better than average this action is. Note $\\mathbb{E}_{a\\sim\\pi}[A^\\pi(s,a)] = 0$, which is exactly why it makes a good learning signal: it is centred, so it carries no constant offset to be cancelled by the optimizer."
+              "p": "**Advantage.** $A^\\pi(s,a)=Q^\\pi(s,a)-V^\\pi(s)$ compares taking action $a$ now with choosing an action according to the current policy. Both values assume we follow $\\pi$ afterward. If $Q^\\pi(s,a)=7$ and $V^\\pi(s)=5$, the advantage is 2: choosing $a$ is expected to add 2 to the return relative to the policy's average choice. Since $V^\\pi(s)$ is the policy-weighted average of $Q^\\pi(s,a)$, the advantages satisfy $\\mathbb{E}_{a\\sim\\pi}[A^\\pi(s,a)]=0$. Positive and negative advantages identify actions above and below that baseline."
             },
             {
               "p": "$Q$ is what you need to *act* — given $Q$, the greedy action is immediate — while $V$ is smaller to store and easier to estimate. The relation $V^\\pi(s) = \\sum_a\\pi(a\\mid s)Q^\\pi(s,a)$ moves between them."
@@ -45463,13 +45517,22 @@
               "level": 3
             },
             {
+              "p": "Separate the first reward from the return: $G_t=r_{t+1}+\\gamma G_{t+1}$. In the opening example, the next state was certain. In a general MDP, an action may lead to several next states, so we average their values using the transition probabilities. A policy may also choose among several actions, requiring one more average."
+            },
+            {
               "p": "**Expectation form** (for a fixed policy):"
             },
             {
               "tex": "V^\\pi(s) = \\sum_a\\pi(a\\mid s)\\Big[R(s,a) + \\gamma\\sum_{s'}P(s'\\mid s,a)V^\\pi(s')\\Big]."
             },
             {
-              "p": "**Optimality form:**"
+              "p": "Read the bracket from the inside out. The inner sum averages the value of the next state, $V^\\pi(s')$, over transitions after action $a$. Multiplying by $\\gamma$ accounts for the one-step delay, and adding $R(s,a)$ includes the immediate reward. The outer sum then averages over the policy's choice of action."
+            },
+            {
+              "p": "In the opening example, an always-wait policy chooses `wait` with probability 1 and returns to $s_0$ with probability 1. Both sums reduce to a single term, recovering $v=1+0.9v$."
+            },
+            {
+              "p": "**Optimality form:** To find the best achievable value, compare the actions instead of averaging over a prescribed policy:"
             },
             {
               "tex": "\\boxed{\\;V^\\ast(s) = \\max_a\\Big[R(s,a)+\\gamma\\sum_{s'}P(s'\\mid s,a)V^\\ast(s')\\Big]\\;}"
@@ -45481,7 +45544,7 @@
               "p": "The optimal policy is greedy with respect to $Q^\\ast$: $\\pi^\\ast(s) = \\arg\\max_aQ^\\ast(s,a)$."
             },
             {
-              "p": "Note the difference in structure. The expectation form is **linear** in $V^\\pi$ — for a finite state space it is a system of $|\\mathcal{S}|$ linear equations, solvable exactly by matrix inversion. The optimality form has a $\\max$ and is therefore nonlinear, which is why it needs iteration."
+              "p": "For a fixed policy, all probabilities are known, so the expectation equations are linear in the unknown state values. In a finite MDP, they can be solved as a linear system. In the optimality equations, the maximizing action can change when the value estimates change. Value iteration repeatedly updates those estimates and compares the actions again."
             },
             {
               "heading": "4. The contraction theorem",
@@ -45509,7 +45572,7 @@
               "tex": "\\lVert V_k - V^\\ast\\rVert_\\infty \\le \\gamma^k\\lVert V_0-V^\\ast\\rVert_\\infty ."
             },
             {
-              "p": "This is the theoretical foundation of the whole subject — and note it depends on $\\gamma < 1$. At $\\gamma = 1$ the operator is non-expansive rather than contracting, uniqueness fails, and convergence requires additional structure (a proper policy reaching a terminal state)."
+              "p": "The factor $\\gamma^k$ tells us how quickly an initial value error shrinks. At $\\gamma=0.9$, ten updates reduce the bound to about $0.35$ of its initial size. At $\\gamma=1$, that factor stays at 1, so this argument no longer proves convergence or uniqueness. Undiscounted problems need other assumptions, such as conditions ensuring termination; those must be checked separately."
             },
             {
               "heading": "5. Dynamic programming",
@@ -45571,7 +45634,7 @@
               "p": "**Biased** (the target uses $V(s_{t+1})$, which is wrong early on) but **much lower variance** (one random reward and one transition instead of a whole trajectory), and it works online without waiting for the episode to end."
             },
             {
-              "p": "The TD error $\\delta_t$ is the central object of the whole subject: it is the discrepancy between the prediction made at $t$ and the better-informed prediction available at $t+1$. Everything from SARSA to actor–critic is a rule for what to do with $\\delta$."
+              "p": "Suppose the current estimate is $V(s_t)=5$. We receive reward 1 and reach a state estimated at 6. With $\\gamma=0.9$, the new target is $1+0.9(6)=6.4$, so $\\delta_t=6.4-5=1.4$. At step size $\\alpha=0.1$, the update raises the old estimate from 5 to 5.14. A negative TD error would lower it. The next-state estimate may itself be inaccurate, so the target changes as learning proceeds."
             },
             {
               "p": "**TD($\\lambda$)** interpolates via eligibility traces, with $\\lambda=0$ giving TD(0) and $\\lambda=1$ giving Monte Carlo. An eligibility trace is a decaying record of recently-visited states, so one TD error updates all of them in proportion to how recently they were seen — credit assignment over a window rather than one step."
@@ -45787,7 +45850,7 @@
               "p": "Parameterize the policy directly and ascend the expected return $J(\\theta) = \\mathbb{E}_{\\tau\\sim\\pi_\\theta}[R(\\tau)]$."
             },
             {
-              "tex": "\\boxed{\\;\\nabla_\\theta J(\\theta) = \\mathbb{E}_{\\tau\\sim\\pi_\\theta}\\left[\\sum_t\\nabla_\\theta\\log\\pi_\\theta(a_t\\mid s_t)\\,G_t\\right]\\;}"
+              "tex": "\\boxed{\\;\\nabla_\\theta J(\\theta) = \\mathbb{E}_{\\tau\\sim\\pi_\\theta}\\left[\\sum_t\\gamma^t\\nabla_\\theta\\log\\pi_\\theta(a_t\\mid s_t)\\,G_t\\right]\\;}"
             },
             {
               "p": "*Proof (the log-derivative trick).* Write $J = \\sum_\\tau p_\\theta(\\tau)R(\\tau)$. Then"
@@ -45805,10 +45868,10 @@
               "p": "That last step is why policy gradients are **model-free**: you never need to know $P$."
             },
             {
-              "p": "**Reading it.** Increase the log-probability of actions that led to high return, decrease it for low return. It is supervised learning where the \"labels\" are the actions you took and the \"weights\" are how well they turned out."
+              "p": "**Reading it.** The vector $\\nabla_\\theta\\log\\pi_\\theta(a_t\\mid s_t)$ points toward parameters that make the sampled action more likely. The return multiplies that vector, giving larger updates to actions followed by larger rewards. Raw positive returns reinforce sampled actions; after subtracting a baseline, a negative advantage instead produces an update that makes the action less likely. The expectation averages these contributions over trajectories."
             },
             {
-              "p": "**Causality.** An action cannot affect rewards that preceded it, so $G_t$ can be replaced by the *reward-to-go* $\\sum_{k\\ge t}\\gamma^{k-t}r_k$ without introducing bias — and doing so removes a large chunk of variance for free."
+              "p": "**Causality.** Rewards received before action $a_t$ cannot depend on that action. Their expected contribution to its score-function gradient is zero, so we can omit them and use the return from time $t$ onward. This avoids attributing an earlier reward to a later action. With the discounted objective $R(\\tau)=\\sum_t\\gamma^t r_{t+1}$, the gradient uses $\\gamma^tG_t$, where $G_t=\\sum_{k\\ge0}\\gamma^k r_{t+k+1}$; the outer $\\gamma^t$ places those rewards at their original times."
             },
             {
               "heading": "2. Baselines",
