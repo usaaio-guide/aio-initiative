@@ -4122,7 +4122,10 @@
               "tex": "\\boxed{\\;\\nabla_z\\mathcal{L} = p - y\\;}"
             },
             {
-              "p": "Everything the Jacobian contributed cancelled against the $1/p_i$ from the logarithm. This is why frameworks fuse softmax and cross-entropy into one op: the fused backward pass is a subtraction, and it never divides by a small $p_i$."
+              "p": "After all that algebra, we are back to $p-y$, just as in logistic regression. Suppose a photo shows a cat, but the model gives “cat” a probability of only $0.2$. The cat component of the gradient is $0.2-1=-0.8$. Subtracting it in a gradient descent step would raise the cat logit, which is the direction we want. If the model already gives “cat” probability $0.99$, that component is only $-0.01$: there is much less to correct. The other classes have target zero, so their logits are pushed down, with a larger correction for a wrong class the model was confident about."
+            },
+            {
+              "p": "In code, use a cross-entropy operation that accepts logits. Computing softmax and then taking its logarithm yourself can fail when a tiny probability rounds to zero. The combined operation uses log-sum-exp to avoid that intermediate step, and the gradient still comes out to $p-y$."
             },
             {
               "heading": "5. Backpropagation, derived",
@@ -4332,7 +4335,7 @@
               }
             },
             {
-              "p": "**One rule.** Whenever you derive a gradient by hand, check it numerically before using it. `scipy.optimize.check_grad` and the central-difference routine above both do this in one line, and a wrong sign in a gradient produces training that looks plausible and converges to nothing."
+              "p": "Before using a hand-derived gradient in training, compare it with finite differences at a few small inputs. `scipy.optimize.check_grad` or the central-difference routine above can help identify sign errors and missing factors. Choose points where the function is differentiable; a mismatch at a kink, such as ReLU at zero, does not by itself mean the implementation is wrong."
             },
             {
               "heading": "Matrix Calculus",
@@ -45488,7 +45491,7 @@
               "p": "The subscript $t+k+1$ picks the reward received $k+1$ steps after the current state. The exponent $k$ counts how many extra steps we must wait for it."
             },
             {
-              "p": "**Discounting.** Multiplying by $\\gamma<1$ gives a smaller weight to a reward received later. With $\\gamma=0.9$, a reward of 5 next step contributes 4.5 to today's return. This preference is part of the objective, even when future rewards are certain."
+              "p": "**Discounting.** Multiplying by $\\gamma<1$ gives a smaller weight to a reward received later. In the definition above, the next reward $r_{t+1}$ has full weight. A reward of 5 received one step after that contributes $0.9(5)=4.5$ when $\\gamma=0.9$. This preference is part of the objective, even when future rewards are certain."
             },
             {
               "p": "Discounting also lets us add an infinite stream of bounded rewards. If $|r_t|\\le r_{\\max}$, the geometric series gives"
@@ -45504,7 +45507,13 @@
               "level": 3
             },
             {
+              "p": "A policy $\\pi(a\\mid s)$ specifies the probability of choosing action $a$ in state $s$. Once we fix that policy, the return can still vary because actions and transitions may be random. A value function averages those possible returns:"
+            },
+            {
               "tex": "V^\\pi(s) = \\mathbb{E}_\\pi[G_t\\mid s_t = s], \\qquad Q^\\pi(s,a) = \\mathbb{E}_\\pi[G_t\\mid s_t=s, a_t=a]."
+            },
+            {
+              "p": "Here $V^\\pi(s)$ starts in state $s$ and follows the policy from the first action onward. $Q^\\pi(s,a)$ fixes the first action to be $a$, then follows the policy. For the always-wait policy in our example, $V^\\pi(s_0)=10$, $Q^\\pi(s_0,\\text{wait})=10$, and $Q^\\pi(s_0,\\text{finish})=5$. We can evaluate finishing even though this policy never chooses it."
             },
             {
               "p": "**Advantage.** $A^\\pi(s,a)=Q^\\pi(s,a)-V^\\pi(s)$ compares taking action $a$ now with choosing an action according to the current policy. Both values assume we follow $\\pi$ afterward. If $Q^\\pi(s,a)=7$ and $V^\\pi(s)=5$, the advantage is 2: choosing $a$ is expected to add 2 to the return relative to the policy's average choice. Since $V^\\pi(s)$ is the policy-weighted average of $Q^\\pi(s,a)$, the advantages satisfy $\\mathbb{E}_{a\\sim\\pi}[A^\\pi(s,a)]=0$. Positive and negative advantages identify actions above and below that baseline."
@@ -45595,7 +45604,7 @@
               "level": 3
             },
             {
-              "p": "Everything above assumes you **know** $P$ and $R$. That is the planning problem, and it is solved. Reinforcement learning proper begins when you do not: the agent must estimate values from experience, which is [4.4](/module/?id=reinforcement-learning), and then handle state spaces too large to enumerate, which is [4.5](/module/?id=reinforcement-learning)."
+              "p": "The updates above require the transition probabilities $P$ and expected rewards $R$. If those are available and the state space is small enough to enumerate, we can compute each update by summing over possible next states. When they are unknown, we instead observe transitions and rewards and learn from those samples. The next section develops these sample-based updates; the deep Q-network section then replaces the value table with a neural network for larger state spaces."
             },
             {
               "p": "The other assumption worth naming is that a **scalar reward** captures what you want. Specifying it correctly is the hardest part of applying RL in practice — reward hacking, where the agent maximizes the stated objective in a way that defeats its purpose, is the standard failure and has no formal solution."
@@ -45640,7 +45649,7 @@
               "p": "**TD($\\lambda$)** interpolates via eligibility traces, with $\\lambda=0$ giving TD(0) and $\\lambda=1$ giving Monte Carlo. An eligibility trace is a decaying record of recently-visited states, so one TD error updates all of them in proportion to how recently they were seen — credit assignment over a window rather than one step."
             },
             {
-              "p": "**Which wins.** TD usually, and by a lot. The bias vanishes as the estimates improve, while the variance reduction is permanent — and TD can learn from incomplete episodes, which matters in continuing tasks."
+              "p": "TD can update before an episode ends, which makes it useful when episodes are long or the task continues indefinitely. Monte Carlo uses the observed return without relying on a next-state estimate, but must wait for that return to become available. Their relative accuracy depends on the task, the available data, and the quality of the value estimates."
             },
             {
               "p": "**Convergence.** For tabular TD(0) with a fixed policy and step sizes satisfying the Robbins–Monro conditions ($\\sum\\alpha_t = \\infty$, $\\sum\\alpha_t^2<\\infty$, [2.4](/module/?id=advanced-optimization) §3), $V\\to V^\\pi$ with probability 1. The proof is a stochastic-approximation argument on top of the contraction of [4.3](/module/?id=reinforcement-learning)."
@@ -45668,7 +45677,7 @@
               "p": "using the **max**, regardless of what the behaviour policy did."
             },
             {
-              "p": "**The difference is one symbol and it matters.** SARSA learns the value of the policy it is following, including its exploration. Q-learning learns the value of the *optimal* policy while following an exploratory one."
+              "p": "Both updates move the current estimate toward an immediate reward plus a discounted estimate of what follows. SARSA uses the next action actually chosen, so its target includes the effects of exploration. Q-learning uses the largest estimated next-action value, so its target assumes a greedy choice at the next state even when the agent explores. In the tabular setting, with sufficient exploration and suitable step sizes, Q-learning converges to $Q^\\ast$."
             },
             {
               "p": "**The cliff-walking illustration.** A gridworld with a cliff along the optimal path. **Q-learning** learns the optimal route, hugging the cliff edge — and with $\\varepsilon$-greedy exploration it repeatedly falls off, so its *online* performance is poor even though its learned policy is optimal. **SARSA** learns a safer route further from the cliff, because its target accounts for the fact that it sometimes acts randomly. SARSA performs better online; Q-learning's greedy policy is better if you switch off exploration."
@@ -45681,13 +45690,13 @@
               "level": 3
             },
             {
-              "p": "Off-policy learning is what makes **replay buffers** possible, which is what makes deep RL sample-efficient."
+              "p": "Collecting an environment transition may be much more expensive than computing an update. A **replay buffer** stores transitions so the learner can use them again."
             },
             {
-              "p": "If the learning target depends on the action the current policy would take, then a transition collected an hour ago under an older policy is not a valid sample — the data goes stale as the policy changes. Q-learning's target uses $\\max_{a'}Q(s',a')$, which references only the current $Q$ and the stored transition, so an old transition is as good as a new one."
+              "p": "For a stored transition $(s,a,r,s')$, Q-learning recomputes the target $r+\\gamma\\max_{a'}Q(s',a')$ using its current estimates. It does not need the next action chosen by the policy that collected the transition. If the environment has not changed, the stored reward and next state remain samples of what can happen after $(s,a)$."
             },
             {
-              "p": "That property is what allows a million past transitions to be reused hundreds of times each, turning a method that would need billions of environment steps into one that needs millions. It is also what makes learning from demonstrations, from logged data, and from another agent's experience possible at all."
+              "p": "Reusing data this way can reduce the amount of new experience needed, but the buffer still needs to cover useful states and actions. Old data may provide poor coverage of the current policy. A method whose target averages over that policy must also account for changes in the action distribution, for example through appropriate off-policy corrections."
             },
             {
               "heading": "5. Exploration",
