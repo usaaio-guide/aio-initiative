@@ -367,7 +367,7 @@
       "title": "SVMs and Kernels",
       "section": "round1",
       "level": "Core",
-      "time": "1-2 weeks",
+      "time": "1 week",
       "summary": "Understand margins, support vectors, hinge loss, duality, and the kernel trick.",
       "outcomes": [
         "Derive the hard-margin SVM from the geometric margin, and explain why maximizing the margin is minimizing $\\lVert w\\rVert$.",
@@ -396,7 +396,7 @@
       "title": "Trees and Ensembles",
       "section": "round1",
       "level": "Core",
-      "time": "1-2 weeks",
+      "time": "1 week",
       "summary": "Build decision trees, random forests, and boosting models while controlling overfit.",
       "outcomes": [
         "Compute entropy, Gini impurity, and information gain for a split by hand.",
@@ -511,7 +511,7 @@
       "title": "Training and Generalization",
       "section": "round1",
       "level": "Core",
-      "time": "2 weeks",
+      "time": "1-2 weeks",
       "summary": "Reason about train/test splits, cross-validation, overfitting, underfitting, bias, and variance.",
       "outcomes": [
         "Derive the bias–variance decomposition of expected squared prediction error, including why the cross terms vanish.",
@@ -593,7 +593,7 @@
       "title": "Matrix Backpropagation",
       "section": "round2",
       "level": "Core",
-      "time": "1-2 weeks",
+      "time": "1 week",
       "summary": "Derive backpropagation through computational graphs, vector functions, and matrix expressions.",
       "outcomes": [
         "Derive $\\nabla_w \\lVert y - Xw\\rVert^2$ and $\\nabla_w \\,\\text{(logistic NLL)}$ from first principles.",
@@ -749,7 +749,7 @@
       "title": "Vision Classification",
       "section": "round2",
       "level": "Core",
-      "time": "2 weeks",
+      "time": "1-2 weeks",
       "summary": "Train image classifiers with augmentation, normalization, transfer learning, and error analysis.",
       "outcomes": [
         "Compute output spatial size, parameter count, and FLOPs for any conv layer.",
@@ -893,7 +893,7 @@
       "title": "GPT and Causal LM",
       "section": "round2",
       "level": "Core",
-      "time": "2 weeks",
+      "time": "1-2 weeks",
       "summary": "Understand decoder-only transformers, causal masks, next-token prediction, sampling, and perplexity.",
       "outcomes": [
         "Define a language model, derive perplexity, and relate it to cross-entropy.",
@@ -987,7 +987,7 @@
       "title": "Information Theory",
       "section": "camp",
       "level": "Advanced",
-      "time": "1-2 weeks",
+      "time": "1 week",
       "summary": "Connect entropy, cross-entropy, KL divergence, JS divergence, and likelihood objectives.",
       "outcomes": [
         "Define entropy, prove it is maximized by the uniform distribution, and compute it by hand.",
@@ -1064,7 +1064,7 @@
       "title": "Tokenization and Embeddings",
       "section": "camp",
       "level": "Advanced",
-      "time": "1-2 weeks",
+      "time": "1 week",
       "summary": "Represent text with tokenization, TF-IDF, Word2Vec, GloVe, and embedding geometry.",
       "outcomes": [
         "Compare word, character, and subword tokenization by vocabulary size and out-of-vocabulary behaviour.",
@@ -1105,7 +1105,7 @@
         "Explain why exploding gradients are fixable and vanishing ones are not.",
         "Describe truncated BPTT, bidirectional, and stacked variants and their costs.",
         "Write the LSTM equations and say what each of the three gates controls.",
-        "Derive $\\partial c_t/\\partial c_{t-1} = f_t$ and explain why that is the whole point.",
+        "Derive $\\partial c_t/\\partial c_{t-1} = f_t$ and explain what the result tells you about memory.",
         "Explain why the forget-gate bias is initialized to 1 and what happens at 0.",
         "Write the GRU equations and state the expressiveness difference from the LSTM.",
         "Count the parameters of an RNN, GRU, and LSTM at the same width."
@@ -1408,7 +1408,7 @@
       "title": "Applied Information Theory",
       "section": "advanced",
       "level": "Advanced",
-      "time": "2 weeks",
+      "time": "1-2 weeks",
       "summary": "Apply mutual information, information bottlenecks, variational bounds, and compression ideas.",
       "outcomes": [
         "Define entropy, prove it is maximized by the uniform distribution, and compute it by hand.",
@@ -1505,7 +1505,7 @@
       "title": "Vision-Language Models",
       "section": "advanced",
       "level": "Advanced",
-      "time": "2 weeks",
+      "time": "1-2 weeks",
       "summary": "Align images and text with shared embeddings, cross-attention, contrastive pretraining, and multimodal adapters.",
       "outcomes": [
         "Distinguish alignment, fusion, and translation, and say which architecture each needs.",
