@@ -1,11 +1,10 @@
-"""Compile original TikZ diagrams and package locally installed Latin Modern.
+"""Compile the original TikZ diagrams used by the site.
 
-Requires pdflatex, PyMuPDF, and fontTools. Outputs are committed for static hosting.
+Requires pdflatex and PyMuPDF. Outputs are committed for static hosting.
 """
 from pathlib import Path
 import subprocess, tempfile, shutil
 import fitz
-from fontTools.ttLib import TTFont
 
 root = Path(__file__).resolve().parents[2]
 out = root / 'public/assets/diagrams'
@@ -22,14 +21,4 @@ with tempfile.TemporaryDirectory() as tmp:
         box += (-8,-8,8,8)
         page.set_cropbox(box & page.rect)
         (out/(name+'.svg')).write_text(page.get_svg_image(text_as_path=True))
-fonts = root / 'public/assets/fonts'
-fonts.mkdir(exist_ok=True)
-source = Path('/usr/local/texlive/2026basic/texmf-dist/fonts/opentype/public/lm')
-for style in ['regular','bold','italic']:
-    font = TTFont(source/f'lmroman10-{style}.otf')
-    font.flavor = 'woff2'
-    font.save(fonts/f'lmroman10-{style}.woff2')
-    if style=='regular':
-        notices = [n.toUnicode() for n in font['name'].names if n.nameID in [0,13,14]]
-        (fonts/'LICENSE-latin-modern.txt').write_text('\n\n'.join(dict.fromkeys(notices)))
-print('Built seven TikZ SVGs and three Latin Modern webfonts.')
+print('Built seven TikZ SVGs.')

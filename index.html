@@ -85,8 +85,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Outfit:wght@100..900&family=JetBrains+Mono:wght@400;600&display=swap" />
     <link rel="icon" type="image/svg+xml" href="public/assets/logo.svg?v=20260905-about-leads" />
-    <link rel="stylesheet" href="src/styles/main.css?v=20260908-human-voice" />
-    <link rel="stylesheet" href="src/styles/polish.css?v=20260908-human-voice" />
+    <link rel="stylesheet" href="src/styles/main.css?v=20260908-home-rollback" />
+    <link rel="stylesheet" href="src/styles/polish.css?v=20260908-home-rollback" />
   </head>
   <body data-page="home" data-root="">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -105,20 +105,23 @@
     </header>
     <main id="main" class="home-main">
       <section class="splash" aria-labelledby="home-title">
+        <div class="splash-media" aria-hidden="true">
+          <canvas id="heroCanvas" class="splash-canvas"></canvas>
+        </div>
+        <div class="splash-glow" aria-hidden="true"></div>
 
         <div class="splash-content">
           <img class="splash-logo" src="public/assets/logo.svg?v=20260905-about-leads" alt="" aria-hidden="true" width="92" height="92" />
-          <h1 id="home-title" class="splash-title">AIO <span>Guide</span></h1>
+          <h1 id="home-title" class="splash-title">AIO <span>GUIDE</span></h1>
           <p class="splash-copy">
-            Notes for the USA AI Olympiad, written to be worked through with a pencil and a Python prompt nearby.
+            Lessons, worked derivations, and auto-graded practice for the USA AI Olympiad, from Round&nbsp;1 through Camp.
           </p>
           <a class="splash-button" href="round1/">
-            Open Round 1
+            EXPLORE
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M5 12h14M13 6l6 6-6 6" />
             </svg>
           </a>
-          <img class="splash-diagram" src="public/assets/diagrams/descent.svg" alt="Gradient descent steps approaching the minimum of a contour plot" width="350" height="180" />
         </div>
 
         <p class="splash-foot">
@@ -129,12 +132,12 @@
 
     </main>
 
-    <script src="content/ordering.js?v=20260908-human-voice" defer></script>
-    <script src="content/catalog.js?v=20260908-human-voice" defer></script>
-    <script src="content/problems.js?v=20260908-human-voice" defer></script>
-    <script src="src/data/site-data.js?v=20260908-human-voice" defer></script>
-    <script src="src/lib/progress.js?v=20260908-human-voice" defer></script>
-    <script src="src/components/renderers.js?v=20260908-human-voice" defer></script>
-    <script src="src/app.js?v=20260908-human-voice" defer></script>
+    <script src="content/ordering.js?v=20260908-home-rollback" defer></script>
+    <script src="content/catalog.js?v=20260908-home-rollback" defer></script>
+    <script src="content/problems.js?v=20260908-home-rollback" defer></script>
+    <script src="src/data/site-data.js?v=20260908-home-rollback" defer></script>
+    <script src="src/lib/progress.js?v=20260908-home-rollback" defer></script>
+    <script src="src/components/renderers.js?v=20260908-home-rollback" defer></script>
+    <script src="src/app.js?v=20260908-home-rollback" defer></script>
   </body>
 </html>
