@@ -29,18 +29,18 @@
   const seasonPhases = [
     {
       date: "Jun 2026-Jan 2027",
-      title: "Build foundations",
-      body: "Python and NumPy, then the linear algebra and probability. Do not rush this part; everything later assumes it.",
+      title: "Foundations",
+      body: "Python and NumPy, followed by linear algebra and probability.",
     },
     {
       date: "Dec-Jan",
-      title: "Round 1 sprint",
-      body: "Sit whole papers under time. Most lost marks here are shape bugs and unexplained answers, not missing knowledge.",
+      title: "Round 1 practice",
+      body: "Past papers and timed practice.",
     },
     {
       date: "Feb 19, 2027",
       title: "Round 1",
-      body: "Proctored and onsite. Budget time for the written reasoning — a correct answer with no working scores badly.",
+      body: "Proctored and onsite, with written reasoning as part of the submission.",
     },
     {
       date: "Mar-Apr 2027",
@@ -50,16 +50,16 @@
     {
       date: "Jun 2027",
       title: "AIO camp",
-      body: "Selection camp. You get asked to explain unfamiliar ideas on the spot, so derivations need to be reproducible without notes.",
+      body: "Selection camp with written and oral work.",
     },
   ];
 
   const checklistItems = [
-    "Check registration, eligibility, and proctoring on usaaio.org — those change year to year.",
-    "Get a Colab workflow you trust: markdown maths that renders, and cells that run top to bottom after a restart.",
-    "Sit at least one full Round 1 under time, in one go, without looking anything up.",
-    "Write yourself a one-page list of the shape bugs you keep hitting in NumPy and PyTorch.",
-    "Go back over past problems and check whether your written explanation would convince a grader.",
+    "Registration, eligibility, and proctoring details from usaaio.org.",
+    "A Colab notebook with rendered maths and cells that run from top to bottom.",
+    "At least one complete Round 1 paper under time.",
+    "A short list of recurring NumPy and PyTorch shape errors.",
+    "A review of the written explanations in past problems.",
   ];
 
   window.AIO_SITE_DATA = {

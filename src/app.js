@@ -136,9 +136,9 @@
       <details class="nav-menu ${resourcesActive ? "active" : ""}">
         <summary>Resources</summary>
         <div class="nav-menu-panel">
-          ${navLink("mock/", "Mock Arena", "mock")}
+          ${navLink("mock/", "Timed Mock", "mock")}
           ${navLink("resources/", "Resource Shelf", "resources")}
-          ${navLink("official/", "Official Links", "official")}
+          ${navLink("official/", "USAAIO Links", "official")}
           ${SHOW_PLANNER ? navLink("planner/", "Planner", "planner") : ""}
         </div>
       </details>

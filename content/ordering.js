@@ -3,7 +3,7 @@
     "round1": {
       "label": "Round 1",
       "seoTitle": "Round 1 for USA AI Olympiad",
-      "description": "Start here. Round 1 rewards fluency with arrays, probability, and the models you should be able to reason through without a library doing the thinking for you.",
+      "description": "Python, mathematics, probability, machine learning, and computer vision.",
       "path": "content/1_Round_1",
       "route": "round1/",
       "chapters": [
@@ -70,7 +70,7 @@
     "round2": {
       "label": "Round 2",
       "seoTitle": "Round 2 for AIO",
-      "description": "Round 2 moves past recognition. Expect to derive backpropagation, diagnose a model honestly, and explain what is happening inside a vision model or transformer.",
+      "description": "Backpropagation, model evaluation, computer vision, and transformers.",
       "path": "content/2_Round_2",
       "route": "round2/",
       "chapters": [
@@ -128,7 +128,7 @@
     "camp": {
       "label": "Camp",
       "seoTitle": "AIO Camp Preparation",
-      "description": "Camp material is wider and less forgiving of memorised recipes. Use these notes to practise explaining an unfamiliar model from its objective and architecture.",
+      "description": "Information theory, vision, NLP, generative models, and representation learning.",
       "path": "content/3_Camp",
       "route": "camp/",
       "chapters": [
@@ -193,7 +193,7 @@
     "advanced": {
       "label": "Advanced",
       "seoTitle": "Advanced AIO Topics",
-      "description": "These topics sit beyond the main route. Pick one when the earlier modules feel comfortable and you want to follow an idea further than the syllabus requires.",
+      "description": "Long-context attention, multimodal models, reinforcement learning, and graph networks.",
       "path": "content/4_Advanced",
       "route": "advanced/",
       "chapters": [

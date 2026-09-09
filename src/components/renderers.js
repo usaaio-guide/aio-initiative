@@ -317,7 +317,6 @@
           <article class="chapter-card">
             <header class="chapter-card-head">
               <div class="chapter-card-title">
-                <span class="chapter-kicker">Chapter ${chapterIndex + 1}</span>
                 <h2>${escapeHtml(chapter.name)}</h2>
                 ${chapter.description && !/ modules in this stage of the guide\.$/.test(chapter.description) ? `<p>${escapeHtml(chapter.description)}</p>` : ""}
               </div>
@@ -938,9 +937,9 @@
         ${sections}
         ${pageNav}
         <aside class="reader-help">
-          <strong>Stuck on this module?</strong>
-          <p>Tell us which part was unclear and we will rewrite it.</p>
-          <a href="${escapeHtml(`${context.root || ""}contact/`)}">Contact us →</a>
+          <strong>Found an error?</strong>
+          <p>Send a correction or suggestion.</p>
+          <a href="${escapeHtml(`${context.root || ""}contact/`)}">Contact →</a>
         </aside>
       </article>
     `;
