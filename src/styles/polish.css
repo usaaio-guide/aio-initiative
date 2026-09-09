@@ -1,0 +1,40 @@
+/* A quieter reading surface. Latin Modern is self-hosted; UI stays sans-serif. */
+@font-face{font-family:'Latin Modern';src:url('../../public/assets/fonts/lmroman10-regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Latin Modern';src:url('../../public/assets/fonts/lmroman10-bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Latin Modern';src:url('../../public/assets/fonts/lmroman10-italic.woff2') format('woff2');font-weight:400;font-style:italic;font-display:swap}
+:root{--font-reader:'Latin Modern',Georgia,serif;--font-display:'Latin Modern',Georgia,serif}
+.reader-article,.definition-content{font-family:var(--font-reader);font-size:1.15rem;line-height:1.7}
+.reader-article .reader-head h1{font-family:var(--font-display);font-weight:700;letter-spacing:-.025em}
+.reader-body h2,.reader-body h3,.chapter-card h2{font-family:var(--font-display)}
+.reader-topbar,.reader-meta,.reader-code-title,.reader-code-copy,.reader-progress-row,.definition-bank-button,.reader-status-control{font-family:var(--font-body)}
+.reader-sidenav,.reader-sidenav a,.reader-sidenav button,.reader-sidenav strong,.reader-head button{font-family:var(--font-body)}
+.splash-glow{display:none}
+.home-main .splash{flex-direction:column;justify-content:center}
+.splash .splash-title{font-family:var(--font-display);font-weight:700;letter-spacing:-.04em;text-transform:none;font-size:clamp(3.5rem,7vw,6rem)}
+.splash .splash-copy{font-family:var(--font-reader);font-size:1.3rem;line-height:1.5;max-width:36rem}
+body[data-page="home"] .splash .splash-button{border-radius:5px;box-shadow:none;letter-spacing:0;text-transform:none;padding:.85rem 1.4rem;font-size:1rem;font-family:var(--font-body)}
+body[data-page="home"] .splash .splash-button:hover{background:#934126}
+.splash-diagram{display:block;width:min(350px,75vw);height:180px;object-fit:contain;margin:1.75rem auto 0}
+.splash-content{padding-top:2rem;padding-bottom:3rem;animation:none}
+.splash .splash-logo{box-shadow:none}
+.splash .splash-foot{position:static;margin:0 auto 1.4rem;padding:0 1rem}
+.chapter-card,.resource-card,.problem-card{box-shadow:none;border-radius:6px}
+.chapter-card-head{box-shadow:none}
+.reader-chip,.filter-chip,.filter-button{border-radius:4px;box-shadow:none}
+.reader-code-block,.editor-workspace{
+ --tok-kw:#79436e;--tok-str:#386641;--tok-com:#687166;--tok-num:#9b532e;
+ --tok-fn:#285b85;--tok-def:#285b85;--tok-dec:#79436e;--tok-blt:#285b85;--tok-op:#555b65;
+}
+.reader-code-block{background:#faf8f2;border:1px solid #e5e0d4;border-radius:5px;box-shadow:none;color:#303740}
+.reader-code-block pre{background:#faf8f2;color:#303740}
+.reader-code-block .reader-code-title{background:#f2efe6;border-bottom:1px solid #e5e0d4;color:#59616a}
+.reader-code-block code .tok-kw{color:#79436e;font-weight:600}
+.reader-code-block code .tok-str{color:#386641}
+.reader-code-block code .tok-com{color:#687166;font-style:italic}
+.reader-code-block code .tok-num{color:#9b532e}
+.reader-code-block code .tok-fn,.reader-code-block code .tok-def,.reader-code-block code .tok-blt{color:#285b85}
+.reader-code-block code .tok-op{color:#555b65}
+.reader-code-block code .tok-dec{color:#79436e}
+/* Only the outer spans are numbered rows; tokens remain inline. */
+.reader-code-block pre code span{display:inline;padding:0;border:0;min-height:0;background:none}
+@media(max-width:600px){.splash-diagram{height:130px;margin-top:1.25rem}.reader-article{font-size:1.08rem}.splash-content{padding-top:1rem}}

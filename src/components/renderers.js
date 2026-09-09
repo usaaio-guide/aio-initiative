@@ -481,10 +481,79 @@
     `;
   }
 
+  const PY_KEYWORDS = new Set(
+    ("False None True and as assert async await break case class continue def del elif else except " +
+      "finally for from global if import in is lambda match nonlocal not or pass raise return try while with yield").split(" ")
+  );
+  const PY_BUILTINS = new Set(
+    ("abs all any bin bool bytes callable chr classmethod complex dict dir divmod enumerate eval filter float format " +
+      "frozenset getattr hasattr hash hex id input int isinstance issubclass iter len list map max min next object oct " +
+      "open ord pow print property range repr reversed round set setattr slice sorted staticmethod str sum super tuple " +
+      "type vars zip self cls __init__ __name__ Exception ValueError TypeError KeyError IndexError AttributeError " +
+      "ZeroDivisionError RuntimeError StopIteration NotImplementedError AssertionError").split(" ")
+  );
+
+  const PY_TOKEN_RE = new RegExp(
+    [
+      "(#[^\\n]*)",                                                            // 1 comment
+      "((?:[rRbBuUfF]{1,2})?(?:\"\"\"[\\s\\S]*?(?:\"\"\"|$)|'''[\\s\\S]*?(?:'''|$)|\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])*'))", // 2 string
+      "(@[A-Za-z_][\\w.]*)",                                                   // 3 decorator
+      "(\\d[\\d_]*(?:\\.[\\d_]*)?(?:[eE][+-]?\\d+)?[jJ]?|\\.\\d[\\d_]*(?:[eE][+-]?\\d+)?[jJ]?|0[xX][\\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+)", // 4 number
+      "([A-Za-z_]\\w*)",                                                       // 5 identifier
+      "([+\\-*/%=<>!&|^~:@]+)",                                                // 6 operator
+    ].join("|"),
+    "g"
+  );
+
+  function token(kind, text) {
+    return text.split("\n").map(line => `<span class="tok-${kind}">${escapeHtml(line)}</span>`).join("\n");
+  }
+
+  function highlightPython(code) {
+    let html = "";
+    let last = 0;
+    let prevWord = "";
+    PY_TOKEN_RE.lastIndex = 0;
+    let match;
+    while ((match = PY_TOKEN_RE.exec(code))) {
+      if (match.index > last) {
+        const gap = code.slice(last, match.index);
+        html += escapeHtml(gap);
+        if (gap.trim()) prevWord = "";
+      }
+      const [text, comment, str, dec, num, word] = match;
+      if (comment !== undefined) {
+        html += token("com", text);
+      } else if (str !== undefined) {
+        html += token("str", text);
+      } else if (dec !== undefined) {
+        html += token("dec", text);
+      } else if (num !== undefined) {
+        html += token("num", text);
+      } else if (word !== undefined) {
+        if (PY_KEYWORDS.has(word)) html += token("kw", word);
+        else if (prevWord === "def" || prevWord === "class") html += token("def", word);
+        else if (PY_BUILTINS.has(word)) html += token("blt", word);
+        else if (code[PY_TOKEN_RE.lastIndex] === "(") html += token("fn", word);
+        else html += escapeHtml(word);
+        prevWord = word;
+      } else {
+        html += token("op", text);
+        prevWord = "";
+      }
+      if (word === undefined) prevWord = "";
+      last = PY_TOKEN_RE.lastIndex;
+    }
+    html += escapeHtml(code.slice(last));
+    return html;
+  }
+
+
   function renderCodeBlock(code) {
     if (!code) return "";
     const language = typeof code === "object" ? code.language || "pseudocode" : "pseudocode";
     const rawLines = typeof code === "object" && Array.isArray(code.lines) ? code.lines : String(code.body || code).split("\n");
+    const coloredLines = /^(python|py|python3)$/i.test(language) ? highlightPython(rawLines.join("\n")).split("\n") : rawLines.map(line => escapeHtml(line));
     return `
       <div class="reader-code-block">
         <div class="reader-code-title">
@@ -492,7 +561,7 @@
           <button class="reader-code-copy" type="button" data-copy-code>Copy</button>
         </div>
         <pre>${rawLines
-          .map((line, index) => `<span><b>${escapeHtml(index + 1)}</b><code>${escapeHtml(line || " ")}</code></span>`)
+          .map((line, index) => `<span><b>${escapeHtml(index + 1)}</b><code>${coloredLines[index] || " "}</code></span>`)
           .join("")}</pre>
       </div>
     `;
@@ -861,7 +930,6 @@
           ${moduleStatusControl}
         </header>
         <p class="reader-meta">
-          <span class="reader-chip accent">${escapeHtml(module.level)}</span>
           <span>${escapeHtml(section.label)} · module ${escapeHtml(moduleIndex + 1)} of ${escapeHtml(stageModules.length)}</span>
         </p>
         <p class="reader-lede">${escapeHtml(module.summary)}</p>
