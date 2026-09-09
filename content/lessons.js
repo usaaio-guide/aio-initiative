@@ -502,7 +502,7 @@
               }
             },
             {
-              "p": "Two details worth noticing. `np.einsum(\"ij,ij->i\", X, X)` computes row-wise squared norms without building the elementwise square as a temporary, which `(X**2).sum(1)` does. And `out[np.arange(n), y] = 1.0` is *paired* fancy indexing: NumPy zips the two index arrays, so it sets $n$ individual cells, not an $n \\times n$ block."
+              "p": "Pause over two lines in that implementation. `np.einsum(\"ij,ij->i\", X, X)` computes row-wise squared norms without first building the temporary array created by `(X**2).sum(1)`. Farther down, `out[np.arange(n), y] = 1.0` uses *paired* fancy indexing. NumPy zips the index arrays and sets $n$ individual cells—not an $n \\times n$ block."
             }
           ]
         },
@@ -2622,7 +2622,7 @@
               "p": "**What `.backward()` does.** Starting from a scalar with an implicit seed gradient of 1, it traverses the graph in reverse topological order, calling each node's backward function, and **accumulates** the result into `.grad` of every leaf with `requires_grad=True`."
             },
             {
-              "p": "Three consequences:"
+              "p": "That description explains several PyTorch behaviours that otherwise feel arbitrary:"
             },
             {
               "olist": [
@@ -5037,10 +5037,10 @@
               "tex": "\\boxed{\\;\\nabla_z\\mathcal{L} = p - y\\;}"
             },
             {
-              "p": "After all that algebra, we are back to $p-y$, just as in logistic regression. Suppose a photo shows a cat, but the model gives “cat” a probability of only $0.2$. The cat component of the gradient is $0.2-1=-0.8$. Subtracting it in a gradient descent step would raise the cat logit, which is the direction we want. If the model already gives “cat” probability $0.99$, that component is only $-0.01$: there is much less to correct. The other classes have target zero, so their logits are pushed down, with a larger correction for a wrong class the model was confident about."
+              "p": "Read $p-y$ one coordinate at a time. Say the photo is a cat but the model assigns “cat” probability $0.2$. That coordinate is $0.2-1=-0.8$, so gradient descent raises the cat logit. A wrong class has target zero; the more probability it stole, the harder its logit is pushed down. The components add to zero, as they must: shifting every logit by the same amount leaves the softmax unchanged."
             },
             {
-              "p": "In code, use a cross-entropy operation that accepts logits. Computing softmax and then taking its logarithm yourself can fail when a tiny probability rounds to zero. The combined operation uses log-sum-exp to avoid that intermediate step, and the gradient still comes out to $p-y$."
+              "p": "In code, pass logits directly to the cross-entropy operation. Computing softmax and then taking its logarithm can fail when a tiny probability rounds to zero; the combined operation uses log-sum-exp and never creates that fragile intermediate value."
             },
             {
               "heading": "Backpropagation, derived",
@@ -8945,7 +8945,7 @@
               "tex": "\\mathcal{L}(w) = -\\sum_i \\big[y_i\\log p_i + (1-y_i)\\log(1-p_i)\\big],\n\\qquad\n\\nabla_w\\mathcal{L} = X^\\top(\\sigma(Xw) - y)."
             },
             {
-              "p": "Derived in [Matrix Backpropagation](/module/?id=backpropagation-mechanics) §8; the $p(1-p)$ from the sigmoid cancels against the $1/p$ from the log, leaving the same \"error times input\" shape as least squares."
+              "p": "The derivation is in [Matrix Backpropagation](/module/?id=backpropagation-mechanics) §8. Its nicest step is the cancellation: the sigmoid contributes $p(1-p)$ while the logarithm contributes reciprocal probabilities, and what survives is again “error times input,” the shape we saw in least squares."
             },
             {
               "p": "With binary cross-entropy, the logit gradient is $p-y$, so a confidently wrong prediction still produces a substantial correction. With squared error applied to the sigmoid output, the gradient also contains $p(1-p)$. That factor becomes small near 0 or 1, weakening the update even when the prediction is wrong."
@@ -9102,7 +9102,7 @@
               }
             },
             {
-              "p": "Two traps. `LogisticRegression` is regularized **by default** — the `C=1.0` penalty is applied whether or not you ask for it, so an \"unregularized\" comparison needs `penalty=None`. And any penalized model must be scaled first, because the penalty treats every coefficient alike while the features may be on wildly different scales."
+              "p": "Before comparing logistic-regression runs, check the defaults. Scikit-learn applies a `C=1.0` penalty even when you did not ask for one, so an unregularized baseline needs `penalty=None`. Scaling matters for the penalized fit as well: the penalty treats every coefficient alike, even when the feature units do not."
             },
             {
               "heading": "Worked Example",
@@ -9732,7 +9732,7 @@
           "title": "Linear Classifiers and Hyperplanes",
           "blocks": [
             {
-              "p": "Supposed we have training examples:"
+              "p": "Suppose we have training examples:"
             },
             {
               "p": "$(x_1, y_1), (x_2, y_2), \\ldots, (x_n, y_n)$"
@@ -9762,10 +9762,7 @@
               "p": "$w^Tx + b = 0$"
             },
             {
-              "p": "If $f(x) > 0$, the model predicts $+1$. If $f(x) < 0$, the model predicts $-1$."
-            },
-            {
-              "p": "In two dimensions, this boundary is a line. In three dimensions, it is a plane. In higher dimensions it is called a hyperplane."
+              "p": "Using $-1$ and $+1$ for the labels lets the sign of $f(x)$ do the classification: positive goes to $+1$, negative to $-1$. The interesting points are those with $f(x)=0$, since that is where the prediction flips. Draw the problem on paper and they trace a line. In $d$ dimensions, the same equation cuts out a flat surface of dimension $d-1$; **hyperplane** is simply the name we give that surface."
             }
           ]
         },
@@ -9774,7 +9771,7 @@
           "title": "The Margin",
           "blocks": [
             {
-              "p": "The margin measures how far the closest training examples are from the decision boundary. These closest examples are called support vectors. They are important because they determine where the SVM boundary is placed. Points far away from the boundary usually do not affect the final classifier, but moving a support vector will change the boundary for sure."
+              "p": "Now look at the training points nearest the cut. An SVM tries to leave the widest possible empty strip between them, so those few points end up fixing the boundary. This is why they are called **support vectors**. Nudge one and the fitted line may move. Nudge a point well inside its own class and, usually, nothing changes."
             },
             {
               "image": {
@@ -10031,7 +10028,7 @@
           "title": "Hard Margin SVM",
           "blocks": [
             {
-              "p": "If the data is perfectly linearly separable, we can use a hard margin SVM. THe optimization problem is $\\min_{w,b} \\frac{1}{2}\\|w\\|^2$ subject to"
+              "p": "If the data is perfectly linearly separable, we can use a hard-margin SVM. Its optimization problem is $\\min_{w,b} \\frac{1}{2}\\|w\\|^2$ subject to"
             },
             {
               "p": "$y_i(w^T x_i + b) \\geq 1$"
@@ -10582,15 +10579,10 @@
           "title": "Final Remarks",
           "blocks": [
             {
-              "p": "SVMs can be very strong on small and medium sized datasets especially when the decision boundary is complex but the number of examples isn't too large. But, kernel SVMs can become expensive on large datasets because training depends on pairwise similarities between many examples. SVMs also need feature scaling and hyperparameter tuning!"
+              "p": "SVMs remain a good fit for many small and medium-sized datasets, especially when the boundary is complicated but the sample count is modest. Scaling matters, and so does tuning $C$ and, for an RBF model, $\\gamma$. Kernel methods become expensive once pairwise comparisons between training examples begin to dominate the computation."
             },
             {
-              "list": [
-                "A Linear SVM chooses the hyperplane with the maximum margin * Support vectors are the closest points to the decision boundary, and they determine the classifier * The soft margin SVM allows margin violations using slack variables or hinge loss * Kernel methods let SVMs learn nonlinear decision boundaries by replacing dot products with kernel functions * The RBF kernel is especially common because it measures local similarity * The hyperparameters are $C$ and $\\gamma$"
-              ]
-            },
-            {
-              "p": "**NOTE**: The final classifier may depend on multiple support vectors, especially with nonlinear kernels."
+              "p": "The picture to keep is a clear corridor between the classes. The nearest points hold that corridor in place; a soft margin permits a few violations; a kernel bends the corridor by changing how similarity is measured. With a nonlinear kernel, several support vectors may contribute to the final boundary."
             },
             {
               "p": "After the notebook problems, try changing feature scaling, $C$, and $\\gamma$ on the same dataset and explain whether the model is changing its margin width, its locality, or both."
@@ -10862,7 +10854,7 @@
               "p": "$H(S) = -[0.5\\log_2(0.5) + 0.5\\log_2(0.5)] = 1$"
             },
             {
-              "p": "This means the node is very uncertain."
+              "p": "At $H(S)=1$, knowing that an example reached this node tells us nothing about which of the two classes it belongs to; the next label is still a coin flip."
             }
           ]
         },
@@ -14537,7 +14529,7 @@
               }
             },
             {
-              "p": "Two details that are easy to get wrong: the dropout mask must be *reused* on the backward pass (the same units that were zeroed forward receive no gradient), and `EarlyStopping` must store the model state at the best epoch, not merely report the number — stopping without restoring the checkpoint throws away the thing you were measuring."
+              "p": "The dropout mask is part of the backward pass, not a disposable forward-pass detail: a unit that was zeroed on the way in must receive no gradient on the way out. Early stopping has a similar bookkeeping catch. Save the model state at the best epoch; stopping later without restoring that checkpoint throws away the model you meant to keep."
             },
             {
               "heading": "Using the Library",
@@ -15040,7 +15032,7 @@
               "tex": "\\frac{\\partial\\mathcal{L}}{\\partial x} = \\frac{1}{1.41422}\\Big(\\delta - 0.25 - \\hat x(-0.35355)\\Big)\n= \\frac{1}{1.41422}\\big(0.25,\\ -0.25,\\ -0.25,\\ 0.25\\big) = (0.1768,\\ -0.1768,\\ -0.1768,\\ 0.1768)."
             },
             {
-              "p": "Two things to notice. The gradient sums to zero — a consequence of the mean subtraction, and a free check on any implementation. And the *other three* examples receive gradient even though only the first had any incoming: in a batch-norm layer, examples are coupled, which is precisely why a batch of size 1 has no useful gradient at all."
+              "p": "The gradient sums to zero, which follows from subtracting the batch mean and gives us a quick implementation check. More surprising: the *other three* examples receive gradient even though only the first had any coming in. Batch normalization couples examples together; with a batch of size 1, there is no useful variation to learn from."
             },
             {
               "p": "**Part D — layer norm on the same numbers.** Treat $(2,4,4,6)$ as the four features of a *single* example instead. The statistics are identical, so $\\hat x$ is the same — but nothing is shared across examples, there are no running buffers, and evaluation reproduces training exactly. The two layers coincide numerically here only because the table is $1\\times4$ or $4\\times1$; on any real batch they differ entirely."
@@ -16133,7 +16125,7 @@
               }
             },
             {
-              "p": "Two details that are easy to get wrong: the dropout mask must be *reused* on the backward pass (the same units that were zeroed forward receive no gradient), and `EarlyStopping` must store the model state at the best epoch, not merely report the number — stopping without restoring the checkpoint throws away the thing you were measuring."
+              "p": "If an early-stopping run ends at epoch 18 but validation was best at epoch 11, epoch 11 is the model we want. Store that checkpoint rather than merely recording its score. For dropout, keep the forward mask for the backward pass too: units that were switched off must stay out of the gradient calculation."
             },
             {
               "heading": "Using the Library",
@@ -16897,7 +16889,7 @@
           "title": "What weight sharing gives us",
           "blocks": [
             {
-              "p": "Two design choices reduced the number of parameters. **Locality** limits each detector to a patch. **Weight sharing** reuses that detector at every location. A locally connected layer could make the first choice without the second, learning a different kernel at every position."
+              "p": "The parameter count stays manageable for two separate reasons. A detector sees only a local patch, and the same detector is reused at every location. Drop the second idea and we get a locally connected layer: still small patches, but a different kernel at every position."
             },
             {
               "p": "Now move an edge three pixels to the right. Away from boundaries, a stride-1 convolution applies the same calculation to the moved patch, so its response also moves three pixels right. This is **translation equivariance**."
@@ -17768,7 +17760,10 @@
               "tex": "\\boxed{\\;\\nabla_z\\mathcal{L} = p - y\\;}"
             },
             {
-              "p": "Everything the Jacobian contributed cancelled against the $1/p_i$ from the logarithm. This is why frameworks fuse softmax and cross-entropy into one op: the fused backward pass is a subtraction, and it never divides by a small $p_i$."
+              "p": "Read $p-y$ one coordinate at a time. Say the image is a cat but the model assigns “cat” probability $0.2$. That coordinate is $0.2-1=-0.8$, so gradient descent raises the cat logit. A wrong class has target zero; the more probability it stole, the harder its logit is pushed down. The components add to zero, as they must: shifting every logit by the same amount leaves the softmax unchanged."
+            },
+            {
+              "p": "The long Jacobian calculation has therefore collapsed to a subtraction. Frameworks exploit this by fusing softmax and cross-entropy, avoiding any explicit division by a probability that may be tiny."
             },
             {
               "heading": "Backpropagation, derived",
@@ -21355,7 +21350,7 @@
               }
             },
             {
-              "p": "Two habits worth keeping. Always run PCA down to about 50 dimensions before t-SNE — it is both much faster and less noisy. And never present a single t-SNE plot: run at least three perplexities and three seeds, and only report structure that survives all of them. `TSNE` has no `transform` method by design, because the embedding is not a function you can apply to new points; if you need that, use UMAP."
+              "p": "Before t-SNE, reduce to roughly 50 dimensions with PCA; the run will be faster and less distracted by noise. Do not trust a single attractive plot, either. Try several perplexities and seeds, and only discuss structure that survives them. `TSNE` has no `transform` method because its embedding is not a function that can be applied to new points; use UMAP when that is a requirement."
             },
             {
               "heading": "Worked Example",
@@ -21468,7 +21463,7 @@
               "p": "For $f(x,y)=\\tfrac12(x^2+100y^2)$, gradient descent updates $x$ by the factor $1-\\eta$ and $y$ by $1-100\\eta$. Keeping the second coordinate stable requires a small enough learning rate, which can make the first coordinate shrink slowly."
             },
             {
-              "p": "At $\\eta=0.01$, the y-coordinate is eliminated in one step but x retains 99% of its value. This shows why different curvatures matter before we introduce a condition number. Preconditioning and acceleration address that mismatch in different ways and under different guarantees."
+              "p": "Set $\\eta=0.01$ and the $y$-coordinate disappears in one step, while $x$ keeps 99% of its value. One direction is finished; the other has barely moved. The condition number will put a number on this mismatch, and the optimizers later in the module are different attempts to live with it."
             }
           ]
         },
@@ -24771,7 +24766,7 @@
               }
             },
             {
-              "p": "Two traps. `CrossEntropyLoss` wants raw logits of shape `(N, C, H, W)` and an integer mask of shape `(N, H, W)` with no channel dimension — passing a one-hot mask fails in a way whose error message points somewhere else. And report **macro** mean IoU, averaging the per-class scores, rather than micro: micro-averaging lets the background class, which is most of every image, dominate the number and hide total failure on the class you care about."
+              "p": "Feed `CrossEntropyLoss` raw logits of shape `(N, C, H, W)` and an integer mask of shape `(N, H, W)`. A one-hot mask adds a channel dimension and tends to fail with an error that points somewhere unhelpful. When reporting mean IoU, average the class scores (**macro**) rather than pooling all pixels (**micro**); otherwise the background can dominate the result and hide failure on the class you actually care about."
             }
           ]
         },
@@ -26119,7 +26114,7 @@
               }
             },
             {
-              "p": "Two traps. PyTorch's mask conventions are inconsistent: `attn_mask` is *additive* (use `-inf`), while `key_padding_mask` is *boolean* with `True` meaning \"ignore this position\" — the opposite of the intuitive reading. And `need_weights=True` forces the slow path, disabling FlashAttention, so leave it off unless you are actually inspecting the attention matrix."
+              "p": "PyTorch uses two different mask conventions in the same API. `attn_mask` is additive, so blocked entries receive `-inf`; `key_padding_mask` is boolean, with `True` meaning “ignore this position.” Check which one you have before blaming the attention scores. Also leave `need_weights=False` unless you intend to inspect the matrix, since requesting the weights disables the FlashAttention fast path."
             },
             {
               "heading": "Worked Example",
@@ -28062,7 +28057,7 @@
               }
             },
             {
-              "p": "Two traps. `generate` defaults to **greedy** (`do_sample=False`), so if your output looks flat and repetitive, check that first. And plain `bleu` is tokenizer-dependent — always use `sacrebleu`, which is why published BLEU scores before its adoption are not comparable across papers."
+              "p": "If `generate` produces the same flat continuation every time, inspect `do_sample` before changing the model: generation is greedy by default. Evaluation has its own quiet default problem. Plain BLEU depends on the tokenizer, so use `sacrebleu`; many older published BLEU numbers cannot be compared directly because their tokenization differed."
             },
             {
               "heading": "Worked Example",

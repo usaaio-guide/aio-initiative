@@ -319,7 +319,7 @@
               <div class="chapter-card-title">
                 <span class="chapter-kicker">Chapter ${chapterIndex + 1}</span>
                 <h2>${escapeHtml(chapter.name)}</h2>
-                ${chapter.description ? `<p>${escapeHtml(chapter.description)}</p>` : ""}
+                ${chapter.description && !/ modules in this stage of the guide\.$/.test(chapter.description) ? `<p>${escapeHtml(chapter.description)}</p>` : ""}
               </div>
               <div class="chapter-meter" aria-label="${escapeHtml(completeCount)} of ${escapeHtml(chapter.items.length)} modules complete">
                 <span><i style="width: ${escapeHtml(chapterPercent)}%"></i></span>

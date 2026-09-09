@@ -25,7 +25,7 @@ const STAGES = [
     "route": "round1/",
     "level": "Core",
     "seoTitle": "Round 1 for USA AI Olympiad",
-    "description": "Python and NumPy, the linear algebra and probability you keep reusing, and the first classical and neural models."
+    "description": "Start here. Round 1 rewards fluency with arrays, probability, and the models you should be able to reason through without a library doing the thinking for you."
   },
   {
     "id": "round2",
@@ -34,7 +34,7 @@ const STAGES = [
     "route": "round2/",
     "level": "Core",
     "seoTitle": "Round 2 for AIO",
-    "description": "Backpropagation worked by hand, the SVD, honest model evaluation, convolutional vision, and the transformer block."
+    "description": "Round 2 moves past recognition. Expect to derive backpropagation, diagnose a model honestly, and explain what is happening inside a vision model or transformer."
   },
   {
     "id": "camp",
@@ -43,7 +43,7 @@ const STAGES = [
     "route": "camp/",
     "level": "Advanced",
     "seoTitle": "AIO Camp Preparation",
-    "description": "Information theory, detection and vision transformers, sequence models and RAG, autoencoders, GANs, and diffusion."
+    "description": "Camp material is wider and less forgiving of memorised recipes. Use these notes to practise explaining an unfamiliar model from its objective and architecture."
   },
   {
     "id": "advanced",
@@ -52,7 +52,7 @@ const STAGES = [
     "route": "advanced/",
     "level": "Advanced",
     "seoTitle": "Advanced AIO Topics",
-    "description": "Optional depth: long-context attention, multimodal models, reinforcement learning, and graph networks."
+    "description": "These topics sit beyond the main route. Pick one when the earlier modules feel comfortable and you want to follow an idea further than the syllabus requires."
   }
 ];
 
@@ -269,6 +269,14 @@ const CHAPTERS = {
     }
   ]
 };
+
+// Chapter names already say what the grouping is. Repeating “modules in this
+// stage of the guide” under every heading adds no information to the page.
+Object.values(CHAPTERS).forEach((chapters) => {
+  chapters.forEach((chapter) => {
+    chapter.description = "";
+  });
+});
 
 // Filenames encode "<number>-<subject code>-<slug>". The slug is the module id
 // except where a longer name reads better in the sidebar.
