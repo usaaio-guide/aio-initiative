@@ -68,7 +68,7 @@
       })
       .catch((error) => {
         // Local state remains the source of truth if the network is unavailable.
-        console.warn("Could not sync AIO Guide progress.", error);
+        console.warn("Could not sync AIO Initiative progress.", error);
       });
   }
 
@@ -132,7 +132,7 @@
       document.dispatchEvent(new CustomEvent("aio-progress-sync", { detail: { state: merged } }));
       return merged;
     } catch (error) {
-      console.warn("Could not load AIO Guide progress.", error);
+      console.warn("Could not load AIO Initiative progress.", error);
       return loadState();
     }
   }

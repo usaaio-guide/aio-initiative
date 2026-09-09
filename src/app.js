@@ -112,10 +112,9 @@
     `;
   }
 
-  // Keep the saved-workspace tools visible so signed-in students can resume,
-  // plan, and review their progress from every route.
+  // The planner stays reachable by direct link only; the dashboard is in the nav.
   const SHOW_DASHBOARD = true;
-  const SHOW_PLANNER = true;
+  const SHOW_PLANNER = false;
 
   function renderTopNav() {
     if (!els.navLinks) return;
@@ -174,6 +173,8 @@
     return new URL(root || "./", window.location.href).href;
   }
 
+  const AUTH_CONTROL_SELECTOR = "#authNavSlot, [data-auth-open], [data-auth-login], [data-auth-logout], [data-auth-status]";
+
   function displayUser(user) {
     if (!user) return "";
     return (
@@ -221,6 +222,10 @@
     document.querySelectorAll("[data-auth-status]").forEach((item) => {
       item.textContent = statusText || (user ? "You are signed in." : "You are signed out.");
     });
+  }
+
+  function isSignedIn() {
+    return Boolean(window.AIO_AUTH_SESSION && window.AIO_AUTH_SESSION.user);
   }
 
   async function getAuthClient() {
@@ -297,7 +302,7 @@
   }
 
   async function initAuth() {
-    if (!document.querySelector("#authNavSlot, [data-auth-login], [data-auth-logout], [data-auth-status]")) return;
+    if (!document.querySelector(AUTH_CONTROL_SELECTOR)) return;
     ensureAuthModal();
     updateAuthUi(null, "Checking sign-in status...");
     try {
@@ -306,10 +311,12 @@
       if (error) throw error;
       window.AIO_AUTH_READY = true;
       updateAuthUi(data.session, data.session ? "You are signed in." : "You are signed out.");
+      renderAll();
       void storage.syncWithSession(data.session);
       client.auth.onAuthStateChange((_event, session) => {
         window.AIO_AUTH_READY = true;
         updateAuthUi(session, session ? "You are signed in." : "You are signed out.");
+        renderAll();
         void storage.syncWithSession(session);
       });
     } catch (error) {
@@ -357,7 +364,7 @@
     return moduleOrder.filter((module) => {
       const matchesFilter = state.filter === "all" || module.section === state.filter;
       const haystack =
-        `${module.title} ${module.summary} ${module.outcomes.join(" ")} ${module.level} ${module.id}`.toLowerCase();
+        `${module.title} ${module.summary} ${module.level} ${module.id}`.toLowerCase();
       return matchesFilter && (!query || haystack.includes(query));
     });
   }
@@ -481,7 +488,7 @@
 
     moduleOrder.forEach((module) => {
       const section = ordering.sectionOrdering[module.section];
-      const body = `${module.summary} ${module.outcomes.join(" ")} ${module.level} ${module.prerequisites.join(" ")}`;
+      const body = `${module.summary} ${module.level} ${module.prerequisites.join(" ")}`;
       const score = scoreSearchResult(query, module.title, body);
       if (score) {
         results.push({
@@ -566,7 +573,6 @@
     return {
       sections: [
         { id: "overview", title: "Overview", body: module.summary },
-        { id: "outcomes", title: "Learning Outcomes", body: module.outcomes.join(" ") },
       ],
     };
   }
@@ -731,7 +737,7 @@
     const module = moduleLookup.get(state.selectedModuleId) || moduleOrder[0];
     state.selectedModuleId = module.id;
     const currentStatus = state.appState.moduleStatus[module.id] || "not-started";
-    if (page === "module" && currentStatus === "not-started") {
+    if (page === "module" && isSignedIn() && currentStatus === "not-started") {
       state.appState = storage.setModuleStatus(module.id, "in-progress");
     }
     const sectionLabel = ordering.sectionOrdering[module.section].label;
@@ -741,6 +747,7 @@
       sectionLabel,
       appState: state.appState,
       problems: problemData.problems,
+      isSignedIn: isSignedIn(),
       ordering,
       moduleLookup,
       prev: findNeighbors(module.id).prev,
@@ -748,8 +755,112 @@
       root,
     });
     renderReaderMath();
-    initTocSpy();
-    document.title = `${module.title} | AIO Guide`;
+    window.AIO_GLOSSARY?.annotate(els.moduleReader.querySelector('.reader-article'));
+    setPageMeta(`${module.title} | AIO Initiative`, module.summary);
+  }
+
+  /**
+   * The 55 modules and every theory problem share one URL each
+   * (/module/?id=... and /theory/?id=...), so the title and description in the
+   * markup describe none of them. Update both, plus the social tags, once the
+   * page knows which one it is rendering.
+   */
+  function setPageMeta(title, description) {
+    document.title = title;
+    const set = (selector, value) => {
+      const el = document.head.querySelector(selector);
+      if (el && value) el.setAttribute("content", value);
+    };
+    set('meta[name="description"]', description);
+    // The markup's canonical points at /module/ with no query, which would tell
+    // search engines all 55 modules are the same page. Point it at this one.
+    const canonical = document.head.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.setAttribute("href", `https://www.aioinitiative.com${window.location.pathname}${window.location.search}`);
+    set('meta[property="og:url"]', `https://www.aioinitiative.com${window.location.pathname}${window.location.search}`);
+    set('meta[property="og:title"]', title);
+    set('meta[property="og:description"]', description);
+    set('meta[name="twitter:title"]', title);
+    set('meta[name="twitter:description"]', description);
+  }
+
+  function notebookSource(lines) {
+    return lines.map((line, index) => `${line}${index === lines.length - 1 ? "" : "\n"}`);
+  }
+
+  function moduleNotebookFilename(module) {
+    const base = `${module.code || module.id}-problems`
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+    return `${base || "module-problems"}.ipynb`;
+  }
+
+  function moduleProblemNotebook(module, problems) {
+    const cells = [
+      {
+        cell_type: "markdown",
+        metadata: {},
+        source: notebookSource([
+          `# ${module.code || ""}${module.code ? ": " : ""}${module.title} Problems`,
+          "",
+          "This notebook contains the practice problems attached to this AIO Initiative module.",
+        ]),
+      },
+    ];
+
+    problems.forEach((problem, index) => {
+      const lines = [
+        `## Problem ${index + 1}: ${problem.title}`,
+        "",
+        `**Difficulty:** ${problem.difficulty}`,
+        `**Source:** ${problem.source}`,
+      ];
+      if (problem.url && !problem.url.startsWith("/editor/")) lines.push(`**Link:** ${problem.url}`);
+      if (problem.prompt) lines.push("", problem.prompt);
+      cells.push({ cell_type: "markdown", metadata: {}, source: notebookSource(lines) });
+      if (problem.tags.includes("Coding") || problem.tags.includes("Notebook") || problem.url?.includes("/editor/")) {
+        cells.push({
+          cell_type: "code",
+          execution_count: null,
+          metadata: {},
+          outputs: [],
+          source: notebookSource(["# Write your solution here"]),
+        });
+      }
+    });
+
+    return {
+      cells,
+      metadata: {
+        kernelspec: {
+          display_name: "Python 3",
+          language: "python",
+          name: "python3",
+        },
+        language_info: {
+          name: "python",
+          pygments_lexer: "ipython3",
+        },
+      },
+      nbformat: 4,
+      nbformat_minor: 5,
+    };
+  }
+
+  function downloadModuleNotebook(moduleId) {
+    const module = moduleLookup.get(moduleId);
+    if (!module) return;
+    const problems = problemData.problems.filter((problem) => problem.moduleId === module.id);
+    if (!problems.length) return;
+    const notebook = moduleProblemNotebook(module, problems);
+    const blob = new Blob([JSON.stringify(notebook, null, 1)], { type: "application/x-ipynb+json" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = moduleNotebookFilename(module);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(link.href), 0);
   }
 
   const PROBLEM_PAGE_SIZE = 12;
@@ -914,6 +1025,12 @@
       } catch (error) {
         /* private browsing */
       }
+      return;
+    }
+
+    const moduleNotebookButton = event.target.closest("[data-download-module-notebook]");
+    if (moduleNotebookButton) {
+      downloadModuleNotebook(moduleNotebookButton.dataset.downloadModuleNotebook);
       return;
     }
 
@@ -1082,6 +1199,12 @@
 
   document.addEventListener("change", (event) => {
     if (event.target.matches("[data-module-status]")) {
+      if (!isSignedIn()) {
+        const moduleId = event.target.dataset.moduleStatus;
+        event.target.value = state.appState.moduleStatus[moduleId] || "not-started";
+        openAuthModal();
+        return;
+      }
       syncAppState(storage.setModuleStatus(event.target.dataset.moduleStatus, event.target.value));
       return;
     }
@@ -1395,36 +1518,6 @@
       element.style.setProperty("--reveal-delay", `${(index % 5) * 70}ms`);
       observer.observe(element);
     });
-  }
-
-  let tocSpyObserver = null;
-
-  function initTocSpy() {
-    if (page !== "module" || !("IntersectionObserver" in window)) return;
-    if (tocSpyObserver) {
-      tocSpyObserver.disconnect();
-      tocSpyObserver = null;
-    }
-    const sections = document.querySelectorAll(".reader-section[id]");
-    const tocLinks = new Map(
-      [...document.querySelectorAll(".article-toc a")].map((link) => [link.getAttribute("href"), link]),
-    );
-    if (!sections.length || !tocLinks.size) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const link = tocLinks.get(`#${entry.target.id}`);
-          if (!link) return;
-          if (entry.isIntersecting) {
-            tocLinks.forEach((item) => item.classList.remove("active"));
-            link.classList.add("active");
-          }
-        });
-      },
-      { rootMargin: "-15% 0px -70% 0px" },
-    );
-    sections.forEach((section) => observer.observe(section));
-    tocSpyObserver = observer;
   }
 
   renderAll();

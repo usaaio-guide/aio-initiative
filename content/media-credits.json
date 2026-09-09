@@ -1,0 +1,66 @@
+{
+  "cv4-residual": {
+    "title": "ResNet block.svg",
+    "author": "Aston Zhang, Zachary C. Lipton, Mu Li, Alexander J. Smola",
+    "lic": "CC BY-SA 4.0",
+    "lic_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:ResNet_block.svg",
+    "module": "CV4"
+  },
+  "tf2-families": {
+    "title": "Encoder self-attention, block diagram.png",
+    "author": "dvgodoy",
+    "lic": "CC BY 4.0",
+    "lic_url": "https://creativecommons.org/licenses/by/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Encoder_self-attention,_block_diagram.png",
+    "module": "TF2"
+  },
+  "tf3-families": {
+    "title": "Decoder self-attention with causal masking, detailed diagram.png",
+    "author": "dvgodoy",
+    "lic": "CC BY 4.0",
+    "lic_url": "https://creativecommons.org/licenses/by/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Decoder_self-attention_with_causal_masking,_detailed_diagram.png",
+    "module": "TF3"
+  },
+  "tf4-families": {
+    "title": "The-Transformer-model-architecture.png",
+    "author": "Yuening Jia",
+    "lic": "CC BY-SA 3.0",
+    "lic_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:The-Transformer-model-architecture.png",
+    "module": "TF4"
+  },
+  "rp1-latent": {
+    "title": "Autoencoder structure.png",
+    "author": "Chervinskii",
+    "lic": "CC BY-SA 4.0",
+    "lic_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Autoencoder_structure.png",
+    "module": "RP1"
+  },
+  "rp3-latent": {
+    "title": "Reparameterized Variational Autoencoder.png",
+    "author": "EugenioTL",
+    "lic": "CC BY-SA 4.0",
+    "lic_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Reparameterized_Variational_Autoencoder.png",
+    "module": "RP3"
+  },
+  "nl2-bottleneck": {
+    "title": "The LSTM cell.png",
+    "author": "Guillaume Chevalier",
+    "lic": "CC BY 4.0",
+    "lic_url": "https://creativecommons.org/licenses/by/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:The_LSTM_cell.png",
+    "module": "NL2"
+  },
+  "cv6-patches": {
+    "title": "Vision Transformer.svg",
+    "author": "Aston Zhang, Zachary C. Lipton, Mu Li, Alexander J. Smola",
+    "lic": "CC BY-SA 4.0",
+    "lic_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Vision_Transformer.svg",
+    "module": "CV6"
+  }
+}

@@ -1,6 +1,81 @@
 (function () {
   const problems = [
       {
+                  "id": "ml3-problems-notebook",
+                  "moduleId": "kernel-methods-svms",
+                  "title": "ML3 Problems Notebook",
+                  "source": "AIO Initiative",
+                  "difficulty": "Mixed",
+                  "url": "/editor/?nb=ml3-problems",
+                  "tags": [
+                              "Coding",
+                              "Implementation",
+                              "Notebook",
+                              "Problem Set",
+                              "Round 1"
+                  ],
+                  "problemList": [
+                              "Explain why a max-margin boundary may generalize better than an arbitrary separating line.",
+                              "Derive the hinge loss from the soft-margin constraint.",
+                              "Train linear SVMs with C = 0.01, 0.1, 1, 10, 100. Plot the decision boundaries.",
+                              "Train RBF SVMs with different gamma values. Explain when the boundary underfits or overfits.",
+                              "Use GridSearchCV to tune C and gamma on the two moons dataset.",
+                              "Compare logistic regression, linear SVM, and RBF SVM on the same dataset. Explain which model you would choose and why."
+                  ],
+                  "prompt": "Problems-only notebook for SVMs and kernel methods, including margin reasoning, hinge loss, linear SVMs, RBF kernels, grid search, and model comparison.",
+                  "answer": "Open the notebook to edit and run the code cells. The download button on the module page exports the same problems-only notebook."
+      },
+{
+                  "id": "ml4-problems-notebook",
+                  "moduleId": "tree-based-models-ensembles",
+                  "title": "ML4 Problems Notebook",
+                  "source": "AIO Initiative",
+                  "difficulty": "Mixed",
+                  "url": "/editor/?nb=ml4-problems",
+                  "tags": [
+                              "Coding",
+                              "Implementation",
+                              "Notebook",
+                              "Problem Set",
+                              "Round 1"
+                  ],
+                  "problemList": [
+                              "Compute Gini impurity for a node with 8 class-0 examples and 2 class-1 examples.",
+                              "Given a parent node and two child nodes, compute information gain.",
+                              "Train decision trees with different max_depth values and compute train/test accuracy.",
+                              "Train a random forest and report test accuracy and OOB score.",
+                              "Compare decision tree, random forest, and gradient boosting on the same dataset.",
+                              "Explain why boosting can overfit if the learning rate is too high or the number of trees is too large."
+                  ],
+                  "prompt": "Problems-only notebook for decision trees and ensembles, including impurity, information gain, depth tuning, random forests, OOB score, and boosting comparisons.",
+                  "answer": "Open the notebook to edit and run the code cells. The download button on the module page exports the same problems-only notebook."
+      },
+{
+                  "id": "ml6-problems-notebook",
+                  "moduleId": "model-evaluation",
+                  "title": "ML6 Problems Notebook",
+                  "source": "AIO Initiative",
+                  "difficulty": "Mixed",
+                  "url": "/editor/?nb=ml6-problems",
+                  "tags": [
+                              "Coding",
+                              "Implementation",
+                              "Notebook",
+                              "Problem Set",
+                              "Round 2"
+                  ],
+                  "problemList": [
+                              "Given TP = 40, FP = 10, FN = 20, and TN = 130, compute accuracy, precision, recall, specificity, FPR, and F1.",
+                              "For the patient example above, recompute the confusion matrix, precision, and recall at thresholds 0.3, 0.5, and 0.7.",
+                              "Explain why ROC-AUC can look strong on an imbalanced dataset even when precision is weak.",
+                              "Train a logistic regression classifier on an imbalanced dataset. Compare accuracy, F1, ROC-AUC, and PR-AUC.",
+                              "Find the threshold that gives recall at least 0.90 while maximizing precision.",
+                              "Plot a reliability diagram and compute the Brier score. Explain whether the model is calibrated."
+                  ],
+                  "prompt": "Problems-only notebook for model evaluation, including confusion-matrix metrics, imbalanced classification, threshold search, reliability diagrams, and Brier score.",
+                  "answer": "Open the notebook to edit and run the code cells. The download button on the module page exports the same problems-only notebook."
+      },
+      {
             "id": "orientation-implementation-task",
             "moduleId": "colab-markdown-notebooks",
             "title": "Pandas Data Cleaning and Summary Statistics",

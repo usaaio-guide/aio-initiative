@@ -173,6 +173,7 @@
           ${module ? `<a class="theory-meta-link" href="${root}module/?id=${escapeHtml(problem.moduleId)}">Read the module</a>` : ""}
         </div>
         <div class="theory-toolbar">
+          <button class="definition-bank-button" type="button" data-definition-bank aria-haspopup="dialog">Definition bank</button>
           <button class="button button-primary" type="button" id="theoryDownload">
             <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 2.25a.75.75 0 0 1 .75.75v5.19l1.72-1.72a.75.75 0 1 1 1.06 1.06l-3 3a.75.75 0 0 1-1.06 0l-3-3a.75.75 0 0 1 1.06-1.06l1.72 1.72V3A.75.75 0 0 1 8 2.25zM3.5 12a.75.75 0 0 0 0 1.5h9a.75.75 0 0 0 0-1.5z"/></svg>
             Download .ipynb
@@ -195,7 +196,28 @@
       </p>
     `;
 
-    document.title = `${problem.title} | AIO Guide`;
+    window.AIO_GLOSSARY?.annotate(els.paper);
+    // Every theory problem shares /theory/?id=..., so the markup's title and
+    // description describe none of them until this runs.
+    document.title = `${problem.title} | AIO Initiative`;
+    // overview is an array of content blocks; take the first plain paragraph.
+    const firstText = (problem.overview || []).find((block) => typeof block === "string");
+    const summary = firstText || `Multi-part USAAIO-style theory problem: ${problem.title}.`;
+    [
+      ['meta[name="description"]', summary],
+      ['meta[property="og:title"]', document.title],
+      ['meta[property="og:description"]', summary],
+      ['meta[name="twitter:title"]', document.title],
+      ['meta[name="twitter:description"]', summary],
+    ].forEach(([selector, value]) => {
+      const el = document.head.querySelector(selector);
+      if (el && value) el.setAttribute("content", String(value).slice(0, 300));
+    });
+    const here = `https://www.aioinitiative.com${window.location.pathname}${window.location.search}`;
+    const canonical = document.head.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.setAttribute("href", here);
+    const ogUrl = document.head.querySelector('meta[property="og:url"]');
+    if (ogUrl) ogUrl.setAttribute("content", here);
     wireEvents();
   }
 

@@ -22,24 +22,61 @@ Every module opens with:
 
 The `Goal` line becomes the module summary shown on stage pages and in search.
 
-Then exactly these ten `##` sections, in this order:
+After that a module is a **linear lesson**: it names its own topics, and every
+`## ` heading becomes one reader section in document order. There is no fixed
+section vocabulary — write the headings the material actually needs, in the
+order you would teach them, and keep each topic's explanation, math, diagram,
+worked example and code together under that topic.
 
-| Section | Where it ends up |
+Three headings are structural:
+
+| Heading | What it does |
 | --- | --- |
-| Learning Outcomes | the catalog `outcomes` array, rendered above the lesson |
-| Overview | reader section 1 |
-| Prerequisites | reader section 2; its Markdown links become the catalog `prerequisites` |
-| Theory | reader section 3 |
-| Intuition | reader section 4 |
-| From-Scratch Implementation | reader section 5 |
-| Library Usage | reader section 6 |
-| Worked Example | reader section 7 |
-| Further Practice | reader section 8 |
-| Practice Problems | reader section 9 |
+| `## Prerequisites` | required; its Markdown links become the catalog `prerequisites`, and the reader hoists it into a box under the title |
+| `## Overview` | optional lead-in; rendered with **no heading of its own** so the module opens straight into prose |
+| `## Practice Problems` | dropped — the module page ends with that module's slice of `problems.js` |
 
-Inside a section you can use paragraphs, `###`/`####` sub-headings, bullet and numbered lists, tables, blockquotes, fenced code, `$inline$` and `$$display$$` math, and `<details><summary>Answer</summary>...</details>` for hidden solutions. Each becomes one block in `lessons.js`; the reader renders blocks in order and typesets the math with KaTeX.
+A typical module therefore looks like:
 
-Links to other modules are written as ordinary relative Markdown links (`[2.7 RP1](2.7-RP1-representation-learning.md)`) and are rewritten to site routes at build time.
+```markdown
+## Prerequisites
+
+- [Supervised Learning Basics](1.14-ML2-supervised-learning-foundations.md)
+
+## Overview
+
+One or two paragraphs framing the module.
+
+## Confusion Matrix
+
+Prose, a table, a diagram.
+
+### Worked Example
+
+The numbers, then the code that reproduces them.
+
+## Precision, Recall, Specificity, And FPR
+
+...
+
+## Quick Summary
+
+- one line per idea
+```
+
+Inside a section you can use paragraphs, `###`/`####` sub-headings, bullet and numbered lists, tables, blockquotes, fenced code, images, `$inline$` and `$$display$$` math, and `<details><summary>Answer</summary>...</details>` for hidden solutions. Each becomes one block in `lessons.js`; the reader renders blocks in order and typesets the math with KaTeX.
+
+Links to other modules are written as ordinary relative Markdown links and are rewritten to site routes at build time. **Use the target module's title as the link text**, not its number and subject code — `[Supervised Learning Basics](1.14-ML2-supervised-learning-foundations.md)`, never `[1.14 ML2](...)`.
+
+Diagrams live in `assets/module-media/` and are referenced with a normal image link: `![Confusion matrix layout](assets/module-media/ml6-04-confusion-matrix-layout.svg)`.
+
+Generated diagrams are managed by `scripts/figures/` and carry a `<!-- figure:slug -->`
+marker plus a collapsible block holding the code that drew them. A few concepts are
+architecture diagrams that matplotlib draws badly; those use a freely-licensed diagram
+from Wikimedia Commons instead, marked `<!-- web-figure:slug -->` and followed by a
+credit line. They are declared in `scripts/figures/web_media.py`, downloaded by running
+it, and their provenance is recorded in `content/media-credits.json`. Attribution is not
+optional — every one is CC BY or CC BY-SA and the credit line is the licence condition.
 
 ## Grouping
 

@@ -10,6 +10,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -24,7 +25,7 @@ const STAGES = [
     "route": "round1/",
     "level": "Core",
     "seoTitle": "Round 1 for USA AI Olympiad",
-    "description": "Foundational Python, math, probability, classical ML, deep learning, and CNN tools for Round 1."
+    "description": "Python and NumPy, the linear algebra and probability you keep reusing, and the first classical and neural models."
   },
   {
     "id": "round2",
@@ -33,7 +34,7 @@ const STAGES = [
     "route": "round2/",
     "level": "Core",
     "seoTitle": "Round 2 for AIO",
-    "description": "Backpropagation, advanced linear algebra, evaluation, vision, transformers, and representation learning for Round 2."
+    "description": "Backpropagation worked by hand, the SVD, honest model evaluation, convolutional vision, and the transformer block."
   },
   {
     "id": "camp",
@@ -42,7 +43,7 @@ const STAGES = [
     "route": "camp/",
     "level": "Advanced",
     "seoTitle": "AIO Camp Preparation",
-    "description": "Information theory, modern vision, NLP, attention variants, representation learning, generative models, and extra topics."
+    "description": "Information theory, detection and vision transformers, sequence models and RAG, autoencoders, GANs, and diffusion."
   },
   {
     "id": "advanced",
@@ -51,7 +52,7 @@ const STAGES = [
     "route": "advanced/",
     "level": "Advanced",
     "seoTitle": "Advanced AIO Topics",
-    "description": "Extension topics including applied information theory, efficient attention, multimodal learning, RL, and graphs."
+    "description": "Optional depth: long-context attention, multimodal models, reinforcement learning, and graph networks."
   }
 ];
 
@@ -275,20 +276,33 @@ const ID_OVERRIDES = {};
 
 /* ------------------------------ lesson shape ------------------------------ */
 
-// The nine reader sections, in order, keyed by their Markdown "## " heading.
-const LESSON_SECTIONS = [
-  { heading: "Overview", id: "overview", title: "Overview" },
-  { heading: "Prerequisites", id: "prerequisites", title: "Prerequisites" },
-  { heading: "Theory", id: "theory", title: "Theory" },
-  { heading: "Intuition", id: "intuition", title: "Intuition" },
-  { heading: "From-Scratch Implementation", id: "from-scratch", title: "From-Scratch Implementation" },
-  { heading: "Library Usage", id: "library", title: "Library Usage" },
-  { heading: "Worked Example", id: "worked-example", title: "Worked Example" },
-  { heading: "Further Practice", id: "further-practice", title: "Further Practice" },
-  // "Practice Problems" is still required in the Markdown (the validator checks
-  // for it), but it is deliberately not shipped to the reader: the module page
-  // ends with the module's slice of content/problems.js instead.
-];
+// A module is a linear lesson: after the two metadata sections below, every
+// "## " heading is a topic that becomes one reader section, in document order.
+// There is no fixed section vocabulary — a module names its own topics.
+//
+// These headings are structural rather than lesson content:
+//   Learning Outcomes  -> lifted into the catalog, never a reader section
+//   Prerequisites      -> a reader section, but hoisted by the reader into a
+//                         box under the title instead of appearing in the flow
+//   Practice Problems  -> dropped; the module page ends with that module's
+//                         slice of content/problems.js instead
+const PREREQ_HEADING = "Prerequisites";
+const PREREQ_ID = "prerequisites";
+const DROPPED_HEADINGS = new Set(["Practice Problems", "Learning Outcomes"]);
+
+// The lead-in. Markdown needs a heading to delimit the section, but the reader
+// prints this one without a title so the module opens straight into prose the
+// way usaco.guide does.
+const LEAD_HEADING = "Overview";
+const LEAD_ID = "intro";
+
+function slugify(text) {
+  return text
+    .toLowerCase()
+    .replace(/\$[^$]*\$/g, " ") // inline math never reads well in an anchor
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
 
 /* --------------------------------- parsing -------------------------------- */
 
@@ -322,10 +336,29 @@ function isTableDivider(line) {
 }
 
 function splitTableRow(line) {
-  return line
-    .slice(1, -1)
-    .split("|")
-    .map((cell) => cell.trim());
+  // A "|" inside inline math is an absolute value, a norm or a conditional bar
+  // ($|y-\hat y|$, $\frac{1}{|A||B|}$, $P(a \mid b)$), not a cell separator.
+  const body = line.slice(1, -1);
+  const cells = [];
+  let current = "";
+  let inMath = false;
+  for (let i = 0; i < body.length; i += 1) {
+    const char = body[i];
+    if (char === "\\") {
+      current += char + (body[i + 1] || "");
+      i += 1;
+      continue;
+    }
+    if (char === "$") inMath = !inMath;
+    if (char === "|" && !inMath) {
+      cells.push(current);
+      current = "";
+      continue;
+    }
+    current += char;
+  }
+  cells.push(current);
+  return cells.map((cell) => cell.trim());
 }
 
 /**
@@ -357,6 +390,16 @@ function parseBlocks(rawLines, context) {
       continue;
     }
 
+    // HTML comments are authoring markers (the figure pipeline writes one
+    // before each generated image) and never reach the reader.
+    if (trimmed.startsWith("<!--")) {
+      flushParagraph(paragraph);
+      paragraph = [];
+      while (index < lines.length && !lines[index].includes("-->")) index += 1;
+      index += 1;
+      continue;
+    }
+
     // Horizontal rules only separate the "## " sections, so they carry no content.
     if (/^-{3,}$/.test(trimmed)) {
       flushParagraph(paragraph);
@@ -374,6 +417,16 @@ function parseBlocks(rawLines, context) {
         heading: rewriteLinks(headingMatch[2].trim(), context),
         level: Math.min(headingMatch[1].length, 4),
       });
+      index += 1;
+      continue;
+    }
+
+    // Standalone images.
+    const imageMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+    if (imageMatch) {
+      flushParagraph(paragraph);
+      paragraph = [];
+      blocks.push({ image: { alt: imageMatch[1].trim(), src: imageMatch[2].trim() } });
       index += 1;
       continue;
     }
@@ -536,13 +589,6 @@ function parseModule(stage, filename, context) {
   const groups = splitByHeading(lines, 2);
   const byHeading = new Map(groups.filter((group) => group.heading).map((g) => [g.heading, g.lines]));
 
-  const outcomeLines = byHeading.get("Learning Outcomes");
-  if (!outcomeLines) throw new Error(`${filename}: no Learning Outcomes section`);
-  const outcomes = parseBlocks(outcomeLines, context)
-    .filter((block) => block.olist)
-    .flatMap((block) => block.olist);
-  if (!outcomes.length) throw new Error(`${filename}: Learning Outcomes has no numbered list`);
-
   const prerequisites = [];
   (byHeading.get("Prerequisites") || []).forEach((line) => {
     const match = line.trim().match(/^[-*]\s+\[[^\]]+\]\(([^)]+)\)/);
@@ -551,18 +597,41 @@ function parseModule(stage, filename, context) {
     if (moduleId && !prerequisites.includes(moduleId)) prerequisites.push(moduleId);
   });
 
-  const sections = LESSON_SECTIONS.map((section) => {
-    const body = byHeading.get(section.heading);
-    if (!body) throw new Error(`${filename}: missing "## ${section.heading}" section`);
+  // Topics in document order. Duplicate or math-only headings would collide on
+  // their slug, so ids are de-duplicated with a numeric suffix.
+  const usedIds = new Set();
+  const sections = [];
+  groups.forEach((group, groupIndex) => {
+    if (!group.heading) return; // preamble above the first "## "
+    if (DROPPED_HEADINGS.has(group.heading)) return;
+
     // The files close with a "**Previous:** ... **Next:** ..." line for reading
     // them directly on disk. The reader builds its own prev/next cards from the
     // chapter ordering, which is not the file-number ordering, so drop it.
-    const blocks = parseBlocks(body, context).filter(
+    const blocks = parseBlocks(group.lines, context).filter(
       (block) => !(block.p && /^\*\*(Previous|Next):\*\*/.test(block.p)),
     );
-    if (!blocks.length) throw new Error(`${filename}: "## ${section.heading}" is empty`);
-    return { id: section.id, title: section.title, blocks };
+    if (!blocks.length) throw new Error(`${filename}: "## ${group.heading}" is empty`);
+
+    const isLead = group.heading === LEAD_HEADING;
+    let id = isLead ? LEAD_ID : group.heading === PREREQ_HEADING ? PREREQ_ID : slugify(group.heading);
+    if (!id) id = `section-${groupIndex}`;
+    if (usedIds.has(id)) {
+      let suffix = 2;
+      while (usedIds.has(`${id}-${suffix}`)) suffix += 1;
+      id = `${id}-${suffix}`;
+    }
+    usedIds.add(id);
+
+    // An empty title tells the reader to print the body with no heading.
+    sections.push({ id, title: isLead ? "" : group.heading, blocks });
   });
+
+  if (!sections.some((section) => section.id === PREREQ_ID)) {
+    throw new Error(`${filename}: missing "## ${PREREQ_HEADING}" section`);
+  }
+  // Prerequisites is metadata, so a module needs at least one real topic too.
+  if (sections.length < 2) throw new Error(`${filename}: no lesson topics after Prerequisites`);
 
   const words = source.split(/\s+/).length;
   const time = words > 6500 ? "2 weeks" : words > 4500 ? "1-2 weeks" : "1 week";
@@ -575,14 +644,13 @@ function parseModule(stage, filename, context) {
       level: stage.level,
       time,
       summary,
-      outcomes,
       prerequisites,
-      author: "AIO Guide Team",
+      author: "AIO Initiative Team",
       file: `${stage.dir}/${filename}`,
       code,
       number,
     },
-    lesson: { anchors: LESSON_SECTIONS.map((section) => section.id), sections },
+    lesson: { anchors: sections.map((section) => section.id), sections },
   };
 }
 
@@ -596,6 +664,83 @@ function moduleIdFor(filename) {
 
 function banner(body) {
   return `(function () {\n${body}\n})();\n`;
+}
+
+/* --------------------------------- sitemap -------------------------------- */
+
+// The canonical origin. The apex redirects here, so every URL emitted anywhere
+// -- sitemap, robots, canonical tags -- must carry the www.
+const ORIGIN = "https://www.aioinitiative.com";
+
+// Routes worth indexing, most important first. Utility routes (dashboard,
+// planner, editor, search, mock, login) are deliberately absent: they carry a
+// noindex tag and render nothing without a session or a query string. The
+// redirect stubs (contests, dl, foundation, ml, practice, roadmap, settings)
+// are absent too, since they are duplicates of the pages they point at.
+const SITEMAP_ROUTES = [
+  ["/", "1.0"],
+  ["/round1/", "0.9"],
+  ["/round2/", "0.9"],
+  ["/camp/", "0.9"],
+  ["/advanced/", "0.8"],
+  ["/problems/", "0.8"],
+  ["/resources/", "0.6"],
+  ["/official/", "0.6"],
+  ["/about/", "0.5"],
+  ["/contact/", "0.4"],
+];
+
+function writeSitemap(modules) {
+  const lastmod = new Date().toISOString().slice(0, 10);
+  const entries = SITEMAP_ROUTES.map(([route, priority]) => ({
+    loc: `${ORIGIN}${route}`,
+    priority,
+  }));
+
+  modules.forEach((module) => {
+    entries.push({ loc: `${ORIGIN}/module/?id=${encodeURIComponent(module.id)}`, priority: "0.7" });
+  });
+
+  // Theory problems live in a hand-maintained file, so read the ids from it
+  // rather than duplicating the list here.
+  const theorySource = fs.readFileSync(path.join(repoRoot, "content/theory.js"), "utf8");
+  const sandbox = { window: {} };
+  vm.runInNewContext(theorySource, sandbox, { filename: "content/theory.js" });
+  (sandbox.window.AIO_THEORY?.problems || []).forEach((problem) => {
+    entries.push({ loc: `${ORIGIN}/theory/?id=${encodeURIComponent(problem.id)}`, priority: "0.5" });
+  });
+
+  const body = entries
+    .map(
+      (entry) =>
+        `  <url>\n    <loc>${entry.loc}</loc>\n` +
+        `    <lastmod>${lastmod}</lastmod>\n    <priority>${entry.priority}</priority>\n  </url>`,
+    )
+    .join("\n");
+
+  fs.writeFileSync(
+    path.join(repoRoot, "sitemap.xml"),
+    `<?xml version="1.0" encoding="UTF-8"?>\n` +
+      `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`,
+  );
+
+  fs.writeFileSync(
+    path.join(repoRoot, "robots.txt"),
+    [
+      "User-agent: *",
+      "Allow: /",
+      "",
+      "# The dashboard, planner, editor, search and mock pages carry a noindex",
+      "# meta tag rather than a Disallow. Blocking them here would stop crawlers",
+      "# fetching the page, so they would never see the noindex and could still",
+      "# list the bare URL.",
+      "",
+      `Sitemap: ${ORIGIN}/sitemap.xml`,
+      "",
+    ].join("\n"),
+  );
+
+  console.log(`Wrote sitemap.xml (${entries.length} URLs) and robots.txt for ${ORIGIN}.`);
 }
 
 function build() {
@@ -624,6 +769,13 @@ function build() {
       modules.push(parsed.module);
       lessons[parsed.module.id] = parsed.lesson;
     });
+  });
+
+  // Prerequisite ids are slugs; the UI shows titles, so resolve them once here
+  // rather than making every renderer carry the whole catalog.
+  const titleById = new Map(modules.map((module) => [module.id, module.title]));
+  modules.forEach((module) => {
+    module.prerequisiteTitles = module.prerequisites.map((id) => titleById.get(id) || id);
   });
 
   // Every module must be placed in exactly one chapter.
@@ -710,6 +862,8 @@ function build() {
 
   window.AIO_LESSONS = { lessons };`),
   );
+
+  writeSitemap(modules);
 
   const blockCount = Object.values(lessons).reduce(
     (sum, lesson) => sum + lesson.sections.reduce((inner, section) => inner + section.blocks.length, 0),

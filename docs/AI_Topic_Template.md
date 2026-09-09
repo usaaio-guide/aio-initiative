@@ -1,4 +1,4 @@
-# AIO Guide Topic Template
+# AIO Initiative Topic Template
 
 Use this template when adding a module under `content/`.
 

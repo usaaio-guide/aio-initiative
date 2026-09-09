@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-AIO Guide: a content-first, dependency-free static site for USA AI Olympiad prep, structured like USACO Guide / USAMO Guide. No framework, no bundler, no build step — plain HTML pages loading plain browser-global scripts via `<script src>` tags.
+AIO Initiative: a content-first, dependency-free static site for USA AI Olympiad prep, structured like USACO Guide / USAMO Guide. No framework, no bundler, no build step — plain HTML pages loading plain browser-global scripts via `<script src>` tags.
 
 ## Commands
 
@@ -39,7 +39,7 @@ There is no module system — later scripts depend on globals set by earlier one
 
 `content/lessons.js` is the exception: it holds every lesson body (~2 MB) and is loaded **only** by `module/index.html` and `search/index.html`, the two pages that read it. `app.js` therefore treats `window.AIO_LESSONS` as optional. Do not add it back to the other pages. `src/app.js` is a single large IIFE that queries `document.body.dataset` (`page`, `root`, `section`) to decide what to render and wires up one delegated `click`/`change`/`submit` listener for the whole app rather than per-element handlers.
 
-All `<script>`/`<link>` tags across every HTML page share one cache-busting query string (currently `?v=20260804-cards2`). When editing any JS/CSS asset, bump this string consistently across **all** HTML files (all files under the route folders plus `index.html`), or browsers/CDNs may serve stale cached versions.
+All `<script>`/`<link>` tags across every HTML page share one cache-busting query string (currently `?v=20260830-usaco-type`). When editing any JS/CSS asset, bump this string consistently across **all** HTML files (all files under the route folders plus `index.html`), or browsers/CDNs may serve stale cached versions.
 
 ### Route pages, not client-side routing
 
@@ -52,13 +52,13 @@ When adding a new route, copy the pattern of an existing sibling page (header/na
 
 ### Content pipeline: Markdown is the source, the JS is generated
 
-The 89 modules live as Markdown under `content/1_Round_1/`, `2_Round_2/`, `3_Camp/`, `4_Advanced/`, named `<stage>.<n>-<CODE>-<slug>.md` (e.g. `2.20-RP6-contrastive-learning.md`, module id `contrastive-learning`). See `content/README.md` for the required ten-section shape.
+The 55 modules live as Markdown under `content/1_Round_1/`, `2_Round_2/`, `3_Camp/`, `4_Advanced/`, named `<stage>.<n>-<CODE>-<slug>.md` (e.g. `2.20-RP6-contrastive-learning.md`, module id `contrastive-learning`). See `content/README.md` for the module shape.
 
 `npm run build:content` (`scripts/build-content.mjs`) parses them and **overwrites** three files. Never hand-edit these:
 
 1. **`content/ordering.js`** — stage -> chapter -> module ID sequence. Drives nav order, prev/next links, and section pages. The chapter grouping itself (`Math Foundations`, `Classical Machine Learning`, ...) is declared in the `CHAPTERS` table at the top of `build-content.mjs`; the build fails if a module is in no chapter, in two, or in another stage's chapter.
-2. **`content/catalog.js`** — flat array of module metadata (`id`, `title`, `section`, `level`, `summary`, `outcomes`, `prerequisites`, `code`, `file`). `summary` comes from the `> **Goal:**` line, `outcomes` from the Learning Outcomes list, `prerequisites` from the Markdown links in the Prerequisites section.
-3. **`content/lessons.js`** — the nine reader sections per module. Each section is `{ id, title, blocks[] }`, where a block is exactly one of `p` (paragraph), `tex` (display math), `heading`, `list`, `olist`, `table`, `quote`, `code`, or `details` (a collapsible answer). `renderers.renderBlocks` renders them in order; `escapeHtml` runs on everything, then `$...$` spans, `**bold**`, `*italic*`, `` `code` `` and `[links](...)` are reintroduced. Inline and display math are emitted as `data-tex` placeholders and typeset by `renderReaderMath` in `app.js` once KaTeX has loaded.
+2. **`content/catalog.js`** — flat array of module metadata (`id`, `title`, `section`, `level`, `summary`, `prerequisites`, `prerequisiteTitles`, `code`, `file`). `summary` comes from the `> **Goal:**` line; `prerequisites` from the Markdown links in the Prerequisites section, resolved to titles in `prerequisiteTitles`.
+3. **`content/lessons.js`** — one reader section per `## ` heading, in document order. A module is a linear lesson: it names its own topics, so there is no fixed section vocabulary. Two headings are structural — `## Prerequisites` (hoisted by the reader into a box under the title) and `## Overview` (the lead-in, rendered with no heading of its own, id `intro`) — and `## Practice Problems` is dropped in favour of the module's slice of `problems.js`. Each section is `{ id, title, blocks[] }`, where a block is exactly one of `p` (paragraph), `tex` (display math), `heading`, `list`, `olist`, `table`, `quote`, `code`, or `details` (a collapsible answer). `renderers.renderBlocks` renders them in order; `escapeHtml` runs on everything, then `$...$` spans, `**bold**`, `*italic*`, `` `code` `` and `[links](...)` are reintroduced. Inline and display math are emitted as `data-tex` placeholders and typeset by `renderReaderMath` in `app.js` once KaTeX has loaded.
 
 Hand-maintained alongside them:
 

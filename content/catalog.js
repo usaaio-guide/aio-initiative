@@ -7,20 +7,12 @@
       "level": "Core",
       "time": "1 week",
       "summary": "Write correct, vectorized Python with arrays, broadcasting, indexing, and numerical dtypes.",
-      "outcomes": [
-        "Predict the shape of any NumPy broadcast, or say precisely why it fails.",
-        "Rewrite an explicit Python loop over array elements as a single vectorized expression.",
-        "Explain the difference between a *view* and a *copy*, and predict when an operation silently aliases memory.",
-        "Compute pairwise distances between two sets of points without a loop, using the $\\lVert a-b \\rVert^2$ expansion.",
-        "Reason about the memory cost of an intermediate array, and recognise when a \"clever\" vectorization is worse than a loop.",
-        "Use integer, boolean, and fancy indexing deliberately, knowing which produce views and which produce copies.",
-        "Choose the right dtype, and explain how floating-point representation causes catastrophic cancellation."
-      ],
       "prerequisites": [],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/1_Round_1/1.1-PY1-programming-essentials.md",
       "code": "PY1",
-      "number": "1.1"
+      "number": "1.1",
+      "prerequisiteTitles": []
     },
     {
       "id": "pandas-data-cleaning-storing",
@@ -29,22 +21,16 @@
       "level": "Core",
       "time": "1 week",
       "summary": "Load, clean, reshape, join, and summarize tabular data with pandas.",
-      "outcomes": [
-        "Write a Colab notebook whose cells run top-to-bottom on a fresh kernel and whose Markdown carries readable LaTeX.",
-        "Distinguish `loc`, `iloc`, and boolean masking, and explain when chained indexing silently fails.",
-        "Express a split-apply-combine computation as a single `groupby`, and say what the index looks like afterwards.",
-        "Reshape between long and wide form with `melt` / `pivot`, and state when each is the right shape for plotting.",
-        "Diagnose a dataset: missingness pattern, cardinality, skew, outliers, and target leakage, before fitting anything.",
-        "Produce a labelled, readable matplotlib figure without relying on notebook defaults.",
-        "Explain the scikit-learn estimator contract (`fit` / `transform` / `predict`) and why `fit` must never see the test set."
-      ],
       "prerequisites": [
         "programming-essentials"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/1_Round_1/1.2-PY2-pandas-data-cleaning-storing.md",
       "code": "PY2",
-      "number": "1.2"
+      "number": "1.2",
+      "prerequisiteTitles": [
+        "NumPy Programming"
+      ]
     },
     {
       "id": "plotting-matplotlib-seaborn",
@@ -53,24 +39,18 @@
       "level": "Core",
       "time": "1 week",
       "summary": "Turn distributions, relationships, and model diagnostics into clear matplotlib and seaborn figures.",
-      "outcomes": [
-        "Choose an appropriate plot type for one variable, two variables, grouped data, and model diagnostics.",
-        "Explain the difference between matplotlib's object-oriented API and pyplot's stateful API.",
-        "Create labelled figures with titles, axis labels, legends, grids, and readable scales.",
-        "Use seaborn for statistical plots without misunderstanding what the library is aggregating.",
-        "Decide when to use histograms, KDEs, box plots, violin plots, scatter plots, heatmaps, and line plots.",
-        "Detect misleading plots caused by overplotting, truncated axes, bad bins, or inappropriate smoothing.",
-        "Build a quick visual EDA report that checks missingness, distributions, relationships, and target balance.",
-        "Save a figure reproducibly at a useful size and resolution."
-      ],
       "prerequisites": [
         "programming-essentials",
         "pandas-data-cleaning-storing"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/1_Round_1/1.3-PY3-plotting-matplotlib-seaborn.md",
       "code": "PY3",
-      "number": "1.3"
+      "number": "1.3",
+      "prerequisiteTitles": [
+        "NumPy Programming",
+        "Pandas Data Cleaning"
+      ]
     },
     {
       "id": "colab-markdown-notebooks",
@@ -79,23 +59,16 @@
       "level": "Core",
       "time": "1 week",
       "summary": "Write clean notebooks with Markdown, LaTeX, reproducible cells, and fresh-runtime execution.",
-      "outcomes": [
-        "Structure a notebook so it runs top-to-bottom on a fresh kernel.",
-        "Separate setup, data loading, exploration, modelling, evaluation, and explanation cells.",
-        "Use Markdown headings, lists, tables, links, and LaTeX to explain work clearly.",
-        "Avoid hidden state bugs caused by running cells out of order.",
-        "Set random seeds and record package versions when results need to be reproducible.",
-        "Use Colab runtime controls, file upload, Drive mounting, and GPU selection responsibly.",
-        "Write code cells that are readable enough for a grader to inspect quickly.",
-        "Convert scratch work into a final notebook without deleting the evidence for your choices."
-      ],
       "prerequisites": [
         "programming-essentials"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/1_Round_1/1.4-PY4-colab-markdown-notebooks.md",
       "code": "PY4",
-      "number": "1.4"
+      "number": "1.4",
+      "prerequisiteTitles": [
+        "NumPy Programming"
+      ]
     },
     {
       "id": "scikit-learn-api-ml-pipelines",
@@ -104,24 +77,18 @@
       "level": "Core",
       "time": "1 week",
       "summary": "Use estimators, transformers, pipelines, column transforms, and leakage-free validation.",
-      "outcomes": [
-        "Explain the estimator API: `fit`, `transform`, `predict`, `predict_proba`, and `score`.",
-        "Distinguish transformers, predictors, meta-estimators, and pipelines.",
-        "Build a `Pipeline` that combines preprocessing and a model.",
-        "Use `ColumnTransformer` to apply different preprocessing to numeric and categorical columns.",
-        "Explain why preprocessing must be fit inside cross-validation, not before it.",
-        "Choose a train/validation split, stratified split, group split, or time split.",
-        "Use cross-validation and grid/random search without leaking validation information.",
-        "Read common scikit-learn errors about shape, dtype, missing values, and unfitted estimators."
-      ],
       "prerequisites": [
         "pandas-data-cleaning-storing",
         "plotting-matplotlib-seaborn"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/1_Round_1/1.5-PY5-scikit-learn-api-ml-pipelines.md",
       "code": "PY5",
-      "number": "1.5"
+      "number": "1.5",
+      "prerequisiteTitles": [
+        "Pandas Data Cleaning",
+        "Data Visualization"
+      ]
     },
     {
       "id": "pytorch-essentials",
@@ -130,22 +97,16 @@
       "level": "Core",
       "time": "1 week",
       "summary": "Work with tensors, autograd, modules, datasets, dataloaders, and training loops.",
-      "outcomes": [
-        "Manipulate tensors fluently: shapes, dtypes, devices, views versus copies.",
-        "Explain how autograd builds a dynamic graph and what `requires_grad`, `.grad`, and `.backward()` each do.",
-        "Derive why reverse-mode differentiation is the right choice for scalar losses, and when forward mode wins.",
-        "Write a correct training loop and name every step's purpose.",
-        "Build models with `nn.Module`, and explain the train/eval distinction for dropout and batch norm.",
-        "Use `Dataset` and `DataLoader` correctly, including collation and worker semantics.",
-        "Diagnose the standard failure modes: shape errors, device mismatch, missing `zero_grad`, memory leaks from retained graphs."
-      ],
       "prerequisites": [
         "programming-essentials"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/1_Round_1/1.6-PY6-pytorch-essentials.md",
       "code": "PY6",
-      "number": "1.6"
+      "number": "1.6",
+      "prerequisiteTitles": [
+        "NumPy Programming"
+      ]
     },
     {
       "id": "linear-algebra-i-vectors-matrices-systems-transformations",
@@ -154,25 +115,16 @@
       "level": "Core",
       "time": "1 week",
       "summary": "Use vectors, norms, dot products, projections, systems, and matrix transformations.",
-      "outcomes": [
-        "Compute dot products, norms, and distances by hand, and state what each measures geometrically.",
-        "Prove the Cauchy–Schwarz inequality and use it to bound cosine similarity.",
-        "Derive the orthogonal projection of a vector onto a line and show the residual is perpendicular.",
-        "Expand $\\lVert x-y\\rVert^2$ into dot products and use the result to compute all pairwise distances without a loop.",
-        "State when two vectors are orthogonal, and use the Pythagorean split $\\lVert x\\rVert^2 = \\lVert \\text{proj}\\rVert^2 + \\lVert \\text{residual}\\rVert^2$.",
-        "Explain why matrix multiplication is defined as it is, by deriving it from function composition.",
-        "Read a matrix as a linear map, and identify the geometric action of a rotation, scaling, shear, or projection matrix from its entries.",
-        "Find eigenvalues via the characteristic polynomial and eigenvectors by solving $(A - \\lambda I)v = 0$.",
-        "Diagonalize a symmetric matrix and state the spectral theorem precisely.",
-        "Connect $\\det A$ and $\\operatorname{tr} A$ to the eigenvalues, and use both as checks on hand computation."
-      ],
       "prerequisites": [
         "programming-essentials"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/1_Round_1/1.7-MA1-linear-algebra-i-vectors-matrices-systems-transformations.md",
       "code": "MA1",
-      "number": "1.7"
+      "number": "1.7",
+      "prerequisiteTitles": [
+        "NumPy Programming"
+      ]
     },
     {
       "id": "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
@@ -181,22 +133,18 @@
       "level": "Core",
       "time": "1 week",
       "summary": "Analyze eigenvalues, eigenvectors, diagonalization, positive definiteness, and the spectral theorem.",
-      "outcomes": [
-        "Explain why matrix multiplication is defined as it is, by deriving it from function composition.",
-        "Read a matrix as a linear map, and identify the geometric action of a rotation, scaling, shear, or projection matrix from its entries.",
-        "Find eigenvalues via the characteristic polynomial and eigenvectors by solving $(A - \\lambda I)v = 0$.",
-        "Diagonalize a symmetric matrix and state the spectral theorem precisely.",
-        "Connect $\\det A$ and $\\operatorname{tr} A$ to the eigenvalues, and use both as checks on hand computation.",
-        "State what it means for a symmetric matrix to be positive definite, and check it from the eigenvalues."
-      ],
       "prerequisites": [
         "linear-algebra-i-vectors-matrices-systems-transformations",
         "programming-essentials"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/1_Round_1/1.8-MA2-linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory.md",
       "code": "MA2",
-      "number": "1.8"
+      "number": "1.8",
+      "prerequisiteTitles": [
+        "Vectors and Matrices",
+        "NumPy Programming"
+      ]
     },
     {
       "id": "calculus-gradients",
@@ -205,26 +153,18 @@
       "level": "Core",
       "time": "1 week",
       "summary": "Differentiate multivariable functions with gradients, Jacobians, Hessians, and chain rules.",
-      "outcomes": [
-        "Differentiate the standard activation functions and express each derivative in terms of the function's own output.",
-        "State the multivariable chain rule in both index and matrix form, and apply it through a composition of maps.",
-        "Prove that the negative gradient is the steepest-descent direction among all unit directions.",
-        "Compute Jacobians and Hessians, and predict their shapes from the shapes of the inputs and outputs.",
-        "Classify a stationary point as a minimum, maximum, or saddle from the eigenvalues of the Hessian.",
-        "Derive $\\nabla_w \\lVert y - Xw\\rVert^2$ and $\\nabla_w \\,\\text{(logistic NLL)}$ from first principles.",
-        "Derive the four backpropagation equations for an MLP and explain where each transpose comes from.",
-        "Verify any gradient numerically with central differences and know the right step size to use.",
-        "Apply the core identities $\\nabla_x(a^\\top x)$, $\\nabla_x(x^\\top A x)$, and $\\nabla_A \\operatorname{tr}(A^\\top B)$ without re-deriving them.",
-        "Use shape checking to place every transpose correctly and to catch a wrong gradient before running it."
-      ],
       "prerequisites": [
         "linear-algebra-i-vectors-matrices-systems-transformations",
         "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/1_Round_1/1.9-MA3-calculus-gradients.md",
       "code": "MA3",
-      "number": "1.9"
+      "number": "1.9",
+      "prerequisiteTitles": [
+        "Vectors and Matrices",
+        "Eigenvalues and Spectral Theory"
+      ]
     },
     {
       "id": "probability-foundations",
@@ -233,23 +173,18 @@
       "level": "Core",
       "time": "1 week",
       "summary": "Reason with events, conditional probability, Bayes' theorem, independence, and random variables.",
-      "outcomes": [
-        "State the Kolmogorov axioms and derive inclusion–exclusion and the complement rule from them.",
-        "Apply the law of total probability and Bayes' theorem, and explain the base-rate fallacy with a worked population count.",
-        "Distinguish independence from conditional independence and give a counterexample in each direction.",
-        "Compute expectation and variance, and prove $\\operatorname{Var}(X) = \\mathbb{E}[X^2] - \\mathbb{E}[X]^2$ and $\\operatorname{Var}(aX+b) = a^2\\operatorname{Var}(X)$.",
-        "Derive $\\operatorname{Var}(\\bar X) = \\sigma^2/n$ and say exactly where independence is used.",
-        "Compute covariance and correlation, and give a variable pair with zero correlation but total dependence.",
-        "Recognise the Bernoulli, binomial, Gaussian, and categorical distributions and know which loss each induces."
-      ],
       "prerequisites": [
         "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
         "programming-essentials"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/1_Round_1/1.10-PS1-probability-foundations.md",
       "code": "PS1",
-      "number": "1.10"
+      "number": "1.10",
+      "prerequisiteTitles": [
+        "Eigenvalues and Spectral Theory",
+        "NumPy Programming"
+      ]
     },
     {
       "id": "expectations-multivariate-distributions",
@@ -258,27 +193,20 @@
       "level": "Core",
       "time": "1-2 weeks",
       "summary": "Compute expectation, variance, covariance, marginals, conditionals, and common multivariate quantities.",
-      "outcomes": [
-        "State the Kolmogorov axioms and derive inclusion–exclusion and the complement rule from them.",
-        "Apply the law of total probability and Bayes' theorem, and explain the base-rate fallacy with a worked population count.",
-        "Distinguish independence from conditional independence and give a counterexample in each direction.",
-        "Compute expectation and variance, and prove $\\operatorname{Var}(X) = \\mathbb{E}[X^2] - \\mathbb{E}[X]^2$ and $\\operatorname{Var}(aX+b) = a^2\\operatorname{Var}(X)$.",
-        "Derive $\\operatorname{Var}(\\bar X) = \\sigma^2/n$ and say exactly where independence is used.",
-        "Compute covariance and correlation, and give a variable pair with zero correlation but total dependence.",
-        "Recognise the Bernoulli, binomial, Gaussian, and categorical distributions and know which loss each induces.",
-        "Distinguish an estimator from an estimate, and evaluate an estimator by its bias, variance, and mean squared error.",
-        "Prove that the sample mean is unbiased and that the maximum-likelihood variance is biased by a factor $(n-1)/n$.",
-        "Explain Bessel's correction as a degrees-of-freedom argument, not a fudge factor."
-      ],
       "prerequisites": [
         "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
         "probability-foundations",
         "programming-essentials"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/1_Round_1/1.11-PS2-expectations-multivariate-distributions.md",
       "code": "PS2",
-      "number": "1.11"
+      "number": "1.11",
+      "prerequisiteTitles": [
+        "Eigenvalues and Spectral Theory",
+        "Probability and Bayes",
+        "NumPy Programming"
+      ]
     },
     {
       "id": "statistics-hypothesis-testing",
@@ -287,24 +215,18 @@
       "level": "Core",
       "time": "1 week",
       "summary": "Estimate from samples using confidence intervals, hypothesis tests, p-values, and sampling distributions.",
-      "outcomes": [
-        "Distinguish an estimator from an estimate, and evaluate an estimator by its bias, variance, and mean squared error.",
-        "Prove that the sample mean is unbiased and that the maximum-likelihood variance is biased by a factor $(n-1)/n$.",
-        "Explain Bessel's correction as a degrees-of-freedom argument, not a fudge factor.",
-        "Construct a confidence interval and state precisely what the confidence level does and does not mean.",
-        "Run a hypothesis test, compute a $p$-value, and interpret it correctly.",
-        "Explain multiple-comparisons inflation and apply a Bonferroni or Benjamini–Hochberg correction.",
-        "Use the bootstrap to get an interval for a statistic with no closed-form sampling distribution.",
-        "Choose between a paired and an unpaired test when comparing two models."
-      ],
       "prerequisites": [
         "probability-foundations",
         "programming-essentials"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/1_Round_1/1.12-PS3-statistics-hypothesis-testing.md",
       "code": "PS3",
-      "number": "1.12"
+      "number": "1.12",
+      "prerequisiteTitles": [
+        "Probability and Bayes",
+        "NumPy Programming"
+      ]
     },
     {
       "id": "data-processing-features",
@@ -313,24 +235,20 @@
       "level": "Core",
       "time": "1 week",
       "summary": "Prepare model features with splits, encoding, scaling, missing-value handling, and leakage checks.",
-      "outcomes": [
-        "Identify the three missingness mechanisms and choose an imputation strategy that matches each.",
-        "Encode categorical variables with one-hot, ordinal, or target encoding, and state the failure mode of each.",
-        "Derive why standardization is required for distance- and gradient-based models but irrelevant for trees.",
-        "Explain data leakage precisely, and name the four most common ways it enters a pipeline.",
-        "Design a train/validation/test split that respects grouping, time order, and class balance.",
-        "Apply a monotone transform to a skewed feature and justify it.",
-        "Build a scikit-learn `Pipeline` that makes leakage structurally impossible inside cross-validation."
-      ],
       "prerequisites": [
         "pandas-data-cleaning-storing",
         "probability-foundations",
         "statistics-hypothesis-testing"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/1_Round_1/1.13-ML1-data-processing-features.md",
       "code": "ML1",
-      "number": "1.13"
+      "number": "1.13",
+      "prerequisiteTitles": [
+        "Pandas Data Cleaning",
+        "Probability and Bayes",
+        "Statistical Inference"
+      ]
     },
     {
       "id": "supervised-learning-foundations",
@@ -339,28 +257,22 @@
       "level": "Core",
       "time": "2 weeks",
       "summary": "Train and analyze linear models, logistic models, kNN, losses, and generalization.",
-      "outcomes": [
-        "State the supervised learning problem formally: hypothesis class, loss, risk, empirical risk.",
-        "Derive the normal equations and prove the hat matrix is an orthogonal projection.",
-        "Say exactly when the solution is unique, and describe the solution set when it is not.",
-        "Derive $\\operatorname{Cov}(\\hat w) = \\sigma^2(X^\\top X)^{-1}$ and explain what collinearity does to it.",
-        "Interpret a fitted coefficient, and state what $R^2$ does and does not tell you about a fit.",
-        "Show that logistic regression makes the log-odds linear, and interpret a coefficient as an odds ratio.",
-        "Derive the logistic gradient and Hessian, and prove the loss is convex.",
-        "Explain why separable data has no maximum-likelihood solution and what regularization does about it.",
-        "Implement the loss and the sigmoid in a numerically stable way.",
-        "Extend the model to $C$ classes with softmax and state the resulting gradient."
-      ],
       "prerequisites": [
         "linear-algebra-i-vectors-matrices-systems-transformations",
         "data-processing-features",
         "probability-foundations",
         "statistics-hypothesis-testing"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/1_Round_1/1.14-ML2-supervised-learning-foundations.md",
       "code": "ML2",
-      "number": "1.14"
+      "number": "1.14",
+      "prerequisiteTitles": [
+        "Vectors and Matrices",
+        "Feature Engineering",
+        "Probability and Bayes",
+        "Statistical Inference"
+      ]
     },
     {
       "id": "kernel-methods-svms",
@@ -368,28 +280,21 @@
       "section": "round1",
       "level": "Core",
       "time": "1 week",
-      "summary": "Understand margins, support vectors, hinge loss, duality, and the kernel trick.",
-      "outcomes": [
-        "Derive the hard-margin SVM from the geometric margin, and explain why maximizing the margin is minimizing $\\lVert w\\rVert$.",
-        "State the dual problem and identify the support vectors from the KKT conditions.",
-        "Explain the soft-margin formulation, say what $C$ trades off, and identify which points can be support vectors.",
-        "Show that the soft-margin SVM is $\\ell_2$-regularized hinge loss, and compare it with regularized logistic regression.",
-        "Explain why an SVM requires feature scaling when a decision tree does not.",
-        "State the kernel trick and explain why it needs the algorithm to touch the data only through inner products.",
-        "Exhibit the explicit feature map of the polynomial kernel and explain why the RBF kernel has no finite one.",
-        "Define a valid (positive semidefinite) kernel and verify Mercer's condition, including via the closure properties.",
-        "Explain what $\\gamma$ controls in the RBF kernel and how it interacts with $C$.",
-        "Say when a kernel method is the right choice and when its $O(n^2)$ cost rules it out."
-      ],
+      "summary": "Understand maximum-margin classifiers, hinge loss, support vectors, duality, and kernel SVMs.",
       "prerequisites": [
         "supervised-learning-foundations",
         "linear-algebra-i-vectors-matrices-systems-transformations",
         "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/1_Round_1/1.15-ML3-kernel-methods-svms.md",
       "code": "ML3",
-      "number": "1.15"
+      "number": "1.15",
+      "prerequisiteTitles": [
+        "Supervised Learning Basics",
+        "Vectors and Matrices",
+        "Eigenvalues and Spectral Theory"
+      ]
     },
     {
       "id": "tree-based-models-ensembles",
@@ -398,27 +303,20 @@
       "level": "Core",
       "time": "1 week",
       "summary": "Build decision trees, random forests, and boosting models while controlling overfit.",
-      "outcomes": [
-        "Compute entropy, Gini impurity, and information gain for a split by hand.",
-        "Prove that information gain is never negative, and say when it is zero.",
-        "Explain the high-cardinality trap in information gain and how gain ratio corrects it.",
-        "Explain why an unpruned tree has zero training error, and describe pre- and post-pruning.",
-        "Say why trees need no feature scaling and why impurity-based feature importances are biased.",
-        "Derive the variance of an average of $B$ correlated predictors and explain why decorrelation beats adding trees.",
-        "Explain what random forests do beyond bagging, and where out-of-bag error comes from.",
-        "Derive one round of gradient boosting as a functional gradient step, and specialize it to squared and log loss.",
-        "State the XGBoost second-order leaf value and gain formulas and say why they make split search fast.",
-        "Choose between a random forest and gradient boosting for a given problem and justify the choice."
-      ],
       "prerequisites": [
         "supervised-learning-foundations",
         "probability-foundations",
         "data-processing-features"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/1_Round_1/1.16-ML4-tree-based-models-ensembles.md",
       "code": "ML4",
-      "number": "1.16"
+      "number": "1.16",
+      "prerequisiteTitles": [
+        "Supervised Learning Basics",
+        "Probability and Bayes",
+        "Feature Engineering"
+      ]
     },
     {
       "id": "clustering",
@@ -427,18 +325,6 @@
       "level": "Core",
       "time": "2 weeks",
       "summary": "Compare k-means, hierarchical, spectral, and density clustering without labels.",
-      "outcomes": [
-        "State the k-means objective and prove that Lloyd's algorithm decreases it monotonically and terminates.",
-        "Explain why k-means finds only local optima, and how k-means++ bounds the damage.",
-        "Compute a silhouette score by hand and explain why the elbow method is unreliable.",
-        "Name the shape assumption k-means encodes and predict the data on which it fails.",
-        "Evaluate a clustering against known labels with a permutation-invariant index.",
-        "Describe agglomerative clustering and read a dendrogram, including what merge heights mean.",
-        "Compare single, complete, average, and Ward linkage and predict the shape of the clusters each produces.",
-        "Derive Ward's closed-form merge cost and explain the size prefactor.",
-        "Explain single-linkage chaining, both as a failure and as a feature.",
-        "State the time and memory cost, and say at what data size the method stops being practical."
-      ],
       "prerequisites": [
         "linear-algebra-i-vectors-matrices-systems-transformations",
         "data-processing-features",
@@ -446,10 +332,17 @@
         "probability-foundations",
         "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/1_Round_1/1.17-ML5-clustering.md",
       "code": "ML5",
-      "number": "1.17"
+      "number": "1.17",
+      "prerequisiteTitles": [
+        "Vectors and Matrices",
+        "Feature Engineering",
+        "Supervised Learning Basics",
+        "Probability and Bayes",
+        "Eigenvalues and Spectral Theory"
+      ]
     },
     {
       "id": "neural-networks-perceptrons-mlps-activations",
@@ -458,24 +351,20 @@
       "level": "Core",
       "time": "1 week",
       "summary": "Build perceptrons and multilayer networks with nonlinear activations and basic backpropagation.",
-      "outcomes": [
-        "Write the forward pass of an MLP in matrix form and state every shape.",
-        "Explain why nonlinearity is essential, by proving that stacked linear layers collapse.",
-        "Derive the four backpropagation equations from the chain rule.",
-        "Compare activation functions and diagnose vanishing gradients and dying ReLU.",
-        "Derive He and Xavier initialization from a variance-preservation argument.",
-        "Implement forward and backward passes in NumPy and verify them by gradient checking.",
-        "State the universal approximation theorem precisely and explain what it does *not* promise."
-      ],
       "prerequisites": [
         "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
         "probability-foundations",
         "supervised-learning-foundations"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/1_Round_1/1.18-DL1-neural-networks-perceptrons-mlps-activations.md",
       "code": "DL1",
-      "number": "1.18"
+      "number": "1.18",
+      "prerequisiteTitles": [
+        "Eigenvalues and Spectral Theory",
+        "Probability and Bayes",
+        "Supervised Learning Basics"
+      ]
     },
     {
       "id": "neural-network-regularization-dropout-batchnorm",
@@ -484,47 +373,28 @@
       "level": "Core",
       "time": "1-2 weeks",
       "summary": "Control overfitting with dropout, batch normalization, weight decay, and validation curves.",
-      "outcomes": [
-        "Prove that $\\ell_2$ regularization shrinks parameters geometrically, and distinguish it from decoupled weight decay.",
-        "Explain why $\\ell_1$ produces sparse solutions and $\\ell_2$ does not.",
-        "Derive the inverted-dropout scaling and state what dropout does at test time.",
-        "Use early stopping correctly, and explain in what sense it is a regularizer.",
-        "Read a train/validation curve, identify overfitting, and rank the available fixes.",
-        "Write the batch-norm forward pass and explain the train/eval asymmetry.",
-        "Derive the batch-norm backward pass, including why two correction terms appear.",
-        "Choose between batch, layer, group, and RMS normalization for a given architecture and justify it from how each computes its statistics.",
-        "Explain gradient clipping and why the norm must be global rather than per-tensor.",
-        "Read a training curve for instability and name the cause."
-      ],
       "prerequisites": [
         "supervised-learning-foundations",
         "neural-networks-perceptrons-mlps-activations",
         "statistics-hypothesis-testing"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/1_Round_1/1.19-DL2-neural-network-regularization-dropout-batchnorm.md",
       "code": "DL2",
-      "number": "1.19"
+      "number": "1.19",
+      "prerequisiteTitles": [
+        "Supervised Learning Basics",
+        "MLPs and Activations",
+        "Statistical Inference"
+      ]
     },
     {
       "id": "model-training",
       "title": "Training and Generalization",
       "section": "round1",
       "level": "Core",
-      "time": "1-2 weeks",
+      "time": "2 weeks",
       "summary": "Reason about train/test splits, cross-validation, overfitting, underfitting, bias, and variance.",
-      "outcomes": [
-        "Derive the bias–variance decomposition of expected squared prediction error, including why the cross terms vanish.",
-        "Diagnose whether a model is bias-limited or variance-limited from its training and validation curves.",
-        "Design a $K$-fold cross-validation scheme and explain why LOOCV is not automatically the best choice.",
-        "Explain why every preprocessing step must be fitted inside the cross-validation loop rather than before it.",
-        "Use nested cross-validation when you both tune hyperparameters and report a performance estimate.",
-        "Explain why the learning rate should not be constant, in terms of early progress versus final settling.",
-        "Write down step decay, cosine annealing, and one-cycle, and say when each is appropriate.",
-        "Give the two reasons warmup is necessary and predict when it can be skipped.",
-        "Run an LR range test and read a usable learning rate off the loss curve.",
-        "State the linear scaling rule, explain the argument behind it, and say where it breaks down."
-      ],
       "prerequisites": [
         "supervised-learning-foundations",
         "probability-foundations",
@@ -532,10 +402,17 @@
         "data-processing-features",
         "neural-networks-perceptrons-mlps-activations"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/1_Round_1/1.20-DL3-model-training.md",
       "code": "DL3",
-      "number": "1.20"
+      "number": "1.20",
+      "prerequisiteTitles": [
+        "Supervised Learning Basics",
+        "Probability and Bayes",
+        "Statistical Inference",
+        "Feature Engineering",
+        "MLPs and Activations"
+      ]
     },
     {
       "id": "optimization-adam-sgd",
@@ -544,22 +421,20 @@
       "level": "Core",
       "time": "1 week",
       "summary": "Derive and use SGD, momentum, RMSProp, Adam, learning rates, and update rules.",
-      "outcomes": [
-        "Derive the SGD, momentum, AdaGrad, RMSProp, and Adam update rules and say what each term fixes.",
-        "Explain Adam's bias correction and prove why it is needed.",
-        "Compare batch sizes in terms of gradient noise and explain why the returns diminish.",
-        "Explain why dividing by $\\sqrt{\\hat v}$ makes the step size independent of a gradient's scale, and what $\\varepsilon$ protects against.",
-        "Distinguish $\\ell_2$ regularization from decoupled weight decay and say when they differ."
-      ],
       "prerequisites": [
         "neural-networks-perceptrons-mlps-activations",
         "probability-foundations",
         "model-training"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/1_Round_1/1.21-DL4-optimization-adam-sgd.md",
       "code": "DL4",
-      "number": "1.21"
+      "number": "1.21",
+      "prerequisiteTitles": [
+        "MLPs and Activations",
+        "Probability and Bayes",
+        "Training and Generalization"
+      ]
     },
     {
       "id": "convolutional-neural-networks",
@@ -568,25 +443,22 @@
       "level": "Core",
       "time": "1 week",
       "summary": "Understand convolution, padding, stride, pooling, feature maps, and transfer learning.",
-      "outcomes": [
-        "Compute a filter response and explain what pattern it detects.",
-        "Calculate output sizes, parameter counts, and arithmetic cost for a convolution.",
-        "Explain how weight sharing changes the response when an image moves.",
-        "Trace the receptive field through convolutions and pooling layers.",
-        "Derive convolution gradients by following each input's contributions.",
-        "Explain how a residual connection changes a block and its derivative.",
-        "Choose augmentations and preprocessing for an image task."
-      ],
       "prerequisites": [
         "neural-networks-perceptrons-mlps-activations",
         "optimization-adam-sgd",
         "programming-essentials",
         "pytorch-essentials"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/1_Round_1/1.22-CV1-convolutional-neural-networks.md",
       "code": "CV1",
-      "number": "1.22"
+      "number": "1.22",
+      "prerequisiteTitles": [
+        "MLPs and Activations",
+        "Optimization",
+        "NumPy Programming",
+        "PyTorch Fundamentals"
+      ]
     },
     {
       "id": "backpropagation-mechanics",
@@ -595,18 +467,6 @@
       "level": "Core",
       "time": "1 week",
       "summary": "Derive backpropagation through computational graphs, vector functions, and matrix expressions.",
-      "outcomes": [
-        "Derive $\\nabla_w \\lVert y - Xw\\rVert^2$ and $\\nabla_w \\,\\text{(logistic NLL)}$ from first principles.",
-        "Derive the four backpropagation equations for an MLP and explain where each transpose comes from.",
-        "Verify any gradient numerically with central differences and know the right step size to use.",
-        "Apply the core identities $\\nabla_x(a^\\top x)$, $\\nabla_x(x^\\top A x)$, and $\\nabla_A \\operatorname{tr}(A^\\top B)$ without re-deriving them.",
-        "Use shape checking to place every transpose correctly and to catch a wrong gradient before running it.",
-        "Write the forward pass of an MLP in matrix form and state every shape.",
-        "Explain why nonlinearity is essential, by proving that stacked linear layers collapse.",
-        "Derive the four backpropagation equations from the chain rule.",
-        "Compare activation functions and diagnose vanishing gradients and dying ReLU.",
-        "Derive He and Xavier initialization from a variance-preservation argument."
-      ],
       "prerequisites": [
         "calculus-gradients",
         "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
@@ -615,10 +475,18 @@
         "supervised-learning-foundations",
         "optimization-adam-sgd"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/2_Round_2/2.1-MA4-backpropagation-mechanics.md",
       "code": "MA4",
-      "number": "2.1"
+      "number": "2.1",
+      "prerequisiteTitles": [
+        "Calculus and Gradients",
+        "Eigenvalues and Spectral Theory",
+        "Vectors and Matrices",
+        "Probability and Bayes",
+        "Supervised Learning Basics",
+        "Optimization"
+      ]
     },
     {
       "id": "advanced-linear-algebra-projections-svd-low-rank",
@@ -627,54 +495,38 @@
       "level": "Core",
       "time": "1-2 weeks",
       "summary": "Use projections, orthogonality, singular values, SVD, PCA links, and low-rank approximation.",
-      "outcomes": [
-        "State the SVD, prove it exists, and relate it to the eigendecompositions of $A^\\top A$ and $AA^\\top$.",
-        "Compute and interpret the four fundamental subspaces from an SVD.",
-        "Prove the Eckart–Young theorem: truncated SVD is the optimal low-rank approximation.",
-        "Define the Moore–Penrose pseudoinverse and use it to solve least squares in the rank-deficient case.",
-        "Explain how randomized SVD reaches a rank-$k$ approximation in $O(mnk)$.",
-        "Compute matrix norms (Frobenius, spectral, nuclear) and relate them to singular values.",
-        "Define the condition number and prove the error-amplification bound for a linear solve.",
-        "Explain why forming $A^\\top A$ squares the conditioning, and what that costs in digits.",
-        "Explain the QR decomposition and use it to solve least squares stably.",
-        "Choose between normal equations, QR, and SVD for a given least-squares problem."
-      ],
       "prerequisites": [
         "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
         "supervised-learning-foundations"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/2_Round_2/2.2-MA5-advanced-linear-algebra-projections-svd-low-rank.md",
       "code": "MA5",
-      "number": "2.2"
+      "number": "2.2",
+      "prerequisiteTitles": [
+        "Eigenvalues and Spectral Theory",
+        "Supervised Learning Basics"
+      ]
     },
     {
       "id": "model-evaluation",
       "title": "Model Evaluation",
       "section": "round2",
       "level": "Core",
-      "time": "1-2 weeks",
-      "summary": "Evaluate classifiers with precision, recall, F1, ROC-AUC, PR curves, and calibration.",
-      "outcomes": [
-        "Compute every rate derived from a confusion matrix and say which denominator each uses.",
-        "Explain why accuracy fails under imbalance, and what balanced accuracy and MCC fix.",
-        "Explain why $F_\\beta$ uses a harmonic-style mean, and choose $\\beta$ from a cost ratio.",
-        "Prove that AUC is the probability a random positive outranks a random negative, and compute it from ranks.",
-        "Choose between ROC and precision–recall curves for a given class balance, and justify it with the denominators.",
-        "Define calibration, draw a reliability diagram, and compute expected calibration error.",
-        "Explain which model families are over-confident and why, and fix them with temperature or isotonic scaling.",
-        "Derive the cost-optimal threshold $p^\\ast = C_{FP}/(C_{FP}+C_{FN})$ and say what it requires of the model.",
-        "Choose between MSE, MAE, MAPE, and $R^2$, and state which statistic each targets.",
-        "Design an evaluation protocol: the right split unit, the right number of test-set uses, and the right uncertainty estimate."
-      ],
+      "time": "1 week",
+      "summary": "Evaluate models with honest splits, confusion-matrix metrics, threshold tradeoffs, curves, and calibration.",
       "prerequisites": [
         "supervised-learning-foundations",
         "statistics-hypothesis-testing"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/2_Round_2/2.3-ML6-model-evaluation.md",
       "code": "ML6",
-      "number": "2.3"
+      "number": "2.3",
+      "prerequisiteTitles": [
+        "Supervised Learning Basics",
+        "Statistical Inference"
+      ]
     },
     {
       "id": "dimensionality-reduction",
@@ -683,18 +535,6 @@
       "level": "Core",
       "time": "2 weeks",
       "summary": "Reduce dimension with PCA, kernel PCA, embeddings, manifolds, and reconstruction error.",
-      "outcomes": [
-        "Derive PCA as variance maximization and prove the solution is the top eigenvector of the covariance.",
-        "Derive PCA equivalently as reconstruction-error minimization, and show the two agree.",
-        "Compute PCA via the SVD of the centred data matrix and explain why that is numerically preferred.",
-        "Explain why centring is mandatory and scaling is a modelling choice.",
-        "Read an explained-variance curve and choose the number of components to keep, with a stated criterion.",
-        "Derive kernel PCA and state why the kernel matrix must be double-centred.",
-        "Compute the kernel-PCA projections from the eigendecomposition of the centred Gram matrix.",
-        "Explain why there are no interpretable loadings and why projecting a new point costs $O(n)$ kernel evaluations.",
-        "State the pre-image problem and why it has no exact solution.",
-        "Say when kernel PCA is the right tool and what to use when $n$ is large."
-      ],
       "prerequisites": [
         "kernel-methods-svms",
         "advanced-linear-algebra-projections-svd-low-rank",
@@ -703,10 +543,18 @@
         "probability-foundations",
         "clustering"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/2_Round_2/2.4-ML7-dimensionality-reduction.md",
       "code": "ML7",
-      "number": "2.4"
+      "number": "2.4",
+      "prerequisiteTitles": [
+        "SVMs and Kernels",
+        "Advanced Linear Algebra",
+        "Eigenvalues and Spectral Theory",
+        "Vectors and Matrices",
+        "Probability and Bayes",
+        "Clustering Methods"
+      ]
     },
     {
       "id": "advanced-optimization",
@@ -715,18 +563,6 @@
       "level": "Core",
       "time": "2 weeks",
       "summary": "Study convexity, conditioning, momentum, AdamW, schedules, weight decay, and convergence rates.",
-      "outcomes": [
-        "Define convexity three equivalent ways and check it for a given function.",
-        "State $L$-smoothness and $\\mu$-strong convexity, and derive the descent lemma from the first.",
-        "Prove that gradient descent converges at rate $O(1/T)$ for convex $L$-smooth functions and linearly for strongly convex ones.",
-        "Derive the optimal step size $\\eta = 1/L$ and the stability threshold $\\eta < 2/L$.",
-        "Explain why the condition number $\\kappa = L/\\mu$ controls the rate, and how momentum improves it to $\\sqrt\\kappa$ but no further.",
-        "Derive Newton's method and explain its affine invariance and its cost.",
-        "State the KKT conditions and connect complementary slackness to support vectors.",
-        "Analyze SGD's noise and derive the noise floor at a constant step size.",
-        "State the Robbins–Monro conditions and say which schedules satisfy them.",
-        "Explain why saddle points, not local minima, dominate high-dimensional non-convex landscapes."
-      ],
       "prerequisites": [
         "optimization-adam-sgd",
         "backpropagation-mechanics",
@@ -739,10 +575,22 @@
         "data-processing-features",
         "model-training"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/2_Round_2/2.5-DL5-advanced-optimization.md",
       "code": "DL5",
-      "number": "2.5"
+      "number": "2.5",
+      "prerequisiteTitles": [
+        "Optimization",
+        "Matrix Backpropagation",
+        "Advanced Linear Algebra",
+        "Statistical Inference",
+        "MLPs and Activations",
+        "Probability and Bayes",
+        "Supervised Learning Basics",
+        "SVMs and Kernels",
+        "Feature Engineering",
+        "Training and Generalization"
+      ]
     },
     {
       "id": "computer-vision-classification-augmentation",
@@ -751,28 +599,22 @@
       "level": "Core",
       "time": "1-2 weeks",
       "summary": "Train image classifiers with augmentation, normalization, transfer learning, and error analysis.",
-      "outcomes": [
-        "Compute output spatial size, parameter count, and FLOPs for any conv layer.",
-        "Explain weight sharing and locality as inductive biases, and quantify the parameter saving over a dense layer.",
-        "Derive the receptive-field recurrence and compute it for a given stack.",
-        "Prove translation equivariance of convolution, and explain why pooling gives approximate invariance.",
-        "Derive the backward pass of a convolution and recognize it as another convolution.",
-        "Explain the residual connection's effect on gradient flow, with the derivative.",
-        "Design an augmentation pipeline that respects the task's invariances.",
-        "Describe MAE and explain each of its three design choices.",
-        "Explain why images need a 75% mask ratio where text needs 15%.",
-        "Describe DINO's self-distillation and its two anti-collapse mechanisms."
-      ],
       "prerequisites": [
         "neural-networks-perceptrons-mlps-activations",
         "optimization-adam-sgd",
         "programming-essentials",
         "pytorch-essentials"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/2_Round_2/2.6-CV2-computer-vision-classification-augmentation.md",
       "code": "CV2",
-      "number": "2.6"
+      "number": "2.6",
+      "prerequisiteTitles": [
+        "MLPs and Activations",
+        "Optimization",
+        "NumPy Programming",
+        "PyTorch Fundamentals"
+      ]
     },
     {
       "id": "semantic-segmentation-unet-masks",
@@ -781,20 +623,16 @@
       "level": "Core",
       "time": "1 week",
       "summary": "Label pixels with U-Net-style models, masks, upsampling, Dice/IoU losses, and class imbalance.",
-      "outcomes": [
-        "Explain the U-Net's skip connections and why segmentation needs them.",
-        "Explain transposed convolution and its checkerboard artefact, and give two fixes.",
-        "Compare Dice loss and cross-entropy, and say when each is right.",
-        "Compute the Dice coefficient and relate it algebraically to IoU.",
-        "Distinguish semantic, instance, and panoptic segmentation and name the metric for each."
-      ],
       "prerequisites": [
         "convolutional-neural-networks"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/2_Round_2/2.7-CV3-semantic-segmentation-unet-masks.md",
       "code": "CV3",
-      "number": "2.7"
+      "number": "2.7",
+      "prerequisiteTitles": [
+        "CNN Fundamentals"
+      ]
     },
     {
       "id": "modern-vision-architectures-resnet-efficientnet-transfer",
@@ -803,18 +641,6 @@
       "level": "Core",
       "time": "1-2 weeks",
       "summary": "Understand residual blocks, EfficientNet scaling, pretrained backbones, and fine-tuning.",
-      "outcomes": [
-        "Derive window attention's cost and compute the saving against global attention.",
-        "Explain why windows must be shifted, and how cyclic shifting keeps the computation regular.",
-        "Explain patch merging and why detection and segmentation need multi-scale features.",
-        "State what ConvNeXt changed and what its result means for architecture comparisons.",
-        "Derive EfficientNet's compound-scaling constraint and explain why balance matters.",
-        "Explain why early layers transfer and late layers do not.",
-        "Choose between linear probing, partial fine-tuning, full fine-tuning, and adapters for a given data budget.",
-        "Explain discriminative learning rates and catastrophic forgetting, and name mitigations for each.",
-        "Compute LoRA's parameter saving and state the assumption it rests on.",
-        "Say when transfer fails and what to do instead."
-      ],
       "prerequisites": [
         "convolutional-neural-networks",
         "semantic-segmentation-unet-masks",
@@ -822,10 +648,17 @@
         "model-training",
         "supervised-learning-foundations"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/2_Round_2/2.8-CV4-modern-vision-architectures-resnet-efficientnet-transfer.md",
       "code": "CV4",
-      "number": "2.8"
+      "number": "2.8",
+      "prerequisiteTitles": [
+        "CNN Fundamentals",
+        "U-Net Segmentation",
+        "Regularization and BatchNorm",
+        "Training and Generalization",
+        "Supervised Learning Basics"
+      ]
     },
     {
       "id": "transformer-fundamentals",
@@ -834,18 +667,6 @@
       "level": "Core",
       "time": "1-2 weeks",
       "summary": "Derive QKV attention, scaling, masking, multi-head attention, and positional information.",
-      "outcomes": [
-        "Write the attention formula and state every shape in it.",
-        "Explain the query/key/value decomposition and why three projections are used rather than one.",
-        "Derive the $\\sqrt{d_k}$ scaling from a variance argument, and explain what breaks without it.",
-        "Explain why multiple heads help, and account for the parameter count being unchanged.",
-        "Implement a causal mask correctly and explain why $-\\infty$ is used rather than zeroing.",
-        "Explain why positional information must be injected, and compare sinusoidal, learned, and rotary encodings.",
-        "Assemble a transformer block and justify pre-norm over post-norm from gradient flow.",
-        "Say what attention and the feed-forward layer each contribute, and what fails if you remove either.",
-        "Explain why LayerNorm rather than BatchNorm, and what RMSNorm drops.",
-        "Compute the FLOPs and memory of a block and identify where the quadratic term takes over."
-      ],
       "prerequisites": [
         "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
         "backpropagation-mechanics",
@@ -854,10 +675,18 @@
         "neural-network-regularization-dropout-batchnorm",
         "convolutional-neural-networks"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/2_Round_2/2.9-TF1-transformer-fundamentals.md",
       "code": "TF1",
-      "number": "2.9"
+      "number": "2.9",
+      "prerequisiteTitles": [
+        "Eigenvalues and Spectral Theory",
+        "Matrix Backpropagation",
+        "Probability and Bayes",
+        "MLPs and Activations",
+        "Regularization and BatchNorm",
+        "CNN Fundamentals"
+      ]
     },
     {
       "id": "transformer-architectures-bert-mlm",
@@ -866,27 +695,20 @@
       "level": "Core",
       "time": "1-2 weeks",
       "summary": "Understand encoder-only transformers, masked language modeling, pretraining, and fine-tuning.",
-      "outcomes": [
-        "Compare encoder-only, decoder-only, and encoder–decoder models and explain why decoder-only won.",
-        "Give the gradient argument for pre-norm and explain why post-norm needs warmup.",
-        "Explain what RMSNorm drops and why it costs nothing.",
-        "Derive the $2/3$ rule for gated feed-forward widths.",
-        "Count a transformer's parameters and derive the $6ND$ training-FLOP rule.",
-        "Compare causal LM, masked LM, span corruption, and prefix LM by architecture, context, and capability.",
-        "Explain BERT's 80/10/10 masking split, giving the reason for each fraction.",
-        "Compute the signal density of each objective and explain the compute consequence.",
-        "Explain span corruption and how the text-to-text framing unifies tasks.",
-        "Choose an objective for a stated purpose and justify it."
-      ],
       "prerequisites": [
         "transformer-fundamentals",
         "neural-network-regularization-dropout-batchnorm",
         "convolutional-neural-networks"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/2_Round_2/2.10-TF2-transformer-architectures-bert-mlm.md",
       "code": "TF2",
-      "number": "2.10"
+      "number": "2.10",
+      "prerequisiteTitles": [
+        "Self-Attention Fundamentals",
+        "Regularization and BatchNorm",
+        "CNN Fundamentals"
+      ]
     },
     {
       "id": "transformer-architectures-gpt-autoregressive",
@@ -895,18 +717,6 @@
       "level": "Core",
       "time": "1-2 weeks",
       "summary": "Understand decoder-only transformers, causal masks, next-token prediction, sampling, and perplexity.",
-      "outcomes": [
-        "Define a language model, derive perplexity, and relate it to cross-entropy.",
-        "Explain why $n$-gram models need smoothing and derive add-$k$, backoff, and Kneser–Ney's insight.",
-        "Compare greedy, beam, top-$k$, top-$p$, and temperature decoding, and say when each is right.",
-        "Explain the beam-search curse and why the most probable text is not the best text.",
-        "Compute BLEU and ROUGE by hand and state what each fails to measure.",
-        "Compare encoder-only, decoder-only, and encoder–decoder models and explain why decoder-only won.",
-        "Give the gradient argument for pre-norm and explain why post-norm needs warmup.",
-        "Explain what RMSNorm drops and why it costs nothing.",
-        "Derive the $2/3$ rule for gated feed-forward widths.",
-        "Count a transformer's parameters and derive the $6ND$ training-FLOP rule."
-      ],
       "prerequisites": [
         "transformer-fundamentals",
         "probability-foundations",
@@ -914,10 +724,17 @@
         "neural-network-regularization-dropout-batchnorm",
         "convolutional-neural-networks"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/2_Round_2/2.11-TF3-transformer-architectures-gpt-autoregressive.md",
       "code": "TF3",
-      "number": "2.11"
+      "number": "2.11",
+      "prerequisiteTitles": [
+        "Self-Attention Fundamentals",
+        "Probability and Bayes",
+        "BERT and Masked LM",
+        "Regularization and BatchNorm",
+        "CNN Fundamentals"
+      ]
     },
     {
       "id": "transformer-architectures-t5-encoder-decoder",
@@ -926,18 +743,6 @@
       "level": "Core",
       "time": "1-2 weeks",
       "summary": "Map input sequences to output sequences with encoder-decoder attention and text-to-text training.",
-      "outcomes": [
-        "Describe the encoder–decoder architecture and identify its fixed-vector bottleneck.",
-        "Write Bahdanau attention and compute a context vector by hand.",
-        "Compare additive and dot-product scoring and say why transformers use the latter.",
-        "Explain teacher forcing and exposure bias.",
-        "Read an attention alignment plot, and state what it does and does not show.",
-        "Compare encoder-only, decoder-only, and encoder–decoder models and explain why decoder-only won.",
-        "Give the gradient argument for pre-norm and explain why post-norm needs warmup.",
-        "Explain what RMSNorm drops and why it costs nothing.",
-        "Derive the $2/3$ rule for gated feed-forward widths.",
-        "Count a transformer's parameters and derive the $6ND$ training-FLOP rule."
-      ],
       "prerequisites": [
         "transformer-fundamentals",
         "transformer-architectures-gpt-autoregressive",
@@ -945,10 +750,17 @@
         "neural-network-regularization-dropout-batchnorm",
         "convolutional-neural-networks"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/2_Round_2/2.12-TF4-transformer-architectures-t5-encoder-decoder.md",
       "code": "TF4",
-      "number": "2.12"
+      "number": "2.12",
+      "prerequisiteTitles": [
+        "Self-Attention Fundamentals",
+        "GPT and Causal LM",
+        "BERT and Masked LM",
+        "Regularization and BatchNorm",
+        "CNN Fundamentals"
+      ]
     },
     {
       "id": "contrastive-learning",
@@ -957,18 +769,6 @@
       "level": "Core",
       "time": "2 weeks",
       "summary": "Learn embeddings with positive/negative pairs, InfoNCE, temperature, SimCLR, MoCo, and CLIP.",
-      "outcomes": [
-        "Write the InfoNCE objective and recognize it as cross-entropy over $K+1$ classes.",
-        "State the mutual-information bound, and explain why the argument for more negatives is weaker than it appears.",
-        "Explain what temperature controls, and derive why small $\\tau$ performs automatic hard-negative mining.",
-        "Compare SimCLR and MoCo, and explain why MoCo's momentum encoder is the load-bearing part.",
-        "Explain why crop-plus-colour-jitter is the critical augmentation pair, and how CLIP extends the objective across modalities.",
-        "State why an agreement-only objective collapses, and identify the collapse solution.",
-        "Describe BYOL and SimSiam and identify which components are load-bearing.",
-        "Explain Barlow Twins' and VICReg's explicit anti-collapse terms.",
-        "Describe SwAV's equipartition constraint and what Sinkhorn normalization enforces.",
-        "Diagnose collapse from embedding statistics rather than from the loss."
-      ],
       "prerequisites": [
         "supervised-learning-foundations",
         "convolutional-neural-networks",
@@ -977,38 +777,42 @@
         "modern-vision-architectures-resnet-efficientnet-transfer",
         "transformer-architectures-bert-mlm"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/2_Round_2/2.14-RP2-contrastive-learning.md",
       "code": "RP2",
-      "number": "2.14"
+      "number": "2.14",
+      "prerequisiteTitles": [
+        "Supervised Learning Basics",
+        "CNN Fundamentals",
+        "Clustering Methods",
+        "Regularization and BatchNorm",
+        "ResNets and Transfer Learning",
+        "BERT and Masked LM"
+      ]
     },
     {
       "id": "information-theory-core",
       "title": "Information Theory",
       "section": "camp",
       "level": "Advanced",
-      "time": "1 week",
+      "time": "1-2 weeks",
       "summary": "Connect entropy, cross-entropy, KL divergence, JS divergence, and likelihood objectives.",
-      "outcomes": [
-        "Define entropy, prove it is maximized by the uniform distribution, and compute it by hand.",
-        "Define cross-entropy and KL divergence, prove KL $\\ge0$ by Gibbs' inequality, and explain why KL is not a metric.",
-        "Explain why cross-entropy is the natural classification loss, in terms of coding length.",
-        "Derive the forward/reverse KL asymmetry and predict mode-covering versus mode-seeking behaviour.",
-        "Define mutual information three equivalent ways and compute it from a joint table.",
-        "State the data-processing inequality and use it to bound what a layer can preserve.",
-        "Relate the source-coding theorem to compression and to model evaluation in bits per byte.",
-        "Explain the information bottleneck view of representation learning."
-      ],
       "prerequisites": [
         "probability-foundations",
         "backpropagation-mechanics",
         "supervised-learning-foundations",
         "contrastive-learning"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/3_Camp/3.1-PS4-information-theory-core.md",
       "code": "PS4",
-      "number": "3.1"
+      "number": "3.1",
+      "prerequisiteTitles": [
+        "Probability and Bayes",
+        "Matrix Backpropagation",
+        "Supervised Learning Basics",
+        "Contrastive Learning"
+      ]
     },
     {
       "id": "object-detection-fpn-yolo",
@@ -1017,23 +821,20 @@
       "level": "Advanced",
       "time": "1 week",
       "summary": "Detect objects with bounding boxes, IoU, NMS, anchors, FPNs, YOLO, and mAP.",
-      "outcomes": [
-        "Distinguish classification, localization, detection, and semantic/instance/panoptic segmentation by their output types.",
-        "Compute IoU by hand and implement non-maximum suppression.",
-        "Explain anchor boxes, the box parameterization, and why offsets are regressed rather than coordinates.",
-        "Compute average precision from a ranked detection list and explain the interpolation convention.",
-        "Derive focal loss and explain the class-imbalance problem it solves.",
-        "Explain what changes when the IoU threshold moves, and why COCO averages over a range of them."
-      ],
       "prerequisites": [
         "convolutional-neural-networks",
         "model-evaluation",
         "neural-network-regularization-dropout-batchnorm"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/3_Camp/3.2-CV5-object-detection-fpn-yolo.md",
       "code": "CV5",
-      "number": "3.2"
+      "number": "3.2",
+      "prerequisiteTitles": [
+        "CNN Fundamentals",
+        "Model Evaluation",
+        "Regularization and BatchNorm"
+      ]
     },
     {
       "id": "vision-transformers-vit-attention",
@@ -1042,22 +843,20 @@
       "level": "Advanced",
       "time": "1 week",
       "summary": "Apply transformers to image patches and compare ViTs with convolutional inductive bias.",
-      "outcomes": [
-        "Describe the ViT pipeline and compute the sequence length and patch-embedding size for a given resolution.",
-        "State the two inductive biases a CNN has and a ViT does not.",
-        "Explain the data-scale crossover and cite the evidence for it.",
-        "Read an attention-distance plot and say what it shows about learned locality.",
-        "Compute ViT's cost and explain why it is quartic in resolution."
-      ],
       "prerequisites": [
         "modern-vision-architectures-resnet-efficientnet-transfer",
         "transformer-fundamentals",
         "convolutional-neural-networks"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/3_Camp/3.3-CV6-vision-transformers-vit-attention.md",
       "code": "CV6",
-      "number": "3.3"
+      "number": "3.3",
+      "prerequisiteTitles": [
+        "ResNets and Transfer Learning",
+        "Self-Attention Fundamentals",
+        "CNN Fundamentals"
+      ]
     },
     {
       "id": "natural-language-processing-tokenization-embeddings",
@@ -1066,18 +865,6 @@
       "level": "Advanced",
       "time": "1 week",
       "summary": "Represent text with tokenization, TF-IDF, Word2Vec, GloVe, and embedding geometry.",
-      "outcomes": [
-        "Compare word, character, and subword tokenization by vocabulary size and out-of-vocabulary behaviour.",
-        "Derive the BPE merge algorithm and run it by hand on a small corpus.",
-        "Distinguish BPE, WordPiece, SentencePiece, and byte-level BPE by their merge criterion and input assumptions.",
-        "Explain why tokenization makes non-English text more expensive and arithmetic harder.",
-        "Diagnose model failures that trace to the tokenizer rather than to the model.",
-        "State the distributional hypothesis and write the skip-gram objective.",
-        "Explain negative sampling, compute its speedup, and say why the noise distribution is raised to the power $3/4$.",
-        "Explain why skip-gram implicitly factorizes a shifted PMI matrix, and use that to derive linear analogy structure.",
-        "Compare word2vec, GloVe, and fastText, and say what each adds.",
-        "State the limits of one-vector-per-type embeddings and what replaced them."
-      ],
       "prerequisites": [
         "probability-foundations",
         "transformer-fundamentals",
@@ -1086,10 +873,18 @@
         "information-theory-core",
         "transformer-architectures-bert-mlm"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/3_Camp/3.4-NL1-natural-language-processing-tokenization-embeddings.md",
       "code": "NL1",
-      "number": "3.4"
+      "number": "3.4",
+      "prerequisiteTitles": [
+        "Probability and Bayes",
+        "Self-Attention Fundamentals",
+        "Supervised Learning Basics",
+        "Vectors and Matrices",
+        "Information Theory",
+        "BERT and Masked LM"
+      ]
     },
     {
       "id": "sequence-models-transfer-learning",
@@ -1098,18 +893,6 @@
       "level": "Advanced",
       "time": "2 weeks",
       "summary": "Study RNNs, LSTMs, GRUs, vanishing gradients, pretraining, and fine-tuning.",
-      "outcomes": [
-        "Write the RNN recurrence and explain what weight sharing across time buys.",
-        "Derive backpropagation through time and the product form of $\\partial h_t/\\partial h_k$.",
-        "Prove the vanishing/exploding gradient result and compute the decay for a given spectral radius.",
-        "Explain why exploding gradients are fixable and vanishing ones are not.",
-        "Describe truncated BPTT, bidirectional, and stacked variants and their costs.",
-        "Write the LSTM equations and say what each of the three gates controls.",
-        "Derive $\\partial c_t/\\partial c_{t-1} = f_t$ and explain what the result tells you about memory.",
-        "Explain why the forget-gate bias is initialized to 1 and what happens at 0.",
-        "Write the GRU equations and state the expressiveness difference from the LSTM.",
-        "Count the parameters of an RNN, GRU, and LSTM at the same width."
-      ],
       "prerequisites": [
         "transformer-fundamentals",
         "neural-networks-perceptrons-mlps-activations",
@@ -1122,10 +905,22 @@
         "modern-vision-architectures-resnet-efficientnet-transfer",
         "contrastive-learning"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/3_Camp/3.5-NL2-sequence-models-transfer-learning.md",
       "code": "NL2",
-      "number": "3.5"
+      "number": "3.5",
+      "prerequisiteTitles": [
+        "Self-Attention Fundamentals",
+        "MLPs and Activations",
+        "Regularization and BatchNorm",
+        "Eigenvalues and Spectral Theory",
+        "CNN Fundamentals",
+        "Supervised Learning Basics",
+        "GPT and Causal LM",
+        "BERT and Masked LM",
+        "ResNets and Transfer Learning",
+        "Contrastive Learning"
+      ]
     },
     {
       "id": "rag-retrieval-embeddings",
@@ -1134,28 +929,22 @@
       "level": "Advanced",
       "time": "1 week",
       "summary": "Build retrieval-augmented systems with embeddings, vector search, chunking, and evidence grounding.",
-      "outcomes": [
-        "Explain why retrieval augmentation helps with knowledge, freshness, citations, and context length.",
-        "Build an embedding pipeline: chunk, embed, index, retrieve, rerank, and generate.",
-        "Compare sparse retrieval, dense retrieval, hybrid retrieval, and reranking.",
-        "Choose chunk sizes and overlaps based on document structure and answer granularity.",
-        "Compute cosine similarity, maximum inner product search, recall@k, MRR, and nDCG.",
-        "Explain approximate nearest-neighbor indexes such as HNSW and IVF at a high level.",
-        "Distinguish retriever failures, reader/generator failures, and grounding failures.",
-        "Design evaluation sets for retrieval quality and answer faithfulness.",
-        "Explain the limits of RAG: bad corpora, missing evidence, stale indexes, and prompt injection.",
-        "Decide when fine-tuning, longer context, or better retrieval is the right next step."
-      ],
       "prerequisites": [
         "transformer-fundamentals",
         "natural-language-processing-tokenization-embeddings",
         "contrastive-learning",
         "transformer-architectures-gpt-autoregressive"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/3_Camp/3.6-TF5-rag-retrieval-embeddings.md",
       "code": "TF5",
-      "number": "3.6"
+      "number": "3.6",
+      "prerequisiteTitles": [
+        "Self-Attention Fundamentals",
+        "Tokenization and Embeddings",
+        "Contrastive Learning",
+        "GPT and Causal LM"
+      ]
     },
     {
       "id": "relative-position-rope-positional-methods",
@@ -1164,21 +953,18 @@
       "level": "Advanced",
       "time": "1 week",
       "summary": "Encode order with absolute, relative, sinusoidal, rotary/RoPE, and extrapolated position methods.",
-      "outcomes": [
-        "Derive RoPE's relative-position property from $R_a^\\top R_b = R_{b-a}$.",
-        "Explain why a model trained at 4k fails at 8k, in terms of the position encoding.",
-        "Compare relative position bias, ALiBi, and RoPE by extrapolation behaviour and cost.",
-        "Derive position interpolation and NTK-aware scaling, and say what each preserves.",
-        "Diagnose a long-context failure and choose the right extension method."
-      ],
       "prerequisites": [
         "transformer-fundamentals",
         "linear-algebra-i-vectors-matrices-systems-transformations"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/3_Camp/3.7-TF6-relative-position-rope-positional-methods.md",
       "code": "TF6",
-      "number": "3.7"
+      "number": "3.7",
+      "prerequisiteTitles": [
+        "Self-Attention Fundamentals",
+        "Vectors and Matrices"
+      ]
     },
     {
       "id": "cross-attention-multimodal-attention",
@@ -1187,18 +973,6 @@
       "level": "Advanced",
       "time": "2 weeks",
       "summary": "Connect two streams with cross-attention for encoder-decoder and multimodal models.",
-      "outcomes": [
-        "Write the attention formula and state every shape in it.",
-        "Explain the query/key/value decomposition and why three projections are used rather than one.",
-        "Derive the $\\sqrt{d_k}$ scaling from a variance argument, and explain what breaks without it.",
-        "Explain why multiple heads help, and account for the parameter count being unchanged.",
-        "Implement a causal mask correctly and explain why $-\\infty$ is used rather than zeroing.",
-        "Distinguish alignment, fusion, and translation, and say which architecture each needs.",
-        "Compare early, late, and cross-attention fusion by cost and expressiveness.",
-        "Explain the dual-encoder / cross-encoder trade and design a retrieval cascade.",
-        "Derive CLIP's symmetric objective and explain SigLIP's change.",
-        "Explain the binding problem and trace CLIP's Winoground failure to its objective."
-      ],
       "prerequisites": [
         "transformer-fundamentals",
         "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
@@ -1209,10 +983,20 @@
         "modern-vision-architectures-resnet-efficientnet-transfer",
         "sequence-models-transfer-learning"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/3_Camp/3.8-TF7-cross-attention-multimodal-attention.md",
       "code": "TF7",
-      "number": "3.8"
+      "number": "3.8",
+      "prerequisiteTitles": [
+        "Self-Attention Fundamentals",
+        "Eigenvalues and Spectral Theory",
+        "Matrix Backpropagation",
+        "Probability and Bayes",
+        "Contrastive Learning",
+        "Vision Transformers",
+        "ResNets and Transfer Learning",
+        "RNNs and Transfer Learning"
+      ]
     },
     {
       "id": "representation-learning-autoencoders-vaes-latent-spaces",
@@ -1221,26 +1005,26 @@
       "level": "Advanced",
       "time": "1 week",
       "summary": "Learn compressed representations with autoencoders, bottlenecks, reconstruction loss, and latent geometry.",
-      "outcomes": [
-        "Separate reconstruction quality from usefulness for a chosen downstream task.",
-        "Relate a linear autoencoder's best reconstruction to the PCA subspace.",
-        "Explain what bottlenecks, denoising, sparsity, and contraction encourage.",
-        "Calculate the connection between Gaussian denoising and the score of the noisy density.",
-        "Derive the ELBO and interpret its two terms.",
-        "Compute Gaussian KL divergence and reparameterized gradients.",
-        "Diagnose an unused latent variable and explain the limits of proposed fixes.",
-        "Compare reconstruction and latent information as the KL weight changes."
-      ],
       "prerequisites": [
+        "clustering",
         "dimensionality-reduction",
         "advanced-linear-algebra-projections-svd-low-rank",
         "neural-networks-perceptrons-mlps-activations",
-        "information-theory-core"
+        "information-theory-core",
+        "computer-vision-classification-augmentation"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/3_Camp/2.13-RP1-representation-learning-autoencoders-vaes-latent-spaces.md",
       "code": "RP1",
-      "number": "2.13"
+      "number": "2.13",
+      "prerequisiteTitles": [
+        "Clustering Methods",
+        "Dimensionality Reduction",
+        "Advanced Linear Algebra",
+        "MLPs and Activations",
+        "Information Theory",
+        "Vision Classification"
+      ]
     },
     {
       "id": "vae-encoder-decoder-generation",
@@ -1249,18 +1033,6 @@
       "level": "Advanced",
       "time": "1-2 weeks",
       "summary": "Derive VAEs with latent distributions, ELBO, KL terms, and the reparameterization trick.",
-      "outcomes": [
-        "Derive the ELBO for a latent-variable model and identify its reconstruction and regularizer terms.",
-        "Compute the closed-form KL between a diagonal Gaussian posterior and a standard normal prior.",
-        "Explain the reparameterization trick and why the score-function estimator is a poor substitute.",
-        "Explain posterior collapse, diagnose it, and name three fixes.",
-        "Say what $\\beta$ trades off, and how a VAE compares with the other generative families.",
-        "State the three things a generative model might offer — sampling, density, latents — and say which families provide each.",
-        "Explain autoregressive factorization, its exactness, and why sampling cost is fundamental.",
-        "Explain why VAE samples are blurry, separating three distinct causes.",
-        "Compute FID and state four of its known problems.",
-        "State the generative trilemma and place each family in it."
-      ],
       "prerequisites": [
         "clustering",
         "representation-learning-autoencoders-vaes-latent-spaces",
@@ -1269,10 +1041,18 @@
         "probability-foundations",
         "model-evaluation"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/3_Camp/3.10-RP3-vae-encoder-decoder-generation.md",
       "code": "RP3",
-      "number": "3.10"
+      "number": "3.10",
+      "prerequisiteTitles": [
+        "Clustering Methods",
+        "Autoencoders and Latent Spaces",
+        "Information Theory",
+        "GPT and Causal LM",
+        "Probability and Bayes",
+        "Model Evaluation"
+      ]
     },
     {
       "id": "autoregressive-generative-models",
@@ -1281,18 +1061,6 @@
       "level": "Advanced",
       "time": "1-2 weeks",
       "summary": "Factor sequence or image distributions into conditional predictions and sample from them.",
-      "outcomes": [
-        "Define a language model, derive perplexity, and relate it to cross-entropy.",
-        "Explain why $n$-gram models need smoothing and derive add-$k$, backoff, and Kneser–Ney's insight.",
-        "Compare greedy, beam, top-$k$, top-$p$, and temperature decoding, and say when each is right.",
-        "Explain the beam-search curse and why the most probable text is not the best text.",
-        "Compute BLEU and ROUGE by hand and state what each fails to measure.",
-        "State the three things a generative model might offer — sampling, density, latents — and say which families provide each.",
-        "Explain autoregressive factorization, its exactness, and why sampling cost is fundamental.",
-        "Explain why VAE samples are blurry, separating three distinct causes.",
-        "Compute FID and state four of its known problems.",
-        "State the generative trilemma and place each family in it."
-      ],
       "prerequisites": [
         "natural-language-processing-tokenization-embeddings",
         "probability-foundations",
@@ -1302,10 +1070,19 @@
         "contrastive-learning",
         "model-evaluation"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/3_Camp/3.9-RP4-autoregressive-generative-models.md",
       "code": "RP4",
-      "number": "3.9"
+      "number": "3.9",
+      "prerequisiteTitles": [
+        "Tokenization and Embeddings",
+        "Probability and Bayes",
+        "Information Theory",
+        "Autoencoders and Latent Spaces",
+        "GPT and Causal LM",
+        "Contrastive Learning",
+        "Model Evaluation"
+      ]
     },
     {
       "id": "generative-adversarial-networks",
@@ -1314,18 +1091,6 @@
       "level": "Advanced",
       "time": "1-2 weeks",
       "summary": "Train generator-discriminator systems and evaluate adversarial generation quality.",
-      "outcomes": [
-        "State the three things a generative model might offer — sampling, density, latents — and say which families provide each.",
-        "Explain autoregressive factorization, its exactness, and why sampling cost is fundamental.",
-        "Explain why VAE samples are blurry, separating three distinct causes.",
-        "Compute FID and state four of its known problems.",
-        "State the generative trilemma and place each family in it.",
-        "Derive the optimal discriminator and show the generator minimizes Jensen–Shannon divergence.",
-        "Explain the saturating-gradient problem and the non-saturating fix.",
-        "Explain mode collapse from the structure of the objective, and name three mitigations.",
-        "Explain why Wasserstein distance gives gradient where JSD does not, and how the Lipschitz constraint is enforced.",
-        "Diagnose an unstable GAN run from its loss curves and samples."
-      ],
       "prerequisites": [
         "representation-learning-autoencoders-vaes-latent-spaces",
         "transformer-architectures-gpt-autoregressive",
@@ -1336,10 +1101,20 @@
         "model-evaluation",
         "supervised-learning-foundations"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/3_Camp/3.11-GM1-generative-adversarial-networks.md",
       "code": "GM1",
-      "number": "3.11"
+      "number": "3.11",
+      "prerequisiteTitles": [
+        "Autoencoders and Latent Spaces",
+        "GPT and Causal LM",
+        "Information Theory",
+        "Variational Autoencoders",
+        "Advanced Optimization",
+        "Probability and Bayes",
+        "Model Evaluation",
+        "Supervised Learning Basics"
+      ]
     },
     {
       "id": "diffusion-models",
@@ -1348,18 +1123,6 @@
       "level": "Advanced",
       "time": "1-2 weeks",
       "summary": "Derive forward noise, reverse denoising, score estimation, DDPMs, and latent diffusion.",
-      "outcomes": [
-        "Derive the closed form $q(x_t\\mid x_0)$ and explain why it makes training practical.",
-        "Derive the reverse posterior $q(x_{t-1}\\mid x_t, x_0)$ and its noise-parameterized mean.",
-        "Derive the simplified loss and explain why dropping the variational weighting improves samples.",
-        "State Tweedie's formula and show that noise prediction is score estimation.",
-        "Describe the SDE and probability-flow ODE views and what each buys.",
-        "Explain DDIM's deterministic reverse step and why it permits skipping timesteps.",
-        "Derive classifier-free guidance from Bayes' rule and read the guidance weight.",
-        "Explain why the cosine schedule beats the linear one, and what zero-terminal-SNR fixes.",
-        "Describe latent diffusion and compute its saving.",
-        "Choose a sampler and guidance weight for a stated requirement."
-      ],
       "prerequisites": [
         "vae-encoder-decoder-generation",
         "representation-learning-autoencoders-vaes-latent-spaces",
@@ -1367,10 +1130,17 @@
         "semantic-segmentation-unet-masks",
         "modern-vision-architectures-resnet-efficientnet-transfer"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/3_Camp/3.12-GM2-diffusion-models.md",
       "code": "GM2",
-      "number": "3.12"
+      "number": "3.12",
+      "prerequisiteTitles": [
+        "Variational Autoencoders",
+        "Autoencoders and Latent Spaces",
+        "Information Theory",
+        "U-Net Segmentation",
+        "ResNets and Transfer Learning"
+      ]
     },
     {
       "id": "physics-informed-neural-networks",
@@ -1379,18 +1149,6 @@
       "level": "Advanced",
       "time": "2 weeks",
       "summary": "Train networks that satisfy differential equations through residual losses and autograd.",
-      "outcomes": [
-        "Write a PDE as a residual and turn it into a loss term.",
-        "Explain why automatic differentiation makes PINNs possible, and how it differs from finite differences on a mesh.",
-        "Assemble the composite loss (PDE, boundary, initial, data) and explain why weighting it is the central difficulty.",
-        "Derive the gradient-pathology failure mode and describe the standard fixes.",
-        "Explain spectral bias and why PINNs struggle with high-frequency solutions.",
-        "Compare PINNs with classical solvers and say honestly when each is appropriate.",
-        "Explain inverse problems and why PINNs are genuinely strong there.",
-        "Say when a single-instance PINN is the wrong tool and an operator is needed.",
-        "State what an operator learning problem is and how it differs from a PINN's.",
-        "Describe DeepONet's branch–trunk decomposition and the theorem behind it."
-      ],
       "prerequisites": [
         "backpropagation-mechanics",
         "pytorch-essentials",
@@ -1398,30 +1156,25 @@
         "advanced-optimization",
         "convolutional-neural-networks"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/3_Camp/3.13-XT1-physics-informed-neural-networks.md",
       "code": "XT1",
-      "number": "3.13"
+      "number": "3.13",
+      "prerequisiteTitles": [
+        "Matrix Backpropagation",
+        "PyTorch Fundamentals",
+        "Optimization",
+        "Advanced Optimization",
+        "CNN Fundamentals"
+      ]
     },
     {
       "id": "applied-information-theory",
       "title": "Applied Information Theory",
       "section": "advanced",
       "level": "Advanced",
-      "time": "1-2 weeks",
+      "time": "2 weeks",
       "summary": "Apply mutual information, information bottlenecks, variational bounds, and compression ideas.",
-      "outcomes": [
-        "Define entropy, prove it is maximized by the uniform distribution, and compute it by hand.",
-        "Define cross-entropy and KL divergence, prove KL $\\ge0$ by Gibbs' inequality, and explain why KL is not a metric.",
-        "Explain why cross-entropy is the natural classification loss, in terms of coding length.",
-        "Derive the forward/reverse KL asymmetry and predict mode-covering versus mode-seeking behaviour.",
-        "Define mutual information three equivalent ways and compute it from a joint table.",
-        "State the data-processing inequality and use it to bound what a layer can preserve.",
-        "Relate the source-coding theorem to compression and to model evaluation in bits per byte.",
-        "Explain the information bottleneck view of representation learning.",
-        "Explain what a pretext task is and state the criterion a good one must satisfy.",
-        "Give three published pretext tasks and identify the shortcut that limits each."
-      ],
       "prerequisites": [
         "probability-foundations",
         "backpropagation-mechanics",
@@ -1432,10 +1185,20 @@
         "contrastive-learning",
         "transformer-architectures-bert-mlm"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/4_Advanced/4.1-PS5-applied-information-theory.md",
       "code": "PS5",
-      "number": "4.1"
+      "number": "4.1",
+      "prerequisiteTitles": [
+        "Probability and Bayes",
+        "Matrix Backpropagation",
+        "Supervised Learning Basics",
+        "Autoencoders and Latent Spaces",
+        "ResNets and Transfer Learning",
+        "Tokenization and Embeddings",
+        "Contrastive Learning",
+        "BERT and Masked LM"
+      ]
     },
     {
       "id": "gqa-mla-attention-complexity",
@@ -1444,28 +1207,22 @@
       "level": "Advanced",
       "time": "1-2 weeks",
       "summary": "Reduce attention serving cost with multi-query, grouped-query, and multi-head latent attention.",
-      "outcomes": [
-        "Derive the KV-cache size formula and compute it for a given model and batch.",
-        "Distinguish prefill from decode and say which bottleneck each hits.",
-        "Compare MHA, MQA, GQA, and MLA by cache size, quality, and what each shares.",
-        "Explain why GQA saves cache but not FLOPs.",
-        "Explain how PagedAttention recovers memory lost to fragmentation.",
-        "Explain arithmetic intensity and why standard attention is memory-bound.",
-        "Derive the online softmax update and prove it is exact.",
-        "Describe FlashAttention's tiling and state its memory complexity.",
-        "Explain why recomputation in the backward pass is nearly free here.",
-        "Distinguish FlashAttention from approximate attention and say why the distinction matters."
-      ],
       "prerequisites": [
         "transformer-fundamentals",
         "transformer-architectures-gpt-autoregressive",
         "transformer-architectures-bert-mlm",
         "programming-essentials"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/4_Advanced/4.2-TF8-gqa-mla-attention-complexity.md",
       "code": "TF8",
-      "number": "4.2"
+      "number": "4.2",
+      "prerequisiteTitles": [
+        "Self-Attention Fundamentals",
+        "GPT and Causal LM",
+        "BERT and Masked LM",
+        "NumPy Programming"
+      ]
     },
     {
       "id": "efficient-attention-long-context",
@@ -1474,18 +1231,6 @@
       "level": "Advanced",
       "time": "2 weeks",
       "summary": "Scale long-context attention with FlashAttention, sparse attention, linear attention, and KV caching.",
-      "outcomes": [
-        "Explain arithmetic intensity and why standard attention is memory-bound.",
-        "Derive the online softmax update and prove it is exact.",
-        "Describe FlashAttention's tiling and state its memory complexity.",
-        "Explain why recomputation in the backward pass is nearly free here.",
-        "Distinguish FlashAttention from approximate attention and say why the distinction matters.",
-        "Compare sliding-window, global-token, and dilated attention patterns by cost and receptive field.",
-        "Compute the receptive field of stacked sliding-window layers.",
-        "Explain attention sinks — why they exist, and the three consequences that follow.",
-        "Describe StreamingLLM and say why naive cache eviction fails.",
-        "Explain what induction heads do and why they matter for in-context learning."
-      ],
       "prerequisites": [
         "transformer-fundamentals",
         "programming-essentials",
@@ -1495,30 +1240,27 @@
         "advanced-linear-algebra-projections-svd-low-rank",
         "sequence-models-transfer-learning"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/4_Advanced/4.3-TF9-efficient-attention-long-context.md",
       "code": "TF9",
-      "number": "4.3"
+      "number": "4.3",
+      "prerequisiteTitles": [
+        "Self-Attention Fundamentals",
+        "NumPy Programming",
+        "GQA and MLA",
+        "CNN Fundamentals",
+        "SVMs and Kernels",
+        "Advanced Linear Algebra",
+        "RNNs and Transfer Learning"
+      ]
     },
     {
       "id": "multimodal-learning",
       "title": "Vision-Language Models",
       "section": "advanced",
       "level": "Advanced",
-      "time": "1-2 weeks",
+      "time": "2 weeks",
       "summary": "Align images and text with shared embeddings, cross-attention, contrastive pretraining, and multimodal adapters.",
-      "outcomes": [
-        "Distinguish alignment, fusion, and translation, and say which architecture each needs.",
-        "Compare early, late, and cross-attention fusion by cost and expressiveness.",
-        "Explain the dual-encoder / cross-encoder trade and design a retrieval cascade.",
-        "Derive CLIP's symmetric objective and explain SigLIP's change.",
-        "Explain the binding problem and trace CLIP's Winoground failure to its objective.",
-        "Explain the freeze-both-train-the-connector pattern and why it works.",
-        "Compare linear, Q-Former, and gated cross-attention connectors by cost and expressiveness.",
-        "Explain Flamingo's zero-initialized gate and the problem it solves.",
-        "Explain how high resolution is handled and what it costs in context.",
-        "Detect modality collapse with the ablation test and measure object hallucination."
-      ],
       "prerequisites": [
         "contrastive-learning",
         "vision-transformers-vit-attention",
@@ -1528,10 +1270,19 @@
         "diffusion-models",
         "vae-encoder-decoder-generation"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/4_Advanced/4.4-RP5-multimodal-learning.md",
       "code": "RP5",
-      "number": "4.4"
+      "number": "4.4",
+      "prerequisiteTitles": [
+        "Contrastive Learning",
+        "Vision Transformers",
+        "Self-Attention Fundamentals",
+        "ResNets and Transfer Learning",
+        "RNNs and Transfer Learning",
+        "Diffusion Models",
+        "Variational Autoencoders"
+      ]
     },
     {
       "id": "reinforcement-learning",
@@ -1540,18 +1291,6 @@
       "level": "Advanced",
       "time": "2 weeks",
       "summary": "Solve sequential decision problems with MDPs, Bellman updates, value iteration, policies, and Q-learning.",
-      "outcomes": [
-        "State the components of an MDP and explain what the Markov property buys.",
-        "Explain the role of the discount factor and compute the effective horizon.",
-        "Write the Bellman expectation and optimality equations for $V$ and $Q$.",
-        "Prove that the Bellman optimality operator is a $\\gamma$-contraction and derive the convergence rate.",
-        "Compare value iteration and policy iteration and say when each is preferable.",
-        "Compare Monte Carlo and TD(0) on bias, variance, and what each requires.",
-        "Write the TD error and explain what bootstrapping costs and buys.",
-        "Distinguish SARSA from Q-learning and predict their behaviour on the cliff.",
-        "Explain why off-policy learning enables replay buffers.",
-        "Explain maximization bias, quantify it, and describe double Q-learning's fix."
-      ],
       "prerequisites": [
         "probability-foundations",
         "advanced-optimization",
@@ -1562,10 +1301,20 @@
         "sequence-models-transfer-learning",
         "information-theory-core"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/4_Advanced/4.5-RF1-reinforcement-learning.md",
       "code": "RF1",
-      "number": "4.5"
+      "number": "4.5",
+      "prerequisiteTitles": [
+        "Probability and Bayes",
+        "Advanced Optimization",
+        "Eigenvalues and Spectral Theory",
+        "Supervised Learning Basics",
+        "CNN Fundamentals",
+        "Regularization and BatchNorm",
+        "RNNs and Transfer Learning",
+        "Information Theory"
+      ]
     },
     {
       "id": "graph-neural-networks",
@@ -1574,27 +1323,26 @@
       "level": "Advanced",
       "time": "1-2 weeks",
       "summary": "Learn on graphs with message passing, GCNs, GraphSAGE, GAT, GIN, and neighbor sampling.",
-      "outcomes": [
-        "Construct a message-passing update and check its behaviour under node relabelling.",
-        "Explain the choices made by GCN, GraphSAGE, GAT, and GIN.",
-        "Design a graph evaluation split that matches the intended prediction task.",
-        "Calculate sampling costs and recognize when neighbourhoods overlap.",
-        "Interpret Laplacian eigenvectors through a graph-signal smoothness calculation.",
-        "Derive polynomial graph filters and the steps motivating GCN normalization.",
-        "Explain a 1-WL counterexample and the assumptions behind the expressiveness bound.",
-        "Separate over-smoothing from over-squashing and propose an experiment to diagnose each."
-      ],
       "prerequisites": [
-        "linear-algebra-i-vectors-matrices-systems-transformations",
-        "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
-        "neural-networks-perceptrons-mlps-activations",
         "convolutional-neural-networks",
-        "transformer-fundamentals"
+        "transformer-fundamentals",
+        "supervised-learning-foundations",
+        "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
+        "advanced-linear-algebra-projections-svd-low-rank",
+        "neural-networks-perceptrons-mlps-activations"
       ],
-      "author": "AIO Guide Team",
+      "author": "AIO Initiative Team",
       "file": "content/4_Advanced/4.6-XT2-graph-neural-networks.md",
       "code": "XT2",
-      "number": "4.6"
+      "number": "4.6",
+      "prerequisiteTitles": [
+        "CNN Fundamentals",
+        "Self-Attention Fundamentals",
+        "Supervised Learning Basics",
+        "Eigenvalues and Spectral Theory",
+        "Advanced Linear Algebra",
+        "MLPs and Activations"
+      ]
     }
   ];
 
