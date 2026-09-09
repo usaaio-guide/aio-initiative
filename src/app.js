@@ -17,6 +17,12 @@
   const SUPABASE_ANON_KEY =
     "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRqcmtoeXZmcnFldWFzbWdhZXJnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyMzgxMDcsImV4cCI6MjEwMjgxNDEwN30._RPC-2UkJsDS70Sc-nWsVjhalShLHgH7qjrz-PnUvnI";
   const SUPABASE_CDN = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+  const AUTH_PROVIDERS = ["google", "github"];
+
+  let authIdentitiesUserId = "";
+  let authIdentities = [];
+  let authIdentitiesLoading = false;
+  let authIdentitiesError = "";
 
   const state = {
     filter: sectionId || "all",
@@ -186,6 +192,10 @@
     );
   }
 
+  function authProviderLabel(provider) {
+    return provider === "google" ? "Google" : "GitHub";
+  }
+
   function escapeHtml(value) {
     return String(value || "").replace(/[&<>"']/g, (char) => {
       const entities = {
@@ -206,7 +216,7 @@
     if (navSlot) {
       const userLabel = escapeHtml(displayUser(user));
       navSlot.innerHTML = user
-        ? `<span class="nav-user"><span title="${userLabel}">${userLabel}</span><button type="button" data-auth-logout>Logout</button></span>`
+        ? `<span class="nav-user"><button class="nav-account-button" type="button" data-auth-open title="Open account settings for ${userLabel}">${userLabel}</button><button type="button" data-auth-logout>Logout</button></span>`
         : `<button class="nav-login-button" type="button" data-auth-open>Login</button>`;
     }
 
@@ -222,10 +232,13 @@
     document.querySelectorAll("[data-auth-status]").forEach((item) => {
       item.textContent = statusText || (user ? "You are signed in." : "You are signed out.");
     });
-  }
-
-  function isSignedIn() {
-    return Boolean(window.AIO_AUTH_SESSION && window.AIO_AUTH_SESSION.user);
+    if (!user) {
+      authIdentitiesUserId = "";
+      authIdentities = [];
+      authIdentitiesLoading = false;
+      authIdentitiesError = "";
+    }
+    renderAuthIdentities();
   }
 
   async function getAuthClient() {
@@ -259,7 +272,7 @@
         <div class="auth-modal-copy">
           <h2 id="auth-modal-title">Sign In</h2>
           <p>
-            Sign in to save your module status, problem progress, planner, and scratchpad across devices.
+            Sign in to save your module status, problem progress, planner, and scratchpad across devices. Google and GitHub accounts with the same verified email are automatically connected.
           </p>
         </div>
         <div class="auth-modal-actions" data-auth-when="signed-out">
@@ -276,6 +289,11 @@
         </div>
         <div class="auth-modal-signed-in" data-auth-when="signed-in" hidden>
           <p>Signed in as <strong data-auth-user></strong>.</p>
+          <div class="auth-identities" data-auth-identities></div>
+          <p class="auth-link-help">
+            Connect the other provider if its email is different. Once connected, either sign-in will open this same account.
+          </p>
+          <div class="auth-link-actions" data-auth-link-actions></div>
           <button class="button button-secondary dark-text" type="button" data-auth-logout>Log out</button>
         </div>
         <p class="auth-status" data-auth-status>Checking sign-in status...</p>
@@ -284,13 +302,88 @@
     document.body.appendChild(modal);
   }
 
+  function renderAuthIdentities() {
+    const identityList = document.querySelector("[data-auth-identities]");
+    const linkActions = document.querySelector("[data-auth-link-actions]");
+    const user = window.AIO_AUTH_SESSION?.user;
+    if (!identityList || !linkActions) return;
+    if (!user) {
+      identityList.innerHTML = "";
+      linkActions.innerHTML = "";
+      linkActions.hidden = true;
+      return;
+    }
+
+    if (authIdentitiesLoading || authIdentitiesUserId !== user.id) {
+      identityList.innerHTML = '<p class="auth-identities-status">Checking connected sign-ins...</p>';
+      linkActions.innerHTML = "";
+      linkActions.hidden = true;
+      return;
+    }
+
+    if (authIdentitiesError) {
+      identityList.innerHTML = `<p class="auth-identities-status">${escapeHtml(authIdentitiesError)}</p>`;
+      linkActions.innerHTML = "";
+      linkActions.hidden = true;
+      return;
+    }
+
+    const connectedProviders = new Set(authIdentities.map((identity) => identity.provider));
+    identityList.innerHTML = AUTH_PROVIDERS.map(
+      (provider) => `
+        <div class="auth-identity-row">
+          <span>${authProviderLabel(provider)}</span>
+          <span class="auth-identity-state ${connectedProviders.has(provider) ? "is-connected" : ""}">
+            ${connectedProviders.has(provider) ? "Connected" : "Not connected"}
+          </span>
+        </div>
+      `,
+    ).join("");
+
+    const missingProviders = AUTH_PROVIDERS.filter((provider) => !connectedProviders.has(provider));
+    linkActions.innerHTML = missingProviders
+      .map(
+        (provider) => `
+          <button class="auth-link-button" type="button" data-auth-link="${provider}">
+            Connect ${authProviderLabel(provider)}
+          </button>
+        `,
+      )
+      .join("");
+    linkActions.hidden = missingProviders.length === 0;
+  }
+
+  async function refreshAuthIdentities(session) {
+    const user = session && session.user;
+    if (!user) return;
+    authIdentitiesLoading = true;
+    authIdentitiesError = "";
+    renderAuthIdentities();
+    try {
+      const client = await getAuthClient();
+      const { data, error } = await client.auth.getUserIdentities();
+      if (error) throw error;
+      if (window.AIO_AUTH_SESSION?.user?.id !== user.id) return;
+      authIdentities = data?.identities || [];
+      authIdentitiesUserId = user.id;
+    } catch (error) {
+      if (window.AIO_AUTH_SESSION?.user?.id === user.id) {
+        authIdentitiesUserId = user.id;
+        authIdentitiesError = "Could not load connected sign-ins. You can still use either provider login.";
+      }
+    } finally {
+      authIdentitiesLoading = false;
+      renderAuthIdentities();
+    }
+  }
+
   function openAuthModal() {
     ensureAuthModal();
     const modal = document.querySelector("#authModal");
     if (!modal) return;
     modal.hidden = false;
     document.body.classList.add("auth-modal-open");
-    const firstAction = modal.querySelector("[data-auth-login], [data-auth-logout], [data-auth-close]");
+    const firstAction = modal.querySelector("[data-auth-login], [data-auth-link], [data-auth-logout], [data-auth-close]");
     if (firstAction) firstAction.focus();
   }
 
@@ -313,11 +406,13 @@
       updateAuthUi(data.session, data.session ? "You are signed in." : "You are signed out.");
       renderAll();
       void storage.syncWithSession(data.session);
+      void refreshAuthIdentities(data.session);
       client.auth.onAuthStateChange((_event, session) => {
         window.AIO_AUTH_READY = true;
         updateAuthUi(session, session ? "You are signed in." : "You are signed out.");
         renderAll();
         void storage.syncWithSession(session);
+        void refreshAuthIdentities(session);
       });
     } catch (error) {
       updateAuthUi(null, "Could not load login. Check your connection and Supabase settings.");
@@ -737,7 +832,7 @@
     const module = moduleLookup.get(state.selectedModuleId) || moduleOrder[0];
     state.selectedModuleId = module.id;
     const currentStatus = state.appState.moduleStatus[module.id] || "not-started";
-    if (page === "module" && isSignedIn() && currentStatus === "not-started") {
+    if (page === "module" && currentStatus === "not-started") {
       state.appState = storage.setModuleStatus(module.id, "in-progress");
     }
     const sectionLabel = ordering.sectionOrdering[module.section].label;
@@ -747,7 +842,6 @@
       sectionLabel,
       appState: state.appState,
       problems: problemData.problems,
-      isSignedIn: isSignedIn(),
       ordering,
       moduleLookup,
       prev: findNeighbors(module.id).prev,
@@ -999,6 +1093,40 @@
       return;
     }
 
+    const authLink = event.target.closest("[data-auth-link]");
+    if (authLink) {
+      event.preventDefault();
+      const session = window.AIO_AUTH_SESSION;
+      const provider = authLink.dataset.authLink || "github";
+      if (!session?.user) {
+        updateAuthUi(null, "Sign in before connecting another provider.");
+        return;
+      }
+      updateAuthUi(session, `Opening ${authProviderLabel(provider)} connection...`);
+      getAuthClient()
+        .then((client) => {
+          if (typeof client.auth.linkIdentity !== "function") {
+            throw new Error("Manual provider linking is not enabled in this Supabase project.");
+          }
+          return client.auth.linkIdentity({
+            provider,
+            options: {
+              redirectTo: authRedirectUrl(),
+            },
+          });
+        })
+        .then(({ error }) => {
+          if (error) throw error;
+          updateAuthUi(session, `Connected ${authProviderLabel(provider)}. Refreshing account details...`);
+          void refreshAuthIdentities(session);
+        })
+        .catch((error) => {
+          updateAuthUi(session, `Could not connect ${authProviderLabel(provider)}: ${error.message}`);
+          void refreshAuthIdentities(session);
+        });
+      return;
+    }
+
     const authLogout = event.target.closest("[data-auth-logout]");
     if (authLogout) {
       event.preventDefault();
@@ -1199,12 +1327,6 @@
 
   document.addEventListener("change", (event) => {
     if (event.target.matches("[data-module-status]")) {
-      if (!isSignedIn()) {
-        const moduleId = event.target.dataset.moduleStatus;
-        event.target.value = state.appState.moduleStatus[moduleId] || "not-started";
-        openAuthModal();
-        return;
-      }
       syncAppState(storage.setModuleStatus(event.target.dataset.moduleStatus, event.target.value));
       return;
     }

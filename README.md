@@ -30,7 +30,7 @@ No dependency install is required for the current static version.
 - `resources/` - official links, resource shelf, season planner, and FAQ.
 - `search/` - global search across modules, lesson sections, problems, and resources.
 - `contact/` - feedback, contribution, and official-contact links.
-- `settings/` and `login/` - redirect stubs (these features were removed).
+- `settings/` and `login/` - compatibility redirect stubs; the Login control is available from every page.
 
 ## Scripts
 
@@ -111,6 +111,13 @@ See `docs/Project_Structure.md` for more detail.
 - Scratchpad notes saved in browser storage.
 - Contributor templates and no-dependency content validation.
 - Google and GitHub login through Supabase, with account-backed module, problem, planner, and scratchpad state.
+- Public access to all guide modules and problems, with signed-out progress stored locally in the browser.
+
+## Authentication and account linking
+
+The guide does not require an account. Module and problem status, the planner, and scratchpad are stored in local storage while signed out. The site uses Supabase Auth only for persistent sessions and cross-device sync. Enable Google and GitHub under the Supabase project's Auth providers, and add the deployed site URL to the OAuth redirect allow list.
+
+Supabase automatically links Google and GitHub identities when their email address is the same and verified, so both sign-ins resolve to the same user and the same `user_progress` record. The signed-in Login panel shows which providers are connected. To connect providers with different emails, enable Supabase's **Allow manual linking** setting and use the Connect button in that panel.
 
 ## Source Notes 
 

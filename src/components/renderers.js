@@ -716,19 +716,13 @@
     const stageModules = section.chapters.flatMap((chapter) => chapter.items);
     const moduleIndex = stageModules.indexOf(module.id);
     const currentStatus = context.appState.moduleStatus[module.id] || "not-started";
-    const moduleStatusControl = context.isSignedIn
-      ? `
+    const moduleStatusControl = `
         <label class="reader-head-status">
           <span class="sr-only">Module Status</span>
           <select class="reader-status-select" data-module-status="${escapeHtml(module.id)}" aria-label="Module status for ${escapeHtml(module.title)}">
             ${statusOptions(currentStatus)}
           </select>
         </label>
-      `
-      : `
-        <div class="reader-head-status">
-          <button class="reader-status-login" type="button" data-auth-open>Sign in to save</button>
-        </div>
       `;
     // Prerequisites are hoisted out of the section flow into a box directly
     // under the title, so the reader sees what it needs before the prose
