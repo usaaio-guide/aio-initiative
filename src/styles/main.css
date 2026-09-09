@@ -5293,7 +5293,9 @@ body[data-page="editor"] .page-hero p:not(.eyebrow) {
   justify-items: center;
   grid-column: span 2;
   min-height: 24rem;
-  padding: 2.4rem 2rem 2rem;
+  /* top padding clears the absolutely-positioned .team-ioai-tag; applied to
+     every card, not just framed ones, so all photos stay on one baseline. */
+  padding: 3.2rem 2rem 2rem;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -5441,15 +5443,17 @@ body[data-page="editor"] .page-hero p:not(.eyebrow) {
   border-radius: 999px;
   background: var(--amber-soft);
   color: var(--ochre);
-  font-size: 0.68rem;
+  max-width: calc(100% - 1.7rem);
+  font-size: 0.62rem;
   font-weight: 700;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
   box-shadow: var(--shadow-sm);
 }
 
 .team-ioai-tag svg {
+  flex: none;
   width: 0.85rem;
   height: 0.85rem;
   fill: none;
