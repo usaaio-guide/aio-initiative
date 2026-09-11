@@ -1149,58 +1149,64 @@ body[data-page="dashboard"] {
 }
 
 .division-hero-inner {
-  width: min(100% - var(--page-gutter), 940px);
+  width: min(100% - var(--page-gutter), 960px);
   margin: 0 auto;
-  padding: clamp(2rem, 4.5vw, 3.2rem) 0 clamp(1.8rem, 4vw, 2.6rem);
+  padding: clamp(2.25rem, 4vw, 3rem) 0 clamp(1.8rem, 3vw, 2.3rem);
 }
 
 .stage-switch {
-  display: inline-flex;
-  gap: 2px;
-  padding: 3px;
-  margin-bottom: 1.5rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--panel);
-  box-shadow: var(--shadow-sm);
+  display: flex;
+  gap: 1.75rem;
+  width: 100%;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--line);
 }
 
 .stage-switch a {
-  padding: 0.42rem 0.95rem;
-  border-radius: 999px;
+  position: relative;
+  padding: 0 0 0.65rem;
   text-decoration: none;
   color: var(--muted);
-  font-weight: 700;
-  font-size: 0.85rem;
+  font-weight: 600;
+  font-size: 0.82rem;
   line-height: 1;
-  transition: color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+  transition: color var(--t-fast) var(--ease);
 }
 
 .stage-switch a:hover,
 .stage-switch a:focus-visible {
-  color: var(--ink);
-  background: var(--surface-2);
+  color: var(--division-accent);
   outline: none;
 }
 
 .stage-switch a.active {
-  color: white;
+  color: var(--division-accent);
+}
+
+.stage-switch a.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
   background: var(--division-accent);
 }
 
 .division-hero h1 {
   margin: 0;
-  color: var(--brand);
-  font-size: clamp(2.3rem, 5vw, 3.5rem);
-  line-height: 1.02;
-  letter-spacing: -0.03em;
+  color: var(--ink);
+  font-size: clamp(2.35rem, 4.5vw, 3.25rem);
+  font-weight: 650;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
 }
 
 .division-hero p {
   max-width: 680px;
-  margin: 0.9rem 0 0;
-  color: var(--ink-2);
-  font-size: 1.04rem;
+  margin: 0.7rem 0 0;
+  color: var(--muted);
+  font-size: 1rem;
   line-height: 1.6;
 }
 
@@ -1210,18 +1216,26 @@ body[data-page="dashboard"] {
 }
 
 .stage-progress {
-  margin-top: 1.7rem;
+  margin-top: 1.8rem;
 }
 
 .stage-progress-card {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1.2rem, 3vw, 2.6rem);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--panel);
-  box-shadow: var(--shadow-sm);
-  padding: 1.2rem 1.4rem;
+  gap: 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  padding: 0.9rem 0;
+}
+
+.stage-meter {
+  padding-right: 1.5rem;
+}
+
+.stage-meter + .stage-meter {
+  padding: 0 0 0 1.5rem;
+  border-left: 1px solid var(--line-soft);
 }
 
 .stage-meter-head {
@@ -1233,20 +1247,23 @@ body[data-page="dashboard"] {
 
 .stage-meter-head span {
   color: var(--muted);
-  font-size: 0.74rem;
-  font-weight: 800;
+  font-size: 0.7rem;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
 
 .stage-meter-head b {
-  color: var(--ink);
-  font-size: 0.9rem;
+  color: var(--ink-2);
+  font-size: 0.84rem;
+  font-weight: 650;
   white-space: nowrap;
 }
 
 .stage-meter .meter-track {
-  margin-top: 0.6rem;
+  height: 3px;
+  margin-top: 0.55rem;
+  border-radius: 0;
 }
 
 .stage-meter .meter-fill {
@@ -1286,19 +1303,19 @@ body[data-page="dashboard"] {
 }
 
 .division-roadmap {
-  width: min(100% - var(--page-gutter), 900px);
+  width: min(100% - var(--page-gutter), 960px);
   margin: 0 auto;
-  padding: clamp(1.8rem, 4vw, 2.8rem) 0 4.5rem;
+  padding: clamp(2.25rem, 4vw, 3.1rem) 0 4.5rem;
   display: grid;
-  gap: 1.25rem;
+  gap: clamp(2.2rem, 4vw, 3.25rem);
 }
 
 .chapter-card {
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--panel);
-  box-shadow: var(--shadow-sm);
-  overflow: hidden;
+  border: 0;
+  border-top: 1px solid var(--ink-2);
+  border-radius: 0;
+  background: var(--paper);
+  box-shadow: none;
 }
 
 .chapter-card-head {
@@ -1306,9 +1323,9 @@ body[data-page="dashboard"] {
   justify-content: space-between;
   align-items: flex-start;
   gap: 1rem;
-  padding: 1.1rem 1.3rem;
+  padding: 1rem 0 0.9rem;
   border-bottom: 1px solid var(--line-soft);
-  background: var(--surface-2);
+  background: transparent;
 }
 
 .chapter-kicker {
@@ -1320,9 +1337,10 @@ body[data-page="dashboard"] {
 }
 
 .chapter-card-title h2 {
-  margin: 0.2rem 0 0;
-  font-size: 1.25rem;
-  letter-spacing: -0.015em;
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
 }
 
 .chapter-card-title p {
@@ -1335,11 +1353,34 @@ body[data-page="dashboard"] {
 
 .chapter-card-head .chapter-meter {
   flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
   margin-top: 0.35rem;
 }
 
-/* The topic rows sit white against the tinted chapter header, so the header
-   reads as the card's title band rather than blending into the list. */
+.chapter-meter > span {
+  width: 64px;
+  height: 3px;
+  overflow: hidden;
+  background: var(--fill-shape);
+}
+
+.chapter-meter > span i {
+  display: block;
+  height: 100%;
+  background: var(--division-accent);
+}
+
+.chapter-meter b {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Chapters use rules and white space rather than card chrome; the rows keep
+   the same paper surface so the list reads as one compact syllabus. */
 .chapter-topics {
   margin: 0;
   padding: 0;
@@ -1353,10 +1394,10 @@ body[data-page="dashboard"] {
 
 .topic-row {
   display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) auto;
-  gap: 0.9rem;
+  grid-template-columns: 32px minmax(0, 1fr) 66px;
+  gap: 1rem;
   align-items: start;
-  padding: 0.9rem 1.3rem;
+  padding: 0.95rem 0;
   color: var(--ink);
   text-decoration: none;
   transition: background var(--t-fast) var(--ease);
@@ -1364,7 +1405,7 @@ body[data-page="dashboard"] {
 
 .topic-row:hover,
 .topic-row:focus-visible {
-  background: var(--surface-2);
+  background: #fbfaf7;
   outline: none;
 }
 
@@ -1374,21 +1415,16 @@ body[data-page="dashboard"] {
 }
 
 .topic-index {
-  width: 30px;
-  height: 30px;
-  margin-top: 0.1rem;
-  border-radius: 999px;
-  display: grid;
-  place-items: center;
-  /* --surface-2 would all but vanish on the now-white row */
-  background: var(--fill-shape);
-  color: var(--muted);
-  font-weight: 800;
-  font-size: 0.8rem;
+  padding-top: 0.28rem;
+  color: var(--muted-2);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.7rem;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
 }
 
 .topic-index.done {
-  background: var(--green-soft);
   color: var(--green);
 }
 
@@ -1398,11 +1434,14 @@ body[data-page="dashboard"] {
 
 .topic-copy {
   display: grid;
-  gap: 0.18rem;
+  grid-template-columns: minmax(0, max-content) auto;
+  align-items: baseline;
+  gap: 0.15rem 0.65rem;
 }
 
 .topic-copy strong {
-  font-size: 1.05rem;
+  font-size: 1rem;
+  font-weight: 650;
   line-height: 1.3;
   color: var(--ink-2);
   transition: color var(--t-fast) var(--ease);
@@ -1414,6 +1453,35 @@ body[data-page="dashboard"] {
   font-size: 0.86rem;
   font-style: normal;
   line-height: 1.4;
+}
+
+.topic-copy small {
+  font-size: 0.68rem;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+.topic-copy em {
+  grid-column: 1 / -1;
+  max-width: 690px;
+}
+
+.topic-illustration {
+  width: 64px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  align-self: center;
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+.topic-illustration img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 /* ------------------------------- card grids -------------------------------- */
@@ -4672,7 +4740,17 @@ details p {
 
   .stage-progress-card {
     grid-template-columns: 1fr;
-    gap: 1.1rem;
+    gap: 0;
+  }
+
+  .stage-meter {
+    padding: 0 0 0.85rem;
+  }
+
+  .stage-meter + .stage-meter {
+    padding: 0.85rem 0 0;
+    border-top: 1px solid var(--line-soft);
+    border-left: 0;
   }
 
   .chapter-card-head {
@@ -4686,7 +4764,7 @@ details p {
   }
 
   .topic-row {
-    grid-template-columns: 30px minmax(0, 1fr);
+    grid-template-columns: 30px minmax(0, 1fr) 56px;
   }
 
   .topic-row .mini-status {
@@ -4785,30 +4863,31 @@ details p {
 
   .stage-switch {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    border-radius: 999px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin-bottom: 1.6rem;
   }
 
   .stage-switch a {
     text-align: center;
-    border-radius: 999px;
-    padding: 0.5rem 0.4rem;
+    padding: 0 0.2rem 0.6rem;
+    font-size: 0.76rem;
   }
 
   .stage-progress-card {
-    padding: 1rem;
+    padding: 0.85rem 0;
   }
 
   .topic-row {
-    padding: 0.8rem 1rem;
+    padding: 0.9rem 0;
   }
 
   .chapter-card-head {
-    padding: 1rem;
+    padding: 0.9rem 0 0.75rem;
   }
 
   .division-hero h1 {
-    font-size: 2rem;
+    font-size: 2.15rem;
   }
 
   .activity-card {

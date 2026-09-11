@@ -1,4 +1,5 @@
-.chapter-card,.resource-card,.problem-card{box-shadow:none;border-radius:6px}
+.chapter-card{box-shadow:none;border-radius:0}
+.resource-card,.problem-card{box-shadow:none;border-radius:6px}
 .chapter-card-head{box-shadow:none}
 .reader-chip,.filter-chip,.filter-button{border-radius:4px;box-shadow:none}
 .reader-code-block,.editor-workspace{

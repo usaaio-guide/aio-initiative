@@ -283,6 +283,33 @@
     `;
   }
 
+  // Each section-listing row gets one small, topic-specific sketch. The art is
+  // deliberately decorative and repeated title text remains the accessible
+  // name of the link.
+  const MODULE_ILLUSTRATIONS = {
+    "programming-essentials": "/assets/module-illustrations/round1/py1-numpy.svg",
+    "pandas-data-cleaning-storing": "/assets/module-illustrations/round1/py2-pandas.svg",
+    "plotting-matplotlib-seaborn": "/assets/module-illustrations/round1/py3-plotting.svg",
+    "colab-markdown-notebooks": "/assets/module-illustrations/round1/py4-colab.svg",
+    "scikit-learn-api-ml-pipelines": "/assets/module-illustrations/round1/py5-sklearn.svg",
+    "pytorch-essentials": "/assets/module-illustrations/round1/py6-pytorch.svg",
+  };
+
+  const MODULE_ILLUSTRATION_STAGES = new Set(["round1", "round2", "camp", "advanced"]);
+
+  function renderModuleIllustration(moduleId, moduleSection, root) {
+    const source = MODULE_ILLUSTRATIONS[moduleId] ||
+      (MODULE_ILLUSTRATION_STAGES.has(moduleSection)
+        ? `/assets/module-illustrations/${moduleSection}/${moduleId}.svg`
+        : "");
+    if (!source) return "";
+    return `
+      <span class="topic-illustration" aria-hidden="true">
+        <img src="${escapeHtml(resolveAssetPath(source, root))}" alt="" loading="lazy" decoding="async" />
+      </span>
+    `;
+  }
+
   function renderSectionTimeline(sectionId, ordering, moduleLookup, appState, root = "") {
     const section = ordering.sectionOrdering[sectionId];
     if (!section) return "";
@@ -301,12 +328,13 @@
             return `
               <li>
                 <a class="topic-row" href="${escapeHtml(href)}" data-open-module="${escapeHtml(moduleId)}">
-                  <span class="topic-index">${topicIndex + 1}</span>
+                  <span class="topic-index">${String(topicIndex + 1).padStart(2, "0")}</span>
                   <span class="topic-copy">
                     <strong>${escapeHtml(title)}</strong>
                     <small>${escapeHtml(meta)}</small>
                     <em>${escapeHtml(summary)}</em>
                   </span>
+                  ${renderModuleIllustration(moduleId, module ? module.section : "", root)}
                 </a>
               </li>
             `;

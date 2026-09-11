@@ -1,0 +1,19 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{xcolor}
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric}
+\definecolor{ink}{HTML}{2E2E2E}
+\definecolor{clay}{HTML}{B84E30}
+\definecolor{teal}{HTML}{257A78}
+\definecolor{gold}{HTML}{D97706}
+\definecolor{paper}{HTML}{F7F2EA}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,line cap=round,line join=round]
+  \fill[paper,rounded corners=5pt] (0,0) rectangle (5,3.25);
+
+  % A friendly dart lands on a target
+  \draw[ink!80!clay,line width=.9pt] (1.05,.8) -- (3.5,2.65); \draw[ink!80!clay,line width=.9pt] (1.05,2.65) -- (3.5,.8);
+  \draw[ink,fill=white,line width=.85pt] (3.6,1.72) circle (.8); \draw[clay,line width=.9pt] (3.6,1.72) circle (.53); \draw[gold,fill=gold!22,line width=.8pt] (3.6,1.72) circle (.25);
+  \draw[teal,line width=1.1pt] (1.0,1.0) -- (1.6,1.45); \fill[teal] (1.0,1.0) circle (.12);
+  \draw[ink,fill=white,line width=.8pt] (.7,.55) circle (.16); \draw[ink,line width=.8pt] (.7,.39) -- (.7,.1);
+\end{tikzpicture}
+\end{document}
