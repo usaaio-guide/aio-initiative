@@ -1,58 +1,87 @@
 """Renders public/assets/og-card.png, the 1200x630 image social platforms show.
 
 Social crawlers do not render SVG, so the site's logo.svg cannot be used as an
-og:image. Re-run after changing the wordmark or brand colours:
+og:image. The card is authored as HTML (scripts/og-card.html) and shot with
+headless Chrome so it uses the real Outfit display face and the real --brand
+tokens, matching the homepage splash. Re-run after changing the wordmark,
+the hero copy, or the brand colours:
+
     python3 scripts/make-og-image.py
+
+Bump the ?v= on the og:image URLs afterwards, or Discord and Slack will keep
+serving the previously scraped card from their own caches.
 """
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import numpy as np
+import pathlib
+import shutil
+import subprocess
+import sys
 
-BRAND = "#b84e30"
-BRAND_SOFT = "#d4805c"
-PAPER = "#f8f6f2"
-INK = "#111111"
-MUTED = "#5a5a5a"
 
-fig = plt.figure(figsize=(12, 6.3), dpi=100)
-fig.patch.set_facecolor(PAPER)
-ax = fig.add_axes([0, 0, 1, 1])
-ax.set_xlim(0, 12), ax.set_ylim(0, 6.3)
-ax.axis("off")
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SOURCE = ROOT / "scripts" / "og-card.html"
+TARGET = ROOT / "public" / "assets" / "og-card.png"
+WIDTH, HEIGHT = 1200, 630
 
-# Faint constellation, matching the hero background.
-rng = np.random.default_rng(7)
-pts = rng.uniform([0, 0], [12, 6.3], (46, 2))
-for i, a in enumerate(pts):
-    for b in pts[i + 1:]:
-        d = np.hypot(*(a - b))
-        if d < 1.7:
-            ax.plot(*zip(a, b), color=BRAND_SOFT, lw=0.6, alpha=0.16, zorder=1)
-ax.scatter(*pts.T, s=7, color=BRAND_SOFT, alpha=0.4, zorder=2)
+CHROME_CANDIDATES = [
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/Applications/Chromium.app/Contents/MacOS/Chromium",
+    "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
+    "google-chrome",
+    "chromium",
+]
 
-# Node-graph mark, the same shape as the site logo.
-cx, cy, r = 2.15, 4.35, 0.62
-ring = plt.Circle((cx, cy), r, facecolor=PAPER, edgecolor=BRAND, lw=3.2, zorder=3)
-ax.add_patch(ring)
-top = (cx, cy + 0.30)
-mid = [(cx - 0.30, cy), (cx, cy), (cx + 0.30, cy)]
-bot = [(cx - 0.16, cy - 0.30), (cx + 0.16, cy - 0.30)]
-for m in mid:
-    ax.plot(*zip(top, m), color=BRAND_SOFT, lw=2.2, zorder=4)
-    for b in bot:
-        ax.plot(*zip(m, b), color=BRAND_SOFT, lw=2.2, zorder=4)
-for p in [top] + mid + bot:
-    ax.add_patch(plt.Circle(p, 0.072, facecolor=PAPER, edgecolor=BRAND, lw=1.8, zorder=5))
 
-ax.text(3.15, 4.18, "AIO GUIDE", color=BRAND, fontsize=68, fontweight="bold",
-        family="DejaVu Sans", va="center", zorder=6)
-ax.text(2.15, 2.72, "Lessons, worked derivations, and auto-graded practice",
-        color=INK, fontsize=25, family="DejaVu Sans", zorder=6)
-ax.text(2.15, 2.12, "for the USA AI Olympiad, from Round 1 through Camp.",
-        color=INK, fontsize=25, family="DejaVu Sans", zorder=6)
-ax.text(2.15, 1.20, "www.aioinitiative.com  ·  unofficial student guide",
-        color=MUTED, fontsize=19, family="DejaVu Sans", zorder=6)
+def find_chrome() -> str:
+    for candidate in CHROME_CANDIDATES:
+        if candidate.startswith("/"):
+            if pathlib.Path(candidate).exists():
+                return candidate
+        else:
+            found = shutil.which(candidate)
+            if found:
+                return found
+    sys.exit(
+        "No Chrome/Chromium found. Install Google Chrome, or render "
+        f"{SOURCE.relative_to(ROOT)} at {WIDTH}x{HEIGHT} by hand."
+    )
 
-fig.savefig("public/assets/og-card.png", facecolor=PAPER)
-print("wrote public/assets/og-card.png")
+
+def main() -> None:
+    if not SOURCE.exists():
+        sys.exit(f"missing {SOURCE.relative_to(ROOT)}")
+
+    before = TARGET.stat().st_mtime if TARGET.exists() else 0
+    chrome = find_chrome()
+    proc = subprocess.Popen(
+        [
+            chrome,
+            "--headless",
+            "--disable-gpu",
+            "--hide-scrollbars",
+            "--force-device-scale-factor=1",
+            f"--window-size={WIDTH},{HEIGHT}",
+            # Long enough for the webfont to arrive and the canvas to paint.
+            "--virtual-time-budget=8000",
+            f"--screenshot={TARGET}",
+            SOURCE.as_uri(),
+        ],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+
+    # Headless Chrome writes the screenshot and then sometimes lingers instead of
+    # exiting, so treat a fresh file as success rather than waiting on the process.
+    try:
+        proc.wait(timeout=60)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait()
+
+    if not TARGET.exists() or TARGET.stat().st_mtime <= before:
+        sys.exit("Chrome produced no screenshot")
+
+    print(f"wrote {TARGET.relative_to(ROOT)} ({TARGET.stat().st_size // 1024} KB)")
+
+
+if __name__ == "__main__":
+    main()
