@@ -13779,12 +13779,16 @@
                     "$1-\\tanh^2$",
                     "$(-1,1)$",
                     "zero-centred; max slope 1"
+                  ],
+                  [
+                    "ReLU",
+                    "$\\max(0,z)$",
+                    "$\\mathbb{1}[z>0]$",
+                    "$[0,\\infty)$",
+                    "cheap gradient; units can die below 0"
                   ]
                 ]
               }
-            },
-            {
-              "p": "| ReLU | $\\max(0,z)$ | $\\mathbb{1}[z>0]$ | $[1.7 — Matrix Calculus](/module/?id=backpropagation-mechanics) §4). Frameworks fuse the two for exactly this reason — it is both faster and numerically stabler than computing $\\log$ of a softmax output."
             },
             {
               "p": "**Cost.** The backward pass is two matrix multiplies per layer against the forward pass's one, so roughly $2\\times$ the forward cost. Crucially, this is independent of the number of parameters: one backward pass yields *all* partial derivatives. Finite differences would need $2P$ forward passes for $P$ parameters — for a 100k-parameter network, 200,000 times more work."
@@ -18060,12 +18064,16 @@
                     "$1-\\tanh^2$",
                     "$(-1,1)$",
                     "zero-centred; max slope 1"
+                  ],
+                  [
+                    "ReLU",
+                    "$\\max(0,z)$",
+                    "$\\mathbb{1}[z>0]$",
+                    "$[0,\\infty)$",
+                    "cheap gradient; units can die below 0"
                   ]
                 ]
               }
-            },
-            {
-              "p": "| ReLU | $\\max(0,z)$ | $\\mathbb{1}[z>0]$ | $[1.7 — Matrix Calculus](/module/?id=backpropagation-mechanics) §4). Frameworks fuse the two for exactly this reason — it is both faster and numerically stabler than computing $\\log$ of a softmax output."
             },
             {
               "p": "**Cost.** The backward pass is two matrix multiplies per layer against the forward pass's one, so roughly $2\\times$ the forward cost. Crucially, this is independent of the number of parameters: one backward pass yields *all* partial derivatives. Finite differences would need $2P$ forward passes for $P$ parameters — for a 100k-parameter network, 200,000 times more work."
@@ -35338,7 +35346,7 @@
               "p": "Provide the task description and examples in the input; take no gradient step at all."
             },
             {
-              "tex": "\\text{\"Translate to French. sea otter → loutre de mer. cheese → ___\"}"
+              "tex": "\\text{\"Translate to French. sea otter → loutre de mer. cheese → \\_\\_\\_\"}"
             },
             {
               "p": "**In-context learning is genuinely strange.** No weights change, and yet performance improves with the number of examples in the prompt. The leading account is that the examples let the model *identify which task* it is being asked to perform — it has seen translation, summarization, and arithmetic during pretraining, and the demonstrations select among them."

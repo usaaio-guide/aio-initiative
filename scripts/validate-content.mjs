@@ -74,6 +74,7 @@ const theoryData = loadBrowserGlobal("content/theory.js", "AIO_THEORY");
 
 const errors = [];
 const unconverted = [];
+const presentation = [];
 const moduleIds = new Set();
 const expectedPages = [
   "index.html",
@@ -302,6 +303,115 @@ fs.readdirSync(problemBankDir)
       errors.push(`Problem bank ${file} is missing practice array`);
     }
   });
+
+/* ------------------------ rendered-output presentation --------------------- */
+
+// The readers support one small set of inline markup: `code`, [links](...),
+// **bold**, *italic* and $math$. Anything else reaches the page as literal
+// characters — the "*hello*" bug — so render every lesson block the way the
+// module reader does and look for markers that survived.
+const renderers = loadBrowserGlobal("src/components/renderers.js", "AIO_RENDERERS");
+
+const LEFTOVER_MARKUP = [
+  [/\*/, "literal * (emphasis did not render)"],
+  [/`/, "literal backtick"],
+  [/~~/, "literal ~~ (strikethrough is not supported)"],
+  [/!\[/, "literal ![ (an image must sit alone on its line)"],
+  [/\[[^\]]{1,80}\]\([^)\s]{1,120}\)/, "literal [text](url)"],
+  [/(^|\s)_[^_\s][^_]{0,80}_(\s|$|[.,;:)])/, "literal _..._ (write *italic* instead)"],
+  [/\|[^|]{1,80}\|/, "pipes in running text (the table did not parse)"],
+  [/&[a-zA-Z]{2,10};/, "raw HTML entity"],
+  [/<\/?(br|sub|sup|em|strong|b|i|u|span|div|img|a|p|h[1-6])\b/i, "raw HTML tag"],
+];
+
+// Code, pre and math spans legitimately hold these characters; everything else
+// is what a reader actually sees.
+function visibleText(html) {
+  return String(html)
+    .replace(/<pre[\s\S]*?<\/pre>/g, " ")
+    .replace(/<code[\s\S]*?<\/code>/g, " ")
+    .replace(/<span class="reader-math[\s\S]*?<\/span>/g, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replaceAll("&amp;", "&")
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&#039;", "'")
+    .replace(/\s+/g, " ");
+}
+
+Object.entries(lessons.lessons).forEach(([moduleId, lesson]) => {
+  (lesson.sections || []).forEach((section) => {
+    (section.blocks || []).forEach((block, index) => {
+      const text = visibleText(renderers.renderBlocks([block], ""));
+      LEFTOVER_MARKUP.forEach(([pattern, label]) => {
+        const match = text.match(pattern);
+        if (!match) return;
+        const at = Math.max(0, text.indexOf(match[0]) - 40);
+        presentation.push(`${moduleId} › ${section.title} block ${index}: ${label} — "…${text.slice(at, at + 110).trim()}…"`);
+      });
+    });
+  });
+});
+
+// KaTeX gives up on a bare "_" or "^" inside \text{...} and paints the source
+// red on the page, so catch those before they ship.
+function checkTex(where, tex) {
+  (String(tex).match(/\\text\{[^{}]*\}/g) || []).forEach((group) => {
+    if (/(^|[^\\])[_^]/.test(group.slice(6, -1))) {
+      presentation.push(`${where}: \\text{...} holds a bare _ or ^ that KaTeX cannot parse — "${group.slice(0, 70)}"`);
+    }
+  });
+}
+
+function collectStrings(block, sink) {
+  if (!block || typeof block !== "object") return;
+  if (block.p) sink.push(block.p);
+  if (block.heading) sink.push(block.heading);
+  if (block.tex) sink.push(`$${block.tex}$`);
+  ["list", "olist", "quote"].forEach((key) => (block[key] || []).forEach((item) => sink.push(item)));
+  if (block.table) {
+    (block.table.head || []).forEach((cell) => sink.push(cell));
+    (block.table.rows || []).forEach((row) => row.forEach((cell) => sink.push(cell)));
+  }
+  if (block.details) (block.details.blocks || []).forEach((inner) => collectStrings(inner, sink));
+}
+
+Object.entries(lessons.lessons).forEach(([moduleId, lesson]) => {
+  (lesson.sections || []).forEach((section) => {
+    const strings = [];
+    (section.blocks || []).forEach((block) => collectStrings(block, strings));
+    strings.forEach((value) => {
+      const where = `${moduleId} › ${section.title}`;
+      (String(value).match(/\$[^$]+\$/g) || []).forEach((math) => checkTex(where, math.slice(1, -1)));
+    });
+  });
+});
+
+// Summaries, problem titles and problem prompts are printed with escapeHtml and
+// nothing else, so any markup written into them shows up as punctuation.
+const PLAIN_TEXT_MARKUP = [
+  [/\*\*[^*]+\*\*/, "**bold**"],
+  [/(^|[^*\w])\*[^*\s][^*]*\*/, "*italic*"],
+  [/`[^`]+`/, "`code`"],
+  [/\[[^\]]+\]\([^)]+\)/, "[text](url)"],
+];
+
+function checkPlainText(where, value) {
+  if (typeof value !== "string" || !value) return;
+  PLAIN_TEXT_MARKUP.forEach(([pattern, label]) => {
+    if (pattern.test(value.replace(/\$[^$]*\$/g, " "))) {
+      presentation.push(`${where}: ${label} is shown literally — this field is rendered as plain text`);
+    }
+  });
+}
+
+content.modules.forEach((module) => checkPlainText(`catalog ${module.id} summary`, module.summary));
+problemData.problems.forEach((problem) => {
+  ["title", "prompt", "answer", "source"].forEach((field) => checkPlainText(`problem ${problem.id} ${field}`, problem[field]));
+});
+
+presentation.forEach((issue) => errors.push(`raw markup reaches the reader — ${issue}`));
 
 if (errors.length) {
   console.error("Content validation failed:");

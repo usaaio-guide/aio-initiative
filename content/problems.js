@@ -168,7 +168,7 @@
                   "Notebook",
                   "Round 1"
             ],
-            "prompt": "Normal equations / `np.linalg.solve` (no sklearn estimators). Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
+            "prompt": "Normal equations / np.linalg.solve (no sklearn estimators). Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
             "answer": "Auto-graded inside the notebook. Test R² must reach the target shown in the evaluation cell."
       },
       {
@@ -425,7 +425,7 @@
                   "Round 2"
             ],
             "prompt": "Momentum / Adam optimizer implemented from scratch. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
-            "answer": "Auto-graded inside the notebook. The evaluation cell checks that `f(w_opt) < 0.01` (plain GD with a safe learning rate stalls far above this)."
+            "answer": "Auto-graded inside the notebook. The evaluation cell checks that f(w_opt) < 0.01 (plain GD with a safe learning rate stalls far above this)."
       },
       {
             "id": "attention-mechanisms-implementation-task",
@@ -696,7 +696,7 @@
                   "Notebook",
                   "Round 1"
             ],
-            "prompt": "Torch tensors, `nn.Sequential`, an optimizer, and a training loop. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
+            "prompt": "Torch tensors, nn.Sequential, an optimizer, and a training loop. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
             "answer": "Auto-graded inside the notebook. Test R² must reach the target shown in the evaluation cell."
       },
       {
