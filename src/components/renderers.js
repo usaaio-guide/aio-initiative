@@ -1210,6 +1210,7 @@
   window.AIO_RENDERERS = {
     STATUS_LABELS,
     escapeHtml,
+    inlineMarkup,
     renderBlocks,
     renderFilterChips,
     renderSearchFilters,

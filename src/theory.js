@@ -66,6 +66,19 @@
     return -1;
   }
 
+  // The text halves carry the same small markup the lesson reader supports —
+  // `code`, [links](...), **bold**, *italic*. Reuse renderers.js's implementation
+  // so the two readers stay in step, and fall back to plain escaped text if that
+  // file has not loaded.
+  function markup(text) {
+    const inlineMarkup = window.AIO_RENDERERS && window.AIO_RENDERERS.inlineMarkup;
+    if (!inlineMarkup) return escapeHtml(text).replaceAll("\\$", "$");
+    return String(text ?? "")
+      .split("`")
+      .map((part, index) => (index % 2 ? `<code>${escapeHtml(part)}</code>` : inlineMarkup(part, root)))
+      .join("");
+  }
+
   // Splits on $...$ so the text halves get HTML-escaped and the math halves go
   // to KaTeX untouched (escaping first would break \begin{bmatrix} and friends).
   function inline(text) {
@@ -76,10 +89,10 @@
       const open = findDelimiter(source, cursor);
       const close = open < 0 ? -1 : findDelimiter(source, open + 1);
       if (open < 0 || close < 0) {
-        html += escapeHtml(source.slice(cursor)).replaceAll("\\$", "$");
+        html += markup(source.slice(cursor));
         break;
       }
-      html += escapeHtml(source.slice(cursor, open)).replaceAll("\\$", "$");
+      html += markup(source.slice(cursor, open));
       html += katexInline(source.slice(open + 1, close));
       cursor = close + 1;
     }
