@@ -4,15 +4,22 @@
       "anchors": [
         "prerequisites",
         "intro",
+        "arrays-shapes-and-indexing",
+        "shapes-and-matrix-multiplication",
         "the-array-as-strided-memory",
         "broadcasting",
         "reductions-and-axes",
+        "reshaping-and-transposing",
         "the-vectorization-catalogue",
         "the-squared-distance-identity",
         "floating-point",
+        "norms",
+        "eigenvalues-svd-and-linear-systems",
         "intuition",
         "from-scratch",
         "using-the-library",
+        "the-functions-worth-knowing-by-heart",
+        "coming-from-pytorch",
         "worked-example",
         "practice"
       ],
@@ -43,6 +50,84 @@
             },
             {
               "p": "Before calculating values, predict the shape of each intermediate. Then we can connect that shape reasoning to the memory layout that makes these operations efficient."
+            }
+          ]
+        },
+        {
+          "id": "arrays-shapes-and-indexing",
+          "title": "Arrays, shapes, and indexing",
+          "blocks": [
+            {
+              "p": "Everything starts with an `ndarray`: a grid of values that all share one dtype, plus a shape."
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import numpy as np",
+                  "",
+                  "x = np.array([1, 2, 3, 4])",
+                  "x.shape        # (4,)",
+                  "",
+                  "A = np.array([[1, 2, 3],",
+                  "              [4, 5, 6]])",
+                  "A.shape        # (2, 3)"
+                ]
+              }
+            },
+            {
+              "p": "Higher dimensions work the same way — `np.zeros((32, 3, 224, 224))` is a batch of 32 RGB images. The attributes worth printing when something does not line up are `x.shape`, `x.ndim`, and `x.size`. When NumPy code fails and the reason is not obvious, printing shapes is almost always the first move."
+            },
+            {
+              "p": "Indexing reads like ordinary Python, one entry per axis:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "x = np.array([10, 20, 30, 40])",
+                  "x[0]          # 10",
+                  "x[1:3]        # [20, 30]",
+                  "",
+                  "A[0, 1]       # 2 — row 0, column 1",
+                  "A[:, 1]       # the second column",
+                  "A[1, :]       # the second row",
+                  "T[:, :, 0]    # everything along the first two axes, index 0 along the third"
+                ]
+              }
+            },
+            {
+              "p": "`:` means *take everything along this axis*, which is why `A[:, 1]` reads down a column."
+            }
+          ]
+        },
+        {
+          "id": "shapes-and-matrix-multiplication",
+          "title": "Shapes and matrix multiplication",
+          "blocks": [
+            {
+              "p": "`@` contracts the inner dimensions; `*` multiplies entry by entry. Conflating the two is the most common shape bug there is."
+            },
+            {
+              "p": "If `A.shape == (3, 4)` and `B.shape == (4, 5)` then `A @ B` is legal, because the inner dimensions agree:"
+            },
+            {
+              "tex": "(3\\times 4)(4\\times 5) \\longrightarrow (3\\times 5)."
+            },
+            {
+              "p": "`A * B` instead pairs corresponding entries, broadcasting if it can. For 1-D arrays the difference is stark:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "x = np.array([1, 2, 3])",
+                  "y = np.array([4, 5, 6])",
+                  "",
+                  "x * y      # [4, 10, 18]   elementwise",
+                  "x @ y      # 32            dot product, a scalar"
+                ]
+              }
             }
           ]
         },
@@ -237,6 +322,26 @@
             },
             {
               "p": "whereas `X.sum(axis=1)` has shape $(n,)$, which right-aligns against $d$ and either errors or — worse, when $n = d$ — silently normalises the wrong axis."
+            },
+            {
+              "heading": "Adding a dimension",
+              "level": 3
+            },
+            {
+              "p": "Broadcasting only helps once the shapes line up, so you often have to insert an axis of size 1 first. If `x.shape == (5,)`:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "x[:, None]              # (5, 1) — a column",
+                  "x[None, :]              # (1, 5) — a row",
+                  "np.expand_dims(x, 1)    # same as x[:, None]"
+                ]
+              }
+            },
+            {
+              "p": "This is NumPy's equivalent of PyTorch's `unsqueeze`."
             }
           ]
         },
@@ -255,6 +360,41 @@
             },
             {
               "p": "With `keepdims=True` the axis is retained at size 1, giving shapes $(1,d)$ and $(n,1)$, which is exactly what you need for broadcasting the result back against $X$."
+            }
+          ]
+        },
+        {
+          "id": "reshaping-and-transposing",
+          "title": "Reshaping and transposing",
+          "blocks": [
+            {
+              "p": "`reshape` reinterprets the same buffer under a new shape, and `-1` lets NumPy infer one dimension:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "x = np.arange(12)",
+                  "x.reshape(3, 4)",
+                  "x.reshape(3, -1)        # the same thing; NumPy solves for 4"
+                ]
+              }
+            },
+            {
+              "p": "`A.T` swaps rows and columns — a view, as above. One case catches nearly everyone:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "x = np.array([1, 2, 3])",
+                  "x.shape        # (3,)",
+                  "x.T.shape      # (3,) — unchanged"
+                ]
+              }
+            },
+            {
+              "p": "A one-dimensional array is neither a row nor a column vector, so transposing it does nothing at all. When you need one or the other, add the axis explicitly: `x[:, None]` for shape $(3,1)$, `x[None, :]` for shape $(1,3)$."
             }
           ]
         },
@@ -304,6 +444,22 @@
                 "language": "python",
                 "lines": [
                   "y = np.where(x > 0, x, 0.0)     # ReLU"
+                ]
+              }
+            },
+            {
+              "p": "**Why bother.** Array operations run in compiled code; Python loops run in the interpreter. The two rewrites you will reach for constantly:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "result = [v ** 2 for v in values]          # slow",
+                  "result = values ** 2                       # fast",
+                  "",
+                  "for i in range(len(X)):                    # slow",
+                  "    X[i] -= np.mean(X[i])",
+                  "X = X - X.mean(axis=1, keepdims=True)      # fast, and clearer once shapes are second nature"
                 ]
               }
             }
@@ -379,7 +535,82 @@
               "p": "subtracts *first*, so the terms being squared are small and no cancellation occurs. This is why `np.var` uses the two-pass version."
             },
             {
+              "p": "**Precision by dtype.** `float32` carries roughly 7 decimal digits and `float64` roughly 15–16; their machine epsilons are $\\varepsilon_{32} \\approx 1.19 \\times 10^{-7}$ and $\\varepsilon_{64} \\approx 2.22 \\times 10^{-16}$, and `np.finfo(np.float32)` prints the exact limits. Those digit counts are a ceiling, not a guarantee — long sums, ill-conditioned matrices, and subtraction of nearly equal numbers all eat into them."
+            },
+            {
               "p": "**Overflow.** $e^{800}$ overflows a double ($\\approx 1.8 \\times 10^{308}$ maximum). Any softmax or log-sum-exp must subtract the max first — see [MLPs and Activations](/module/?id=neural-networks-perceptrons-mlps-activations)."
+            }
+          ]
+        },
+        {
+          "id": "norms",
+          "title": "Norms",
+          "blocks": [
+            {
+              "p": "For a vector, the Euclidean (2-)norm is"
+            },
+            {
+              "tex": "\\lVert x \\rVert_2 = \\sqrt{\\sum_i x_i^2},"
+            },
+            {
+              "p": "which is `np.linalg.norm(x)`. For a matrix, the Frobenius norm"
+            },
+            {
+              "tex": "\\lVert A \\rVert_F = \\sqrt{\\sum_{i,j} A_{ij}^2}"
+            },
+            {
+              "p": "is `np.linalg.norm(A, ord=\"fro\")` — the Euclidean norm of every entry flattened into one long vector. The quantity $\\lVert A - B \\rVert_F^2$ is exactly the total squared elementwise error, which is why it shows up as a reconstruction loss everywhere."
+            }
+          ]
+        },
+        {
+          "id": "eigenvalues-svd-and-linear-systems",
+          "title": "Eigenvalues, SVD, and linear systems",
+          "blocks": [
+            {
+              "p": "An eigenvector satisfies"
+            },
+            {
+              "tex": "A\\mathbf{v} = \\lambda \\mathbf{v},"
+            },
+            {
+              "p": "so applying $A$ to $\\mathbf{v}$ keeps it on the same line and scales it by $\\lambda$."
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "eigenvalues, eigenvectors = np.linalg.eig(A)     # any square matrix",
+                  "eigenvalues, eigenvectors = np.linalg.eigh(A)    # real symmetric matrices"
+                ]
+              }
+            },
+            {
+              "p": "The columns of `eigenvectors` correspond to the entries of `eigenvalues`. Reach for `eigh` whenever the matrix is symmetric — covariance matrices and graph Laplacians both are — because it is faster and returns real, ordered eigenvalues. In PCA the eigenvectors of the covariance matrix are the principal directions and the eigenvalues are the variance along each one ([Dimensionality Reduction](/module/?id=dimensionality-reduction))."
+            },
+            {
+              "p": "A rectangular matrix has no eigendecomposition, but every matrix has a singular value decomposition"
+            },
+            {
+              "tex": "A = U\\Sigma V^\\top,"
+            },
+            {
+              "p": "computed with `U, S, Vt = np.linalg.svd(A)`. It underpins PCA, low-rank approximation, least squares, and matrix compression ([SVD and Low-Rank Structure](/module/?id=advanced-linear-algebra-projections-svd-low-rank))."
+            },
+            {
+              "p": "To solve $A\\mathbf{x} = \\mathbf{b}$, do not form the inverse:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "x = np.linalg.inv(A) @ b      # slower and numerically worse",
+                  "x = np.linalg.solve(A, b)     # do this"
+                ]
+              }
+            },
+            {
+              "p": "`solve` factorises the matrix and runs a triangular solve, so it is both faster and better conditioned than inverting."
             }
           ]
         },
@@ -539,6 +770,85 @@
           ]
         },
         {
+          "id": "the-functions-worth-knowing-by-heart",
+          "title": "The functions worth knowing by heart",
+          "blocks": [
+            {
+              "p": "You do not need all of NumPy. This much covers most contest code:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "np.array, np.zeros, np.ones, np.arange, np.linspace, np.eye",
+                  "x.reshape, x.squeeze, np.expand_dims, np.concatenate, np.stack, np.transpose",
+                  "np.sum, np.mean, np.std, np.min, np.max, np.argmin, np.argmax",
+                  "np.exp, np.log, np.sqrt, np.abs, np.maximum",
+                  "np.linalg.norm, np.linalg.solve, np.linalg.eig, np.linalg.eigh, np.linalg.svd"
+                ]
+              }
+            },
+            {
+              "p": "For random numbers, prefer the generator API — it is reproducible and does not share global state:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "rng = np.random.default_rng(42)",
+                  "x = rng.normal(size=(100, 3))"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "coming-from-pytorch",
+          "title": "Coming from PyTorch",
+          "blocks": [
+            {
+              "p": "Most of the syntax transfers directly:"
+            },
+            {
+              "table": {
+                "head": [
+                  "NumPy",
+                  "PyTorch"
+                ],
+                "rows": [
+                  [
+                    "`np.array(...)`",
+                    "`torch.tensor(...)`"
+                  ],
+                  [
+                    "`np.expand_dims(x, 0)`",
+                    "`x.unsqueeze(0)`"
+                  ],
+                  [
+                    "`np.sum(x, axis=0)`",
+                    "`torch.sum(x, dim=0)`"
+                  ],
+                  [
+                    "`np.concatenate(...)`",
+                    "`torch.cat(...)`"
+                  ],
+                  [
+                    "`np.linalg.norm(...)`",
+                    "`torch.linalg.norm(...)`"
+                  ],
+                  [
+                    "`A @ B`",
+                    "`A @ B`"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "The differences that matter: NumPy is CPU-only and tracks no gradients, while PyTorch runs on GPUs and records an autograd graph. If you already know PyTorch, what is left to learn here is NumPy's array semantics — views, copies, and broadcasting — not a new way of thinking."
+            }
+          ]
+        },
+        {
           "id": "worked-example",
           "title": "Worked Example",
           "blocks": [
@@ -602,15 +912,28 @@
         "prerequisites",
         "intro",
         "the-dataframe-data-model",
+        "loading-and-saving",
+        "first-look-at-a-table",
+        "selecting-columns",
         "indexing-loc-iloc-and-masks",
+        "creating-and-modifying-columns",
+        "summaries-uniques-and-counts",
         "split-apply-combine",
+        "sorting-and-the-index",
+        "applying-functions",
+        "types-dates-and-categories",
+        "duplicates",
+        "combining-tables",
+        "mapping-values-to-numbers",
         "long-vs-wide",
         "missing-data",
         "exploratory-data-analysis-as-a-checklist",
+        "handing-the-table-to-a-model",
         "the-scikit-learn-estimator-contract",
         "intuition",
         "from-scratch",
         "using-the-library",
+        "a-typical-cleaning-pipeline",
         "worked-example",
         "practice"
       ],
@@ -724,6 +1047,82 @@
           ]
         },
         {
+          "id": "loading-and-saving",
+          "title": "Loading and saving",
+          "blocks": [
+            {
+              "p": "Most work starts by reading a table off disk:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import pandas as pd",
+                  "",
+                  "df = pd.read_csv(\"data.csv\")"
+                ]
+              }
+            },
+            {
+              "p": "The other readers follow the same pattern — `pd.read_excel`, `pd.read_json`, `pd.read_parquet` — and each has a `to_` counterpart:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "df.to_csv(\"output.csv\", index=False)",
+                  "df.to_parquet(\"output.parquet\")"
+                ]
+              }
+            },
+            {
+              "p": "`index=False` stops pandas writing its row index out as an extra column. Leaving it on is the usual reason a stray `Unnamed: 0` appears the next time somebody reads the file."
+            }
+          ]
+        },
+        {
+          "id": "first-look-at-a-table",
+          "title": "First look at a table",
+          "blocks": [
+            {
+              "p": "Before anything else, look at the thing:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "df.head()          # the first rows",
+                  "df.tail()          # the last rows",
+                  "df.shape           # (num_rows, num_columns)",
+                  "df.columns         # the column labels",
+                  "df.dtypes          # one type per column",
+                  "df.info()          # dtypes plus non-null counts",
+                  "df.describe()      # summary statistics for the numeric columns"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "selecting-columns",
+          "title": "Selecting columns",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "df[\"score\"]                 # one column — a Series",
+                  "df[[\"name\", \"score\"]]       # several columns — a DataFrame",
+                  "df.score                    # attribute access: works, but fragile"
+                ]
+              }
+            },
+            {
+              "p": "Prefer the bracket form. It survives spaces and punctuation in a name, and it does not collide with DataFrame methods — a column called `count` or `shape` is invisible to attribute access."
+            }
+          ]
+        },
+        {
           "id": "indexing-loc-iloc-and-masks",
           "title": "Indexing: `loc`, `iloc`, and masks",
           "blocks": [
@@ -775,6 +1174,76 @@
                 "language": "python",
                 "lines": [
                   "df[(df.a > 0) & (df.b < 5)]        # parentheses required"
+                ]
+              }
+            },
+            {
+              "p": "Two helpers save a lot of chained comparisons:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "df[df[\"name\"].isin([\"Alice\", \"Bob\"])]",
+                  "df[df[\"score\"].between(80, 90)]"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "creating-and-modifying-columns",
+          "title": "Creating and modifying columns",
+          "blocks": [
+            {
+              "p": "Assignment creates or overwrites a column, and the arithmetic is vectorized:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "df[\"passed\"] = df[\"score\"] >= 90",
+                  "df[\"score_percent\"] = df[\"score\"] / 100",
+                  "df[\"adjusted\"] = df[\"score\"] + df[\"age\"]",
+                  "",
+                  "df = df.rename(columns={\"score\": \"exam_score\"})",
+                  "df = df.drop(columns=[\"adjusted\"])"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "summaries-uniques-and-counts",
+          "title": "Summaries, uniques, and counts",
+          "blocks": [
+            {
+              "p": "Per column:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "df[\"score\"].mean()          # also median, sum, min, max, std, var",
+                  "df[\"score\"].count()         # counts NON-missing values",
+                  "df.mean(numeric_only=True)  # across every numeric column"
+                ]
+              }
+            },
+            {
+              "p": "That definition of `count()` earns its keep: comparing it against `len(df)` is the fastest missing-data check there is."
+            },
+            {
+              "p": "For categorical columns:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "df[\"name\"].unique()                      # the distinct values",
+                  "df[\"name\"].nunique()                     # how many there are",
+                  "df[\"age\"].value_counts()                 # frequency per value, descending",
+                  "df[\"age\"].value_counts(normalize=True)   # the same, as proportions"
                 ]
               }
             }
@@ -834,6 +1303,186 @@
                   "df[\"centered\"] = df.value - df.groupby(\"cat\").value.transform(\"mean\")"
                 ]
               }
+            },
+            {
+              "p": "Grouping by several keys and naming the outputs keeps a wide aggregation readable:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "df.groupby([\"team\", \"year\"])[\"score\"].mean()",
+                  "",
+                  "result = (",
+                  "    df.groupby(\"team\", as_index=False)",
+                  "      .agg(mean_score=(\"score\", \"mean\"),",
+                  "           count=(\"score\", \"count\"))",
+                  ")"
+                ]
+              }
+            },
+            {
+              "p": "`as_index=False` keeps the key as a column instead of promoting it to the index, which is usually what you want before a merge."
+            }
+          ]
+        },
+        {
+          "id": "sorting-and-the-index",
+          "title": "Sorting and the index",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "df.sort_values(\"score\")",
+                  "df.sort_values(\"score\", ascending=False)",
+                  "df.sort_values([\"age\", \"score\"], ascending=[True, False])"
+                ]
+              }
+            },
+            {
+              "p": "Filtering and sorting carry the original row labels along, so an index can come out as `0, 4, 8, 12`. When that trips up a later `concat` or plot, renumber it:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "df = df.reset_index(drop=True)"
+                ]
+              }
+            },
+            {
+              "p": "`drop=True` discards the old index instead of keeping it as a column."
+            }
+          ]
+        },
+        {
+          "id": "applying-functions",
+          "title": "Applying functions",
+          "blocks": [
+            {
+              "p": "Use vectorized operations wherever you can — `df[\"score\"] * 2` beats `df[\"score\"].apply(lambda x: x * 2)` on both speed and readability. `apply` earns its place when the logic genuinely does not vectorize:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "df[\"label\"] = df[\"score\"].apply(lambda x: \"high\" if x > 90 else \"low\")"
+                ]
+              }
+            },
+            {
+              "p": "String columns have their own vectorized namespace:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "df[\"name\"].str.lower()",
+                  "df[\"name\"].str.contains(\"a\", case=False)",
+                  "df[\"name\"].str.len()"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "types-dates-and-categories",
+          "title": "Types, dates, and categories",
+          "blocks": [
+            {
+              "p": "Data rarely loads with the types you want, and a numeric column silently read as `object` breaks arithmetic much later:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "df[\"age\"] = df[\"age\"].astype(int)",
+                  "df[\"score\"] = pd.to_numeric(df[\"score\"], errors=\"coerce\")   # unparseable -> NaN"
+                ]
+              }
+            },
+            {
+              "p": "`errors=\"coerce\"` is the workhorse for messy CSVs: it converts what it can and marks the rest missing, so you can count the damage with `isna().sum()` instead of crashing on row 40,000."
+            },
+            {
+              "p": "Dates unlock the `.dt` accessor:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "df[\"date\"] = pd.to_datetime(df[\"date\"])",
+                  "df[\"date\"].dt.year, df[\"date\"].dt.month, df[\"date\"].dt.day"
+                ]
+              }
+            },
+            {
+              "p": "A low-cardinality string column is cheaper and faster stored as a category:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "df[\"team\"] = df[\"team\"].astype(\"category\")"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "duplicates",
+          "title": "Duplicates",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "df.duplicated()                       # boolean mask marking repeat rows",
+                  "df = df.drop_duplicates()",
+                  "df.drop_duplicates(subset=[\"name\"])   # duplicates judged on one column only"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "combining-tables",
+          "title": "Combining tables",
+          "blocks": [
+            {
+              "p": "Stacking rows and joining on a key are different operations:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "pd.concat([df1, df2], ignore_index=True)            # stack rows",
+                  "",
+                  "pd.merge(users, scores, on=\"user_id\", how=\"left\")   # join on a key"
+                ]
+              }
+            },
+            {
+              "p": "`how` decides which rows survive: `inner` keeps only matching keys, `left` keeps every row of the left table, `right` mirrors that, and `outer` keeps everything. The join above keeps every user and attaches score information where it exists — and counting the `NaN`s it produced is how you discover that the keys matched less well than you assumed."
+            }
+          ]
+        },
+        {
+          "id": "mapping-values-to-numbers",
+          "title": "Mapping values to numbers",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "df[\"team\"] = df[\"team\"].replace({\"A\": \"alpha\", \"B\": \"beta\"})",
+                  "df[\"team_id\"] = df[\"team\"].map({\"A\": 0, \"B\": 1})"
+                ]
+              }
+            },
+            {
+              "p": "`map` with a dictionary is the shortest path from string labels to the integer codes a model expects. Anything missing from the dictionary becomes `NaN`, which is a convenient way to catch a label you forgot."
             }
           ]
         },
@@ -902,6 +1551,21 @@
                 "Fit the imputer on **training data only**; applying a test-set mean is leakage.",
                 "Add a `was_missing` indicator column. If missingness is MAR or MNAR it carries signal, and you lose it by imputing silently."
               ]
+            },
+            {
+              "p": "The mechanics themselves are small:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "df.isna()                          # elementwise",
+                  "df.isna().sum()                    # per column — the first thing to print",
+                  "df.dropna()                        # drop rows with any missing value",
+                  "df.dropna(subset=[\"age\", \"score\"])",
+                  "df[\"score\"] = df[\"score\"].fillna(df[\"score\"].mean())   # fit on training data only"
+                ]
+              }
             }
           ]
         },
@@ -934,6 +1598,38 @@
             },
             {
               "p": "It measures *linear* association only: $Y = X^2$ with $X$ symmetric about 0 gives $\\rho = 0$ despite perfect dependence. Use a scatter plot, or Spearman's rank correlation, to catch monotone-but-nonlinear relationships."
+            }
+          ]
+        },
+        {
+          "id": "handing-the-table-to-a-model",
+          "title": "Handing the table to a model",
+          "blocks": [
+            {
+              "p": "Models take arrays, not tables, so nearly every pipeline ends with:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "X = df[feature_columns].to_numpy()",
+                  "y = df[\"label\"].to_numpy()"
+                ]
+              }
+            },
+            {
+              "p": "and the trip back, when you want labelled columns again:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "df = pd.DataFrame(X, columns=[\"a\", \"b\", \"c\"])"
+                ]
+              }
+            },
+            {
+              "p": "`to_numpy()` drops both the index and the column names, so whatever those encoded has to be captured in `feature_columns` before you cross over."
             }
           ]
         },
@@ -1097,6 +1793,40 @@
                 "`Runtime → Restart and run all` before submitting. A notebook that only works because of a variable defined in a since-deleted cell scores zero.",
                 "Set the GPU under `Runtime → Change runtime type` when the problem specifies one."
               ]
+            }
+          ]
+        },
+        {
+          "id": "a-typical-cleaning-pipeline",
+          "title": "A typical cleaning pipeline",
+          "blocks": [
+            {
+              "p": "Most pandas code in a contest looks roughly like this, in this order:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "df = pd.read_csv(\"data.csv\")",
+                  "",
+                  "df = df.drop_duplicates()",
+                  "",
+                  "df[\"age\"] = pd.to_numeric(df[\"age\"], errors=\"coerce\")",
+                  "df = df.dropna(subset=[\"age\", \"score\"])",
+                  "df[\"score\"] = df[\"score\"].astype(float)",
+                  "",
+                  "df = df[df[\"score\"] >= 0]                     # drop the impossible rows",
+                  "",
+                  "summary = (",
+                  "    df.groupby(\"team\", as_index=False)",
+                  "      .agg(mean_score=(\"score\", \"mean\"),",
+                  "           count=(\"score\", \"count\"))",
+                  ")"
+                ]
+              }
+            },
+            {
+              "p": "Load, deduplicate, coerce types, drop or fill what is missing, discard the impossible, then aggregate. That is most of what pandas is for: getting a table into a shape the rest of your code can trust."
             }
           ]
         },
