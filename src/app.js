@@ -126,6 +126,7 @@
     if (!els.navLinks) return;
     const guideActive = page === "planner" || page === "section";
     const resourcesActive = page === "resources" || page === "mock" || page === "official";
+    const contactActive = page === "contact";
     els.navLinks.innerHTML = `
       ${SHOW_DASHBOARD ? navLink("dashboard/", "Dashboard", "dashboard") : ""}
       <details class="nav-menu ${guideActive ? "active" : ""}">
@@ -149,7 +150,13 @@
         </div>
       </details>
       ${navLink("about/", "About", "about")}
-      ${navLink("contact/", "Contact Us", "contact")}
+      <details class="nav-menu ${contactActive ? "active" : ""}">
+        <summary>Contact Us</summary>
+        <div class="nav-menu-panel">
+          ${navLink("contact/", "Contact Us", "contact")}
+          <a href="${localPath("contact/#sponsors")}">Sponsors</a>
+        </div>
+      </details>
       <span class="nav-divider" aria-hidden="true"></span>
       ${navSearchLink()}
       <span class="nav-auth" id="authNavSlot">
