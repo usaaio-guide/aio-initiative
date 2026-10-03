@@ -5606,7 +5606,8 @@ body[data-page="editor"] .page-hero p:not(.eyebrow) {
     0 0 0 3px color-mix(in srgb, var(--gold) 30%, transparent);
 }
 
-.team-ioai-tag {
+.team-ioai-tag,
+.team-camp-tag {
   position: absolute;
   top: 0.85rem;
   right: 0.85rem;
@@ -5627,7 +5628,8 @@ body[data-page="editor"] .page-hero p:not(.eyebrow) {
   box-shadow: var(--shadow-sm);
 }
 
-.team-ioai-tag svg {
+.team-ioai-tag svg,
+.team-camp-tag svg {
   flex: none;
   width: 0.85rem;
   height: 0.85rem;
@@ -5636,6 +5638,36 @@ body[data-page="editor"] .page-hero p:not(.eyebrow) {
   stroke-width: 1.9;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* USAAIO camp qualifiers get the same frame in green, so the two honours read
+   as one family: gold for the international teams, green for camp. */
+.team-card.is-camp {
+  border-color: var(--green);
+  box-shadow: inset 0 0 0 1px var(--green), var(--shadow-md);
+}
+
+.team-card.is-camp:hover,
+.team-card.is-camp:focus-within {
+  border-color: var(--green);
+  box-shadow:
+    inset 0 0 0 1px var(--green),
+    0 24px 56px -24px color-mix(in srgb, var(--green) 58%, transparent),
+    var(--shadow-md);
+}
+
+.team-card.is-camp .team-photo-placeholder {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--green) 70%, var(--line));
+  box-shadow:
+    inset 0 0 0 8px rgba(255, 255, 255, 0.62),
+    0 0 0 3px color-mix(in srgb, var(--green) 30%, transparent);
+}
+
+.team-camp-tag {
+  border-color: color-mix(in srgb, var(--green) 62%, var(--line));
+  background: var(--green-soft);
+  color: var(--green);
 }
 
 @media (hover: none) {

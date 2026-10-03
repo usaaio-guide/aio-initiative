@@ -13,7 +13,7 @@ npm run dev            # serve on http://127.0.0.1:4173 via python3 -m http.serv
 npm run build:content  # regenerate ordering.js/catalog.js/lessons.js from the module Markdown
 npm run validate       # run scripts/validate-content.mjs (alias: npm run check)
 ```
-
+     
 There is no install step, no bundler, and no test suite beyond `validate-content.mjs`. You can also just open `index.html` directly in a browser, but route-relative links work more reliably through the local server.
 
 Always run `npm run build:content` after editing a module's Markdown, then `npm run validate` after touching anything under `content/` — validation is the only automated check in this repo and it catches the most common mistakes (mismatched IDs, missing files, orphaned references).
