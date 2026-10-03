@@ -4073,21 +4073,52 @@ h4.reader-subhead {
   white-space: nowrap;
 }
 
-.sponsor-info-note {
-  margin: 0.65rem 0 0;
-  text-align: right;
+.sponsor-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.7rem;
 }
 
-.sponsor-info-note a {
+.sponsor-info-link {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+  padding: 0.76rem 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--brand) 30%, var(--line));
+  border-radius: 999px;
+  background: var(--brand-soft);
   color: var(--brand-strong);
-  font-size: 0.88rem;
-  font-weight: 700;
+  font-size: 1rem;
+  font-weight: 800;
   text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
 }
 
-.sponsor-info-note a:hover,
-.sponsor-info-note a:focus-visible {
-  text-decoration: underline;
+.sponsor-info-link::after {
+  content: "->";
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+
+.sponsor-info-link:hover,
+.sponsor-info-link:focus-visible {
+  border-color: var(--brand);
+  background: color-mix(in srgb, var(--brand-soft) 70%, white);
+  outline: none;
+  transform: translateY(-1px);
+}
+
+.sponsor-list-panel {
+  margin-top: 1.1rem;
+}
+
+.sponsor-list-panel h2 {
+  font-size: clamp(1.45rem, 2.4vw, 2rem);
 }
 
 .method-list {
@@ -4703,8 +4734,8 @@ details p {
     justify-self: start;
   }
 
-  .sponsor-info-note {
-    text-align: left;
+  .sponsor-actions {
+    align-items: flex-start;
   }
 
   .page-hero {
