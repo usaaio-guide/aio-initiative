@@ -2952,6 +2952,230 @@
             ],
             "prompt": "Use the optimization notebook as a PINN-adjacent residual minimization drill: write gradients carefully and reason about unstable objectives.",
             "answer": "Auto-graded inside the notebook. This is the closest existing notebook until a dedicated PINN problem set is added."
+      },
+      {
+            "id": "foundations-03-pandas",
+            "moduleId": "pandas-data-cleaning-storing",
+            "title": "AI Foundations 03: Tabular Data with pandas",
+            "source": "AI Foundations",
+            "difficulty": "Mixed",
+            "url": "/editor/?nb=foundations-03-pandas",
+            "tags": [
+                  "Coding",
+                  "Course",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "Course notebook, about ~5 h end to end. Read it top to bottom, then do the exercises marked with a pencil icon - each one checks itself - and finish with the exam-style quiz.",
+            "answer": "Self-checking: every exercise has a checker cell that prints a verdict, and the quiz answers are explained at the end of the notebook."
+      },
+      {
+            "id": "foundations-04-gradient-descent",
+            "moduleId": "calculus-gradients",
+            "title": "AI Foundations 04: Derivatives, Gradients and Gradient Descent",
+            "source": "AI Foundations",
+            "difficulty": "Mixed",
+            "url": "/editor/?nb=foundations-04-gradient-descent",
+            "tags": [
+                  "Coding",
+                  "Course",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "Course notebook, about ~6 h end to end. Read it top to bottom, then do the exercises marked with a pencil icon - each one checks itself - and finish with the exam-style quiz.",
+            "answer": "Self-checking: every exercise has a checker cell that prints a verdict, and the quiz answers are explained at the end of the notebook."
+      },
+      {
+            "id": "foundations-05-linear-regression",
+            "moduleId": "supervised-learning-foundations",
+            "title": "AI Foundations 05: Simple Linear Regression, Step by Step",
+            "source": "AI Foundations",
+            "difficulty": "Mixed",
+            "url": "/editor/?nb=foundations-05-linear-regression",
+            "tags": [
+                  "Coding",
+                  "Course",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "Course notebook, about ~4 h end to end. Read it top to bottom, then do the exercises marked with a pencil icon - each one checks itself - and finish with the exam-style quiz.",
+            "answer": "Self-checking: every exercise has a checker cell that prints a verdict, and the quiz answers are explained at the end of the notebook."
+      },
+      {
+            "id": "foundations-06-multiple-regression",
+            "moduleId": "optimization-adam-sgd",
+            "title": "AI Foundations 06: Multiple Linear Regression: Vectorization, Scaling and GD Variants",
+            "source": "AI Foundations",
+            "difficulty": "Mixed",
+            "url": "/editor/?nb=foundations-06-multiple-regression",
+            "tags": [
+                  "Coding",
+                  "Course",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "Course notebook, about ~5 h end to end. Read it top to bottom, then do the exercises marked with a pencil icon - each one checks itself - and finish with the exam-style quiz.",
+            "answer": "Self-checking: every exercise has a checker cell that prints a verdict, and the quiz answers are explained at the end of the notebook."
+      },
+      {
+            "id": "foundations-07-entropy-cross-entropy-kl",
+            "moduleId": "information-theory-core",
+            "title": "AI Foundations 07: Entropy, Cross-Entropy and KL Divergence",
+            "source": "AI Foundations",
+            "difficulty": "Mixed",
+            "url": "/editor/?nb=foundations-07-entropy-cross-entropy-kl",
+            "tags": [
+                  "Coding",
+                  "Course",
+                  "Notebook",
+                  "Camp"
+            ],
+            "prompt": "Course notebook, about ~5 h end to end. Read it top to bottom, then do the exercises marked with a pencil icon - each one checks itself - and finish with the exam-style quiz.",
+            "answer": "Self-checking: every exercise has a checker cell that prints a verdict, and the quiz answers are explained at the end of the notebook."
+      },
+      {
+            "id": "foundations-08-logistic-regression",
+            "moduleId": "supervised-learning-foundations",
+            "title": "AI Foundations 08: Logistic Regression",
+            "source": "AI Foundations",
+            "difficulty": "Mixed",
+            "url": "/editor/?nb=foundations-08-logistic-regression",
+            "tags": [
+                  "Coding",
+                  "Course",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "Course notebook, about ~6 h end to end. Read it top to bottom, then do the exercises marked with a pencil icon - each one checks itself - and finish with the exam-style quiz.",
+            "answer": "Self-checking: every exercise has a checker cell that prints a verdict, and the quiz answers are explained at the end of the notebook."
+      },
+      {
+            "id": "foundations-09-softmax-regression",
+            "moduleId": "neural-networks-perceptrons-mlps-activations",
+            "title": "AI Foundations 09: Softmax Regression",
+            "source": "AI Foundations",
+            "difficulty": "Mixed",
+            "url": "/editor/?nb=foundations-09-softmax-regression",
+            "tags": [
+                  "Coding",
+                  "Course",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "Course notebook, about ~4 h end to end. Read it top to bottom, then do the exercises marked with a pencil icon - each one checks itself - and finish with the exam-style quiz.",
+            "answer": "Self-checking: every exercise has a checker cell that prints a verdict, and the quiz answers are explained at the end of the notebook."
+      },
+      {
+            "id": "foundations-10-mlp-backprop",
+            "moduleId": "backpropagation-mechanics",
+            "title": "AI Foundations 10: MLPs and Backpropagation from Scratch",
+            "source": "AI Foundations",
+            "difficulty": "Mixed",
+            "url": "/editor/?nb=foundations-10-mlp-backprop",
+            "tags": [
+                  "Coding",
+                  "Course",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "Course notebook, about ~7 h end to end. Read it top to bottom, then do the exercises marked with a pencil icon - each one checks itself - and finish with the exam-style quiz.",
+            "answer": "Self-checking: every exercise has a checker cell that prints a verdict, and the quiz answers are explained at the end of the notebook."
+      },
+      {
+            "id": "foundations-11-pytorch-regression",
+            "moduleId": "pytorch-essentials",
+            "title": "AI Foundations 11: PyTorch MLP for Regression (Auto MPG)",
+            "source": "AI Foundations",
+            "difficulty": "Mixed",
+            "url": "/editor/?nb=foundations-11-pytorch-regression",
+            "tags": [
+                  "Coding",
+                  "Course",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "Course notebook, about ~4-5 h end to end. Read it top to bottom, then do the exercises marked with a pencil icon - each one checks itself - and finish with the exam-style quiz.",
+            "answer": "Self-checking: every exercise has a checker cell that prints a verdict, and the quiz answers are explained at the end of the notebook."
+      },
+      {
+            "id": "foundations-12-nonlinear-boundaries",
+            "moduleId": "model-training",
+            "title": "AI Foundations 12: Learning Nonlinear Decision Boundaries with MLPs",
+            "source": "AI Foundations",
+            "difficulty": "Mixed",
+            "url": "/editor/?nb=foundations-12-nonlinear-boundaries",
+            "tags": [
+                  "Coding",
+                  "Course",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "Course notebook, about ~6 h end to end. Read it top to bottom, then do the exercises marked with a pencil icon - each one checks itself - and finish with the exam-style quiz.",
+            "answer": "Self-checking: every exercise has a checker cell that prints a verdict, and the quiz answers are explained at the end of the notebook."
+      },
+      {
+            "id": "foundations-13-image-mlp",
+            "moduleId": "computer-vision-classification-augmentation",
+            "title": "AI Foundations 13: Image Classification with MLPs: Facial Expressions",
+            "source": "AI Foundations",
+            "difficulty": "Mixed",
+            "url": "/editor/?nb=foundations-13-image-mlp",
+            "tags": [
+                  "Coding",
+                  "Course",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "Course notebook, about ~4 h end to end. Read it top to bottom, then do the exercises marked with a pencil icon - each one checks itself - and finish with the exam-style quiz.",
+            "answer": "Self-checking: every exercise has a checker cell that prints a verdict, and the quiz answers are explained at the end of the notebook."
+      },
+      {
+            "id": "foundations-14-bayes-decisions",
+            "moduleId": "probability-foundations",
+            "title": "AI Foundations 14: Bayes' Rule, Base Rates and Decisions Under Uncertainty",
+            "source": "AI Foundations",
+            "difficulty": "Mixed",
+            "url": "/editor/?nb=foundations-14-bayes-decisions",
+            "tags": [
+                  "Coding",
+                  "Course",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "Course notebook, about ~5 h end to end. Read it top to bottom, then do the exercises marked with a pencil icon - each one checks itself - and finish with the exam-style quiz.",
+            "answer": "Self-checking: every exercise has a checker cell that prints a verdict, and the quiz answers are explained at the end of the notebook."
+      },
+      {
+            "id": "foundations-15-statistics-images",
+            "moduleId": "statistics-hypothesis-testing",
+            "title": "AI Foundations 15: Statistics and Image Basics",
+            "source": "AI Foundations",
+            "difficulty": "Mixed",
+            "url": "/editor/?nb=foundations-15-statistics-images",
+            "tags": [
+                  "Coding",
+                  "Course",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "Course notebook, about ~6 h end to end. Read it top to bottom, then do the exercises marked with a pencil icon - each one checks itself - and finish with the exam-style quiz.",
+            "answer": "Self-checking: every exercise has a checker cell that prints a verdict, and the quiz answers are explained at the end of the notebook."
+      },
+      {
+            "id": "foundations-16-clustering-vector-search",
+            "moduleId": "clustering",
+            "title": "AI Foundations 16: Clustering, Vector Search and Experiments",
+            "source": "AI Foundations",
+            "difficulty": "Mixed",
+            "url": "/editor/?nb=foundations-16-clustering-vector-search",
+            "tags": [
+                  "Coding",
+                  "Course",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "Course notebook, about ~5 h end to end. Read it top to bottom, then do the exercises marked with a pencil icon - each one checks itself - and finish with the exam-style quiz.",
+            "answer": "Self-checking: every exercise has a checker cell that prints a verdict, and the quiz answers are explained at the end of the notebook."
       }
 ];
 
