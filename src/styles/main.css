@@ -26,6 +26,8 @@
   /* status */
   --green: #059669;
   --green-soft: #ecfdf5;
+  --navy: #35507a;
+  --navy-soft: #eef2f9;
   --amber: #b45309;
   --amber-soft: #fffbeb;
   --coral: #e11d48;
@@ -5468,8 +5470,8 @@ body[data-page="editor"] .page-hero p:not(.eyebrow) {
   justify-items: center;
   grid-column: span 2;
   min-height: 24rem;
-  /* top padding clears the absolutely-positioned .team-ioai-tag; applied to
-     every card, not just framed ones, so all photos stay on one baseline. */
+  /* top padding clears the absolutely-positioned .team-tags row; applied to
+     every card, tagged or not, so all photos stay on one baseline. */
   padding: 3.2rem 2rem 2rem;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -5606,33 +5608,47 @@ body[data-page="editor"] .page-hero p:not(.eyebrow) {
     0 0 0 3px color-mix(in srgb, var(--gold) 30%, transparent);
 }
 
-.team-ioai-tag,
-.team-camp-tag {
+/* Honours sit side by side across the top of the card: a card can hold an
+   international result and a camp year at once, and they wrap to a second row
+   only when the card is too narrow for both. */
+.team-tags {
   position: absolute;
   top: 0.85rem;
   right: 0.85rem;
+  left: 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+
+.team-ioai-tag,
+.team-camp-tag,
+.team-aiic-tag {
   display: inline-flex;
   align-items: center;
-  gap: 0.32rem;
-  padding: 0.3rem 0.62rem;
+  gap: 0.28rem;
+  padding: 0.26rem 0.5rem;
   border: 1px solid color-mix(in srgb, var(--gold) 62%, var(--line));
   border-radius: 999px;
   background: var(--amber-soft);
   color: var(--ochre);
-  max-width: calc(100% - 1.7rem);
-  font-size: 0.62rem;
+  max-width: 100%;
+  font-size: 0.58rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   white-space: nowrap;
   box-shadow: var(--shadow-sm);
 }
 
 .team-ioai-tag svg,
-.team-camp-tag svg {
+.team-camp-tag svg,
+.team-aiic-tag svg {
   flex: none;
-  width: 0.85rem;
-  height: 0.85rem;
+  width: 0.78rem;
+  height: 0.78rem;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.9;
@@ -5640,34 +5656,21 @@ body[data-page="editor"] .page-hero p:not(.eyebrow) {
   stroke-linejoin: round;
 }
 
-/* USAAIO camp qualifiers get the same frame in green, so the two honours read
-   as one family: gold for the international teams, green for camp. */
-.team-card.is-camp {
-  border-color: var(--green);
-  box-shadow: inset 0 0 0 1px var(--green), var(--shadow-md);
-}
+/* Camp is a tag, not a frame: the gold frame stays reserved for an
+   international team result. */
 
-.team-card.is-camp:hover,
-.team-card.is-camp:focus-within {
-  border-color: var(--green);
-  box-shadow:
-    inset 0 0 0 1px var(--green),
-    0 24px 56px -24px color-mix(in srgb, var(--green) 58%, transparent),
-    var(--shadow-md);
-}
 
-.team-card.is-camp .team-photo-placeholder {
-  border-style: solid;
-  border-color: color-mix(in srgb, var(--green) 70%, var(--line));
-  box-shadow:
-    inset 0 0 0 8px rgba(255, 255, 255, 0.62),
-    0 0 0 3px color-mix(in srgb, var(--green) 30%, transparent);
-}
 
 .team-camp-tag {
   border-color: color-mix(in srgb, var(--green) 62%, var(--line));
   background: var(--green-soft);
   color: var(--green);
+}
+
+.team-aiic-tag {
+  border-color: color-mix(in srgb, var(--navy) 55%, var(--line));
+  background: var(--navy-soft);
+  color: var(--navy);
 }
 
 @media (hover: none) {
