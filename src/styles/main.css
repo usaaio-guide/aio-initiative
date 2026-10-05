@@ -4040,6 +4040,22 @@ h4.reader-subhead {
   margin-top: 0.9rem;
 }
 
+.report-issue-link {
+  display: inline-block;
+  margin-top: 0.85rem;
+  color: var(--brand-strong);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.report-issue-link:hover,
+.report-issue-link:focus-visible {
+  color: var(--brand);
+  outline: none;
+}
+
 .sponsor-panel {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
