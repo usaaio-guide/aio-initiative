@@ -4,6 +4,8 @@ A content-first USA AI Olympiad preparation guide for middle and high school stu
 
 The site is a lightweight guide repo: route pages live at the top level, content lives in `content/`, UI code lives in `src/`, static media lives in `public/`, contributor docs live in `docs/`, and validation scripts live in `scripts/`.
 
+For an introductory explanation of each module, read [AI, one idea at a time](docs/beginner-guide/README.md), the separate beginner’s companion. Its [offline reading copy](docs/beginner-guide/index.html) includes rendered equations, diagrams, chapter navigation, and answers you can reveal after trying each checkpoint. The original lectures remain the detailed reference.
+
 ## Quick Start  
 
 Open `index.html` directly in a browser, or use the local server for the cleanest route testing.
