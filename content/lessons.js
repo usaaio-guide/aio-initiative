@@ -1045,26 +1045,24 @@
       "anchors": [
         "prerequisites",
         "intro",
-        "series-index-and-matching-by-label",
-        "when-alignment-bites",
-        "one-dtype-per-column",
-        "selecting-rows-loc-iloc-and-masks",
+        "reading-and-writing",
+        "looking-at-a-table-first",
+        "selecting-columns",
+        "selecting-rows-loc-and-iloc",
+        "boolean-masks",
         "the-chained-indexing-trap",
-        "split-apply-combine",
-        "choosing-agg-transform-or-filter-by-the-shape-of-the-answer",
-        "joining-and-what-falls-out",
-        "long-and-wide",
-        "missing-data-three-mechanisms",
-        "sentinel-values",
-        "imputation-without-leakage",
-        "the-eda-checklist",
-        "correlation-and-what-it-misses",
-        "pandas-verbs-at-a-glance",
-        "intuition",
-        "from-scratch",
-        "using-the-library",
-        "worked-example",
-        "final-remarks",
+        "creating-and-changing-columns",
+        "dtypes",
+        "missing-data",
+        "sorting-and-ranking",
+        "grouping-agg-transform-filter",
+        "joining-tables",
+        "reshaping",
+        "text-columns",
+        "dates-and-time-series",
+        "handing-the-table-to-a-model",
+        "gotchas",
+        "putting-it-together",
         "practice"
       ],
       "sections": [
@@ -1084,187 +1082,197 @@
           "title": "",
           "blocks": [
             {
-              "p": "Imagine two tables about the same class of students. One holds exam scores, the other holds attendance, and the rows are in different orders. If you lined them up by position and added them, you would pair some students with somebody else's record and never notice."
+              "p": "A NumPy array is a grid of one type with no names. Real data is not like that: a table has a column of names, a column of dates, a column of prices, some cells missing, and rows that have to be matched up with rows in another table by identity rather than position."
             },
             {
-              "p": "Pandas exists to stop that from happening. Every row carries a label, and operations match rows by label rather than by position. That single design choice is the source of almost everything pandas does well and almost everything about it that surprises people."
+              "p": "Pandas is NumPy with those four things added — a type per column, a label on every row and column, missing values that survive arithmetic, and operations that match on labels. Under each column is still a NumPy array, so everything stays fast; what you gain is that `scores + bonuses` pairs each student with their own bonus even when the two tables are in different orders."
             },
             {
-              "p": "The price is that you now have to answer three questions about any table you touch: what identifies a row, whether those identifiers repeat, and what happened to the rows that failed to match. This module works through indexing, grouping, joining, reshaping, and missing data with those three questions in the background."
+              "p": "The main object is the **DataFrame**: a set of columns, each one a **Series**, and a Series is a typed array plus an **index** — the labels for its entries. Nearly every call below selects part of a table, changes a column, groups rows, joins two tables, or reshapes one. Three questions decide whether you are using it correctly: what identifies a row, whether those identifiers repeat, and how many rows came back."
             },
             {
-              "p": "A habit worth building from the start: whenever an operation surprises you, rebuild it with three rows and two columns where you can see every number. Almost every pandas confusion resolves itself at that size."
+              "p": "Assume `import pandas as pd` and `import numpy as np` throughout."
             }
           ]
         },
         {
-          "id": "series-index-and-matching-by-label",
-          "title": "Series, Index, and Matching by Label",
+          "id": "reading-and-writing",
+          "title": "Reading and Writing",
           "blocks": [
             {
-              "p": "A `DataFrame` is a collection of `Series`, and a `Series` is a typed one-dimensional array plus an **index** — the labels attached to its entries."
-            },
-            {
-              "p": "Suppose one Series holds scores under the labels `A` and `B`, and another holds bonuses under `B` and `A`, in that order. Adding them gives A's score plus A's bonus and B's score plus B's bonus. The positions were reversed and it did not matter, because pandas matched on the labels."
-            },
-            {
-              "p": "Written out, addition is defined over the *union* of the two indexes:"
-            },
-            {
-              "tex": "(s_1 + s_2)[i] = s_1[i] + s_2[i] \\quad \\text{for } i \\in \\mathrm{idx}(s_1) \\cup \\mathrm{idx}(s_2)."
-            },
-            {
-              "p": "For a label present in both, you get the sum you expect."
-            }
-          ]
-        },
-        {
-          "id": "when-alignment-bites",
-          "title": "When Alignment Bites",
-          "blocks": [
-            {
-              "p": "Now change the second Series so it holds labels `B` and `C` instead of `B` and `A`. The union of $\\{A, B\\}$ and $\\{B, C\\}$ is $\\{A, B, C\\}$, so the result has **three** rows. Only `B` appears on both sides, so `A` and `C` come back as `NaN`."
-            },
-            {
-              "p": "This is the behaviour that catches people: adding two Series of the same length can produce a longer result that is mostly missing values. Nothing went wrong — the labels simply did not line up, and pandas told you so by filling in the gaps."
-            },
-            {
-              "p": "The diagnostic is always the same. If an arithmetic result has unexpected length or unexpected `NaN`s, print the two indexes and look at their union."
-            },
-            {
-              "image": {
-                "alt": "Only the label in both indexes gets a number",
-                "src": "assets/module-media/py2-alignment.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "left = [(\"A\", 90), (\"B\", 80)]",
-                        "right = [(\"B\", 5), (\"C\", 7)]",
-                        "out = [(\"A\", None), (\"B\", 85), (\"C\", None)]",
-                        "",
-                        "def column(ax, rows, title, highlight):",
-                        "    \"\"\"One Series drawn as label/value cells.\"\"\"",
-                        "    ax.set_xlim(0, 1), ax.set_ylim(-0.4, 3.3)",
-                        "    ax.axis(\"off\")",
-                        "    ax.set_title(title, fontsize=10.5, color=\"#111827\")",
-                        "    for k, (label, value) in enumerate(rows):",
-                        "        y = 2.6 - k",
-                        "        shown = \"NaN\" if value is None else str(value)",
-                        "        face = \"#fee2e2\" if value is None else (\"#dbeafe\" if label in highlight",
-                        "                                                else \"#f3f4f6\")",
-                        "        ax.add_patch(plt.Rectangle((0.08, y - 0.34), 0.84, 0.68,",
-                        "                                   facecolor=face, edgecolor=\"#9ca3af\", lw=1.1))",
-                        "        ax.text(0.26, y, label, ha=\"center\", va=\"center\", fontsize=11,",
-                        "                fontweight=\"bold\", color=\"#111827\")",
-                        "        ax.text(0.68, y, shown, ha=\"center\", va=\"center\", fontsize=11,",
-                        "                color=\"#dc2626\" if value is None else \"#111827\")",
-                        "",
-                        "f, axes = plt.subplots(1, 3, figsize=(7.4, 2.9))",
-                        "column(axes[0], left, \"scores\", {\"B\"})",
-                        "column(axes[1], right, \"bonuses\", {\"B\"})",
-                        "column(axes[2], out, \"scores + bonuses\", {\"B\"})",
-                        "f.suptitle(\"Only the label in both indexes gets a number\",",
-                        "           fontsize=12.5, fontweight=\"bold\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# the usual entry point; accepts a path or a URL",
+                  "pd.read_csv(\"train.csv\")",
+                  "# force a column's type at read time rather than fixing it later",
+                  "pd.read_csv(\"train.csv\", dtype={\"id\": \"Int64\"})",
+                  "# parse date columns into datetime64 instead of leaving them as strings",
+                  "pd.read_csv(\"train.csv\", parse_dates=[\"signup_date\"])",
+                  "# treat these strings as missing, on top of the usual blanks and NaN",
+                  "pd.read_csv(\"train.csv\", na_values=[\"-999\", \"N/A\", \"unknown\"])",
+                  "# read only the first rows — useful for checking a large file",
+                  "pd.read_csv(\"train.csv\", nrows=1000)",
+                  "# other formats",
+                  "pd.read_parquet(\"train.parquet\")",
+                  "pd.read_json(\"train.json\")",
+                  "pd.read_excel(\"train.xlsx\", sheet_name=0)",
+                  "# build one by hand, which is how you debug everything else",
+                  "pd.DataFrame({\"a\": [1, 2, 3], \"b\": [\"x\", \"y\", \"z\"]})",
+                  "# write it back out; index=False stops the row labels becoming a column",
+                  "df.to_csv(\"out.csv\", index=False)",
+                  "df.to_parquet(\"out.parquet\")"
                 ]
               }
             },
             {
-              "quote": [
-                "**Rule.** Length tells you nothing about whether two Series will combine correctly. Only the index does."
-              ]
+              "p": "`na_values` matters more than it looks. Contest data often marks missing entries with a sentinel number like `-999` rather than a blank, and unless you say so, pandas reads them as real values."
             }
           ]
         },
         {
-          "id": "one-dtype-per-column",
-          "title": "One Dtype Per Column",
+          "id": "looking-at-a-table-first",
+          "title": "Looking at a Table First",
           "blocks": [
             {
-              "p": "Each column has a single type: `int64`, `float64`, `bool`, `object` (usually strings), `category`, or `datetime64`. Types are per column, not per cell, and that has one consequence worth knowing in advance."
-            },
-            {
-              "p": "A NumPy-backed `int64` column cannot hold a missing value, because there is no integer that means \"absent\". So the moment a `NaN` arrives — from a failed join, a reindex, or an explicit assignment — pandas promotes the whole column to `float64`. A column of student IDs silently becomes `1.0, 2.0, 3.0`, which then breaks every join that expected integers."
-            },
-            {
-              "p": "Pandas also offers nullable integer dtypes, written with a capital letter as `Int64`, which keep integer values and carry a separate missing-value marker. Use them for identifier columns that might have gaps."
-            }
-          ]
-        },
-        {
-          "id": "selecting-rows-loc-iloc-and-masks",
-          "title": "Selecting Rows: loc, iloc, and Masks",
-          "blocks": [
-            {
-              "p": "There are three ways to pull a subset out of a DataFrame, and the differences are small but sharp."
-            },
-            {
-              "table": {
-                "head": [
-                  "Accessor",
-                  "Selects by",
-                  "Endpoint"
-                ],
-                "rows": [
-                  [
-                    "`df.loc[rows, cols]`",
-                    "**label**",
-                    "inclusive"
-                  ],
-                  [
-                    "`df.iloc[rows, cols]`",
-                    "**integer position**",
-                    "exclusive"
-                  ],
-                  [
-                    "`df[mask]`",
-                    "boolean Series",
-                    "—"
-                  ]
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# the first / last few rows",
+                  "df.head(), df.tail()",
+                  "# (rows, columns)",
+                  "df.shape",
+                  "# column names",
+                  "df.columns",
+                  "# the type of each column",
+                  "df.dtypes",
+                  "# dtypes, non-null counts and memory, in one view",
+                  "df.info()",
+                  "# count, mean, std, min, quartiles, max for every numeric column",
+                  "df.describe()",
+                  "# the same including text and categorical columns",
+                  "df.describe(include=\"all\")",
+                  "# how many distinct values each column holds",
+                  "df.nunique()",
+                  "# the fraction of each column that is missing",
+                  "df.isna().mean().sort_values(ascending=False)"
                 ]
               }
-            },
-            {
-              "p": "The endpoint difference is not a technicality. On a table with the default `0, 1, 2, …` index, `df.loc[0:3]` returns **four** rows, because label-based slicing includes the final label. `df.iloc[0:3]` returns **three**, because position-based slicing follows the usual Python convention. Both lines look the same and differ by a row."
-            },
-            {
-              "p": "Boolean masks combine with `&`, `|` and `~`. They do *not* combine with `and`, `or` and `not`, which ask Python for the truth value of a whole array and raise an error. And because `&` binds more tightly than a comparison, each condition needs its own parentheses:"
             },
             {
               "code": {
                 "language": "python",
                 "lines": [
-                  "df[(df.a > 0) & (df.b < 5)]        # parentheses required"
+                  "# the distinct values of one column and how often each appears",
+                  "df[\"region\"].value_counts()",
+                  "# the same as proportions",
+                  "df[\"region\"].value_counts(normalize=True)",
+                  "# a quick look at an unfamiliar table",
+                  "df.sample(5)"
                 ]
               }
+            },
+            {
+              "p": "Run `describe()` before trusting anything. A minimum of `-999` in an age column, or a maximum of `0` in a price column, is a missing value wearing a costume."
+            }
+          ]
+        },
+        {
+          "id": "selecting-columns",
+          "title": "Selecting Columns",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# one column, as a Series of shape (n,)",
+                  "df[\"age\"]",
+                  "# one column, kept as a DataFrame of shape (n, 1)",
+                  "df[[\"age\"]]",
+                  "# several columns, in the order you list them",
+                  "df[[\"age\", \"income\"]]",
+                  "# attribute access: works only for simple names, and never for assignment",
+                  "df.age",
+                  "# every column whose dtype matches",
+                  "df.select_dtypes(include=\"number\")",
+                  "df.select_dtypes(include=\"object\")",
+                  "# drop columns (axis=1), returning a copy",
+                  "df.drop(columns=[\"id\", \"notes\"])",
+                  "# rename some of them",
+                  "df.rename(columns={\"old\": \"new\"})"
+                ]
+              }
+            },
+            {
+              "p": "Single brackets give a Series, double brackets give a DataFrame. Scikit-learn wants the DataFrame form for features, so `df[[\"age\"]]` rather than `df[\"age\"]`."
+            }
+          ]
+        },
+        {
+          "id": "selecting-rows-loc-and-iloc",
+          "title": "Selecting Rows: loc and iloc",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# by label; the endpoint IS included",
+                  "df.loc[0:3]",
+                  "# by integer position; the endpoint is excluded, as in Python",
+                  "df.iloc[0:3]",
+                  "# rows and columns together",
+                  "df.loc[0:3, [\"age\", \"income\"]]",
+                  "df.iloc[0:3, 1:3]",
+                  "# one cell",
+                  "df.loc[7, \"age\"]",
+                  "# fast scalar access by label / by position",
+                  "df.at[7, \"age\"], df.iat[7, 1]",
+                  "# every row, one column",
+                  "df.loc[:, \"age\"]",
+                  "# set a column as the index, and put it back",
+                  "df.set_index(\"id\")",
+                  "df.reset_index()"
+                ]
+              }
+            },
+            {
+              "p": "On a default `0, 1, 2, …` index `df.loc[0:3]` returns **four** rows and `df.iloc[0:3]` returns **three**. The two lines look the same and differ by a row."
+            }
+          ]
+        },
+        {
+          "id": "boolean-masks",
+          "title": "Boolean Masks",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# a boolean Series, True where the condition holds",
+                  "df[\"age\"] > 30",
+                  "# keep the matching rows",
+                  "df[df[\"age\"] > 30]",
+                  "# combine with & | ~ and parenthesise each condition",
+                  "df[(df[\"age\"] > 30) & (df[\"income\"] < 50_000)]",
+                  "# the same thing, read more easily",
+                  "df.loc[df[\"age\"].between(18, 65), [\"age\", \"income\"]]",
+                  "# membership and its negation",
+                  "df[df[\"region\"].isin([\"N\", \"S\"])]",
+                  "df[~df[\"region\"].isin([\"N\", \"S\"])]",
+                  "# rows where a column is missing, or is not",
+                  "df[df[\"price\"].isna()]",
+                  "df[df[\"price\"].notna()]",
+                  "# substring match on a text column",
+                  "df[df[\"name\"].str.contains(\"ann\", case=False, na=False)]",
+                  "# assign through a mask — one .loc call, never two [] in a row",
+                  "df.loc[df[\"age\"] > 30, \"senior\"] = True",
+                  "# a query string, when the conditions get long",
+                  "df.query(\"age > 30 and income < 50000\")"
+                ]
+              }
+            },
+            {
+              "p": "`and`, `or` and `not` do not work here, exactly as in NumPy: use `&`, `|`, `~`."
             }
           ]
         },
@@ -1273,853 +1281,465 @@
           "title": "The Chained Indexing Trap",
           "blocks": [
             {
-              "p": "Here is a line that looks correct and often does nothing:"
-            },
-            {
               "code": {
                 "language": "python",
                 "lines": [
-                  "df[df.a > 0]['b'] = 1              # may silently do nothing"
+                  "# may silently do nothing: the first [] can return a copy",
+                  "df[df[\"a\"] > 0][\"b\"] = 1",
+                  "# the fix — a single indexing operation, so pandas writes into df",
+                  "df.loc[df[\"a\"] > 0, \"b\"] = 1"
                 ]
               }
             },
             {
-              "p": "Read it as two separate operations, because that is what it is. The first, `df[df.a > 0]`, selects rows — and, as in NumPy, a boolean mask produces a copy. The second assigns into that copy, which is then thrown away. Pandas notices the pattern and raises `SettingWithCopyWarning`, but your data is unchanged."
-            },
-            {
-              "p": "The fix is to make it a single indexing operation, so pandas knows you are writing into the original:"
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "df.loc[df.a > 0, \"b\"] = 1          # one call, unambiguous"
-                ]
-              }
-            },
-            {
-              "p": "The general rule: if a line contains two `[]` in a row and the second one is on the left of an `=`, rewrite it with a single `.loc`."
+              "p": "If a line has two `[]` in a row and the second is on the left of an `=`, rewrite it with one `.loc`. Pandas raises `SettingWithCopyWarning` when it notices, but the data is already unchanged."
             }
           ]
         },
         {
-          "id": "split-apply-combine",
-          "title": "Split, Apply, Combine",
-          "blocks": [
-            {
-              "p": "Most questions about a table are really questions about groups within it. \"Average score per class\" splits the rows by class, computes a mean inside each, and puts the answers back together. That is the whole pattern, and `groupby` is its implementation."
-            },
-            {
-              "p": "For a key function $k$ that assigns each row to a group, and an aggregate $f$:"
-            },
-            {
-              "tex": "\\text{groupby}(k)\\cdot f = \\Big\\{ \\big(g,\\; f(\\{x_i : k(x_i) = g\\})\\big) \\;:\\; g \\in \\mathrm{range}(k) \\Big\\}."
-            },
-            {
-              "p": "Reading that in words: for each distinct group label $g$, collect the rows whose key equals $g$, and apply $f$ to them."
-            },
-            {
-              "p": "The split is lazy. `df.groupby(\"region\")` does no work; it only records the grouping. The computation happens when you name what to do with each group, which is the next section."
-            },
-            {
-              "image": {
-                "alt": "Split rows by key, apply a function, combine to one row per group",
-                "src": "assets/module-media/py2-split-apply-combine.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(0)",
-                        "groups = [\"A\", \"B\", \"C\"]",
-                        "values = [rng.normal(loc, 1.0, 40) for loc in (3.0, 5.0, 4.0)]",
-                        "",
-                        "f, axes = plt.subplots(1, 2, figsize=(7.6, 3.2))",
-                        "for i, (g, v) in enumerate(zip(groups, values)):",
-                        "    axes[0].scatter(np.full_like(v, i) + rng.normal(0, 0.06, v.size), v,",
-                        "                    s=14, alpha=0.65, color=[\"#2563eb\", \"#dc2626\", \"#059669\"][i])",
-                        "axes[0].set_xticks(range(3), groups)",
-                        "axes[0].set_title(\"split: rows grouped by key\")",
-                        "axes[0].set_ylabel(\"value\")",
-                        "",
-                        "means = [v.mean() for v in values]",
-                        "axes[1].bar(groups, means, color=[\"#2563eb\", \"#dc2626\", \"#059669\"])",
-                        "for i, m in enumerate(means):",
-                        "    axes[1].text(i, m + 0.1, f\"{m:.2f}\", ha=\"center\", fontsize=10)",
-                        "axes[1].set_title(\"apply + combine: one row per group\")",
-                        "axes[1].set_ylim(0, 6.4)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "choosing-agg-transform-or-filter-by-the-shape-of-the-answer",
-          "title": "Choosing agg, transform, or filter by the Shape of the Answer",
-          "blocks": [
-            {
-              "p": "Three verbs sit on top of `groupby`, and picking the wrong one is the most common pandas mistake there is. The way to choose is to ask how many rows the answer should have."
-            },
-            {
-              "table": {
-                "head": [
-                  "Verb",
-                  "Returns",
-                  "Shape",
-                  "Use for"
-                ],
-                "rows": [
-                  [
-                    "`agg`",
-                    "one row per group",
-                    "$(n_\\text{groups}, \\cdot)$",
-                    "summaries"
-                  ],
-                  [
-                    "`transform`",
-                    "one row per **original row**",
-                    "$(n, \\cdot)$",
-                    "group-relative features"
-                  ],
-                  [
-                    "`filter`",
-                    "a subset of the original rows",
-                    "$(\\le n, \\cdot)$",
-                    "dropping small groups"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "\"Average score per class\" wants one row per class, so it is `agg`. \"Each student's score minus their class average\" wants one row per *student*, so it is `transform`: the group's mean has to travel back out to every row that belongs to it."
-            },
-            {
-              "image": {
-                "alt": "Pick the verb by how many rows the answer needs",
-                "src": "assets/module-media/py2-agg-vs-transform.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "cat = np.array(list(\"AABBBCCC\"))",
-                        "val = np.array([4.0, 6.0, 1.0, 2.0, 9.0, 8.0, 8.0, 2.0])",
-                        "groups = [\"A\", \"B\", \"C\"]",
-                        "colors = {\"A\": \"#2563eb\", \"B\": \"#dc2626\", \"C\": \"#059669\"}",
-                        "y = np.arange(8)[::-1]                       # row 0 at the top",
-                        "",
-                        "f, axes = plt.subplots(1, 3, figsize=(7.8, 3.2), sharey=True)",
-                        "",
-                        "axes[0].barh(y, val, color=[colors[c] for c in cat])",
-                        "axes[0].set_yticks(y)",
-                        "axes[0].set_yticklabels([f\"{c}  {v:.0f}\" for c, v in zip(cat, val)], fontsize=9)",
-                        "axes[0].set_title(\"8 rows in\", fontsize=10.5)",
-                        "",
-                        "# agg: one bar per group, spanning the rows that collapsed into it",
-                        "for g in groups:",
-                        "    rows = y[cat == g]",
-                        "    centre, span = rows.mean(), rows.size",
-                        "    axes[1].barh(centre, val[cat == g].mean(), height=span * 0.86,",
-                        "                 color=colors[g])",
-                        "    axes[1].text(0.25, centre, g, ha=\"left\", va=\"center\", fontsize=11,",
-                        "                 fontweight=\"bold\", color=\"white\")",
-                        "axes[1].set_title(\"agg → 3 rows\", fontsize=10.5)",
-                        "",
-                        "# transform: the group mean sent back to every row it came from",
-                        "axes[2].barh(y, [val[cat == c].mean() for c in cat],",
-                        "             color=[colors[c] for c in cat])",
-                        "axes[2].set_title(\"transform → 8 rows\", fontsize=10.5)",
-                        "",
-                        "for ax in axes:",
-                        "    ax.set_xlim(0, 9.5)",
-                        "    ax.set_xlabel(\"value\")",
-                        "f.suptitle(\"Pick the verb by how many rows the answer needs\",",
-                        "           fontsize=12.5, fontweight=\"bold\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "p": "`transform` is the one worth internalising, because it builds group-relative features with no join at all:"
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "# each row's value minus its group's mean — a \"how unusual for this group\" feature",
-                  "df[\"centered\"] = df.value - df.groupby(\"cat\").value.transform(\"mean\")"
-                ]
-              }
-            },
-            {
-              "p": "Features like this are often the strongest ones in a tabular contest, because they tell the model where a row sits *relative to its peers* rather than on an absolute scale."
-            }
-          ]
-        },
-        {
-          "id": "joining-and-what-falls-out",
-          "title": "Joining, and What Falls Out",
-          "blocks": [
-            {
-              "p": "A join matches rows between two tables on a key. Which rows survive depends on the kind of join you ask for:"
-            },
-            {
-              "list": [
-                "an **inner** join keeps only keys present in both tables,",
-                "a **left** join keeps every row of the left table, filling `NaN` where the right has no match,",
-                "an **outer** join keeps every key from either side."
-              ]
-            },
-            {
-              "p": "The number that matters is how many rows came back. A left join that returns more rows than the left table started with is telling you the key is **duplicated** on the right: a key appearing twice on the right matches each left row twice, so the rows multiply. With duplicates on both sides, $a$ copies on the left and $b$ on the right produce $a \\times b$ rows for that key."
-            },
-            {
-              "p": "This is the single most common way a tabular pipeline silently corrupts itself: the row count quietly inflates, every per-row statistic is now weighted by duplication, and nothing raises an error."
-            },
-            {
-              "image": {
-                "alt": "After every merge, check the row count",
-                "src": "assets/module-media/py2-merge-rows.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "left = [\"a\", \"b\", \"c\", \"d\"]          # 4 rows, keys unique",
-                        "right = [\"b\", \"c\", \"e\"]              # 3 rows, keys unique",
-                        "dup = [\"b\", \"b\", \"b\", \"c\"]           # the same key three times",
-                        "",
-                        "def merged_rows(lkeys, rkeys, how):",
-                        "    \"\"\"Rows a key-based merge returns, counted the way pandas counts them.\"\"\"",
-                        "    rows = 0",
-                        "    for k in set(lkeys) | set(rkeys):",
-                        "        nl, nr = lkeys.count(k), rkeys.count(k)",
-                        "        if how == \"inner\":",
-                        "            rows += nl * nr",
-                        "        elif how == \"left\":",
-                        "            rows += nl * max(nr, 1)",
-                        "        elif how == \"right\":",
-                        "            rows += max(nl, 1) * nr",
-                        "        else:                         # outer",
-                        "            rows += max(nl, 1) * max(nr, 1)",
-                        "    return rows",
-                        "",
-                        "hows = [\"inner\", \"left\", \"right\", \"outer\"]",
-                        "counts = [merged_rows(left, right, h) for h in hows]",
-                        "",
-                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.0))",
-                        "",
-                        "bars = axes[0].bar(hows, counts, color=[\"#2563eb\", \"#059669\", \"#d97706\", \"#7c3aed\"])",
-                        "axes[0].axhline(len(left), color=\"#111827\", ls=\"--\", lw=1.4)",
-                        "axes[0].text(-0.45, len(left) + 0.12, \"rows in the left table\", fontsize=8.5,",
-                        "             color=\"#111827\")",
-                        "axes[0].bar_label(bars, fontsize=9)",
-                        "axes[0].set_ylim(0, 6.4)",
-                        "axes[0].set_ylabel(\"rows returned\")",
-                        "axes[0].set_title(\"4 left rows, 3 right rows, 2 keys shared\", fontsize=10.5)",
-                        "",
-                        "# a key repeated on the right multiplies every left row that matches it",
-                        "reps = np.arange(1, 6)",
-                        "axes[1].plot(reps, reps * 3, \"o-\", color=\"#dc2626\", lw=2.2,",
-                        "             label=\"3 matching left rows\")",
-                        "axes[1].plot(reps, reps * 1, \"o-\", color=\"#2563eb\", lw=2.2,",
-                        "             label=\"1 matching left row\")",
-                        "axes[1].set_xticks(reps)",
-                        "axes[1].set_xlabel(\"copies of the key on the right\")",
-                        "axes[1].set_ylabel(\"rows for that key\")",
-                        "axes[1].set_title(f\"a duplicated key multiplies rows \"",
-                        "                  f\"({merged_rows(left, dup, 'left')} out of 4)\", fontsize=10.5)",
-                        "axes[1].legend(fontsize=8.5)",
-                        "",
-                        "f.suptitle(\"After every merge, check the row count\",",
-                        "           fontsize=12.5, fontweight=\"bold\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "quote": [
-                "**Rule.** Check `len(df)` before and after every merge, and check `df.key.duplicated().any()` on both sides first. If a key should be unique, assert that it is."
-              ]
-            }
-          ]
-        },
-        {
-          "id": "long-and-wide",
-          "title": "Long and Wide",
-          "blocks": [
-            {
-              "p": "The same data has two standard layouts, and different tools want different ones."
-            },
-            {
-              "p": "**Wide** means one row per entity and one column per variable. This is the $X$ matrix a model consumes."
-            },
-            {
-              "p": "**Long** (or tidy) means one row per (entity, variable, value) triple. This is what plotting libraries want, because a column of variable names is exactly what they colour by."
-            },
-            {
-              "tex": "\\texttt{wide} \\;\\xrightarrow{\\ \\texttt{melt}\\ }\\; \\texttt{long}, \\qquad \\texttt{long} \\;\\xrightarrow{\\ \\texttt{pivot}\\ }\\; \\texttt{wide}"
-            },
-            {
-              "p": "A wide table of $n$ rows and $k$ measurement columns melts to $nk$ rows and three columns. Going the other way, `pivot` needs the (entity, variable) pairs to be unique — if a pair appears twice there are two values competing for one cell, and you need `pivot_table` with an explicit aggregate instead."
-            }
-          ]
-        },
-        {
-          "id": "missing-data-three-mechanisms",
-          "title": "Missing Data: Three Mechanisms",
-          "blocks": [
-            {
-              "p": "Before filling in a missing value, you have to decide why it is missing, because the three reasons call for different responses."
-            },
-            {
-              "table": {
-                "head": [
-                  "Mechanism",
-                  "Definition",
-                  "Safe to drop rows?"
-                ],
-                "rows": [
-                  [
-                    "MCAR",
-                    "missingness is independent of everything",
-                    "yes, you only lose sample size"
-                  ],
-                  [
-                    "MAR",
-                    "missingness depends on *observed* variables",
-                    "no — dropping biases unless you condition"
-                  ],
-                  [
-                    "MNAR",
-                    "missingness depends on the *unobserved value itself*",
-                    "no, and unfixable from the data alone"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "A sensor that fails at random is MCAR. A survey where older respondents skip the income question is MAR, because the missingness depends on age, which you can see. A survey where *high earners* skip the income question is MNAR, because the missingness depends on the very number you do not have — and no amount of cleverness recovers it from this dataset alone."
-            },
-            {
-              "p": "The practical consequence: `dropna()` is only harmless in the first case, and you usually cannot tell which case you are in without domain knowledge."
-            }
-          ]
-        },
-        {
-          "id": "sentinel-values",
-          "title": "Sentinel Values",
-          "blocks": [
-            {
-              "p": "Contest datasets often hide missingness instead of marking it. Rather than `NaN`, the file contains `-999`, `0`, `-1` or `9999` — a **sentinel value** that some upstream system used to mean \"no data\"."
-            },
-            {
-              "p": "These are dangerous precisely because they are numbers. `isna().sum()` reports zero missing values, every column is numeric, nothing warns you, and your model happily learns that an age of $-999$ predicts something."
-            },
-            {
-              "p": "The check takes one line. Look at `df.describe()` and read the `min` and `max` of every column against what is physically possible. An age of $-1$, a price of $0$, a temperature of $-999$: these are missing values wearing a costume."
-            }
-          ]
-        },
-        {
-          "id": "imputation-without-leakage",
-          "title": "Imputation Without Leakage",
-          "blocks": [
-            {
-              "p": "Once you know a value is missing, two rules decide whether your filled-in version is honest."
-            },
-            {
-              "p": "**Fit the imputer on training data only.** A column mean computed over the whole dataset has test-set information baked into it, which inflates your score in a way that will not survive on the real test set. The mean you use at test time must be the mean you learned at training time."
-            },
-            {
-              "p": "**Add a `was_missing` indicator.** If the missingness is MAR or MNAR then the *fact* of being missing carries signal, and quietly filling the value throws that signal away. One extra binary column preserves it, and a model that does not need it will ignore it."
-            }
-          ]
-        },
-        {
-          "id": "the-eda-checklist",
-          "title": "The EDA Checklist",
-          "blocks": [
-            {
-              "p": "Before modelling, compute these for every column and actually look at them:"
-            },
-            {
-              "tex": "n_{\\text{missing}}, \\quad n_{\\text{unique}}, \\quad \\min, \\quad \\max, \\quad \\bar{x}, \\quad \\text{median}, \\quad \\sigma, \\quad \\text{skew} = \\frac{\\mathbb{E}[(x-\\mu)^3]}{\\sigma^3}."
-            },
-            {
-              "p": "Four of those carry specific warnings."
-            },
-            {
-              "p": "**Target balance.** For classification, the class proportions set the baseline a model has to beat. If 95% of rows are one class, a model that always guesses that class scores 95% accuracy while learning nothing ([Model Evaluation](/module/?id=model-evaluation))."
-            },
-            {
-              "p": "**Cardinality.** A column where $n_{\\text{unique}}$ equals the number of rows is an identifier, not a feature. Drop it, or a tree will split on it and memorise the training set perfectly."
-            },
-            {
-              "p": "**Correlation with the target.** A feature correlating above $0.99$ with the target is almost never a discovery. It is usually something computed *after* the label was known, which will not exist at prediction time."
-            },
-            {
-              "p": "**Skew.** Heavy right skew, which is normal for incomes and counts, often improves under $\\log(1+x)$. The transform compresses the long tail and pulls outliers in without discarding them."
-            },
-            {
-              "image": {
-                "alt": "A log transform pulls the tail in and the mean back to the median",
-                "src": "assets/module-media/py2-skew-log.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(5)",
-                        "income = rng.lognormal(mean=10.2, sigma=0.9, size=4000)",
-                        "",
-                        "def skew(a):",
-                        "    z = (a - a.mean()) / a.std()",
-                        "    return (z ** 3).mean()",
-                        "",
-                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.0))",
-                        "axes[0].hist(income, bins=60, color=\"#dc2626\")",
-                        "axes[0].axvline(income.mean(), color=\"#111827\", lw=1.8, label=\"mean\")",
-                        "axes[0].axvline(np.median(income), color=\"#2563eb\", lw=1.8, ls=\"--\", label=\"median\")",
-                        "axes[0].set_xlabel(\"income\")",
-                        "axes[0].set_title(f\"raw: skew {skew(income):.2f}\", fontsize=10.5)",
-                        "axes[0].legend(fontsize=8.5)",
-                        "",
-                        "logged = np.log1p(income)",
-                        "axes[1].hist(logged, bins=60, color=\"#2563eb\")",
-                        "axes[1].axvline(logged.mean(), color=\"#111827\", lw=1.8)",
-                        "axes[1].axvline(np.median(logged), color=\"#2563eb\", lw=1.8, ls=\"--\")",
-                        "axes[1].set_xlabel(\"log1p(income)\")",
-                        "axes[1].set_title(f\"after log1p: skew {skew(logged):.2f}\", fontsize=10.5)",
-                        "",
-                        "f.suptitle(\"A log transform pulls the tail in and the mean back to the median\",",
-                        "           fontsize=12, fontweight=\"bold\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "correlation-and-what-it-misses",
-          "title": "Correlation and What It Misses",
-          "blocks": [
-            {
-              "p": "Pearson correlation is the usual summary of how two columns move together:"
-            },
-            {
-              "tex": "\\rho_{XY} = \\frac{\\operatorname{Cov}(X,Y)}{\\sigma_X \\sigma_Y} = \\frac{\\mathbb{E}[(X-\\mu_X)(Y-\\mu_Y)]}{\\sigma_X\\sigma_Y} \\in [-1,1]."
-            },
-            {
-              "p": "The important word in that definition is *linear*. Take $Y = X^2$ with $X$ spread symmetrically around zero. $Y$ is a perfect, deterministic function of $X$, and $\\rho = 0$, because the upward half and the downward half cancel exactly."
-            },
-            {
-              "p": "So a correlation near zero does not mean two columns are unrelated; it means they are not *linearly* related. Look at a scatter plot, or compute Spearman's rank correlation, which measures whether the relationship is monotone rather than straight."
-            }
-          ]
-        },
-        {
-          "id": "pandas-verbs-at-a-glance",
-          "title": "Pandas Verbs At A Glance",
-          "blocks": [
-            {
-              "table": {
-                "head": [
-                  "Choice",
-                  "Main Idea",
-                  "When It Helps",
-                  "Watch Out For"
-                ],
-                "rows": [
-                  [
-                    "`loc` / `iloc`",
-                    "Select by label, or by position",
-                    "Any subsetting",
-                    "`loc` slices are endpoint-inclusive"
-                  ],
-                  [
-                    "Boolean mask",
-                    "Keep rows satisfying a condition",
-                    "Filtering, capping outliers",
-                    "Needs `&` and `\\|` rather than `and`/`or`; returns a copy"
-                  ],
-                  [
-                    "`agg`",
-                    "Collapse each group to one row",
-                    "Summaries and reports",
-                    "Hides how many rows each group had"
-                  ],
-                  [
-                    "`transform`",
-                    "Send a group statistic back to every row",
-                    "Group-relative features",
-                    "Must return something the group's length accepts"
-                  ],
-                  [
-                    "`merge`",
-                    "Match rows across tables by key",
-                    "Combining sources",
-                    "Duplicate keys multiply rows silently"
-                  ],
-                  [
-                    "`melt` / `pivot`",
-                    "Move between long and wide",
-                    "Plotting vs modelling",
-                    "`pivot` fails on duplicate (index, column) pairs"
-                  ]
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "intuition",
-          "title": "Intuition",
-          "blocks": [
-            {
-              "p": "Two habits cover most of pandas."
-            },
-            {
-              "p": "The first is to sketch the shape of the answer before choosing a method. One row per group means `agg`; one row per original row means `transform`; a table whose row count must not change means you should check it did not. Shape is the fastest correctness check you have."
-            },
-            {
-              "p": "The second is to treat an empty cell as a question rather than a value. An unrecorded score, a student who did not sit the exam, and a row that failed to join all look identical in the table and mean completely different things. Keep enough information to tell them apart — an indicator column, a row count before and after the merge — before you fill anything in."
-            }
-          ]
-        },
-        {
-          "id": "from-scratch",
-          "title": "From Scratch",
-          "blocks": [
-            {
-              "p": "Rebuilding `groupby` on plain arrays makes the machinery concrete, and contest problems sometimes ban pandas outright."
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "",
-                  "",
-                  "def group_means(keys, values):",
-                  "    \"\"\"Mean of `values` per distinct key, without pandas and without a Python loop.",
-                  "",
-                  "    Returns (unique_keys, means) with unique_keys sorted.",
-                  "    \"\"\"",
-                  "    uniq, inv = np.unique(keys, return_inverse=True)   # inv[i] = group index of row i",
-                  "    sums = np.bincount(inv, weights=values, minlength=uniq.size)",
-                  "    counts = np.bincount(inv, minlength=uniq.size)",
-                  "    return uniq, sums / counts",
-                  "",
-                  "",
-                  "def group_transform_mean(keys, values):",
-                  "    \"\"\"Broadcast each group's mean back onto its original rows (pandas `transform`).\"\"\"",
-                  "    uniq, inv = np.unique(keys, return_inverse=True)",
-                  "    _, means = group_means(keys, values)",
-                  "    return means[inv]                                   # fancy-index back to n rows",
-                  "",
-                  "",
-                  "def value_counts(a):",
-                  "    uniq, counts = np.unique(a, return_counts=True)",
-                  "    order = np.argsort(-counts)                         # descending",
-                  "    return uniq[order], counts[order]",
-                  "",
-                  "",
-                  "def train_val_test_split(n, fracs=(0.7, 0.15, 0.15), seed=0):",
-                  "    \"\"\"Index split. Shuffle once, then cut — never sample with replacement here.\"\"\"",
-                  "    assert abs(sum(fracs) - 1.0) < 1e-9",
-                  "    rng = np.random.default_rng(seed)",
-                  "    idx = rng.permutation(n)",
-                  "    n_tr = int(round(fracs[0] * n))",
-                  "    n_va = int(round(fracs[1] * n))",
-                  "    return idx[:n_tr], idx[n_tr : n_tr + n_va], idx[n_tr + n_va :]",
-                  "",
-                  "",
-                  "def summarize(X, names):",
-                  "    \"\"\"The EDA checklist, as an array.\"\"\"",
-                  "    out = {}",
-                  "    for j, name in enumerate(names):",
-                  "        col = X[:, j]",
-                  "        finite = col[np.isfinite(col)]",
-                  "        mu, sd = finite.mean(), finite.std()",
-                  "        out[name] = {",
-                  "            \"missing\": int(np.sum(~np.isfinite(col))),",
-                  "            \"unique\": int(np.unique(finite).size),",
-                  "            \"min\": float(finite.min()),",
-                  "            \"max\": float(finite.max()),",
-                  "            \"mean\": float(mu),",
-                  "            \"median\": float(np.median(finite)),",
-                  "            \"std\": float(sd),",
-                  "            \"skew\": float(np.mean(((finite - mu) / sd) ** 3)) if sd > 0 else 0.0,",
-                  "        }",
-                  "    return out"
-                ]
-              }
-            },
-            {
-              "p": "The line to remember is `np.bincount(inv, weights=values)`. It is a grouped sum in a single pass, and `inv` from `np.unique` is exactly the group-index array it wants. Every `groupby` aggregate you need in a hurry can be built from those two calls."
-            }
-          ]
-        },
-        {
-          "id": "using-the-library",
-          "title": "Using the Library",
+          "id": "creating-and-changing-columns",
+          "title": "Creating and Changing Columns",
           "blocks": [
             {
               "code": {
                 "language": "python",
                 "lines": [
-                  "import pandas as pd, numpy as np",
-                  "",
-                  "df = pd.read_csv(url)",
-                  "",
-                  "# --- inspect before anything else -------------------------------------------",
-                  "df.info()                       # dtypes and non-null counts",
-                  "df.describe(include=\"all\").T    # sentinels show up as implausible min/max",
-                  "df.isna().mean().sort_values(ascending=False)",
-                  "df.nunique().sort_values()      # cardinality: n_unique == len(df) means an ID",
-                  "",
-                  "# --- select ------------------------------------------------------------------",
-                  "df.loc[df.age.between(18, 65), [\"age\", \"income\"]]",
-                  "df.loc[df.income > df.income.quantile(0.99), \"income\"] = np.nan   # cap outliers",
-                  "",
-                  "# --- group -------------------------------------------------------------------",
+                  "# add or overwrite a column",
+                  "df[\"revenue\"] = df[\"units\"] * df[\"price\"]",
+                  "# several at once, returning a new frame rather than mutating",
+                  "df.assign(revenue=df[\"units\"] * df[\"price\"],",
+                  "          log_income=lambda d: np.log1p(d[\"income\"]))",
+                  "# elementwise choice",
+                  "df[\"band\"] = np.where(df[\"age\"] > 30, \"older\", \"younger\")",
+                  "# several conditions, in order of priority",
+                  "df[\"band\"] = np.select([df.age < 18, df.age < 65],",
+                  "                       [\"minor\", \"adult\"], \"senior\")",
+                  "# map a Series through a dict or function",
+                  "df[\"code\"] = df[\"region\"].map({\"N\": 0, \"S\": 1})",
+                  "# apply a function to each element of a Series",
+                  "df[\"name\"] = df[\"name\"].apply(str.strip)",
+                  "# cut a numeric column into bins",
+                  "df[\"age_band\"] = pd.cut(df[\"age\"], bins=[0, 18, 65, 120])",
+                  "# cut into equal-sized groups instead of equal-width bins",
+                  "df[\"income_q\"] = pd.qcut(df[\"income\"], q=4, labels=False)",
+                  "# clip extreme values into a range",
+                  "df[\"income\"] = df[\"income\"].clip(upper=df[\"income\"].quantile(0.99))"
+                ]
+              }
+            },
+            {
+              "p": "Prefer `np.where`, `np.select`, `map` and vectorised arithmetic over `df.apply(..., axis=1)`, which loops in Python and is orders of magnitude slower."
+            }
+          ]
+        },
+        {
+          "id": "dtypes",
+          "title": "Dtypes",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# the type of every column",
+                  "df.dtypes",
+                  "# convert, and fail loudly on anything that cannot convert",
+                  "df[\"age\"] = df[\"age\"].astype(\"int64\")",
+                  "# convert, turning anything unparseable into NaN instead of raising",
+                  "df[\"age\"] = pd.to_numeric(df[\"age\"], errors=\"coerce\")",
+                  "# a nullable integer: keeps whole numbers AND allows missing values",
+                  "df[\"id\"] = df[\"id\"].astype(\"Int64\")",
+                  "# parse strings into real timestamps",
+                  "df[\"date\"] = pd.to_datetime(df[\"date\"], errors=\"coerce\")",
+                  "# a low-cardinality text column, stored as codes plus a lookup",
+                  "df[\"region\"] = df[\"region\"].astype(\"category\")",
+                  "# let pandas pick the best nullable types for everything",
+                  "df = df.convert_dtypes()"
+                ]
+              }
+            },
+            {
+              "p": "A NumPy-backed `int64` column cannot hold a missing value, so the moment a `NaN` arrives — from a failed join, a reindex, an assignment — the whole column becomes `float64` and your ids turn into `1.0, 2.0, 3.0`. Capital-I `Int64` avoids that."
+            }
+          ]
+        },
+        {
+          "id": "missing-data",
+          "title": "Missing Data",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# a boolean frame, True where a value is missing",
+                  "df.isna()",
+                  "# how many are missing per column",
+                  "df.isna().sum()",
+                  "# the fraction missing per column",
+                  "df.isna().mean()"
+                ]
+              }
+            },
+            {
+              "p": "**Dropping.**"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# drop any row with a missing value anywhere",
+                  "df.dropna()",
+                  "# drop rows missing one particular column",
+                  "df.dropna(subset=[\"price\"])",
+                  "# drop columns that are mostly empty",
+                  "df.dropna(axis=1, thresh=int(0.5 * len(df)))"
+                ]
+              }
+            },
+            {
+              "p": "**Filling.**"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# fill with a constant",
+                  "df[\"price\"].fillna(0)",
+                  "# fill with a statistic — compute it on TRAIN rows only",
+                  "df[\"price\"].fillna(train[\"price\"].median())",
+                  "# fill from the row above / below, for ordered data",
+                  "df[\"price\"].ffill(), df[\"price\"].bfill()",
+                  "# interpolate between known values",
+                  "df[\"price\"].interpolate()",
+                  "# keep the fact of missingness as its own feature",
+                  "df[\"price_was_missing\"] = df[\"price\"].isna().astype(int)"
+                ]
+              }
+            },
+            {
+              "p": "Three mechanisms, and only the first makes `dropna()` safe: **MCAR**, missing at random with no pattern; **MAR**, missingness depending on a column you can see; **MNAR**, missingness depending on the value itself, which this dataset cannot recover."
+            }
+          ]
+        },
+        {
+          "id": "sorting-and-ranking",
+          "title": "Sorting and Ranking",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# sort by a column, descending",
+                  "df.sort_values(\"income\", ascending=False)",
+                  "# sort by several, each with its own direction",
+                  "df.sort_values([\"region\", \"income\"], ascending=[True, False])",
+                  "# sort by the index instead",
+                  "df.sort_index()",
+                  "# the n largest / smallest rows by a column, faster than a full sort",
+                  "df.nlargest(5, \"income\"), df.nsmallest(5, \"income\")",
+                  "# competition ranking within a column",
+                  "df[\"rank\"] = df[\"income\"].rank(method=\"dense\", ascending=False)"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "grouping-agg-transform-filter",
+          "title": "Grouping: agg, transform, filter",
+          "blocks": [
+            {
+              "p": "Pick the verb by how many rows the answer should have."
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# one row per group — a summary",
+                  "df.groupby(\"region\")[\"income\"].mean()",
+                  "# several statistics, each with its own output name",
                   "df.groupby(\"region\").agg(n=(\"income\", \"size\"),",
                   "                         med=(\"income\", \"median\"),",
-                  "                         iqr=(\"income\", lambda s: s.quantile(.75) - s.quantile(.25)))",
-                  "df[\"income_vs_region\"] = df.income - df.groupby(\"region\").income.transform(\"mean\")",
-                  "",
-                  "# --- join, with the row count checked ----------------------------------------",
-                  "assert not right.key.duplicated().any()        # or the rows will multiply",
-                  "before = len(df)",
-                  "df = df.merge(right, on=\"key\", how=\"left\", validate=\"many_to_one\")",
-                  "assert len(df) == before",
-                  "",
-                  "# --- reshape -----------------------------------------------------------------",
-                  "long = df.melt(id_vars=\"id\", value_vars=[\"m1\", \"m2\"], var_name=\"metric\")",
-                  "wide = long.pivot(index=\"id\", columns=\"metric\", values=\"value\")"
+                  "                         iqr=(\"income\", lambda s: s.quantile(.75)",
+                  "                                                   - s.quantile(.25)))",
+                  "# group by more than one key",
+                  "df.groupby([\"region\", \"year\"])[\"income\"].sum()",
+                  "# one row per ORIGINAL row — the group statistic sent back to its members",
+                  "group_mean = df.groupby(\"region\")[\"income\"].transform(\"mean\")",
+                  "df[\"income_vs_region\"] = df[\"income\"] - group_mean",
+                  "# keep only the rows belonging to groups that pass a test",
+                  "df.groupby(\"region\").filter(lambda g: len(g) >= 30)",
+                  "# the first / last row of each group",
+                  "df.groupby(\"region\").first(), df.groupby(\"region\").last()",
+                  "# how big each group is",
+                  "df.groupby(\"region\").size()",
+                  "# keep the grouping key as a column rather than as the index",
+                  "df.groupby(\"region\", as_index=False)[\"income\"].mean()"
                 ]
               }
             },
             {
-              "p": "Note `validate=\"many_to_one\"` on the merge. It makes pandas raise an error when the key is not unique on the right, which turns the silent row-multiplication bug into a loud one. It costs nothing and is worth putting on every merge you write."
-            },
-            {
-              "p": "Plotting these tables is [Data Visualization](/module/?id=plotting-matplotlib-seaborn); the `fit`/`transform` discipline that keeps imputation honest inside cross-validation is [Scikit-Learn Pipelines](/module/?id=scikit-learn-api-ml-pipelines); notebook formatting for submissions is [Colab Notebooks](/module/?id=colab-markdown-notebooks)."
+              "p": "Always report a count beside a group statistic. A mean over one observation looks exactly like a mean over a thousand."
             }
           ]
         },
         {
-          "id": "worked-example",
-          "title": "Worked Example",
+          "id": "joining-tables",
+          "title": "Joining Tables",
           "blocks": [
             {
-              "p": "A five-row sales table:"
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# keys present in both tables",
+                  "left.merge(right, on=\"key\", how=\"inner\")",
+                  "# every left row; NaN where the right has no match",
+                  "left.merge(right, on=\"key\", how=\"left\")",
+                  "# every key from either side",
+                  "left.merge(right, on=\"key\", how=\"outer\")",
+                  "# the key columns are named differently",
+                  "left.merge(right, left_on=\"user_id\", right_on=\"id\")",
+                  "# join on the index instead of a column",
+                  "left.join(right, how=\"left\")",
+                  "# make pandas raise if the key is not unique on the right",
+                  "left.merge(right, on=\"key\", how=\"left\", validate=\"many_to_one\")",
+                  "# tell you where each row came from: left_only, right_only, both",
+                  "left.merge(right, on=\"key\", how=\"outer\", indicator=True)",
+                  "# stack tables with the same columns",
+                  "pd.concat([df_a, df_b], ignore_index=True)",
+                  "# place tables side by side, matching on the index",
+                  "pd.concat([df_a, df_b], axis=1)"
+                ]
+              }
             },
+            {
+              "p": "Check `len(df)` before and after every merge. A left join returning more rows than the left table means the key repeats on the right, so matching rows were duplicated — `a` copies on the left and `b` on the right give `a * b` rows for that key, silently."
+            }
+          ]
+        },
+        {
+          "id": "reshaping",
+          "title": "Reshaping",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# wide -> long: one row per (id, variable, value)",
+                  "df.melt(id_vars=\"id\", value_vars=[\"m1\", \"m2\"], var_name=\"metric\")",
+                  "# long -> wide; fails if an (index, column) pair repeats",
+                  "long.pivot(index=\"id\", columns=\"metric\", values=\"value\")",
+                  "# long -> wide with an aggregate, so repeats are allowed",
+                  "long.pivot_table(index=\"id\", columns=\"metric\", values=\"value\", aggfunc=\"mean\")",
+                  "# a cross-tabulation of two categorical columns",
+                  "pd.crosstab(df[\"region\"], df[\"advanced\"])",
+                  "# move a column level into the index, and back",
+                  "df.stack(), df.unstack()",
+                  "# flatten a MultiIndex left by a grouped aggregation",
+                  "df.columns = [\"_\".join(c).strip(\"_\") for c in df.columns]"
+                ]
+              }
+            },
+            {
+              "p": "Modelling wants wide — one row per entity, one column per feature. Plotting wants long, because a column of variable names is what `hue=` needs."
+            }
+          ]
+        },
+        {
+          "id": "text-columns",
+          "title": "Text Columns",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# every string method lives under .str and works elementwise",
+                  "df[\"name\"].str.lower()",
+                  "df[\"name\"].str.strip()",
+                  "df[\"name\"].str.len()",
+                  "df[\"name\"].str.contains(\"ann\", case=False, na=False)",
+                  "df[\"name\"].str.startswith(\"Dr\")",
+                  "df[\"name\"].str.replace(\"-\", \" \", regex=False)",
+                  "# split into a list, or into real columns",
+                  "df[\"name\"].str.split(\" \")",
+                  "df[\"name\"].str.split(\" \", expand=True)",
+                  "# pull out a capture group",
+                  "df[\"code\"].str.extract(r\"([A-Z]{2})\\d+\")"
+                ]
+              }
+            },
+            {
+              "p": "Pass `na=False` to `.str.contains` or missing values make the mask `NaN`, which then cannot index a frame."
+            }
+          ]
+        },
+        {
+          "id": "dates-and-time-series",
+          "title": "Dates and Time Series",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# parse first; nothing below works on strings",
+                  "df[\"date\"] = pd.to_datetime(df[\"date\"])",
+                  "# calendar parts live under .dt",
+                  "df[\"date\"].dt.year, df[\"date\"].dt.month, df[\"date\"].dt.dayofweek",
+                  "df[\"date\"].dt.day_name()",
+                  "# differences are timedeltas",
+                  "(df[\"end\"] - df[\"start\"]).dt.days",
+                  "# with a DatetimeIndex, regroup onto a calendar frequency",
+                  "df.set_index(\"date\").resample(\"W\")[\"sales\"].sum()",
+                  "# a trailing window over the rows",
+                  "df[\"sales\"].rolling(4).mean()",
+                  "# an expanding window: everything up to each row",
+                  "df[\"sales\"].expanding().mean()",
+                  "# shift rows forward, for lag features and period differences",
+                  "df[\"sales\"].shift(1)",
+                  "df[\"sales\"].pct_change()"
+                ]
+              }
+            },
+            {
+              "p": "A rolling window of 4 produces `NaN` for the first three rows, because there is nothing behind them to average."
+            }
+          ]
+        },
+        {
+          "id": "handing-the-table-to-a-model",
+          "title": "Handing the Table to a Model",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# the underlying NumPy array",
+                  "df.to_numpy()",
+                  "# one-hot encode the categorical columns",
+                  "pd.get_dummies(df, columns=[\"region\"], drop_first=True)",
+                  "# features and target, in the shapes scikit-learn wants",
+                  "X = df[[\"age\", \"income\"]]        # (n, d) DataFrame",
+                  "y = df[\"advanced\"]               # (n,) Series",
+                  "# shuffle the rows",
+                  "df.sample(frac=1.0, random_state=7)",
+                  "# memory, which is usually fixed by category and smaller int types",
+                  "df.memory_usage(deep=True).sum()"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "gotchas",
+          "title": "Gotchas",
+          "blocks": [
             {
               "table": {
                 "head": [
-                  "id",
-                  "region",
-                  "units",
-                  "price"
+                  "Gotcha",
+                  "What happens",
+                  "Fix"
                 ],
                 "rows": [
                   [
-                    "1",
-                    "N",
-                    "2",
-                    "10.0"
+                    "two `[]` then `=`",
+                    "writes into a copy; the frame is unchanged",
+                    "one `df.loc[mask, col] = ...`"
                   ],
                   [
-                    "2",
-                    "S",
-                    "5",
-                    "12.0"
+                    "`and` / `or` on a Series",
+                    "raises, or compares the wrong thing",
+                    "`&`, `\\|`, `~`, each condition in brackets"
                   ],
                   [
-                    "3",
-                    "N",
-                    "3",
-                    "10.0"
+                    "`df.loc[0:3]`",
+                    "returns four rows, not three",
+                    "`iloc` when you mean positions"
                   ],
                   [
-                    "4",
-                    "S",
-                    "1",
-                    "NaN"
+                    "merge without a row-count check",
+                    "duplicate keys multiply rows silently",
+                    "compare `len(df)`, or pass `validate=`"
                   ],
                   [
-                    "5",
-                    "N",
-                    "4",
-                    "11.0"
+                    "`NaN` into an int column",
+                    "the column becomes `float64`",
+                    "`Int64`, or float from the start"
+                  ],
+                  [
+                    "`df.apply(..., axis=1)`",
+                    "a Python loop over rows",
+                    "`np.where`, `np.select`, vectorised arithmetic"
+                  ],
+                  [
+                    "sentinel values",
+                    "`-999` counts as a real number",
+                    "`na_values=` at read time"
+                  ],
+                  [
+                    "`str.contains` with missing values",
+                    "the mask contains `NaN` and cannot index",
+                    "`na=False`"
+                  ],
+                  [
+                    "`pivot` on repeated pairs",
+                    "raises",
+                    "`pivot_table` with an `aggfunc`"
+                  ],
+                  [
+                    "imputing before the split",
+                    "the test set leaks into the fill value",
+                    "fit the statistic on train rows only"
                   ]
                 ]
               }
-            },
-            {
-              "p": "**Step 1 — revenue, and watch the NaN travel.** Multiplying units by price gives"
-            },
-            {
-              "tex": "r = [20,\\; 60,\\; 30,\\; \\text{NaN},\\; 44]."
-            },
-            {
-              "p": "Row 4 had no price, so it has no revenue. Arithmetic propagates missingness rather than guessing."
-            },
-            {
-              "p": "**Step 2 — group means by region.** Region N holds revenues $\\{20, 30, 44\\}$ and region S holds $\\{60, \\text{NaN}\\}$. Pandas skips `NaN` in aggregations by default, so"
-            },
-            {
-              "tex": "\\bar r_N = \\frac{20+30+44}{3} = \\frac{94}{3} \\approx 31.33, \\qquad \\bar r_S = \\frac{60}{1} = 60."
-            },
-            {
-              "p": "Look hard at $\\bar r_S$. It is an average over a *single* observation. `agg([\"mean\", \"count\"])` would have shown `count = 1` next to it; `mean` on its own hides that completely. This is why every group statistic you report should carry its count."
-            },
-            {
-              "p": "**Step 3 — `transform` against `agg`.** `agg(\"mean\")` returns two rows, one per region. `transform(\"mean\")` returns five, aligned to the original index:"
-            },
-            {
-              "tex": "[31.33,\\; 60,\\; 31.33,\\; 60,\\; 31.33]"
-            },
-            {
-              "p": "which is exactly the shape you need to subtract from `r`:"
-            },
-            {
-              "tex": "\\text{centered} = [-11.33,\\; 0,\\; -1.33,\\; \\text{NaN},\\; 12.67]."
-            },
-            {
-              "p": "**Step 4 — impute the missing price.** The mean price over the training rows is $(10+12+10+11)/4 = 10.75$. Filling row 4 gives it a revenue of $1 \\times 10.75 = 10.75$, and we add the indicator column `price_was_missing = [0,0,0,1,0]` so a model can still learn whether being missing predicted anything."
-            },
-            {
-              "p": "**Step 5 — check what the fill did.** Recomputing region S's mean,"
-            },
-            {
-              "tex": "\\bar r_S = \\frac{60 + 10.75}{2} = 35.375,"
-            },
-            {
-              "p": "against 60 before. One imputed value moved a group mean by more than 40%, which is precisely why a group of size one deserves suspicion rather than a number."
             }
           ]
         },
         {
-          "id": "final-remarks",
-          "title": "Final Remarks",
+          "id": "putting-it-together",
+          "title": "Putting It Together",
           "blocks": [
             {
-              "p": "Pandas matches rows by label, and nearly every surprise in this module follows from that: the `NaN`s from a mismatched index, the rows that multiply in a merge, the copy that a chained assignment writes into and discards."
+              "code": {
+                "language": "python",
+                "lines": [
+                  "df = pd.read_csv(\"sales.csv\", na_values=[\"-999\"], parse_dates=[\"date\"])",
+                  "",
+                  "# 1. look before touching anything",
+                  "print(df.shape)                                   # (5, 4)",
+                  "print(df.isna().sum())                            # price: 1",
+                  "",
+                  "# 2. a derived column; the missing price propagates",
+                  "df[\"revenue\"] = df[\"units\"] * df[\"price\"]         # NaN in row 4",
+                  "",
+                  "# 3. a group summary, with its count beside it",
+                  "summary = df.groupby(\"region\").agg(n=(\"revenue\", \"size\"),",
+                  "                                   mean=(\"revenue\", \"mean\"))",
+                  "print(summary)                                    # region S has n = 1"
+                ]
+              }
             },
             {
-              "p": "So the two checks worth running by reflex are the row count and the index. After any merge, reshape, or filter, ask whether the table still has the number of rows you expect, and whether the labels are still the ones you think they are. Those two questions catch most of what goes wrong before it reaches a model."
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# 4. the same statistic as a per-row feature",
+                  "group_mean = df.groupby(\"region\")[\"revenue\"].transform(\"mean\")",
+                  "df[\"vs_region\"] = df[\"revenue\"] - group_mean",
+                  "",
+                  "# 5. impute, keeping the fact of missingness",
+                  "fill = df[\"price\"].median()                       # on train rows only",
+                  "df[\"price_was_missing\"] = df[\"price\"].isna().astype(int)",
+                  "df[\"price\"] = df[\"price\"].fillna(fill)",
+                  "",
+                  "# 6. check what the fill did to the group it belonged to",
+                  "df[\"revenue\"] = df[\"units\"] * df[\"price\"]",
+                  "print(df.groupby(\"region\")[\"revenue\"].mean())     # region S moved by 40%"
+                ]
+              }
+            },
+            {
+              "p": "Step 3 is the one people skip. Region S had a single observation, so its mean was one number wearing the clothes of a statistic, and step 6 shows how far it moved once the missing price was filled."
             }
           ]
         },
@@ -2130,11 +1750,11 @@
             {
               "olist": [
                 "Build a DataFrame where `df.a + df.b` produces more rows than either input, and explain the alignment that caused it.",
-                "Take a dataset with a datetime column. Resample to weekly means, then compute a 4-week rolling average, then plot both. Explain what `rolling(4).mean()` does at the first three rows.",
-                "Reimplement `pd.merge(how=\"inner\")` for two integer-keyed tables using only NumPy (hint: `np.intersect1d` with `return_indices=True`), and compare timings against pandas at $n = 10^6$.",
                 "Construct a left merge whose output has more rows than its left input, then fix it two ways: by deduplicating the right table, and by aggregating it first.",
-                "Given a table with a categorical column of 500 levels, compare one-hot encoding against target encoding for downstream model size, and explain the leakage risk in target encoding.",
-                "Produce one figure that would convince a grader a feature is leaking. State the claim in the caption."
+                "Take a dataset with a datetime column. Resample to weekly means, add a 4-week rolling average, and say what `rolling(4).mean()` does to the first three rows.",
+                "Reimplement `pd.merge(how=\"inner\")` for two integer-keyed tables with NumPy only (hint: `np.intersect1d` with `return_indices=True`), and compare timings at n = 10^6.",
+                "Find a column where `describe()` reveals a sentinel value, then reload the file so pandas reads it as missing.",
+                "Compare one-hot encoding against target encoding for a 500-level categorical column, on model size and on leakage risk."
               ]
             }
           ]
@@ -2145,25 +1765,18 @@
       "anchors": [
         "prerequisites",
         "intro",
-        "figure-axes-and-artists",
-        "why-the-object-oriented-api",
+        "figure-and-axes",
+        "labelling-a-panel",
         "match-the-plot-to-the-question",
-        "bin-width-changes-the-story",
-        "seaborn-s-tidy-data-semantics",
-        "the-aggregating-default",
-        "log-scales-and-what-they-equalise",
-        "truncated-axes",
-        "overplotting",
-        "residual-plots",
-        "confusion-matrices-and-calibration",
-        "learning-curves",
-        "diagnostics-belong-on-validation-data",
-        "plot-choices-at-a-glance",
-        "intuition",
-        "from-scratch",
-        "using-the-library",
-        "worked-example",
-        "final-remarks",
+        "one-numeric-column",
+        "a-number-split-by-group",
+        "two-numbers",
+        "ordered-data",
+        "scales",
+        "model-diagnostics",
+        "seaborn-semantics",
+        "gotchas",
+        "putting-it-together",
         "practice"
       ],
       "sections": [
@@ -2184,61 +1797,95 @@
           "title": "",
           "blocks": [
             {
-              "p": "Suppose a model's average error looks acceptable, but you suspect it is missing the largest targets. Scrolling a table of several hundred predictions will not tell you. One plot will."
+              "p": "Numbers hide things that pictures do not. A model with a mean absolute error of 0.75 sounds fine until you plot its residuals against the target and see them sliding steadily downwards — the model is missing every large value, and no single number was going to tell you."
             },
             {
-              "p": "Take four observations with targets $1, 2, 3, 4$ and predictions $1, 2, 2, 2$. The average absolute error is $(0 + 0 + 1 + 2)/4 = 0.75$, which sounds fine. But the residuals — prediction minus target — are $0, 0, -1, -2$, and they get worse in lockstep with the target. Put the target on the horizontal axis, the residual on the vertical, and draw a line at zero: the shortfall is a straight downward trend, impossible to miss and impossible to see in the average."
+              "p": "Matplotlib is the library that draws; seaborn is a layer on top that turns a tidy DataFrame straight into a statistical plot. The whole of matplotlib is three objects: a **Figure** is the canvas, an **Axes** is one panel on it, and an **Artist** is anything drawn in a panel — a line, a bar, a label. You make a figure and axes, call methods on the axes, and save the figure."
             },
             {
-              "p": "That is the whole discipline. A plot is not a decoration on an analysis; it is a tool for making one specific comparison visible. So every figure starts with the same question: *what comparison does the reader need to make?* Everything after that — which marks, which axes, which grouping, which labels — follows from the answer."
+              "p": "The one habit that matters is choosing the plot from the question. Every plot type makes one comparison easy and hides something else, so the table below pairs each question with its display and with what that display conceals."
             },
             {
-              "p": "This module covers the machinery matplotlib gives you, the plots that answer the questions you will actually have, and the handful of defaults that will quietly mislead you."
+              "p": "Assume `import matplotlib.pyplot as plt`, `import seaborn as sns` and `import numpy as np` throughout."
             }
           ]
         },
         {
-          "id": "figure-axes-and-artists",
-          "title": "Figure, Axes, and Artists",
+          "id": "figure-and-axes",
+          "title": "Figure and Axes",
           "blocks": [
             {
-              "p": "Matplotlib has exactly three kinds of object, and knowing which is which removes most of the confusion:"
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# one figure, one panel — the form to use even for a single plot",
+                  "fig, ax = plt.subplots(figsize=(7, 4))",
+                  "# a grid of panels; axes is a (2, 3) array of Axes",
+                  "fig, axes = plt.subplots(2, 3, figsize=(12, 6))",
+                  "# share the scales so panels can be compared",
+                  "fig, axes = plt.subplots(1, 3, sharey=True)",
+                  "# reach a panel in the grid",
+                  "axes[0, 1].plot(x, y)",
+                  "# flatten the grid when you just want to iterate",
+                  "for ax in axes.ravel():",
+                  "    ax.set_xticks([])",
+                  "# stop labels overlapping",
+                  "fig.tight_layout()",
+                  "# one title across the whole figure",
+                  "fig.suptitle(\"Practice time and score\")",
+                  "# save it; bbox_inches stops the labels being cropped",
+                  "fig.savefig(\"out.png\", dpi=160, bbox_inches=\"tight\")",
+                  "# close it, which matters in loops",
+                  "plt.close(fig)"
+                ]
+              }
             },
             {
-              "list": [
-                "a **Figure** is the whole canvas,",
-                "an **Axes** is one plotting area inside it (not \"the axis lines\" — the whole panel),",
-                "an **Artist** is anything drawn: lines, points, text, ticks, the legend."
-              ]
-            },
-            {
-              "p": "A figure holds one or more axes, and each axes holds many artists. When you write `fig, ax = plt.subplots()`, you get one of each: the canvas, and the single panel on it."
+              "p": "Use `ax.set_title(...)` rather than `plt.title(...)`. With one panel they behave the same; with several, the `plt` form puts the title on whichever panel pyplot touched last, and the bug is invisible until you look at the picture."
             }
           ]
         },
         {
-          "id": "why-the-object-oriented-api",
-          "title": "Why the Object-Oriented API",
+          "id": "labelling-a-panel",
+          "title": "Labelling a Panel",
           "blocks": [
             {
-              "p": "There are two ways to drive matplotlib. The state-machine way calls `plt.title(...)` and applies it to whatever axes pyplot happened to touch last. The object-oriented way names the target:"
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# everything at once",
+                  "ax.set(title=\"Practice vs score\", xlabel=\"hours\", ylabel=\"score\")",
+                  "# or individually",
+                  "ax.set_title(\"Practice vs score\")",
+                  "ax.set_xlabel(\"hours\"), ax.set_ylabel(\"score\")",
+                  "# limits and ticks",
+                  "ax.set_xlim(0, 100), ax.set_ylim(0, 1)",
+                  "ax.set_xticks([0, 25, 50, 75, 100])",
+                  "ax.set_xticklabels([\"none\", \"some\", \"half\", \"most\", \"all\"], rotation=45)",
+                  "# a legend, built from the label= passed to each plotting call",
+                  "ax.legend(title=\"Division\", loc=\"upper left\", fontsize=9)"
+                ]
+              }
+            },
+            {
+              "p": "**Reference marks and annotation.**"
             },
             {
               "code": {
                 "language": "python",
                 "lines": [
-                  "fig, ax = plt.subplots(figsize=(7, 4))",
-                  "ax.scatter(df[\"hours\"], df[\"score\"], alpha=0.35)",
-                  "ax.set(title=\"Practice time vs score\", xlabel=\"Practice hours\", ylabel=\"Score\")",
-                  "fig.tight_layout()"
+                  "# reference lines",
+                  "ax.axhline(0, color=\"black\", lw=1)",
+                  "ax.axvline(x=threshold, ls=\"--\", color=\"grey\")",
+                  "# shade a band",
+                  "ax.axvspan(lo, hi, color=\"#dbeafe\", zorder=0)",
+                  "# free-text and arrows",
+                  "ax.text(x, y, \"outlier\", fontsize=9)",
+                  "ax.annotate(\"peak\", xy=(x, y), xytext=(x + 1, y + 2),",
+                  "            arrowprops=dict(arrowstyle=\"->\"))",
+                  "ax.grid(True, alpha=0.3)"
                 ]
               }
-            },
-            {
-              "p": "With one panel the two styles behave the same, which is why the habit is easy to skip. With several panels the state-machine version starts putting titles on the wrong plot, and the bug is invisible until you look at the picture. `ax.set_title(...)` says *which* panel, so it cannot go wrong."
-            },
-            {
-              "p": "Use the object-oriented form everywhere, including for single plots, so that growing a figure to two panels never breaks it."
             }
           ]
         },
@@ -2247,646 +1894,322 @@
           "title": "Match the Plot to the Question",
           "blocks": [
             {
-              "p": "Before choosing a plot type, name the question. This table maps the questions you will actually have onto the display that answers them, and the way each one can lie to you."
-            },
-            {
               "table": {
                 "head": [
                   "Question",
                   "Plot",
-                  "Main risk"
+                  "What it hides"
                 ],
                 "rows": [
                   [
-                    "What values does one numeric feature take?",
-                    "histogram or KDE",
-                    "bad bin width or oversmoothing"
+                    "What values does one numeric column take?",
+                    "histogram, KDE",
+                    "bin width invents or erases peaks"
                   ],
                   [
-                    "How does a numeric feature differ by group?",
+                    "How does a number differ by group?",
                     "box, violin, strip, swarm",
-                    "hiding sample size"
+                    "how many rows each group has"
                   ],
                   [
-                    "Are two numeric variables related?",
-                    "scatter or hexbin",
-                    "overplotting"
+                    "Are two numbers related?",
+                    "scatter, hexbin",
+                    "overplotting, and minority classes"
                   ],
                   [
-                    "How do many numeric variables relate?",
+                    "How do many numbers relate?",
                     "correlation heatmap",
-                    "reading correlation as causation"
+                    "that correlation is not causation"
                   ],
                   [
-                    "How does a quantity change with order or time?",
-                    "line plot",
-                    "connecting unordered categories"
+                    "How does something change over an order?",
+                    "line",
+                    "that unordered categories got connected"
                   ],
                   [
                     "How does a model fail?",
-                    "residual plot, confusion matrix",
-                    "plotting training errors only"
+                    "residual, confusion matrix",
+                    "nothing, if plotted on validation data"
                   ]
                 ]
               }
-            },
-            {
-              "p": "The last column is the useful part. Every plot type makes one comparison easy and quietly makes another impossible, and the risk column names what each one hides."
-            },
-            {
-              "image": {
-                "alt": "Mean and median agree only when the distribution is symmetric",
-                "src": "assets/module-media/py3-distribution-shapes.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(3)",
-                        "data = {",
-                        "    \"symmetric\": rng.normal(0, 1, 2000),",
-                        "    \"right-skewed\": rng.lognormal(0, 0.7, 2000),",
-                        "    \"bimodal\": np.concatenate([rng.normal(-2, 0.6, 1000), rng.normal(2, 0.6, 1000)]),",
-                        "}",
-                        "",
-                        "f, axes = plt.subplots(1, 3, figsize=(7.8, 2.8))",
-                        "for ax, (name, x) in zip(axes, data.items()):",
-                        "    ax.hist(x, bins=40, color=\"#2563eb\", alpha=0.85)",
-                        "    ax.axvline(np.mean(x), color=\"#dc2626\", lw=2, label=\"mean\")",
-                        "    ax.axvline(np.median(x), color=\"#059669\", lw=2, ls=\"--\", label=\"median\")",
-                        "    ax.set_title(name, fontsize=11)",
-                        "    ax.set_yticks([])",
-                        "axes[0].legend(fontsize=9)",
-                        "f.suptitle(\"A histogram shows what a summary statistic hides\",",
-                        "           fontsize=13, fontweight=\"bold\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
             }
           ]
         },
         {
-          "id": "bin-width-changes-the-story",
-          "title": "Bin Width Changes the Story",
+          "id": "one-numeric-column",
+          "title": "One Numeric Column",
           "blocks": [
-            {
-              "p": "A histogram counts how many observations fall into each bin:"
-            },
-            {
-              "tex": "\\text{count}_j = \\#\\{x_i : b_j \\le x_i < b_{j+1}\\}."
-            },
-            {
-              "p": "That definition contains a choice you cannot avoid: where the bin edges go. And the choice changes the conclusion."
-            },
-            {
-              "p": "With too few bins, a distribution with two separate peaks collapses into one lump and you conclude the data is unimodal. With too many, every bar is one or two observations and genuine structure disappears into noise that looks like structure. The same data supports both readings."
-            },
-            {
-              "image": {
-                "alt": "The same 1200 points, three conclusions",
-                "src": "assets/module-media/py3-bin-width.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(11)",
-                        "data = np.concatenate([rng.normal(-1.6, 0.55, 600), rng.normal(1.5, 0.55, 600)])",
-                        "",
-                        "f, axes = plt.subplots(1, 3, figsize=(7.8, 2.9), sharey=False)",
-                        "for ax, bins, verdict in [(axes[0], 4, \"one lump: unimodal?\"),",
-                        "                          (axes[1], 34, \"two peaks, clearly\"),",
-                        "                          (axes[2], 320, \"noise that looks like structure\")]:",
-                        "    ax.hist(data, bins=bins, color=\"#2563eb\", edgecolor=\"white\", linewidth=0.3)",
-                        "    ax.set_title(f\"{bins} bins — {verdict}\", fontsize=9.5)",
-                        "    ax.set_xlabel(\"x\")",
-                        "axes[0].set_ylabel(\"count\")",
-                        "f.suptitle(\"The same 1200 points, three conclusions\",",
-                        "           fontsize=12.5, fontweight=\"bold\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "p": "There is no single correct bin count, which is why the honest workflow is to look at several. If a feature of the distribution survives at 20, 40, and 80 bins, it is real. If it appears at exactly one setting, it is an artefact of where the edges fell."
-            }
-          ]
-        },
-        {
-          "id": "seaborn-s-tidy-data-semantics",
-          "title": "Seaborn's Tidy-Data Semantics",
-          "blocks": [
-            {
-              "p": "Seaborn wants long-form data: one row per observation, one column per variable, and a column holding the grouping label. Given that, its options mean the same thing in every function:"
-            },
-            {
-              "list": [
-                "`x` and `y` are the variables placed on the axes,",
-                "`hue` is the variable that becomes colour,",
-                "`row` and `col` split the figure into small multiples,",
-                "`estimator` is how repeated observations get aggregated, usually the mean,",
-                "`errorbar` is what the shaded band shows — a confidence interval, a standard deviation, or nothing."
-              ]
-            },
-            {
-              "p": "This consistency is the reason to use seaborn: once you know those six words, every plotting function in the library is already familiar."
-            }
-          ]
-        },
-        {
-          "id": "the-aggregating-default",
-          "title": "The Aggregating Default",
-          "blocks": [
-            {
-              "p": "One seaborn default will surprise you, and it is worth knowing before it does."
-            },
-            {
-              "p": "`sns.lineplot` does not simply connect your rows in order. By default it *groups rows that share an x value*, computes the mean of their y values, and draws a confidence band around it. For repeated measurements — five training runs at each epoch — that is exactly right and saves you the aggregation."
-            },
-            {
-              "p": "For a raw trace, where each row is already the point you want plotted, it is wrong. If two rows share an x value, the line silently shows their average instead of both. Pass `estimator=None` to turn the aggregation off and draw the rows as they are."
-            },
-            {
-              "quote": [
-                "**Rule.** Any time a seaborn plot shows a shaded band you did not ask for, it aggregated. Decide whether you wanted it to."
-              ]
-            }
-          ]
-        },
-        {
-          "id": "log-scales-and-what-they-equalise",
-          "title": "Log Scales and What They Equalise",
-          "blocks": [
-            {
-              "p": "A log scale changes what visual distance means. On a linear axis, equal distance means equal *difference*; on a log axis, equal distance means equal *ratio*. The step from 1 to 10 occupies exactly as much space as 10 to 100."
-            },
             {
               "code": {
                 "language": "python",
                 "lines": [
+                  "# counts per bin; the bin count is a real choice, so try several",
+                  "ax.hist(df[\"income\"], bins=30, edgecolor=\"white\")",
+                  "# density instead of counts, so two groups can be compared",
+                  "ax.hist(df[\"income\"], bins=30, density=True, alpha=0.5)",
+                  "# a smooth estimate of the same thing",
+                  "sns.kdeplot(data=df, x=\"income\", ax=ax)",
+                  "# histogram and KDE together, split by a category",
+                  "sns.histplot(data=df, x=\"income\", hue=\"region\", kde=True, ax=ax)",
+                  "# the empirical cumulative distribution — no bin choice at all",
+                  "sns.ecdfplot(data=df, x=\"income\", ax=ax)",
+                  "# a one-dimensional scatter of every value",
+                  "sns.rugplot(data=df, x=\"income\", ax=ax)"
+                ]
+              }
+            },
+            {
+              "p": "Look at the same column with 10, 30 and 100 bins. A feature that survives all three is real; one that appears at a single setting is an artefact of where the edges fell."
+            }
+          ]
+        },
+        {
+          "id": "a-number-split-by-group",
+          "title": "A Number Split by Group",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# five-number summary per group, outliers as points",
+                  "sns.boxplot(data=df, x=\"region\", y=\"income\", ax=ax)",
+                  "# the same, but the width shows the density",
+                  "sns.violinplot(data=df, x=\"region\", y=\"income\", ax=ax)",
+                  "# every observation, jittered so they do not overlap",
+                  "sns.stripplot(data=df, x=\"region\", y=\"income\", alpha=0.4, ax=ax)",
+                  "# every observation, arranged so none overlap (slow on large data)",
+                  "sns.swarmplot(data=df, x=\"region\", y=\"income\", ax=ax)",
+                  "# a mean with its confidence interval",
+                  "sns.barplot(data=df, x=\"region\", y=\"income\", errorbar=(\"ci\", 95), ax=ax)",
+                  "# just how many rows per category",
+                  "sns.countplot(data=df, x=\"advanced\", ax=ax)"
+                ]
+              }
+            },
+            {
+              "p": "A box plot of a group with four rows looks exactly like a box plot of a group with four thousand. Put the counts in the tick labels, or overlay a strip plot."
+            }
+          ]
+        },
+        {
+          "id": "two-numbers",
+          "title": "Two Numbers",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# one mark per row",
+                  "ax.scatter(df[\"hours\"], df[\"score\"], alpha=0.35, s=14)",
+                  "# the seaborn form, which handles colour and marker grouping",
+                  "sns.scatterplot(data=df, x=\"hours\", y=\"score\", hue=\"advanced\",",
+                  "                style=\"division\", alpha=0.5, ax=ax)",
+                  "# bin the plane instead of drawing every point — for large data",
+                  "ax.hexbin(df[\"hours\"], df[\"score\"], gridsize=40, cmap=\"Blues\", mincnt=1)",
+                  "# a 2-D histogram, same idea with square bins",
+                  "ax.hist2d(df[\"hours\"], df[\"score\"], bins=40)",
+                  "# scatter with a fitted line",
+                  "sns.regplot(data=df, x=\"hours\", y=\"score\", ax=ax)",
+                  "# every pair of columns at once",
+                  "sns.pairplot(df[[\"hours\", \"score\", \"age\"]], hue=\"advanced\")",
+                  "# the correlation matrix as a heatmap",
+                  "sns.heatmap(df.corr(numeric_only=True), annot=True, fmt=\".2f\",",
+                  "            cmap=\"coolwarm\", center=0, ax=ax)"
+                ]
+              }
+            },
+            {
+              "p": "With tens of thousands of points, a scatter at full opacity is a solid blob, and a minority class drawn first disappears under the majority drawn on top. Lower `alpha`, shrink the markers, or switch to `hexbin`."
+            }
+          ]
+        },
+        {
+          "id": "ordered-data",
+          "title": "Ordered Data",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# connect in the order the rows appear",
+                  "ax.plot(epochs, loss, lw=2, label=\"train\")",
+                  "# markers as well as the line",
+                  "ax.plot(epochs, loss, \"o-\", lw=2)",
+                  "# a shaded band, for a range around the line",
+                  "ax.fill_between(epochs, lo, hi, alpha=0.2)",
+                  "# seaborn: by default this AVERAGES rows that share an x value",
+                  "sns.lineplot(data=runs, x=\"epoch\", y=\"loss\", hue=\"model\", ax=ax)",
+                  "# turn that aggregation off when each row is already a point to draw",
+                  "sns.lineplot(data=trace, x=\"step\", y=\"loss\", estimator=None, ax=ax)",
+                  "# stepped data",
+                  "ax.step(x, y, where=\"post\")"
+                ]
+              }
+            },
+            {
+              "p": "That seaborn default is worth knowing before it surprises you: a shaded band you did not ask for means rows were grouped and averaged."
+            }
+          ]
+        },
+        {
+          "id": "scales",
+          "title": "Scales",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# equal distance means equal ratio; cannot show zero or negatives",
+                  "ax.set_yscale(\"log\")",
                   "ax.set_xscale(\"log\")",
-                  "ax.set_yscale(\"log\")"
+                  "# log on both axes, for power-law relationships",
+                  "ax.loglog(x, y)",
+                  "# log on one axis — the usual choice for a loss curve",
+                  "ax.semilogy(epochs, loss)",
+                  "# a log scale that does handle zero and negatives",
+                  "ax.set_yscale(\"symlog\")",
+                  "# thousands separators and other tick formatting",
+                  "from matplotlib.ticker import FuncFormatter",
+                  "ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f\"{v:,.0f}\"))"
                 ]
               }
             },
             {
-              "p": "That makes a log scale the right choice in two situations: when the values span orders of magnitude, so a linear axis crushes everything small into the first pixel; and when multiplicative change is what matters, as with growth rates, losses during training, or prices."
-            },
-            {
-              "p": "It is the wrong choice when additive differences are the point, and it cannot show zero or negative values at all, which is why loss curves are plotted on a log axis and residuals are not."
-            },
-            {
-              "image": {
-                "alt": "On a log axis, equal distance means equal ratio",
-                "src": "assets/module-media/py3-log-scale.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "epoch = np.arange(1, 61)",
-                        "loss = 2.4 * np.exp(-epoch / 9) + 0.004 * np.exp(-epoch / 90) + 0.0012",
-                        "",
-                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.0))",
-                        "axes[0].plot(epoch, loss, color=\"#2563eb\", lw=2.2)",
-                        "axes[0].set_xlabel(\"epoch\"), axes[0].set_ylabel(\"loss\")",
-                        "axes[0].set_title(\"linear: everything after epoch 25 is flat\", fontsize=10.5)",
-                        "",
-                        "axes[1].semilogy(epoch, loss, color=\"#2563eb\", lw=2.2)",
-                        "axes[1].set_xlabel(\"epoch\"), axes[1].set_ylabel(\"loss (log)\")",
-                        "axes[1].set_title(\"log: the late halvings are visible\", fontsize=10.5)",
-                        "",
-                        "f.suptitle(\"On a log axis, equal distance means equal ratio\",",
-                        "           fontsize=12.5, fontweight=\"bold\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
+              "p": "Bars encode magnitude by length, so a bar chart's axis must start at zero. Lines encode change, so a truncated range is fine as long as the axis is labelled."
             }
           ]
         },
         {
-          "id": "truncated-axes",
-          "title": "Truncated Axes",
+          "id": "model-diagnostics",
+          "title": "Model Diagnostics",
           "blocks": [
             {
-              "p": "A bar chart encodes magnitude as length, so the baseline has to be zero. Starting the axis at 90 turns a difference between 95 and 97 into a bar that looks twice as tall as its neighbour, which is a visual claim the numbers do not support."
-            },
-            {
-              "p": "Line charts are different. They encode *change*, not magnitude, so a truncated range is often the only way to see the thing worth seeing — and as long as the axis is labelled with its real range, the reader can calibrate."
-            },
-            {
-              "p": "The rule: bars from zero, always. Lines wherever the signal lives, with the range on the axis."
-            }
-          ]
-        },
-        {
-          "id": "overplotting",
-          "title": "Overplotting",
-          "blocks": [
-            {
-              "p": "A scatter plot stops working when many points land on the same pixels. Ten thousand points in a dense cluster look identical to a hundred thousand, and you cannot tell which."
-            },
-            {
-              "p": "The fixes, roughly in order of how often they are the right one:"
-            },
-            {
-              "list": [
-                "lower `alpha`, so density shows as intensity,",
-                "use smaller markers,",
-                "add jitter when an axis is discrete,",
-                "switch to `hexbin` or a 2-D histogram, which bins instead of drawing,",
-                "sample, but only after checking that the sample is representative."
-              ]
-            },
-            {
-              "p": "This is not only cosmetic. Overplotting changes what the figure appears to say: a minority class drawn first can be completely hidden behind the majority cloud drawn on top of it, and the plot will show no minority class at all."
-            },
-            {
-              "image": {
-                "alt": "A 1% class can vanish behind the majority cloud",
-                "src": "assets/module-media/py3-overplotting.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(4)",
-                        "major = rng.normal(0, 1, (20000, 2))",
-                        "minor = rng.normal([0.9, 0.9], 0.30, (220, 2))      # ~1% of the rows",
-                        "",
-                        "f, axes = plt.subplots(1, 3, figsize=(7.8, 2.9))",
-                        "",
-                        "# drawn majority-last at full opacity: the minority is simply gone",
-                        "axes[0].scatter(*minor.T, s=14, color=\"#dc2626\")",
-                        "axes[0].scatter(*major.T, s=14, color=\"#2563eb\")",
-                        "axes[0].set_title(\"alpha=1, majority on top\", fontsize=9.5)",
-                        "",
-                        "axes[1].scatter(*major.T, s=6, color=\"#2563eb\", alpha=0.06)",
-                        "axes[1].scatter(*minor.T, s=10, color=\"#dc2626\", alpha=0.9)",
-                        "axes[1].set_title(\"alpha + smaller markers\", fontsize=9.5)",
-                        "",
-                        "axes[2].hexbin(*major.T, gridsize=34, cmap=\"Blues\", mincnt=1)",
-                        "axes[2].scatter(*minor.T, s=8, color=\"#dc2626\")",
-                        "axes[2].set_title(\"hexbin: density made explicit\", fontsize=9.5)",
-                        "",
-                        "for ax in axes:",
-                        "    ax.set_xlim(-3.6, 3.6), ax.set_ylim(-3.6, 3.6)",
-                        "    ax.set_xticks([]), ax.set_yticks([])",
-                        "f.suptitle(\"A 1% class can vanish behind the majority cloud\",",
-                        "           fontsize=12.5, fontweight=\"bold\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "residual-plots",
-          "title": "Residual Plots",
-          "blocks": [
-            {
-              "p": "The opening example was a residual plot, and it is the first diagnostic to reach for on any regression."
-            },
-            {
-              "p": "Plot residual against the predicted value, with a reference line at zero. Residuals scattered symmetrically about the line with constant spread mean the model has extracted what it can. Any visible shape means it has not:"
-            },
-            {
-              "image": {
-                "alt": "Any shape in the residuals is work the model has not done",
-                "src": "assets/module-media/py3-residuals.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(8)",
-                        "pred = rng.uniform(0, 10, 400)",
-                        "",
-                        "panels = [",
-                        "    (rng.normal(0, 0.8, 400), \"patternless: nothing left to extract\"),",
-                        "    (-0.35 * pred + 1.75 + rng.normal(0, 0.5, 400), \"trend: systematically wrong\"),",
-                        "    (rng.normal(0, 0.12 * pred + 0.1), \"funnel: error scales with the target\"),",
-                        "]",
-                        "",
-                        "f, axes = plt.subplots(1, 3, figsize=(7.8, 2.8), sharey=True)",
-                        "for ax, (resid, title) in zip(axes, panels):",
-                        "    ax.scatter(pred, resid, s=9, color=\"#2563eb\", alpha=0.5)",
-                        "    ax.axhline(0.0, color=\"#111827\", lw=1.6)",
-                        "    ax.set_title(title, fontsize=9.5)",
-                        "    ax.set_xlabel(\"prediction\")",
-                        "    ax.set_ylim(-4, 4)",
-                        "axes[0].set_ylabel(\"prediction − truth\")",
-                        "f.suptitle(\"Any shape in the residuals is work the model has not done\",",
-                        "           fontsize=12.5, fontweight=\"bold\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# residual against prediction, with the zero line that makes it readable",
+                  "ax.scatter(y_pred, y_pred - y_true, s=12, alpha=0.4)",
+                  "ax.axhline(0, color=\"black\", lw=1.4)",
+                  "# predicted against actual, with the ideal diagonal",
+                  "ax.scatter(y_true, y_pred, s=12, alpha=0.4)",
+                  "ax.plot([lo, hi], [lo, hi], \"k--\")",
+                  "# which classes get confused with which",
+                  "from sklearn.metrics import ConfusionMatrixDisplay",
+                  "ConfusionMatrixDisplay.from_predictions(y_true, y_pred, ax=ax)",
+                  "# whether the predicted probabilities mean what they say",
+                  "from sklearn.calibration import CalibrationDisplay",
+                  "CalibrationDisplay.from_predictions(y_true, y_prob, n_bins=10, ax=ax)",
+                  "# ROC and precision-recall",
+                  "from sklearn.metrics import RocCurveDisplay, PrecisionRecallDisplay",
+                  "RocCurveDisplay.from_predictions(y_true, y_prob, ax=ax)",
+                  "PrecisionRecallDisplay.from_predictions(y_true, y_prob, ax=ax)",
+                  "# is more data or more capacity the bottleneck",
+                  "from sklearn.model_selection import LearningCurveDisplay",
+                  "LearningCurveDisplay.from_estimator(model, X, y, ax=ax)"
                 ]
               }
             },
             {
-              "list": [
-                "a trend means the model is systematically wrong in one direction over part of the range,",
-                "a funnel, where spread grows with the prediction, means the error scale depends on the target, which often calls for predicting $\\log y$ instead,",
-                "a curve means a nonlinear relationship the model has not captured."
-              ]
+              "p": "Read residuals by shape: a trend means the model is systematically wrong over part of the range, a funnel means the error grows with the target and you probably want to predict `log y`, a curve means a nonlinearity it has not captured."
             },
             {
-              "p": "A single error number cannot show any of these, which is why the plot comes first and the metric second."
+              "p": "All of these are meaningless on training predictions. A flexible model's training residuals look beautiful right up until it meets new data, so plot diagnostics on validation or cross-validated out-of-fold predictions."
             }
           ]
         },
         {
-          "id": "confusion-matrices-and-calibration",
-          "title": "Confusion Matrices and Calibration",
+          "id": "seaborn-semantics",
+          "title": "Seaborn Semantics",
           "blocks": [
             {
-              "p": "For classification, two plots answer two different questions."
-            },
-            {
-              "p": "A **confusion matrix** answers \"which mistakes?\". It is a table of true class against predicted class, so the off-diagonal cells name exactly which confusions the model makes. Accuracy summarises this table into one number and throws away the only part that tells you what to fix."
-            },
-            {
-              "p": "A **calibration curve** answers \"do the probabilities mean anything?\". Bucket the predictions by their predicted probability, and plot each bucket's average predicted probability against the fraction that were actually positive. A well-calibrated model sits on the diagonal: among the cases it called 70% likely, about 70% happen. A model can rank cases perfectly — and so score well on AUC — while its probabilities are badly miscalibrated, and anything that uses the probability as a number rather than a ranking will then be wrong."
-            },
-            {
-              "image": {
-                "alt": "Both models rank cases identically; only one means what it says",
-                "src": "assets/module-media/py3-calibration.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(2)",
-                        "n = 4000",
-                        "truth = rng.uniform(0, 1, n)                   # the honest probability",
-                        "y = (rng.uniform(0, 1, n) < truth).astype(int)",
-                        "",
-                        "# Same ranking, different numbers: squashing towards 0.5 keeps the order.",
-                        "calibrated = truth",
-                        "overconfident = np.clip((truth - 0.5) * 2.1 + 0.5, 0.001, 0.999)",
-                        "",
-                        "edges = np.linspace(0, 1, 11)",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.3))",
-                        "ax.plot([0, 1], [0, 1], color=\"#111827\", ls=\"--\", lw=1.6, label=\"perfect\")",
-                        "for probs, color, name in [(calibrated, \"#2563eb\", \"calibrated\"),",
-                        "                           (overconfident, \"#dc2626\", \"overconfident\")]:",
-                        "    idx = np.digitize(probs, edges) - 1",
-                        "    xs = [probs[idx == b].mean() for b in range(10)]",
-                        "    ys = [y[idx == b].mean() for b in range(10)]",
-                        "    ax.plot(xs, ys, \"o-\", color=color, lw=2.2, label=name)",
-                        "ax.set_xlabel(\"predicted probability\")",
-                        "ax.set_ylabel(\"observed fraction positive\")",
-                        "ax.set_title(\"Both models rank cases identically; only one means what it says\")",
-                        "ax.legend(fontsize=9, loc=\"upper left\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# set a theme once, at the top of the notebook",
+                  "sns.set_theme(style=\"whitegrid\", context=\"notebook\")",
+                  "# the arguments mean the same thing in every seaborn function",
+                  "sns.scatterplot(data=df,     # a long-form DataFrame",
+                  "                x=\"hours\",   # column on the x axis",
+                  "                y=\"score\",   # column on the y axis",
+                  "                hue=\"region\",   # column that becomes colour",
+                  "                size=\"age\",     # column that becomes marker size",
+                  "                style=\"division\",  # column that becomes marker shape",
+                  "                ax=ax)",
+                  "# split one plot into a grid of small multiples",
+                  "sns.relplot(data=df, x=\"hours\", y=\"score\", col=\"region\", row=\"year\")",
+                  "# aggregate repeated observations, and show the uncertainty",
+                  "sns.lineplot(data=runs, x=\"epoch\", y=\"loss\",",
+                  "             estimator=\"mean\", errorbar=(\"ci\", 95))"
                 ]
               }
+            },
+            {
+              "p": "Seaborn wants long-form data: one row per observation, one column per variable, one column holding the grouping label. If a plot needs a `hue`, the categories have to live in a column — which is what `df.melt(...)` is for."
             }
           ]
         },
         {
-          "id": "learning-curves",
-          "title": "Learning Curves",
-          "blocks": [
-            {
-              "p": "A **learning curve** plots training and validation score against the amount of training data, and it answers the question \"what is the bottleneck?\"."
-            },
-            {
-              "p": "If the two curves have converged and both sit at a disappointing score, the model is underfitting: more data will not help, and more capacity might. If a wide gap remains between them, the model is overfitting: more data, or more regularisation, is the lever. The shape tells you which of two very different actions to take, which no single score can."
-            }
-          ]
-        },
-        {
-          "id": "diagnostics-belong-on-validation-data",
-          "title": "Diagnostics Belong on Validation Data",
-          "blocks": [
-            {
-              "p": "Every plot in the last four sections has the same failure mode, and it is worth stating on its own because it is the most common mistake in the whole module."
-            },
-            {
-              "p": "A residual plot built from training predictions mostly measures how well the model memorised the training set. On a flexible model the residuals will look beautiful — small, patternless, centred — right up until the model meets new data. The same goes for a confusion matrix, a calibration curve, and a learning curve's training arm."
-            },
-            {
-              "p": "Plot diagnostics on validation data, or on cross-validated out-of-fold predictions. A clean residual plot on training data is not evidence of anything."
-            }
-          ]
-        },
-        {
-          "id": "plot-choices-at-a-glance",
-          "title": "Plot Choices At A Glance",
+          "id": "gotchas",
+          "title": "Gotchas",
           "blocks": [
             {
               "table": {
                 "head": [
-                  "Choice",
-                  "Main Idea",
-                  "When It Helps",
-                  "Watch Out For"
+                  "Gotcha",
+                  "What happens",
+                  "Fix"
                 ],
                 "rows": [
                   [
-                    "Histogram",
-                    "Count observations per bin",
-                    "Seeing the shape of one feature",
-                    "Bin width can invent or hide peaks"
+                    "`plt.title` with several panels",
+                    "lands on whichever panel was last touched",
+                    "`ax.set_title`"
                   ],
                   [
-                    "Box / violin",
-                    "Summarise a distribution per group",
-                    "Comparing groups",
-                    "Hides how many rows each group has"
+                    "bar chart with a truncated axis",
+                    "a small difference looks enormous",
+                    "start bars at zero"
                   ],
                   [
-                    "Scatter",
-                    "One mark per observation",
-                    "Relating two numeric variables",
-                    "Overplotting hides density and minorities"
+                    "scatter at `alpha=1`",
+                    "dense regions saturate, minorities vanish",
+                    "lower alpha, smaller markers, `hexbin`"
                   ],
                   [
-                    "Hexbin",
-                    "Bin two dimensions and shade",
-                    "Large scatter plots",
-                    "Bin size has the histogram's problem"
+                    "one bin count",
+                    "a bimodal column can look unimodal",
+                    "look at 10, 30 and 100 bins"
                   ],
                   [
-                    "Line",
-                    "Connect along an ordered axis",
-                    "Time, epochs, any sequence",
-                    "Seaborn averages repeated x values by default"
+                    "`sns.lineplot` on raw traces",
+                    "repeated x values are silently averaged",
+                    "`estimator=None`"
                   ],
                   [
-                    "Log scale",
-                    "Equal distance means equal ratio",
-                    "Values spanning orders of magnitude",
-                    "Cannot show zero or negatives"
+                    "log scale with zeros",
+                    "those points are dropped without warning",
+                    "`symlog`, or shift the data"
                   ],
                   [
-                    "Residual plot",
-                    "Error against prediction",
-                    "Diagnosing a regression",
-                    "Meaningless on training predictions"
+                    "diagnostics on training data",
+                    "residuals look perfect, model is overfit",
+                    "plot on validation predictions"
+                  ],
+                  [
+                    "wide data into seaborn",
+                    "`hue=` has no column to use",
+                    "`df.melt(...)` first"
+                  ],
+                  [
+                    "a screenshot of a figure",
+                    "labels cropped, not reproducible",
+                    "`fig.savefig(..., bbox_inches=\"tight\")`"
+                  ],
+                  [
+                    "figures in a loop",
+                    "memory grows until the kernel dies",
+                    "`plt.close(fig)`"
                   ]
                 ]
               }
@@ -2894,156 +2217,42 @@
           ]
         },
         {
-          "id": "intuition",
-          "title": "Intuition",
+          "id": "putting-it-together",
+          "title": "Putting It Together",
           "blocks": [
             {
-              "p": "Every plot makes some comparisons easy and others impossible, and choosing a plot is choosing which. A line emphasises change along an ordered axis. A scatter exposes the relationship between two measured quantities and nothing else. A histogram groups values, so it depends on where the group boundaries fall."
-            },
-            {
-              "p": "That dependence is the thing to stay suspicious of. When a pattern looks persuasive, change the bin width, change the scale, change the grouping, and see whether it survives. If a handful of points carry the conclusion, show those points rather than hiding them under a smooth curve."
-            },
-            {
-              "p": "And a caption should state what the figure supports, not what you believe. \"Higher practice time is associated with higher score\" is a claim the scatter plot can back. \"Practice raises scores\" is a claim about causation that no scatter plot can establish."
-            }
-          ]
-        },
-        {
-          "id": "from-scratch",
-          "title": "From Scratch",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import matplotlib.pyplot as plt",
-                  "import seaborn as sns",
-                  "",
-                  "",
-                  "def eda_panel(df, numeric, target=None):",
-                  "    \"\"\"Three plots that catch the obvious problems. Run this first, every time.\"\"\"",
-                  "    fig, axes = plt.subplots(1, 3, figsize=(14, 3.8))",
-                  "",
-                  "    axes[0].hist(df[numeric].dropna(), bins=30, edgecolor=\"white\")",
-                  "    axes[0].set(title=f\"Distribution of {numeric}\", xlabel=numeric, ylabel=\"count\")",
-                  "",
-                  "    missing = df.isna().mean().sort_values(ascending=False).head(10)",
-                  "    axes[1].barh(missing.index[::-1], missing.values[::-1])",
-                  "    axes[1].set(title=\"Missingness rate\", xlabel=\"fraction missing\")",
-                  "",
-                  "    if target is not None:",
-                  "        sns.boxplot(data=df, x=target, y=numeric, ax=axes[2])",
-                  "        axes[2].set(title=f\"{numeric} by {target}\")",
-                  "    else:",
-                  "        axes[2].axis(\"off\")",
-                  "",
-                  "    fig.tight_layout()",
-                  "    return fig",
-                  "",
-                  "",
-                  "def residual_plot(y_true, y_pred, ax=None):",
-                  "    \"\"\"Residual against prediction, with the zero line that makes it readable.\"\"\"",
-                  "    ax = ax or plt.subplots(figsize=(6, 3.6))[1]",
-                  "    resid = y_pred - y_true",
-                  "    ax.scatter(y_pred, resid, alpha=0.4, s=14)",
-                  "    ax.axhline(0.0, color=\"black\", lw=1.4)",
-                  "    ax.set(xlabel=\"prediction\", ylabel=\"prediction − truth\")",
-                  "    return ax"
-                ]
-              }
-            },
-            {
-              "p": "Neither of these is meant to be pretty. They are meant to be reliable enough to paste at the top of a notebook and reveal the obvious problems before you have invested in a model."
-            }
-          ]
-        },
-        {
-          "id": "using-the-library",
-          "title": "Using the Library",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import matplotlib.pyplot as plt",
-                  "import seaborn as sns",
-                  "",
-                  "sns.set_theme(style=\"whitegrid\", context=\"notebook\")",
-                  "",
-                  "fig, ax = plt.subplots(figsize=(7, 4))",
-                  "sns.scatterplot(data=df, x=\"practice_hours\", y=\"score\", hue=\"advanced\",",
-                  "                alpha=0.5, ax=ax)",
-                  "ax.set(",
-                  "    title=\"Higher practice time is associated with higher score\",",
-                  "    xlabel=\"Practice hours\",",
-                  "    ylabel=\"Round 1 score\",",
-                  ")",
-                  "ax.legend(title=\"Advanced\")",
-                  "fig.tight_layout()",
-                  "fig.savefig(\"practice-vs-score.png\", dpi=160, bbox_inches=\"tight\")"
-                ]
-              }
-            },
-            {
-              "p": "Two details in there matter for submissions. `bbox_inches=\"tight\"` keeps axis labels from being cropped, which is the usual reason a saved figure looks worse than the one on screen. And `fig.savefig` rather than a screenshot means the figure is reproducible — a grader can re-run the cell and get the same image."
-            }
-          ]
-        },
-        {
-          "id": "worked-example",
-          "title": "Worked Example",
-          "blocks": [
-            {
-              "p": "A dataset has `practice_hours`, `notebook_score`, `division`, and `advanced`. Here is a first visual pass, in the order that each plot can change what you do next."
-            },
-            {
-              "olist": [
-                "Plot `advanced` counts, to see the class balance.",
-                "Plot histograms of both numeric columns, at two bin widths each.",
-                "Plot `practice_hours` against `notebook_score`, coloured by `advanced`.",
-                "Split by `division` to see whether that relationship is the same in each group."
-              ]
+              "p": "A first visual pass, in the order each plot can change what you do next."
             },
             {
               "code": {
                 "language": "python",
                 "lines": [
-                  "fig, axes = plt.subplots(1, 2, figsize=(11, 4))",
+                  "sns.set_theme(style=\"whitegrid\")",
+                  "fig, axes = plt.subplots(1, 3, figsize=(14, 4))",
                   "",
+                  "# 1. class balance: decides whether accuracy is usable at all",
                   "sns.countplot(data=df, x=\"advanced\", ax=axes[0])",
                   "axes[0].set(title=\"Target balance\", xlabel=\"advanced\", ylabel=\"rows\")",
                   "",
-                  "sns.scatterplot(",
-                  "    data=df,",
-                  "    x=\"practice_hours\",",
-                  "    y=\"notebook_score\",",
-                  "    hue=\"advanced\",",
-                  "    style=\"division\",",
-                  "    alpha=0.45,",
-                  "    ax=axes[1],",
-                  ")",
-                  "axes[1].set(title=\"Practice and notebook score separate advanced students\")",
-                  "fig.tight_layout()"
+                  "# 2. the shape of a feature, and whether it needs a log",
+                  "axes[1].hist(df[\"practice_hours\"].dropna(), bins=30, edgecolor=\"white\")",
+                  "axes[1].set(title=\"Practice hours\", xlabel=\"hours\", ylabel=\"count\")",
+                  "",
+                  "# 3. the relationship, coloured by the target",
+                  "sns.scatterplot(data=df, x=\"practice_hours\", y=\"notebook_score\",",
+                  "                hue=\"advanced\", alpha=0.45, ax=axes[2])",
+                  "axes[2].set(title=\"Practice and score separate advanced students\")",
+                  "",
+                  "fig.tight_layout()",
+                  "fig.savefig(\"eda.png\", dpi=160, bbox_inches=\"tight\")"
                 ]
               }
             },
             {
-              "p": "Now read the consequences. If the first panel shows the positive class is 8% of rows, accuracy is already ruled out as a primary metric, because predicting \"no\" every time scores 92%. If the second panel shows one division scoring much higher than the others, a plain random split will put a different division mix in train and validation, so the split needs to be stratified or grouped."
+              "p": "Now read the consequences. If panel 1 shows the positive class is 8% of rows, accuracy is ruled out before any model is fitted, because always predicting \"no\" scores 92%. If panel 3 shows one division sitting far above the others, a plain random split will put a different division mix in train and validation, so the split has to be stratified or grouped."
             },
             {
-              "p": "Four plots, and the modelling plan has changed twice before a model has been fitted. That is what the figures are for."
-            }
-          ]
-        },
-        {
-          "id": "final-remarks",
-          "title": "Final Remarks",
-          "blocks": [
-            {
-              "p": "Start from the comparison, not the plot type. Name what the reader has to see, choose the display that makes exactly that visible, then check the risk column: what is this plot hiding, and would a different bin width, scale, or grouping change the conclusion?"
-            },
-            {
-              "p": "And keep diagnostics honest. The plots that tell you whether a model works — residuals, confusion matrix, calibration, learning curve — only mean something on data the model has not seen."
+              "p": "Three plots, and the modelling plan has already changed twice."
             }
           ]
         },
@@ -3053,12 +2262,12 @@
           "blocks": [
             {
               "olist": [
-                "Replot the same scatter with `alpha=1`, `alpha=0.2`, and as a hexbin. Identify the point at which the visual conclusion changes.",
-                "Create a histogram of the same column with 5, 30, and 100 bins. State which one supports your claim, and why the other two do not.",
-                "Take a model's validation predictions and build a confusion matrix, a residual plot, and a calibration curve. Say what each one tells you that the others do not.",
-                "Build the same figure twice, once in seaborn and once in matplotlib only, and note which parts seaborn was doing for you.",
-                "Make a bar chart that exaggerates a small difference using a truncated axis, then fix it. Quantify how much larger the difference looked.",
-                "Produce a `lineplot` where the seaborn default silently averages rows, then show the same data with `estimator=None`."
+                "Plot the same scatter at `alpha=1`, `alpha=0.2`, and as a hexbin. Identify the point at which the visual conclusion changes.",
+                "Histogram one column at 5, 30 and 100 bins. State which supports your claim and why the other two do not.",
+                "Build a `lineplot` where the seaborn default silently averages rows, then redraw it with `estimator=None`.",
+                "Take a model's validation predictions and build a residual plot, a confusion matrix and a calibration curve. Say what each shows that the others do not.",
+                "Make a bar chart that exaggerates a small difference with a truncated axis, then fix it, and quantify how much larger the difference looked.",
+                "Recreate one seaborn figure in matplotlib only, and list what seaborn was doing for you."
               ]
             }
           ]
@@ -3069,26 +2278,18 @@
       "anchors": [
         "prerequisites",
         "intro",
-        "hidden-state",
         "the-fresh-runtime-rule",
         "what-hidden-state-looks-like",
         "a-notebook-skeleton",
-        "markdown-as-technical-writing",
-        "what-not-to-narrate",
-        "math-in-markdown-cells",
-        "seeds-and-what-they-fix",
-        "what-seeds-do-not-fix",
-        "recording-versions",
-        "the-colab-runtime-is-temporary",
-        "when-a-gpu-helps",
-        "install-cells-belong-at-the-top",
+        "the-setup-cell",
+        "why-the-seed-matters",
+        "colab-runtime",
+        "markdown-that-earns-marks",
+        "markdown-and-latex-syntax",
         "output-discipline",
-        "notebook-habits-at-a-glance",
-        "intuition",
-        "from-scratch",
-        "using-the-library",
-        "worked-example",
-        "final-remarks",
+        "a-state-check",
+        "gotchas",
+        "putting-it-together",
         "practice"
       ],
       "sections": [
@@ -3108,34 +2309,32 @@
           "title": "",
           "blocks": [
             {
-              "p": "Here is a situation every notebook user has been in. You set `learning_rate = 0.01` in a cell. Later you tidy up and delete that cell. The training cell below it still runs perfectly, because the variable is still sitting in memory from when you ran it."
+              "p": "A notebook is two different things that look the same. The **document** is the cells in the order they appear, saved in the file — that is what a grader opens. The **kernel** is the live Python session, holding every variable every cell has ever produced, in whatever order you happened to run them — that is what produced the numbers on your screen."
             },
             {
-              "p": "Then you save the notebook and hand it in. The file no longer contains any definition of `learning_rate`. Anyone who opens it and runs from the top gets a `NameError` on the cell that, on your screen, produced the result you are claiming."
+              "p": "They drift apart constantly. You set `learning_rate = 0.01`, tidy up later and delete that cell, and the training cell below still runs because the value is sitting in memory. You submit, and the first person to run it from the top gets a `NameError` on the cell that produced your result."
             },
             {
-              "p": "Nothing about the displayed output warns you. The notebook looks finished, the numbers are there, and the only way to find out is to restart and run it again."
-            },
-            {
-              "p": "This module is about writing notebooks whose results follow from the *saved cells* rather than from the history of your session — and about explaining them well enough that a grader can follow the argument without reverse-engineering the code."
+              "p": "So this module is a checklist rather than an API. The rule that catches almost everything is **Restart and Run All** before you report any number, and most of what follows exists to make that run succeed: imports and configuration at the top, explicit seeds, data downloaded rather than uploaded, and Markdown that records the decisions the code cannot."
             }
           ]
         },
         {
-          "id": "hidden-state",
-          "title": "Hidden State",
+          "id": "the-fresh-runtime-rule",
+          "title": "The Fresh-Runtime Rule",
           "blocks": [
             {
-              "p": "The core problem has a name: **hidden state**. A notebook has two different things that look the same, and separating them is most of the skill."
+              "olist": [
+                "Restart the runtime, which discards the entire kernel.",
+                "Run every cell from top to bottom.",
+                "Confirm the outputs still match what you claimed."
+              ]
             },
             {
-              "p": "The first is the **document**: the cells, in the order they appear, as saved in the file. That is what another person sees."
+              "p": "If it passes, the document is self-contained. If it fails, you have just found a bug your submission would have shipped with. In Colab: `Runtime → Restart and run all`."
             },
             {
-              "p": "The second is the **kernel**: the live Python session, holding every variable every cell has ever created, in the order *you* happened to run them. That is what produces the outputs you see."
-            },
-            {
-              "p": "While you work, the kernel accumulates things the document cannot account for — variables from edited cells, from deleted cells, from cells you ran twice, from an import you typed into a scratch cell and removed. Your notebook works because of the kernel. Anybody else's will only work because of the document."
+              "p": "A notebook that only works because of a since-deleted cell scores zero no matter how good the modelling was."
             },
             {
               "image": {
@@ -3218,50 +2417,20 @@
           ]
         },
         {
-          "id": "the-fresh-runtime-rule",
-          "title": "The Fresh-Runtime Rule",
-          "blocks": [
-            {
-              "p": "There is exactly one reliable check, and it takes one minute:"
-            },
-            {
-              "olist": [
-                "Restart the runtime, which throws away the entire kernel.",
-                "Run every cell from top to bottom.",
-                "Confirm the outputs and metrics still agree with what you claimed."
-              ]
-            },
-            {
-              "p": "If that passes, the document is self-contained and hidden state is gone. If it fails, you have just found a bug that your submission would otherwise have shipped with."
-            },
-            {
-              "p": "Do this before every submission, without exception. A notebook that only runs because of a since-deleted cell scores zero no matter how good the modelling was."
-            },
-            {
-              "quote": [
-                "**Rule.** The result you report must be the result of a top-to-bottom run. If you have not done that run, you do not know what your notebook does."
-              ]
-            }
-          ]
-        },
-        {
           "id": "what-hidden-state-looks-like",
           "title": "What Hidden State Looks Like",
           "blocks": [
             {
-              "p": "The failures are recognisable once you know the shapes they take:"
-            },
-            {
               "list": [
                 "a variable defined in a cell you later deleted or edited,",
-                "a model trained *before* you fixed a preprocessing bug, so the fix is in the document but not in the fitted object,",
-                "a file read from a local path that Colab cannot see,",
-                "a random split that lands differently on every run, so your validation score is not the one you reported,",
-                "a package you installed by hand in a scratch cell that never made it into the notebook."
+                "a model trained *before* you fixed a preprocessing bug — the fix is in the document, not in the fitted object,",
+                "a file read from a local path Colab cannot see,",
+                "an unseeded split, so the validation score is not the one you reported,",
+                "a package installed by hand in a scratch cell that never made it into the notebook."
               ]
             },
             {
-              "p": "All five have the same cure: make the dependency visible. Imports at the top, configuration near the top, seeds set explicitly, no reliance on any execution order except top to bottom."
+              "p": "All five have one cure: make the dependency visible. Imports at the top, configuration near the top, seeds set explicitly, and no reliance on any execution order but top to bottom."
             }
           ]
         },
@@ -3270,110 +2439,74 @@
           "title": "A Notebook Skeleton",
           "blocks": [
             {
-              "p": "A predictable structure makes a notebook readable by someone who did not write it:"
-            },
-            {
               "olist": [
-                "**Title and summary.** What problem is being solved, and what the answer turned out to be.",
-                "**Setup.** Imports, seed, constants, any package installs.",
-                "**Data loading.** Where the data comes from and what shape it has.",
-                "**EDA.** Missingness, distributions, target balance, suspicious columns.",
-                "**Preprocessing.** Transformations, fitted on training data only.",
-                "**Modelling.** Baselines first, then stronger models.",
-                "**Evaluation.** Metrics on validation data, with interpretation.",
-                "**Conclusion.** What worked, what failed, what the final answer is."
+                "**Title and summary** — the problem, and what the answer turned out to be.",
+                "**Setup** — imports, installs, seed, constants, paths.",
+                "**Data loading** — where it comes from and what shape it is.",
+                "**EDA** — missingness, distributions, target balance, suspicious columns.",
+                "**Preprocessing** — fitted on training data only.",
+                "**Modelling** — a baseline first, then stronger models.",
+                "**Evaluation** — metrics on validation data, with interpretation.",
+                "**Conclusion** — what worked, what failed, the final answer."
               ]
             },
             {
-              "p": "This is not bureaucracy. It prevents the two worst notebook habits: mixing final code with scratch experiments so nobody can tell which is which, and making claims about the data before checking it."
+              "p": "This is not bureaucracy. It prevents the two worst habits: mixing final code with scratch experiments so nobody can tell which is which, and making claims about the data before checking it."
             }
           ]
         },
         {
-          "id": "markdown-as-technical-writing",
-          "title": "Markdown as Technical Writing",
+          "id": "the-setup-cell",
+          "title": "The Setup Cell",
           "blocks": [
-            {
-              "p": "The code shows *what* you did. The Markdown has to carry *why*, because that is the part a grader cannot reconstruct and the part that earns marks."
-            },
-            {
-              "p": "Things worth writing down:"
-            },
-            {
-              "list": [
-                "why this metric and not accuracy,",
-                "why a feature was dropped,",
-                "why this split is valid for this data,",
-                "what a plot actually shows,",
-                "what the result means for the question that was asked."
-              ]
-            },
-            {
-              "p": "Use headings so the notebook can be skimmed, bullets for observations, and tables for comparisons. A grader reading twenty notebooks will skim first; make yours survive skimming."
-            }
-          ]
-        },
-        {
-          "id": "what-not-to-narrate",
-          "title": "What Not to Narrate",
-          "blocks": [
-            {
-              "p": "The mirror image of the last section matters just as much. A Markdown cell that says \"Import pandas\" above an import cell adds nothing and costs the reader attention."
-            },
-            {
-              "p": "Compare:"
-            },
-            {
-              "list": [
-                "\"We load the data.\" — the code says this.",
-                "\"We use F1 rather than accuracy because positives are only 8% of rows.\" — the code cannot say this."
-              ]
-            },
-            {
-              "p": "The test is whether a competent reader could have worked it out from the cell below. If yes, delete the prose. If no, it is the most valuable thing on the page."
-            }
-          ]
-        },
-        {
-          "id": "math-in-markdown-cells",
-          "title": "Math in Markdown Cells",
-          "blocks": [
-            {
-              "p": "Colab renders MathJax inside text cells, so a formula that matters should be typeset rather than described. Inline math goes in single dollars, display math in double:"
-            },
-            {
-              "tex": "\\text{F1} = \\frac{2\\cdot \\text{precision}\\cdot \\text{recall}}{\\text{precision}+\\text{recall}}."
-            },
-            {
-              "p": "Two conventions from the official USAAIO papers are worth adopting now, because they are what the graders expect: number each part in a bold Markdown heading, as `# **Part 1.3**`, and keep each part's answer directly under its own heading rather than collected at the end."
-            }
-          ]
-        },
-        {
-          "id": "seeds-and-what-they-fix",
-          "title": "Seeds and What They Fix",
-          "blocks": [
-            {
-              "p": "Any step that samples — a train/test split, a weight initialisation, a bootstrap, a shuffled batch order — draws from a random number generator. Seeding it makes those draws repeatable:"
-            },
             {
               "code": {
                 "language": "python",
                 "lines": [
+                  "from pathlib import Path",
                   "import random",
                   "import numpy as np",
+                  "import pandas as pd",
                   "",
                   "SEED = 7",
+                  "DATA_DIR = Path(\"/content/data\")",
+                  "DATA_DIR.mkdir(exist_ok=True)",
+                  "",
                   "random.seed(SEED)",
                   "np.random.seed(SEED)"
                 ]
               }
             },
             {
-              "p": "Both lines are needed because `random` and NumPy keep separate generators, and library code may use either. PyTorch keeps a third, so a torch model needs `torch.manual_seed(SEED)` as well."
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# seed torch as well when a network is involved",
+                  "import torch",
+                  "torch.manual_seed(SEED)",
+                  "torch.cuda.manual_seed_all(SEED)",
+                  "",
+                  "# record versions when a result is sensitive",
+                  "import sys, sklearn",
+                  "print(sys.version)",
+                  "print(np.__version__, pd.__version__, sklearn.__version__)"
+                ]
+              }
             },
             {
-              "p": "The reason this matters is not neatness. An unseeded split gives you a *different validation set* every run, so the score you report is one sample from a distribution of scores. On a small validation set that distribution can be several points wide, which is wide enough to make a worse model look better."
+              "p": "`random` and NumPy keep separate generators and PyTorch keeps a third, so a library may draw from any of them. Seeding one is not enough."
+            }
+          ]
+        },
+        {
+          "id": "why-the-seed-matters",
+          "title": "Why the Seed Matters",
+          "blocks": [
+            {
+              "p": "An unseeded split gives you a *different validation set* every run, so the score you report is one sample from a distribution of scores. On a small validation set that distribution can be several points wide — wide enough to make a worse model look better."
+            },
+            {
+              "p": "Seeding buys repeatability, not identity. GPU kernels accumulate in a nondeterministic order and floating-point addition is not associative, so the same code can differ in the last digits across runs, versions and hardware. State which standard you are claiming: usually \"same split, same conclusion, score within tolerance\" rather than bit-for-bit equality."
             },
             {
               "image": {
@@ -3442,276 +2575,61 @@
           ]
         },
         {
-          "id": "what-seeds-do-not-fix",
-          "title": "What Seeds Do Not Fix",
+          "id": "colab-runtime",
+          "title": "Colab Runtime",
           "blocks": [
-            {
-              "p": "Seeding gets you repeatability, not identity, and it is worth knowing where it stops."
-            },
-            {
-              "p": "GPU kernels often accumulate in a nondeterministic order, and floating-point addition is not associative, so the same computation can produce slightly different numbers on consecutive runs. PyTorch can be forced closer to determinism with extra settings, at a real cost in speed."
-            },
-            {
-              "p": "Library and hardware versions change results too, sometimes in the last decimal and occasionally more."
-            },
-            {
-              "p": "So the standard to aim at is usually not bit-for-bit equality. It is: the same split, the same conclusion, and a score that agrees to within the tolerance the task allows. Say which one you are claiming."
-            }
-          ]
-        },
-        {
-          "id": "recording-versions",
-          "title": "Recording Versions",
-          "blocks": [
-            {
-              "p": "When a result is sensitive, record the environment that produced it:"
-            },
             {
               "code": {
                 "language": "python",
                 "lines": [
-                  "import sys, numpy, pandas, sklearn",
-                  "print(sys.version)",
-                  "print(numpy.__version__, pandas.__version__, sklearn.__version__)"
-                ]
-              }
-            },
-            {
-              "p": "One cell near the top, and a future reader — including you, in a week — can tell whether a changed number means a changed method or a changed library."
-            }
-          ]
-        },
-        {
-          "id": "the-colab-runtime-is-temporary",
-          "title": "The Colab Runtime Is Temporary",
-          "blocks": [
-            {
-              "p": "Colab gives you a machine that will be taken away. Files uploaded through the left sidebar vanish when the runtime resets, and so does everything in `/content`."
-            },
-            {
-              "p": "A notebook that depends on a hand-uploaded file is therefore not reproducible: the grader does not have your file, and neither will you tomorrow. Either download the data in a cell, mount Drive deliberately, or state the upload step clearly enough that someone can repeat it."
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "from pathlib import Path",
-                  "",
-                  "DATA_DIR = Path(\"/content/data\")",
-                  "DATA_DIR.mkdir(exist_ok=True)",
-                  "# then download into DATA_DIR in this cell, rather than uploading by hand"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "when-a-gpu-helps",
-          "title": "When a GPU Helps",
-          "blocks": [
-            {
-              "p": "Switching the runtime to a GPU is free, which makes it tempting to do always. It is worth knowing when it does nothing."
-            },
-            {
-              "p": "A GPU accelerates large, uniform, parallel arithmetic. PyTorch neural networks, convolutional vision models, and transformer workloads all qualify and can run an order of magnitude faster. Scikit-learn models on tabular data do not: they run on the CPU, so a GPU runtime changes nothing except how long you waited for the machine."
-            },
-            {
-              "p": "Set it when the problem specifies it or when you are training a network. Otherwise leave it alone."
-            }
-          ]
-        },
-        {
-          "id": "install-cells-belong-at-the-top",
-          "title": "Install Cells Belong at the Top",
-          "blocks": [
-            {
-              "p": "Installing a package mid-notebook is a reliable way to break a top-to-bottom run, because code above the install may already have imported an older version."
-            },
-            {
-              "p": "Keep installs in the setup section, and make them conditional so re-running is cheap:"
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
+                  "# where you are, and what you have",
+                  "!nvidia-smi",
+                  "import torch; torch.cuda.is_available()",
+                  "# mount Drive deliberately, if the data lives there",
+                  "from google.colab import drive",
+                  "drive.mount(\"/content/drive\")",
+                  "# download rather than hand-upload, so the notebook is reproducible",
+                  "!wget -q -O /content/data/train.csv https://example.com/train.csv",
+                  "# installs belong in the setup section, not halfway down",
                   "try:",
                   "    import sklearn",
                   "except ImportError:",
-                  "    !pip -q install scikit-learn"
+                  "    !pip -q install scikit-learn",
+                  "# a shell command, and a variable passed into one",
+                  "!ls -la /content/data",
+                  "!head -3 {DATA_DIR}/train.csv"
                 ]
               }
+            },
+            {
+              "p": "Files uploaded through the sidebar vanish when the runtime resets, and the grader does not have your file. Either download it in a cell, mount Drive, or state the upload step clearly enough to repeat."
+            },
+            {
+              "p": "Set a GPU under `Runtime → Change runtime type` only when it helps. Neural networks and vision or NLP workloads benefit; scikit-learn on tabular data runs on the CPU, so a GPU runtime changes nothing except how long you waited for the machine."
             }
           ]
         },
         {
-          "id": "output-discipline",
-          "title": "Output Discipline",
+          "id": "markdown-that-earns-marks",
+          "title": "Markdown That Earns Marks",
           "blocks": [
             {
-              "p": "A notebook that prints four hundred rows of a DataFrame is hard to grade, and difficulty grading it is your problem rather than the grader's."
+              "p": "The code shows *what* you did. The Markdown has to carry *why*, because that is the part a grader cannot reconstruct."
             },
             {
-              "p": "Prefer the compact form of every check:"
+              "p": "Worth writing down:"
             },
             {
               "list": [
-                "`df.head()` for examples, not the whole frame,",
-                "`df.shape` for size,",
-                "`df.describe()` for numeric summaries,",
-                "one small table for model comparisons,",
-                "plots that support a decision, rather than every plot you made."
+                "why this metric and not accuracy,",
+                "why a feature was dropped,",
+                "why this split is valid for this data,",
+                "what a plot actually shows,",
+                "what the result means for the question asked."
               ]
             },
             {
-              "p": "Clearing stale outputs is part of this. An output left over from a previous version of a cell is worse than no output, because it looks like evidence and is not."
-            }
-          ]
-        },
-        {
-          "id": "notebook-habits-at-a-glance",
-          "title": "Notebook Habits At A Glance",
-          "blocks": [
-            {
-              "table": {
-                "head": [
-                  "Choice",
-                  "Main Idea",
-                  "When It Helps",
-                  "Watch Out For"
-                ],
-                "rows": [
-                  [
-                    "Restart and run all",
-                    "Prove the document is self-contained",
-                    "Before every submission",
-                    "Takes real time on a trained model; budget for it"
-                  ],
-                  [
-                    "Explicit seeds",
-                    "Make sampling repeatable",
-                    "Splits, initialisation, bootstraps",
-                    "Does not give bit-for-bit GPU determinism"
-                  ],
-                  [
-                    "Setup section",
-                    "All imports, installs, constants in one place",
-                    "Any notebook over ten cells",
-                    "Installing later can shadow an earlier import"
-                  ],
-                  [
-                    "Markdown for *why*",
-                    "Record decisions code cannot express",
-                    "Metric choice, dropped features, split design",
-                    "Narrating obvious code wastes the reader"
-                  ],
-                  [
-                    "Compact outputs",
-                    "Show the check, not the dump",
-                    "Grading, review, your own re-reading",
-                    "Stale outputs read as current evidence"
-                  ],
-                  [
-                    "GPU runtime",
-                    "Parallel arithmetic at scale",
-                    "Neural networks, vision, NLP",
-                    "Does nothing for scikit-learn on tabular data"
-                  ]
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "intuition",
-          "title": "Intuition",
-          "blocks": [
-            {
-              "p": "Read any notebook — including your own — in two passes."
-            },
-            {
-              "p": "The first pass follows the *inputs*. For every object the conclusion depends on, ask where it came from: this file, this split, this parameter, this trained model. Anything you cannot trace to a visible cell is hidden state."
-            },
-            {
-              "p": "The second pass follows the *argument*. For each result, ask what decision it led to. A notebook is a chain of claims, and a cell that produces a number nothing uses is either scratch work that should be deleted or a missing paragraph of explanation."
-            },
-            {
-              "p": "The two failures look different and both are common. A cell can be perfectly executable while its Markdown describes an experiment from an hour ago; a clear explanation cannot rescue a variable that no longer has a definition. Keeping configuration in one place and clearing dead outputs makes both easy to spot."
-            }
-          ]
-        },
-        {
-          "id": "from-scratch",
-          "title": "From Scratch",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "def check_notebook_state(required_names, namespace):",
-                  "    \"\"\"Small sanity check for final notebooks.",
-                  "",
-                  "    Run near the end to confirm the important objects were created by the",
-                  "    top-to-bottom execution, not by a forgotten scratch cell.",
-                  "    \"\"\"",
-                  "    missing = [name for name in required_names if name not in namespace]",
-                  "    if missing:",
-                  "        raise RuntimeError(f\"Missing expected objects: {missing}\")",
-                  "    print(\"Notebook state looks complete.\")",
-                  "",
-                  "",
-                  "# Example:",
-                  "# check_notebook_state([\"train_df\", \"valid_df\", \"model\", \"valid_score\"], globals())",
-                  "",
-                  "",
-                  "def seed_everything(seed=7):",
-                  "    \"\"\"Seed every generator a notebook is likely to touch.\"\"\"",
-                  "    import random",
-                  "    import numpy as np",
-                  "",
-                  "    random.seed(seed)",
-                  "    np.random.seed(seed)",
-                  "    try:",
-                  "        import torch",
-                  "    except ImportError:",
-                  "        return",
-                  "    torch.manual_seed(seed)",
-                  "    if torch.cuda.is_available():",
-                  "        torch.cuda.manual_seed_all(seed)"
-                ]
-              }
-            },
-            {
-              "p": "`check_notebook_state` is not a substitute for restarting the runtime — it cannot detect a variable that exists but is stale. It catches the simpler mistake of a missing object before you spend a minute on the real check."
-            }
-          ]
-        },
-        {
-          "id": "using-the-library",
-          "title": "Using the Library",
-          "blocks": [
-            {
-              "p": "A setup cell worth copying:"
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "from pathlib import Path",
-                  "import numpy as np",
-                  "import pandas as pd",
-                  "",
-                  "SEED = 7",
-                  "DATA_DIR = Path(\"/content/data\")",
-                  "DATA_DIR.mkdir(exist_ok=True)",
-                  "",
-                  "df = pd.read_csv(DATA_DIR / \"train.csv\")",
-                  "display(df.head())",
-                  "print(df.shape)"
-                ]
-              }
-            },
-            {
-              "p": "And a Markdown cell worth copying:"
+              "p": "Not worth writing: anything a competent reader could get from the cell below. \"Import pandas\" costs attention and adds nothing; \"F1, because positives are only 8% of rows\" cannot be recovered from the code."
             },
             {
               "code": {
@@ -3728,18 +2646,172 @@
                   "| Gradient boosting | 0.57 | 0.61 |",
                   "",
                   "Both rows use the same stratified 5-fold split. Gradient boosting wins mainly",
-                  "by recovering positives with a high notebook score but moderate practice hours."
+                  "by recovering positives with a high notebook score but moderate practice",
+                  "hours."
                 ]
               }
             },
             {
-              "p": "Notice what the second one does: it names the imbalance, rules out a metric with a number, reports two models on the *same* split, and says where the improvement came from. That is four decisions a grader can check."
+              "p": "That cell does four checkable things: names the imbalance, rules out a metric with a number, compares models on one split, and says where the gain came from."
             }
           ]
         },
         {
-          "id": "worked-example",
-          "title": "Worked Example",
+          "id": "markdown-and-latex-syntax",
+          "title": "Markdown and LaTeX Syntax",
+          "blocks": [
+            {
+              "code": {
+                "language": "markdown",
+                "lines": [
+                  "# Heading 1",
+                  "## Heading 2",
+                  "",
+                  "**bold**, *italic*, `inline code`",
+                  "",
+                  "- a bullet",
+                  "- another",
+                  "",
+                  "1. numbered",
+                  "2. and so on",
+                  "",
+                  "| Model | F1 |",
+                  "| --- | ---: |",
+                  "| Logistic regression | 0.42 |",
+                  "",
+                  "> A quoted note.",
+                  "",
+                  "[link text](https://usaaio.org)",
+                  "",
+                  "Inline maths is $F_1 = 2pr/(p+r)$, and display maths goes on its own lines:",
+                  "",
+                  "$$\\text{F1} = \\frac{2 \\cdot \\text{precision} \\cdot \\text{recall}}",
+                  "               {\\text{precision} + \\text{recall}}$$"
+                ]
+              }
+            },
+            {
+              "p": "Colab renders MathJax in text cells, so a formula that matters should be typeset rather than described. Two conventions the official USAAIO papers expect: number each part in a bold heading as `# **Part 1.3**`, and keep each part's answer under its own heading rather than collected at the end."
+            }
+          ]
+        },
+        {
+          "id": "output-discipline",
+          "title": "Output Discipline",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# a few example rows, not the whole frame",
+                  "df.head()",
+                  "# the size",
+                  "df.shape",
+                  "# numeric summaries",
+                  "df.describe()",
+                  "# a compact model comparison",
+                  "pd.DataFrame({\"model\": names, \"f1\": scores}).sort_values(\"f1\")",
+                  "# render a DataFrame nicely in Colab",
+                  "from IPython.display import display",
+                  "display(df.head())"
+                ]
+              }
+            },
+            {
+              "p": "A notebook printing four hundred rows is hard to grade, and that is your problem rather than the grader's. Clearing stale outputs is part of this too: an output left over from a previous version of a cell looks like evidence and is not."
+            }
+          ]
+        },
+        {
+          "id": "a-state-check",
+          "title": "A State Check",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "def check_notebook_state(required_names, namespace):",
+                  "    \"\"\"Confirm the important objects were created by a top-to-bottom run.\"\"\"",
+                  "    missing = [name for name in required_names if name not in namespace]",
+                  "    if missing:",
+                  "        raise RuntimeError(f\"Missing expected objects: {missing}\")",
+                  "    print(\"Notebook state looks complete.\")",
+                  "",
+                  "",
+                  "# check_notebook_state([\"train_df\", \"model\", \"valid_score\"], globals())"
+                ]
+              }
+            },
+            {
+              "p": "This catches a missing object, not a stale one, so it is a cheap pre-check rather than a substitute for restarting."
+            }
+          ]
+        },
+        {
+          "id": "gotchas",
+          "title": "Gotchas",
+          "blocks": [
+            {
+              "table": {
+                "head": [
+                  "Gotcha",
+                  "What happens",
+                  "Fix"
+                ],
+                "rows": [
+                  [
+                    "deleted defining cell",
+                    "works for you, `NameError` for everyone else",
+                    "Restart and Run All"
+                  ],
+                  [
+                    "install halfway down",
+                    "code above already imported the old version",
+                    "installs in the setup cell"
+                  ],
+                  [
+                    "hand-uploaded file",
+                    "gone on reset, and absent for the grader",
+                    "download it in a cell"
+                  ],
+                  [
+                    "unseeded split",
+                    "the reported score is one draw from a spread",
+                    "seed all three generators"
+                  ],
+                  [
+                    "stale output",
+                    "looks like current evidence",
+                    "clear outputs, re-run"
+                  ],
+                  [
+                    "narrating obvious code",
+                    "spends the reader's attention",
+                    "write the *why* instead"
+                  ],
+                  [
+                    "GPU for tabular sklearn",
+                    "no speedup, slower to start",
+                    "CPU runtime"
+                  ],
+                  [
+                    "`print(df)` on a big frame",
+                    "hundreds of rows to scroll",
+                    "`df.head()`, `df.shape`"
+                  ],
+                  [
+                    "claiming reproducibility",
+                    "GPU runs differ in the last digits",
+                    "state which standard you mean"
+                  ]
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "putting-it-together",
+          "title": "Putting It Together",
           "blocks": [
             {
               "p": "A weak conclusion:"
@@ -3750,7 +2822,7 @@
               ]
             },
             {
-              "p": "A strong conclusion:"
+              "p": "A strong one:"
             },
             {
               "quote": [
@@ -3758,25 +2830,7 @@
               ]
             },
             {
-              "p": "The second version is not longer for the sake of it. It demonstrates four things the first does not: that you checked the class balance, that you noticed 0.91 was the trivial baseline, that you compared models on one split rather than two, and that you looked at *which* cases improved."
-            },
-            {
-              "p": "Everything in it is also checkable. A grader can verify the class balance, re-run the split, and look at the recovered positives. That is what makes it evidence rather than a claim."
-            }
-          ]
-        },
-        {
-          "id": "final-remarks",
-          "title": "Final Remarks",
-          "blocks": [
-            {
-              "p": "One idea runs through this whole module: the notebook you can see and the session that produced it are two different things, and only the first one gets submitted."
-            },
-            {
-              "p": "So the habit to build is Restart and Run All, every time, before you report a number. Everything else here — seeds, a setup section, installs at the top, downloads rather than uploads — exists to make that run succeed."
-            },
-            {
-              "p": "And the Markdown is not decoration. It is where you show the grader that you noticed the imbalance, chose a metric for a reason, and know which cases your model improved."
+              "p": "The second is not longer for its own sake. It shows four things the first does not: that you checked the class balance, that you noticed 0.91 was trivial, that you compared models on one split rather than two, and that you looked at *which* cases improved. Every claim in it is checkable by re-running the notebook — which is the whole point of the fresh-runtime rule."
             }
           ]
         },
@@ -3786,12 +2840,12 @@
           "blocks": [
             {
               "olist": [
-                "Take an old messy notebook and make it pass Restart and Run All without editing any modelling code. List what broke.",
-                "Create hidden state on purpose: define a variable, use it two cells later, delete the defining cell, and confirm the later cell still runs. Then restart and watch it fail.",
-                "Rewrite three vague Markdown cells so that each one states a decision and its reason.",
-                "Run the same train/validation split unseeded ten times and record the score each time. Report the spread, and say whether it is wide enough to change a model ranking.",
-                "Add a compact model-comparison table with metric names and the split used, in the format above.",
-                "Clear every output, run all cells, and check that the final conclusion still appears and still matches the number in your summary."
+                "Take an old messy notebook and make it pass Restart and Run All without changing any modelling code. List what broke.",
+                "Create hidden state on purpose: define a variable, use it two cells later, delete the defining cell, confirm the later cell still runs, then restart and watch it fail.",
+                "Run the same split unseeded ten times and record the score each time. Report the spread, and say whether it is wide enough to change a model ranking.",
+                "Rewrite three vague Markdown cells so each states a decision and its reason.",
+                "Add a compact model-comparison table with metric names and the split used.",
+                "Clear every output, run all cells, and check the final conclusion still appears and still matches the number in your summary."
               ]
             }
           ]
@@ -3802,27 +2856,19 @@
       "anchors": [
         "prerequisites",
         "intro",
-        "everything-learned-at-fit-time-is-part-of-the-model",
         "the-estimator-contract",
-        "the-trailing-underscore",
-        "shape-conventions",
+        "shapes",
+        "preprocessing",
         "pipelines",
-        "what-a-pipeline-guarantees",
         "columntransformer",
-        "unseen-categories-at-prediction-time",
-        "leakage-in-cross-validation",
-        "why-the-pipeline-fixes-it",
-        "choosing-the-split",
-        "when-a-random-split-lies",
-        "stratification-and-imbalance",
-        "model-selection-with-gridsearchcv",
-        "the-validation-score-is-not-a-test-score",
-        "pipeline-choices-at-a-glance",
-        "intuition",
-        "from-scratch",
-        "using-the-library",
-        "worked-example",
-        "final-remarks",
+        "splitting",
+        "cross-validation",
+        "model-selection",
+        "metrics",
+        "models-to-reach-for",
+        "saving-and-inspecting",
+        "gotchas",
+        "putting-it-together",
         "practice"
       ],
       "sections": [
@@ -3843,107 +2889,16 @@
           "title": "",
           "blocks": [
             {
-              "p": "Suppose a classifier needs its inputs standardized and its missing values filled in. To predict on one new row you have to repeat all three steps in order: fill the gaps, scale the features, then run the classifier."
+              "p": "Fitting a model is rarely one step. A classifier usually needs its missing values filled, its numbers scaled and its categories encoded first — and to predict on one new row tomorrow you have to repeat all of it, with the *same* fill values and the *same* scaling constants you learned at training time."
             },
             {
-              "p": "Notice what that means. The median used to fill the gaps and the mean and standard deviation used to scale are not preparation *before* the model — they are part of it. If you lose them you cannot predict, exactly as if you had lost the coefficients."
+              "p": "That is the problem scikit-learn solves. Every object in the library obeys the same two-method contract: `fit` learns from data and stores what it learned, `transform` or `predict` applies it. A `Pipeline` chains several of them into one object that is still just `fit` and `predict`, so the whole procedure can be handed to cross-validation and refitted correctly inside every fold."
             },
             {
-              "p": "That observation is the whole point of this module, and it has a sharp consequence. Consider training values $0$ and $2$ with a held-out value of $100$. The mean of the training rows is $1$. Compute the mean *before* splitting and you get $34$ instead, so now even the transformed training rows carry information about the held-out example — and any score you measure is measuring something that will not exist when the model meets real data."
+              "p": "The idea to carry through the page: **anything learned from data is part of the model, and may only be learned from training rows.** A column mean is as much a parameter as a coefficient. The reason pipelines are not optional is that `fit` and `predict` do different things — `fit` learns, `predict` only applies — and writing the steps out by hand gives you no such guarantee."
             },
             {
-              "p": "Scikit-learn gives these steps a shared vocabulary and a way to chain them so that fitting and evaluation repeat the whole procedure consistently. The rest of this module is that vocabulary, and the places where the separation still has to be made by hand."
-            }
-          ]
-        },
-        {
-          "id": "everything-learned-at-fit-time-is-part-of-the-model",
-          "title": "Everything Learned at Fit Time Is Part of the Model",
-          "blocks": [
-            {
-              "p": "Before the API, it is worth listing what actually has to be saved to predict one new example:"
-            },
-            {
-              "list": [
-                "the category-to-column mapping from the one-hot encoder,",
-                "the fill value from each imputer,",
-                "the mean and scale from each scaler,",
-                "which features a selector kept,",
-                "and finally the model's own weights."
-              ]
-            },
-            {
-              "p": "All five were learned from data. All five have to be reused unchanged at prediction time. And if any of them was learned using rows you are about to evaluate on, the thing you evaluated is not the thing you would deploy."
-            },
-            {
-              "image": {
-                "alt": "What a fitted pipeline has to remember to predict one new row",
-                "src": "assets/module-media/py5-fit-state.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "steps = [",
-                        "    (\"SimpleImputer\", \"statistics_\", \"median of each column\"),",
-                        "    (\"StandardScaler\", \"mean_, scale_\", \"centre and spread per column\"),",
-                        "    (\"OneHotEncoder\", \"categories_\", \"the category list, and its column order\"),",
-                        "    (\"LogisticRegression\", \"coef_, intercept_\", \"the weights\"),",
-                        "]",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.4, 3.2))",
-                        "ax.set_xlim(0, 1), ax.set_ylim(-0.2, 4.4)",
-                        "ax.axis(\"off\")",
-                        "for k, (name, attrs, what) in enumerate(steps):",
-                        "    y = 3.7 - k",
-                        "    ax.add_patch(plt.Rectangle((0.02, y - 0.38), 0.30, 0.76,",
-                        "                               facecolor=\"#dbeafe\", edgecolor=\"#2563eb\", lw=1.2))",
-                        "    ax.text(0.17, y, name, ha=\"center\", va=\"center\", fontsize=9.5,",
-                        "            color=\"#111827\")",
-                        "    ax.annotate(\"\", xy=(0.38, y), xytext=(0.33, y),",
-                        "                arrowprops=dict(arrowstyle=\"->\", color=\"#4b5563\", lw=1.3))",
-                        "    ax.text(0.39, y + 0.13, attrs, fontsize=9, va=\"center\", color=\"#dc2626\",",
-                        "            family=\"monospace\")",
-                        "    ax.text(0.39, y - 0.17, what, fontsize=8.5, va=\"center\", color=\"#4b5563\")",
-                        "ax.text(0.5, -0.05, \"every one of these is learned from data, and all of it \"",
-                        "                    \"must come from training rows\",",
-                        "        ha=\"center\", fontsize=9, style=\"italic\", color=\"#111827\")",
-                        "f.suptitle(\"What a fitted pipeline has to remember to predict one new row\",",
-                        "           fontsize=12.5, fontweight=\"bold\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "quote": [
-                "**Rule.** \"Preprocessing\" is not a step before the model. It is part of the model, and it obeys the same training-data-only discipline."
-              ]
+              "p": "Assume the usual imports; each block names the ones it needs."
             }
           ]
         },
@@ -3951,9 +2906,6 @@
           "id": "the-estimator-contract",
           "title": "The Estimator Contract",
           "blocks": [
-            {
-              "p": "Every scikit-learn object follows one small protocol, which is why the library is predictable once you know four shapes:"
-            },
             {
               "table": {
                 "head": [
@@ -3973,7 +2925,7 @@
                     "Predictor",
                     "`fit(X, y)`",
                     "`predict(X)`",
-                    "`LogisticRegression`, `RandomForestClassifier`"
+                    "`LogisticRegression`"
                   ],
                   [
                     "Probabilistic predictor",
@@ -3985,55 +2937,107 @@
                     "Meta-estimator",
                     "wraps another estimator",
                     "varies",
-                    "`GridSearchCV`, `OneVsRestClassifier`"
+                    "`GridSearchCV`"
                   ]
                 ]
               }
             },
             {
-              "p": "A transformer learns something about the columns; a predictor learns a mapping to the target; a meta-estimator wraps one of those and adds a search or a strategy around it."
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# learn the parameters from training data",
+                  "est.fit(X_train, y_train)",
+                  "# apply what was learned to new data",
+                  "est.transform(X_valid)        # transformers",
+                  "est.predict(X_valid)          # predictors",
+                  "est.predict_proba(X_valid)    # class probabilities, shape (n, n_classes)",
+                  "est.score(X_valid, y_valid)   # the estimator's default metric",
+                  "# fit and apply in one call — only ever on training data",
+                  "est.fit_transform(X_train)",
+                  "# everything learned is stored with a trailing underscore",
+                  "scaler.mean_, scaler.scale_",
+                  "model.coef_, model.intercept_, model.classes_",
+                  "encoder.categories_",
+                  "est.get_params(), est.set_params(C=10)"
+                ]
+              }
+            },
+            {
+              "p": "Before `fit`, the underscore attributes do not exist. After it, they hold exactly the numbers that will be applied to every future row — so printing them is how you check what a fitted object actually learned, and from which rows."
             }
           ]
         },
         {
-          "id": "the-trailing-underscore",
-          "title": "The Trailing Underscore",
+          "id": "shapes",
+          "title": "Shapes",
           "blocks": [
             {
-              "p": "Scikit-learn marks learned state with a trailing underscore: `coef_`, `classes_`, `mean_`, `categories_`, `n_features_in_`."
-            },
-            {
-              "p": "The convention is worth knowing because it gives you a free check. Before `fit`, those attributes *do not exist* and touching one raises an error. After `fit`, they hold exactly the quantities from the list two sections ago."
-            },
-            {
-              "p": "So if you ever want to know what a fitted object actually learned, look at its underscore attributes. `scaler.mean_` is the number that will be subtracted from every future row, and you can read it, print it, and confirm it came from the rows you intended."
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# features: 2-D, shape (n_samples, n_features)",
+                  "X = df[[\"age\", \"income\"]]",
+                  "# target: 1-D, shape (n_samples,)",
+                  "y = df[\"advanced\"]",
+                  "# a single feature still has to be 2-D — note the double brackets",
+                  "X = df[[\"age\"]]",
+                  "# reshape a bare array when you have no DataFrame",
+                  "X = arr.reshape(-1, 1)",
+                  "# what the estimator saw at fit time",
+                  "model.n_features_in_, model.feature_names_in_"
+                ]
+              }
             }
           ]
         },
         {
-          "id": "shape-conventions",
-          "title": "Shape Conventions",
+          "id": "preprocessing",
+          "title": "Preprocessing",
           "blocks": [
             {
-              "p": "Scikit-learn expects a two-dimensional feature matrix and a one-dimensional target:"
+              "code": {
+                "language": "python",
+                "lines": [
+                  "from sklearn.preprocessing import StandardScaler, MinMaxScaler, RobustScaler",
+                  "from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder",
+                  "from sklearn.impute import SimpleImputer, KNNImputer",
+                  "",
+                  "# centre at 0 and scale to unit variance — the default for linear models",
+                  "StandardScaler()",
+                  "# squash into [0, 1]",
+                  "MinMaxScaler()",
+                  "# centre by median and scale by IQR, so outliers matter less",
+                  "RobustScaler()"
+                ]
+              }
             },
             {
-              "tex": "X \\in \\mathbb{R}^{n\\times d}, \\qquad y \\in \\mathbb{R}^{n}."
-            },
-            {
-              "p": "A single feature still has to be two-dimensional, which trips up almost everybody once:"
+              "p": "**Encoding and imputing.**"
             },
             {
               "code": {
                 "language": "python",
                 "lines": [
-                  "X = df[[\"age\"]]      # shape (n, 1), correct — note the double brackets",
-                  "y = df[\"label\"]      # shape (n,), correct"
+                  "# categories become one column each; unseen ones encode as all zeros",
+                  "OneHotEncoder(handle_unknown=\"ignore\", sparse_output=False)",
+                  "# categories become integers — only for trees, never for linear models",
+                  "OrdinalEncoder()",
+                  "# fill gaps with a learned statistic",
+                  "SimpleImputer(strategy=\"median\")",
+                  "SimpleImputer(strategy=\"most_frequent\")",
+                  "# fill from similar rows instead of a single column statistic",
+                  "KNNImputer(n_neighbors=5)",
+                  "# interaction and squared terms",
+                  "from sklearn.preprocessing import PolynomialFeatures, FunctionTransformer",
+                  "PolynomialFeatures(degree=2, include_bias=False)",
+                  "# wrap any function as a transformer",
+                  "FunctionTransformer(np.log1p)"
                 ]
               }
             },
             {
-              "p": "`df[\"age\"]` has shape $(n,)$, and an estimator handed that will either raise an error telling you to reshape, or silently interpret it as one sample with $n$ features. Double brackets select a DataFrame; single brackets select a Series."
+              "p": "`handle_unknown=\"ignore\"` is not optional in practice. A category that appears only in the test set has no column, and the default behaviour is to raise — so prediction crashes after training succeeded."
             }
           ]
         },
@@ -4042,45 +3046,31 @@
           "title": "Pipelines",
           "blocks": [
             {
-              "p": "A `Pipeline` chains the steps into one object:"
-            },
-            {
-              "tex": "X \\xrightarrow{T_1} X_1 \\xrightarrow{T_2} X_2 \\xrightarrow{f} \\hat y."
-            },
-            {
               "code": {
                 "language": "python",
                 "lines": [
-                  "from sklearn.pipeline import Pipeline",
-                  "from sklearn.preprocessing import StandardScaler",
-                  "from sklearn.linear_model import LogisticRegression",
+                  "from sklearn.pipeline import Pipeline, make_pipeline",
                   "",
+                  "# named steps; the last one is the model",
                   "pipe = Pipeline([",
                   "    (\"scale\", StandardScaler()),",
                   "    (\"model\", LogisticRegression(max_iter=2000)),",
                   "])",
+                  "# the same thing with names generated for you",
+                  "pipe = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000))",
+                  "# a pipeline is itself an estimator",
                   "pipe.fit(X_train, y_train)",
-                  "pred = pipe.predict(X_valid)"
+                  "pipe.predict(X_valid)",
+                  "# reach inside it",
+                  "pipe.named_steps[\"model\"].coef_",
+                  "pipe[-1]                       # the final step",
+                  "# set a nested parameter: step name, two underscores, parameter",
+                  "pipe.set_params(model__C=10)"
                 ]
               }
             },
             {
-              "p": "The pipeline itself is an estimator: it has `fit` and `predict`, so anything that accepts an estimator accepts a pipeline."
-            }
-          ]
-        },
-        {
-          "id": "what-a-pipeline-guarantees",
-          "title": "What a Pipeline Guarantees",
-          "blocks": [
-            {
-              "p": "The useful part is the asymmetry between what `fit` does and what `predict` does."
-            },
-            {
-              "p": "During `fit`, each transformer is fitted on the data flowing into it and then applied, so the next step sees transformed data. During `predict`, the transformers are **not** refitted — the state they learned at training time is applied to the new rows unchanged."
-            },
-            {
-              "p": "That is precisely the behaviour you want, and it is the behaviour that is easy to get wrong by hand. Writing the steps out manually, nothing stops you from calling `fit_transform` on the validation set; inside a pipeline there is no way to express that mistake."
+              "p": "During `fit` each transformer is fitted and then applied; during `predict` they are **not** refitted, only applied. That asymmetry is the entire leakage guarantee, and it is the thing a hand-written script does not give you."
             }
           ]
         },
@@ -4089,27 +3079,19 @@
           "title": "ColumnTransformer",
           "blocks": [
             {
-              "p": "Real tables mix numeric and categorical columns, which need completely different preparation. `ColumnTransformer` routes each group down its own path and glues the results back together:"
-            },
-            {
               "code": {
                 "language": "python",
                 "lines": [
                   "from sklearn.compose import ColumnTransformer",
-                  "from sklearn.impute import SimpleImputer",
-                  "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
-                  "from sklearn.pipeline import Pipeline",
                   "",
                   "numeric_pipe = Pipeline([",
                   "    (\"impute\", SimpleImputer(strategy=\"median\")),",
                   "    (\"scale\", StandardScaler()),",
                   "])",
-                  "",
                   "categorical_pipe = Pipeline([",
                   "    (\"impute\", SimpleImputer(strategy=\"most_frequent\")),",
                   "    (\"onehot\", OneHotEncoder(handle_unknown=\"ignore\")),",
                   "])",
-                  "",
                   "preprocess = ColumnTransformer([",
                   "    (\"num\", numeric_pipe, numeric_cols),",
                   "    (\"cat\", categorical_pipe, categorical_cols),",
@@ -4118,533 +3100,320 @@
               }
             },
             {
-              "p": "Median for numbers, most-frequent for categories: a median has no meaning for a column of city names, and a most-frequent fill throws away information in a numeric column."
-            }
-          ]
-        },
-        {
-          "id": "unseen-categories-at-prediction-time",
-          "title": "Unseen Categories at Prediction Time",
-          "blocks": [
-            {
-              "p": "`handle_unknown=\"ignore\"` in that snippet is not a detail to skim."
-            },
-            {
-              "p": "A one-hot encoder learns a fixed set of categories at fit time and creates one column per category. If a validation or test row contains a category that never appeared in training — a new division, a new device, a rare city — the encoder has no column for it. The default behaviour is to raise an error, which means your prediction call crashes on real data after training succeeded."
-            },
-            {
-              "p": "With `handle_unknown=\"ignore\"`, the unknown category encodes as all zeros: the model simply sees \"none of the categories I know\". That is the honest representation, and it keeps prediction running."
-            }
-          ]
-        },
-        {
-          "id": "leakage-in-cross-validation",
-          "title": "Leakage in Cross-Validation",
-          "blocks": [
-            {
-              "p": "Here is the mistake, written the way people actually write it:"
-            },
-            {
               "code": {
                 "language": "python",
                 "lines": [
-                  "X_scaled = StandardScaler().fit_transform(X)",
-                  "cross_val_score(LogisticRegression(), X_scaled, y, cv=5)"
-                ]
-              }
-            },
-            {
-              "p": "Read the first line against the definition of cross-validation. The scaler computed its mean and standard deviation from *every row in X*, including the rows that each fold is about to hold out. By the time cross-validation starts splitting, every fold's validation rows have already influenced the numbers used to transform the training rows."
-            },
-            {
-              "p": "The reported score is then too high, and — worse — it is too high by an amount you cannot estimate. The effect is usually small for a scaler and can be large for an imputer, a target encoder, or any feature selection step."
-            },
-            {
-              "image": {
-                "alt": "Fitting a transform outside the fold invents accuracy that is not there",
-                "src": "assets/module-media/py5-leakage.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(7)",
-                        "# 30 samples, 400 pure-noise features: no real signal exists at all.",
-                        "n, p = 30, 400",
-                        "X = rng.normal(size=(n, p))",
-                        "y = rng.integers(0, 2, n)",
-                        "",
-                        "# Leaky: pick the features that look best on ALL the data, then cross-validate.",
-                        "corr = np.array([abs(np.corrcoef(X[:, j], y)[0, 1]) for j in range(p)])",
-                        "best = np.argsort(corr)[-5:]",
-                        "leaky = np.mean([",
-                        "    (np.mean(X[np.arange(n) % 5 == k][:, best], axis=1) > 0).mean() for k in range(5)",
-                        "])",
-                        "# Honest: selection happens inside each fold, so it sees only training rows.",
-                        "honest = []",
-                        "for k in range(5):",
-                        "    tr = np.arange(n) % 5 != k",
-                        "    c = np.array([abs(np.corrcoef(X[tr, j], y[tr])[0, 1]) for j in range(p)])",
-                        "    sel = np.argsort(c)[-5:]",
-                        "    honest.append((np.mean(X[~tr][:, sel], axis=1) > 0).mean())",
-                        "honest = np.mean(honest)",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.0))",
-                        "ax.barh([\"select inside the fold\\n(Pipeline)\", \"select on all data\\n(leakage)\"],",
-                        "        [honest, leaky], color=[\"#059669\", \"#dc2626\"], height=0.55)",
-                        "ax.axvline(0.5, color=\"#111827\", ls=\"--\", lw=1.5)",
-                        "ax.text(0.505, -0.42, \"true accuracy: the data is pure noise\", fontsize=9.5, color=\"#111827\",",
-                        "        bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
-                        "ax.set_xlim(0, 1)",
-                        "ax.set_xlabel(\"cross-validated accuracy\")",
-                        "ax.set_title(\"Fitting a transform outside the fold invents skill\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "why-the-pipeline-fixes-it",
-          "title": "Why the Pipeline Fixes It",
-          "blocks": [
-            {
-              "p": "The correct version moves the scaler inside the estimator:"
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "pipe = Pipeline([",
-                  "    (\"scale\", StandardScaler()),",
-                  "    (\"model\", LogisticRegression(max_iter=2000)),",
+                  "# columns not listed are DROPPED unless you say otherwise",
+                  "ColumnTransformer([...], remainder=\"passthrough\")",
+                  "# select columns by dtype instead of by name",
+                  "from sklearn.compose import make_column_selector as selector",
+                  "ColumnTransformer([",
+                  "    (\"num\", numeric_pipe, selector(dtype_include=\"number\")),",
+                  "    (\"cat\", categorical_pipe, selector(dtype_include=\"object\")),",
                   "])",
-                  "cross_val_score(pipe, X, y, cv=5)"
+                  "# the names of the columns it produced",
+                  "preprocess.get_feature_names_out()"
                 ]
               }
             },
             {
-              "p": "Now `cross_val_score` splits first and calls `fit` on the pipeline once per fold. Each fold builds its *own* scaler from only that fold's training rows, applies it to that fold's validation rows, and throws it away."
-            },
-            {
-              "image": {
-                "alt": "Where the transformer was fitted is the whole difference",
-                "src": "assets/module-media/py5-cv-folds.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "n_folds = 5",
-                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.2))",
-                        "",
-                        "for ax, leaky in [(axes[0], True), (axes[1], False)]:",
-                        "    ax.set_xlim(-0.04, 1.04), ax.set_ylim(-0.9, n_folds + 0.2)",
-                        "    ax.axis(\"off\")",
-                        "    for k in range(n_folds):",
-                        "        y = n_folds - 1 - k",
-                        "        for b in range(n_folds):",
-                        "            held = (b == k)",
-                        "            ax.add_patch(plt.Rectangle((b / n_folds + 0.004, y + 0.12),",
-                        "                                       1 / n_folds - 0.008, 0.6,",
-                        "                                       facecolor=\"#fca5a5\" if held else \"#bfdbfe\",",
-                        "                                       edgecolor=\"white\", lw=1.0))",
-                        "        # where the scaler's mean came from for this fold",
-                        "        if leaky:",
-                        "            ax.annotate(\"\", xy=(0.5, y + 0.06), xytext=(0.5, y - 0.12),",
-                        "                        arrowprops=dict(arrowstyle=\"-\", color=\"#dc2626\", lw=1.2))",
-                        "        ax.text(-0.02, y + 0.42, f\"fold {k + 1}\", ha=\"right\", va=\"center\",",
-                        "                fontsize=8.5, color=\"#4b5563\")",
-                        "",
-                        "    if leaky:",
-                        "        ax.add_patch(plt.Rectangle((0.004, -0.75), 0.992, 0.42,",
-                        "                                   facecolor=\"#fecaca\",",
-                        "                                   edgecolor=\"#dc2626\", lw=1.3))",
-                        "        ax.text(0.5, -0.54, \"one scaler, fitted on ALL rows before splitting\",",
-                        "                ha=\"center\", va=\"center\", fontsize=8.5, color=\"#991b1b\",",
-                        "                fontweight=\"bold\")",
-                        "    else:",
-                        "        for k in range(n_folds):",
-                        "            y = n_folds - 1 - k",
-                        "            ax.text(1.02, y + 0.42, \"own scaler\", ha=\"left\", va=\"center\",",
-                        "                    fontsize=7.5, color=\"#2563eb\")",
-                        "",
-                        "axes[0].set_title(\"fit_transform(X) then cross_val_score\", fontsize=10)",
-                        "axes[1].set_title(\"cross_val_score(pipeline, X)\", fontsize=10)",
-                        "f.suptitle(\"Blue trains, red is held out — the question is where the \"",
-                        "           \"transformer was fitted\", fontsize=11.5, fontweight=\"bold\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "p": "Five folds therefore produce five different fitted pipelines built by the same rule. That is the thing being evaluated: not a model, but a *procedure* for building one. Passing the whole pipeline is what makes the evaluated procedure match the one you would use on new data."
+              "p": "Median for numbers and most-frequent for categories: a median has no meaning for a column of city names, and a most-frequent fill throws away information in a numeric column."
             }
           ]
         },
         {
-          "id": "choosing-the-split",
-          "title": "Choosing the Split",
+          "id": "splitting",
+          "title": "Splitting",
           "blocks": [
             {
-              "p": "Cross-validation only measures what the split lets it measure, and the split has to match how the model will actually be used."
+              "code": {
+                "language": "python",
+                "lines": [
+                  "from sklearn.model_selection import train_test_split, KFold, StratifiedKFold",
+                  "from sklearn.model_selection import GroupKFold, TimeSeriesSplit",
+                  "",
+                  "# one split, with the class balance preserved in both halves",
+                  "X_tr, X_va, y_tr, y_va = train_test_split(",
+                  "    X, y, test_size=0.2, stratify=y, random_state=7)",
+                  "# k folds for regression or balanced classification",
+                  "KFold(n_splits=5, shuffle=True, random_state=7)",
+                  "# k folds preserving the class proportions — the classification default",
+                  "StratifiedKFold(n_splits=5, shuffle=True, random_state=7)",
+                  "# every row of a group stays on one side of the split",
+                  "GroupKFold(n_splits=5)",
+                  "# train on the past, validate on what follows",
+                  "TimeSeriesSplit(n_splits=5)"
+                ]
+              }
             },
             {
               "table": {
                 "head": [
-                  "Data situation",
+                  "Data",
                   "Split"
                 ],
                 "rows": [
                   [
-                    "ordinary i.i.d. classification",
-                    "`StratifiedKFold`, or a stratified train/test split"
+                    "ordinary classification",
+                    "`StratifiedKFold`"
                   ],
                   [
                     "regression",
-                    "`KFold`, or a plain train/test split"
+                    "`KFold`"
                   ],
                   [
                     "repeated rows per person or item",
-                    "`GroupKFold` or `GroupShuffleSplit`"
+                    "`GroupKFold`"
                   ],
                   [
-                    "time-ordered data",
-                    "`TimeSeriesSplit` or a manual forward split"
-                  ],
-                  [
-                    "severe class imbalance",
-                    "stratify, and report class-aware metrics"
+                    "time-ordered",
+                    "`TimeSeriesSplit`"
                   ]
                 ]
               }
+            },
+            {
+              "p": "The question behind the table is always the same: what will be unknown at prediction time? The split has to make that same thing unknown during validation. If each student contributes five rows, a random split lets the model recognise the *student*, and the score measures memorisation rather than learning."
             }
           ]
         },
         {
-          "id": "when-a-random-split-lies",
-          "title": "When a Random Split Lies",
+          "id": "cross-validation",
+          "title": "Cross-Validation",
           "blocks": [
-            {
-              "p": "Two rows of that table deserve the reason behind them."
-            },
-            {
-              "p": "**Repeated rows.** Suppose each student contributes five rows. A random split puts some of a student's rows in training and the rest in validation, so the model can recognise the *student* rather than learn the pattern. The validation score measures memorisation of individuals and collapses on new people. `GroupKFold` keeps every row of a group on one side of the split, which is the only way to ask the question you meant."
-            },
-            {
-              "image": {
-                "alt": "Five rows per person: the random split scores the memorised person",
-                "src": "assets/module-media/py5-group-split.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(13)",
-                        "n_people, rows_each = 40, 5",
-                        "person = np.repeat(np.arange(n_people), rows_each)",
-                        "",
-                        "# Each person has a strong personal offset; the real signal is weak.",
-                        "offset = rng.normal(0, 1.4, n_people)[person]",
-                        "signal = rng.normal(0, 0.35, person.size)",
-                        "y = offset + signal + rng.normal(0, 0.25, person.size)",
-                        "",
-                        "def score(train, test):",
-                        "    \"\"\"Predict a row by the mean of its person's training rows, if any.\"\"\"",
-                        "    pred = np.full(test.sum(), y[train].mean())",
-                        "    for p in np.unique(person[test]):",
-                        "        seen = train & (person == p)",
-                        "        if seen.any():",
-                        "            pred[person[test] == p] = y[seen].mean()",
-                        "    return 1 - ((y[test] - pred) ** 2).mean() / y[test].var()",
-                        "",
-                        "random_scores, group_scores = [], []",
-                        "for rep in range(40):",
-                        "    r = np.random.default_rng(rep)",
-                        "    mask = np.zeros(person.size, bool)",
-                        "    mask[r.choice(person.size, person.size // 5, replace=False)] = True",
-                        "    random_scores.append(score(~mask, mask))",
-                        "",
-                        "    held_people = r.choice(n_people, n_people // 5, replace=False)",
-                        "    gmask = np.isin(person, held_people)",
-                        "    group_scores.append(score(~gmask, gmask))",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
-                        "ax.boxplot([random_scores, group_scores], tick_labels=[\"random KFold\",",
-                        "                                                       \"GroupKFold\"],",
-                        "           widths=0.45, patch_artist=True,",
-                        "           boxprops=dict(facecolor=\"#dbeafe\", edgecolor=\"#2563eb\"),",
-                        "           medianprops=dict(color=\"#dc2626\", lw=2))",
-                        "ax.axhline(0.0, color=\"#111827\", ls=\"--\", lw=1.4)",
-                        "ax.text(2.42, 0.03, \"no better than\\npredicting the mean\", fontsize=8.5,",
-                        "        color=\"#111827\", ha=\"right\")",
-                        "ax.set_ylabel(\"$R^2$ on held-out rows\")",
-                        "ax.set_title(\"Five rows per person: the random split scores the memorised person\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**Time order.** If the hidden test set is the future, a random split lets the model train on later data and predict earlier data, which is information it will never have. A forward split — train on the past, validate on the following window — is the only honest version."
-            },
-            {
-              "p": "The guiding question is always the same: what will be unknown at prediction time? The split has to make that same thing unknown during validation."
-            }
-          ]
-        },
-        {
-          "id": "stratification-and-imbalance",
-          "title": "Stratification and Imbalance",
-          "blocks": [
-            {
-              "p": "With a rare positive class, a plain `KFold` gives each fold a different class proportion by chance, and a small fold can end up with very few positives or none at all. Metrics computed on such a fold are nearly meaningless, and the fold-to-fold spread swamps any real difference between models."
-            },
-            {
-              "p": "`StratifiedKFold` samples each fold to preserve the overall class proportions, which removes that source of noise. It costs nothing and should be the default for classification."
-            },
-            {
-              "image": {
-                "alt": "A plain split hands some folds twice the positives of others",
-                "src": "assets/module-media/py5-stratify.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "n, rate, n_folds = 400, 0.08, 5",
-                        "rng = np.random.default_rng(6)",
-                        "y = (rng.uniform(0, 1, n) < rate).astype(int)",
-                        "",
-                        "plain, strat = [], []",
-                        "for rep in range(200):",
-                        "    r = np.random.default_rng(rep)",
-                        "    order = r.permutation(n)",
-                        "    for fold in np.array_split(order, n_folds):",
-                        "        plain.append(y[fold].mean())",
-                        "    pos, neg = order[y[order] == 1], order[y[order] == 0]",
-                        "    for a, b in zip(np.array_split(pos, n_folds), np.array_split(neg, n_folds)):",
-                        "        strat.append(y[np.concatenate([a, b])].mean())",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
-                        "bins = np.linspace(0, 0.2, 40)",
-                        "ax.hist(plain, bins=bins, color=\"#dc2626\", alpha=0.75, label=\"KFold\")",
-                        "ax.hist(strat, bins=bins, color=\"#2563eb\", alpha=0.75, label=\"StratifiedKFold\")",
-                        "ax.axvline(rate, color=\"#111827\", ls=\"--\", lw=1.6, label=\"true rate 8%\")",
-                        "ax.set_xlabel(\"positive rate within a fold\")",
-                        "ax.set_ylabel(\"folds\")",
-                        "ax.set_title(\"A plain split hands some folds twice the positives of others\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "model-selection-with-gridsearchcv",
-          "title": "Model Selection with GridSearchCV",
-          "blocks": [
-            {
-              "p": "`GridSearchCV` and `RandomizedSearchCV` are themselves estimators. They wrap a pipeline, try hyperparameter combinations, and score each one by cross-validation:"
-            },
             {
               "code": {
                 "language": "python",
                 "lines": [
-                  "from sklearn.model_selection import GridSearchCV",
+                  "from sklearn.model_selection import cross_val_score, cross_validate",
+                  "from sklearn.model_selection import cross_val_predict",
+                  "",
+                  "# WRONG: the scaler saw every fold's validation rows before splitting",
+                  "X_scaled = StandardScaler().fit_transform(X)",
+                  "cross_val_score(LogisticRegression(), X_scaled, y, cv=5)",
+                  "",
+                  "# RIGHT: each fold builds its own scaler from its own training rows",
+                  "cross_val_score(pipe, X, y, cv=5, scoring=\"f1\")",
+                  "# several metrics, plus the training scores and the fitted estimators",
+                  "cross_validate(pipe, X, y, cv=5,",
+                  "               scoring=[\"f1\", \"roc_auc\"],",
+                  "               return_train_score=True, return_estimator=True)",
+                  "# an out-of-fold prediction for every row — what diagnostics should use",
+                  "oof = cross_val_predict(pipe, X, y, cv=5, method=\"predict_proba\")",
+                  "# pass the groups through when the splitter needs them",
+                  "cross_val_score(pipe, X, y, groups=df[\"student_id\"], cv=GroupKFold(5))"
+                ]
+              }
+            },
+            {
+              "p": "Five folds produce five different fitted pipelines built by one rule. What cross-validation measures is that rule — the procedure for building a model — which is why the whole pipeline has to be the thing you pass in."
+            }
+          ]
+        },
+        {
+          "id": "model-selection",
+          "title": "Model Selection",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "from sklearn.model_selection import GridSearchCV, RandomizedSearchCV",
                   "",
                   "search = GridSearchCV(",
                   "    pipe,",
                   "    param_grid={",
                   "        \"model__C\": [0.1, 1, 10],",
                   "        \"model__class_weight\": [None, \"balanced\"],",
+                  "        \"preprocess__num__impute__strategy\": [\"median\", \"mean\"],",
                   "    },",
                   "    scoring=\"f1\",",
                   "    cv=5,",
+                  "    n_jobs=-1,",
                   ")",
                   "search.fit(X_train, y_train)"
                 ]
               }
             },
             {
-              "p": "The double underscore in `model__C` reaches into the pipeline step named `model` and sets its `C`. A step inside a nested pipeline chains further: `preprocess__num__impute__strategy`."
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# the winning combination and its cross-validated score",
+                  "search.best_params_, search.best_score_",
+                  "# the pipeline refitted on all the training data",
+                  "search.best_estimator_",
+                  "# every combination, as a table",
+                  "pd.DataFrame(search.cv_results_)",
+                  "# sample from distributions instead of a grid, for large search spaces",
+                  "RandomizedSearchCV(pipe, param_distributions={...}, n_iter=40, random_state=7)"
+                ]
+              }
             },
             {
-              "p": "Searching the pipeline rather than a pre-transformed array is what keeps the whole procedure — including every transformer — inside each fold."
+              "p": "Double underscores step down into the pipeline: `model__C` sets `C` on the step named `model`, and `preprocess__num__impute__strategy` reaches three levels in."
+            },
+            {
+              "p": "`best_score_` is **not** a test score. It is the maximum over many noisy estimates, so some of it is luck — the more combinations you try, the more. Hold out a test set at the start, do all the searching inside the rest, and score the chosen pipeline on it exactly once."
             }
           ]
         },
         {
-          "id": "the-validation-score-is-not-a-test-score",
-          "title": "The Validation Score Is Not a Test Score",
+          "id": "metrics",
+          "title": "Metrics",
           "blocks": [
             {
-              "p": "One trap remains after everything above is correct, and it is easy to miss."
+              "code": {
+                "language": "python",
+                "lines": [
+                  "from sklearn.metrics import accuracy_score, f1_score, confusion_matrix",
+                  "from sklearn.metrics import precision_score, recall_score, roc_auc_score",
+                  "from sklearn.metrics import average_precision_score, classification_report",
+                  "from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score",
+                  "",
+                  "# classification",
+                  "accuracy_score(y_true, y_pred)",
+                  "f1_score(y_true, y_pred)              # use on imbalanced targets",
+                  "precision_score(y_true, y_pred), recall_score(y_true, y_pred)",
+                  "roc_auc_score(y_true, y_prob)         # ranking quality, needs probabilities",
+                  "average_precision_score(y_true, y_prob)   # PR-AUC: better when rare",
+                  "confusion_matrix(y_true, y_pred)",
+                  "print(classification_report(y_true, y_pred))",
+                  "# regression",
+                  "mean_squared_error(y_true, y_pred, squared=False)    # RMSE",
+                  "mean_absolute_error(y_true, y_pred)",
+                  "r2_score(y_true, y_pred)",
+                  "# the string names cross-validation accepts",
+                  "from sklearn.metrics import get_scorer_names",
+                  "get_scorer_names()"
+                ]
+              }
             },
             {
-              "p": "If you try thirty hyperparameter combinations and report the best cross-validation score, that number is optimistic. You selected the maximum over thirty noisy estimates, so you picked up whichever combination happened to suit this particular split. The more combinations you try, the more of the winning score is luck."
-            },
-            {
-              "p": "The fix is a split you never touch. Hold out a test set at the very start, run all the searching and selecting inside the remaining data, and score the final chosen pipeline on the held-out set exactly once. If you need an honest estimate *and* want to use all your data for selection, that is what nested cross-validation does: an outer loop for scoring, an inner loop for selection."
+              "p": "With a 9% positive class, predicting all negatives scores 0.91 accuracy. Report F1, recall and PR-AUC instead, and say what the baseline was."
             }
           ]
         },
         {
-          "id": "pipeline-choices-at-a-glance",
-          "title": "Pipeline Choices At A Glance",
+          "id": "models-to-reach-for",
+          "title": "Models to Reach For",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "from sklearn.linear_model import LogisticRegression, Ridge, Lasso",
+                  "from sklearn.ensemble import RandomForestClassifier",
+                  "from sklearn.ensemble import HistGradientBoostingClassifier",
+                  "from sklearn.svm import SVC",
+                  "from sklearn.neighbors import KNeighborsClassifier",
+                  "from sklearn.tree import DecisionTreeClassifier",
+                  "from sklearn.dummy import DummyClassifier",
+                  "",
+                  "# always fit this first: the score any real model has to beat",
+                  "DummyClassifier(strategy=\"most_frequent\")",
+                  "# fast, interpretable, needs scaling",
+                  "LogisticRegression(max_iter=2000, class_weight=\"balanced\")",
+                  "# strong default for tabular data, needs no scaling, handles NaN natively",
+                  "HistGradientBoostingClassifier(random_state=7)",
+                  "# robust, needs no scaling, gives feature importances",
+                  "RandomForestClassifier(n_estimators=300, random_state=7)",
+                  "# regularised linear regression",
+                  "Ridge(alpha=1.0), Lasso(alpha=0.1)"
+                ]
+              }
+            },
+            {
+              "p": "Tree-based models do not need scaling or one-hot encoding of ordinals; linear models and SVMs need both."
+            }
+          ]
+        },
+        {
+          "id": "saving-and-inspecting",
+          "title": "Saving and Inspecting",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import joblib",
+                  "from sklearn.inspection import permutation_importance",
+                  "",
+                  "# save the whole fitted pipeline, preprocessing included",
+                  "joblib.dump(pipe, \"model.joblib\")",
+                  "pipe = joblib.load(\"model.joblib\")",
+                  "# which features the model actually relied on, measured on held-out data",
+                  "permutation_importance(pipe, X_valid, y_valid, n_repeats=10, random_state=7)",
+                  "# the tree-based shortcut, which is biased toward high-cardinality columns",
+                  "pipe.named_steps[\"model\"].feature_importances_",
+                  "# the names after preprocessing, so importances can be labelled",
+                  "pipe.named_steps[\"preprocess\"].get_feature_names_out()"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "gotchas",
+          "title": "Gotchas",
           "blocks": [
             {
               "table": {
                 "head": [
-                  "Choice",
-                  "Main Idea",
-                  "When It Helps",
-                  "Watch Out For"
+                  "Gotcha",
+                  "What happens",
+                  "Fix"
                 ],
                 "rows": [
                   [
-                    "`Pipeline`",
-                    "Chain transformers and a model into one estimator",
-                    "Always",
-                    "A step order mistake is silent"
+                    "`fit_transform` on the test set",
+                    "re-learns the statistics; the score is inflated",
+                    "`transform` only"
                   ],
                   [
-                    "`ColumnTransformer`",
-                    "Different preparation per column group",
-                    "Mixed numeric and categorical tables",
-                    "Columns not listed are dropped by default"
+                    "scaling before cross-validation",
+                    "every fold's validation rows leaked",
+                    "put the scaler in the pipeline"
                   ],
                   [
-                    "`handle_unknown=\"ignore\"`",
-                    "Encode unseen categories as all zeros",
-                    "Any categorical column",
-                    "Hides that a new category appeared at all"
+                    "`OneHotEncoder` without `handle_unknown`",
+                    "prediction crashes on an unseen category",
+                    "`handle_unknown=\"ignore\"`"
                   ],
                   [
-                    "`StratifiedKFold`",
-                    "Preserve class proportions in every fold",
-                    "Classification, especially imbalanced",
-                    "Does nothing about grouped or time-ordered rows"
+                    "random split on grouped rows",
+                    "the model recognises the person, not the pattern",
+                    "`GroupKFold`"
                   ],
                   [
-                    "`GroupKFold`",
-                    "Keep a group entirely on one side",
-                    "Repeated rows per person or item",
-                    "You must supply the group labels"
+                    "random split on time-ordered rows",
+                    "it trains on the future",
+                    "`TimeSeriesSplit`"
                   ],
                   [
-                    "`GridSearchCV`",
-                    "Cross-validated hyperparameter search",
-                    "Tuning anything",
-                    "Its best score is optimistic, not a test score"
+                    "`KFold` on a rare class",
+                    "some folds hold almost no positives",
+                    "`StratifiedKFold`"
+                  ],
+                  [
+                    "reporting `best_score_`",
+                    "optimistic; it is a maximum over noise",
+                    "score once on a held-out set"
+                  ],
+                  [
+                    "columns missing from `ColumnTransformer`",
+                    "they are silently dropped",
+                    "list them, or `remainder=\"passthrough\"`"
+                  ],
+                  [
+                    "`df[\"age\"]` as `X`",
+                    "1-D where 2-D was expected",
+                    "`df[[\"age\"]]`"
+                  ],
+                  [
+                    "no baseline",
+                    "0.91 accuracy may be the trivial score",
+                    "fit a `DummyClassifier` first"
                   ]
                 ]
               }
@@ -4652,158 +3421,57 @@
           ]
         },
         {
-          "id": "intuition",
-          "title": "Intuition",
-          "blocks": [
-            {
-              "p": "Ask what would have to be packed into a box to predict one new row tomorrow. Category mappings, fill values, scaling constants, selected columns, model weights. Then ask, for each item in the box, which rows it was computed from. If any of them saw validation data, the number you measured describes a procedure nobody can run."
-            },
-            {
-              "p": "Cross-validation is best understood as rebuilding that box several times from different training folds. The boxes differ; the *rule* for building them does not. What you are measuring is the rule."
-            },
-            {
-              "p": "That is why handing a complete pipeline to `cross_val_score` is easier to reason about than transforming once and cross-validating only the final classifier. In the first case the rule is the object. In the second, the rule is split between an object and some code you ran earlier, and only one of those halves gets refitted per fold."
-            }
-          ]
-        },
-        {
-          "id": "from-scratch",
-          "title": "From Scratch",
+          "id": "putting-it-together",
+          "title": "Putting It Together",
           "blocks": [
             {
               "code": {
                 "language": "python",
                 "lines": [
-                  "class TinyStandardScaler:",
-                  "    \"\"\"The estimator contract in a dozen lines.\"\"\"",
-                  "",
-                  "    def fit(self, X, y=None):",
-                  "        self.mean_ = X.mean(axis=0)              # learned state, trailing underscore",
-                  "        self.scale_ = X.std(axis=0)",
-                  "        self.scale_[self.scale_ == 0] = 1.0      # a constant column stays at zero",
-                  "        return self                              # fit returns self, so calls chain",
-                  "",
-                  "    def transform(self, X):",
-                  "        return (X - self.mean_) / self.scale_    # applies stored state, learns nothing",
-                  "",
-                  "    def fit_transform(self, X, y=None):",
-                  "        return self.fit(X, y).transform(X)",
-                  "",
-                  "",
-                  "class TinyPipeline:",
-                  "    \"\"\"Why fit and predict are not symmetric.\"\"\"",
-                  "",
-                  "    def __init__(self, steps):",
-                  "        self.steps = steps                       # [(name, estimator), ...]",
-                  "",
-                  "    def fit(self, X, y):",
-                  "        for _, step in self.steps[:-1]:",
-                  "            X = step.fit_transform(X, y)         # fit, then apply",
-                  "        self.steps[-1][1].fit(X, y)",
-                  "        return self",
-                  "",
-                  "    def predict(self, X):",
-                  "        for _, step in self.steps[:-1]:",
-                  "            X = step.transform(X)                # apply only — no refitting",
-                  "        return self.steps[-1][1].predict(X)"
-                ]
-              }
-            },
-            {
-              "p": "Put the two `for` loops side by side. `fit` calls `fit_transform`; `predict` calls `transform`. Those four lines are the entire leakage guarantee, and writing them out is the fastest way to see why doing it by hand goes wrong: there is nothing in a hand-written script that forces the second loop to use `transform`."
-            }
-          ]
-        },
-        {
-          "id": "using-the-library",
-          "title": "Using the Library",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "from sklearn.compose import ColumnTransformer",
-                  "from sklearn.ensemble import HistGradientBoostingClassifier",
-                  "from sklearn.impute import SimpleImputer",
-                  "from sklearn.metrics import f1_score",
-                  "from sklearn.model_selection import train_test_split",
-                  "from sklearn.pipeline import Pipeline",
-                  "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
-                  "",
                   "numeric = [\"practice_hours\", \"theory_score\", \"notebook_score\"]",
                   "categorical = [\"division\"]",
                   "",
                   "preprocess = ColumnTransformer([",
-                  "    (\"num\", Pipeline([",
-                  "        (\"impute\", SimpleImputer(strategy=\"median\")),",
-                  "        (\"scale\", StandardScaler()),",
-                  "    ]), numeric),",
-                  "    (\"cat\", Pipeline([",
-                  "        (\"impute\", SimpleImputer(strategy=\"most_frequent\")),",
-                  "        (\"onehot\", OneHotEncoder(handle_unknown=\"ignore\")),",
-                  "    ]), categorical),",
+                  "    (\"num\", Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")),",
+                  "                      (\"scale\", StandardScaler())]), numeric),",
+                  "    (\"cat\", Pipeline([(\"impute\", SimpleImputer(strategy=\"most_frequent\")),",
+                  "                      (\"onehot\", OneHotEncoder(handle_unknown=\"ignore\"))]),",
+                  "     categorical),",
                   "])",
                   "",
                   "pipe = Pipeline([",
                   "    (\"preprocess\", preprocess),",
                   "    (\"model\", HistGradientBoostingClassifier(random_state=7)),",
-                  "])",
-                  "",
-                  "X_train, X_valid, y_train, y_valid = train_test_split(",
-                  "    df[numeric + categorical],",
-                  "    df[\"advanced\"],",
-                  "    test_size=0.2,",
-                  "    stratify=df[\"advanced\"],      # keep the class balance in both halves",
-                  "    random_state=7,               # so the split is the same next run",
-                  ")",
-                  "",
-                  "pipe.fit(X_train, y_train)",
-                  "pred = pipe.predict(X_valid)",
-                  "print(f1_score(y_valid, pred))"
+                  "])"
                 ]
               }
             },
             {
-              "p": "Two arguments carry most of the discipline here. `stratify=` keeps the rare class proportional in both halves, and `random_state=` makes the split reproducible so a score change means a method change rather than a different split."
-            }
-          ]
-        },
-        {
-          "id": "worked-example",
-          "title": "Worked Example",
-          "blocks": [
-            {
-              "p": "A contest table has three numeric score columns, a categorical `division`, and an imbalanced target. Here is the safe baseline, in order:"
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# 1. hold out a test set before doing anything else",
+                  "X_tr, X_te, y_tr, y_te = train_test_split(",
+                  "    df[numeric + categorical], df[\"advanced\"],",
+                  "    test_size=0.2, stratify=df[\"advanced\"], random_state=7)",
+                  "",
+                  "# 2. a baseline, so you know what the model has to beat",
+                  "base = DummyClassifier(strategy=\"most_frequent\").fit(X_tr, y_tr)",
+                  "print(\"baseline:\", f1_score(y_te, base.predict(X_te)))",
+                  "",
+                  "# 3. search, entirely inside the training half",
+                  "search = GridSearchCV(pipe, {\"model__max_depth\": [3, 6, None]},",
+                  "                      scoring=\"f1\", cv=StratifiedKFold(5), n_jobs=-1)",
+                  "search.fit(X_tr, y_tr)",
+                  "print(\"cv score (optimistic):\", search.best_score_)",
+                  "",
+                  "# 4. score the chosen pipeline on the test set, once",
+                  "print(\"test f1:\", f1_score(y_te, search.best_estimator_.predict(X_te)))"
+                ]
+              }
             },
             {
-              "olist": [
-                "Split, stratified by the target, and set the test half aside.",
-                "Median-impute and scale the numeric columns.",
-                "Most-frequent-impute and one-hot the categorical column, with `handle_unknown=\"ignore\"`.",
-                "Fit a simple classifier, all of it inside one pipeline.",
-                "Report F1, recall, and a confusion matrix on the validation data."
-              ]
-            },
-            {
-              "p": "Now the counterfactual. Suppose you one-hot encode the whole table before splitting. The encoder learns its category list from every row, so a category appearing only in the validation half still gets its own column, and the model has a feature that exists only because of the rows it was about to be scored on. The leak is usually small here. With a target encoder, where each category is replaced by the mean target within it, the same mistake is catastrophic: the feature contains the validation labels."
-            },
-            {
-              "p": "The reason to use a pipeline is not that you would never make this mistake. It is that you no longer have to remember which case you are in."
-            }
-          ]
-        },
-        {
-          "id": "final-remarks",
-          "title": "Final Remarks",
-          "blocks": [
-            {
-              "p": "One sentence carries this module: anything learned from data is part of the model, and the model may only learn from training rows."
-            },
-            {
-              "p": "A `Pipeline` enforces that by construction, because `fit` and `predict` do different things and only one of them learns. A `ColumnTransformer` lets different columns get different treatment without breaking that guarantee. And the split is where the guarantee either means something or does not — a leak-free pipeline evaluated on a random split of grouped or time-ordered data is still measuring the wrong thing."
-            },
-            {
-              "p": "So the two questions to ask of any evaluation you report: did every fitted quantity come from training rows only, and does the split make the same information unknown that will be unknown in deployment?"
+              "p": "Step 1 is what makes step 4 meaningful. Everything between them — imputing, scaling, encoding, tuning — happened without the test rows existing, which is the only reason the final number means anything."
             }
           ]
         },
@@ -4813,11 +3481,11 @@
           "blocks": [
             {
               "olist": [
-                "Build the same workflow with logistic regression, random forest, and gradient boosting, changing only the final step.",
-                "Fit a scaler before cross-validation on purpose, compare the score to the pipeline version, then repeat with a `SimpleImputer` and with a target encoder. Rank the three by how much they leak.",
-                "Use `GroupKFold` on data with repeated users, and compare its score to a random `KFold` on the same data. Explain the gap.",
-                "Take a categorical column, hold out one rare category entirely, and show what happens with and without `handle_unknown=\"ignore\"`.",
-                "Tune one hyperparameter with `GridSearchCV`, then explain why `search.best_score_` is not a test score. Estimate how optimistic it is by scoring on a held-out set.",
+                "Build the same workflow with logistic regression, random forest and gradient boosting, changing only the final step.",
+                "Fit a scaler before cross-validation on purpose and compare the score to the pipeline version. Repeat with a `SimpleImputer` and with a target encoder, and rank the three by how much they leak.",
+                "Run `GroupKFold` and a random `KFold` on data with repeated users, and explain the gap between the two scores.",
+                "Hold out one rare category entirely, then show what happens with and without `handle_unknown=\"ignore\"`.",
+                "Tune one hyperparameter, then estimate how optimistic `best_score_` was by scoring on a held-out set.",
                 "Print every underscore attribute of a fitted `ColumnTransformer` and account for where each learned value came from."
               ]
             }
@@ -4829,34 +3497,21 @@
       "anchors": [
         "prerequisites",
         "intro",
-        "tensors",
-        "why-float32",
-        "devices",
-        "views-and-copies-in-pytorch",
-        "expand-versus-repeat",
-        "autograd-recording-the-graph",
-        "what-backward-actually-does",
-        "why-gradients-accumulate",
-        "reverse-mode-and-the-vjp",
-        "the-memory-cost-of-reverse-mode",
-        "turning-autograd-off",
-        "nn-module-and-the-registry",
-        "parameters-buffers-and-plain-tensors",
+        "creating-tensors",
+        "tensor-attributes-and-dtypes",
+        "shapes",
+        "maths-and-reductions",
+        "autograd",
+        "nn-module",
+        "layers-and-losses",
         "train-and-eval",
-        "inverted-dropout",
-        "optimizers",
+        "optimizers-and-schedulers",
         "datasets-and-dataloaders",
-        "workers-and-collation",
         "the-training-loop",
-        "what-each-omission-looks-like",
-        "the-logging-memory-leak",
+        "saving-and-loading",
         "reproducibility",
-        "pytorch-choices-at-a-glance",
-        "intuition",
-        "from-scratch",
-        "using-the-library",
-        "worked-example",
-        "final-remarks",
+        "gotchas",
+        "putting-it-together",
         "practice"
       ],
       "sections": [
@@ -4876,508 +3531,279 @@
           "title": "",
           "blocks": [
             {
-              "p": "Training a model comes down to one question asked over and over: if I nudge this parameter, does the loss go up or down? PyTorch answers it by watching the arithmetic you do and replaying it backwards."
+              "p": "Training a network means asking one question over and over: if I nudge this parameter, does the loss go up or down? With millions of parameters you cannot differentiate by hand, and you cannot afford to perturb each one and re-measure."
             },
             {
-              "p": "Here is the smallest possible version. Take a single parameter $w$, a fixed input $x = 3$, and a prediction $wx$. With a target of $5$, the squared-error loss is $(3w - 5)^2$. At $w = 1$ the loss is $(3 - 5)^2 = 4$, and the derivative is $2(3w - 5)\\cdot 3 = -12$. The derivative is negative, so increasing $w$ decreases the loss — and that is the entire content of one training step."
+              "p": "PyTorch answers it by watching the arithmetic you do. Every operation on a tensor marked `requires_grad=True` is recorded in a graph; calling `.backward()` on the resulting scalar loss walks that graph in reverse and fills in the derivative with respect to every parameter, in one pass. That is the whole value proposition, and it is why the loss has to be a single number."
             },
             {
-              "p": "Autograd recovers that $-12$ without you deriving anything, by recording the operations that produced the loss and applying the chain rule in reverse. What it cannot do for you is decide which tensors are trainable, keep the chain of operations connected, or know when to clear the gradients it has accumulated. Those three responsibilities stay visible in every training loop you write, and most PyTorch bugs are one of them going wrong."
+              "p": "A tensor is a NumPy array with two additions: a **device** saying where the memory lives, and that recording flag. Everything you know about shapes, strides, views and broadcasting carries over unchanged. What is new is the four-line ritual in the training loop — zero the gradients, forward, backward, step — and the handful of switches (`train()`/`eval()`, `no_grad`) that decide what the model and the recorder are doing."
+            },
+            {
+              "p": "Assume `import torch`, `import torch.nn as nn` and `import torch.nn.functional as F` throughout."
             }
           ]
         },
         {
-          "id": "tensors",
-          "title": "Tensors",
+          "id": "creating-tensors",
+          "title": "Creating Tensors",
           "blocks": [
-            {
-              "p": "A tensor is the same object as a NumPy array — a flat buffer read through a shape and a stride tuple ([NumPy Programming](/module/?id=programming-essentials)) — with two additions: a `device` saying where the memory lives, and a `requires_grad` flag saying whether to record operations on it."
-            },
             {
               "code": {
                 "language": "python",
                 "lines": [
-                  "x = torch.zeros(3, 4)          # float32 by default, NOT float64 like NumPy",
-                  "x.shape, x.dtype, x.device     # torch.Size([3,4]), torch.float32, cpu"
+                  "# from a Python list",
+                  "torch.tensor([1, 2, 3])",
+                  "# filled, with an explicit shape",
+                  "torch.zeros(3, 4), torch.ones(2, 3), torch.full((2, 2), 7.0)",
+                  "# uninitialised: fast, contents arbitrary",
+                  "torch.empty(2, 2)",
+                  "# like arange / linspace",
+                  "torch.arange(5), torch.arange(2, 10, 3), torch.linspace(0, 1, 5)",
+                  "# the identity matrix",
+                  "torch.eye(3)",
+                  "# random: uniform [0,1), standard normal, integers",
+                  "torch.rand(3, 4), torch.randn(3, 4), torch.randint(0, 10, (5,))",
+                  "# matching another tensor's shape, dtype and device",
+                  "torch.zeros_like(x), torch.ones_like(x), torch.randn_like(x)",
+                  "# from NumPy — SHARES memory, and inherits float64",
+                  "torch.from_numpy(arr)",
+                  "# the safe version at a boundary: copy and cast to float32",
+                  "torch.from_numpy(arr).float()",
+                  "# back to NumPy (CPU only, and also shares memory)",
+                  "x.cpu().numpy()"
                 ]
               }
             },
             {
-              "p": "Everything you know about strides, views, and broadcasting transfers directly. The next few sections cover only what is genuinely different."
+              "p": "PyTorch defaults to `float32` where NumPy defaults to `float64`. Feeding a float64 tensor to float32 weights raises a dtype error, so cast at the boundary with `.float()` and stop thinking about it."
             }
           ]
         },
         {
-          "id": "why-float32",
-          "title": "Why float32",
+          "id": "tensor-attributes-and-dtypes",
+          "title": "Tensor Attributes and Dtypes",
           "blocks": [
-            {
-              "p": "NumPy builds `float64` arrays from Python floats. PyTorch defaults to `float32`, because deep learning does not need sixteen digits of precision and halving the memory doubles the batch you can fit."
-            },
-            {
-              "p": "The friction shows up at the boundary. `torch.from_numpy(arr)` inherits NumPy's `float64`, and feeding a `float64` tensor to `float32` model weights raises a dtype error — or, in some operations, silently upcasts everything and quietly doubles your memory. Convert at the boundary and stop thinking about it:"
-            },
             {
               "code": {
                 "language": "python",
                 "lines": [
-                  "t = torch.from_numpy(arr).float()"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "devices",
-          "title": "Devices",
-          "blocks": [
-            {
-              "p": "A tensor on the CPU and a tensor on the GPU cannot participate in the same operation. There is no implicit transfer, because an implicit transfer would hide a cost thousands of times larger than the arithmetic."
-            },
-            {
-              "p": "So every operand has to be on the same device, which is why a training loop moves both the model and each batch:"
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "model = model.to(device)                 # once",
-                  "xb, yb = xb.to(device), yb.to(device)    # every batch"
+                  "# shape, as a torch.Size (which is a tuple)",
+                  "x.shape, x.size()",
+                  "# number of axes, and total elements",
+                  "x.ndim, x.numel()",
+                  "# element type and where the memory lives",
+                  "x.dtype, x.device",
+                  "# whether operations on it are being recorded",
+                  "x.requires_grad",
+                  "# convert type",
+                  "x.float(), x.double(), x.long(), x.bool()",
+                  "x.to(torch.float32)",
+                  "# move between devices",
+                  "x.cuda(), x.cpu()",
+                  "x.to(device)",
+                  "# the usual device line at the top of a script",
+                  "device = \"cuda\" if torch.cuda.is_available() else \"cpu\""
                 ]
               }
             },
             {
-              "p": "Of all the mistakes in this module, this is the friendly one: it raises a loud `RuntimeError` naming both devices."
+              "p": "Tensors on different devices cannot interact, and there is no implicit transfer — which is why a training loop moves both the model and every batch. It is the friendly failure in this module: a loud `RuntimeError` naming both devices."
             }
           ]
         },
         {
-          "id": "views-and-copies-in-pytorch",
-          "title": "Views and Copies in PyTorch",
+          "id": "shapes",
+          "title": "Shapes",
           "blocks": [
             {
-              "p": "The view-or-copy question from NumPy carries over, with PyTorch's own vocabulary."
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# new shape, sharing memory; requires a compatible layout",
+                  "x.view(3, 4)",
+                  "# -1 infers one dimension",
+                  "x.view(-1, 4)",
+                  "# the forgiving version: a view if possible, a copy if not",
+                  "x.reshape(3, 4)",
+                  "# flatten everything, or from one axis on",
+                  "x.flatten(), x.flatten(start_dim=1)",
+                  "# swap two axes",
+                  "x.transpose(0, 1)",
+                  "# reorder all axes",
+                  "x.permute(2, 0, 1)"
+                ]
+              }
             },
             {
-              "p": "These share storage: `view`, `transpose`, `permute`, `squeeze`, `unsqueeze`, basic slicing, `expand`, and `reshape` when the layout allows it."
-            },
-            {
-              "p": "These copy: `reshape` on a tensor whose layout forbids a view, plus `contiguous`, `clone`, `repeat`, and advanced indexing."
-            },
-            {
-              "p": "The one rule worth memorising is about `view`. It can only produce a shape that the existing strides already support, so a transposed tensor often cannot be viewed at all and you get an error telling you to call `.contiguous()` first. `reshape` is the forgiving version: it returns a view when it can and copies when it must. Use `view` when you want to be told that a copy would have been needed, and `reshape` when you do not care."
-            }
-          ]
-        },
-        {
-          "id": "expand-versus-repeat",
-          "title": "expand versus repeat",
-          "blocks": [
-            {
-              "p": "Two functions appear to do the same thing and differ by the size of the allocation."
-            },
-            {
-              "p": "`expand` sets the stride to zero along the stretched dimension — the same trick as NumPy broadcasting. No memory is allocated, and the result reads one value many times. Because many output positions share one memory location, writing into an expanded tensor writes to all of them at once, so treat it as read-only."
-            },
-            {
-              "p": "`repeat` genuinely materialises the data. Expanding a $1 \\times 10^6$ tensor to $1000 \\times 10^6$ costs nothing; repeating it asks for four terabytes."
-            },
-            {
-              "p": "Prefer `expand`. Reach for `repeat` only when you need to write into the result."
-            }
-          ]
-        },
-        {
-          "id": "autograd-recording-the-graph",
-          "title": "Autograd: Recording the Graph",
-          "blocks": [
-            {
-              "p": "Set `requires_grad=True` on a tensor and PyTorch starts recording. Every operation involving it creates a node in a **directed acyclic graph**, and each node stores two things: the function that computes its local derivative, and references to its inputs."
+              "p": "**Joining and stretching.**"
             },
             {
               "code": {
                 "language": "python",
                 "lines": [
+                  "# insert and remove length-1 axes",
+                  "x.unsqueeze(1), x[:, None], x.squeeze()",
+                  "# make the memory layout contiguous, so .view works again",
+                  "x.contiguous()",
+                  "# join along an existing axis / along a new one",
+                  "torch.cat([a, b], dim=0), torch.stack([a, b], dim=0)",
+                  "# stretch with a zero stride: no memory, effectively read-only",
+                  "x.expand(1000, -1)",
+                  "# materialise the copies instead",
+                  "x.repeat(1000, 1)"
+                ]
+              }
+            },
+            {
+              "p": "`expand` costs nothing because the stretched axis gets a stride of zero; `repeat` actually allocates. Expanding a 1x10^6 tensor to 1000x10^6 is free, repeating it asks for four terabytes."
+            }
+          ]
+        },
+        {
+          "id": "maths-and-reductions",
+          "title": "Maths and Reductions",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# elementwise, as in NumPy",
+                  "a + b, a - b, a * b, a / b, a ** 2",
+                  "torch.exp(x), torch.log(x), torch.sqrt(x), torch.abs(x)",
+                  "torch.clamp(x, 0, 1)",
+                  "# matrix product",
+                  "A @ B, torch.matmul(A, B)",
+                  "# batched matrix product: (b, n, k) @ (b, k, m)",
+                  "torch.bmm(A, B)",
+                  "# reductions, with dim where NumPy says axis",
+                  "x.sum(), x.mean(), x.std(), x.max(), x.min()",
+                  "x.sum(dim=0), x.mean(dim=1, keepdim=True)",
+                  "# index of the max, which is how a classifier picks a class",
+                  "x.argmax(dim=1)",
+                  "# value and index together",
+                  "x.max(dim=1)",
+                  "# the k largest",
+                  "x.topk(5, dim=1)",
+                  "# in-place, marked by the trailing underscore",
+                  "x.add_(1), x.zero_(), x.clamp_(0, 1)"
+                ]
+              }
+            },
+            {
+              "p": "`dim` is PyTorch's `axis`, and `keepdim` is `keepdims`. In-place operations end in `_` and can break autograd if the value is needed for a backward pass, so prefer the out-of-place form while learning."
+            }
+          ]
+        },
+        {
+          "id": "autograd",
+          "title": "Autograd",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# mark a leaf tensor as something to differentiate with respect to",
                   "x = torch.tensor([2.0], requires_grad=True)",
                   "y = x ** 3",
+                  "# walk the graph backwards from a SCALAR and fill in .grad",
                   "y.backward()",
-                  "x.grad          # tensor([12.]) — dy/dx = 3x^2 = 12"
-                ]
-              }
-            },
-            {
-              "p": "Nothing symbolic happened here. PyTorch did not differentiate the expression $x^3$; it recorded that a power operation took $x$ to $y$, and the power operation knows its own derivative rule."
-            },
-            {
-              "p": "This is why the graph is rebuilt on every forward pass, and why control flow just works: an `if` or a `for` in your forward function produces whatever graph that particular run took."
-            },
-            {
-              "image": {
-                "alt": "The loss autograd minimises, and the fit it produces",
-                "src": "assets/module-media/py6-autograd-loss.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(3)",
-                        "x = rng.uniform(-3, 3, 200)",
-                        "y = 2.0 * x - 1.0 + rng.normal(0, 1.0, x.size)",
-                        "",
-                        "w, b, lr = 0.0, 0.0, 0.02",
-                        "losses = []",
-                        "for _ in range(120):",
-                        "    pred = w * x + b",
-                        "    losses.append(np.mean((pred - y) ** 2))",
-                        "    # exactly what autograd would hand back",
-                        "    gw = np.mean(2 * (pred - y) * x)",
-                        "    gb = np.mean(2 * (pred - y))",
-                        "    w -= lr * gw",
-                        "    b -= lr * gb",
-                        "",
-                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.2))",
-                        "axes[0].scatter(x, y, s=12, color=\"#cbd5e1\")",
-                        "grid = np.linspace(-3, 3, 50)",
-                        "axes[0].plot(grid, 2.0 * grid - 1.0, color=\"#059669\", lw=2, ls=\"--\", label=\"true\")",
-                        "axes[0].plot(grid, w * grid + b, color=\"#2563eb\", lw=2.4, label=f\"fit  w={w:.2f}, b={b:.2f}\")",
-                        "axes[0].legend(fontsize=9)",
-                        "axes[0].set_title(\"the fit after 120 steps\", fontsize=11)",
-                        "",
-                        "axes[1].plot(losses, color=\"#2563eb\", lw=2.2)",
-                        "axes[1].set_xlabel(\"step\"), axes[1].set_ylabel(\"MSE\")",
-                        "axes[1].set_title(\"the loss autograd is minimising\", fontsize=11)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "what-backward-actually-does",
-          "title": "What .backward() Actually Does",
-          "blocks": [
-            {
-              "p": "`loss.backward()` does four things, in order:"
-            },
-            {
-              "olist": [
-                "Seeds the gradient of the starting scalar with $1$.",
-                "Walks the graph in reverse topological order, so a node is visited only after every consumer of its output has been visited.",
-                "At each node, multiplies the incoming gradient by that operation's local derivative.",
-                "**Accumulates** the result into the `.grad` of every leaf tensor with `requires_grad=True`."
-              ]
-            },
-            {
-              "p": "Three otherwise-arbitrary PyTorch behaviours fall straight out of that description."
-            },
-            {
-              "p": "**It needs a scalar.** The seed in step 1 has to have the shape of the thing you started from. For a scalar loss it is just $1$. For a non-scalar you have to supply `gradient=`, which is the vector $v$ in the next section."
-            },
-            {
-              "p": "**Gradients accumulate.** Step 4 says *add*, never overwrite — which is the next section."
-            },
-            {
-              "p": "**The graph is freed.** After the reverse sweep, the stored intermediates are released, so a second `.backward()` on the same graph raises unless you passed `retain_graph=True`."
-            }
-          ]
-        },
-        {
-          "id": "why-gradients-accumulate",
-          "title": "Why Gradients Accumulate",
-          "blocks": [
-            {
-              "p": "Accumulation looks like a design flaw until you see where it comes from."
-            },
-            {
-              "p": "Inside the graph, accumulation is *required for correctness*. If a tensor feeds two different operations, the multivariate chain rule says its derivative is the **sum** over both paths. A backward function that assigned instead of adding would let whichever path ran last overwrite the other, and the answer would be silently wrong. The worked example at the end of this module shows exactly this."
-            },
-            {
-              "p": "At the leaves, the same rule is what lets you split a large batch into several smaller forward and backward passes and have their gradients add up to the gradient of the whole batch. That is gradient accumulation, and it is how people train with a batch size their memory cannot hold."
-            },
-            {
-              "p": "The price is that *you* must clear the gradients between optimisation steps:"
-            },
-            {
-              "image": {
-                "alt": "Missing zero_grad does not error; it inflates the step",
-                "src": "assets/module-media/py6-zero-grad.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "# One parameter, quadratic loss, constant-ish gradient per step.",
-                        "steps = np.arange(1, 61)",
-                        "per_step_grad = 1.0",
-                        "",
-                        "cleared = np.full(steps.size, per_step_grad)       # .grad holds one batch",
-                        "accumulated = np.cumsum(cleared)                   # .grad holds every batch so far",
-                        "",
-                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.0))",
-                        "axes[0].plot(steps, cleared, color=\"#2563eb\", lw=2.2, label=\"with zero_grad\")",
-                        "axes[0].plot(steps, accumulated, color=\"#dc2626\", lw=2.2, label=\"without\")",
-                        "axes[0].set_xlabel(\"optimisation step\")",
-                        "axes[0].set_ylabel(\"magnitude of .grad\")",
-                        "axes[0].set_title(\"the gradient becomes a running sum\", fontsize=10.5)",
-                        "axes[0].legend(fontsize=9, loc=\"upper left\")",
-                        "",
-                        "# The effective step size is lr * |grad|, so it grows without bound.",
-                        "lr = 0.02",
-                        "axes[1].semilogy(steps, lr * cleared, color=\"#2563eb\", lw=2.2)",
-                        "axes[1].semilogy(steps, lr * accumulated, color=\"#dc2626\", lw=2.2)",
-                        "axes[1].axhline(1.0, color=\"#111827\", ls=\"--\", lw=1.4)",
-                        "axes[1].text(2, 1.25, \"step larger than the parameter itself\", fontsize=8.5,",
-                        "             color=\"#111827\")",
-                        "axes[1].set_xlabel(\"optimisation step\")",
-                        "axes[1].set_ylabel(\"effective step size (log)\")",
-                        "axes[1].set_title(\"which is why it looks like too high a learning rate\",",
-                        "                  fontsize=10.5)",
-                        "",
-                        "f.suptitle(\"Missing zero_grad does not error; it inflates the step\",",
-                        "           fontsize=12.5, fontweight=\"bold\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "opt.zero_grad(set_to_none=True)"
-                ]
-              }
-            },
-            {
-              "p": "Forget it and `.grad` becomes a running sum of every batch since the start of training. The effective learning rate grows step by step, the loss looks fine for a while, and then diverges — which is why this bug is so often misdiagnosed as a learning rate that is too high."
-            },
-            {
-              "p": "`set_to_none=True` is the modern default: it sets `.grad = None` instead of writing zeros, which skips a kernel launch and lets PyTorch tell untouched parameters apart from parameters with a genuinely zero gradient."
-            }
-          ]
-        },
-        {
-          "id": "reverse-mode-and-the-vjp",
-          "title": "Reverse Mode and the VJP",
-          "blocks": [
-            {
-              "p": "There are two ways to apply the chain rule mechanically, and the choice between them is the reason deep learning is feasible at all."
-            },
-            {
-              "p": "For a function $f:\\mathbb{R}^n\\to\\mathbb{R}^m$ with Jacobian $J \\in \\mathbb{R}^{m\\times n}$:"
-            },
-            {
-              "list": [
-                "**Forward mode** propagates derivatives from inputs to outputs, computing a Jacobian–vector product $Jv$ in one sweep. Getting the whole Jacobian takes $n$ sweeps, one per input.",
-                "**Reverse mode** propagates from outputs back to inputs, computing a vector–Jacobian product $v^\\top J$ in one sweep. The whole Jacobian takes $m$ sweeps, one per output."
-              ]
-            },
-            {
-              "p": "Now put a neural network in that formula. The input count $n$ is the number of parameters, which is millions. The output count $m$ is one, because the loss is a scalar."
-            },
-            {
-              "p": "So reverse mode gets the complete gradient — all $n$ partial derivatives — in a single sweep, while forward mode would need one sweep per parameter. That asymmetry is the whole argument, and it is why `backward()` exists and `forward()`-mode differentiation is a specialist tool."
-            },
-            {
-              "p": "It does reverse when the shape reverses. A scalar input with many outputs, as in some sensitivity analyses, favours forward mode, and `torch.func.jvp` provides it."
-            },
-            {
-              "image": {
-                "alt": "A scalar loss has one output, so reverse mode wins",
-                "src": "assets/module-media/py6-forward-vs-reverse.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "n_params = np.logspace(1, 7, 100)",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
-                        "ax.loglog(n_params, n_params, color=\"#dc2626\", lw=2.4,",
-                        "          label=\"forward mode: one sweep per input\")",
-                        "ax.axhline(1.0, color=\"#2563eb\", lw=2.4,",
-                        "           label=\"reverse mode: one sweep, scalar loss\")",
-                        "ax.set_xlabel(\"number of parameters $n$\")",
-                        "ax.set_ylabel(\"sweeps needed for the full gradient (log)\")",
-                        "ax.set_title(\"A scalar loss has one output, so reverse mode wins by $n$\")",
-                        "ax.legend(fontsize=9, loc=\"upper left\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "the-memory-cost-of-reverse-mode",
-          "title": "The Memory Cost of Reverse Mode",
-          "blocks": [
-            {
-              "p": "Reverse mode is not free, and the cost is memory rather than time."
-            },
-            {
-              "p": "Step 3 of the backward sweep needs each operation's local derivative, and those usually depend on the operation's *inputs*. A multiplication's backward needs both factors; a ReLU's backward needs to know which entries were positive. So the forward pass must keep every intermediate activation alive until the backward sweep reaches it."
-            },
-            {
-              "p": "That is why training a network takes several times the memory of running it, and why `torch.no_grad()` at inference cuts memory so sharply: with no graph, nothing has to be stored."
-            },
-            {
-              "p": "Gradient checkpointing is the explicit dial on this trade. Store only a few activations, and recompute the rest during the backward pass — roughly $\\sqrt{L}$ memory for a network of $L$ layers, at the cost of about one extra forward pass."
-            }
-          ]
-        },
-        {
-          "id": "turning-autograd-off",
-          "title": "Turning Autograd Off",
-          "blocks": [
-            {
-              "p": "Two tools, for two different jobs:"
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "with torch.no_grad():        # build no graph at all",
+                  "x.grad                       # tensor([12.]) — dy/dx = 3x^2",
+                  "# a non-scalar needs an explicit seed vector",
+                  "z.backward(gradient=torch.ones_like(z))",
+                  "# gradients ACCUMULATE: this is addition, not replacement",
+                  "x.grad.zero_()",
+                  "# build no graph at all — inference, and manual updates",
+                  "with torch.no_grad():",
                   "    ...",
-                  "x.detach()                   # one tensor, cut out of the graph but sharing storage"
+                  "# cut one tensor out of the graph while the rest keeps recording",
+                  "x.detach()",
+                  "# toggle recording from a flag, so one function serves both phases",
+                  "with torch.set_grad_enabled(is_training):",
+                  "    ...",
+                  "# gradients without touching .grad",
+                  "torch.autograd.grad(loss, params)"
                 ]
               }
             },
             {
-              "p": "`no_grad` is a region: use it for inference and for manual parameter updates, where recording would waste both memory and time."
-            },
-            {
-              "p": "`detach` is surgical: it stops the gradient flowing along one particular path while the rest of the graph keeps recording. That is how target networks, teacher–student setups, and GAN discriminators are wired."
+              "p": "Accumulation is not a quirk. Inside the graph it is required: a tensor used in two places has its derivative *summed* over both paths, by the chain rule. At the leaves the same rule lets you split a large batch into several backward passes. The price is that you must clear `.grad` between optimisation steps, and forgetting to looks exactly like a learning rate that is too high."
             }
           ]
         },
         {
-          "id": "nn-module-and-the-registry",
-          "title": "nn.Module and the Registry",
+          "id": "nn-module",
+          "title": "nn.Module",
           "blocks": [
-            {
-              "p": "An `nn.Module` is a container that keeps track of parameters and submodules, and it does so by intercepting attribute assignment."
-            },
             {
               "code": {
                 "language": "python",
                 "lines": [
                   "class Net(nn.Module):",
                   "    def __init__(self, d_in, d_hidden, d_out):",
-                  "        super().__init__()                    # required: sets up the registries",
+                  "        super().__init__()                # required: creates the registries",
                   "        self.fc1 = nn.Linear(d_in, d_hidden)",
                   "        self.fc2 = nn.Linear(d_hidden, d_out)",
                   "",
                   "    def forward(self, x):",
-                  "        return self.fc2(F.relu(self.fc1(x)))"
+                  "        return self.fc2(F.relu(self.fc1(x)))",
+                  "",
+                  "model = Net(784, 256, 10).to(device)",
+                  "# call the module, not .forward — the call runs registered hooks",
+                  "logits = model(x)"
                 ]
               }
             },
             {
-              "p": "The `super().__init__()` call is not boilerplate to be skipped: it creates the dictionaries that assignment writes into. Without it, nothing registers and the error you get is confusing."
-            },
-            {
-              "p": "One more detail: call `model(x)`, not `model.forward(x)`. The call runs any registered hooks around `forward`; calling `forward` directly skips them."
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# learnable, registered, saved, moved with the model",
+                  "self.w = nn.Parameter(torch.randn(d))",
+                  "# not learnable, but still saved and moved: running stats, masks",
+                  "self.register_buffer(\"mask\", torch.ones(d))",
+                  "# a plain attribute is NEITHER: it will not move to the GPU or be saved",
+                  "self.scale = torch.ones(d)          # bug waiting to happen",
+                  "# containers must be module-aware; a Python list registers nothing",
+                  "nn.Sequential(nn.Linear(10, 20), nn.ReLU(), nn.Linear(20, 1))",
+                  "nn.ModuleList([nn.Linear(10, 10) for _ in range(3)])",
+                  "# what the model holds",
+                  "model.parameters(), model.named_parameters()",
+                  "model.state_dict()",
+                  "sum(p.numel() for p in model.parameters())      # parameter count"
+                ]
+              }
             }
           ]
         },
         {
-          "id": "parameters-buffers-and-plain-tensors",
-          "title": "Parameters, Buffers, and Plain Tensors",
+          "id": "layers-and-losses",
+          "title": "Layers and Losses",
           "blocks": [
             {
-              "p": "Registration is what makes `model.parameters()`, `model.to(device)`, and `state_dict()` work, and there are three cases."
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# the common layers",
+                  "nn.Linear(d_in, d_out)",
+                  "nn.Conv2d(c_in, c_out, kernel_size=3, padding=1)",
+                  "nn.BatchNorm1d(d), nn.LayerNorm(d)",
+                  "nn.Dropout(p=0.2)",
+                  "nn.Embedding(vocab, d)",
+                  "# activations, as modules or as functions",
+                  "nn.ReLU(), nn.GELU(), nn.Tanh(), nn.Sigmoid()",
+                  "F.relu(x), F.gelu(x), F.softmax(x, dim=-1)",
+                  "# losses — cross-entropy takes LOGITS, so no softmax in the model",
+                  "nn.CrossEntropyLoss()               # multi-class, logits + integer targets",
+                  "nn.BCEWithLogitsLoss()              # binary, logits + 0/1 targets",
+                  "nn.MSELoss(), nn.L1Loss()           # regression",
+                  "# weight a rare class",
+                  "nn.CrossEntropyLoss(weight=class_weights)"
+                ]
+              }
             },
             {
-              "p": "An **`nn.Parameter`** is learnable. It appears in `parameters()`, so the optimizer updates it, and it is saved and moved with the model."
-            },
-            {
-              "p": "A **buffer**, registered with `register_buffer`, is state that is not learned but still belongs to the model: BatchNorm's running statistics, a positional encoding, a causal mask. It moves with `.to(device)` and is saved in `state_dict()`, but no optimizer touches it."
-            },
-            {
-              "p": "A **plain tensor attribute** is neither. It will not move to the GPU, will not be saved, and will give you a device-mismatch error the first time you use a GPU — after training worked fine on CPU."
-            },
-            {
-              "p": "The same logic applies to containers. A Python list of layers registers nothing; use `nn.ModuleList` or `nn.Sequential`."
+              "p": "Applying a softmax yourself and then `CrossEntropyLoss` applies it twice. The loss expects raw logits, and doing it inside the loss is also numerically safer."
             }
           ]
         },
@@ -5386,7 +3812,17 @@
           "title": "train() and eval()",
           "blocks": [
             {
-              "p": "`model.train()` and `model.eval()` flip a single flag, and exactly two common layers read it:"
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# dropout on; batch-norm uses and updates batch statistics",
+                  "model.train()",
+                  "# dropout off; batch-norm uses its stored running statistics",
+                  "model.eval()",
+                  "# one flag for both phases",
+                  "model.train(is_training)"
+                ]
+              }
             },
             {
               "table": {
@@ -5398,133 +3834,51 @@
                 "rows": [
                   [
                     "Dropout",
-                    "zeroes a random fraction $p$, scales survivors by $1/(1-p)$",
+                    "zeroes a fraction `p`, scales survivors by `1/(1-p)`",
                     "identity"
                   ],
                   [
                     "BatchNorm",
-                    "normalizes by batch statistics, updates running estimates",
-                    "normalizes by running estimates"
+                    "uses batch statistics, updates the running ones",
+                    "uses the running ones"
                   ]
                 ]
               }
             },
             {
-              "p": "Forgetting `model.eval()` before validation is the most common silent bug in beginner PyTorch. Dropout keeps randomising the predictions, so your metric is noisy and pessimistic. Worse, BatchNorm keeps *updating* its running statistics from validation batches, so validation data leaks into the parameters the model will use at test time."
+              "p": "Forgetting `model.eval()` before validation is the most common silent bug here: dropout keeps randomising predictions, and batch norm keeps *updating* its running statistics from validation batches, so validation data leaks into the parameters used at test time. Nothing errors; the loss merely looks slightly worse."
             },
             {
-              "p": "It is silent because nothing errors. The validation loss merely looks a little worse than it should, which is exactly what you would expect from a model that is not training well."
-            },
-            {
-              "p": "And one thing `eval()` does **not** do: it does not disable autograd. Validation needs both `model.eval()` and `torch.no_grad()`, because they solve different problems — one switches layer behaviour, the other stops recording."
-            },
-            {
-              "image": {
-                "alt": "Validation with dropout still running is noisy and biased low",
-                "src": "assets/module-media/py6-eval-mode.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(17)",
-                        "p, n_batches, logit = 0.5, 240, 1.6",
-                        "",
-                        "# eval(): dropout off, every unit contributes, predictions are deterministic.",
-                        "# train(): half the units are zeroed per batch, so the logit is noisy.",
-                        "kept = rng.binomial(10, 1 - p, n_batches) / (10 * (1 - p))",
-                        "noisy_logit = logit * kept",
-                        "acc_train_mode = 1 / (1 + np.exp(-noisy_logit))",
-                        "acc_eval_mode = np.full(n_batches, 1 / (1 + np.exp(-logit)))",
-                        "",
-                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.0))",
-                        "axes[0].plot(acc_train_mode, color=\"#dc2626\", lw=1.2, label=\"forgot eval()\")",
-                        "axes[0].plot(acc_eval_mode, color=\"#2563eb\", lw=2.0, label=\"model.eval()\")",
-                        "axes[0].set_xlabel(\"validation batch\")",
-                        "axes[0].set_ylabel(\"mean predicted confidence\")",
-                        "axes[0].set_title(\"dropout keeps randomising the answer\", fontsize=10.5)",
-                        "axes[0].legend(fontsize=8.5, loc=\"lower right\")",
-                        "",
-                        "axes[1].hist(acc_train_mode, bins=24, color=\"#dc2626\", alpha=0.8,",
-                        "             label=\"forgot eval()\")",
-                        "axes[1].axvline(acc_eval_mode[0], color=\"#2563eb\", lw=2.4,",
-                        "                label=\"model.eval()\")",
-                        "axes[1].set_xlabel(\"mean predicted confidence\")",
-                        "axes[1].set_ylabel(\"batches\")",
-                        "axes[1].set_title(\"noisy and biased low, never an error\", fontsize=10.5)",
-                        "axes[1].legend(fontsize=8.5)",
-                        "",
-                        "f.suptitle(f\"Validation with dropout p={p} still running\",",
-                        "           fontsize=12.5, fontweight=\"bold\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
+              "p": "And `eval()` does not disable autograd. Validation wants both `model.eval()` and `torch.no_grad()` — one switches layer behaviour, the other stops recording."
             }
           ]
         },
         {
-          "id": "inverted-dropout",
-          "title": "Inverted Dropout",
-          "blocks": [
-            {
-              "p": "The $1/(1-p)$ scaling in that table is worth a line of algebra, because it explains why test time needs no adjustment at all."
-            },
-            {
-              "p": "During training, each unit survives with probability $1-p$ and, when it survives, is scaled up by $1/(1-p)$. So the expected output is"
-            },
-            {
-              "tex": "\\mathbb{E}[\\tilde a] = (1-p)\\cdot\\frac{a}{1-p} + p\\cdot 0 = a,"
-            },
-            {
-              "p": "the same as if dropout were not there. Because the expectation already matches, evaluation can simply turn dropout off and change nothing else. This is called **inverted dropout**, and it is why you never see a scaling factor in the `eval()` column."
-            }
-          ]
-        },
-        {
-          "id": "optimizers",
-          "title": "Optimizers",
+          "id": "optimizers-and-schedulers",
+          "title": "Optimizers and Schedulers",
           "blocks": [
             {
               "code": {
                 "language": "python",
                 "lines": [
                   "opt = torch.optim.SGD(model.parameters(), lr=0.1, momentum=0.9)",
-                  "opt = torch.optim.Adam(model.parameters(), lr=1e-3, weight_decay=1e-4)"
+                  "opt = torch.optim.Adam(model.parameters(), lr=1e-3)",
+                  "opt = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-2)",
+                  "# clear the accumulated gradients; None is cheaper than writing zeros",
+                  "opt.zero_grad(set_to_none=True)",
+                  "# apply the update, in place, under no_grad",
+                  "opt.step()",
+                  "# different settings per group of parameters",
+                  "torch.optim.AdamW([{\"params\": body.parameters(), \"lr\": 1e-4},",
+                  "                   {\"params\": head.parameters(), \"lr\": 1e-3}])",
+                  "# learning-rate schedules, stepped once per epoch",
+                  "sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)",
+                  "sched = torch.optim.lr_scheduler.ReduceLROnPlateau(opt, patience=3)",
+                  "sched.step()                        # or sched.step(val_loss) for plateau",
+                  "# keep an exploding gradient in check, between backward and step",
+                  "nn.utils.clip_grad_norm_(model.parameters(), 1.0)"
                 ]
               }
-            },
-            {
-              "p": "An optimizer holds references to the parameter tensors, reads their `.grad`, and keeps whatever extra state its algorithm needs — momentum buffers for SGD, two moment estimates per parameter for Adam."
-            },
-            {
-              "p": "`opt.step()` applies the update in place, under `no_grad`, since the update itself is not part of the computation being differentiated. The algorithms themselves are [Optimization](/module/?id=optimization-adam-sgd)."
             }
           ]
         },
@@ -5533,41 +3887,31 @@
           "title": "Datasets and DataLoaders",
           "blocks": [
             {
-              "p": "The split of responsibility is clean: a `Dataset` knows how to produce **one** example, and a `DataLoader` turns that into batches."
-            },
-            {
               "code": {
                 "language": "python",
                 "lines": [
-                  "class MyDataset(Dataset):",
-                  "    def __len__(self): ...            # how many examples",
-                  "    def __getitem__(self, i): ...     # ONE example, as tensors",
+                  "from torch.utils.data import Dataset, DataLoader, TensorDataset, random_split",
                   "",
+                  "class MyDataset(Dataset):",
+                  "    def __len__(self):",
+                  "        return len(self.rows)           # how many examples",
+                  "    def __getitem__(self, i):",
+                  "        return self.x[i], self.y[i]     # ONE example, as tensors",
+                  "",
+                  "# the shortcut when everything already fits in memory",
+                  "ds = TensorDataset(X_tensor, y_tensor)",
+                  "# split it",
+                  "train_ds, val_ds = random_split(ds, [0.8, 0.2])",
+                  "# batching, shuffling and parallel loading",
                   "loader = DataLoader(ds, batch_size=64, shuffle=True, num_workers=4,",
-                  "                    pin_memory=True, drop_last=True)"
+                  "                    pin_memory=True, drop_last=True)",
+                  "# variable-length examples need a custom collate that pads",
+                  "DataLoader(ds, batch_size=32, collate_fn=pad_collate)"
                 ]
               }
             },
             {
-              "p": "Write `__getitem__` for a single index and let the loader handle batching, shuffling, and parallelism. Use `shuffle=True` for training and `False` for validation — shuffling validation changes no metric, but it makes per-batch debugging output irreproducible."
-            }
-          ]
-        },
-        {
-          "id": "workers-and-collation",
-          "title": "Workers and Collation",
-          "blocks": [
-            {
-              "p": "Two `DataLoader` arguments have consequences worth knowing in advance."
-            },
-            {
-              "p": "**Collation.** By default the loader stacks examples along a new dimension 0, which requires every example to have the same shape. Variable-length sequences therefore need a custom `collate_fn` that pads them to a common length — and, almost always, returns a mask so the padding can be excluded from any mean or loss."
-            },
-            {
-              "p": "**Workers.** `num_workers > 0` spawns subprocesses, each with its own copy of the dataset object. A dataset holding an open file handle, a database connection, or a CUDA tensor will misbehave when copied, so open resources lazily inside `__getitem__` rather than in `__init__`."
-            },
-            {
-              "p": "`pin_memory=True` places batches in page-locked memory, which lets the host-to-device copy overlap with computation. It is nearly free and worth setting whenever you are on a GPU."
+              "p": "Write `__getitem__` for a single index and let the loader batch. `shuffle=True` for training, `False` for validation. `num_workers > 0` copies the dataset into subprocesses, so open files lazily inside `__getitem__` rather than in `__init__`."
             }
           ]
         },
@@ -5576,94 +3920,65 @@
           "title": "The Training Loop",
           "blocks": [
             {
-              "p": "Everything above assembles into six lines:"
-            },
-            {
               "code": {
                 "language": "python",
                 "lines": [
                   "for epoch in range(epochs):",
                   "    model.train()",
                   "    for xb, yb in train_loader:",
-                  "        xb, yb = xb.to(device), yb.to(device)   # 1. move data",
+                  "        xb, yb = xb.to(device), yb.to(device)    # 1. move the data",
                   "        opt.zero_grad(set_to_none=True)          # 2. clear old gradients",
-                  "        pred = model(xb)                         # 3. forward, builds the graph",
-                  "        loss = criterion(pred, yb)               # 4. scalar loss",
-                  "        loss.backward()                          # 5. reverse sweep, fills .grad",
-                  "        opt.step()                               # 6. update parameters",
+                  "        pred = model(xb)                         # 3. forward, builds graph",
+                  "        loss = criterion(pred, yb)               # 4. a scalar loss",
+                  "        loss.backward()                          # 5. reverse sweep",
+                  "        opt.step()                               # 6. update the parameters",
                   "",
                   "    model.eval()",
                   "    with torch.no_grad():",
                   "        for xb, yb in val_loader:",
-                  "            ..."
+                  "            xb, yb = xb.to(device), yb.to(device)",
+                  "            val_loss += criterion(model(xb), yb).item() * yb.size(0)"
                 ]
               }
-            },
-            {
-              "p": "Read the comments as the chain of responsibility from the overview: step 3 keeps the computation connected, step 4 produces the scalar that `backward` needs a seed for, and step 2 is the clearing that accumulation makes your job."
-            }
-          ]
-        },
-        {
-          "id": "what-each-omission-looks-like",
-          "title": "What Each Omission Looks Like",
-          "blocks": [
-            {
-              "p": "Each line has a characteristic symptom when it is missing, and knowing them turns a mysterious training run into a one-line diagnosis."
-            },
-            {
-              "table": {
-                "head": [
-                  "Omission",
-                  "Symptom"
-                ],
-                "rows": [
-                  [
-                    "`zero_grad`",
-                    "gradients sum across steps; effective learning rate grows; loss diverges after a few epochs"
-                  ],
-                  [
-                    "`model.train()`",
-                    "dropout stays off; the model overfits more than you expected"
-                  ],
-                  [
-                    "`model.eval()`",
-                    "validation metrics noisy and pessimistic; BatchNorm statistics corrupted by validation data"
-                  ],
-                  [
-                    "`no_grad` at eval",
-                    "memory grows through validation, often ending in an out-of-memory error"
-                  ],
-                  [
-                    "`.to(device)`",
-                    "a device-mismatch `RuntimeError` — the one that tells you what is wrong"
-                  ]
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "the-logging-memory-leak",
-          "title": "The Logging Memory Leak",
-          "blocks": [
-            {
-              "p": "One more trap, and it is specific to the thing everybody does on every project: accumulating the loss to print an average."
             },
             {
               "code": {
                 "language": "python",
                 "lines": [
-                  "total += loss              # WRONG: keeps the whole graph alive, every batch",
-                  "total += loss.item()       # right: a Python float, graph released"
+                  "# logging: .item() detaches, and not using it leaks the whole graph",
+                  "total += loss.item() * yb.size(0)",
+                  "# accuracy from logits",
+                  "correct += (logits.argmax(1) == yb).sum().item()"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "saving-and-loading",
+          "title": "Saving and Loading",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# save the weights, not the model object",
+                  "torch.save(model.state_dict(), \"best.pt\")",
+                  "model.load_state_dict(torch.load(\"best.pt\"))",
+                  "# a full checkpoint, so training can resume",
+                  "torch.save({\"model\": model.state_dict(),",
+                  "            \"opt\": opt.state_dict(),",
+                  "            \"epoch\": ep}, \"ckpt.pt\")",
+                  "ckpt = torch.load(\"ckpt.pt\")",
+                  "model.load_state_dict(ckpt[\"model\"])",
+                  "opt.load_state_dict(ckpt[\"opt\"])",
+                  "# load onto whatever device this machine has",
+                  "torch.load(\"best.pt\", map_location=device)"
                 ]
               }
             },
             {
-              "p": "`loss` is a tensor attached to its graph. Adding it to a running total keeps a reference, which keeps the graph alive, which keeps every stored activation of that batch alive. After a hundred batches you are holding a hundred graphs and the process dies."
-            },
-            {
-              "p": "`.item()` extracts a plain Python number and drops the connection. The same applies to anything you keep for logging: call `.item()`, or `.detach()`, before storing it."
+              "p": "Pickling the whole model ties the file to your exact class definition and module path, and it breaks the moment you rename a file. Save the `state_dict`."
             }
           ]
         },
@@ -5675,80 +3990,84 @@
               "code": {
                 "language": "python",
                 "lines": [
-                  "torch.manual_seed(0); np.random.seed(0); random.seed(0)",
+                  "import random, numpy as np",
+                  "",
+                  "SEED = 7",
+                  "random.seed(SEED); np.random.seed(SEED)",
+                  "torch.manual_seed(SEED)",
+                  "torch.cuda.manual_seed_all(SEED)",
+                  "# as deterministic as the hardware allows, at a cost in speed",
                   "torch.use_deterministic_algorithms(True)",
                   "torch.backends.cudnn.benchmark = False"
                 ]
               }
             },
             {
-              "p": "Even with all of that, exact reproducibility across GPUs or PyTorch versions is not guaranteed. Floating-point addition is not associative, and cuDNN chooses different reduction orders on different hardware, so the same run can differ in the last digits."
-            },
-            {
-              "p": "The honest response is to stop reporting single numbers. Run several seeds and report a mean and a standard deviation; if two models differ by less than that spread, you have not shown a difference."
+              "p": "Even then, bit-for-bit reproducibility across GPUs or versions is not guaranteed: floating-point addition is not associative and cuDNN picks different reduction orders on different hardware. Report a mean and standard deviation across seeds rather than a single number."
             }
           ]
         },
         {
-          "id": "pytorch-choices-at-a-glance",
-          "title": "PyTorch Choices At A Glance",
+          "id": "gotchas",
+          "title": "Gotchas",
           "blocks": [
             {
               "table": {
                 "head": [
-                  "Choice",
-                  "Main Idea",
-                  "When It Helps",
-                  "Watch Out For"
+                  "Gotcha",
+                  "Symptom",
+                  "Fix"
                 ],
                 "rows": [
                   [
-                    "`requires_grad`",
-                    "Start recording operations on a tensor",
-                    "Anything you want to optimise",
-                    "Recording costs memory for every intermediate"
+                    "no `zero_grad`",
+                    "gradients sum across steps; loss diverges after a while",
+                    "`opt.zero_grad(set_to_none=True)`"
                   ],
                   [
-                    "`no_grad`",
-                    "Build no graph in this region",
-                    "Inference, manual updates",
-                    "Does not change dropout or BatchNorm"
+                    "no `model.train()`",
+                    "dropout stays off; it overfits more than expected",
+                    "call it each epoch"
                   ],
                   [
-                    "`detach`",
-                    "Cut one tensor out of the graph",
-                    "Target networks, logging, GANs",
-                    "Still shares storage, so in-place writes propagate"
+                    "no `model.eval()`",
+                    "noisy validation, BatchNorm statistics corrupted",
+                    "call it before validating"
                   ],
                   [
-                    "`expand`",
-                    "Stretch with a zero stride",
-                    "Broadcasting without allocating",
-                    "Effectively read-only"
+                    "no `no_grad` at eval",
+                    "memory grows through validation, often an OOM",
+                    "wrap the loop"
                   ],
                   [
-                    "`nn.Parameter`",
-                    "Learnable, registered state",
-                    "Weights",
-                    "A plain tensor attribute registers nothing"
+                    "`total += loss`",
+                    "every batch's graph stays alive; the process dies",
+                    "`loss.item()`"
                   ],
                   [
-                    "`register_buffer`",
-                    "Non-learnable registered state",
-                    "Running stats, masks, encodings",
-                    "No optimizer will update it"
+                    "softmax then `CrossEntropyLoss`",
+                    "softmax applied twice",
+                    "pass raw logits"
                   ],
                   [
-                    "`zero_grad`",
-                    "Clear accumulated gradients",
-                    "Every optimisation step",
-                    "Omitting it mimics a too-high learning rate"
+                    "plain tensor attribute",
+                    "not moved to the GPU, not saved",
+                    "`nn.Parameter` or `register_buffer`"
                   ],
                   [
-                    "Checkpointing",
-                    "Recompute activations instead of storing",
-                    "Deep networks near the memory limit",
-                    "One extra forward pass of compute"
+                    "Python list of layers",
+                    "the parameters are invisible to the optimizer",
+                    "`nn.ModuleList`"
+                  ],
+                  [
+                    "`from_numpy` without `.float()`",
+                    "float64 against float32 weights",
+                    "cast at the boundary"
+                  ],
+                  [
+                    "`torch.save(model)`",
+                    "the file breaks when you rename a class",
+                    "save `state_dict()`"
                   ]
                 ]
               }
@@ -5756,171 +4075,42 @@
           ]
         },
         {
-          "id": "intuition",
-          "title": "Intuition",
-          "blocks": [
-            {
-              "p": "Picture the forward pass as attaching a small local derivative rule to each operation as it happens. The backward pass then walks the same path in reverse, multiplying the incoming sensitivity by each local rule and *adding* contributions wherever a tensor was used more than once. One scalar loss, one sweep, and you have the derivative with respect to every parameter — with no Jacobian ever written down."
-            },
-            {
-              "p": "Two consequences are worth holding onto. The local rules need the forward values, so training costs memory proportional to the activations it has to keep; checkpointing buys that memory back with recomputation."
-            },
-            {
-              "p": "And keep two switches distinct. `model.eval()` changes what dropout and BatchNorm *do*. `torch.no_grad()` changes whether anything is *recorded*. Validation wants both, and each one does nothing about the other's problem."
-            }
-          ]
-        },
-        {
-          "id": "from-scratch",
-          "title": "From Scratch",
-          "blocks": [
-            {
-              "p": "A complete reverse-mode autograd engine in about sixty lines. Reading it is the fastest way to stop finding `backward()` mysterious."
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import math",
-                  "",
-                  "",
-                  "class Value:",
-                  "    \"\"\"A scalar with a gradient. Each node remembers its parents and a local",
-                  "    backward closure; topological order guarantees a node is only processed",
-                  "    once every consumer has contributed to its gradient.\"\"\"",
-                  "",
-                  "    def __init__(self, data, parents=(), op=\"\"):",
-                  "        self.data = data",
-                  "        self.grad = 0.0",
-                  "        self._parents = set(parents)",
-                  "        self._backward = lambda: None      # default: leaves do nothing",
-                  "        self._op = op",
-                  "",
-                  "    def __add__(self, other):",
-                  "        other = other if isinstance(other, Value) else Value(other)",
-                  "        out = Value(self.data + other.data, (self, other), \"+\")",
-                  "",
-                  "        def _backward():",
-                  "            self.grad += out.grad          # d(a+b)/da = 1",
-                  "            other.grad += out.grad         # += , not =, so fan-out accumulates",
-                  "        out._backward = _backward",
-                  "        return out",
-                  "",
-                  "    def __mul__(self, other):",
-                  "        other = other if isinstance(other, Value) else Value(other)",
-                  "        out = Value(self.data * other.data, (self, other), \"*\")",
-                  "",
-                  "        def _backward():",
-                  "            self.grad += other.data * out.grad",
-                  "            other.grad += self.data * out.grad",
-                  "        out._backward = _backward",
-                  "        return out",
-                  "",
-                  "    def __pow__(self, k):",
-                  "        out = Value(self.data ** k, (self,), f\"**{k}\")",
-                  "",
-                  "        def _backward():",
-                  "            self.grad += k * self.data ** (k - 1) * out.grad",
-                  "        out._backward = _backward",
-                  "        return out",
-                  "",
-                  "    def relu(self):",
-                  "        out = Value(max(0.0, self.data), (self,), \"relu\")",
-                  "",
-                  "        def _backward():",
-                  "            self.grad += (out.data > 0) * out.grad",
-                  "        out._backward = _backward",
-                  "        return out",
-                  "",
-                  "    def tanh(self):",
-                  "        t = math.tanh(self.data)",
-                  "        out = Value(t, (self,), \"tanh\")",
-                  "",
-                  "        def _backward():",
-                  "            self.grad += (1 - t * t) * out.grad",
-                  "        out._backward = _backward",
-                  "        return out",
-                  "",
-                  "    def backward(self):",
-                  "        \"\"\"Topological sort, then replay in reverse with a seed gradient of 1.\"\"\"",
-                  "        order, seen = [], set()",
-                  "",
-                  "        def build(v):",
-                  "            if v not in seen:",
-                  "                seen.add(v)",
-                  "                for p in v._parents:",
-                  "                    build(p)",
-                  "                order.append(v)",
-                  "        build(self)",
-                  "",
-                  "        self.grad = 1.0",
-                  "        for v in reversed(order):",
-                  "            v._backward()",
-                  "",
-                  "    # convenience",
-                  "    def __neg__(self): return self * -1",
-                  "    def __sub__(self, o): return self + (-o if isinstance(o, Value) else Value(-o))",
-                  "    def __radd__(self, o): return self + o",
-                  "    def __rmul__(self, o): return self * o",
-                  "    def __truediv__(self, o): return self * (o ** -1 if isinstance(o, Value) else Value(1 / o))",
-                  "    def __repr__(self): return f\"Value({self.data:.6f}, grad={self.grad:.6f})\"",
-                  "",
-                  "",
-                  "# check against a hand derivative:  f = (a*b + a^2).tanh()",
-                  "a, b = Value(2.0), Value(-3.0)",
-                  "f = (a * b + a ** 2).tanh()",
-                  "f.backward()",
-                  "# z = ab + a^2 = -6 + 4 = -2 ; f = tanh(-2) = -0.964028",
-                  "# df/da = (1 - f^2)(b + 2a) = (1 - 0.929349)(-3 + 4) =  0.070651",
-                  "# df/db = (1 - f^2)(a)      = 0.070651 * 2          =  0.141302",
-                  "print(f, a.grad, b.grad)"
-                ]
-              }
-            },
-            {
-              "p": "Three lines carry the design. `build` produces a topological order, so no node runs before everything downstream of it. The seed `self.grad = 1.0` is step 1 of `backward()`. And the `+=` in every closure is the accumulation rule — required, as the next section shows, whenever a value is used more than once."
-            }
-          ]
-        },
-        {
-          "id": "using-the-library",
-          "title": "Using the Library",
+          "id": "putting-it-together",
+          "title": "Putting It Together",
           "blocks": [
             {
               "code": {
                 "language": "python",
                 "lines": [
-                  "import torch, torch.nn as nn, torch.nn.functional as F",
-                  "from torch.utils.data import Dataset, DataLoader, random_split",
-                  "",
-                  "device = \"cuda\" if torch.cuda.is_available() else \"cpu\"",
-                  "",
-                  "",
                   "class MLP(nn.Module):",
                   "    def __init__(self, d_in, d_h, d_out, p_drop=0.2):",
                   "        super().__init__()",
                   "        self.net = nn.Sequential(",
                   "            nn.Linear(d_in, d_h), nn.ReLU(), nn.Dropout(p_drop),",
                   "            nn.Linear(d_h, d_h),  nn.ReLU(), nn.Dropout(p_drop),",
-                  "            nn.Linear(d_h, d_out),                      # logits, no softmax",
+                  "            nn.Linear(d_h, d_out),              # logits, no softmax",
                   "        )",
                   "",
                   "    def forward(self, x):",
                   "        return self.net(x)",
                   "",
-                  "",
                   "model = MLP(784, 256, 10).to(device)",
                   "criterion = nn.CrossEntropyLoss()",
                   "opt = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-2)",
-                  "sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)",
-                  "",
-                  "",
+                  "sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)"
+                ]
+              }
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
                   "def run_epoch(loader, train):",
-                  "    model.train(train)",
+                  "    model.train(train)                       # one flag drives both switches",
                   "    total_loss, correct, n = 0.0, 0, 0",
-                  "    with torch.set_grad_enabled(train):          # one context for both phases",
+                  "    with torch.set_grad_enabled(train):      # and the recorder as well",
                   "        for xb, yb in loader:",
-                  "            xb, yb = xb.to(device, non_blocking=True), yb.to(device, non_blocking=True)",
+                  "            xb, yb = xb.to(device), yb.to(device)",
                   "            logits = model(xb)",
                   "            loss = criterion(logits, yb)",
                   "            if train:",
@@ -5928,203 +4118,30 @@
                   "                loss.backward()",
                   "                nn.utils.clip_grad_norm_(model.parameters(), 1.0)",
                   "                opt.step()",
-                  "            total_loss += loss.item() * yb.size(0)     # .item() breaks the graph",
+                  "            total_loss += loss.item() * yb.size(0)",
                   "            correct += (logits.argmax(1) == yb).sum().item()",
                   "            n += yb.size(0)",
-                  "    return total_loss / n, correct / n",
-                  "",
-                  "",
+                  "    return total_loss / n, correct / n"
+                ]
+              }
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
                   "best = float(\"inf\")",
                   "for ep in range(epochs):",
                   "    tr_loss, tr_acc = run_epoch(train_loader, True)",
                   "    va_loss, va_acc = run_epoch(val_loader, False)",
                   "    sched.step()",
-                  "    if va_loss < best:                                  # save weights, not the model",
+                  "    if va_loss < best:",
                   "        best = va_loss",
-                  "        torch.save({\"model\": model.state_dict(), \"opt\": opt.state_dict(), \"epoch\": ep},",
-                  "                   \"best.pt\")",
-                  "    print(f\"{ep:3d}  train {tr_loss:.4f}/{tr_acc:.3f}   val {va_loss:.4f}/{va_acc:.3f}\")"
+                  "        torch.save(model.state_dict(), \"best.pt\")"
                 ]
               }
             },
             {
-              "p": "Two choices in there are deliberate. `model.train(train)` and `torch.set_grad_enabled(train)` let one function serve both phases, so the two switches can never get out of step with each other. And `torch.save(state_dict())` saves tensors rather than pickling the model object — pickling ties the file to your exact class definition and module path, and it breaks the moment you rename a file."
-            }
-          ]
-        },
-        {
-          "id": "worked-example",
-          "title": "Worked Example",
-          "blocks": [
-            {
-              "p": "Trace the graph for $f = (xy + x^2)\\cdot z$ at $x = 2$, $y = -3$, $z = 4$, then check it against autograd."
-            },
-            {
-              "p": "**Forward.** Compute the intermediates and name them:"
-            },
-            {
-              "tex": "u = xy = -6, \\qquad v = x^2 = 4, \\qquad w = u + v = -2, \\qquad f = wz = -8."
-            },
-            {
-              "p": "**Backward.** Seed with $\\bar f = \\partial f/\\partial f = 1$, then work back one node at a time. The last operation was a multiplication, so each factor's gradient is the other factor:"
-            },
-            {
-              "tex": "\\bar w = z = 4, \\qquad \\bar z = w = -2."
-            },
-            {
-              "p": "The node before that was an addition, which passes its incoming gradient through unchanged to both inputs:"
-            },
-            {
-              "tex": "\\bar u = 4, \\qquad \\bar v = 4."
-            },
-            {
-              "p": "Now the interesting part. $x$ appears on **two** paths — once through $u = xy$ and once through $v = x^2$ — so its gradient is the sum of both contributions:"
-            },
-            {
-              "tex": "\\bar x = \\bar u \\frac{\\partial u}{\\partial x} + \\bar v\\frac{\\partial v}{\\partial x} = 4(y) + 4(2x) = -12 + 16 = 4."
-            },
-            {
-              "p": "And $y$ appears only once:"
-            },
-            {
-              "image": {
-                "alt": "Reverse mode: one sweep, and fan-out adds",
-                "src": "assets/module-media/py6-graph-fanout.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "# f = (x*y + x^2) * z at x=2, y=-3, z=4",
-                        "nodes = {",
-                        "    \"x\": (0.08, 0.78, \"x = 2\", \"grad 4\"),",
-                        "    \"y\": (0.08, 0.50, \"y = -3\", \"grad 8\"),",
-                        "    \"z\": (0.08, 0.16, \"z = 4\", \"grad -2\"),",
-                        "    \"u\": (0.38, 0.72, \"u = xy = -6\", \"grad 4\"),",
-                        "    \"v\": (0.38, 0.40, \"v = x² = 4\", \"grad 4\"),",
-                        "    \"w\": (0.66, 0.56, \"w = u+v = -2\", \"grad 4\"),",
-                        "    \"f\": (0.90, 0.40, \"f = wz = -8\", \"seed 1\"),",
-                        "}",
-                        "edges = [(\"x\", \"u\"), (\"y\", \"u\"), (\"x\", \"v\"), (\"u\", \"w\"), (\"v\", \"w\"),",
-                        "         (\"w\", \"f\"), (\"z\", \"f\")]",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.6, 3.4))",
-                        "ax.set_xlim(0, 1), ax.set_ylim(0, 1)",
-                        "ax.axis(\"off\")",
-                        "",
-                        "for a, b in edges:",
-                        "    xa, ya = nodes[a][:2]",
-                        "    xb, yb = nodes[b][:2]",
-                        "    # the two edges leaving x are the fan-out whose gradients must be summed",
-                        "    hot = a == \"x\"",
-                        "    ax.annotate(\"\", xy=(xb - 0.085, yb), xytext=(xa + 0.085, ya),",
-                        "                arrowprops=dict(arrowstyle=\"->\", lw=2.0 if hot else 1.3,",
-                        "                                color=\"#dc2626\" if hot else \"#9ca3af\"))",
-                        "",
-                        "for key, (x, y, label, grad) in nodes.items():",
-                        "    leaf = key in \"xyz\"",
-                        "    ax.add_patch(plt.Rectangle((x - 0.085, y - 0.085), 0.17, 0.17,",
-                        "                               facecolor=\"#dbeafe\" if leaf else \"#f3f4f6\",",
-                        "                               edgecolor=\"#2563eb\" if leaf else \"#9ca3af\",",
-                        "                               lw=1.4, zorder=3))",
-                        "    ax.text(x, y + 0.025, label, ha=\"center\", va=\"center\", fontsize=8.5,",
-                        "            color=\"#111827\", zorder=4)",
-                        "    ax.text(x, y - 0.045, grad, ha=\"center\", va=\"center\", fontsize=8,",
-                        "            color=\"#dc2626\", fontweight=\"bold\", zorder=4)",
-                        "",
-                        "ax.text(0.23, 0.95, \"x feeds two operations, so its gradient is the sum of \"",
-                        "                    \"both paths:  4(y) + 4(2x) = -12 + 16 = 4\",",
-                        "        fontsize=9, color=\"#dc2626\", style=\"italic\")",
-                        "f.suptitle(\"Reverse mode: one sweep, and fan-out adds\",",
-                        "           fontsize=12.5, fontweight=\"bold\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "tex": "\\bar y = \\bar u \\frac{\\partial u}{\\partial y} = 4x = 8."
-            },
-            {
-              "p": "**Check by hand.** Differentiating $f = (xy+x^2)z$ directly gives $\\partial f/\\partial x = z(y+2x) = 4(1) = 4$, $\\partial f/\\partial y = zx = 8$, and $\\partial f/\\partial z = xy + x^2 = -2$. All three match."
-            },
-            {
-              "p": "**Check in PyTorch.**"
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "x = torch.tensor(2.0, requires_grad=True)",
-                  "y = torch.tensor(-3.0, requires_grad=True)",
-                  "z = torch.tensor(4.0, requires_grad=True)",
-                  "f = (x * y + x ** 2) * z",
-                  "f.backward()",
-                  "print(f.item(), x.grad.item(), y.grad.item(), z.grad.item())",
-                  "# -8.0 4.0 8.0 -2.0"
-                ]
-              }
-            },
-            {
-              "p": "**Now watch accumulation happen.** Build a fresh graph and call `backward()` again without clearing:"
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "x.grad          # tensor(4.)",
-                  "f2 = (x * y + x ** 2) * z",
-                  "f2.backward()",
-                  "x.grad          # tensor(8.)  <-- doubled, not recomputed",
-                  "x.grad.zero_()  # or opt.zero_grad()"
-                ]
-              }
-            },
-            {
-              "p": "The second call added another 4 rather than replacing it. In a training loop this compounds: after $k$ steps without `zero_grad`, the gradient is the running sum of every batch so far and the effective step size grows without bound."
-            },
-            {
-              "p": "**And see why `+=` is not optional.** Look again at $\\bar x = -12 + 16 = 4$. Those two numbers came from two different paths. If the backward functions assigned instead of adding, whichever path ran last would win, and the answer would be either $-12$ or $16$ — both wrong, and both entirely plausible-looking. That single `+=` is the multivariate chain rule."
-            }
-          ]
-        },
-        {
-          "id": "final-remarks",
-          "title": "Final Remarks",
-          "blocks": [
-            {
-              "p": "Three ideas carry the whole module."
-            },
-            {
-              "p": "A tensor is a NumPy array plus a device and a recording flag, so everything you know about shapes and strides still applies. Autograd records the operations you perform and replays them backwards, which is why one sweep gets the gradient of a scalar loss with respect to millions of parameters, and why it costs memory to keep every activation until the sweep arrives."
-            },
-            {
-              "p": "And the training loop is where your three responsibilities live: keep the computation connected, reduce to a scalar, and clear the gradients. The table of symptoms above is worth rereading the next time a run misbehaves — most PyTorch bugs are one of those five lines."
+              "p": "Passing `train` to both `model.train(...)` and `torch.set_grad_enabled(...)` is what keeps the two switches from drifting apart — the single most common source of a quietly wrong validation number."
             }
           ]
         },
@@ -6134,14 +4151,13 @@
           "blocks": [
             {
               "olist": [
-                "Extend the `Value` engine with `exp`, `log`, and division, and gradient-check each against finite differences.",
-                "Build a two-layer MLP entirely out of `Value` objects and train it on XOR. Compare its speed with the PyTorch version and explain the gap.",
-                "Time `expand` against `repeat` for broadcasting a $1\\times10^6$ tensor to $1000\\times10^6$, and explain the memory difference in terms of strides.",
-                "Write a custom `collate_fn` that pads variable-length sequences and returns a mask, then confirm the mask correctly excludes the padding from a mean.",
-                "Deliberately omit `model.eval()` in a validation loop for a network with dropout $p=0.5$, and measure how much the reported accuracy drops.",
-                "Train the same model with and without `zero_grad`, logging the gradient norm each step. Plot both and explain the shape.",
-                "Use `torch.utils.checkpoint` on a deep MLP and measure the memory-versus-time trade against a plain forward pass.",
-                "Implement a custom `torch.autograd.Function` for a numerically stable $\\log(1+e^x)$ and verify it with `torch.autograd.gradcheck`."
+                "Build the graph for `f = (x*y + x**2) * z` at `x=2, y=-3, z=4` by hand, then check all three gradients against autograd.",
+                "Call `backward()` twice without clearing, and explain why `x.grad` doubled.",
+                "Train the same model with and without `zero_grad`, logging the gradient norm each step. Plot both.",
+                "Time `expand` against `repeat` for broadcasting a 1x10^6 tensor to 1000x10^6, and explain the memory difference in terms of strides.",
+                "Omit `model.eval()` in a validation loop for a network with `p=0.5` dropout, and measure how much the reported accuracy drops.",
+                "Write a `collate_fn` that pads variable-length sequences and returns a mask, then confirm the mask excludes the padding from a mean.",
+                "Save a model with `torch.save(model)` and with `state_dict()`, rename the class, and reload both."
               ]
             }
           ]

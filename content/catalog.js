@@ -19,7 +19,7 @@
       "title": "Pandas Data Cleaning",
       "section": "round1",
       "level": "Core",
-      "time": "1-2 weeks",
+      "time": "1 week",
       "summary": "Load, clean, reshape, join, and summarize tabular data with pandas.",
       "prerequisites": [
         "programming-essentials"
@@ -95,7 +95,7 @@
       "title": "PyTorch Fundamentals",
       "section": "round1",
       "level": "Core",
-      "time": "1-2 weeks",
+      "time": "1 week",
       "summary": "Work with tensors, autograd, modules, datasets, dataloaders, and training loops.",
       "prerequisites": [
         "programming-essentials"
