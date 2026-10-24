@@ -982,7 +982,681 @@ DL5_CELLS = [
 ]
 
 
+ML2_CELLS = [
+ ("md", "# Linear Regression - the module, run\n\n"
+        "The four points from the overview, fitted three ways, with the geometry and the "
+        "ridge penalty checked on numbers you can follow.\n"),
+ ("code", "import numpy as np\n\n"
+          "hours = np.array([0.0, 1.0, 2.0, 3.0])\n"
+          "score = np.array([1.0, 2.9, 5.2, 6.8])\n"
+          "X = np.column_stack([hours, np.ones_like(hours)])      # slope, intercept\n\n"
+          "beta = np.linalg.solve(X.T @ X, X.T @ score)           # normal equations\n"
+          "print(\"normal equations:\", beta.round(4))\n"
+          "print(\"lstsq           :\", np.linalg.lstsq(X, score, rcond=None)[0].round(4))\n\n"
+          "pred = X @ beta\n"
+          "print(\"\\npredictions:\", pred.round(3))\n"
+          "print(\"residuals  :\", (score - pred).round(3))\n"
+          "print(\"sum of squared residuals:\", round(float(((score - pred) ** 2).sum()), 5))"),
+
+ ("md", "## Geometry\n\n"
+        "Least squares is a projection: the residual is perpendicular to every column, "
+        "and no other line can do better.\n"),
+ ("code", "resid = score - X @ beta\n"
+          "print(\"residual . hours column :\", round(float(resid @ X[:, 0]), 12))\n"
+          "print(\"residual . ones column  :\", round(float(resid @ X[:, 1]), 12))\n\n"
+          "# nudge the fitted line either way and the error goes up\n"
+          "best = float((resid ** 2).sum())\n"
+          "print(f\"\\n{'slope shift':>12} {'SSE':>10}\")\n"
+          "for d in [-0.1, -0.02, 0.0, 0.02, 0.1]:\n"
+          "    b = beta + np.array([d, 0.0])\n"
+          "    print(f\"{d:>12} {((score - X @ b) ** 2).sum():10.5f}\"\n"
+          "          + (\"   <- the fit\" if d == 0.0 else \"\"))"),
+
+ ("md", "## What the coefficients mean, and $R^2$\n"),
+ ("code", "ss_res = float(((score - X @ beta) ** 2).sum())\n"
+          "ss_tot = float(((score - score.mean()) ** 2).sum())\n"
+          "print(\"slope    :\", round(float(beta[0]), 4), \"points per hour of practice\")\n"
+          "print(\"intercept:\", round(float(beta[1]), 4), \"points at zero hours\")\n"
+          "print(\"\\nR^2 = 1 - SSres/SStot =\", round(1 - ss_res / ss_tot, 5))\n"
+          "print(\"a flat line at the mean would give R^2 = 0.0\")\n"
+          "flat = np.full_like(score, score.mean())\n"
+          "print(\"check:\", round(1 - float(((score - flat) ** 2).sum()) / ss_tot, 5))"),
+
+ ("md", "## Ridge, and why the penalty helps\n\n"
+        "Two nearly identical columns make the normal equations unstable. Ridge is what "
+        "stops the coefficients running off in opposite directions.\n"),
+ ("code", "rng = np.random.default_rng(0)\n"
+          "n = 40\n"
+          "a = rng.normal(size=n)\n"
+          "b = a + rng.normal(scale=0.0003, size=n)        # almost exactly a copy of a\n"
+          "y = 3 * a + rng.normal(scale=0.1, size=n)\n"
+          "D = np.column_stack([a, b])\n\n"
+          "ols = np.linalg.lstsq(D, y, rcond=None)[0]\n"
+          "print(\"correlation between the two columns:\",\n"
+          "      round(float(np.corrcoef(a, b)[0, 1]), 5))\n"
+          "print(\"ols coefficients :\", ols.round(2), \" sum:\", round(float(ols.sum()), 3))\n"
+          "print(\"\\nOne is large and negative, the other large and positive, and they\")\n"
+          "print(\"nearly cancel. The data pins down their SUM and little else.\")"),
+ ("code", "print(f\"{'lambda':>9} {'coef a':>9} {'coef b':>9} {'sum':>8} {'norm':>9}\")\n"
+          "for lam in [0.0, 0.01, 0.1, 1.0, 10.0]:\n"
+          "    r = np.linalg.solve(D.T @ D + lam * np.eye(2), D.T @ y)\n"
+          "    print(f\"{lam:>9} {r[0]:9.3f} {r[1]:9.3f} {r.sum():8.3f}\"\n"
+          "          f\" {np.linalg.norm(r):9.3f}\")\n"
+          "print(\"\\nThe sum stays near 3 - that is what the data constrains - while the\")\n"
+          "print(\"individual coefficients are pulled together as the penalty grows.\")"),
+]
+
+ML3_CELLS = [
+ ("md", "# Logistic Regression - the module, run\n\n"
+        "Why a line cannot answer a yes/no question, what the sigmoid fixes, and the "
+        "gradient that trains it.\n"),
+ ("code", "import numpy as np\n\n"
+          "sigmoid = lambda z: 1 / (1 + np.exp(-z))\n\n"
+          "print(f\"{'z':>6} {'sigmoid(z)':>12}\")\n"
+          "for z in [-6, -2, -1, 0, 1, 2, 6]:\n"
+          "    print(f\"{z:>6} {sigmoid(z):12.4f}\")\n"
+          "print(\"\\nalways in (0,1), 0.5 at z=0, and symmetric:\")\n"
+          "print(\"  sigmoid(-2) + sigmoid(2) =\", round(float(sigmoid(-2) + sigmoid(2)), 10))"),
+
+ ("md", "## Log-odds are linear\n\nThe model is a straight line, just not in probability.\n"),
+ ("code", "p = np.array([0.1, 0.25, 0.5, 0.75, 0.9])\n"
+          "logit = np.log(p / (1 - p))\n"
+          "print(f\"{'p':>6} {'odds':>8} {'log-odds':>10}\")\n"
+          "for pi, li in zip(p, logit):\n"
+          "    print(f\"{pi:>6} {pi / (1 - pi):8.3f} {li:10.4f}\")\n"
+          "print(\"\\nsigmoid undoes it:\", sigmoid(logit).round(6))"),
+
+ ("md", "## Loss and gradient\n\n"
+        "Fit by gradient descent, then check against scikit-learn.\n"),
+ ("code", "rng = np.random.default_rng(0)\n"
+          "n = 400\n"
+          "Xr = rng.normal(size=(n, 2))\n"
+          "true_w = np.array([2.0, -1.0])\n"
+          "yb = (rng.random(n) < sigmoid(Xr @ true_w)).astype(float)\n\n"
+          "w = np.zeros(2)\n"
+          "for step in range(2000):\n"
+          "    pr = sigmoid(Xr @ w)\n"
+          "    w -= 0.05 * (Xr.T @ (pr - yb)) / n          # the gradient, in one line\n\n"
+          "loss = -np.mean(yb * np.log(sigmoid(Xr @ w)) + (1 - yb) * np.log(1 - sigmoid(Xr @ w)))\n"
+          "print(\"gradient descent :\", w.round(3))\n"
+          "print(\"true weights     :\", true_w)\n"
+          "print(\"log loss         :\", round(float(loss), 5))\n\n"
+          "from sklearn.linear_model import LogisticRegression\n"
+          "sk = LogisticRegression(fit_intercept=False, C=1e6, max_iter=2000).fit(Xr, yb)\n"
+          "print(\"scikit-learn     :\", sk.coef_[0].round(3))"),
+
+ ("md", "## Hessian and convexity\n\n"
+        "The loss is convex, so there is one minimum and gradient descent cannot get stuck.\n"),
+ ("code", "pr = sigmoid(Xr @ w)\n"
+          "S = pr * (1 - pr)\n"
+          "H = (Xr * S[:, None]).T @ Xr / n\n"
+          "print(\"Hessian:\\n\", H.round(4))\n"
+          "print(\"\\neigenvalues:\", np.linalg.eigvalsh(H).round(4))\n"
+          "print(\"both positive -> positive definite -> a bowl with one minimum\")"),
+
+ ("md", "## Separability\n\n"
+        "When a line separates the classes perfectly, nothing stops the weights growing.\n"),
+ ("code", "Xs = np.array([[-2.0], [-1.0], [1.0], [2.0]])\n"
+          "ys = np.array([0.0, 0.0, 1.0, 1.0])            # perfectly separable\n"
+          "ws = 0.0\n"
+          "print(f\"{'steps':>8} {'weight':>10} {'log loss':>12}\")\n"
+          "for total in [100, 1000, 10000, 100000]:\n"
+          "    ws = 0.0\n"
+          "    for _ in range(total):\n"
+          "        prs = sigmoid(Xs[:, 0] * ws)\n"
+          "        ws -= 0.5 * float(Xs[:, 0] @ (prs - ys)) / 4\n"
+          "    l = -np.mean(ys * np.log(sigmoid(Xs[:, 0] * ws))\n"
+          "                 + (1 - ys) * np.log(1 - sigmoid(Xs[:, 0] * ws)))\n"
+          "    print(f\"{total:>8} {ws:10.3f} {l:12.6f}\")\n"
+          "print(\"\\nThe weight keeps climbing and the loss keeps falling toward zero.\")\n"
+          "print(\"A penalty is what stops it - which is why C exists in scikit-learn.\")"),
+
+ ("md", "## Thresholding\n\nThe model gives a probability; the threshold is a separate choice.\n"),
+ ("code", "from sklearn.metrics import precision_score, recall_score, f1_score\n\n"
+          "prob = sigmoid(Xr @ w)\n"
+          "print(f\"{'threshold':>10} {'precision':>10} {'recall':>8} {'f1':>8} {'predicted +':>12}\")\n"
+          "for t in [0.1, 0.3, 0.5, 0.7, 0.9]:\n"
+          "    pred = (prob >= t).astype(int)\n"
+          "    print(f\"{t:>10} {precision_score(yb, pred, zero_division=0):10.3f}\"\n"
+          "          f\" {recall_score(yb, pred):8.3f} {f1_score(yb, pred):8.3f}\"\n"
+          "          f\" {pred.sum():12}\")\n"
+          "print(\"\\nSame fitted model throughout. Only the cut-off moved.\")"),
+]
+
+
+ML5_CELLS = [
+ ("md", "# Bias, Variance, and Model Selection - the module, run\n\n"
+        "The decomposition is usually stated and not checked. Here it is measured: fit the "
+        "same model to many fresh samples and separate the error into its parts.\n"),
+ ("code", "import numpy as np\n\n"
+          "rng = np.random.default_rng(0)\n"
+          "truth = lambda x: np.sin(2 * np.pi * x)\n"
+          "NOISE = 0.3\n\n"
+          "def sample(n=60, r=None):\n"
+          "    r = r or np.random.default_rng()\n"
+          "    x = r.random(n)\n"
+          "    return x, truth(x) + r.normal(0, NOISE, n)\n\n"
+          "grid = np.linspace(0, 1, 100)\n"
+          "print(\"truth is sin(2 pi x); each sample adds noise with sd\", NOISE)\n"
+          "x0, y0 = sample(8, np.random.default_rng(1))\n"
+          "print(\"one small sample:\\n  x\", x0.round(2), \"\\n  y\", y0.round(2))"),
+
+ ("md", "## The decomposition\n\n"
+        "Refit on 300 fresh samples per degree. Bias is how far the *average* fit sits "
+        "from the truth; variance is how much the individual fits move.\n"),
+ ("code", "def fits_for(degree, reps=300):\n"
+          "    preds = np.empty((reps, grid.size))\n"
+          "    for i in range(reps):\n"
+          "        x, y = sample(60, np.random.default_rng(1000 + i))\n"
+          "        coef = np.polyfit(x, y, degree)\n"
+          "        preds[i] = np.polyval(coef, grid)\n"
+          "    return preds\n\n"
+          "print(f\"{'degree':>7} {'bias^2':>9} {'variance':>9} {'noise':>8} {'sum':>9} {'measured':>10}\")\n"
+          "for d in [1, 2, 3, 5, 7, 9]:\n"
+          "    preds = fits_for(d)\n"
+          "    mean_fit = preds.mean(axis=0)\n"
+          "    bias2 = float(((mean_fit - truth(grid)) ** 2).mean())\n"
+          "    var = float(preds.var(axis=0).mean())\n"
+          "    total = bias2 + var + NOISE ** 2\n"
+          "    measured = float(((preds - truth(grid)) ** 2).mean()) + NOISE ** 2\n"
+          "    print(f\"{d:>7} {bias2:9.4f} {var:9.4f} {NOISE**2:8.4f} {total:9.4f} {measured:10.4f}\")\n"
+          "print(\"\\nbias^2 falls and variance rises with degree; their sum has a minimum\")\n"
+          "print(\"in the middle, and the noise term is a floor no model can go below.\")"),
+
+ ("md", "## Reading the curve\n\n"
+        "Training error always falls with capacity. Only held-out error turns back up.\n"),
+ ("code", "x_tr, y_tr = sample(60, np.random.default_rng(7))\n"
+          "x_te, y_te = sample(400, np.random.default_rng(8))\n\n"
+          "print(f\"{'degree':>7} {'train mse':>11} {'test mse':>10}\")\n"
+          "for d in [1, 2, 3, 5, 9, 15]:\n"
+          "    coef = np.polyfit(x_tr, y_tr, d)\n"
+          "    tr = float(((np.polyval(coef, x_tr) - y_tr) ** 2).mean())\n"
+          "    te = float(((np.polyval(coef, x_te) - y_te) ** 2).mean())\n"
+          "    print(f\"{d:>7} {tr:11.4f} {te:10.4f}\")\n"
+          "print(\"\\nTraining error marches to zero. It cannot tell you when to stop.\")"),
+
+ ("md", "## Cross-validation\n\n"
+        "Choosing the degree using only the training data, with no test set involved.\n"),
+ ("code", "from sklearn.model_selection import KFold\n\n"
+          "kf = KFold(5, shuffle=True, random_state=0)\n"
+          "print(f\"{'degree':>7} {'cv mse':>9} {'spread':>9}\")\n"
+          "scores = {}\n"
+          "for d in [1, 2, 3, 5, 7, 9]:\n"
+          "    fold = []\n"
+          "    for tr_i, va_i in kf.split(x_tr):\n"
+          "        coef = np.polyfit(x_tr[tr_i], y_tr[tr_i], d)\n"
+          "        fold.append(float(((np.polyval(coef, x_tr[va_i]) - y_tr[va_i]) ** 2).mean()))\n"
+          "    scores[d] = float(np.mean(fold))\n"
+          "    print(f\"{d:>7} {np.mean(fold):9.4f} {np.std(fold):9.4f}\")\n"
+          "best = min(scores, key=scores.get)\n"
+          "print(f\"\\ncross-validation picks degree {best}\")"),
+
+ ("md", "## Nested cross-validation\n\n"
+        "Reporting the best cross-validation score as if it were a test score. "
+        "It is the smallest of several noisy numbers, so it is biased low.\n"),
+ ("code", "gaps = []\n"
+          "for rep in range(40):\n"
+          "    xt, yt = sample(60, np.random.default_rng(2000 + rep))\n"
+          "    xh, yh = sample(400, np.random.default_rng(5000 + rep))\n"
+          "    cv = {}\n"
+          "    for d in [1, 2, 3, 5, 7, 9]:\n"
+          "        fold = []\n"
+          "        for tr_i, va_i in KFold(5, shuffle=True, random_state=0).split(xt):\n"
+          "            c = np.polyfit(xt[tr_i], yt[tr_i], d)\n"
+          "            fold.append(float(((np.polyval(c, xt[va_i]) - yt[va_i]) ** 2).mean()))\n"
+          "        cv[d] = float(np.mean(fold))\n"
+          "    chosen = min(cv, key=cv.get)\n"
+          "    c = np.polyfit(xt, yt, chosen)\n"
+          "    honest = float(((np.polyval(c, xh) - yh) ** 2).mean())\n"
+          "    gaps.append((cv[chosen], honest))\n\n"
+          "gaps = np.array(gaps)\n"
+          "print(\"best cv score, averaged over 40 datasets :\", gaps[:, 0].mean().round(4))\n"
+          "print(\"held-out score of the same choice        :\", gaps[:, 1].mean().round(4))\n"
+          "print(\"\\nThe selected score is the minimum over six options, so it is\")\n"
+          "print(\"optimistic. The held-out number is the one to report.\")"),
+]
+
+MA2_CELLS = [
+ ("md", "# Eigenvalues and Spectral Theory - the module, run\n\n"
+        "The worked example computed by hand, then the claims about symmetric matrices "
+        "checked on random ones.\n"),
+ ("code", "import numpy as np\n\n"
+          "S = np.array([[4.0, 1.0], [1.0, 4.0]])\n"
+          "tr, det = np.trace(S), np.linalg.det(S)\n"
+          "print(\"S =\\n\", S)\n"
+          "print(\"\\ntrace =\", tr, \"  determinant =\", round(float(det), 10))\n\n"
+          "# characteristic equation: lambda^2 - tr lambda + det = 0\n"
+          "disc = np.sqrt(tr ** 2 / 4 - det)\n"
+          "lams = np.array([tr / 2 + disc, tr / 2 - disc])\n"
+          "print(\"by the quadratic formula:\", lams)\n"
+          "print(\"numpy agrees           :\", np.sort(np.linalg.eigvalsh(S))[::-1])"),
+
+ ("md", "## Two free checks\n\nThe eigenvalues must sum to the trace and multiply to the determinant.\n"),
+ ("code", "print(\"sum     :\", lams.sum(), \" trace       :\", tr)\n"
+          "print(\"product :\", round(float(lams.prod()), 10), \" determinant :\", round(float(det), 10))\n\n"
+          "w, Q = np.linalg.eigh(S)\n"
+          "print(\"\\neigenvectors (columns):\\n\", Q.round(4))\n"
+          "for i in range(2):\n"
+          "    print(f\"  S v{i} = {(S @ Q[:, i]).round(4)}   lambda v{i} = {(w[i] * Q[:, i]).round(4)}\")"),
+
+ ("md", "## The Spectral Theorem\n\n"
+        "Real eigenvalues, perpendicular eigenvectors, and $A = Q\\Lambda Q^\\top$ - "
+        "for symmetric matrices only.\n"),
+ ("code", "rng = np.random.default_rng(0)\n"
+          "M = rng.normal(size=(4, 4))\n"
+          "Sym = M + M.T                                    # symmetric by construction\n\n"
+          "w, Q = np.linalg.eigh(Sym)\n"
+          "print(\"eigenvalues real?        \", np.isrealobj(w))\n"
+          "print(\"Q^T Q = I?               \", np.allclose(Q.T @ Q, np.eye(4)))\n"
+          "print(\"Q Lambda Q^T rebuilds S? \", np.allclose(Q @ np.diag(w) @ Q.T, Sym))\n"
+          "print(\"pairwise dot products    :\",\n"
+          "      [round(float(Q[:, i] @ Q[:, j]), 12) for i in range(4) for j in range(i + 1, 4)])\n\n"
+          "w2 = np.linalg.eigvals(M)                        # NOT symmetric\n"
+          "print(\"\\na non-symmetric matrix's eigenvalues:\", np.round(w2, 3))\n"
+          "print(\"any imaginary parts?\", bool(np.abs(w2.imag).max() > 1e-12))"),
+
+ ("md", "## Diagonalization\n\nPowers become powers of the eigenvalues.\n"),
+ ("code", "A = np.array([[0.5, 0.0], [0.0, 2.0]])\n"
+          "w, V = np.linalg.eig(A)\n"
+          "k = 10\n"
+          "print(\"A^10 directly      :\\n\", np.linalg.matrix_power(A, k))\n"
+          "print(\"\\nV Lambda^10 V^-1  :\\n\", (V @ np.diag(w ** k) @ np.linalg.inv(V)).round(6))\n"
+          "print(\"\\neigenvalues^10:\", (w ** k).round(6))\n"
+          "print(\"0.5^10 decays to nothing while 2^10 grows - which direction wins\")\n"
+          "print(\"a repeated process is decided entirely by the largest eigenvalue.\")"),
+
+ ("md", "## Positive definiteness\n\nThe eigenvalue signs decide bowl, saddle or dome.\n"),
+ ("code", "cases = {\n"
+          "    \"bowl    \": np.array([[2.0, 0.0], [0.0, 3.0]]),\n"
+          "    \"saddle  \": np.array([[2.0, 0.0], [0.0, -3.0]]),\n"
+          "    \"dome    \": np.array([[-2.0, 0.0], [0.0, -3.0]]),\n"
+          "    \"flat val\": np.array([[2.0, 0.0], [0.0, 0.0]]),\n"
+          "}\n"
+          "rng = np.random.default_rng(1)\n"
+          "probe = rng.normal(size=(2000, 2))\n"
+          "for name, M in cases.items():\n"
+          "    w = np.linalg.eigvalsh(M)\n"
+          "    q = np.einsum('ij,jk,ik->i', probe, M, probe)\n"
+          "    print(f\"{name}  eigenvalues {w.round(2)}   x^T M x range \"\n"
+          "          f\"[{q.min():+.2f}, {q.max():+.2f}]\")\n\n"
+          "S = np.array([[4.0, 1.0], [1.0, 4.0]])\n"
+          "unit = probe / np.linalg.norm(probe, axis=1, keepdims=True)\n"
+          "vals = np.einsum('ij,jk,ik->i', unit, S, unit)\n"
+          "print(f\"\\nfor S, x^T S x on the unit circle spans \"\n"
+          "      f\"[{vals.min():.3f}, {vals.max():.3f}]\")\n"
+          "print(\"which is exactly [lambda_min, lambda_max] =\",\n"
+          "      np.linalg.eigvalsh(S).round(3))"),
+]
+
+
+ML6_CELLS = [
+ ("md", "# SVMs and Kernels - the module, run\n\n"
+        "The margin, the support vectors that hold it, what C trades away, and the "
+        "kernel trick computed both ways.\n"),
+ ("code", "import numpy as np\n"
+          "from sklearn.svm import SVC\n\n"
+          "X = np.array([[1.0, 1.0], [2.0, 2.0], [3.0, 1.5],      # class -1\n"
+          "              [5.0, 4.0], [6.0, 5.0], [6.5, 3.5]])     # class +1\n"
+          "y = np.array([-1, -1, -1, 1, 1, 1])\n\n"
+          "svm = SVC(kernel='linear', C=1e6).fit(X, y)            # hard margin\n"
+          "w, b = svm.coef_[0], float(svm.intercept_[0])\n"
+          "print(\"w =\", w.round(4), \"  b =\", round(b, 4))\n"
+          "print(\"margin width = 2/||w|| =\", round(2 / np.linalg.norm(w), 4))\n\n"
+          "print(\"\\nsupport vectors:\\n\", svm.support_vectors_)\n"
+          "print(\"indices:\", svm.support_, \"of\", len(X), \"points\")"),
+
+ ("md", "## Only the support vectors matter\n\n"
+        "Move a point that is not a support vector and the boundary does not care. "
+        "Move one that is, and it shifts.\n"),
+ ("code", "def fit_w(Xa):\n"
+          "    m = SVC(kernel='linear', C=1e6).fit(Xa, y)\n"
+          "    return m.coef_[0], float(m.intercept_[0])\n\n"
+          "inner = [i for i in range(len(X)) if i not in svm.support_][0]\n"
+          "Xmove = X.copy(); Xmove[inner] += np.array([-1.0, -1.0])\n"
+          "w2, b2 = fit_w(Xmove)\n"
+          "print(f\"moved point {inner} (not a support vector):\")\n"
+          "print(\"   w before\", w.round(4), \" after\", w2.round(4), \" same:\",\n"
+          "      np.allclose(w, w2, atol=1e-3))\n\n"
+          "sv = svm.support_[0]\n"
+          "Xmove2 = X.copy(); Xmove2[sv] += np.array([0.0, 1.5])\n"
+          "w3, b3 = fit_w(Xmove2)\n"
+          "print(f\"\\nmoved point {sv} (a support vector):\")\n"
+          "print(\"   w before\", w.round(4), \" after\", w3.round(4), \" same:\",\n"
+          "      np.allclose(w, w3, atol=1e-3))"),
+
+ ("md", "## Hinge loss and the soft margin\n\n"
+        "C sets the exchange rate between a wide margin and a violated one.\n"),
+ ("code", "rng = np.random.default_rng(0)\n"
+          "A = rng.normal([-1.0, 0.0], 1.1, (60, 2))\n"
+          "B = rng.normal([1.0, 0.0], 1.1, (60, 2))\n"
+          "Xo = np.vstack([A, B]); yo = np.r_[-np.ones(60), np.ones(60)]\n\n"
+          "print(f\"{'C':>8} {'margin':>9} {'#support':>10} {'train acc':>11}\")\n"
+          "for C in [0.01, 0.1, 1.0, 10.0, 100.0]:\n"
+          "    m = SVC(kernel='linear', C=C).fit(Xo, yo)\n"
+          "    print(f\"{C:>8} {2 / np.linalg.norm(m.coef_[0]):9.3f}\"\n"
+          "          f\" {len(m.support_):10} {m.score(Xo, yo):11.3f}\")\n"
+          "print(\"\\nSmall C buys a wide margin by tolerating violations; large C\")\n"
+          "print(\"narrows the margin to classify more training points correctly.\")"),
+
+ ("md", "## The kernel trick\n\n"
+        "The RBF kernel is a dot product in a space we never build. Here is the same "
+        "number computed from the formula and from an explicit feature map.\n"),
+ ("code", "from math import factorial\n\n"
+          "x1 = np.array([0.4, -0.2])\n"
+          "x2 = np.array([0.1, 0.5])\n"
+          "gamma = 1.0\n\n"
+          "k_direct = np.exp(-gamma * np.sum((x1 - x2) ** 2))\n"
+          "print(\"RBF kernel from the formula:\", round(float(k_direct), 10))\n\n"
+          "# the same value by expanding exp(2 gamma x1.x2) as a series\n"
+          "dot = float(x1 @ x2)\n"
+          "series = sum((2 * gamma * dot) ** m / factorial(m) for m in range(25))\n"
+          "k_series = np.exp(-gamma * x1 @ x1) * np.exp(-gamma * x2 @ x2) * series\n"
+          "print(\"same, via the Taylor series :\", round(float(k_series), 10))\n"
+          "print(\"\\nEvery power of x1.x2 appears, which is why the implied feature\")\n"
+          "print(\"space is infinite-dimensional - and why we never construct it.\")"),
+
+ ("md", "## Overfitting with RBF SVMs\n\nLarge gamma plus large C is the classic failure.\n"),
+ ("code", "from sklearn.model_selection import cross_val_score\n\n"
+          "print(f\"{'gamma':>8} {'C':>7} {'train':>8} {'cv':>8}\")\n"
+          "for gamma in [0.1, 1.0, 50.0]:\n"
+          "    for C in [1.0, 1000.0]:\n"
+          "        m = SVC(kernel='rbf', gamma=gamma, C=C).fit(Xo, yo)\n"
+          "        cv = cross_val_score(SVC(kernel='rbf', gamma=gamma, C=C), Xo, yo, cv=5).mean()\n"
+          "        print(f\"{gamma:>8} {C:>7} {m.score(Xo, yo):8.3f} {cv:8.3f}\")\n"
+          "print(\"\\nThe bottom-right row fits the training set perfectly and\")\n"
+          "print(\"generalises worst - each point ends up in its own little island.\")"),
+]
+
+ML7_CELLS = [
+ ("md", "# Trees and Ensembles - the module, run\n\n"
+        "Impurity and information gain computed by hand, depth driving the overfit, and "
+        "the variance that averaging removes.\n"),
+ ("code", "import numpy as np\n\n"
+          "def gini(y):\n"
+          "    if len(y) == 0: return 0.0\n"
+          "    p = np.bincount(y, minlength=2) / len(y)\n"
+          "    return float(1 - (p ** 2).sum())\n\n"
+          "def entropy(y):\n"
+          "    if len(y) == 0: return 0.0\n"
+          "    p = np.bincount(y, minlength=2) / len(y)\n"
+          "    p = p[p > 0]\n"
+          "    return float(-(p * np.log2(p)).sum())\n\n"
+          "node = np.array([0]*8 + [1]*2)      # 8 of one class, 2 of the other\n"
+          "print(\"node of 8 and 2:\")\n"
+          "print(\"   gini    =\", round(gini(node), 4), \" (1 - 0.8^2 - 0.2^2)\")\n"
+          "print(\"   entropy =\", round(entropy(node), 4), \"bits\")\n"
+          "print(\"\\npure node   : gini\", gini(np.zeros(10, int)),\n"
+          "      \" entropy\", entropy(np.zeros(10, int)))\n"
+          "print(\"50/50 node  : gini\", gini(np.array([0]*5 + [1]*5)),\n"
+          "      \" entropy\", entropy(np.array([0]*5 + [1]*5)))"),
+
+ ("md", "## Information gain\n\nA split is worth making only if the children are purer.\n"),
+ ("code", "parent = np.array([0]*10 + [1]*10)\n"
+          "splits = {\n"
+          "    \"perfect     \": (np.array([0]*10), np.array([1]*10)),\n"
+          "    \"helpful     \": (np.array([0]*8 + [1]*2), np.array([0]*2 + [1]*8)),\n"
+          "    \"useless     \": (np.array([0]*5 + [1]*5), np.array([0]*5 + [1]*5)),\n"
+          "}\n"
+          "print(f\"parent gini {gini(parent):.4f}\\n\")\n"
+          "for name, (l, r) in splits.items():\n"
+          "    wl, wr = len(l) / len(parent), len(r) / len(parent)\n"
+          "    child = wl * gini(l) + wr * gini(r)\n"
+          "    print(f\"{name} weighted child gini {child:.4f}   gain {gini(parent)-child:+.4f}\")"),
+
+ ("md", "## Overfitting and depth\n\nAn unlimited tree memorises; depth is the main dial.\n"),
+ ("code", "from sklearn.tree import DecisionTreeClassifier\n"
+          "from sklearn.model_selection import train_test_split\n"
+          "from sklearn.datasets import make_moons\n\n"
+          "Xm, ym = make_moons(n_samples=400, noise=0.35, random_state=0)\n"
+          "Xtr, Xte, ytr, yte = train_test_split(Xm, ym, test_size=0.3, random_state=0)\n\n"
+          "print(f\"{'depth':>7} {'leaves':>8} {'train':>8} {'test':>8}\")\n"
+          "for d in [1, 2, 3, 5, 10, None]:\n"
+          "    t = DecisionTreeClassifier(max_depth=d, random_state=0).fit(Xtr, ytr)\n"
+          "    print(f\"{str(d):>7} {t.get_n_leaves():8} {t.score(Xtr, ytr):8.3f}\"\n"
+          "          f\" {t.score(Xte, yte):8.3f}\")"),
+
+ ("md", "## Bagging and random forests\n\n"
+        "Averaging removes variance only to the extent the trees disagree.\n"),
+ ("code", "from sklearn.ensemble import RandomForestClassifier, BaggingClassifier\n\n"
+          "deep = DecisionTreeClassifier(random_state=0)\n"
+          "print(f\"{'model':>26} {'test acc':>10}\")\n"
+          "print(f\"{'one unpruned tree':>26} {deep.fit(Xtr, ytr).score(Xte, yte):10.3f}\")\n"
+          "for n in [5, 25, 200]:\n"
+          "    bag = BaggingClassifier(deep, n_estimators=n, random_state=0).fit(Xtr, ytr)\n"
+          "    print(f\"{'bagging, ' + str(n) + ' trees':>26} {bag.score(Xte, yte):10.3f}\")\n"
+          "rf = RandomForestClassifier(n_estimators=200, random_state=0).fit(Xtr, ytr)\n"
+          "print(f\"{'random forest, 200':>26} {rf.score(Xte, yte):10.3f}\")"),
+ ("code", "# why it works: measure how much a single tree moves between resamples\n"
+          "rng = np.random.default_rng(0)\n"
+          "preds = []\n"
+          "for i in range(50):\n"
+          "    idx = rng.integers(0, len(Xtr), len(Xtr))          # a bootstrap sample\n"
+          "    t = DecisionTreeClassifier(random_state=0).fit(Xtr[idx], ytr[idx])\n"
+          "    preds.append(t.predict(Xte))\n"
+          "preds = np.array(preds)\n"
+          "print(\"a single tree's predictions across 50 resamples:\")\n"
+          "print(\"   mean disagreement with the majority:\",\n"
+          "      round(float((preds != (preds.mean(0) > 0.5)).mean()), 4))\n"
+          "print(\"   accuracy of one tree (averaged) :\",\n"
+          "      round(float(np.mean([(p == yte).mean() for p in preds])), 4))\n"
+          "print(\"   accuracy of the majority vote   :\",\n"
+          "      round(float(((preds.mean(0) > 0.5) == yte).mean()), 4))"),
+
+ ("md", "## Boosting\n\nEach tree is fitted to what the ensemble still gets wrong.\n"),
+ ("code", "from sklearn.ensemble import GradientBoostingClassifier\n\n"
+          "print(f\"{'trees':>7} {'lr':>6} {'train':>8} {'test':>8}\")\n"
+          "for n, lr in [(10, 0.1), (100, 0.1), (500, 0.1), (500, 1.0)]:\n"
+          "    g = GradientBoostingClassifier(n_estimators=n, learning_rate=lr,\n"
+          "                                   random_state=0).fit(Xtr, ytr)\n"
+          "    print(f\"{n:>7} {lr:>6} {g.score(Xtr, ytr):8.3f} {g.score(Xte, yte):8.3f}\")\n"
+          "print(\"\\nUnlike bagging, adding boosting rounds eventually overfits -\")\n"
+          "print(\"and a large learning rate gets there much faster.\")"),
+]
+
+
+ML8_CELLS = [
+ ("md", "# Clustering - the module, run\n\n"
+        "The six points from the overview, then what k-means assumes and how it fails "
+        "when the data does not match.\n"),
+ ("code", "import numpy as np\n"
+          "from sklearn.cluster import KMeans\n\n"
+          "pts = np.array([1., 2., 3., 10., 11., 12.]).reshape(-1, 1)\n"
+          "km = KMeans(n_clusters=2, n_init=10, random_state=0).fit(pts)\n"
+          "print(\"points :\", pts.ravel())\n"
+          "print(\"labels :\", km.labels_)\n"
+          "print(\"centres:\", km.cluster_centers_.ravel())\n"
+          "print(\"inertia:\", round(float(km.inertia_), 4),\n"
+          "      \"= sum of squared distances to each point's own centre\")"),
+
+ ("md", "## Lloyd's algorithm\n\nAssign, move, repeat - written out, and it converges in a few passes.\n"),
+ ("code", "def lloyd(X, k, iters=10, seed=0):\n"
+          "    rng = np.random.default_rng(seed)\n"
+          "    C = X[rng.choice(len(X), k, replace=False)].astype(float)\n"
+          "    for step in range(iters):\n"
+          "        d = ((X[:, None, :] - C[None]) ** 2).sum(-1)\n"
+          "        lab = d.argmin(1)\n"
+          "        newC = np.array([X[lab == j].mean(0) if (lab == j).any() else C[j]\n"
+          "                         for j in range(k)])\n"
+          "        inertia = float(d[np.arange(len(X)), lab].sum())\n"
+          "        print(f\"  pass {step}: inertia {inertia:9.3f}  centres {newC.ravel().round(3)}\")\n"
+          "        if np.allclose(newC, C):\n"
+          "            print(\"  converged - the assignment stopped changing\")\n"
+          "            break\n"
+          "        C = newC\n"
+          "    return C, lab\n\n"
+          "lloyd(pts, 2)"),
+
+ ("md", "## What the objective assumes\n\n"
+        "k-means minimises distance to a centre, so it wants round, similar-sized, "
+        "similarly spread blobs. Give it anything else and it splits the wrong way.\n"),
+ ("code", "rng = np.random.default_rng(0)\n"
+          "cases = {}\n"
+          "cases['round, equal   '] = (np.vstack([rng.normal([-3, 0], 1, (100, 2)),\n"
+          "                                       rng.normal([3, 0], 1, (100, 2))]),\n"
+          "                            np.r_[np.zeros(100), np.ones(100)])\n"
+          "el = rng.normal(0, 1, (100, 2)) * [6, 0.4]\n"
+          "cases['elongated      '] = (np.vstack([el + [-2, 0], el + [2, 0]]),\n"
+          "                            np.r_[np.zeros(100), np.ones(100)])\n"
+          "cases['unequal sizes  '] = (np.vstack([rng.normal([-1, 0], 1.4, (190, 2)),\n"
+          "                                       rng.normal([2.4, 0], 0.5, (10, 2))]),\n"
+          "                            np.r_[np.zeros(190), np.ones(10)])\n"
+          "cases['unequal spread '] = (np.vstack([rng.normal([-3, 0], 0.3, (100, 2)),\n"
+          "                                       rng.normal([3, 0], 3.0, (100, 2))]),\n"
+          "                            np.r_[np.zeros(100), np.ones(100)])\n\n"
+          "from sklearn.metrics import adjusted_rand_score\n"
+          "for name, (Xc, truth) in cases.items():\n"
+          "    lab = KMeans(2, n_init=10, random_state=0).fit_predict(Xc)\n"
+          "    print(f\"{name} recovers the true grouping: \"\n"
+          "          f\"{adjusted_rand_score(truth, lab):.3f}  (1.0 is perfect)\")"),
+
+ ("md", "## Choosing K\n\n"
+        "Inertia always falls as k grows, so it cannot pick k on its own.\n"),
+ ("code", "from sklearn.metrics import silhouette_score\n\n"
+          "X4 = np.vstack([rng.normal(c, 0.6, (60, 2))\n"
+          "                for c in [[0, 0], [5, 0], [0, 5], [5, 5]]])\n"
+          "print(f\"{'k':>3} {'inertia':>10} {'silhouette':>12}\")\n"
+          "for k in range(2, 9):\n"
+          "    m = KMeans(k, n_init=10, random_state=0).fit(X4)\n"
+          "    print(f\"{k:>3} {m.inertia_:10.1f} {silhouette_score(X4, m.labels_):12.4f}\")\n"
+          "print(\"\\nInertia keeps falling - at k = n it reaches zero. The silhouette\")\n"
+          "print(\"peaks at the number of blobs actually there.\")"),
+
+ ("md", "## Density-based clustering\n\n"
+        "DBSCAN defines a cluster by density, so it finds shapes k-means cannot, and "
+        "labels outliers instead of forcing them into a group.\n"),
+ ("code", "from sklearn.cluster import DBSCAN\n"
+          "from sklearn.datasets import make_moons\n\n"
+          "Xmo, ymo = make_moons(n_samples=300, noise=0.06, random_state=0)\n"
+          "k_lab = KMeans(2, n_init=10, random_state=0).fit_predict(Xmo)\n"
+          "d_lab = DBSCAN(eps=0.2, min_samples=5).fit_predict(Xmo)\n"
+          "print(\"two interleaving crescents:\")\n"
+          "print(\"   k-means agreement with truth:\",\n"
+          "      round(float(adjusted_rand_score(ymo, k_lab)), 3))\n"
+          "print(\"   DBSCAN  agreement with truth:\",\n"
+          "      round(float(adjusted_rand_score(ymo, d_lab)), 3))\n"
+          "print(\"   points DBSCAN called noise  :\", int((d_lab == -1).sum()))"),
+]
+
+PS3_CELLS = [
+ ("md", "# Statistical Inference - the module, run\n\n"
+        "A confidence interval is a claim about a procedure, not about one number. "
+        "Here the claim is checked by repeating the procedure ten thousand times.\n"),
+ ("code", "import numpy as np\n\n"
+          "rng = np.random.default_rng(0)\n"
+          "TRUE_MEAN, SD, N = 5.0, 2.0, 30\n\n"
+          "sample = rng.normal(TRUE_MEAN, SD, N)\n"
+          "mean = sample.mean()\n"
+          "se = sample.std(ddof=1) / np.sqrt(N)\n"
+          "lo, hi = mean - 1.96 * se, mean + 1.96 * se\n"
+          "print(f\"one sample of {N}: mean {mean:.3f}, standard error {se:.3f}\")\n"
+          "print(f\"95% interval: [{lo:.3f}, {hi:.3f}]   contains 5.0: {lo <= 5.0 <= hi}\")"),
+
+ ("code", "# the actual claim: 95% of such intervals cover the truth\n"
+          "covered = 0\n"
+          "for i in range(10_000):\n"
+          "    s = np.random.default_rng(1000 + i).normal(TRUE_MEAN, SD, N)\n"
+          "    m, e = s.mean(), s.std(ddof=1) / np.sqrt(N)\n"
+          "    covered += (m - 1.96 * e) <= TRUE_MEAN <= (m + 1.96 * e)\n"
+          "print(\"coverage using 1.96 (the normal value):\", covered / 10_000)\n\n"
+          "# at n=30 the standard error is itself estimated, so the normal value\n"
+          "# is slightly too small. the t distribution accounts for that.\n"
+          "from scipy import stats\n"
+          "crit = stats.t.ppf(0.975, df=N - 1)\n"
+          "covered_t = 0\n"
+          "for i in range(10_000):\n"
+          "    s = np.random.default_rng(1000 + i).normal(TRUE_MEAN, SD, N)\n"
+          "    m, e = s.mean(), s.std(ddof=1) / np.sqrt(N)\n"
+          "    covered_t += (m - crit * e) <= TRUE_MEAN <= (m + crit * e)\n"
+          "print(f\"coverage using t ({crit:.3f} at {N-1} df):\", covered_t / 10_000)\n\n"
+          "print(\"\\nAny one interval either contains 5.0 or does not. The 95% is a\")\n"
+          "print(\"property of the recipe, not of the interval you happen to have.\")"),
+
+ ("md", "## The sample mean and Bessel's correction\n\n"
+        "Dividing by n underestimates the variance; dividing by n-1 does not.\n"),
+ ("code", "biased, unbiased = [], []\n"
+          "for i in range(20_000):\n"
+          "    s = np.random.default_rng(i).normal(0, 2.0, 8)\n"
+          "    biased.append(s.var(ddof=0))\n"
+          "    unbiased.append(s.var(ddof=1))\n"
+          "print(\"true variance        :\", 4.0)\n"
+          "print(\"average of /n   (ddof=0):\", round(float(np.mean(biased)), 4))\n"
+          "print(\"average of /n-1 (ddof=1):\", round(float(np.mean(unbiased)), 4))\n"
+          "print(f\"\\nthe first is low by a factor of about {7/8:.3f} = (n-1)/n\")"),
+
+ ("md", "## Hypothesis testing\n\n"
+        "A p-value is uniform when the null is true, which is why a 0.05 cut-off makes "
+        "a false alarm 5% of the time.\n"),
+ ("code", "from scipy import stats\n\n"
+          "p_null = np.array([stats.ttest_ind(np.random.default_rng(i).normal(0, 1, 30),\n"
+          "                                   np.random.default_rng(10_000 + i).normal(0, 1, 30)).pvalue\n"
+          "                   for i in range(5000)])\n"
+          "print(\"two samples from the SAME distribution, 5,000 times:\")\n"
+          "for a in [0.01, 0.05, 0.10]:\n"
+          "    print(f\"   p < {a}: {(p_null < a).mean():.4f} of the time\")\n"
+          "print(\"\\nThe rate matches the threshold, because under the null the\")\n"
+          "print(\"p-value is uniform on [0,1].\")"),
+
+ ("md", "## Multiple comparisons\n\nTest twenty things and a 5% false-alarm rate becomes 64%.\n"),
+ ("code", "hits = 0\n"
+          "for trial in range(2000):\n"
+          "    r = np.random.default_rng(trial)\n"
+          "    ps = [stats.ttest_ind(r.normal(0, 1, 30), r.normal(0, 1, 30)).pvalue\n"
+          "          for _ in range(20)]\n"
+          "    hits += any(p < 0.05 for p in ps)\n"
+          "print(\"20 tests, nothing real in any of them.\")\n"
+          "print(\"at least one 'significant' result:\", hits / 2000)\n"
+          "print(\"predicted 1 - 0.95^20            :\", round(1 - 0.95 ** 20, 4))"),
+
+ ("md", "## The bootstrap\n\n"
+        "Resample the data you have, to see how much the statistic would have moved.\n"),
+ ("code", "data = rng.normal(5.0, 2.0, 40)\n"
+          "boot = np.array([np.median(rng.choice(data, len(data), replace=True))\n"
+          "                 for _ in range(10_000)])\n"
+          "print(\"sample median      :\", round(float(np.median(data)), 4))\n"
+          "print(\"bootstrap std error:\", round(float(boot.std()), 4))\n"
+          "print(\"95% percentile interval:\", np.percentile(boot, [2.5, 97.5]).round(4))\n"
+          "print(\"\\nNo formula for the median's standard error was needed - the\")\n"
+          "print(\"resampling produced one.\")"),
+]
+
+
 MODULES = {
+ "1.20": {"module_id": "clustering", "slug": "ml8-clustering-tour",
+          "title": "Clustering Tour",
+          "description": "Lloyd's algorithm written out, what k-means assumes, and where DBSCAN wins.",
+          "cells": ML8_CELLS},
+ "1.12": {"module_id": "statistics-hypothesis-testing", "slug": "ps3-inference-tour",
+          "title": "Statistical Inference Tour",
+          "description": "Confidence interval coverage, Bessel, p-value uniformity and the bootstrap, all simulated.",
+          "cells": PS3_CELLS},
+
+ "1.18": {"module_id": "kernel-methods-svms", "slug": "ml6-svm-tour",
+          "title": "SVMs and Kernels Tour",
+          "description": "The margin, its support vectors, C, and the kernel computed two ways.",
+          "cells": ML6_CELLS},
+ "1.19": {"module_id": "tree-based-models-ensembles", "slug": "ml7-trees-tour",
+          "title": "Trees and Ensembles Tour",
+          "description": "Impurity by hand, depth driving the overfit, and the variance averaging removes.",
+          "cells": ML7_CELLS},
+
+ "1.17": {"module_id": "bias-variance-model-selection", "slug": "ml5-bias-variance-tour",
+          "title": "Bias, Variance, and Model Selection Tour",
+          "description": "The decomposition measured, not just stated.",
+          "cells": ML5_CELLS},
+ "1.8": {"module_id": "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
+         "slug": "ma2-eigenvalues-tour", "title": "Eigenvalues Tour",
+         "description": "The worked example by hand, and the spectral theorem checked.",
+         "cells": MA2_CELLS},
+
+ "1.14": {"module_id": "linear-regression", "slug": "ml2-linear-regression-tour",
+          "title": "Linear Regression Tour",
+          "description": "The overview's four points fitted, with the geometry and ridge checked.",
+          "cells": ML2_CELLS},
+ "1.15": {"module_id": "logistic-regression", "slug": "ml3-logistic-regression-tour",
+          "title": "Logistic Regression Tour",
+          "description": "The sigmoid, the gradient, convexity, separability and the threshold.",
+          "cells": ML3_CELLS},
+
  "1.24": {"module_id": "optimization-adam-sgd", "slug": "dl5-optimization-tour",
           "title": "Optimization Tour",
           "description": "Every update rule in the module, driven over the narrow valley.",

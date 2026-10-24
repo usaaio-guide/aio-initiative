@@ -113,6 +113,134 @@
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
       },
       {
+            "id": "ml2-linear-regression-tour",
+            "moduleId": "linear-regression",
+            "title": "Linear Regression Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=ml2-linear-regression-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "The overview's four points fitted by the normal equations, the residual shown perpendicular to both columns, and ridge pulling two collinear coefficients back from -13.7 and +16.7 while holding their sum.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "ml3-logistic-regression-tour",
+            "moduleId": "logistic-regression",
+            "title": "Logistic Regression Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=ml3-logistic-regression-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "The sigmoid and the log-odds, a fit by gradient descent checked against scikit-learn, the Hessian shown positive definite, weights running away on separable data, and what moving the threshold does.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "ml5-bias-variance-tour",
+            "moduleId": "bias-variance-model-selection",
+            "title": "Bias, Variance, and Model Selection Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=ml5-bias-variance-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "The decomposition measured rather than stated: 300 refits per degree, bias squared falling as variance rises, their sum matching the measured error, and the optimism of a selected cross-validation score.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "ma2-eigenvalues-tour",
+            "moduleId": "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
+            "title": "Eigenvalues Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=ma2-eigenvalues-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "The module's worked example computed from the characteristic equation and checked against the trace and determinant, then the spectral theorem's three promises verified on a random symmetric matrix.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "ml6-svm-tour",
+            "moduleId": "kernel-methods-svms",
+            "title": "SVMs and Kernels Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=ml6-svm-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "The margin and the two points holding it, moving a support vector against moving an ordinary one, what C trades away, the RBF kernel computed from its formula and from the Taylor series, and the large-gamma-large-C overfit.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "ml7-trees-tour",
+            "moduleId": "tree-based-models-ensembles",
+            "title": "Trees and Ensembles Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=ml7-trees-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "Gini and entropy by hand, information gain for a perfect, a helpful and a useless split, depth driving an unpruned tree to memorise, and the disagreement between resampled trees that averaging removes.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "ml8-clustering-tour",
+            "moduleId": "clustering",
+            "title": "Clustering Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=ml8-clustering-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "The overview's six points, Lloyd's algorithm written out and converging in three passes, the four shapes k-means assumes, why inertia cannot choose k, and DBSCAN on two crescents.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "ps3-inference-tour",
+            "moduleId": "statistics-hypothesis-testing",
+            "title": "Statistical Inference Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=ps3-inference-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "Ten thousand confidence intervals counted for coverage, Bessel's correction measured, p-values shown uniform under the null, twenty tests producing a false alarm 63% of the time, and a bootstrap standard error for the median.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
             "id": "py1-function-tour",
             "moduleId": "programming-essentials",
             "title": "NumPy Function Tour",
