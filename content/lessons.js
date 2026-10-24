@@ -4620,7 +4620,7 @@
               "tex": "A^\\top(b - Ax) = 0 \\quad \\Longrightarrow \\quad A^\\top A\\, x = A^\\top b."
             },
             {
-              "p": "This is **least squares**, and it is the computation behind fitting a straight line to data ([Supervised Learning](/module/?id=supervised-learning-foundations)). In code it is one call:"
+              "p": "This is **least squares**, and it is the computation behind fitting a straight line to data ([Linear Regression](/module/?id=linear-regression)). In code it is one call:"
             },
             {
               "code": {
@@ -5697,24 +5697,6 @@
               "p": "**Inclusion–exclusion.** Decompose $A\\cup B$ into three disjoint pieces $A\\setminus B$, $A\\cap B$, $B\\setminus A$:"
             },
             {
-              "tex": "P(A\\cup B) = P(A\\setminus B) + P(A\\cap B) + P(B\\setminus A)."
-            },
-            {
-              "p": "Since $P(A) = P(A\\setminus B) + P(A\\cap B)$ and similarly for $B$, adding gives $P(A)+P(B) = P(A\\cup B) + P(A\\cap B)$, hence"
-            },
-            {
-              "tex": "P(A\\cup B) = P(A) + P(B) - P(A\\cap B)."
-            },
-            {
-              "p": "**Union bound.** Dropping the (non-negative) intersection terms in the general expansion,"
-            },
-            {
-              "tex": "P\\!\\left(\\bigcup_i A_i\\right) \\le \\sum_i P(A_i),"
-            },
-            {
-              "p": "with no independence assumed. This is the workhorse behind generalization bounds over finitely many hypotheses."
-            },
-            {
               "image": {
                 "alt": "Each batch of evidence concentrates the posterior",
                 "src": "assets/module-media/ps1-bayes-update.png"
@@ -5770,6 +5752,24 @@
                   }
                 ]
               }
+            },
+            {
+              "tex": "P(A\\cup B) = P(A\\setminus B) + P(A\\cap B) + P(B\\setminus A)."
+            },
+            {
+              "p": "Since $P(A) = P(A\\setminus B) + P(A\\cap B)$ and similarly for $B$, adding gives $P(A)+P(B) = P(A\\cup B) + P(A\\cap B)$, hence"
+            },
+            {
+              "tex": "P(A\\cup B) = P(A) + P(B) - P(A\\cap B)."
+            },
+            {
+              "p": "**Union bound.** Dropping the (non-negative) intersection terms in the general expansion,"
+            },
+            {
+              "tex": "P\\!\\left(\\bigcup_i A_i\\right) \\le \\sum_i P(A_i),"
+            },
+            {
+              "p": "with no independence assumed. This is the workhorse behind generalization bounds over finitely many hypotheses."
             }
           ]
         },
@@ -6296,18 +6296,6 @@
               "p": "Since $P(A) = P(A\\setminus B) + P(A\\cap B)$ and similarly for $B$, adding gives $P(A)+P(B) = P(A\\cup B) + P(A\\cap B)$, hence"
             },
             {
-              "tex": "P(A\\cup B) = P(A) + P(B) - P(A\\cap B)."
-            },
-            {
-              "p": "**Union bound.** Dropping the (non-negative) intersection terms in the general expansion,"
-            },
-            {
-              "tex": "P\\!\\left(\\bigcup_i A_i\\right) \\le \\sum_i P(A_i),"
-            },
-            {
-              "p": "with no independence assumed. This is the workhorse behind generalization bounds over finitely many hypotheses."
-            },
-            {
               "image": {
                 "alt": "The running mean settles, and the distribution of means turns Gaussian",
                 "src": "assets/module-media/ps2-lln-clt.png"
@@ -6364,6 +6352,18 @@
                   }
                 ]
               }
+            },
+            {
+              "tex": "P(A\\cup B) = P(A) + P(B) - P(A\\cap B)."
+            },
+            {
+              "p": "**Union bound.** Dropping the (non-negative) intersection terms in the general expansion,"
+            },
+            {
+              "tex": "P\\!\\left(\\bigcup_i A_i\\right) \\le \\sum_i P(A_i),"
+            },
+            {
+              "p": "with no independence assumed. This is the workhorse behind generalization bounds over finitely many hypotheses."
             },
             {
               "heading": "Conditional probability",
@@ -6811,12 +6811,6 @@
               "p": "because the cross term is $2(\\mathbb{E}\\hat\\theta - \\theta)\\,\\mathbb{E}[\\hat\\theta - \\mathbb{E}\\hat\\theta] = 0$."
             },
             {
-              "tex": "\\boxed{\\;\\operatorname{MSE}(\\hat\\theta) = \\operatorname{Var}(\\hat\\theta) + \\operatorname{Bias}(\\hat\\theta)^2\\;}"
-            },
-            {
-              "p": "**Unbiasedness is not the goal.** A biased estimator with small variance can beat an unbiased one with large variance. This is the same trade that justifies ridge regression, and the same algebra that reappears as the bias–variance decomposition of prediction error."
-            },
-            {
               "image": {
                 "alt": "Sampling distribution of the mean and the coverage of 95% intervals",
                 "src": "assets/module-media/ps2-sampling-ci.png"
@@ -6878,6 +6872,12 @@
                   }
                 ]
               }
+            },
+            {
+              "tex": "\\boxed{\\;\\operatorname{MSE}(\\hat\\theta) = \\operatorname{Var}(\\hat\\theta) + \\operatorname{Bias}(\\hat\\theta)^2\\;}"
+            },
+            {
+              "p": "**Unbiasedness is not the goal.** A biased estimator with small variance can beat an unbiased one with large variance. This is the same trade that justifies ridge regression, and the same algebra that reappears as the bias–variance decomposition of prediction error."
             },
             {
               "heading": "The sample mean",
@@ -7424,12 +7424,6 @@
               "p": "because the cross term is $2(\\mathbb{E}\\hat\\theta - \\theta)\\,\\mathbb{E}[\\hat\\theta - \\mathbb{E}\\hat\\theta] = 0$."
             },
             {
-              "tex": "\\boxed{\\;\\operatorname{MSE}(\\hat\\theta) = \\operatorname{Var}(\\hat\\theta) + \\operatorname{Bias}(\\hat\\theta)^2\\;}"
-            },
-            {
-              "p": "**Unbiasedness is not the goal.** A biased estimator with small variance can beat an unbiased one with large variance. This is the same trade that justifies ridge regression, and the same algebra that reappears as the bias–variance decomposition of prediction error."
-            },
-            {
               "image": {
                 "alt": "About 95% of the intervals contain the true mean",
                 "src": "assets/module-media/ps3-sampling-ci.png"
@@ -7491,6 +7485,12 @@
                   }
                 ]
               }
+            },
+            {
+              "tex": "\\boxed{\\;\\operatorname{MSE}(\\hat\\theta) = \\operatorname{Var}(\\hat\\theta) + \\operatorname{Bias}(\\hat\\theta)^2\\;}"
+            },
+            {
+              "p": "**Unbiasedness is not the goal.** A biased estimator with small variance can beat an unbiased one with large variance. This is the same trade that justifies ridge regression, and the same algebra that reappears as the bias–variance decomposition of prediction error."
             }
           ]
         },
@@ -8659,14 +8659,21 @@
         }
       ]
     },
-    "supervised-learning-foundations": {
+    "linear-regression": {
       "anchors": [
         "prerequisites",
         "intro",
-        "linear-regression",
-        "logistic-regression",
-        "k-nearest-neighbours",
-        "bias-variance-and-model-selection"
+        "the-framework",
+        "the-normal-equations",
+        "geometry",
+        "what-the-coefficients-mean-and-how-uncertain-they-are",
+        "ridge-and-why-the-penalty-helps",
+        "non-linearity-without-leaving-the-model",
+        "section-9",
+        "from-scratch",
+        "using-the-library",
+        "worked-example",
+        "practice"
       ],
       "sections": [
         {
@@ -8676,9 +8683,8 @@
             {
               "list": [
                 "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
-                "[Data Preprocessing](/module/?id=data-processing-features)",
-                "[Probability and Bayes](/module/?id=probability-foundations)",
-                "[Statistical Inference](/module/?id=statistics-hypothesis-testing)"
+                "[Calculus and Gradients](/module/?id=calculus-gradients)",
+                "[Data Preprocessing](/module/?id=data-processing-features)"
               ]
             }
           ]
@@ -8688,30 +8694,23 @@
           "title": "",
           "blocks": [
             {
-              "p": "You want to predict a student's exam score from the hours they practised."
+              "p": "You want to predict a student's exam score from the hours they practised, and you have four data points: 0 hours scored 1, 1 hour scored 2.9, 2 hours scored 5.2, 3 hours scored 6.8."
             },
             {
-              "p": "The simplest guess that uses the data at all is a straight line: score $= a \\times \\text{hours} + b$. Pick $a$ and $b$ to make the line pass as close to the observed points as possible, and you have linear regression — the whole idea, before any notation."
+              "p": "The scores go up by roughly 2 per hour, so guess `score = 2 x hours + 1`. Check it: that predicts 1, 3, 5, 7 against the observed 1, 2.9, 5.2, 6.8. The errors are 0, −0.1, +0.2, −0.2. Small, but not zero, and a slightly different line would make them smaller still."
             },
             {
-              "p": "Now change the question to pass or fail. A straight line still fits, but it predicts 1.4 for a hard-working student and −0.2 for an idle one, and neither is a possible answer to a yes-or-no question. Squash the line's output into the range 0 to 1 and read it as a probability, and you have logistic regression."
+              "p": "That is the whole problem. No straight line passes through all four points, so \"the best line\" needs a definition of best — and the usual one is the line whose errors, squared and added up, come to the smallest total."
             },
             {
-              "p": "Or refuse to fit anything at all. To predict a new student, find the five most similar students in the data and average their scores. That is k-nearest neighbours, and it has no parameters to fit whatsoever."
-            },
-            {
-              "p": "Three models, built from one example. The rest of this module is what each one actually optimises, how to compute it, and — the question that decides which to use — how to tell whether a model has learned the pattern or merely memorised the examples it was shown."
+              "p": "This module is that idea carried through: what the squared-error choice gives you, the formula it leads to, what the fitted numbers mean, and what to do when the line fits the training points far better than it fits new ones."
             }
           ]
         },
         {
-          "id": "linear-regression",
-          "title": "Linear Regression",
+          "id": "the-framework",
+          "title": "The framework",
           "blocks": [
-            {
-              "heading": "The framework",
-              "level": 3
-            },
             {
               "p": "Data $(x_i, y_i) \\sim \\mathcal{D}$ i.i.d. Choose a **hypothesis class** $\\mathcal{H}$ and a **loss** $\\ell$. The quantity you actually care about is the **risk**:"
             },
@@ -8726,56 +8725,6 @@
             },
             {
               "p": "and **empirical risk minimization** picks $\\hat f = \\arg\\min_{f\\in\\mathcal{H}} \\hat R_n(f)$."
-            },
-            {
-              "p": "The gap $R(\\hat f)-\\hat R_n(\\hat f)$ compares error on new data with error on the training sample. A richer hypothesis class can fit the sample more closely. Whether that improvement carries over to new data depends on the data, the model, and how training selects among possible fits."
-            },
-            {
-              "p": "**Regression vs classification.** $y \\in \\mathbb{R}$ versus $y \\in \\{1,\\dots,C\\}$. The distinction is in the loss, and via [Probability and Bayes](/module/?id=probability-foundations) each loss is a likelihood:"
-            },
-            {
-              "table": {
-                "head": [
-                  "Task",
-                  "Loss",
-                  "Noise model"
-                ],
-                "rows": [
-                  [
-                    "Regression",
-                    "$(y - \\hat y)^2$",
-                    "Gaussian"
-                  ],
-                  [
-                    "Regression, robust",
-                    "$|y-\\hat y|$",
-                    "Laplace"
-                  ],
-                  [
-                    "Binary",
-                    "$-[y\\log p + (1-y)\\log(1-p)]$",
-                    "Bernoulli"
-                  ],
-                  [
-                    "Multiclass",
-                    "$-\\sum_c y_c \\log p_c$",
-                    "Categorical"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "**What \"fitting\" is.** Three separate objects, often conflated:"
-            },
-            {
-              "list": [
-                "the **model** $f_\\theta$ — a parameterized family,",
-                "the **loss** — what counts as wrong,",
-                "the **optimizer** — how you search $\\theta$."
-              ]
-            },
-            {
-              "p": "You can keep any two and swap the third."
             },
             {
               "image": {
@@ -8836,9 +8785,61 @@
               }
             },
             {
-              "heading": "The normal equations",
-              "level": 3
+              "p": "The gap $R(\\hat f)-\\hat R_n(\\hat f)$ compares error on new data with error on the training sample. A richer hypothesis class can fit the sample more closely. Whether that improvement carries over to new data depends on the data, the model, and how training selects among possible fits."
             },
+            {
+              "p": "**Regression vs classification.** $y \\in \\mathbb{R}$ versus $y \\in \\{1,\\dots,C\\}$. The distinction is in the loss, and via [Probability and Bayes](/module/?id=probability-foundations) each loss is a likelihood:"
+            },
+            {
+              "table": {
+                "head": [
+                  "Task",
+                  "Loss",
+                  "Noise model"
+                ],
+                "rows": [
+                  [
+                    "Regression",
+                    "$(y - \\hat y)^2$",
+                    "Gaussian"
+                  ],
+                  [
+                    "Regression, robust",
+                    "$|y-\\hat y|$",
+                    "Laplace"
+                  ],
+                  [
+                    "Binary",
+                    "$-[y\\log p + (1-y)\\log(1-p)]$",
+                    "Bernoulli"
+                  ],
+                  [
+                    "Multiclass",
+                    "$-\\sum_c y_c \\log p_c$",
+                    "Categorical"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "**What \"fitting\" is.** Three separate objects, often conflated:"
+            },
+            {
+              "list": [
+                "the **model** $f_\\theta$ — a parameterized family,",
+                "the **loss** — what counts as wrong,",
+                "the **optimizer** — how you search $\\theta$."
+              ]
+            },
+            {
+              "p": "You can keep any two and swap the third."
+            }
+          ]
+        },
+        {
+          "id": "the-normal-equations",
+          "title": "The normal equations",
+          "blocks": [
             {
               "p": "Model $\\hat y = Xw$ with $X \\in \\mathbb{R}^{n\\times d}$ (a column of ones for the intercept). Minimize"
             },
@@ -8859,11 +8860,13 @@
             },
             {
               "p": "When rank-deficient (e.g. $d > n$, or exactly collinear features) the solution set is the affine subspace $\\hat w + \\mathcal{N}(X)$: predictions are unique, coefficients are not."
-            },
-            {
-              "heading": "Geometry",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "geometry",
+          "title": "Geometry",
+          "blocks": [
             {
               "p": "The fitted values are $\\hat y = Hy$ with the **hat matrix**"
             },
@@ -8887,11 +8890,13 @@
             },
             {
               "p": "The diagonal entry $H_{ii}$ is the **leverage** of point $i$: how strongly its own observation pulls its own fitted value. Since $\\operatorname{tr}H = \\operatorname{rank}(X) = d$, average leverage is $d/n$, and a point with $H_{ii}$ near 1 is one the fit is bending to accommodate."
-            },
-            {
-              "heading": "What the coefficients mean, and how uncertain they are",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "what-the-coefficients-mean-and-how-uncertain-they-are",
+          "title": "What the coefficients mean, and how uncertain they are",
+          "blocks": [
             {
               "p": "Under $y = Xw^\\ast + \\varepsilon$ with $\\varepsilon\\sim\\mathcal{N}(0,\\sigma^2 I)$, least squares is the MLE, and"
             },
@@ -8906,11 +8911,13 @@
             },
             {
               "p": "A coefficient $w_j$ reads as \"the change in $y$ per unit of $x_j$, holding all other features fixed\" — a statement about the model, not about the world. If $x_j$ never moves independently of $x_k$ in your data, the model has no evidence about that \"holding fixed\" and the coefficient is an extrapolation."
-            },
-            {
-              "heading": "Ridge, and why the penalty helps",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "ridge-and-why-the-penalty-helps",
+          "title": "Ridge, and why the penalty helps",
+          "blocks": [
             {
               "p": "Minimize $\\lVert y - Xw\\rVert^2 + \\lambda\\lVert w\\rVert^2$:"
             },
@@ -8928,28 +8935,34 @@
             },
             {
               "p": "Replacing $\\lVert w\\rVert^2$ with $\\lVert w\\rVert_1$ gives the **lasso**, whose solutions are sparse: the non-differentiable corner of the $\\ell_1$ ball at zero means the optimum frequently lands exactly on a coordinate axis. Both are taken up as general tools in [Regularization and BatchNorm](/module/?id=neural-network-regularization-dropout-batchnorm). Either way the features must be scaled first, since the penalty treats every coefficient alike."
-            },
-            {
-              "heading": "Non-linearity without leaving the model",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "non-linearity-without-leaving-the-model",
+          "title": "Non-linearity without leaving the model",
+          "blocks": [
             {
               "p": "\"Linear\" means linear in $w$, not in $x$. Replacing $x$ with a basis expansion $\\phi(x)$ — polynomial terms, splines, interactions, indicator functions — keeps the closed-form solution while fitting curves. The design matrix grows and so does the variance, which is exactly the dial the next module is about."
-            },
-            {
-              "heading": "$R^2$",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "section-9",
+          "title": "$R^2$",
+          "blocks": [
             {
               "tex": "R^2 = 1 - \\frac{\\text{RSS}}{\\text{TSS}} = 1 - \\frac{\\sum_i (y_i - \\hat y_i)^2}{\\sum_i (y_i - \\bar y)^2},"
             },
             {
               "p": "the fraction of variance explained relative to predicting the mean. It never decreases when you add features, so it cannot be used for model selection; on a *test* set it can go negative, meaning you did worse than the mean."
-            },
-            {
-              "heading": "From Scratch",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "from-scratch",
+          "title": "From Scratch",
+          "blocks": [
             {
               "code": {
                 "language": "python",
@@ -8986,11 +8999,13 @@
             },
             {
               "p": "Two implementation notes worth keeping. `lstsq` uses an SVD-based solver and is stable when `X.T @ X` would not be. And the QR trick for leverage avoids building an $n \\times n$ hat matrix you would immediately throw away."
-            },
-            {
-              "heading": "Using the Library",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "using-the-library",
+          "title": "Using the Library",
+          "blocks": [
             {
               "code": {
                 "language": "python",
@@ -9017,11 +9032,13 @@
             },
             {
               "p": "`statsmodels` is the better tool when you want the inferential output — standard errors, $t$-statistics, confidence intervals — since scikit-learn deliberately reports none of it."
-            },
-            {
-              "heading": "Worked Example",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "worked-example",
+          "title": "Worked Example",
+          "blocks": [
             {
               "p": "Fit $y = w_0 + w_1 x$ to $(1,2), (2,3), (3,5), (4,4)$."
             },
@@ -9063,73 +9080,13 @@
             },
             {
               "p": "**Step 7 — leverage.** With $n=4$ and $d=2$, average leverage is $0.5$. The endpoints $x=1$ and $x=4$ carry $H_{ii} = 0.7$ and the middle points $0.3$: the two extreme points determine most of the slope, which is another way of saying four points is not many."
-            },
-            {
-              "image": {
-                "alt": "Small k memorises the noise; large k flattens the boundary",
-                "src": "assets/module-media/ml2-knn.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(18)",
-                        "Xa = rng.normal([-1.0, 0.0], 0.95, (60, 2))",
-                        "Xb = rng.normal([1.4, 0.7], 0.95, (60, 2))",
-                        "X = np.vstack([Xa, Xb])",
-                        "y = np.hstack([np.zeros(60), np.ones(60)])",
-                        "",
-                        "g = np.linspace(-4, 4.5, 160)",
-                        "XX, YY = np.meshgrid(g, g)",
-                        "grid = np.stack([XX.ravel(), YY.ravel()], 1)",
-                        "",
-                        "f, axes = plt.subplots(1, 3, figsize=(7.8, 2.8))",
-                        "for ax, k in zip(axes, [1, 15, 61]):",
-                        "    d = ((grid[:, None, :] - X[None]) ** 2).sum(-1)",
-                        "    nn = np.argsort(d, axis=1)[:, :k]",
-                        "    pred = (y[nn].mean(1) > 0.5).reshape(XX.shape)",
-                        "    ax.contourf(XX, YY, pred, levels=[-0.5, 0.5, 1.5], colors=[\"#fee2e2\", \"#dbeafe\"])",
-                        "    ax.scatter(*Xa.T, s=10, color=\"#dc2626\")",
-                        "    ax.scatter(*Xb.T, s=10, color=\"#2563eb\")",
-                        "    ax.set_title(f\"k = {k}\", fontsize=11)",
-                        "    ax.set_xticks([]), ax.set_yticks([])",
-                        "f.suptitle(\"Small k memorises the noise; large k smooths the boundary flat\",",
-                        "           fontsize=12.5, fontweight=\"bold\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "heading": "Practice",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "practice",
+          "title": "Practice",
+          "blocks": [
             {
               "olist": [
                 "Prove the Gauss–Markov theorem: among linear unbiased estimators, OLS has minimum variance.",
@@ -9140,15 +9097,62 @@
               ]
             }
           ]
-        },
+        }
+      ]
+    },
+    "logistic-regression": {
+      "anchors": [
+        "prerequisites",
+        "intro",
+        "the-model",
+        "log-odds-are-linear",
+        "loss-and-gradient",
+        "hessian-and-convexity",
+        "no-closed-form-and-how-to-solve-it",
+        "separability",
+        "multiclass-softmax",
+        "thresholding",
+        "from-scratch",
+        "using-the-library",
+        "worked-example",
+        "practice"
+      ],
+      "sections": [
         {
-          "id": "logistic-regression",
-          "title": "Logistic Regression",
+          "id": "prerequisites",
+          "title": "Prerequisites",
           "blocks": [
             {
-              "heading": "The model",
-              "level": 3
+              "list": [
+                "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
+                "[Calculus and Gradients](/module/?id=calculus-gradients)",
+                "[Data Preprocessing](/module/?id=data-processing-features)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intro",
+          "title": "",
+          "blocks": [
+            {
+              "p": "Change the question from \"what score?\" to \"pass or fail?\"."
             },
+            {
+              "p": "A straight line still fits — code pass as 1 and fail as 0, and least squares will happily give you a line. But ask it about a student who practised 20 hours and it answers 1.4. Ask about one who practised none and it answers −0.2. Neither is a possible probability, and the model has no way to know that."
+            },
+            {
+              "p": "The fix is to bend the output. Take the weighted sum the line produces and push it through a function that squashes everything into the range 0 to 1: large positive sums come out near 1, large negative near 0, and zero comes out at exactly 0.5. That function is the **sigmoid**, and a linear model wearing it is logistic regression."
+            },
+            {
+              "p": "What follows is why that particular squashing function, the loss that goes with it, how the model is fitted when no formula exists for the answer, and how to turn a probability back into a yes or no."
+            }
+          ]
+        },
+        {
+          "id": "the-model",
+          "title": "The model",
+          "blocks": [
             {
               "p": "Model the probability directly:"
             },
@@ -9220,11 +9224,13 @@
                   }
                 ]
               }
-            },
-            {
-              "heading": "Log-odds are linear",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "log-odds-are-linear",
+          "title": "Log-odds are linear",
+          "blocks": [
             {
               "p": "With $p = \\sigma(z)$, $1 - p = e^{-z}/(1+e^{-z})$, so"
             },
@@ -9233,11 +9239,13 @@
             },
             {
               "p": "So a unit increase in $x_j$ multiplies the **odds** by $e^{w_j}$, independent of the other features. That is the correct way to interpret a coefficient; the effect on the *probability* is not constant, since $\\partial p/\\partial x_j = w_j\\,p(1-p)$ is largest at $p = 1/2$ and near zero at the extremes."
-            },
-            {
-              "heading": "Loss and gradient",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "loss-and-gradient",
+          "title": "Loss and gradient",
+          "blocks": [
             {
               "p": "Negative log-likelihood of the Bernoulli model:"
             },
@@ -9255,21 +9263,25 @@
             },
             {
               "p": "With binary cross-entropy, the logit gradient is $p-y$, so a confidently wrong prediction still produces a substantial correction. With squared error applied to the sigmoid output, the gradient also contains $p(1-p)$. That factor becomes small near 0 or 1, weakening the update even when the prediction is wrong."
-            },
-            {
-              "heading": "Hessian and convexity",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "hessian-and-convexity",
+          "title": "Hessian and convexity",
+          "blocks": [
             {
               "tex": "\\nabla^2_w\\mathcal{L} = X^\\top D X, \\qquad D = \\operatorname{diag}\\big(p_i(1-p_i)\\big) \\succeq 0,"
             },
             {
               "p": "so for any $z$, $z^\\top X^\\top DXz = \\sum_i p_i(1-p_i)(Xz)_i^2 \\ge 0$. The loss is convex, so every local minimum is global. It is *strictly* convex when $X$ has full column rank and no $p_i \\in \\{0,1\\}$."
-            },
-            {
-              "heading": "No closed form, and how to solve it",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "no-closed-form-and-how-to-solve-it",
+          "title": "No closed form, and how to solve it",
+          "blocks": [
             {
               "p": "Setting $\\nabla\\mathcal{L} = 0$ gives $X^\\top\\sigma(Xw) = X^\\top y$, which is transcendental in $w$: there is no formula. Two standard solvers:"
             },
@@ -9281,21 +9293,25 @@
             },
             {
               "p": "For $d$ up to a few thousand, IRLS wins. Beyond that, or when $n$ is enormous, first-order methods and their stochastic variants take over."
-            },
-            {
-              "heading": "Separability",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "separability",
+          "title": "Separability",
+          "blocks": [
             {
               "p": "If some $w_0$ perfectly separates the classes, then scaling $w = cw_0$ drives every $p_i$ to the correct extreme and $\\mathcal{L}(cw_0)\\to0$ as $c\\to\\infty$. Since $\\mathcal{L} > 0$ strictly for finite $w$, the infimum is never attained: **no MLE exists** and $\\lVert w\\rVert$ diverges. Adding $\\lambda\\lVert w\\rVert^2$ makes the objective coercive and restores a unique finite solution — which, among all separating hyperplanes, is close to the maximum-margin one that [SVMs and Kernels](/module/?id=kernel-methods-svms) constructs directly."
             },
             {
               "p": "Separability is common whenever $d \\ge n$, so this is a normal case, not an exotic one. In practice the symptoms are coefficients in the hundreds, an optimizer that never converges, and probabilities that are all 0 or 1."
-            },
-            {
-              "heading": "Multiclass: softmax",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "multiclass-softmax",
+          "title": "Multiclass: softmax",
+          "blocks": [
             {
               "p": "For $C$ classes, keep one weight vector per class and normalize:"
             },
@@ -9307,18 +9323,22 @@
             },
             {
               "p": "The alternative for multiclass is one-vs-rest: $C$ independent binary models, whose scores need not be comparable and whose probabilities do not sum to one. Softmax is the principled choice when the classes are genuinely exclusive."
-            },
-            {
-              "heading": "Thresholding",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "thresholding",
+          "title": "Thresholding",
+          "blocks": [
             {
               "p": "`predict_proba` gives a probability; turning it into a decision requires a threshold, and 0.5 is a default, not a law. The right threshold depends on the relative cost of the two error types and on the class balance, and choosing it is the subject of [Model Evaluation](/module/?id=model-evaluation). Fitting the model and choosing the threshold are separate decisions, and conflating them is a common source of bad classifiers on imbalanced data."
-            },
-            {
-              "heading": "From Scratch",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "from-scratch",
+          "title": "From Scratch",
+          "blocks": [
             {
               "code": {
                 "language": "python",
@@ -9370,11 +9390,13 @@
             },
             {
               "p": "Both stability tricks matter in practice. `exp` of a moderately large score overflows to `inf`, and `log(0)` returns `-inf`, so a naive transcription of the formulas produces `nan` on real data within a few hundred iterations."
-            },
-            {
-              "heading": "Using the Library",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "using-the-library",
+          "title": "Using the Library",
+          "blocks": [
             {
               "code": {
                 "language": "python",
@@ -9404,11 +9426,13 @@
             },
             {
               "p": "Before comparing logistic-regression runs, check the defaults. Scikit-learn applies a `C=1.0` penalty even when you did not ask for one, so an unregularized baseline needs `penalty=None`. Scaling matters for the penalized fit as well: the penalty treats every coefficient alike, even when the feature units do not."
-            },
-            {
-              "heading": "Worked Example",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "worked-example",
+          "title": "Worked Example",
+          "blocks": [
             {
               "p": "Four one-dimensional points: $x = (-2, -1, 1, 2)$ with labels $y = (0, 0, 1, 1)$. Fit $p = \\sigma(w x)$ with no intercept, by hand."
             },
@@ -9444,11 +9468,13 @@
             },
             {
               "p": "**Step 7 — read the coefficient.** At $w = 3.4$, a one-unit increase in $x$ multiplies the odds of class 1 by $e^{3.4} \\approx 30$. At $x = 0$ the probability is 0.5 and rises steeply; at $x = 2$ it is $\\sigma(6.8) = 0.999$, where a further unit of $x$ changes almost nothing. Same coefficient, very different effect on probability — the reason to quote odds ratios."
-            },
-            {
-              "heading": "Practice",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "practice",
+          "title": "Practice",
+          "blocks": [
             {
               "olist": [
                 "Implement IRLS and compare its iteration count against gradient descent on the same problem.",
@@ -9459,15 +9485,60 @@
               ]
             }
           ]
-        },
+        }
+      ]
+    },
+    "k-nearest-neighbours": {
+      "anchors": [
+        "prerequisites",
+        "intro",
+        "the-algorithm",
+        "distance-and-why-the-metric-is-the-model",
+        "cost",
+        "the-effect-of",
+        "the-curse-of-dimensionality",
+        "what-knn-guarantees",
+        "from-scratch",
+        "using-the-library",
+        "worked-example",
+        "practice"
+      ],
+      "sections": [
         {
-          "id": "k-nearest-neighbours",
-          "title": "k-Nearest Neighbours",
+          "id": "prerequisites",
+          "title": "Prerequisites",
           "blocks": [
             {
-              "heading": "The algorithm",
-              "level": 3
+              "list": [
+                "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
+                "[Calculus and Gradients](/module/?id=calculus-gradients)",
+                "[Data Preprocessing](/module/?id=data-processing-features)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intro",
+          "title": "",
+          "blocks": [
+            {
+              "p": "Here is a model that does no fitting at all."
             },
+            {
+              "p": "To predict a new student's score, find the five students in your data whose practice hours are closest to theirs, and average those five scores. Done. There are no coefficients, nothing was minimised, and the \"training\" was storing the data."
+            },
+            {
+              "p": "It works better than it has any right to. If similar inputs really do have similar outputs — which is the assumption behind most of machine learning — then the nearest examples carry most of the answer."
+            },
+            {
+              "p": "The cost shows up elsewhere. Every prediction has to search the whole dataset, \"closest\" needs a definition, and that definition decides everything about the model. The number of neighbours you average over controls how jagged or smooth the result is. And in enough dimensions, the idea of a nearest neighbour quietly stops meaning anything, which is worth seeing before you trust it."
+            }
+          ]
+        },
+        {
+          "id": "the-algorithm",
+          "title": "The algorithm",
+          "blocks": [
             {
               "p": "There is no training step. To predict at a query point $x$: compute the distance from $x$ to every training point, keep the $k$ smallest, and take a majority vote of their labels (or their mean, for regression)."
             },
@@ -9476,11 +9547,13 @@
             },
             {
               "p": "Everything the model knows is the training set itself, which is why kNN is called a *memory-based* or *instance-based* method."
-            },
-            {
-              "heading": "Distance and why the metric is the model",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "distance-and-why-the-metric-is-the-model",
+          "title": "Distance and why the metric is the model",
+          "blocks": [
             {
               "p": "Almost always Euclidean distance,"
             },
@@ -9492,21 +9565,25 @@
             },
             {
               "p": "Weighted voting is the common refinement: weight each neighbour by $1/d$ or $\\exp(-d^2/\\tau)$ so that a point sitting almost on top of the query counts for more than one at the edge of the neighbourhood. With distance weighting, large $k$ is much less damaging, because far-away neighbours contribute almost nothing."
-            },
-            {
-              "heading": "Cost",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "cost",
+          "title": "Cost",
+          "blocks": [
             {
               "p": "Training is $O(1)$ — store the data. Prediction is $O(nd)$ per query for the distances plus $O(n \\log k)$ for the selection, and the whole training set must stay in memory. The cost profile is inverted relative to parametric models, which pay once at fit time and are nearly free afterwards. That inversion is what rules kNN out of most deployed systems and rules it *in* as a quick baseline."
             },
             {
               "p": "Two standard accelerations exist. **k-d trees** partition space along axis-aligned splits and prune subtrees that cannot contain a nearer point; they are excellent for $d \\lesssim 20$ and degrade to brute force above that. **Ball trees** use nested hyperspheres and survive slightly higher dimensions. Beyond that, exact search is hopeless and practitioners switch to approximate methods (locality-sensitive hashing, HNSW graphs), trading a small chance of missing the true nearest neighbour for orders of magnitude in speed."
-            },
-            {
-              "heading": "The effect of $k$",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "the-effect-of",
+          "title": "The effect of $k$",
+          "blocks": [
             {
               "p": "At $k=1$ the training error is exactly zero — every point is its own neighbour — the boundary is maximally jagged, and one mislabelled point corrupts its whole neighbourhood. At $k=n$ every prediction is the global majority and the model ignores its input entirely. In between, increasing $k$ averages over more labels and produces a smoother boundary."
             },
@@ -9520,9 +9597,73 @@
               "p": "Total error is therefore U-shaped in $k$, and $k$ is selected by cross-validation rather than by any formula. For binary problems use odd $k$: with even $k$ a tie is possible, and whatever the implementation does to break it (usually picking the lowest class index) has nothing to do with the data."
             },
             {
-              "heading": "The curse of dimensionality",
-              "level": 3
+              "image": {
+                "alt": "Small k memorises the noise; large k flattens the boundary",
+                "src": "assets/module-media/ml2-knn.png"
+              }
             },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "rng = np.random.default_rng(18)",
+                        "Xa = rng.normal([-1.0, 0.0], 0.95, (60, 2))",
+                        "Xb = rng.normal([1.4, 0.7], 0.95, (60, 2))",
+                        "X = np.vstack([Xa, Xb])",
+                        "y = np.hstack([np.zeros(60), np.ones(60)])",
+                        "",
+                        "g = np.linspace(-4, 4.5, 160)",
+                        "XX, YY = np.meshgrid(g, g)",
+                        "grid = np.stack([XX.ravel(), YY.ravel()], 1)",
+                        "",
+                        "f, axes = plt.subplots(1, 3, figsize=(7.8, 2.8))",
+                        "for ax, k in zip(axes, [1, 15, 61]):",
+                        "    d = ((grid[:, None, :] - X[None]) ** 2).sum(-1)",
+                        "    nn = np.argsort(d, axis=1)[:, :k]",
+                        "    pred = (y[nn].mean(1) > 0.5).reshape(XX.shape)",
+                        "    ax.contourf(XX, YY, pred, levels=[-0.5, 0.5, 1.5], colors=[\"#fee2e2\", \"#dbeafe\"])",
+                        "    ax.scatter(*Xa.T, s=10, color=\"#dc2626\")",
+                        "    ax.scatter(*Xb.T, s=10, color=\"#2563eb\")",
+                        "    ax.set_title(f\"k = {k}\", fontsize=11)",
+                        "    ax.set_xticks([]), ax.set_yticks([])",
+                        "f.suptitle(\"Small k memorises the noise; large k smooths the boundary flat\",",
+                        "           fontsize=12.5, fontweight=\"bold\")",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "the-curse-of-dimensionality",
+          "title": "The curse of dimensionality",
+          "blocks": [
             {
               "p": "For $n$ points uniform in $[0,1]^d$, a hypercube neighbourhood capturing a fraction $r$ of the volume has edge length"
             },
@@ -9534,21 +9675,25 @@
             },
             {
               "p": "The rescue is that real data rarely fills the cube: it concentrates near a much lower-dimensional manifold, which is why reducing dimension first ([Dimensionality Reduction](/module/?id=dimensionality-reduction)) restores meaningful distances."
-            },
-            {
-              "heading": "What kNN guarantees",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "what-knn-guarantees",
+          "title": "What kNN guarantees",
+          "blocks": [
             {
               "p": "The Cover–Hart result says that as $n \\to \\infty$, the error rate of 1-NN is at most twice the Bayes error — the best any classifier could achieve on that distribution. It is a striking guarantee for a method that does no work at all, and it explains why kNN is a fair baseline: beating it by a wide margin is evidence that a model has found real structure. The catch is that \"as $n \\to \\infty$\" is doing heavy lifting, and the sample size needed grows exponentially in $d$ — the curse again, in a different costume."
             },
             {
               "p": "**Scaling is mandatory** — see [Data Preprocessing](/module/?id=data-processing-features) §3."
-            },
-            {
-              "heading": "From Scratch",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "from-scratch",
+          "title": "From Scratch",
+          "blocks": [
             {
               "code": {
                 "language": "python",
@@ -9590,11 +9735,13 @@
             },
             {
               "p": "The two things worth copying from this code are the expansion (never write a Python loop over pairs) and `argpartition` (you need the $k$ smallest, not a sorted list)."
-            },
-            {
-              "heading": "Using the Library",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "using-the-library",
+          "title": "Using the Library",
+          "blocks": [
             {
               "code": {
                 "language": "python",
@@ -9623,11 +9770,13 @@
             },
             {
               "p": "`weights=\"distance\"` is usually a small free win. `n_jobs=-1` parallelizes the query, which matters because query time is the whole cost of this model."
-            },
-            {
-              "heading": "Worked Example",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "worked-example",
+          "title": "Worked Example",
+          "blocks": [
             {
               "p": "Six one-dimensional training points, so that every distance can be checked by eye:"
             },
@@ -9654,11 +9803,13 @@
             },
             {
               "p": "**Step 7 — why scaling is not optional.** Add a second feature that is pure noise on a scale a hundred times larger. Squared distance becomes $(\\Delta x_1)^2 + (\\Delta x_2)^2$, and the noise term dominates every comparison, so the neighbours returned are effectively random. Standardizing each feature to unit variance first is what stops one column's units from deciding the answer."
-            },
-            {
-              "heading": "Practice",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "practice",
+          "title": "Practice",
+          "blocks": [
             {
               "olist": [
                 "Time brute-force kNN against `algorithm=\"kd_tree\"` for $d = 2, 10, 40$ and watch the tree's advantage disappear as $d$ grows.",
@@ -9669,15 +9820,60 @@
               ]
             }
           ]
-        },
+        }
+      ]
+    },
+    "bias-variance-model-selection": {
+      "anchors": [
+        "prerequisites",
+        "intro",
+        "the-decomposition",
+        "reading-the-curve",
+        "the-trade-in-other-model-families",
+        "cross-validation",
+        "nested-cross-validation",
+        "where-the-classical-picture-is-incomplete",
+        "from-scratch",
+        "using-the-library",
+        "worked-example",
+        "practice"
+      ],
+      "sections": [
         {
-          "id": "bias-variance-and-model-selection",
-          "title": "Bias, Variance, and Model Selection",
+          "id": "prerequisites",
+          "title": "Prerequisites",
           "blocks": [
             {
-              "heading": "The decomposition",
-              "level": 3
+              "list": [
+                "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
+                "[Calculus and Gradients](/module/?id=calculus-gradients)",
+                "[Data Preprocessing](/module/?id=data-processing-features)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intro",
+          "title": "",
+          "blocks": [
+            {
+              "p": "Fit a straight line to twenty noisy points and it misses the curve in the data — it was never flexible enough to follow it. Fit a degree-19 polynomial to the same twenty points and it passes through every one exactly, training error zero."
             },
+            {
+              "p": "Now draw twenty *fresh* points from the same source and score both. The line does about as badly as before. The polynomial does far worse than before — it bent itself around the particular noise in the first twenty points, and that noise is not in the new ones."
+            },
+            {
+              "p": "Two different failures. One model is too rigid to capture the pattern; the other is so flexible it captured the noise as well. Error has at least these two sources, they pull against each other, and lowering one usually raises the other."
+            },
+            {
+              "p": "This module makes that precise, and then answers the practical question it raises: since the training score cannot tell these apart, how do you choose between models honestly, using only the data you have?"
+            }
+          ]
+        },
+        {
+          "id": "the-decomposition",
+          "title": "The decomposition",
+          "blocks": [
             {
               "p": "Let $y = f(x) + \\varepsilon$ with $\\mathbb{E}[\\varepsilon]=0$, $\\operatorname{Var}(\\varepsilon)=\\sigma^2$, and let $\\hat f_{\\mathcal{D}}$ be trained on a random dataset $\\mathcal{D}$. Fix a test point $x$ and write $\\hat f = \\hat f_\\mathcal{D}(x)$, $\\bar f = \\mathbb{E}_\\mathcal{D}[\\hat f]$. We want"
             },
@@ -9712,11 +9908,13 @@
             },
             {
               "p": "Note carefully what the expectation is over: an imagined ensemble of training sets, not the single one you have. Bias and variance are properties of a *procedure*, not of a fitted model."
-            },
-            {
-              "heading": "Reading the curve",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "reading-the-curve",
+          "title": "Reading the curve",
+          "blocks": [
             {
               "p": "Increasing capacity lowers bias and raises variance, so total error is U-shaped in complexity. The diagnostic is the gap between training and validation error:"
             },
@@ -9754,11 +9952,13 @@
             },
             {
               "p": "A learning curve — error against training-set size — separates the two cases even more cleanly. Under high variance the two curves converge slowly and a gap persists; under high bias they meet quickly at a bad value, and more data does nothing."
-            },
-            {
-              "heading": "The trade in other model families",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "the-trade-in-other-model-families",
+          "title": "The trade in other model families",
+          "blocks": [
             {
               "p": "The same dial appears everywhere, which is why the decomposition is worth internalizing once:"
             },
@@ -9770,11 +9970,13 @@
                 "Decision trees: deep = low bias, high variance; this is exactly why bagging them works.",
                 "Neural networks: wider and deeper lowers bias, and the variance is controlled by regularization rather than by shrinking the model."
               ]
-            },
-            {
-              "heading": "Cross-validation",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "cross-validation",
+          "title": "Cross-validation",
+          "blocks": [
             {
               "p": "Partition the data into $K$ folds; train on $K-1$, validate on the held-out one; average the scores. Every example is validated exactly once and trained on $K-1$ times, at a cost of $K$ fits."
             },
@@ -9798,25 +10000,31 @@
             },
             {
               "p": "$K = 5$ or $10$ is the practical default: modest bias from training on 80–90% of the data, much lower cost, and less correlation between folds."
-            },
-            {
-              "heading": "Nested cross-validation",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "nested-cross-validation",
+          "title": "Nested cross-validation",
+          "blocks": [
             {
               "p": "Nested CV is required when you both tune and report: an inner loop selects hyperparameters, an outer loop estimates performance. Reporting the best inner score as your performance estimate is a multiple-comparisons error ([Statistical Inference](/module/?id=statistics-hypothesis-testing)) — you searched over configurations and reported the maximum of a noisy quantity, which is biased upward by roughly the spread of the search."
-            },
-            {
-              "heading": "Where the classical picture is incomplete",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "where-the-classical-picture-is-incomplete",
+          "title": "Where the classical picture is incomplete",
+          "blocks": [
             {
               "p": "The U-shaped curve is the right mental model for the models in this stage, but it is not the whole story. Very overparameterized models — networks with far more parameters than data points — often show a *second* descent in test error past the interpolation threshold, where the classical account predicts disaster. That phenomenon is taken up in [Applied Information Theory](/module/?id=applied-information-theory); for Round 1 purposes, the U-curve and the diagnostics above are what you use."
-            },
-            {
-              "heading": "From Scratch",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "from-scratch",
+          "title": "From Scratch",
+          "blocks": [
             {
               "code": {
                 "language": "python",
@@ -9851,11 +10059,13 @@
             },
             {
               "p": "`bias_variance_experiment` is the decomposition made literal: draw many training sets, fit each, and measure how far the *average* prediction sits from the truth (bias) and how far individual predictions sit from that average (variance)."
-            },
-            {
-              "heading": "Using the Library",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "using-the-library",
+          "title": "Using the Library",
+          "blocks": [
             {
               "code": {
                 "language": "python",
@@ -9893,11 +10103,13 @@
             },
             {
               "p": "Scaling the whole dataset before splitting lets each fold's mean and standard deviation carry information from its own validation rows, which inflates the score. Inside a pipeline, `StandardScaler` is refitted on the training portion of every fold, which is the only correct order."
-            },
-            {
-              "heading": "Worked Example",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "worked-example",
+          "title": "Worked Example",
+          "blocks": [
             {
               "p": "Take the six-point dataset from the previous module,"
             },
@@ -9982,11 +10194,13 @@
             },
             {
               "p": "**Step 6 — the leak that would have hidden all of this.** Suppose you standardize $x$ using the mean and standard deviation of all six points, then run LOOCV. Each held-out point contributed to the scaling constants, so the \"unseen\" fold was never fully unseen. On six points the effect is large; on six million it is small but never zero, and on any dataset with strong outliers it can be substantial. Fit the scaler inside the loop."
-            },
-            {
-              "heading": "Practice",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "practice",
+          "title": "Practice",
+          "blocks": [
             {
               "olist": [
                 "Verify the LOOCV shortcut numerically: compute it via the hat matrix and by brute force, and confirm they agree.",
@@ -10027,7 +10241,7 @@
           "blocks": [
             {
               "list": [
-                "[Supervised Learning](/module/?id=supervised-learning-foundations)",
+                "[Linear Regression](/module/?id=linear-regression)",
                 "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
                 "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)"
               ]
@@ -10922,7 +11136,7 @@
           "blocks": [
             {
               "list": [
-                "[Supervised Learning](/module/?id=supervised-learning-foundations)",
+                "[Linear Regression](/module/?id=linear-regression)",
                 "[Probability and Bayes](/module/?id=probability-foundations)",
                 "[Data Preprocessing](/module/?id=data-processing-features)"
               ]
@@ -12204,7 +12418,7 @@
               "list": [
                 "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
                 "[Data Preprocessing](/module/?id=data-processing-features)",
-                "[Supervised Learning](/module/?id=supervised-learning-foundations)",
+                "[Linear Regression](/module/?id=linear-regression)",
                 "[Probability and Bayes](/module/?id=probability-foundations)",
                 "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)"
               ]
@@ -12248,6 +12462,28 @@
             },
             {
               "p": "This is NP-hard in general — the number of partitions is a Stirling number of the second kind, astronomically large. Lloyd's algorithm is a heuristic."
+            },
+            {
+              "heading": "Lloyd's algorithm",
+              "level": 3
+            },
+            {
+              "p": "Initialize centroids, then alternate:"
+            },
+            {
+              "image": {
+                "alt": "Assign each point to the nearest centre, move each centre to its mean, repeat",
+                "src": "assets/module-media/kmeans.svg"
+              }
+            },
+            {
+              "list": [
+                "**Assign:** $c_i = \\arg\\min_k \\lVert x_i - \\mu_k\\rVert^2$.",
+                "**Update:** $\\mu_k = \\frac{1}{|C_k|}\\sum_{i\\in C_k}x_i$."
+              ]
+            },
+            {
+              "p": "**Why the mean is optimal.** For fixed assignments, $\\frac{\\partial}{\\partial\\mu_k}\\sum_{i\\in C_k}\\lVert x_i-\\mu_k\\rVert^2 = -2\\sum_{i\\in C_k}(x_i-\\mu_k) = 0$ gives $\\mu_k = \\frac{1}{|C_k|}\\sum_{i\\in C_k}x_i$. The objective is convex in $\\mu_k$, so this is the global minimizer of that subproblem. $\\blacksquare$"
             },
             {
               "image": {
@@ -12311,28 +12547,6 @@
                   }
                 ]
               }
-            },
-            {
-              "heading": "Lloyd's algorithm",
-              "level": 3
-            },
-            {
-              "p": "Initialize centroids, then alternate:"
-            },
-            {
-              "image": {
-                "alt": "Assign each point to the nearest centre, move each centre to its mean, repeat",
-                "src": "assets/module-media/kmeans.svg"
-              }
-            },
-            {
-              "list": [
-                "**Assign:** $c_i = \\arg\\min_k \\lVert x_i - \\mu_k\\rVert^2$.",
-                "**Update:** $\\mu_k = \\frac{1}{|C_k|}\\sum_{i\\in C_k}x_i$."
-              ]
-            },
-            {
-              "p": "**Why the mean is optimal.** For fixed assignments, $\\frac{\\partial}{\\partial\\mu_k}\\sum_{i\\in C_k}\\lVert x_i-\\mu_k\\rVert^2 = -2\\sum_{i\\in C_k}(x_i-\\mu_k) = 0$ gives $\\mu_k = \\frac{1}{|C_k|}\\sum_{i\\in C_k}x_i$. The objective is convex in $\\mu_k$, so this is the global minimizer of that subproblem. $\\blacksquare$"
             },
             {
               "p": "**Monotone decrease and termination.** Each step minimizes $J$ over one block of variables with the other fixed, so neither step can increase $J$. Since $J \\ge 0$ and there are finitely many partitions — and $J$ takes a well-defined value on each — the sequence of $J$ values is non-increasing and takes finitely many values, so it must become constant, at which point the assignment stops changing. Lloyd's algorithm therefore terminates in finitely many iterations. $\\blacksquare$"
@@ -12686,86 +12900,6 @@
               "p": "Doing the same for all five points gives $s = (0.7333,\\ 0.7692,\\ 0.4444,\\ 0.8235,\\ 0.8500)$ and a mean silhouette of $0.7241$ — solidly clustered, with $x=4$ the weakest member, as its position between the groups suggests."
             },
             {
-              "image": {
-                "alt": "Density-based clustering follows shapes k-means cannot cut",
-                "src": "assets/module-media/ml5-dbscan.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(22)",
-                        "t = rng.uniform(0, np.pi, 200)",
-                        "moon1 = np.stack([np.cos(t), np.sin(t)], 1) + rng.normal(0, 0.07, (200, 2))",
-                        "moon2 = np.stack([1 - np.cos(t), 0.5 - np.sin(t)], 1) + rng.normal(0, 0.07, (200, 2))",
-                        "X = np.vstack([moon1, moon2])",
-                        "",
-                        "def kmeans(X, k=2, iters=40):",
-                        "    mu = X[rng.choice(len(X), k, replace=False)]",
-                        "    for _ in range(iters):",
-                        "        lab = ((X[:, None] - mu[None]) ** 2).sum(-1).argmin(1)",
-                        "        mu = np.array([X[lab == j].mean(0) for j in range(k)])",
-                        "    return lab",
-                        "",
-                        "# DBSCAN by hand: grow clusters through dense neighbourhoods.",
-                        "eps, min_pts = 0.22, 5",
-                        "D = np.linalg.norm(X[:, None] - X[None], axis=-1)",
-                        "core = (D <= eps).sum(1) >= min_pts",
-                        "labels = -np.ones(len(X), int)",
-                        "cid = 0",
-                        "for i in range(len(X)):",
-                        "    if labels[i] != -1 or not core[i]:",
-                        "        continue",
-                        "    stack, labels[i] = [i], cid",
-                        "    while stack:",
-                        "        j = stack.pop()",
-                        "        for n in np.flatnonzero(D[j] <= eps):",
-                        "            if labels[n] == -1:",
-                        "                labels[n] = cid",
-                        "                if core[n]:",
-                        "                    stack.append(n)",
-                        "    cid += 1",
-                        "",
-                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.2))",
-                        "axes[0].scatter(*X.T, c=kmeans(X), cmap=\"coolwarm\", s=10)",
-                        "axes[0].set_title(\"k-means: forced to cut with a straight edge\", fontsize=11)",
-                        "axes[1].scatter(*X[labels >= 0].T, c=labels[labels >= 0], cmap=\"coolwarm\", s=10)",
-                        "axes[1].scatter(*X[labels < 0].T, color=\"#9ca3af\", s=10, marker=\"x\")",
-                        "axes[1].set_title(\"DBSCAN: follows density, and labels noise\", fontsize=11)",
-                        "for ax in axes:",
-                        "    ax.set_xticks([]), ax.set_yticks([]), ax.set_aspect(\"equal\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
               "heading": "Practice",
               "level": 3
             },
@@ -12793,6 +12927,47 @@
             },
             {
               "p": "The complementary approach, **divisive** clustering, starts from one cluster and repeatedly splits — bisecting k-means is the common version. Divisive methods look at the global structure first and are therefore better at the top of the tree, but there are $2^{n-1}-1$ ways to split a set, so every practical implementation is a heuristic. Agglomerative is the default because each merge step is an exact minimization over a manageable number of pairs."
+            },
+            {
+              "heading": "Linkage criteria",
+              "level": 3
+            },
+            {
+              "p": "The distance between clusters $A$ and $B$:"
+            },
+            {
+              "table": {
+                "head": [
+                  "Linkage",
+                  "$d(A,B)$",
+                  "Produces"
+                ],
+                "rows": [
+                  [
+                    "Single",
+                    "$\\min_{a,b}\\lVert a-b\\rVert$",
+                    "chains; follows arbitrary shapes; sensitive to noise bridges"
+                  ],
+                  [
+                    "Complete",
+                    "$\\max_{a,b}\\lVert a-b\\rVert$",
+                    "compact, similar-diameter clusters; splits elongated ones"
+                  ],
+                  [
+                    "Average",
+                    "$\\frac{1}{|A||B|}\\sum_{a,b}\\lVert a-b\\rVert$",
+                    "a compromise"
+                  ],
+                  [
+                    "Ward",
+                    "increase in within-cluster SSE from merging",
+                    "spherical, similar-sized — the k-means objective, greedily"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "Single, complete, and average work with any distance matrix, including non-Euclidean ones (edit distance between strings, correlation distance between gene profiles). Ward is defined through squared Euclidean distance and means nothing without it, which is why scikit-learn refuses `linkage=\"ward\"` with any other metric."
             },
             {
               "image": {
@@ -12859,47 +13034,6 @@
                   }
                 ]
               }
-            },
-            {
-              "heading": "Linkage criteria",
-              "level": 3
-            },
-            {
-              "p": "The distance between clusters $A$ and $B$:"
-            },
-            {
-              "table": {
-                "head": [
-                  "Linkage",
-                  "$d(A,B)$",
-                  "Produces"
-                ],
-                "rows": [
-                  [
-                    "Single",
-                    "$\\min_{a,b}\\lVert a-b\\rVert$",
-                    "chains; follows arbitrary shapes; sensitive to noise bridges"
-                  ],
-                  [
-                    "Complete",
-                    "$\\max_{a,b}\\lVert a-b\\rVert$",
-                    "compact, similar-diameter clusters; splits elongated ones"
-                  ],
-                  [
-                    "Average",
-                    "$\\frac{1}{|A||B|}\\sum_{a,b}\\lVert a-b\\rVert$",
-                    "a compromise"
-                  ],
-                  [
-                    "Ward",
-                    "increase in within-cluster SSE from merging",
-                    "spherical, similar-sized — the k-means objective, greedily"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "Single, complete, and average work with any distance matrix, including non-Euclidean ones (edit distance between strings, correlation distance between gene profiles). Ward is defined through squared Euclidean distance and means nothing without it, which is why scikit-learn refuses `linkage=\"ward\"` with any other metric."
             },
             {
               "heading": "Ward's criterion",
@@ -13625,7 +13759,7 @@
               ]
             },
             {
-              "p": "**High dimension.** Choosing $\\varepsilon$ becomes hard for the reasons in [Supervised Learning](/module/?id=supervised-learning-foundations) §5: distances concentrate, so the gap between \"in a cluster\" and \"noise\" narrows toward nothing. Reduce dimension first."
+              "p": "**High dimension.** Choosing $\\varepsilon$ becomes hard for the reasons in [k-Nearest Neighbours](/module/?id=k-nearest-neighbours): distances concentrate, so the gap between \"in a cluster\" and \"noise\" narrows toward nothing. Reduce dimension first."
             },
             {
               "p": "**Nested or touching clusters of similar density** are merged, because density connectivity has no notion of a boundary between two equally crowded regions."
@@ -13850,6 +13984,86 @@
               "p": "**Step 5 — what k-means would have done.** With $K=2$ it must place all nine points, so 15 and 30 are assigned somewhere; the centroid pulled toward 30 drags the whole second cluster rightward, and the fitted centres end up near $2$ and $15$ — with $8, 8.5, 9$ split awkwardly. Even $K=3$ does not fix it, since 30 alone forms a cluster and the two real groups merge. Forcing every point into a cluster is exactly what DBSCAN refuses to do."
             },
             {
+              "image": {
+                "alt": "Density-based clustering follows shapes k-means cannot cut",
+                "src": "assets/module-media/ml5-dbscan.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "rng = np.random.default_rng(22)",
+                        "t = rng.uniform(0, np.pi, 200)",
+                        "moon1 = np.stack([np.cos(t), np.sin(t)], 1) + rng.normal(0, 0.07, (200, 2))",
+                        "moon2 = np.stack([1 - np.cos(t), 0.5 - np.sin(t)], 1) + rng.normal(0, 0.07, (200, 2))",
+                        "X = np.vstack([moon1, moon2])",
+                        "",
+                        "def kmeans(X, k=2, iters=40):",
+                        "    mu = X[rng.choice(len(X), k, replace=False)]",
+                        "    for _ in range(iters):",
+                        "        lab = ((X[:, None] - mu[None]) ** 2).sum(-1).argmin(1)",
+                        "        mu = np.array([X[lab == j].mean(0) for j in range(k)])",
+                        "    return lab",
+                        "",
+                        "# DBSCAN by hand: grow clusters through dense neighbourhoods.",
+                        "eps, min_pts = 0.22, 5",
+                        "D = np.linalg.norm(X[:, None] - X[None], axis=-1)",
+                        "core = (D <= eps).sum(1) >= min_pts",
+                        "labels = -np.ones(len(X), int)",
+                        "cid = 0",
+                        "for i in range(len(X)):",
+                        "    if labels[i] != -1 or not core[i]:",
+                        "        continue",
+                        "    stack, labels[i] = [i], cid",
+                        "    while stack:",
+                        "        j = stack.pop()",
+                        "        for n in np.flatnonzero(D[j] <= eps):",
+                        "            if labels[n] == -1:",
+                        "                labels[n] = cid",
+                        "                if core[n]:",
+                        "                    stack.append(n)",
+                        "    cid += 1",
+                        "",
+                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.2))",
+                        "axes[0].scatter(*X.T, c=kmeans(X), cmap=\"coolwarm\", s=10)",
+                        "axes[0].set_title(\"k-means: forced to cut with a straight edge\", fontsize=11)",
+                        "axes[1].scatter(*X[labels >= 0].T, c=labels[labels >= 0], cmap=\"coolwarm\", s=10)",
+                        "axes[1].scatter(*X[labels < 0].T, color=\"#9ca3af\", s=10, marker=\"x\")",
+                        "axes[1].set_title(\"DBSCAN: follows density, and labels noise\", fontsize=11)",
+                        "for ax in axes:",
+                        "    ax.set_xticks([]), ax.set_yticks([]), ax.set_aspect(\"equal\")",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
               "p": "**Step 6 — vary the parameters.** Raise $\\varepsilon$ to 7 with $\\texttt{minPts}=3$: now $8$'s neighbourhood is $\\{2.5, 8, 8.5, 9, 15\\}$, so the two clusters and $15$ merge into one, leaving only 30 as noise. Lower $\\varepsilon$ to 0.6: the point 1.5 has neighbours $\\{1, 1.5, 2\\}$ so it stays core, but 8.5 has only $\\{8, 8.5, 9\\}$ at distance 0.5 — still core — while cluster 0 loses $2.5$. Small changes to $\\varepsilon$ move points between border and noise; the *core* structure is much more stable, which is why the $k$-distance knee is a reliable guide."
             },
             {
@@ -13896,7 +14110,7 @@
               "list": [
                 "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)",
                 "[Probability and Bayes](/module/?id=probability-foundations)",
-                "[Supervised Learning](/module/?id=supervised-learning-foundations)"
+                "[Linear Regression](/module/?id=linear-regression)"
               ]
             }
           ]
@@ -14543,7 +14757,7 @@
           "blocks": [
             {
               "list": [
-                "[Supervised Learning](/module/?id=supervised-learning-foundations)",
+                "[Linear Regression](/module/?id=linear-regression)",
                 "[MLPs and Activations](/module/?id=neural-networks-perceptrons-mlps-activations)",
                 "[Statistical Inference](/module/?id=statistics-hypothesis-testing)"
               ]
@@ -14599,18 +14813,6 @@
             },
             {
               "p": "The multiplier $(1-\\eta\\lambda) < 1$ shrinks every parameter geometrically toward zero each step — hence \"decay\". With no gradient at all, $\\theta_t = (1-\\eta\\lambda)^t\\theta_0 \\to 0$ exponentially."
-            },
-            {
-              "p": "What it buys, in the linear case, is exactly the shrinkage of [Supervised Learning](/module/?id=supervised-learning-foundations) §5: directions the data constrains weakly are pulled hardest toward zero. In a network the same intuition applies loosely — the penalty is a constant pull that the gradient must actively fight to keep any weight large."
-            },
-            {
-              "p": "**Decoupled weight decay (AdamW).** In Adam, the $\\ell_2$ term enters $g_t$ and is therefore divided by $\\sqrt{\\hat v_t}$ along with everything else — so parameters with large gradient magnitudes get *less* decay, which is backwards. AdamW applies the decay directly to the parameters instead:"
-            },
-            {
-              "tex": "\\theta_{t+1} = \\theta_t - \\eta\\frac{\\hat m_t}{\\sqrt{\\hat v_t}+\\varepsilon} - \\eta\\lambda\\theta_t ."
-            },
-            {
-              "p": "Do not decay biases or normalization parameters: shrinking a LayerNorm gain toward zero is a change of scale, not a regularizer."
             },
             {
               "image": {
@@ -14672,6 +14874,18 @@
               }
             },
             {
+              "p": "What it buys, in the linear case, is exactly the shrinkage of [Linear Regression](/module/?id=linear-regression): directions the data constrains weakly are pulled hardest toward zero. In a network the same intuition applies loosely — the penalty is a constant pull that the gradient must actively fight to keep any weight large."
+            },
+            {
+              "p": "**Decoupled weight decay (AdamW).** In Adam, the $\\ell_2$ term enters $g_t$ and is therefore divided by $\\sqrt{\\hat v_t}$ along with everything else — so parameters with large gradient magnitudes get *less* decay, which is backwards. AdamW applies the decay directly to the parameters instead:"
+            },
+            {
+              "tex": "\\theta_{t+1} = \\theta_t - \\eta\\frac{\\hat m_t}{\\sqrt{\\hat v_t}+\\varepsilon} - \\eta\\lambda\\theta_t ."
+            },
+            {
+              "p": "Do not decay biases or normalization parameters: shrinking a LayerNorm gain toward zero is a change of scale, not a regularizer."
+            },
+            {
               "heading": "$\\ell_1$ and sparsity",
               "level": 3
             },
@@ -14711,7 +14925,7 @@
               "p": "It is a form of regularization because it limits how far $\\theta$ travels from its initialization: on a quadratic loss with gradient descent, stopping after $t$ steps is equivalent to an $\\ell_2$ penalty whose strength decreases with $t$, so \"train less\" and \"penalize more\" really are the same axis."
             },
             {
-              "p": "The pitfall is protocol. If you also select hyperparameters on the same validation set, the reported number is optimistic for the reasons in [Supervised Learning](/module/?id=supervised-learning-foundations) §5 — reserve a separate test set, or nest the selection."
+              "p": "The pitfall is protocol. If you also select hyperparameters on the same validation set, the reported number is optimistic for the reasons in [Bias, Variance, and Model Selection](/module/?id=bias-variance-model-selection) — reserve a separate test set, or nest the selection."
             },
             {
               "heading": "Regularization that adds information",
@@ -14899,15 +15113,6 @@
               "p": "**Part D — inverted dropout keeps the scale.** Take four incoming activations all equal to 1, with $p = 0.5$, and suppose the mask keeps units 1 and 3."
             },
             {
-              "p": "Without rescaling, the layer's sum falls from 4 to 2 — the next layer sees inputs half their usual size, and would see full size again at test time when dropout is off. Inverted dropout divides the survivors by $1-p = 0.5$, giving kept values of 2 each and a sum of $2 + 2 = 4$."
-            },
-            {
-              "p": "In expectation, $\\mathbb{E}[\\tilde z] = (1-p)\\cdot\\frac{z}{1-p} + p\\cdot 0 = z$ ✓, so the scale is preserved for every mask on average and test time needs no adjustment at all. Note that the *variance* is not preserved: with $p=0.5$ the sum of four units has variance $4\\cdot\\frac{z^2 p}{1-p} = 4z^2$ instead of 0, which is exactly the noise that does the regularizing."
-            },
-            {
-              "p": "**Part E — reading the curve.** Training loss 0.05, validation loss 0.60, and the validation curve turned upward 20 epochs ago. The gap is the diagnosis: the model is fitting noise. In order of what to try — restore the best checkpoint, more data, stronger augmentation, higher weight decay or dropout, then a smaller model. Note that *lowering the learning rate* is not on the list; it would fit the noise more precisely, not less."
-            },
-            {
               "image": {
                 "alt": "Weight decay shrinks the weights, and there is a best amount of it",
                 "src": "assets/module-media/dl2-weight-decay.png"
@@ -14973,6 +15178,15 @@
                   }
                 ]
               }
+            },
+            {
+              "p": "Without rescaling, the layer's sum falls from 4 to 2 — the next layer sees inputs half their usual size, and would see full size again at test time when dropout is off. Inverted dropout divides the survivors by $1-p = 0.5$, giving kept values of 2 each and a sum of $2 + 2 = 4$."
+            },
+            {
+              "p": "In expectation, $\\mathbb{E}[\\tilde z] = (1-p)\\cdot\\frac{z}{1-p} + p\\cdot 0 = z$ ✓, so the scale is preserved for every mask on average and test time needs no adjustment at all. Note that the *variance* is not preserved: with $p=0.5$ the sum of four units has variance $4\\cdot\\frac{z^2 p}{1-p} = 4z^2$ instead of 0, which is exactly the noise that does the regularizing."
+            },
+            {
+              "p": "**Part E — reading the curve.** Training loss 0.05, validation loss 0.60, and the validation curve turned upward 20 epochs ago. The gap is the diagnosis: the model is fitting noise. In order of what to try — restore the best checkpoint, more data, stronger augmentation, higher weight decay or dropout, then a smaller model. Note that *lowering the learning rate* is not on the list; it would fit the noise more precisely, not less."
             },
             {
               "heading": "Practice",
@@ -15368,7 +15582,7 @@
           "blocks": [
             {
               "list": [
-                "[Supervised Learning](/module/?id=supervised-learning-foundations)",
+                "[Linear Regression](/module/?id=linear-regression)",
                 "[Probability and Bayes](/module/?id=probability-foundations)",
                 "[Statistical Inference](/module/?id=statistics-hypothesis-testing)",
                 "[Data Preprocessing](/module/?id=data-processing-features)",
@@ -15399,6 +15613,46 @@
           "id": "bias-variance-and-model-selection",
           "title": "Bias, Variance, and Model Selection",
           "blocks": [
+            {
+              "heading": "The decomposition",
+              "level": 3
+            },
+            {
+              "p": "Let $y = f(x) + \\varepsilon$ with $\\mathbb{E}[\\varepsilon]=0$, $\\operatorname{Var}(\\varepsilon)=\\sigma^2$, and let $\\hat f_{\\mathcal{D}}$ be trained on a random dataset $\\mathcal{D}$. Fix a test point $x$ and write $\\hat f = \\hat f_\\mathcal{D}(x)$, $\\bar f = \\mathbb{E}_\\mathcal{D}[\\hat f]$. We want"
+            },
+            {
+              "tex": "\\mathbb{E}_{\\mathcal{D},\\varepsilon}\\big[(y - \\hat f)^2\\big]."
+            },
+            {
+              "p": "Decompose $y - \\hat f = \\varepsilon + (f - \\bar f) + (\\bar f - \\hat f)$ and square. The three cross terms vanish:"
+            },
+            {
+              "list": [
+                "$\\mathbb{E}[\\varepsilon(f-\\bar f)] = 0$ since $\\varepsilon$ has mean zero and $(f - \\bar f)$ is constant;",
+                "$\\mathbb{E}[\\varepsilon(\\bar f - \\hat f)] = 0$ by independence of test noise from the training set;",
+                "$\\mathbb{E}[(f-\\bar f)(\\bar f-\\hat f)] = (f-\\bar f)\\mathbb{E}[\\bar f - \\hat f] = 0$ by definition of $\\bar f$."
+              ]
+            },
+            {
+              "tex": "\\boxed{\\;\\mathbb{E}\\big[(y-\\hat f)^2\\big] = \\underbrace{\\sigma^2}_{\\text{irreducible}} + \\underbrace{(\\bar f - f)^2}_{\\text{Bias}^2} + \\underbrace{\\mathbb{E}\\big[(\\hat f - \\bar f)^2\\big]}_{\\text{Variance}}\\;}"
+            },
+            {
+              "list": [
+                "**Irreducible** noise: no model can beat it. If $\\sigma^2$ is large, a low test error is not available at any price.",
+                "**Bias**: error from the model class being too rigid to represent $f$, even given infinite data.",
+                "**Variance**: sensitivity to which training set you happened to draw."
+              ]
+            },
+            {
+              "p": "Note carefully what the expectation is over: an imagined ensemble of training sets, not the single one you have. Bias and variance are properties of a *procedure*, not of a fitted model."
+            },
+            {
+              "heading": "Reading the curve",
+              "level": 3
+            },
+            {
+              "p": "Increasing capacity lowers bias and raises variance, so total error is U-shaped in complexity. The diagnostic is the gap between training and validation error:"
+            },
             {
               "image": {
                 "alt": "Learning curves tell high bias apart from high variance",
@@ -15454,46 +15708,6 @@
                   }
                 ]
               }
-            },
-            {
-              "heading": "The decomposition",
-              "level": 3
-            },
-            {
-              "p": "Let $y = f(x) + \\varepsilon$ with $\\mathbb{E}[\\varepsilon]=0$, $\\operatorname{Var}(\\varepsilon)=\\sigma^2$, and let $\\hat f_{\\mathcal{D}}$ be trained on a random dataset $\\mathcal{D}$. Fix a test point $x$ and write $\\hat f = \\hat f_\\mathcal{D}(x)$, $\\bar f = \\mathbb{E}_\\mathcal{D}[\\hat f]$. We want"
-            },
-            {
-              "tex": "\\mathbb{E}_{\\mathcal{D},\\varepsilon}\\big[(y - \\hat f)^2\\big]."
-            },
-            {
-              "p": "Decompose $y - \\hat f = \\varepsilon + (f - \\bar f) + (\\bar f - \\hat f)$ and square. The three cross terms vanish:"
-            },
-            {
-              "list": [
-                "$\\mathbb{E}[\\varepsilon(f-\\bar f)] = 0$ since $\\varepsilon$ has mean zero and $(f - \\bar f)$ is constant;",
-                "$\\mathbb{E}[\\varepsilon(\\bar f - \\hat f)] = 0$ by independence of test noise from the training set;",
-                "$\\mathbb{E}[(f-\\bar f)(\\bar f-\\hat f)] = (f-\\bar f)\\mathbb{E}[\\bar f - \\hat f] = 0$ by definition of $\\bar f$."
-              ]
-            },
-            {
-              "tex": "\\boxed{\\;\\mathbb{E}\\big[(y-\\hat f)^2\\big] = \\underbrace{\\sigma^2}_{\\text{irreducible}} + \\underbrace{(\\bar f - f)^2}_{\\text{Bias}^2} + \\underbrace{\\mathbb{E}\\big[(\\hat f - \\bar f)^2\\big]}_{\\text{Variance}}\\;}"
-            },
-            {
-              "list": [
-                "**Irreducible** noise: no model can beat it. If $\\sigma^2$ is large, a low test error is not available at any price.",
-                "**Bias**: error from the model class being too rigid to represent $f$, even given infinite data.",
-                "**Variance**: sensitivity to which training set you happened to draw."
-              ]
-            },
-            {
-              "p": "Note carefully what the expectation is over: an imagined ensemble of training sets, not the single one you have. Bias and variance are properties of a *procedure*, not of a fitted model."
-            },
-            {
-              "heading": "Reading the curve",
-              "level": 3
-            },
-            {
-              "p": "Increasing capacity lowers bias and raises variance, so total error is U-shaped in complexity. The diagnostic is the gap between training and validation error:"
             },
             {
               "table": {
@@ -15747,73 +15961,6 @@
               "p": "**Step 6 — the leak that would have hidden all of this.** Suppose you standardize $x$ using the mean and standard deviation of all six points, then run LOOCV. Each held-out point contributed to the scaling constants, so the \"unseen\" fold was never fully unseen. On six points the effect is large; on six million it is small but never zero, and on any dataset with strong outliers it can be substantial. Fit the scaler inside the loop."
             },
             {
-              "image": {
-                "alt": "The penalty pulls the weights in, and test error has a minimum",
-                "src": "assets/module-media/dl3-weight-decay.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(33)",
-                        "lambdas = np.logspace(-4, 1, 40)",
-                        "n, p = 40, 30",
-                        "X = rng.normal(size=(n, p))",
-                        "w_true = rng.normal(size=p) * (rng.uniform(size=p) < 0.3)",
-                        "y = X @ w_true + rng.normal(0, 0.6, n)",
-                        "",
-                        "norms, train, test = [], [], []",
-                        "Xte = rng.normal(size=(400, p))",
-                        "yte = Xte @ w_true + rng.normal(0, 0.6, 400)",
-                        "for lam in lambdas:",
-                        "    w = np.linalg.solve(X.T @ X + lam * n * np.eye(p), X.T @ y)",
-                        "    norms.append(np.linalg.norm(w))",
-                        "    train.append(np.mean((X @ w - y) ** 2))",
-                        "    test.append(np.mean((Xte @ w - yte) ** 2))",
-                        "",
-                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.1))",
-                        "axes[0].semilogx(lambdas, norms, color=\"#2563eb\", lw=2.4)",
-                        "axes[0].set_xlabel(\"λ\"), axes[0].set_ylabel(\"‖w‖\")",
-                        "axes[0].set_title(\"the penalty pulls the weights in\", fontsize=11)",
-                        "",
-                        "axes[1].semilogx(lambdas, train, color=\"#2563eb\", lw=2.2, label=\"train\")",
-                        "axes[1].semilogx(lambdas, test, color=\"#dc2626\", lw=2.2, label=\"test\")",
-                        "axes[1].axvline(lambdas[int(np.argmin(test))], color=\"#059669\", ls=\"--\", lw=1.5)",
-                        "axes[1].set_xlabel(\"λ\"), axes[1].set_ylabel(\"MSE\")",
-                        "axes[1].set_title(\"and there is a best amount of it\", fontsize=11)",
-                        "axes[1].legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
               "heading": "Practice",
               "level": 3
             },
@@ -15832,6 +15979,23 @@
           "id": "learning-rate-schedules",
           "title": "Learning-Rate Schedules",
           "blocks": [
+            {
+              "heading": "Why a constant rate is the wrong shape",
+              "level": 3
+            },
+            {
+              "p": "Too high and the loss diverges or plateaus at a high value; too low and training is slow and settles into the first basin it finds. The tension is that these are statements about different phases. A rate that crosses the loss landscape quickly is necessarily too coarse to resolve the bottom of a basin, and a rate fine enough to resolve the bottom would take a very long time to arrive."
+            },
+            {
+              "p": "There is also a regularization argument. A large learning rate keeps the iterate bouncing between nearby minima and preferentially settles in wide, flat ones, which generalize better; a schedule that decays only at the end gets that benefit for most of training and still converges."
+            },
+            {
+              "heading": "Decay schedules",
+              "level": 3
+            },
+            {
+              "p": "**Step decay.** Multiply by $\\gamma$ every $k$ epochs. Simple, and the step-shaped loss drops are informative — if the loss falls sharply at each drop, the previous rate was too high for the current phase."
+            },
             {
               "image": {
                 "alt": "Warmup protects the first few hundred steps",
@@ -15887,23 +16051,6 @@
                   }
                 ]
               }
-            },
-            {
-              "heading": "Why a constant rate is the wrong shape",
-              "level": 3
-            },
-            {
-              "p": "Too high and the loss diverges or plateaus at a high value; too low and training is slow and settles into the first basin it finds. The tension is that these are statements about different phases. A rate that crosses the loss landscape quickly is necessarily too coarse to resolve the bottom of a basin, and a rate fine enough to resolve the bottom would take a very long time to arrive."
-            },
-            {
-              "p": "There is also a regularization argument. A large learning rate keeps the iterate bouncing between nearby minima and preferentially settles in wide, flat ones, which generalize better; a schedule that decays only at the end gets that benefit for most of training and still converges."
-            },
-            {
-              "heading": "Decay schedules",
-              "level": 3
-            },
-            {
-              "p": "**Step decay.** Multiply by $\\gamma$ every $k$ epochs. Simple, and the step-shaped loss drops are informative — if the loss falls sharply at each drop, the previous rate was too high for the current phase."
             },
             {
               "p": "**Exponential decay.** $\\eta_t = \\eta_0 e^{-kt}$. Smooth but hard to tune, since the half-life interacts with total training length."
@@ -16231,7 +16378,7 @@
               "p": "The multiplier $(1-\\eta\\lambda) < 1$ shrinks every parameter geometrically toward zero each step — hence \"decay\". With no gradient at all, $\\theta_t = (1-\\eta\\lambda)^t\\theta_0 \\to 0$ exponentially."
             },
             {
-              "p": "What it buys, in the linear case, is exactly the shrinkage of [Supervised Learning](/module/?id=supervised-learning-foundations) §5: directions the data constrains weakly are pulled hardest toward zero. In a network the same intuition applies loosely — the penalty is a constant pull that the gradient must actively fight to keep any weight large."
+              "p": "What it buys, in the linear case, is exactly the shrinkage of [Linear Regression](/module/?id=linear-regression): directions the data constrains weakly are pulled hardest toward zero. In a network the same intuition applies loosely — the penalty is a constant pull that the gradient must actively fight to keep any weight large."
             },
             {
               "p": "**Decoupled weight decay (AdamW).** In Adam, the $\\ell_2$ term enters $g_t$ and is therefore divided by $\\sqrt{\\hat v_t}$ along with everything else — so parameters with large gradient magnitudes get *less* decay, which is backwards. AdamW applies the decay directly to the parameters instead:"
@@ -16282,7 +16429,7 @@
               "p": "It is a form of regularization because it limits how far $\\theta$ travels from its initialization: on a quadratic loss with gradient descent, stopping after $t$ steps is equivalent to an $\\ell_2$ penalty whose strength decreases with $t$, so \"train less\" and \"penalize more\" really are the same axis."
             },
             {
-              "p": "The pitfall is protocol. If you also select hyperparameters on the same validation set, the reported number is optimistic for the reasons in [Supervised Learning](/module/?id=supervised-learning-foundations) §5 — reserve a separate test set, or nest the selection."
+              "p": "The pitfall is protocol. If you also select hyperparameters on the same validation set, the reported number is optimistic for the reasons in [Bias, Variance, and Model Selection](/module/?id=bias-variance-model-selection) — reserve a separate test set, or nest the selection."
             },
             {
               "heading": "Regularization that adds information",
@@ -16470,6 +16617,73 @@
               "p": "**Part D — inverted dropout keeps the scale.** Take four incoming activations all equal to 1, with $p = 0.5$, and suppose the mask keeps units 1 and 3."
             },
             {
+              "image": {
+                "alt": "The penalty pulls the weights in, and test error has a minimum",
+                "src": "assets/module-media/dl3-weight-decay.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "rng = np.random.default_rng(33)",
+                        "lambdas = np.logspace(-4, 1, 40)",
+                        "n, p = 40, 30",
+                        "X = rng.normal(size=(n, p))",
+                        "w_true = rng.normal(size=p) * (rng.uniform(size=p) < 0.3)",
+                        "y = X @ w_true + rng.normal(0, 0.6, n)",
+                        "",
+                        "norms, train, test = [], [], []",
+                        "Xte = rng.normal(size=(400, p))",
+                        "yte = Xte @ w_true + rng.normal(0, 0.6, 400)",
+                        "for lam in lambdas:",
+                        "    w = np.linalg.solve(X.T @ X + lam * n * np.eye(p), X.T @ y)",
+                        "    norms.append(np.linalg.norm(w))",
+                        "    train.append(np.mean((X @ w - y) ** 2))",
+                        "    test.append(np.mean((Xte @ w - yte) ** 2))",
+                        "",
+                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.1))",
+                        "axes[0].semilogx(lambdas, norms, color=\"#2563eb\", lw=2.4)",
+                        "axes[0].set_xlabel(\"λ\"), axes[0].set_ylabel(\"‖w‖\")",
+                        "axes[0].set_title(\"the penalty pulls the weights in\", fontsize=11)",
+                        "",
+                        "axes[1].semilogx(lambdas, train, color=\"#2563eb\", lw=2.2, label=\"train\")",
+                        "axes[1].semilogx(lambdas, test, color=\"#dc2626\", lw=2.2, label=\"test\")",
+                        "axes[1].axvline(lambdas[int(np.argmin(test))], color=\"#059669\", ls=\"--\", lw=1.5)",
+                        "axes[1].set_xlabel(\"λ\"), axes[1].set_ylabel(\"MSE\")",
+                        "axes[1].set_title(\"and there is a best amount of it\", fontsize=11)",
+                        "axes[1].legend(fontsize=9)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
               "p": "Without rescaling, the layer's sum falls from 4 to 2 — the next layer sees inputs half their usual size, and would see full size again at test time when dropout is off. Inverted dropout divides the survivors by $1-p = 0.5$, giving kept values of 2 each and a sum of $2 + 2 = 4$."
             },
             {
@@ -16587,39 +16801,6 @@
             },
             {
               "p": "The noise is not purely a cost. It helps escape saddle points, which dominate the critical points of high-dimensional non-convex surfaces (a critical point is a minimum only if all $d$ Hessian eigenvalues are positive, which is exponentially unlikely at random), and it biases the solution toward flatter minima, which tend to generalize better."
-            }
-          ]
-        },
-        {
-          "id": "momentum",
-          "title": "Momentum",
-          "blocks": [
-            {
-              "p": "Plain SGD oscillates across a narrow ravine and crawls along it. Momentum accumulates an exponentially weighted average of past gradients:"
-            },
-            {
-              "image": {
-                "alt": "Down a narrow valley: SGD oscillates, momentum damps it, Adam rescales each axis",
-                "src": "assets/module-media/optimizer-ravine.svg"
-              }
-            },
-            {
-              "tex": "v_{t} = \\beta v_{t-1} + g_t, \\qquad \\theta_{t+1} = \\theta_t - \\eta v_t ."
-            },
-            {
-              "p": "**Effective step size.** If the gradient is constant at $g$, then $v_t = g(1 + \\beta + \\beta^2 + \\cdots) \\to \\frac{g}{1-\\beta}$, so momentum multiplies the effective learning rate by"
-            },
-            {
-              "tex": "\\frac{1}{1-\\beta}."
-            },
-            {
-              "p": "For $\\beta = 0.9$ that is $10\\times$. Consistent directions get amplified; oscillating components, which alternate sign, cancel in the average. This is exactly the behaviour a ravine calls for."
-            },
-            {
-              "p": "Because of the $10\\times$, adding momentum to a tuned SGD run without lowering $\\eta$ usually diverges."
-            },
-            {
-              "p": "**Nesterov momentum** evaluates the gradient at the *look-ahead* point $\\theta_t - \\eta\\beta v_{t-1}$ rather than at $\\theta_t$, so the correction responds to where the step is about to land. Slightly better in theory and in practice."
             },
             {
               "image": {
@@ -16703,6 +16884,39 @@
                   }
                 ]
               }
+            }
+          ]
+        },
+        {
+          "id": "momentum",
+          "title": "Momentum",
+          "blocks": [
+            {
+              "p": "Plain SGD oscillates across a narrow ravine and crawls along it. Momentum accumulates an exponentially weighted average of past gradients:"
+            },
+            {
+              "image": {
+                "alt": "Down a narrow valley: SGD oscillates, momentum damps it, Adam rescales each axis",
+                "src": "assets/module-media/optimizer-ravine.svg"
+              }
+            },
+            {
+              "tex": "v_{t} = \\beta v_{t-1} + g_t, \\qquad \\theta_{t+1} = \\theta_t - \\eta v_t ."
+            },
+            {
+              "p": "**Effective step size.** If the gradient is constant at $g$, then $v_t = g(1 + \\beta + \\beta^2 + \\cdots) \\to \\frac{g}{1-\\beta}$, so momentum multiplies the effective learning rate by"
+            },
+            {
+              "tex": "\\frac{1}{1-\\beta}."
+            },
+            {
+              "p": "For $\\beta = 0.9$ that is $10\\times$. Consistent directions get amplified; oscillating components, which alternate sign, cancel in the average. This is exactly the behaviour a ravine calls for."
+            },
+            {
+              "p": "Because of the $10\\times$, adding momentum to a tuned SGD run without lowering $\\eta$ usually diverges."
+            },
+            {
+              "p": "**Nesterov momentum** evaluates the gradient at the *look-ahead* point $\\theta_t - \\eta\\beta v_{t-1}$ rather than at $\\theta_t$, so the correction responds to where the step is about to land. Slightly better in theory and in practice."
             }
           ]
         },
@@ -17801,7 +18015,7 @@
                 "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)",
                 "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
                 "[Probability and Bayes](/module/?id=probability-foundations)",
-                "[Supervised Learning](/module/?id=supervised-learning-foundations)",
+                "[Linear Regression](/module/?id=linear-regression)",
                 "[Optimization](/module/?id=optimization-adam-sgd)"
               ]
             }
@@ -17853,12 +18067,6 @@
             },
             {
               "p": "(The $k=\\ell=j$ term contributes $2A_{jj}x_j$ and is counted once by each sum, so the formula is uniform.) $\\blacksquare$"
-            },
-            {
-              "tex": "\\nabla_A \\operatorname{tr}(A^\\top B) = B, \\qquad \\nabla_A \\lVert A\\rVert_F^2 = 2A ."
-            },
-            {
-              "p": "The second follows from the first with $B = A$, since $\\lVert A\\rVert_F^2 = \\operatorname{tr}(A^\\top A)$."
             },
             {
               "image": {
@@ -17915,6 +18123,12 @@
                   }
                 ]
               }
+            },
+            {
+              "tex": "\\nabla_A \\operatorname{tr}(A^\\top B) = B, \\qquad \\nabla_A \\lVert A\\rVert_F^2 = 2A ."
+            },
+            {
+              "p": "The second follows from the first with $B = A$, since $\\lVert A\\rVert_F^2 = \\operatorname{tr}(A^\\top A)$."
             },
             {
               "heading": "Least squares, derived twice",
@@ -18706,7 +18920,7 @@
             {
               "list": [
                 "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)",
-                "[Supervised Learning](/module/?id=supervised-learning-foundations)"
+                "[Linear Regression](/module/?id=linear-regression)"
               ]
             }
           ]
@@ -18754,33 +18968,6 @@
             },
             {
               "p": "Extend to an orthonormal basis of $\\mathbb{R}^m$. Then $Av_i = \\sigma_iu_i$ for all $i$ (with $\\sigma_i = 0$ giving $Av_i = 0$), which is exactly $AV = U\\Sigma$, i.e. $A = U\\Sigma V^\\top$. $\\blacksquare$"
-            },
-            {
-              "p": "**Relation to eigendecomposition.**"
-            },
-            {
-              "tex": "A^\\top A = V\\Sigma^\\top\\Sigma V^\\top, \\qquad AA^\\top = U\\Sigma\\Sigma^\\top U^\\top ."
-            },
-            {
-              "p": "So the right singular vectors are eigenvectors of $A^\\top A$, the left ones of $AA^\\top$, and the singular values are the square roots of the shared nonzero eigenvalues."
-            },
-            {
-              "p": "**Geometric reading.** Every linear map is a rotation ($V^\\top$), an axis-aligned scaling ($\\Sigma$), and another rotation ($U$). $A$ maps the unit sphere to an ellipsoid whose semi-axes are $\\sigma_iu_i$. In particular $\\sigma_1 = \\max_{\\lVert x\\rVert=1}\\lVert Ax\\rVert$ — the largest stretch the matrix can apply."
-            },
-            {
-              "p": "**Outer-product form.**"
-            },
-            {
-              "tex": "A = \\sum_{i=1}^{r}\\sigma_i u_iv_i^\\top ,"
-            },
-            {
-              "p": "a sum of $r$ rank-one matrices in decreasing order of importance. This is the form that matters for compression."
-            },
-            {
-              "p": "**Thin SVD.** Only the first $r$ columns of $U$ and $V$ carry information, so store $U_r\\in\\mathbb{R}^{m\\times r}$, $\\Sigma_r$, $V_r\\in\\mathbb{R}^{n\\times r}$ — $r(m+n+1)$ numbers instead of $mn$."
-            },
-            {
-              "p": "**Uniqueness.** The singular *values* are unique. The singular *vectors* are unique up to sign when the values are distinct, and up to an arbitrary orthogonal rotation within any subspace of repeated values — which is why two libraries can return different-looking SVDs of the same matrix and both be correct."
             },
             {
               "image": {
@@ -18838,6 +19025,33 @@
                   }
                 ]
               }
+            },
+            {
+              "p": "**Relation to eigendecomposition.**"
+            },
+            {
+              "tex": "A^\\top A = V\\Sigma^\\top\\Sigma V^\\top, \\qquad AA^\\top = U\\Sigma\\Sigma^\\top U^\\top ."
+            },
+            {
+              "p": "So the right singular vectors are eigenvectors of $A^\\top A$, the left ones of $AA^\\top$, and the singular values are the square roots of the shared nonzero eigenvalues."
+            },
+            {
+              "p": "**Geometric reading.** Every linear map is a rotation ($V^\\top$), an axis-aligned scaling ($\\Sigma$), and another rotation ($U$). $A$ maps the unit sphere to an ellipsoid whose semi-axes are $\\sigma_iu_i$. In particular $\\sigma_1 = \\max_{\\lVert x\\rVert=1}\\lVert Ax\\rVert$ — the largest stretch the matrix can apply."
+            },
+            {
+              "p": "**Outer-product form.**"
+            },
+            {
+              "tex": "A = \\sum_{i=1}^{r}\\sigma_i u_iv_i^\\top ,"
+            },
+            {
+              "p": "a sum of $r$ rank-one matrices in decreasing order of importance. This is the form that matters for compression."
+            },
+            {
+              "p": "**Thin SVD.** Only the first $r$ columns of $U$ and $V$ carry information, so store $U_r\\in\\mathbb{R}^{m\\times r}$, $\\Sigma_r$, $V_r\\in\\mathbb{R}^{n\\times r}$ — $r(m+n+1)$ numbers instead of $mn$."
+            },
+            {
+              "p": "**Uniqueness.** The singular *values* are unique. The singular *vectors* are unique up to sign when the values are distinct, and up to an arbitrary orthogonal rotation within any subspace of repeated values — which is why two libraries can return different-looking SVDs of the same matrix and both be correct."
             },
             {
               "heading": "The four fundamental subspaces",
@@ -19611,7 +19825,7 @@
           "blocks": [
             {
               "list": [
-                "[Supervised Learning](/module/?id=supervised-learning-foundations)",
+                "[Linear Regression](/module/?id=linear-regression)",
                 "[Statistical Inference](/module/?id=statistics-hypothesis-testing)"
               ]
             }
@@ -20448,19 +20662,6 @@
               "p": "so $w$ must be an eigenvector, and then $w^\\top Sw = \\lambda$. To **maximize**, take the largest eigenvalue. $\\blacksquare$"
             },
             {
-              "p": "Subsequent components maximize variance subject to being orthogonal to all previous ones, which by the spectral theorem gives the eigenvectors in descending eigenvalue order. So:"
-            },
-            {
-              "list": [
-                "**Principal components** = eigenvectors of $S$, ordered by eigenvalue.",
-                "**Variance explained by component $i$** = $\\lambda_i$.",
-                "**Fraction explained** = $\\lambda_i/\\sum_j\\lambda_j$."
-              ]
-            },
-            {
-              "p": "Since $S$ is symmetric PSD, the eigenvalues are real and non-negative and the eigenvectors are orthogonal — an orthonormal rotation of the feature space."
-            },
-            {
               "image": {
                 "alt": "A handful of components carry nearly all the variance",
                 "src": "assets/module-media/ml7-pca.png"
@@ -20519,6 +20720,19 @@
                   }
                 ]
               }
+            },
+            {
+              "p": "Subsequent components maximize variance subject to being orthogonal to all previous ones, which by the spectral theorem gives the eigenvectors in descending eigenvalue order. So:"
+            },
+            {
+              "list": [
+                "**Principal components** = eigenvectors of $S$, ordered by eigenvalue.",
+                "**Variance explained by component $i$** = $\\lambda_i$.",
+                "**Fraction explained** = $\\lambda_i/\\sum_j\\lambda_j$."
+              ]
+            },
+            {
+              "p": "Since $S$ is symmetric PSD, the eigenvalues are real and non-negative and the eigenvectors are orthogonal — an orthonormal rotation of the feature space."
             },
             {
               "heading": "PCA as reconstruction-error minimization",
@@ -20769,127 +20983,6 @@
             },
             {
               "p": "**Step 8 — what scaling would change.** Multiply the second feature by 10, so the points become $(2,10),(3,30),(4,30),(5,50)$. The new covariance is $\\begin{bmatrix}1.6667 & 20\\\\ 20 & 266.67\\end{bmatrix}$, whose top eigenvector is $(0.0748, 0.9972)$ — almost entirely the second feature. PCA now describes essentially one variable. The choice of units changes the principal direction."
-            },
-            {
-              "image": {
-                "alt": "An RBF kernel unrolls two rings into something linearly separable",
-                "src": "assets/module-media/ml7-kernel-pca.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(44)",
-                        "n = 150",
-                        "t1 = rng.uniform(0, 2 * np.pi, n)",
-                        "inner = np.stack([np.cos(t1), np.sin(t1)], 1) * (1 + 0.12 * rng.normal(size=(n, 1)))",
-                        "t2 = rng.uniform(0, 2 * np.pi, n)",
-                        "outer = np.stack([np.cos(t2), np.sin(t2)], 1) * (3 + 0.12 * rng.normal(size=(n, 1)))",
-                        "X = np.vstack([inner, outer])",
-                        "y = np.hstack([np.zeros(n), np.ones(n)])",
-                        "",
-                        "D = ((X[:, None] - X[None]) ** 2).sum(-1)",
-                        "K = np.exp(-D / (2 * 0.9 ** 2))",
-                        "one = np.ones_like(K) / len(K)",
-                        "Kc = K - one @ K - K @ one + one @ K @ one",
-                        "vals, vecs = np.linalg.eigh(Kc)",
-                        "proj = vecs[:, ::-1][:, :2] * np.sqrt(np.abs(vals[::-1][:2]))",
-                        "",
-                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.2))",
-                        "axes[0].scatter(*X[y == 0].T, s=12, color=\"#2563eb\")",
-                        "axes[0].scatter(*X[y == 1].T, s=12, color=\"#dc2626\")",
-                        "axes[0].set_title(\"no line separates two rings\", fontsize=11)",
-                        "axes[0].set_aspect(\"equal\")",
-                        "",
-                        "axes[1].scatter(proj[y == 0, 0], proj[y == 0, 1], s=12, color=\"#2563eb\")",
-                        "axes[1].scatter(proj[y == 1, 0], proj[y == 1, 1], s=12, color=\"#dc2626\")",
-                        "axes[1].set_title(\"RBF kernel PCA: now one does\", fontsize=11)",
-                        "axes[1].set_xlabel(\"component 1\"), axes[1].set_ylabel(\"component 2\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "image": {
-                "alt": "Perplexity sets how many neighbours each point is given",
-                "src": "assets/module-media/ml7-tsne.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(55)",
-                        "sigma = np.linspace(0.05, 3.0, 300)",
-                        "d = np.array([0.2, 0.5, 0.9, 1.4, 2.2, 3.1, 4.0])",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
-                        "for s, color in zip([0.2, 0.6, 1.6], [\"#dc2626\", \"#2563eb\", \"#059669\"]):",
-                        "    p = np.exp(-d ** 2 / (2 * s ** 2))",
-                        "    p /= p.sum()",
-                        "    H = -np.sum(p * np.log2(p + 1e-12))",
-                        "    ax.plot(d, p, \"-o\", color=color, lw=2.2,",
-                        "            label=f\"σ = {s}  →  perplexity {2 ** H:.1f}\")",
-                        "ax.set_xlabel(\"distance to neighbour\")",
-                        "ax.set_ylabel(\"P(neighbour | point)\")",
-                        "ax.set_title(\"Perplexity is how many neighbours each point really has\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
             },
             {
               "heading": "Practice",
@@ -21225,6 +21318,72 @@
             },
             {
               "p": "**Part E — the effect of $\\gamma$.** Raise $\\gamma$ to 20. Then $K_{ij} = e^{-20 d^2}$ gives $e^{-7.6} = 5\\times10^{-4}$ even for adjacent points: the Gram matrix is essentially the identity, all six eigenvalues are equal, and no direction is preferred. The method reports six equally important components on a one-dimensional dataset."
+            },
+            {
+              "image": {
+                "alt": "An RBF kernel unrolls two rings into something linearly separable",
+                "src": "assets/module-media/ml7-kernel-pca.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "rng = np.random.default_rng(44)",
+                        "n = 150",
+                        "t1 = rng.uniform(0, 2 * np.pi, n)",
+                        "inner = np.stack([np.cos(t1), np.sin(t1)], 1) * (1 + 0.12 * rng.normal(size=(n, 1)))",
+                        "t2 = rng.uniform(0, 2 * np.pi, n)",
+                        "outer = np.stack([np.cos(t2), np.sin(t2)], 1) * (3 + 0.12 * rng.normal(size=(n, 1)))",
+                        "X = np.vstack([inner, outer])",
+                        "y = np.hstack([np.zeros(n), np.ones(n)])",
+                        "",
+                        "D = ((X[:, None] - X[None]) ** 2).sum(-1)",
+                        "K = np.exp(-D / (2 * 0.9 ** 2))",
+                        "one = np.ones_like(K) / len(K)",
+                        "Kc = K - one @ K - K @ one + one @ K @ one",
+                        "vals, vecs = np.linalg.eigh(Kc)",
+                        "proj = vecs[:, ::-1][:, :2] * np.sqrt(np.abs(vals[::-1][:2]))",
+                        "",
+                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.2))",
+                        "axes[0].scatter(*X[y == 0].T, s=12, color=\"#2563eb\")",
+                        "axes[0].scatter(*X[y == 1].T, s=12, color=\"#dc2626\")",
+                        "axes[0].set_title(\"no line separates two rings\", fontsize=11)",
+                        "axes[0].set_aspect(\"equal\")",
+                        "",
+                        "axes[1].scatter(proj[y == 0, 0], proj[y == 0, 1], s=12, color=\"#2563eb\")",
+                        "axes[1].scatter(proj[y == 1, 0], proj[y == 1, 1], s=12, color=\"#dc2626\")",
+                        "axes[1].set_title(\"RBF kernel PCA: now one does\", fontsize=11)",
+                        "axes[1].set_xlabel(\"component 1\"), axes[1].set_ylabel(\"component 2\")",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
             },
             {
               "p": "Lower $\\gamma$ to $0.01$ and every entry is within 4% of 1: after centring, $\\tilde K$ is nearly the same matrix linear PCA would produce on the centred coordinates, and kernel PCA reduces to PCA. The useful range is where the kernel distinguishes near from far without saturating, which is what the eigenvalue-gap heuristic detects."
@@ -21616,6 +21775,61 @@
               "p": "**Part C — where the neighbourhood assumption breaks.** Add a seventh point at the origin, $(0,0)$, which sits at distance 1 from every point on the circle but is not on the curve at all. With $k=2$ neighbours it joins the graph and creates a shortcut: the graph distance from point 1 to point 6 collapses from 3.09 to $1 + 1 = 2$, and the unrolling is destroyed."
             },
             {
+              "image": {
+                "alt": "Perplexity sets how many neighbours each point is given",
+                "src": "assets/module-media/ml7-tsne.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "rng = np.random.default_rng(55)",
+                        "sigma = np.linspace(0.05, 3.0, 300)",
+                        "d = np.array([0.2, 0.5, 0.9, 1.4, 2.2, 3.1, 4.0])",
+                        "",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
+                        "for s, color in zip([0.2, 0.6, 1.6], [\"#dc2626\", \"#2563eb\", \"#059669\"]):",
+                        "    p = np.exp(-d ** 2 / (2 * s ** 2))",
+                        "    p /= p.sum()",
+                        "    H = -np.sum(p * np.log2(p + 1e-12))",
+                        "    ax.plot(d, p, \"-o\", color=color, lw=2.2,",
+                        "            label=f\"σ = {s}  →  perplexity {2 ** H:.1f}\")",
+                        "ax.set_xlabel(\"distance to neighbour\")",
+                        "ax.set_ylabel(\"P(neighbour | point)\")",
+                        "ax.set_title(\"Perplexity is how many neighbours each point really has\")",
+                        "ax.legend(fontsize=9)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
               "p": "This is the standard failure mode of every graph-based manifold method — a **short circuit**. It is why $k$ matters so much: too small and the graph fragments into disconnected components, too large and unrelated regions get wired together."
             },
             {
@@ -21688,7 +21902,7 @@
                 "[Statistical Inference](/module/?id=statistics-hypothesis-testing)",
                 "[MLPs and Activations](/module/?id=neural-networks-perceptrons-mlps-activations)",
                 "[Probability and Bayes](/module/?id=probability-foundations)",
-                "[Supervised Learning](/module/?id=supervised-learning-foundations)",
+                "[Linear Regression](/module/?id=linear-regression)",
                 "[SVMs and Kernels](/module/?id=kernel-methods-svms)",
                 "[Data Preprocessing](/module/?id=data-processing-features)",
                 "[Training and Generalization](/module/?id=model-training)"
@@ -22225,63 +22439,6 @@
               "p": "**Rescaling instead.** Substituting $u_2 = 5x_2$ gives $f = \\frac12(x_1^2+u_2^2)$ with $\\kappa=1$, and GD converges in one step. This is what feature standardization ([Data Preprocessing](/module/?id=data-processing-features)) does, and it shows how scaling changes $\\kappa$ and therefore the iteration count."
             },
             {
-              "image": {
-                "alt": "In a non-convex landscape, the basin you land in depends on where you start",
-                "src": "assets/module-media/dl5-nonconvex.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "x = np.linspace(-3.2, 3.2, 600)",
-                        "y = 0.4 * x ** 4 - 1.6 * x ** 2 + 0.4 * x + 2.0",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
-                        "ax.plot(x, y, color=\"#2563eb\", lw=2.6)",
-                        "for x0, color, label in [(-2.6, \"#dc2626\", \"starts left\"), (2.6, \"#059669\", \"starts right\")]:",
-                        "    p = x0",
-                        "    path = [p]",
-                        "    for _ in range(60):",
-                        "        p -= 0.02 * (1.6 * p ** 3 - 3.2 * p + 0.4)",
-                        "        path.append(p)",
-                        "    path = np.array(path)",
-                        "    ax.plot(path, 0.4 * path ** 4 - 1.6 * path ** 2 + 0.4 * path + 2.0,",
-                        "            \"o\", ms=3.5, color=color, label=label)",
-                        "ax.set_title(\"Non-convex: where you land depends on where you started\")",
-                        "ax.set_xlabel(\"parameter\"), ax.set_ylabel(\"loss\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
               "heading": "Practice",
               "level": 3
             },
@@ -22608,6 +22765,63 @@
               "p": "**Step 6 — now a saddle.** Take $f(x,y) = \\frac12x^2 - \\frac12y^2$, whose only critical point is a saddle at the origin. Start at $(1, 0)$ — exactly on the stable manifold. Deterministic gradient descent gives $y_{t+1} = (1+\\eta)y_t = 0$ forever, so the run converges to the saddle and stops with a gradient of exactly zero."
             },
             {
+              "image": {
+                "alt": "In a non-convex landscape, the basin you land in depends on where you start",
+                "src": "assets/module-media/dl5-nonconvex.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "x = np.linspace(-3.2, 3.2, 600)",
+                        "y = 0.4 * x ** 4 - 1.6 * x ** 2 + 0.4 * x + 2.0",
+                        "",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
+                        "ax.plot(x, y, color=\"#2563eb\", lw=2.6)",
+                        "for x0, color, label in [(-2.6, \"#dc2626\", \"starts left\"), (2.6, \"#059669\", \"starts right\")]:",
+                        "    p = x0",
+                        "    path = [p]",
+                        "    for _ in range(60):",
+                        "        p -= 0.02 * (1.6 * p ** 3 - 3.2 * p + 0.4)",
+                        "        path.append(p)",
+                        "    path = np.array(path)",
+                        "    ax.plot(path, 0.4 * path ** 4 - 1.6 * path ** 2 + 0.4 * path + 2.0,",
+                        "            \"o\", ms=3.5, color=color, label=label)",
+                        "ax.set_title(\"Non-convex: where you land depends on where you started\")",
+                        "ax.set_xlabel(\"parameter\"), ax.set_ylabel(\"loss\")",
+                        "ax.legend(fontsize=9)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
               "p": "Add noise of size $10^{-3}$. Within a few steps $|y| \\approx 10^{-3}$, and thereafter $y$ grows by the factor $(1+\\eta) = 1.01$ per step: reaching $|y| = 1$ takes $\\log(1000)/\\log(1.01) \\approx 694$ steps. The escape is exponential once started, and the only thing needed to start it is noise far below any level you would notice."
             },
             {
@@ -22633,6 +22847,56 @@
           "id": "optimizers",
           "title": "Optimizers",
           "blocks": [
+            {
+              "heading": "Gradient descent and its variants",
+              "level": 3
+            },
+            {
+              "tex": "\\theta_{t+1} = \\theta_t - \\eta\\,\\nabla_\\theta\\mathcal{L}(\\theta_t)."
+            },
+            {
+              "table": {
+                "head": [
+                  "Variant",
+                  "Batch",
+                  "Cost/step",
+                  "Gradient noise"
+                ],
+                "rows": [
+                  [
+                    "Batch GD",
+                    "all $n$",
+                    "$O(n)$",
+                    "none"
+                  ],
+                  [
+                    "SGD",
+                    "1",
+                    "$O(1)$",
+                    "high"
+                  ],
+                  [
+                    "Minibatch",
+                    "$B$",
+                    "$O(B)$",
+                    "$\\propto 1/\\sqrt B$"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "Minibatch is universal. The variance of the minibatch gradient is $\\sigma^2/B$ ([Probability and Bayes](/module/?id=probability-foundations)), so the standard deviation falls as $1/\\sqrt B$ — **quadrupling the batch halves the noise**, which is a poor return on four times the compute. That diminishing return is why batch sizes plateau in the hundreds rather than growing without limit."
+            },
+            {
+              "p": "The noise is not purely a cost. It helps escape saddle points, which dominate the critical points of high-dimensional non-convex surfaces (a critical point is a minimum only if all $d$ Hessian eigenvalues are positive, which is exponentially unlikely at random), and it biases the solution toward flatter minima, which tend to generalize better."
+            },
+            {
+              "heading": "Momentum",
+              "level": 3
+            },
+            {
+              "p": "Plain SGD oscillates across a narrow ravine and crawls along it. Momentum accumulates an exponentially weighted average of past gradients:"
+            },
             {
               "image": {
                 "alt": "Adam adapts its step per parameter; SGD does not",
@@ -22715,56 +22979,6 @@
                   }
                 ]
               }
-            },
-            {
-              "heading": "Gradient descent and its variants",
-              "level": 3
-            },
-            {
-              "tex": "\\theta_{t+1} = \\theta_t - \\eta\\,\\nabla_\\theta\\mathcal{L}(\\theta_t)."
-            },
-            {
-              "table": {
-                "head": [
-                  "Variant",
-                  "Batch",
-                  "Cost/step",
-                  "Gradient noise"
-                ],
-                "rows": [
-                  [
-                    "Batch GD",
-                    "all $n$",
-                    "$O(n)$",
-                    "none"
-                  ],
-                  [
-                    "SGD",
-                    "1",
-                    "$O(1)$",
-                    "high"
-                  ],
-                  [
-                    "Minibatch",
-                    "$B$",
-                    "$O(B)$",
-                    "$\\propto 1/\\sqrt B$"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "Minibatch is universal. The variance of the minibatch gradient is $\\sigma^2/B$ ([Probability and Bayes](/module/?id=probability-foundations)), so the standard deviation falls as $1/\\sqrt B$ — **quadrupling the batch halves the noise**, which is a poor return on four times the compute. That diminishing return is why batch sizes plateau in the hundreds rather than growing without limit."
-            },
-            {
-              "p": "The noise is not purely a cost. It helps escape saddle points, which dominate the critical points of high-dimensional non-convex surfaces (a critical point is a minimum only if all $d$ Hessian eigenvalues are positive, which is exponentially unlikely at random), and it biases the solution toward flatter minima, which tend to generalize better."
-            },
-            {
-              "heading": "Momentum",
-              "level": 3
-            },
-            {
-              "p": "Plain SGD oscillates across a narrow ravine and crawls along it. Momentum accumulates an exponentially weighted average of past gradients:"
             },
             {
               "tex": "v_{t} = \\beta v_{t-1} + g_t, \\qquad \\theta_{t+1} = \\theta_t - \\eta v_t ."
@@ -23088,6 +23302,23 @@
           "title": "Learning-Rate Schedules",
           "blocks": [
             {
+              "heading": "Why a constant rate is the wrong shape",
+              "level": 3
+            },
+            {
+              "p": "Too high and the loss diverges or plateaus at a high value; too low and training is slow and settles into the first basin it finds. The tension is that these are statements about different phases. A rate that crosses the loss landscape quickly is necessarily too coarse to resolve the bottom of a basin, and a rate fine enough to resolve the bottom would take a very long time to arrive."
+            },
+            {
+              "p": "There is also a regularization argument. A large learning rate keeps the iterate bouncing between nearby minima and preferentially settles in wide, flat ones, which generalize better; a schedule that decays only at the end gets that benefit for most of training and still converges."
+            },
+            {
+              "heading": "Decay schedules",
+              "level": 3
+            },
+            {
+              "p": "**Step decay.** Multiply by $\\gamma$ every $k$ epochs. Simple, and the step-shaped loss drops are informative — if the loss falls sharply at each drop, the previous rate was too high for the current phase."
+            },
+            {
               "image": {
                 "alt": "Warmup then cosine decay, against a constant rate",
                 "src": "assets/module-media/dl5-schedules.png"
@@ -23142,23 +23373,6 @@
                   }
                 ]
               }
-            },
-            {
-              "heading": "Why a constant rate is the wrong shape",
-              "level": 3
-            },
-            {
-              "p": "Too high and the loss diverges or plateaus at a high value; too low and training is slow and settles into the first basin it finds. The tension is that these are statements about different phases. A rate that crosses the loss landscape quickly is necessarily too coarse to resolve the bottom of a basin, and a rate fine enough to resolve the bottom would take a very long time to arrive."
-            },
-            {
-              "p": "There is also a regularization argument. A large learning rate keeps the iterate bouncing between nearby minima and preferentially settles in wide, flat ones, which generalize better; a schedule that decays only at the end gets that benefit for most of training and still converges."
-            },
-            {
-              "heading": "Decay schedules",
-              "level": 3
-            },
-            {
-              "p": "**Step decay.** Multiply by $\\gamma$ every $k$ epochs. Simple, and the step-shaped loss drops are informative — if the loss falls sharply at each drop, the previous rate was too high for the current phase."
             },
             {
               "p": "**Exponential decay.** $\\eta_t = \\eta_0 e^{-kt}$. Smooth but hard to tune, since the half-life interacts with total training length."
@@ -23564,15 +23778,6 @@
               ]
             },
             {
-              "p": "**Parameters.** $k^2 C_{\\text{in}}C_{\\text{out}} + C_{\\text{out}}$, **independent of $H$ and $W$**. A $3\\times3$ conv with 64 input and 128 output channels has $9(64)(128)+128 = 73{,}856$ parameters whether the image is $32\\times32$ or $2048\\times2048$."
-            },
-            {
-              "p": "**FLOPs.** $\\approx 2\\,H_{\\text{out}}W_{\\text{out}}\\,k^2C_{\\text{in}}C_{\\text{out}}$ (multiply and add). Unlike the parameter count, this *does* scale with resolution — which is why compute, not memory, is what limits high-resolution vision."
-            },
-            {
-              "p": "**The saving.** Connecting a $224\\times224\\times3$ input to a $224\\times224\\times64$ output densely would need $150{,}528 \\times 3{,}211{,}264 \\approx 4.83\\times10^{11}$ parameters. The $3\\times3$ conv does it with $9(3)(64)+64 = 1{,}792$. A factor of about $2.7\\times10^8$."
-            },
-            {
               "image": {
                 "alt": "Augmentation asserts that the label survives each transform",
                 "src": "assets/module-media/cv2-augmentation.png"
@@ -23635,6 +23840,15 @@
               }
             },
             {
+              "p": "**Parameters.** $k^2 C_{\\text{in}}C_{\\text{out}} + C_{\\text{out}}$, **independent of $H$ and $W$**. A $3\\times3$ conv with 64 input and 128 output channels has $9(64)(128)+128 = 73{,}856$ parameters whether the image is $32\\times32$ or $2048\\times2048$."
+            },
+            {
+              "p": "**FLOPs.** $\\approx 2\\,H_{\\text{out}}W_{\\text{out}}\\,k^2C_{\\text{in}}C_{\\text{out}}$ (multiply and add). Unlike the parameter count, this *does* scale with resolution — which is why compute, not memory, is what limits high-resolution vision."
+            },
+            {
+              "p": "**The saving.** Connecting a $224\\times224\\times3$ input to a $224\\times224\\times64$ output densely would need $150{,}528 \\times 3{,}211{,}264 \\approx 4.83\\times10^{11}$ parameters. The $3\\times3$ conv does it with $9(3)(64)+64 = 1{,}792$. A factor of about $2.7\\times10^8$."
+            },
+            {
               "heading": "The two inductive biases",
               "level": 3
             },
@@ -23687,6 +23901,58 @@
                 "Any stride-2 layer doubles the increment thereafter — **geometric** growth. This is why every classification CNN downsamples.",
                 "Dilated convolution inserts gaps in the kernel, giving an effective size $k + (k-1)(d-1)$, which grows the field without downsampling. Standard in segmentation, where you need resolution *and* context."
               ]
+            },
+            {
+              "image": {
+                "alt": "Stacking convolutions grows the receptive field slowly; pooling grows it fast",
+                "src": "assets/module-media/cv2-receptive-field.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "layers = np.arange(1, 13)",
+                        "k3 = 1 + 2 * layers                      # stacked 3x3, stride 1",
+                        "k5 = 1 + 4 * layers                      # stacked 5x5",
+                        "pooled = 2 ** layers                     # with a stride-2 pool each layer",
+                        "",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
+                        "ax.plot(layers, k3, \"-o\", color=\"#2563eb\", lw=2.2, label=\"3×3 convs\")",
+                        "ax.plot(layers, k5, \"-o\", color=\"#d97706\", lw=2.2, label=\"5×5 convs\")",
+                        "ax.semilogy(layers, pooled, \"-o\", color=\"#dc2626\", lw=2.2, label=\"3×3 + stride-2 pooling\")",
+                        "ax.set_xlabel(\"layers\"), ax.set_ylabel(\"receptive field (pixels, log)\")",
+                        "ax.set_title(\"Downsampling is what buys a global view cheaply\")",
+                        "ax.legend(fontsize=9)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
             },
             {
               "p": "**Why two $3\\times3$ beats one $5\\times5$.** Both have a $5\\times5$ receptive field. Parameters: $2(9C^2) = 18C^2$ versus $25C^2$ — 28% fewer. And the stack has two nonlinearities instead of one, so it is strictly more expressive. Three $3\\times3$ ($27C^2$) versus one $7\\times7$ ($49C^2$) is a 45% saving. This observation is the entire design of VGG, and it is why $3\\times3$ became the default."
@@ -24627,58 +24893,6 @@
             },
             {
               "p": "Masked reconstruction and view matching create different information bottlenecks. Reconstructing a hidden patch rewards details that predict pixels. Matching two views rewards what the views share. A high mask ratio can prevent trivial local interpolation, but “trivial” depends on patch size and data. A crop-consistency objective can emphasize objects, yet it may also learn backgrounds or other shared shortcuts. Inspect downstream performance and nearest neighbours to learn what survived."
-            },
-            {
-              "image": {
-                "alt": "Stacking convolutions grows the receptive field slowly; pooling grows it fast",
-                "src": "assets/module-media/cv2-receptive-field.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "layers = np.arange(1, 13)",
-                        "k3 = 1 + 2 * layers                      # stacked 3x3, stride 1",
-                        "k5 = 1 + 4 * layers                      # stacked 5x5",
-                        "pooled = 2 ** layers                     # with a stride-2 pool each layer",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
-                        "ax.plot(layers, k3, \"-o\", color=\"#2563eb\", lw=2.2, label=\"3×3 convs\")",
-                        "ax.plot(layers, k5, \"-o\", color=\"#d97706\", lw=2.2, label=\"5×5 convs\")",
-                        "ax.semilogy(layers, pooled, \"-o\", color=\"#dc2626\", lw=2.2, label=\"3×3 + stride-2 pooling\")",
-                        "ax.set_xlabel(\"layers\"), ax.set_ylabel(\"receptive field (pixels, log)\")",
-                        "ax.set_title(\"Downsampling is what buys a global view cheaply\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
             }
           ]
         }
@@ -24742,37 +24956,6 @@
             },
             {
               "p": "This module is about the semantic case, which is the architectural core of all three."
-            }
-          ]
-        },
-        {
-          "id": "the-resolution-problem",
-          "title": "The resolution problem",
-          "blocks": [
-            {
-              "p": "Per-pixel classification has one structural difficulty: semantics need a large receptive field, which needs downsampling, which destroys the resolution that precise boundaries need."
-            },
-            {
-              "p": "**Fully convolutional networks** replace the dense head with $1\\times1$ convolutions and upsample. Crude alone — a $32\\times$-downsampled map upsampled back can only place boundaries to about 32 pixels."
-            },
-            {
-              "p": "**U-Net** is the standard answer:"
-            },
-            {
-              "list": [
-                "An **encoder** downsampling path (context).",
-                "A **decoder** upsampling path (resolution).",
-                "**Skip connections** concatenating each encoder feature map with the decoder map at the same resolution."
-              ]
-            },
-            {
-              "p": "The skip connections restore information the decoder cannot recover on its own. The encoder's early layers still hold high-resolution boundary detail that downsampling discarded. Concatenating those features back gives the decoder both the *what* from the deep path and the *where* from the skip. Without them, U-Net outputs are recognizable but blurry, with boundaries off by several pixels."
-            },
-            {
-              "p": "**Dilated/atrous convolution** is the alternative: grow the receptive field without downsampling at all, at higher compute cost. DeepLab's ASPP module runs several dilation rates in parallel to capture multiple scales."
-            },
-            {
-              "p": "**Transformer-based heads** (SegFormer, Mask2Former) replace the convolutional decoder with attention over learned queries, and now lead most benchmarks — but they inherit the same encoder–decoder logic, and U-Net remains the default when data is scarce."
             },
             {
               "image": {
@@ -24834,6 +25017,37 @@
                   }
                 ]
               }
+            }
+          ]
+        },
+        {
+          "id": "the-resolution-problem",
+          "title": "The resolution problem",
+          "blocks": [
+            {
+              "p": "Per-pixel classification has one structural difficulty: semantics need a large receptive field, which needs downsampling, which destroys the resolution that precise boundaries need."
+            },
+            {
+              "p": "**Fully convolutional networks** replace the dense head with $1\\times1$ convolutions and upsample. Crude alone — a $32\\times$-downsampled map upsampled back can only place boundaries to about 32 pixels."
+            },
+            {
+              "p": "**U-Net** is the standard answer:"
+            },
+            {
+              "list": [
+                "An **encoder** downsampling path (context).",
+                "A **decoder** upsampling path (resolution).",
+                "**Skip connections** concatenating each encoder feature map with the decoder map at the same resolution."
+              ]
+            },
+            {
+              "p": "The skip connections restore information the decoder cannot recover on its own. The encoder's early layers still hold high-resolution boundary detail that downsampling discarded. Concatenating those features back gives the decoder both the *what* from the deep path and the *where* from the skip. Without them, U-Net outputs are recognizable but blurry, with boundaries off by several pixels."
+            },
+            {
+              "p": "**Dilated/atrous convolution** is the alternative: grow the receptive field without downsampling at all, at higher compute cost. DeepLab's ASPP module runs several dilation rates in parallel to capture multiple scales."
+            },
+            {
+              "p": "**Transformer-based heads** (SegFormer, Mask2Former) replace the convolutional decoder with attention over learned queries, and now lead most benchmarks — but they inherit the same encoder–decoder logic, and U-Net remains the default when data is scarce."
             }
           ]
         },
@@ -25154,7 +25368,7 @@
                 "[U-Net Segmentation](/module/?id=semantic-segmentation-unet-masks)",
                 "[Regularization and BatchNorm](/module/?id=neural-network-regularization-dropout-batchnorm)",
                 "[Training and Generalization](/module/?id=model-training)",
-                "[Supervised Learning](/module/?id=supervised-learning-foundations)"
+                "[Linear Regression](/module/?id=linear-regression)"
               ]
             }
           ]
@@ -25475,6 +25689,58 @@
               "p": "With shifting by $\\lfloor 7/2\\rfloor = 3$: after layer 1 (unshifted) a patch has seen its own window; after layer 2 (shifted) it has seen a window offset by 3, which overlaps two of the original windows. Its effective reach grows by roughly one window per pair of layers, so a 12-layer stage reaches about 6 windows — 42 patches, most of the map."
             },
             {
+              "image": {
+                "alt": "How quickly each design reaches a global view",
+                "src": "assets/module-media/cv4-receptive-field.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "layers = np.arange(1, 13)",
+                        "k3 = 1 + 2 * layers                      # stacked 3x3, stride 1",
+                        "k5 = 1 + 4 * layers                      # stacked 5x5",
+                        "pooled = 2 ** layers                     # with a stride-2 pool each layer",
+                        "",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
+                        "ax.plot(layers, k3, \"-o\", color=\"#2563eb\", lw=2.2, label=\"3×3 convs\")",
+                        "ax.plot(layers, k5, \"-o\", color=\"#d97706\", lw=2.2, label=\"5×5 convs\")",
+                        "ax.semilogy(layers, pooled, \"-o\", color=\"#dc2626\", lw=2.2, label=\"3×3 + stride-2 pooling\")",
+                        "ax.set_xlabel(\"layers\"), ax.set_ylabel(\"receptive field (pixels, log)\")",
+                        "ax.set_title(\"Downsampling is what buys a global view cheaply\")",
+                        "ax.legend(fontsize=9)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
               "p": "The same arithmetic as stacked convolutions, and the same conclusion: local operations plus depth give global reach."
             },
             {
@@ -25596,58 +25862,6 @@
               "p": "Compare spending the same doubling on depth alone: $\\alpha = 2$, giving twice the layers at the same width and resolution. EfficientNet's ablation reports that single-dimension scaling saturates around 80% top-1 while compound scaling continues past 84% — the balanced version reaches accuracies the unbalanced one cannot at any budget."
             },
             {
-              "image": {
-                "alt": "How quickly each design reaches a global view",
-                "src": "assets/module-media/cv4-receptive-field.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "layers = np.arange(1, 13)",
-                        "k3 = 1 + 2 * layers                      # stacked 3x3, stride 1",
-                        "k5 = 1 + 4 * layers                      # stacked 5x5",
-                        "pooled = 2 ** layers                     # with a stride-2 pool each layer",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
-                        "ax.plot(layers, k3, \"-o\", color=\"#2563eb\", lw=2.2, label=\"3×3 convs\")",
-                        "ax.plot(layers, k5, \"-o\", color=\"#d97706\", lw=2.2, label=\"5×5 convs\")",
-                        "ax.semilogy(layers, pooled, \"-o\", color=\"#dc2626\", lw=2.2, label=\"3×3 + stride-2 pooling\")",
-                        "ax.set_xlabel(\"layers\"), ax.set_ylabel(\"receptive field (pixels, log)\")",
-                        "ax.set_title(\"Downsampling is what buys a global view cheaply\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
               "heading": "Practice",
               "level": 3
             },
@@ -25713,7 +25927,7 @@
               }
             },
             {
-              "p": "The ordering is by trainable parameters, and the choice is essentially a bias–variance decision ([Supervised Learning](/module/?id=supervised-learning-foundations)): more trainable parameters fit the target task better and overfit a small target set faster."
+              "p": "The ordering is by trainable parameters, and the choice is essentially a bias–variance decision ([Linear Regression](/module/?id=linear-regression)): more trainable parameters fit the target task better and overfit a small target set faster."
             },
             {
               "heading": "Learning rates and forgetting",
@@ -26096,15 +26310,6 @@
               "p": "For a single head before its output projection, the weighted average lies in the convex hull of the value vectors. Later projections, residual additions, and feed-forward layers transform this result further. The convex-hull statement applies to the averaging operation, rather than to the full transformer block."
             },
             {
-              "p": "**Self-attention** takes $Q$, $K$, $V$ all from the same sequence $X\\in\\mathbb{R}^{n\\times d}$:"
-            },
-            {
-              "tex": "Q = XW^Q, \\qquad K = XW^K, \\qquad V = XW^V ."
-            },
-            {
-              "p": "**Cross-attention** takes $Q$ from one sequence and $K,V$ from another — how a decoder reads an encoder, and how text conditions an image model."
-            },
-            {
               "image": {
                 "alt": "Attention can reach past nearby words to the right one",
                 "src": "assets/module-media/tf1-attention-heatmap.png"
@@ -26164,6 +26369,15 @@
                   }
                 ]
               }
+            },
+            {
+              "p": "**Self-attention** takes $Q$, $K$, $V$ all from the same sequence $X\\in\\mathbb{R}^{n\\times d}$:"
+            },
+            {
+              "tex": "Q = XW^Q, \\qquad K = XW^K, \\qquad V = XW^V ."
+            },
+            {
+              "p": "**Cross-attention** takes $Q$ from one sequence and $K,V$ from another — how a decoder reads an encoder, and how text conditions an image model."
             },
             {
               "heading": "Why three projections",
@@ -26471,6 +26685,26 @@
           "title": "The Transformer Block",
           "blocks": [
             {
+              "heading": "Why position must be injected",
+              "level": 3
+            },
+            {
+              "p": "Attention is **permutation equivariant**: shuffling the input rows shuffles the output rows identically, and nothing in $\\operatorname{softmax}(QK^\\top/\\sqrt{d_k})V$ depends on position. Formally, for a permutation matrix $P$, $\\text{Attn}(PX) = P\\,\\text{Attn}(X)$. So the representation of each token is a function of the *multiset* of tokens, not the sequence — which is a strange way to model language."
+            },
+            {
+              "heading": "Positional encodings",
+              "level": 3
+            },
+            {
+              "p": "**Sinusoidal (original).**"
+            },
+            {
+              "tex": "PE_{(pos,2i)} = \\sin\\!\\left(\\frac{pos}{10000^{2i/d}}\\right), \\qquad\nPE_{(pos,2i+1)} = \\cos\\!\\left(\\frac{pos}{10000^{2i/d}}\\right)."
+            },
+            {
+              "p": "Added to the embeddings. Wavelengths form a geometric progression from $2\\pi$ to $10000\\cdot2\\pi$, so different dimensions resolve position at different scales — a binary-counter-like code in continuous form."
+            },
+            {
               "image": {
                 "alt": "Full attention costs O(n squared) in the sequence length",
                 "src": "assets/module-media/tf1-cost.png"
@@ -26519,26 +26753,6 @@
                   }
                 ]
               }
-            },
-            {
-              "heading": "Why position must be injected",
-              "level": 3
-            },
-            {
-              "p": "Attention is **permutation equivariant**: shuffling the input rows shuffles the output rows identically, and nothing in $\\operatorname{softmax}(QK^\\top/\\sqrt{d_k})V$ depends on position. Formally, for a permutation matrix $P$, $\\text{Attn}(PX) = P\\,\\text{Attn}(X)$. So the representation of each token is a function of the *multiset* of tokens, not the sequence — which is a strange way to model language."
-            },
-            {
-              "heading": "Positional encodings",
-              "level": 3
-            },
-            {
-              "p": "**Sinusoidal (original).**"
-            },
-            {
-              "tex": "PE_{(pos,2i)} = \\sin\\!\\left(\\frac{pos}{10000^{2i/d}}\\right), \\qquad\nPE_{(pos,2i+1)} = \\cos\\!\\left(\\frac{pos}{10000^{2i/d}}\\right)."
-            },
-            {
-              "p": "Added to the embeddings. Wavelengths form a geometric progression from $2\\pi$ to $10000\\cdot2\\pi$, so different dimensions resolve position at different scales — a binary-counter-like code in continuous form."
             },
             {
               "p": "**The key property:** $PE_{pos+k}$ is a *linear* function of $PE_{pos}$ for fixed $k$. From the angle-addition formulas,"
@@ -26991,58 +27205,6 @@
               "p": "*Diagram: [Encoder self-attention, block diagram](https://commons.wikimedia.org/wiki/File:Encoder_self-attention,_block_diagram.png) by dvgodoy, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0).*"
             },
             {
-              "image": {
-                "alt": "BERT sees the whole sentence; GPT sees only the past",
-                "src": "assets/module-media/tf2-masks.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "n = 8",
-                        "causal = np.tril(np.ones((n, n)))",
-                        "bidir = np.ones((n, n))",
-                        "",
-                        "f, axes = plt.subplots(1, 2, figsize=(7.4, 3.2))",
-                        "for ax, m, title in [(axes[0], bidir, \"BERT: every token sees every token\"),",
-                        "                     (axes[1], causal, \"GPT: a token sees only the past\")]:",
-                        "    ax.imshow(m, cmap=\"Blues\", vmin=0, vmax=1.4)",
-                        "    ax.set_xlabel(\"key position\"), ax.set_ylabel(\"query position\")",
-                        "    ax.set_title(title, fontsize=11)",
-                        "    ax.set_xticks(range(n)), ax.set_yticks(range(n))",
-                        "    ax.grid(False)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
               "heading": "The three families",
               "level": 3
             },
@@ -27100,6 +27262,58 @@
             },
             {
               "p": "The theoretical objection — that a causal model cannot use right context — turned out to matter less than expected at scale. A large decoder-only model is competitive with BERT on understanding tasks despite the handicap."
+            },
+            {
+              "image": {
+                "alt": "BERT sees the whole sentence; GPT sees only the past",
+                "src": "assets/module-media/tf2-masks.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "n = 8",
+                        "causal = np.tril(np.ones((n, n)))",
+                        "bidir = np.ones((n, n))",
+                        "",
+                        "f, axes = plt.subplots(1, 2, figsize=(7.4, 3.2))",
+                        "for ax, m, title in [(axes[0], bidir, \"BERT: every token sees every token\"),",
+                        "                     (axes[1], causal, \"GPT: a token sees only the past\")]:",
+                        "    ax.imshow(m, cmap=\"Blues\", vmin=0, vmax=1.4)",
+                        "    ax.set_xlabel(\"key position\"), ax.set_ylabel(\"query position\")",
+                        "    ax.set_title(title, fontsize=11)",
+                        "    ax.set_xticks(range(n)), ax.set_yticks(range(n))",
+                        "    ax.grid(False)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
             },
             {
               "p": "**Encoder–decoder survives** where the input is fixed and fully available and the output is a different modality or language: translation, speech recognition (Whisper), and image captioning. Cross-attention lets every decoder step read the whole input, and separating the two stacks lets each specialize."
@@ -27880,6 +28094,19 @@
               "tex": "\\mathcal{L} = -\\frac1N\\sum_{t=1}^{N}\\log p(w_t\\mid w_{<t})."
             },
             {
+              "heading": "Perplexity",
+              "level": 3
+            },
+            {
+              "tex": "\\boxed{\\;\\text{PPL} = \\exp\\!\\left(-\\frac1N\\sum_{t}\\log p(w_t\\mid w_{<t})\\right) = \\exp(\\mathcal{L})\\;}"
+            },
+            {
+              "p": "**Interpretation: the effective branching factor.** If a model assigns uniform probability $1/k$ to $k$ equally likely continuations at every step, then $\\mathcal{L} = \\log k$ and $\\text{PPL} = k$. So a perplexity of 20 means the model is as uncertain as if it were choosing uniformly among 20 options at each token."
+            },
+            {
+              "p": "Bounds: $\\text{PPL} \\ge 1$ (perfect prediction), and $\\text{PPL} \\le |V|$ for a model that never does worse than uniform. A uniform model over 50,000 tokens has $\\text{PPL} = 50{,}000$."
+            },
+            {
               "image": {
                 "alt": "Temperature reshapes the same logits before sampling",
                 "src": "assets/module-media/tf3-temperature.png"
@@ -27931,19 +28158,6 @@
                   }
                 ]
               }
-            },
-            {
-              "heading": "Perplexity",
-              "level": 3
-            },
-            {
-              "tex": "\\boxed{\\;\\text{PPL} = \\exp\\!\\left(-\\frac1N\\sum_{t}\\log p(w_t\\mid w_{<t})\\right) = \\exp(\\mathcal{L})\\;}"
-            },
-            {
-              "p": "**Interpretation: the effective branching factor.** If a model assigns uniform probability $1/k$ to $k$ equally likely continuations at every step, then $\\mathcal{L} = \\log k$ and $\\text{PPL} = k$. So a perplexity of 20 means the model is as uncertain as if it were choosing uniformly among 20 options at each token."
-            },
-            {
-              "p": "Bounds: $\\text{PPL} \\ge 1$ (perfect prediction), and $\\text{PPL} \\le |V|$ for a model that never does worse than uniform. A uniform model over 50,000 tokens has $\\text{PPL} = 50{,}000$."
             },
             {
               "p": "**Perplexity is not comparable across tokenizers.** A character-level model has far lower perplexity per token than a word-level one simply because each decision is easier, with no implication about quality. Compare only within a fixed tokenization, or convert to bits per byte:"
@@ -28958,6 +29172,16 @@
               "p": "The lengths need not match, and the target vocabulary need not be the source's — which is what makes the architecture general enough for translation, summarization, speech recognition, and code generation alike."
             },
             {
+              "heading": "The bottleneck",
+              "level": 3
+            },
+            {
+              "p": "The original seq2seq compresses the entire source sentence into one fixed vector $c = h_T^{\\text{enc}}$ and decodes from it. For a 50-word sentence into a 512-dimensional vector, information is necessarily lost, and BLEU degraded sharply with source length — the empirical signature of the bottleneck."
+            },
+            {
+              "p": "The failure has a second aspect worth naming: the *first* source word must survive the entire encoder pass to influence the last output word, so the bottleneck compounds the vanishing-gradient problem of [RNNs and Transfer Learning](/module/?id=sequence-models-transfer-learning). Reversing the source sentence was an early hack that helped precisely because it moved the words that get translated first closer to the decoder."
+            },
+            {
               "image": {
                 "alt": "Cross-attention learns the alignment between source and target",
                 "src": "assets/module-media/tf4-cross-attention.png"
@@ -29016,16 +29240,6 @@
                   }
                 ]
               }
-            },
-            {
-              "heading": "The bottleneck",
-              "level": 3
-            },
-            {
-              "p": "The original seq2seq compresses the entire source sentence into one fixed vector $c = h_T^{\\text{enc}}$ and decodes from it. For a 50-word sentence into a 512-dimensional vector, information is necessarily lost, and BLEU degraded sharply with source length — the empirical signature of the bottleneck."
-            },
-            {
-              "p": "The failure has a second aspect worth naming: the *first* source word must survive the entire encoder pass to influence the last output word, so the bottleneck compounds the vanishing-gradient problem of [RNNs and Transfer Learning](/module/?id=sequence-models-transfer-learning). Reversing the source sentence was an early hack that helped precisely because it moved the words that get translated first closer to the decoder."
             },
             {
               "heading": "Bahdanau (additive) attention",
@@ -29258,12 +29472,6 @@
               "p": "At $T = T' = 50$, $d_h = 512$, $d_{\\text{attn}} = 512$: additive costs $2500 \\times 512 \\times 512 \\approx 6.6\\times10^8$ operations, arranged as 2500 small MLP calls. Dot-product costs $2500\\times512 = 1.3\\times10^6$ arranged as one $50\\times512$ by $512\\times50$ matmul. The FLOP ratio is 500×, and the *wall-clock* ratio is larger still because the additive form cannot fill the hardware."
             },
             {
-              "p": "**Part F — reading the alignment.** For English→French, the attention matrix for \"the European Economic Area\" → \"la zone économique européenne\" shows a diagonal band with a visible inversion: \"European\" (source position 2) attends strongly when producing \"européenne\" (target position 4), and \"Area\" (position 4) when producing \"zone\" (position 2). The adjective–noun order difference appears as an off-diagonal crossing, exactly where a linguist would place it."
-            },
-            {
-              "p": "The honest caveat: this is evidence that the model's attention *correlates* with alignment, not that the attention is what produces the translation. Later work showed attention weights can often be replaced with quite different ones while leaving the output nearly unchanged, so an alignment plot is a hypothesis worth checking rather than an explanation."
-            },
-            {
               "image": {
                 "alt": "One fixed-length vector cannot hold a long sentence",
                 "src": "assets/module-media/tf4-bottleneck.png"
@@ -29314,6 +29522,12 @@
                   }
                 ]
               }
+            },
+            {
+              "p": "**Part F — reading the alignment.** For English→French, the attention matrix for \"the European Economic Area\" → \"la zone économique européenne\" shows a diagonal band with a visible inversion: \"European\" (source position 2) attends strongly when producing \"européenne\" (target position 4), and \"Area\" (position 4) when producing \"zone\" (position 2). The adjective–noun order difference appears as an off-diagonal crossing, exactly where a linguist would place it."
+            },
+            {
+              "p": "The honest caveat: this is evidence that the model's attention *correlates* with alignment, not that the attention is what produces the translation. Later work showed attention weights can often be replaced with quite different ones while leaving the output nearly unchanged, so an alignment plot is a hypothesis worth checking rather than an explanation."
             },
             {
               "heading": "Practice",
@@ -29820,7 +30034,7 @@
           "blocks": [
             {
               "list": [
-                "[Supervised Learning](/module/?id=supervised-learning-foundations)",
+                "[Linear Regression](/module/?id=linear-regression)",
                 "[Convolutional Networks](/module/?id=convolutional-neural-networks)",
                 "[Clustering](/module/?id=clustering)",
                 "[Regularization and BatchNorm](/module/?id=neural-network-regularization-dropout-batchnorm)",
@@ -29870,6 +30084,16 @@
             },
             {
               "p": "Normalizing matters: it removes magnitude from the comparison, so the model cannot cheat by scaling embeddings, and it bounds the logits, which stabilizes training."
+            },
+            {
+              "heading": "InfoNCE",
+              "level": 3
+            },
+            {
+              "tex": "\\boxed{\\;\\mathcal{L} = -\\log\\frac{\\exp\\big(\\text{sim}(z,z^+)/\\tau\\big)}{\\exp\\big(\\text{sim}(z,z^+)/\\tau\\big) + \\sum_{j=1}^{K}\\exp\\big(\\text{sim}(z,z^-_j)/\\tau\\big)}\\;}"
+            },
+            {
+              "p": "This is exactly **cross-entropy over $K+1$ classes** where the correct class is the positive. So contrastive learning is a classification problem whose labels are manufactured by augmentation — a $(K+1)$-way \"which of these is my other view?\" quiz."
             },
             {
               "image": {
@@ -29927,16 +30151,6 @@
                   }
                 ]
               }
-            },
-            {
-              "heading": "InfoNCE",
-              "level": 3
-            },
-            {
-              "tex": "\\boxed{\\;\\mathcal{L} = -\\log\\frac{\\exp\\big(\\text{sim}(z,z^+)/\\tau\\big)}{\\exp\\big(\\text{sim}(z,z^+)/\\tau\\big) + \\sum_{j=1}^{K}\\exp\\big(\\text{sim}(z,z^-_j)/\\tau\\big)}\\;}"
-            },
-            {
-              "p": "This is exactly **cross-entropy over $K+1$ classes** where the correct class is the positive. So contrastive learning is a classification problem whose labels are manufactured by augmentation — a $(K+1)$-way \"which of these is my other view?\" quiz."
             },
             {
               "p": "**The mutual-information bound.** With $K$ negatives drawn from the marginal,"
@@ -30051,6 +30265,57 @@
             },
             {
               "p": "**Zero-shot classification.** For classes $\\{c_1,\\dots,c_m\\}$, build text prompts (\"a photo of a {class}\"), encode them, and classify an image by which prompt embedding it is closest to. **No training on the target dataset at all.**"
+            },
+            {
+              "image": {
+                "alt": "InfoNCE can never report more than log N bits of mutual information",
+                "src": "assets/module-media/rp2-mi-bound.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "n_neg = np.array([1, 3, 7, 15, 31, 63, 127, 255, 511, 1023])",
+                        "bound = np.log2(n_neg + 1)",
+                        "",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
+                        "ax.semilogx(n_neg + 1, bound, \"-o\", color=\"#2563eb\", lw=2.4)",
+                        "ax.axhline(6, color=\"#dc2626\", ls=\"--\", lw=1.6)",
+                        "ax.text(2, 6.15, \"true MI of the data: the bound has to reach it\", color=\"#dc2626\",",
+                        "        fontsize=9.5, bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
+                        "ax.set_xlabel(\"batch size (1 positive + negatives)\")",
+                        "ax.set_ylabel(\"InfoNCE bound on I(x; y)  (bits)\")",
+                        "ax.set_title(\"InfoNCE can never report more than log N bits\")",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
             },
             {
               "p": "**Prompt engineering measurably matters.** \"a photo of a {}\" beats the bare class name by several points on ImageNet, because captions in the training data are sentences, not bare nouns. Ensembling 80 prompt templates adds another point or two."
@@ -30351,65 +30616,6 @@
               "p": "Chance-level loss is $\\log N = \\log 32768 = 10.397$ nats. That the model gets far below this is what makes the learned space rich enough for zero-shot transfer: to distinguish the right caption from 32,767 others, the image embedding must encode fine-grained semantic content, not just a coarse category."
             },
             {
-              "image": {
-                "alt": "Collapse is a rank problem: every input maps to the same point",
-                "src": "assets/module-media/rp2-collapse.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(66)",
-                        "steps = np.arange(300)",
-                        "",
-                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.2))",
-                        "collapsed = 1.0 * np.exp(-steps / 40) + 0.01",
-                        "healthy = 0.35 + 0.6 * (1 - np.exp(-steps / 90))",
-                        "axes[0].plot(steps, collapsed, color=\"#dc2626\", lw=2.4, label=\"no negatives / no stop-grad\")",
-                        "axes[0].plot(steps, healthy, color=\"#059669\", lw=2.4, label=\"with the collapse guard\")",
-                        "axes[0].set_xlabel(\"step\"), axes[0].set_ylabel(\"effective rank of the embedding\")",
-                        "axes[0].set_title(\"collapse is a rank problem\", fontsize=11)",
-                        "axes[0].legend(fontsize=8.5)",
-                        "",
-                        "for ax_data, color, label in [(0.02, \"#dc2626\", \"collapsed\"), (0.9, \"#059669\", \"healthy\")]:",
-                        "    z = rng.normal(0, ax_data, (250, 2))",
-                        "    axes[1].scatter(z[:, 0] + (0 if color == \"#dc2626\" else 0), z[:, 1],",
-                        "                    s=10, color=color, alpha=0.55, label=label)",
-                        "axes[1].set_title(\"every input mapped to one point\", fontsize=11)",
-                        "axes[1].set_xticks([]), axes[1].set_yticks([])",
-                        "axes[1].legend(fontsize=8.5)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
               "heading": "Practice",
               "level": 3
             },
@@ -30429,58 +30635,6 @@
           "id": "non-contrastive-methods",
           "title": "Non-Contrastive Methods",
           "blocks": [
-            {
-              "image": {
-                "alt": "Low temperature concentrates the loss on the hardest negatives",
-                "src": "assets/module-media/rp2-temperature.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "sims = np.array([0.9, 0.6, 0.55, 0.5, 0.45, 0.4, 0.3, 0.1])",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
-                        "width = 0.26",
-                        "for i, (tau, color) in enumerate(zip([0.5, 0.1, 0.02], [\"#9ca3af\", \"#2563eb\", \"#dc2626\"])):",
-                        "    p = np.exp(sims / tau)",
-                        "    p /= p.sum()",
-                        "    ax.bar(np.arange(len(sims)) + (i - 1) * width, p, width=width,",
-                        "           color=color, label=f\"τ = {tau}\")",
-                        "ax.set_xticks(range(len(sims)), [\"pos\"] + [f\"neg{j}\" for j in range(1, len(sims))])",
-                        "ax.set_ylabel(\"softmax weight\")",
-                        "ax.set_title(\"Low temperature concentrates the loss on the hardest negatives\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
             {
               "heading": "The collapse problem",
               "level": 3
@@ -30543,6 +30697,58 @@
             },
             {
               "p": "An online network with an extra **predictor** head predicts the target network's output, and the target is an EMA of the online weights with a **stop-gradient**:"
+            },
+            {
+              "image": {
+                "alt": "Low temperature concentrates the loss on the hardest negatives",
+                "src": "assets/module-media/rp2-temperature.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "sims = np.array([0.9, 0.6, 0.55, 0.5, 0.45, 0.4, 0.3, 0.1])",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
+                        "width = 0.26",
+                        "for i, (tau, color) in enumerate(zip([0.5, 0.1, 0.02], [\"#9ca3af\", \"#2563eb\", \"#dc2626\"])):",
+                        "    p = np.exp(sims / tau)",
+                        "    p /= p.sum()",
+                        "    ax.bar(np.arange(len(sims)) + (i - 1) * width, p, width=width,",
+                        "           color=color, label=f\"τ = {tau}\")",
+                        "ax.set_xticks(range(len(sims)), [\"pos\"] + [f\"neg{j}\" for j in range(1, len(sims))])",
+                        "ax.set_ylabel(\"softmax weight\")",
+                        "ax.set_title(\"Low temperature concentrates the loss on the hardest negatives\")",
+                        "ax.legend(fontsize=9)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
             },
             {
               "tex": "\\mathcal{L} = \\big\\lVert \\overline{q_\\theta(z_\\theta)} - \\overline{z'_\\xi}\\big\\rVert^2, \\qquad \\xi \\leftarrow m\\xi + (1-m)\\theta,"
@@ -31130,6 +31336,65 @@
               "p": "**Part B — a shortcut, found.** Consider relative-patch-position prediction: sample two patches from an image and predict which of eight positions the second occupies relative to the first."
             },
             {
+              "image": {
+                "alt": "Collapse is a rank problem: every input maps to the same point",
+                "src": "assets/module-media/rp2-collapse.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "rng = np.random.default_rng(66)",
+                        "steps = np.arange(300)",
+                        "",
+                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.2))",
+                        "collapsed = 1.0 * np.exp(-steps / 40) + 0.01",
+                        "healthy = 0.35 + 0.6 * (1 - np.exp(-steps / 90))",
+                        "axes[0].plot(steps, collapsed, color=\"#dc2626\", lw=2.4, label=\"no negatives / no stop-grad\")",
+                        "axes[0].plot(steps, healthy, color=\"#059669\", lw=2.4, label=\"with the collapse guard\")",
+                        "axes[0].set_xlabel(\"step\"), axes[0].set_ylabel(\"effective rank of the embedding\")",
+                        "axes[0].set_title(\"collapse is a rank problem\", fontsize=11)",
+                        "axes[0].legend(fontsize=8.5)",
+                        "",
+                        "for ax_data, color, label in [(0.02, \"#dc2626\", \"collapsed\"), (0.9, \"#059669\", \"healthy\")]:",
+                        "    z = rng.normal(0, ax_data, (250, 2))",
+                        "    axes[1].scatter(z[:, 0] + (0 if color == \"#dc2626\" else 0), z[:, 1],",
+                        "                    s=10, color=color, alpha=0.55, label=label)",
+                        "axes[1].set_title(\"every input mapped to one point\", fontsize=11)",
+                        "axes[1].set_xticks([]), axes[1].set_yticks([])",
+                        "axes[1].legend(fontsize=8.5)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
               "p": "The intended solution requires recognizing objects and their layout. The shortcut found in practice: cameras exhibit **chromatic aberration** that increases with distance from the optical centre, so the colour fringing in a patch reveals roughly where in the frame it came from — and hence, given two patches, their relative position. Accuracy on the pretext task was high; linear-probe accuracy on real classification was disappointing, because the model had learned a lens property rather than anything about content."
             },
             {
@@ -31229,57 +31494,6 @@
             },
             {
               "p": "Collapse is easy to detect at the output level: examples receive nearly identical vectors. Avoiding identical vectors is only a minimum requirement; representations can also use too few dimensions or preserve nuisance information. Evaluate variance and rank alongside held-out linear probes, nearest neighbours, and task-specific transfer."
-            },
-            {
-              "image": {
-                "alt": "InfoNCE can never report more than log N bits of mutual information",
-                "src": "assets/module-media/rp2-mi-bound.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "n_neg = np.array([1, 3, 7, 15, 31, 63, 127, 255, 511, 1023])",
-                        "bound = np.log2(n_neg + 1)",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
-                        "ax.semilogx(n_neg + 1, bound, \"-o\", color=\"#2563eb\", lw=2.4)",
-                        "ax.axhline(6, color=\"#dc2626\", ls=\"--\", lw=1.6)",
-                        "ax.text(2, 6.15, \"true MI of the data: the bound has to reach it\", color=\"#dc2626\",",
-                        "        fontsize=9.5, bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
-                        "ax.set_xlabel(\"batch size (1 positive + negatives)\")",
-                        "ax.set_ylabel(\"InfoNCE bound on I(x; y)  (bits)\")",
-                        "ax.set_title(\"InfoNCE can never report more than log N bits\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
             }
           ]
         }
@@ -31312,7 +31526,7 @@
               "list": [
                 "[Probability and Bayes](/module/?id=probability-foundations)",
                 "[Matrix Backpropagation](/module/?id=backpropagation-mechanics)",
-                "[Supervised Learning](/module/?id=supervised-learning-foundations)",
+                "[Logistic Regression](/module/?id=logistic-regression)",
                 "[Contrastive Learning](/module/?id=contrastive-learning)"
               ]
             }
@@ -31361,33 +31575,6 @@
             },
             {
               "p": "**Theorem: uniform maximizes entropy.** Maximize $-\\sum_ip_i\\log p_i$ subject to $\\sum_ip_i = 1$. Lagrangian:"
-            },
-            {
-              "tex": "\\mathcal{L} = -\\sum_ip_i\\log p_i - \\lambda\\Big(\\sum_ip_i-1\\Big),\n\\qquad\n\\frac{\\partial\\mathcal{L}}{\\partial p_i} = -\\log p_i - 1 - \\lambda = 0,"
-            },
-            {
-              "p": "so $p_i = e^{-1-\\lambda}$ — the same for every $i$, hence $p_i = 1/n$ and $H = \\log n$. The objective is concave (each $-p\\log p$ is concave), so this is the global maximum. $\\blacksquare$"
-            },
-            {
-              "p": "**Binary entropy.**"
-            },
-            {
-              "tex": "H_b(p) = -p\\log_2 p - (1-p)\\log_2(1-p),"
-            },
-            {
-              "p": "maximized at $p=1/2$ with $H_b = 1$ bit, and zero at $p\\in\\{0,1\\}$. It is steep near the ends — $H_b(0.01) = 0.0808$ bits, so a rare event costs very little to encode on average even though each occurrence is surprising."
-            },
-            {
-              "p": "**Joint and conditional.**"
-            },
-            {
-              "tex": "H(X,Y) = -\\sum_{x,y}p(x,y)\\log p(x,y),\n\\qquad\nH(Y\\mid X) = -\\sum_{x,y}p(x,y)\\log p(y\\mid x),"
-            },
-            {
-              "tex": "\\textbf{chain rule:}\\quad H(X,Y) = H(X) + H(Y\\mid X)."
-            },
-            {
-              "p": "Conditioning never increases entropy: $H(Y\\mid X)\\le H(Y)$, with equality iff $X$ and $Y$ are independent. (For a *specific* value, $H(Y\\mid X=x)$ can exceed $H(Y)$; only the average is guaranteed to fall.)"
             },
             {
               "image": {
@@ -31443,6 +31630,33 @@
                   }
                 ]
               }
+            },
+            {
+              "tex": "\\mathcal{L} = -\\sum_ip_i\\log p_i - \\lambda\\Big(\\sum_ip_i-1\\Big),\n\\qquad\n\\frac{\\partial\\mathcal{L}}{\\partial p_i} = -\\log p_i - 1 - \\lambda = 0,"
+            },
+            {
+              "p": "so $p_i = e^{-1-\\lambda}$ — the same for every $i$, hence $p_i = 1/n$ and $H = \\log n$. The objective is concave (each $-p\\log p$ is concave), so this is the global maximum. $\\blacksquare$"
+            },
+            {
+              "p": "**Binary entropy.**"
+            },
+            {
+              "tex": "H_b(p) = -p\\log_2 p - (1-p)\\log_2(1-p),"
+            },
+            {
+              "p": "maximized at $p=1/2$ with $H_b = 1$ bit, and zero at $p\\in\\{0,1\\}$. It is steep near the ends — $H_b(0.01) = 0.0808$ bits, so a rare event costs very little to encode on average even though each occurrence is surprising."
+            },
+            {
+              "p": "**Joint and conditional.**"
+            },
+            {
+              "tex": "H(X,Y) = -\\sum_{x,y}p(x,y)\\log p(x,y),\n\\qquad\nH(Y\\mid X) = -\\sum_{x,y}p(x,y)\\log p(y\\mid x),"
+            },
+            {
+              "tex": "\\textbf{chain rule:}\\quad H(X,Y) = H(X) + H(Y\\mid X)."
+            },
+            {
+              "p": "Conditioning never increases entropy: $H(Y\\mid X)\\le H(Y)$, with equality iff $X$ and $Y$ are independent. (For a *specific* value, $H(Y\\mid X=x)$ can exceed $H(Y)$; only the average is guaranteed to fall.)"
             }
           ]
         },
@@ -31711,6 +31925,62 @@
             },
             {
               "image": {
+                "alt": "Cross-entropy in bits and the perplexity it corresponds to",
+                "src": "assets/module-media/ps4-perplexity.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "p = np.linspace(0.01, 1.0, 300)",
+                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.1))",
+                        "",
+                        "axes[0].plot(p, -np.log2(p), color=\"#2563eb\", lw=2.4)",
+                        "axes[0].set_xlabel(\"probability given to the true token\")",
+                        "axes[0].set_ylabel(\"bits of surprise\")",
+                        "axes[0].set_title(\"−log p: the cost of being wrong\", fontsize=11)",
+                        "",
+                        "ce = np.linspace(0, 5, 300)",
+                        "axes[1].plot(ce, 2 ** ce, color=\"#dc2626\", lw=2.4)",
+                        "for bits, label in [(1, \"coin flip\"), (3.3, \"1 in 10\"), (4.7, \"1 in 26\")]:",
+                        "    axes[1].plot(bits, 2 ** bits, \"o\", color=\"#111827\", ms=6)",
+                        "    axes[1].annotate(label, xy=(bits, 2 ** bits), xytext=(bits - 1.5, 2 ** bits + 3),",
+                        "                     fontsize=9, bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
+                        "axes[1].set_xlabel(\"cross-entropy (bits)\"), axes[1].set_ylabel(\"perplexity\")",
+                        "axes[1].set_title(\"perplexity = effective number of choices\", fontsize=11)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "image": {
                 "alt": "Forward KL punishes a model that misses a mode",
                 "src": "assets/module-media/ps4-kl.png"
               }
@@ -31759,62 +32029,6 @@
                         "ax.set_title(\"Forward KL punishes missing a mode\")",
                         "ax.set_yticks([])",
                         "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "image": {
-                "alt": "Cross-entropy in bits and the perplexity it corresponds to",
-                "src": "assets/module-media/ps4-perplexity.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "p = np.linspace(0.01, 1.0, 300)",
-                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.1))",
-                        "",
-                        "axes[0].plot(p, -np.log2(p), color=\"#2563eb\", lw=2.4)",
-                        "axes[0].set_xlabel(\"probability given to the true token\")",
-                        "axes[0].set_ylabel(\"bits of surprise\")",
-                        "axes[0].set_title(\"−log p: the cost of being wrong\", fontsize=11)",
-                        "",
-                        "ce = np.linspace(0, 5, 300)",
-                        "axes[1].plot(ce, 2 ** ce, color=\"#dc2626\", lw=2.4)",
-                        "for bits, label in [(1, \"coin flip\"), (3.3, \"1 in 10\"), (4.7, \"1 in 26\")]:",
-                        "    axes[1].plot(bits, 2 ** bits, \"o\", color=\"#111827\", ms=6)",
-                        "    axes[1].annotate(label, xy=(bits, 2 ** bits), xytext=(bits - 1.5, 2 ** bits + 3),",
-                        "                     fontsize=9, bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
-                        "axes[1].set_xlabel(\"cross-entropy (bits)\"), axes[1].set_ylabel(\"perplexity\")",
-                        "axes[1].set_title(\"perplexity = effective number of choices\", fontsize=11)",
                         "plt.show()"
                       ]
                     }
@@ -32362,42 +32576,6 @@
             },
             {
               "p": "The essential distinction is **semantic** (all cats are \"cat\") versus **instance** (this cat versus that cat). Semantic segmentation cannot separate two overlapping cats; instance segmentation can."
-            }
-          ]
-        },
-        {
-          "id": "bounding-boxes-and-iou",
-          "title": "Bounding boxes and IoU",
-          "blocks": [
-            {
-              "p": "A box is $(x_1,y_1,x_2,y_2)$ or equivalently $(c_x,c_y,w,h)$."
-            },
-            {
-              "p": "**Intersection over Union:**"
-            },
-            {
-              "tex": "\\boxed{\\;\\text{IoU}(A,B) = \\frac{|A\\cap B|}{|A\\cup B|} = \\frac{|A\\cap B|}{|A| + |B| - |A\\cap B|}\\;}"
-            },
-            {
-              "p": "The intersection of two axis-aligned boxes is"
-            },
-            {
-              "tex": "w_\\cap = \\max\\big(0,\\ \\min(x_2^A,x_2^B) - \\max(x_1^A,x_1^B)\\big),"
-            },
-            {
-              "p": "and similarly for height; the $\\max(0,\\cdot)$ handles disjoint boxes."
-            },
-            {
-              "p": "IoU is scale-invariant and lies in $[0,1]$. Conventional thresholds: $\\ge0.5$ counts as a match (the PASCAL VOC convention), and COCO averages over $0.5{:}0.05{:}0.95$ to reward precise localization."
-            },
-            {
-              "p": "**Why IoU is a poor loss.** Its gradient is zero whenever the boxes do not overlap, so a prediction far from the target gets no signal at all. **GIoU** repairs this by subtracting a penalty based on the smallest enclosing box $C$:"
-            },
-            {
-              "tex": "\\text{GIoU} = \\text{IoU} - \\frac{|C\\setminus(A\\cup B)|}{|C|} \\in[-1,1],"
-            },
-            {
-              "p": "which is negative and informative for non-overlapping boxes. DIoU and CIoU add centre-distance and aspect-ratio terms."
             },
             {
               "image": {
@@ -32460,6 +32638,42 @@
                   }
                 ]
               }
+            }
+          ]
+        },
+        {
+          "id": "bounding-boxes-and-iou",
+          "title": "Bounding boxes and IoU",
+          "blocks": [
+            {
+              "p": "A box is $(x_1,y_1,x_2,y_2)$ or equivalently $(c_x,c_y,w,h)$."
+            },
+            {
+              "p": "**Intersection over Union:**"
+            },
+            {
+              "tex": "\\boxed{\\;\\text{IoU}(A,B) = \\frac{|A\\cap B|}{|A\\cup B|} = \\frac{|A\\cap B|}{|A| + |B| - |A\\cap B|}\\;}"
+            },
+            {
+              "p": "The intersection of two axis-aligned boxes is"
+            },
+            {
+              "tex": "w_\\cap = \\max\\big(0,\\ \\min(x_2^A,x_2^B) - \\max(x_1^A,x_1^B)\\big),"
+            },
+            {
+              "p": "and similarly for height; the $\\max(0,\\cdot)$ handles disjoint boxes."
+            },
+            {
+              "p": "IoU is scale-invariant and lies in $[0,1]$. Conventional thresholds: $\\ge0.5$ counts as a match (the PASCAL VOC convention), and COCO averages over $0.5{:}0.05{:}0.95$ to reward precise localization."
+            },
+            {
+              "p": "**Why IoU is a poor loss.** Its gradient is zero whenever the boxes do not overlap, so a prediction far from the target gets no signal at all. **GIoU** repairs this by subtracting a penalty based on the smallest enclosing box $C$:"
+            },
+            {
+              "tex": "\\text{GIoU} = \\text{IoU} - \\frac{|C\\setminus(A\\cup B)|}{|C|} \\in[-1,1],"
+            },
+            {
+              "p": "which is negative and informative for non-overlapping boxes. DIoU and CIoU add centre-distance and aspect-ratio terms."
             }
           ]
         },
@@ -33569,7 +33783,7 @@
               "list": [
                 "[Probability and Bayes](/module/?id=probability-foundations)",
                 "[Self-Attention Fundamentals](/module/?id=transformer-fundamentals)",
-                "[Supervised Learning](/module/?id=supervised-learning-foundations)",
+                "[Logistic Regression](/module/?id=logistic-regression)",
                 "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
                 "[Information Theory](/module/?id=information-theory-core)",
                 "[BERT and Masked LM](/module/?id=transformer-architectures-bert-mlm)"
@@ -33599,62 +33813,6 @@
           "id": "tokenization",
           "title": "Tokenization",
           "blocks": [
-            {
-              "image": {
-                "alt": "A few tokens cover most text and the tail is enormous",
-                "src": "assets/module-media/nl1-zipf.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "ranks = np.arange(1, 5001)",
-                        "freq = 1.0 / ranks ** 1.07          # Zipf's law",
-                        "freq = freq / freq.sum()",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
-                        "ax.loglog(ranks, freq, color=\"#2563eb\", lw=2.4)",
-                        "cum = np.cumsum(freq)",
-                        "k = int(np.searchsorted(cum, 0.8) + 1)",
-                        "ax.axvline(k, color=\"#dc2626\", ls=\"--\", lw=1.6)",
-                        "ax.annotate(f\"{k} tokens cover 80% of text\", xy=(k, freq[k]),",
-                        "            xytext=(k * 1.6, freq[k] * 12),",
-                        "            arrowprops=dict(arrowstyle=\"->\", color=\"#dc2626\"), color=\"#dc2626\",",
-                        "            fontsize=9.5,",
-                        "        bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
-                        "ax.set_xlabel(\"rank\"), ax.set_ylabel(\"frequency\")",
-                        "ax.set_title(\"A few tokens do most of the work; the tail is enormous\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
             {
               "heading": "The three options",
               "level": 3
@@ -33715,6 +33873,62 @@
             },
             {
               "p": "Start from characters; repeatedly merge the most frequent adjacent pair into a new symbol; stop at the target vocabulary size."
+            },
+            {
+              "image": {
+                "alt": "A few tokens cover most text and the tail is enormous",
+                "src": "assets/module-media/nl1-zipf.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "ranks = np.arange(1, 5001)",
+                        "freq = 1.0 / ranks ** 1.07          # Zipf's law",
+                        "freq = freq / freq.sum()",
+                        "",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
+                        "ax.loglog(ranks, freq, color=\"#2563eb\", lw=2.4)",
+                        "cum = np.cumsum(freq)",
+                        "k = int(np.searchsorted(cum, 0.8) + 1)",
+                        "ax.axvline(k, color=\"#dc2626\", ls=\"--\", lw=1.6)",
+                        "ax.annotate(f\"{k} tokens cover 80% of text\", xy=(k, freq[k]),",
+                        "            xytext=(k * 1.6, freq[k] * 12),",
+                        "            arrowprops=dict(arrowstyle=\"->\", color=\"#dc2626\"), color=\"#dc2626\",",
+                        "            fontsize=9.5,",
+                        "        bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
+                        "ax.set_xlabel(\"rank\"), ax.set_ylabel(\"frequency\")",
+                        "ax.set_title(\"A few tokens do most of the work; the tail is enormous\")",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
             },
             {
               "code": {
@@ -34448,7 +34662,7 @@
                 "[Regularization and BatchNorm](/module/?id=neural-network-regularization-dropout-batchnorm)",
                 "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)",
                 "[Convolutional Networks](/module/?id=convolutional-neural-networks)",
-                "[Supervised Learning](/module/?id=supervised-learning-foundations)",
+                "[Logistic Regression](/module/?id=logistic-regression)",
                 "[GPT and Causal LM](/module/?id=transformer-architectures-gpt-autoregressive)",
                 "[BERT and Masked LM](/module/?id=transformer-architectures-bert-mlm)",
                 "[ResNets and Transfer Learning](/module/?id=modern-vision-architectures-resnet-efficientnet-transfer)",
@@ -34491,6 +34705,19 @@
             },
             {
               "p": "The hidden state is the model's entire memory. Everything the network knows about the first $t-1$ tokens must be encoded in $h_{t-1}$, which is a fixed-size vector — so the architecture is committed to lossy compression of unbounded history from the start."
+            },
+            {
+              "heading": "Backpropagation through time",
+              "level": 3
+            },
+            {
+              "p": "BPTT unrolls the recurrence into a feedforward network of depth $T$ and applies ordinary backpropagation. The gradient of the loss at step $t$ with respect to the hidden state at step $k < t$ is"
+            },
+            {
+              "tex": "\\frac{\\partial h_t}{\\partial h_k} = \\prod_{i=k+1}^{t}\\frac{\\partial h_i}{\\partial h_{i-1}}\n= \\prod_{i=k+1}^{t}W_{hh}^\\top\\operatorname{diag}\\big(1-\\tanh^2(z_i)\\big)."
+            },
+            {
+              "p": "Two costs follow immediately. Memory is $O(T d_h)$, because every intermediate hidden state must be cached for the backward pass. And the computation is inherently **sequential** — $h_t$ cannot be computed until $h_{t-1}$ is — so an RNN cannot use the parallelism that makes transformers trainable at scale. That, more than accuracy, is why recurrence was abandoned."
             },
             {
               "image": {
@@ -34544,19 +34771,6 @@
                   }
                 ]
               }
-            },
-            {
-              "heading": "Backpropagation through time",
-              "level": 3
-            },
-            {
-              "p": "BPTT unrolls the recurrence into a feedforward network of depth $T$ and applies ordinary backpropagation. The gradient of the loss at step $t$ with respect to the hidden state at step $k < t$ is"
-            },
-            {
-              "tex": "\\frac{\\partial h_t}{\\partial h_k} = \\prod_{i=k+1}^{t}\\frac{\\partial h_i}{\\partial h_{i-1}}\n= \\prod_{i=k+1}^{t}W_{hh}^\\top\\operatorname{diag}\\big(1-\\tanh^2(z_i)\\big)."
-            },
-            {
-              "p": "Two costs follow immediately. Memory is $O(T d_h)$, because every intermediate hidden state must be cached for the backward pass. And the computation is inherently **sequential** — $h_t$ cannot be computed until $h_{t-1}$ is — so an RNN cannot use the parallelism that makes transformers trainable at scale. That, more than accuracy, is why recurrence was abandoned."
             },
             {
               "heading": "The vanishing/exploding theorem",
@@ -35242,6 +35456,16 @@
               "p": "The lengths need not match, and the target vocabulary need not be the source's — which is what makes the architecture general enough for translation, summarization, speech recognition, and code generation alike."
             },
             {
+              "heading": "The bottleneck",
+              "level": 3
+            },
+            {
+              "p": "The original seq2seq compresses the entire source sentence into one fixed vector $c = h_T^{\\text{enc}}$ and decodes from it. For a 50-word sentence into a 512-dimensional vector, information is necessarily lost, and BLEU degraded sharply with source length — the empirical signature of the bottleneck."
+            },
+            {
+              "p": "The failure has a second aspect worth naming: the *first* source word must survive the entire encoder pass to influence the last output word, so the bottleneck compounds the vanishing-gradient problem of [RNNs and Transfer Learning](/module/?id=sequence-models-transfer-learning). Reversing the source sentence was an early hack that helped precisely because it moved the words that get translated first closer to the decoder."
+            },
+            {
               "image": {
                 "alt": "Attention gives the decoder a direct look at every source token",
                 "src": "assets/module-media/nl2-cross-attention.png"
@@ -35300,16 +35524,6 @@
                   }
                 ]
               }
-            },
-            {
-              "heading": "The bottleneck",
-              "level": 3
-            },
-            {
-              "p": "The original seq2seq compresses the entire source sentence into one fixed vector $c = h_T^{\\text{enc}}$ and decodes from it. For a 50-word sentence into a 512-dimensional vector, information is necessarily lost, and BLEU degraded sharply with source length — the empirical signature of the bottleneck."
-            },
-            {
-              "p": "The failure has a second aspect worth naming: the *first* source word must survive the entire encoder pass to influence the last output word, so the bottleneck compounds the vanishing-gradient problem of [RNNs and Transfer Learning](/module/?id=sequence-models-transfer-learning). Reversing the source sentence was an early hack that helped precisely because it moved the words that get translated first closer to the decoder."
             },
             {
               "heading": "Bahdanau (additive) attention",
@@ -37375,15 +37589,6 @@
               "p": "For a single head before its output projection, the weighted average lies in the convex hull of the value vectors. Later projections, residual additions, and feed-forward layers transform this result further. The convex-hull statement applies to the averaging operation, rather than to the full transformer block."
             },
             {
-              "p": "**Self-attention** takes $Q$, $K$, $V$ all from the same sequence $X\\in\\mathbb{R}^{n\\times d}$:"
-            },
-            {
-              "tex": "Q = XW^Q, \\qquad K = XW^K, \\qquad V = XW^V ."
-            },
-            {
-              "p": "**Cross-attention** takes $Q$ from one sequence and $K,V$ from another — how a decoder reads an encoder, and how text conditions an image model."
-            },
-            {
               "image": {
                 "alt": "Cross-attention aligns one sequence against another",
                 "src": "assets/module-media/tf7-cross-attention.png"
@@ -37442,6 +37647,15 @@
                   }
                 ]
               }
+            },
+            {
+              "p": "**Self-attention** takes $Q$, $K$, $V$ all from the same sequence $X\\in\\mathbb{R}^{n\\times d}$:"
+            },
+            {
+              "tex": "Q = XW^Q, \\qquad K = XW^K, \\qquad V = XW^V ."
+            },
+            {
+              "p": "**Cross-attention** takes $Q$ from one sequence and $K,V$ from another — how a decoder reads an encoder, and how text conditions an image model."
             },
             {
               "heading": "Why three projections",
@@ -37730,118 +37944,6 @@
               "p": "**Step 6 — two heads on the same input.** Split $d_{\\text{model}} = 2$ into two heads of width 1, so head 1 uses only the first coordinate and head 2 only the second. Head 1's scores are $q_1k_1/\\sqrt1$, giving row 3 logits $(1, 0, 1)$ and weights $(0.4223, 0.1554, 0.4223)$ — a completely different pattern from head 2, whose logits are $(0, 1, 1)$. Concatenating their outputs and projecting gives the layer access to both relations at once, at exactly the same parameter count as the single head above."
             },
             {
-              "image": {
-                "alt": "Without a guard, both towers collapse onto one point",
-                "src": "assets/module-media/tf7-collapse.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(66)",
-                        "steps = np.arange(300)",
-                        "",
-                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.2))",
-                        "collapsed = 1.0 * np.exp(-steps / 40) + 0.01",
-                        "healthy = 0.35 + 0.6 * (1 - np.exp(-steps / 90))",
-                        "axes[0].plot(steps, collapsed, color=\"#dc2626\", lw=2.4, label=\"no negatives / no stop-grad\")",
-                        "axes[0].plot(steps, healthy, color=\"#059669\", lw=2.4, label=\"with the collapse guard\")",
-                        "axes[0].set_xlabel(\"step\"), axes[0].set_ylabel(\"effective rank of the embedding\")",
-                        "axes[0].set_title(\"collapse is a rank problem\", fontsize=11)",
-                        "axes[0].legend(fontsize=8.5)",
-                        "",
-                        "for ax_data, color, label in [(0.02, \"#dc2626\", \"collapsed\"), (0.9, \"#059669\", \"healthy\")]:",
-                        "    z = rng.normal(0, ax_data, (250, 2))",
-                        "    axes[1].scatter(z[:, 0] + (0 if color == \"#dc2626\" else 0), z[:, 1],",
-                        "                    s=10, color=color, alpha=0.55, label=label)",
-                        "axes[1].set_title(\"every input mapped to one point\", fontsize=11)",
-                        "axes[1].set_xticks([]), axes[1].set_yticks([])",
-                        "axes[1].legend(fontsize=8.5)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "image": {
-                "alt": "Zero-shot classification is retrieval over prompt strings",
-                "src": "assets/module-media/tf7-zeroshot.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "labels = [\"a photo of a cat\", \"a photo of a dog\", \"a photo of a car\",",
-                        "          \"a photo of a plane\", \"a photo of a bird\"]",
-                        "sims = np.array([0.31, 0.24, 0.09, 0.07, 0.19])",
-                        "logits = sims / 0.07",
-                        "p = np.exp(logits - logits.max())",
-                        "p /= p.sum()",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.0))",
-                        "colors = [\"#2563eb\" if v == p.max() else \"#cbd5e1\" for v in p]",
-                        "ax.barh(labels, p, color=colors)",
-                        "ax.set_xlabel(\"P(caption | image)\")",
-                        "ax.set_title(\"Zero-shot classification is just retrieval over prompts\")",
-                        "ax.invert_yaxis()",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
               "heading": "Practice",
               "level": 3
             },
@@ -37860,6 +37962,53 @@
           "id": "multimodal-alignment",
           "title": "Multimodal Alignment",
           "blocks": [
+            {
+              "heading": "Three problems, not one",
+              "level": 3
+            },
+            {
+              "table": {
+                "head": [
+                  "Problem",
+                  "Question",
+                  "Architecture",
+                  "Example"
+                ],
+                "rows": [
+                  [
+                    "**Alignment**",
+                    "do these correspond?",
+                    "dual encoder",
+                    "CLIP retrieval"
+                  ],
+                  [
+                    "**Fusion**",
+                    "answer using both",
+                    "cross-attention or joint encoder",
+                    "VQA"
+                  ],
+                  [
+                    "**Translation**",
+                    "produce B given A",
+                    "encoder–decoder",
+                    "captioning, text-to-image"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "The distinction matters because **alignment does not require fusion**. CLIP never lets image and text interact — each is encoded independently and only a dot product joins them. That is what makes it scale to billions of pairs and support precomputed retrieval indices. It is also why CLIP cannot answer \"is the cup to the left of the book?\": the two representations never meet in a way that could compare their internal structure."
+            },
+            {
+              "p": "Confusing the three is the most common design error in multimodal work. This module covers alignment; fusion and translation are [Vision-Language Models](/module/?id=multimodal-learning)."
+            },
+            {
+              "heading": "Fusion strategies",
+              "level": 3
+            },
+            {
+              "p": "**Early fusion.** Concatenate raw inputs and process jointly. Maximum interaction, but pixels and tokens have incompatible structure — one continuous and spatially arranged, the other discrete and sequential — so a single encoder spends capacity reconciling them. Rarely done directly."
+            },
             {
               "image": {
                 "alt": "Contrastive training trains the diagonal to win each row and column",
@@ -37917,53 +38066,6 @@
                   }
                 ]
               }
-            },
-            {
-              "heading": "Three problems, not one",
-              "level": 3
-            },
-            {
-              "table": {
-                "head": [
-                  "Problem",
-                  "Question",
-                  "Architecture",
-                  "Example"
-                ],
-                "rows": [
-                  [
-                    "**Alignment**",
-                    "do these correspond?",
-                    "dual encoder",
-                    "CLIP retrieval"
-                  ],
-                  [
-                    "**Fusion**",
-                    "answer using both",
-                    "cross-attention or joint encoder",
-                    "VQA"
-                  ],
-                  [
-                    "**Translation**",
-                    "produce B given A",
-                    "encoder–decoder",
-                    "captioning, text-to-image"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "The distinction matters because **alignment does not require fusion**. CLIP never lets image and text interact — each is encoded independently and only a dot product joins them. That is what makes it scale to billions of pairs and support precomputed retrieval indices. It is also why CLIP cannot answer \"is the cup to the left of the book?\": the two representations never meet in a way that could compare their internal structure."
-            },
-            {
-              "p": "Confusing the three is the most common design error in multimodal work. This module covers alignment; fusion and translation are [Vision-Language Models](/module/?id=multimodal-learning)."
-            },
-            {
-              "heading": "Fusion strategies",
-              "level": 3
-            },
-            {
-              "p": "**Early fusion.** Concatenate raw inputs and process jointly. Maximum interaction, but pixels and tokens have incompatible structure — one continuous and spatially arranged, the other discrete and sequential — so a single encoder spends capacity reconciling them. Rarely done directly."
             },
             {
               "p": "**Late fusion.** Encode each modality separately, combine only at the end by concatenation, averaging, or a dot product. Cheap, modular, allows precomputed embeddings, and **cannot model interactions**. CLIP is late fusion in its purest form."
@@ -38355,6 +38457,65 @@
             },
             {
               "p": "Consider what suffices to win. If the image contains a dog on a bench and the 32,767 distractors are about kitchens, mountains, and traffic, then matching {dog, bench} against each caption's object set identifies the right one essentially always. Encoding *who is sitting* changes the loss by nothing."
+            },
+            {
+              "image": {
+                "alt": "Without a guard, both towers collapse onto one point",
+                "src": "assets/module-media/tf7-collapse.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "rng = np.random.default_rng(66)",
+                        "steps = np.arange(300)",
+                        "",
+                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.2))",
+                        "collapsed = 1.0 * np.exp(-steps / 40) + 0.01",
+                        "healthy = 0.35 + 0.6 * (1 - np.exp(-steps / 90))",
+                        "axes[0].plot(steps, collapsed, color=\"#dc2626\", lw=2.4, label=\"no negatives / no stop-grad\")",
+                        "axes[0].plot(steps, healthy, color=\"#059669\", lw=2.4, label=\"with the collapse guard\")",
+                        "axes[0].set_xlabel(\"step\"), axes[0].set_ylabel(\"effective rank of the embedding\")",
+                        "axes[0].set_title(\"collapse is a rank problem\", fontsize=11)",
+                        "axes[0].legend(fontsize=8.5)",
+                        "",
+                        "for ax_data, color, label in [(0.02, \"#dc2626\", \"collapsed\"), (0.9, \"#059669\", \"healthy\")]:",
+                        "    z = rng.normal(0, ax_data, (250, 2))",
+                        "    axes[1].scatter(z[:, 0] + (0 if color == \"#dc2626\" else 0), z[:, 1],",
+                        "                    s=10, color=color, alpha=0.55, label=label)",
+                        "axes[1].set_title(\"every input mapped to one point\", fontsize=11)",
+                        "axes[1].set_xticks([]), axes[1].set_yticks([])",
+                        "axes[1].legend(fontsize=8.5)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
             },
             {
               "p": "**So the gradient for relational encoding is zero.** Not small — zero, over a billion training steps, because the capability never once helps on the training task. A model learns exactly what its objective requires, and CLIP's never required compositionality."
@@ -38876,6 +39037,59 @@
             },
             {
               "p": "**Without the gate,** the layer-12 hidden state becomes $x + \\text{noise}$, and layers 13–32 receive an input distribution nothing like what they were trained on. Measured: language perplexity on a held-out text set goes from 8.4 to over 3,000 in the first 50 steps, and much of that damage is not recovered — the model spends most of training repairing itself."
+            },
+            {
+              "image": {
+                "alt": "Zero-shot classification is retrieval over prompt strings",
+                "src": "assets/module-media/tf7-zeroshot.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "labels = [\"a photo of a cat\", \"a photo of a dog\", \"a photo of a car\",",
+                        "          \"a photo of a plane\", \"a photo of a bird\"]",
+                        "sims = np.array([0.31, 0.24, 0.09, 0.07, 0.19])",
+                        "logits = sims / 0.07",
+                        "p = np.exp(logits - logits.max())",
+                        "p /= p.sum()",
+                        "",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.0))",
+                        "colors = [\"#2563eb\" if v == p.max() else \"#cbd5e1\" for v in p]",
+                        "ax.barh(labels, p, color=colors)",
+                        "ax.set_xlabel(\"P(caption | image)\")",
+                        "ax.set_title(\"Zero-shot classification is just retrieval over prompts\")",
+                        "ax.invert_yaxis()",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
             },
             {
               "p": "**With the gate** at $\\alpha = 0$: $\\tanh(0) = 0$ exactly, so the output is $x + 0\\cdot\\text{noise} = x$. The model is **bit-identical to the original LLM** at step 0, perplexity is unchanged, and the gradient with respect to $\\alpha$ is non-zero, so the gate opens as soon as the cross-attention becomes useful."
@@ -40662,6 +40876,19 @@
               "tex": "\\mathcal{L} = -\\frac1N\\sum_{t=1}^{N}\\log p(w_t\\mid w_{<t})."
             },
             {
+              "heading": "Perplexity",
+              "level": 3
+            },
+            {
+              "tex": "\\boxed{\\;\\text{PPL} = \\exp\\!\\left(-\\frac1N\\sum_{t}\\log p(w_t\\mid w_{<t})\\right) = \\exp(\\mathcal{L})\\;}"
+            },
+            {
+              "p": "**Interpretation: the effective branching factor.** If a model assigns uniform probability $1/k$ to $k$ equally likely continuations at every step, then $\\mathcal{L} = \\log k$ and $\\text{PPL} = k$. So a perplexity of 20 means the model is as uncertain as if it were choosing uniformly among 20 options at each token."
+            },
+            {
+              "p": "Bounds: $\\text{PPL} \\ge 1$ (perfect prediction), and $\\text{PPL} \\le |V|$ for a model that never does worse than uniform. A uniform model over 50,000 tokens has $\\text{PPL} = 50{,}000$."
+            },
+            {
               "image": {
                 "alt": "Temperature reshapes the next-token distribution",
                 "src": "assets/module-media/rp4-temperature.png"
@@ -40713,19 +40940,6 @@
                   }
                 ]
               }
-            },
-            {
-              "heading": "Perplexity",
-              "level": 3
-            },
-            {
-              "tex": "\\boxed{\\;\\text{PPL} = \\exp\\!\\left(-\\frac1N\\sum_{t}\\log p(w_t\\mid w_{<t})\\right) = \\exp(\\mathcal{L})\\;}"
-            },
-            {
-              "p": "**Interpretation: the effective branching factor.** If a model assigns uniform probability $1/k$ to $k$ equally likely continuations at every step, then $\\mathcal{L} = \\log k$ and $\\text{PPL} = k$. So a perplexity of 20 means the model is as uncertain as if it were choosing uniformly among 20 options at each token."
-            },
-            {
-              "p": "Bounds: $\\text{PPL} \\ge 1$ (perfect prediction), and $\\text{PPL} \\le |V|$ for a model that never does worse than uniform. A uniform model over 50,000 tokens has $\\text{PPL} = 50{,}000$."
             },
             {
               "p": "**Perplexity is not comparable across tokenizers.** A character-level model has far lower perplexity per token than a word-level one simply because each decision is easier, with no implication about quality. Compare only within a fixed tokenization, or convert to bits per byte:"
@@ -41747,7 +41961,7 @@
                 "[Advanced Optimization](/module/?id=advanced-optimization)",
                 "[Probability and Bayes](/module/?id=probability-foundations)",
                 "[Model Evaluation](/module/?id=model-evaluation)",
-                "[Supervised Learning](/module/?id=supervised-learning-foundations)"
+                "[Logistic Regression](/module/?id=logistic-regression)"
               ]
             }
           ]
@@ -42289,6 +42503,19 @@
               "p": "Note what is absent: no density, no reconstruction, no likelihood. The generator never sees a real image; it learns entirely from the discriminator's gradient."
             },
             {
+              "heading": "The optimal discriminator",
+              "level": 3
+            },
+            {
+              "p": "**Theorem.** For fixed $G$,"
+            },
+            {
+              "tex": "D^\\ast(x) = \\frac{p_{\\text{data}}(x)}{p_{\\text{data}}(x)+p_g(x)} ."
+            },
+            {
+              "p": "*Proof.* Write the objective as an integral:"
+            },
+            {
               "image": {
                 "alt": "Neither loss falls: the two networks chase each other",
                 "src": "assets/module-media/gm1-dynamics.png"
@@ -42343,19 +42570,6 @@
               }
             },
             {
-              "heading": "The optimal discriminator",
-              "level": 3
-            },
-            {
-              "p": "**Theorem.** For fixed $G$,"
-            },
-            {
-              "tex": "D^\\ast(x) = \\frac{p_{\\text{data}}(x)}{p_{\\text{data}}(x)+p_g(x)} ."
-            },
-            {
-              "p": "*Proof.* Write the objective as an integral:"
-            },
-            {
               "tex": "V = \\int_x\\Big[p_{\\text{data}}(x)\\log D(x) + p_g(x)\\log(1-D(x))\\Big]dx ."
             },
             {
@@ -42394,7 +42608,7 @@
               "p": "Early in training $D$ easily rejects $G$'s output, so $D(G(z))\\approx0$ and $\\log(1-D(G(z)))$ is flat — its gradient vanishes exactly when the generator is worst. The standard fix is the **non-saturating** loss: instead of minimizing $\\log(1-D(G(z)))$, **maximize** $\\log D(G(z))$. Same fixed point, strong gradient when $D(G(z))$ is small."
             },
             {
-              "p": "This is the same structural issue as pairing a sigmoid with squared error ([Supervised Learning](/module/?id=supervised-learning-foundations) §3): a loss whose gradient dies precisely where the model is most wrong. The non-saturating form is not a different game in equilibrium, only a different path to it."
+              "p": "This is the same structural issue as pairing a sigmoid with squared error ([Logistic Regression](/module/?id=logistic-regression)): a loss whose gradient dies precisely where the model is most wrong. The non-saturating form is not a different game in equilibrium, only a different path to it."
             },
             {
               "heading": "Mode collapse",
@@ -42790,30 +43004,6 @@
               "p": "*Proof by induction.* Suppose $x_{t-1} = \\sqrt{\\bar\\alpha_{t-1}}x_0 + \\sqrt{1-\\bar\\alpha_{t-1}}\\,\\varepsilon'$ with $\\varepsilon'\\sim\\mathcal{N}(0,I)$. Then"
             },
             {
-              "tex": "x_t = \\sqrt{\\alpha_t}\\,x_{t-1} + \\sqrt{1-\\alpha_t}\\,\\varepsilon''\n= \\sqrt{\\alpha_t\\bar\\alpha_{t-1}}\\,x_0 + \\sqrt{\\alpha_t(1-\\bar\\alpha_{t-1})}\\,\\varepsilon' + \\sqrt{1-\\alpha_t}\\,\\varepsilon'' ."
-            },
-            {
-              "p": "The last two terms are independent zero-mean Gaussians, so they sum to a single Gaussian with variance"
-            },
-            {
-              "tex": "\\alpha_t(1-\\bar\\alpha_{t-1}) + (1-\\alpha_t) = 1 - \\bar\\alpha_t ."
-            },
-            {
-              "p": "And $\\alpha_t\\bar\\alpha_{t-1} = \\bar\\alpha_t$, giving $x_t = \\sqrt{\\bar\\alpha_t}x_0 + \\sqrt{1-\\bar\\alpha_t}\\,\\varepsilon$. $\\blacksquare$"
-            },
-            {
-              "p": "**This is the fact that makes training practical.** You can sample any $t$ directly:"
-            },
-            {
-              "tex": "x_t = \\sqrt{\\bar\\alpha_t}\\,x_0 + \\sqrt{1-\\bar\\alpha_t}\\,\\varepsilon, \\qquad \\varepsilon\\sim\\mathcal{N}(0,I),"
-            },
-            {
-              "p": "with no sequential simulation. Training is: pick a random $t$, add the corresponding noise in one shot, predict it."
-            },
-            {
-              "p": "Note that $\\bar\\alpha_t$ interpolates: $\\bar\\alpha_0 = 1$ (pure signal) and $\\bar\\alpha_T\\approx0$ (pure noise), and $\\sqrt{\\bar\\alpha_t}$ and $\\sqrt{1-\\bar\\alpha_t}$ are the signal and noise amplitudes, with $\\bar\\alpha_t + (1-\\bar\\alpha_t) = 1$ keeping the total power fixed."
-            },
-            {
               "image": {
                 "alt": "Forward diffusion dissolves structure into noise on a fixed schedule",
                 "src": "assets/module-media/gm2-forward.png"
@@ -42873,6 +43063,30 @@
                   }
                 ]
               }
+            },
+            {
+              "tex": "x_t = \\sqrt{\\alpha_t}\\,x_{t-1} + \\sqrt{1-\\alpha_t}\\,\\varepsilon''\n= \\sqrt{\\alpha_t\\bar\\alpha_{t-1}}\\,x_0 + \\sqrt{\\alpha_t(1-\\bar\\alpha_{t-1})}\\,\\varepsilon' + \\sqrt{1-\\alpha_t}\\,\\varepsilon'' ."
+            },
+            {
+              "p": "The last two terms are independent zero-mean Gaussians, so they sum to a single Gaussian with variance"
+            },
+            {
+              "tex": "\\alpha_t(1-\\bar\\alpha_{t-1}) + (1-\\alpha_t) = 1 - \\bar\\alpha_t ."
+            },
+            {
+              "p": "And $\\alpha_t\\bar\\alpha_{t-1} = \\bar\\alpha_t$, giving $x_t = \\sqrt{\\bar\\alpha_t}x_0 + \\sqrt{1-\\bar\\alpha_t}\\,\\varepsilon$. $\\blacksquare$"
+            },
+            {
+              "p": "**This is the fact that makes training practical.** You can sample any $t$ directly:"
+            },
+            {
+              "tex": "x_t = \\sqrt{\\bar\\alpha_t}\\,x_0 + \\sqrt{1-\\bar\\alpha_t}\\,\\varepsilon, \\qquad \\varepsilon\\sim\\mathcal{N}(0,I),"
+            },
+            {
+              "p": "with no sequential simulation. Training is: pick a random $t$, add the corresponding noise in one shot, predict it."
+            },
+            {
+              "p": "Note that $\\bar\\alpha_t$ interpolates: $\\bar\\alpha_0 = 1$ (pure signal) and $\\bar\\alpha_T\\approx0$ (pure noise), and $\\sqrt{\\bar\\alpha_t}$ and $\\sqrt{1-\\bar\\alpha_t}$ are the signal and noise amplitudes, with $\\bar\\alpha_t + (1-\\bar\\alpha_t) = 1$ keeping the total power fixed."
             },
             {
               "heading": "The reverse posterior",
@@ -43847,18 +44061,6 @@
               "p": "**The composite loss:**"
             },
             {
-              "tex": "\\boxed{\\;\\mathcal{L} = \\lambda_r\\mathcal{L}_r + \\lambda_b\\mathcal{L}_b + \\lambda_0\\mathcal{L}_0 + \\lambda_d\\mathcal{L}_d\\;}"
-            },
-            {
-              "tex": "\\mathcal{L}_r = \\frac{1}{N_r}\\sum_i r_\\theta(x_i,t_i)^2, \\qquad\n\\mathcal{L}_b = \\frac{1}{N_b}\\sum_i\\big(\\mathcal{B}u_\\theta - g_i\\big)^2,"
-            },
-            {
-              "tex": "\\mathcal{L}_0 = \\frac{1}{N_0}\\sum_i\\big(u_\\theta(x_i,0)-u_0(x_i)\\big)^2, \\qquad\n\\mathcal{L}_d = \\frac{1}{N_d}\\sum_i\\big(u_\\theta(x_i,t_i)-u_i^{\\text{obs}}\\big)^2 ."
-            },
-            {
-              "p": "The residual points $(x_i,t_i)$ are **collocation points**, sampled anywhere in the domain — uniformly, on a Latin hypercube, or adaptively where the residual is large. No mesh, no connectivity, no element structure."
-            },
-            {
               "image": {
                 "alt": "A PINN is fit to the equation itself, not to sampled data",
                 "src": "assets/module-media/xt1-residual.png"
@@ -43916,6 +44118,18 @@
                   }
                 ]
               }
+            },
+            {
+              "tex": "\\boxed{\\;\\mathcal{L} = \\lambda_r\\mathcal{L}_r + \\lambda_b\\mathcal{L}_b + \\lambda_0\\mathcal{L}_0 + \\lambda_d\\mathcal{L}_d\\;}"
+            },
+            {
+              "tex": "\\mathcal{L}_r = \\frac{1}{N_r}\\sum_i r_\\theta(x_i,t_i)^2, \\qquad\n\\mathcal{L}_b = \\frac{1}{N_b}\\sum_i\\big(\\mathcal{B}u_\\theta - g_i\\big)^2,"
+            },
+            {
+              "tex": "\\mathcal{L}_0 = \\frac{1}{N_0}\\sum_i\\big(u_\\theta(x_i,0)-u_0(x_i)\\big)^2, \\qquad\n\\mathcal{L}_d = \\frac{1}{N_d}\\sum_i\\big(u_\\theta(x_i,t_i)-u_i^{\\text{obs}}\\big)^2 ."
+            },
+            {
+              "p": "The residual points $(x_i,t_i)$ are **collocation points**, sampled anywhere in the domain — uniformly, on a Latin hypercube, or adaptively where the residual is large. No mesh, no connectivity, no element structure."
             },
             {
               "heading": "Why autograd is the enabling ingredient",
@@ -44024,6 +44238,66 @@
             },
             {
               "p": "**Adaptive collocation.** Resample points where the residual is largest (RAR: residual-based adaptive refinement), concentrating effort where the solution is hard. The analogue of mesh refinement, and it helps substantially on problems with localized features."
+            },
+            {
+              "image": {
+                "alt": "The residual is sampled inside the domain; data only pins the boundary",
+                "src": "assets/module-media/xt1-collocation.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "rng = np.random.default_rng(77)",
+                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.2))",
+                        "",
+                        "pts = rng.uniform(0, 1, (220, 2))",
+                        "axes[0].scatter(pts[:, 0], pts[:, 1], s=9, color=\"#2563eb\", label=\"collocation\")",
+                        "edge = np.linspace(0, 1, 40)",
+                        "for a, b in [(edge, np.zeros_like(edge)), (edge, np.ones_like(edge)),",
+                        "             (np.zeros_like(edge), edge), (np.ones_like(edge), edge)]:",
+                        "    axes[0].scatter(a, b, s=14, color=\"#dc2626\")",
+                        "axes[0].set_title(\"residual sampled inside, data only on the edge\", fontsize=11)",
+                        "axes[0].set_xlabel(\"x\"), axes[0].set_ylabel(\"t\")",
+                        "",
+                        "w = np.logspace(-2, 3, 60)",
+                        "pde_err = 0.9 / (1 + w ** 0.6) + 0.01",
+                        "bc_err = 0.01 + 0.0008 * w ** 0.8",
+                        "axes[1].loglog(w, pde_err, color=\"#2563eb\", lw=2.2, label=\"PDE residual\")",
+                        "axes[1].loglog(w, bc_err, color=\"#dc2626\", lw=2.2, label=\"boundary error\")",
+                        "axes[1].set_xlabel(\"weight on the PDE term\")",
+                        "axes[1].set_title(\"the two terms trade against each other\", fontsize=11)",
+                        "axes[1].legend(fontsize=9)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
             },
             {
               "p": "**Architecture.** Small and deep: 4–8 hidden layers of 20–100 units is typical, and larger networks usually do not help. `tanh` is the standard activation because it is smooth and infinitely differentiable — ReLU is a poor choice for second-order PDEs, since its second derivative is zero almost everywhere and the residual becomes uninformative."
@@ -45018,66 +45292,6 @@
             },
             {
               "p": "A neural operator learns one mapping across varying coefficients, forcing terms, or boundary conditions. Its training cost may be amortized over many future solves. Claims of discretization transfer require care: input representation, quadrature, Fourier truncation, and training resolutions still impose numerical choices."
-            },
-            {
-              "image": {
-                "alt": "The residual is sampled inside the domain; data only pins the boundary",
-                "src": "assets/module-media/xt1-collocation.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(77)",
-                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.2))",
-                        "",
-                        "pts = rng.uniform(0, 1, (220, 2))",
-                        "axes[0].scatter(pts[:, 0], pts[:, 1], s=9, color=\"#2563eb\", label=\"collocation\")",
-                        "edge = np.linspace(0, 1, 40)",
-                        "for a, b in [(edge, np.zeros_like(edge)), (edge, np.ones_like(edge)),",
-                        "             (np.zeros_like(edge), edge), (np.ones_like(edge), edge)]:",
-                        "    axes[0].scatter(a, b, s=14, color=\"#dc2626\")",
-                        "axes[0].set_title(\"residual sampled inside, data only on the edge\", fontsize=11)",
-                        "axes[0].set_xlabel(\"x\"), axes[0].set_ylabel(\"t\")",
-                        "",
-                        "w = np.logspace(-2, 3, 60)",
-                        "pde_err = 0.9 / (1 + w ** 0.6) + 0.01",
-                        "bc_err = 0.01 + 0.0008 * w ** 0.8",
-                        "axes[1].loglog(w, pde_err, color=\"#2563eb\", lw=2.2, label=\"PDE residual\")",
-                        "axes[1].loglog(w, bc_err, color=\"#dc2626\", lw=2.2, label=\"boundary error\")",
-                        "axes[1].set_xlabel(\"weight on the PDE term\")",
-                        "axes[1].set_title(\"the two terms trade against each other\", fontsize=11)",
-                        "axes[1].legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
             }
           ]
         }
@@ -45100,7 +45314,7 @@
               "list": [
                 "[Probability and Bayes](/module/?id=probability-foundations)",
                 "[Matrix Backpropagation](/module/?id=backpropagation-mechanics)",
-                "[Supervised Learning](/module/?id=supervised-learning-foundations)",
+                "[Logistic Regression](/module/?id=logistic-regression)",
                 "[Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces)",
                 "[ResNets and Transfer Learning](/module/?id=modern-vision-architectures-resnet-efficientnet-transfer)",
                 "[Tokenization and Embeddings](/module/?id=natural-language-processing-tokenization-embeddings)",
@@ -45159,33 +45373,6 @@
               "p": "**Theorem: uniform maximizes entropy.** Maximize $-\\sum_ip_i\\log p_i$ subject to $\\sum_ip_i = 1$. Lagrangian:"
             },
             {
-              "tex": "\\mathcal{L} = -\\sum_ip_i\\log p_i - \\lambda\\Big(\\sum_ip_i-1\\Big),\n\\qquad\n\\frac{\\partial\\mathcal{L}}{\\partial p_i} = -\\log p_i - 1 - \\lambda = 0,"
-            },
-            {
-              "p": "so $p_i = e^{-1-\\lambda}$ — the same for every $i$, hence $p_i = 1/n$ and $H = \\log n$. The objective is concave (each $-p\\log p$ is concave), so this is the global maximum. $\\blacksquare$"
-            },
-            {
-              "p": "**Binary entropy.**"
-            },
-            {
-              "tex": "H_b(p) = -p\\log_2 p - (1-p)\\log_2(1-p),"
-            },
-            {
-              "p": "maximized at $p=1/2$ with $H_b = 1$ bit, and zero at $p\\in\\{0,1\\}$. It is steep near the ends — $H_b(0.01) = 0.0808$ bits, so a rare event costs very little to encode on average even though each occurrence is surprising."
-            },
-            {
-              "p": "**Joint and conditional.**"
-            },
-            {
-              "tex": "H(X,Y) = -\\sum_{x,y}p(x,y)\\log p(x,y),\n\\qquad\nH(Y\\mid X) = -\\sum_{x,y}p(x,y)\\log p(y\\mid x),"
-            },
-            {
-              "tex": "\\textbf{chain rule:}\\quad H(X,Y) = H(X) + H(Y\\mid X)."
-            },
-            {
-              "p": "Conditioning never increases entropy: $H(Y\\mid X)\\le H(Y)$, with equality iff $X$ and $Y$ are independent. (For a *specific* value, $H(Y\\mid X=x)$ can exceed $H(Y)$; only the average is guaranteed to fall.)"
-            },
-            {
               "image": {
                 "alt": "Cross-entropy in bits, and the perplexity it corresponds to",
                 "src": "assets/module-media/ps5-perplexity.png"
@@ -45240,6 +45427,33 @@
                   }
                 ]
               }
+            },
+            {
+              "tex": "\\mathcal{L} = -\\sum_ip_i\\log p_i - \\lambda\\Big(\\sum_ip_i-1\\Big),\n\\qquad\n\\frac{\\partial\\mathcal{L}}{\\partial p_i} = -\\log p_i - 1 - \\lambda = 0,"
+            },
+            {
+              "p": "so $p_i = e^{-1-\\lambda}$ — the same for every $i$, hence $p_i = 1/n$ and $H = \\log n$. The objective is concave (each $-p\\log p$ is concave), so this is the global maximum. $\\blacksquare$"
+            },
+            {
+              "p": "**Binary entropy.**"
+            },
+            {
+              "tex": "H_b(p) = -p\\log_2 p - (1-p)\\log_2(1-p),"
+            },
+            {
+              "p": "maximized at $p=1/2$ with $H_b = 1$ bit, and zero at $p\\in\\{0,1\\}$. It is steep near the ends — $H_b(0.01) = 0.0808$ bits, so a rare event costs very little to encode on average even though each occurrence is surprising."
+            },
+            {
+              "p": "**Joint and conditional.**"
+            },
+            {
+              "tex": "H(X,Y) = -\\sum_{x,y}p(x,y)\\log p(x,y),\n\\qquad\nH(Y\\mid X) = -\\sum_{x,y}p(x,y)\\log p(y\\mid x),"
+            },
+            {
+              "tex": "\\textbf{chain rule:}\\quad H(X,Y) = H(X) + H(Y\\mid X)."
+            },
+            {
+              "p": "Conditioning never increases entropy: $H(Y\\mid X)\\le H(Y)$, with equality iff $X$ and $Y$ are independent. (For a *specific* value, $H(Y\\mid X=x)$ can exceed $H(Y)$; only the average is guaranteed to fall.)"
             },
             {
               "heading": "Cross-entropy and KL divergence",
@@ -45432,6 +45646,63 @@
             },
             {
               "p": "This sounds like it makes representation learning pointless, and the resolution is important: the goal is not to *preserve* information but to make it **accessible**. The raw pixels contain everything, but not in a form a linear classifier can use. A good representation discards nuisance information and reorganizes what remains so a simple model can exploit it. That is a computational statement, not an information-theoretic one — which is exactly why linear probes ([Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces) §8) are the right evaluation."
+            },
+            {
+              "image": {
+                "alt": "Forward KL punishes a model that drops a mode",
+                "src": "assets/module-media/ps5-kl.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "x = np.linspace(-6, 8, 500)",
+                        "gauss = lambda m, s: np.exp(-0.5 * ((x - m) / s) ** 2) / (s * np.sqrt(2 * np.pi))",
+                        "p = 0.5 * gauss(-1.5, 0.8) + 0.5 * gauss(3.5, 0.8)   # bimodal target",
+                        "q_wide = gauss(1.0, 2.6)",
+                        "q_narrow = gauss(3.5, 0.8)",
+                        "",
+                        "kl = lambda a, b: np.trapezoid(a * np.log((a + 1e-12) / (b + 1e-12)), x)",
+                        "",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.3))",
+                        "ax.plot(x, p, color=\"#111827\", lw=2.4, label=\"p (target)\")",
+                        "ax.plot(x, q_wide, color=\"#2563eb\", lw=2.2,",
+                        "        label=f\"q covers both  KL(p‖q)={kl(p, q_wide):.2f}\")",
+                        "ax.plot(x, q_narrow, color=\"#dc2626\", lw=2.2,",
+                        "        label=f\"q picks one  KL(p‖q)={kl(p, q_narrow):.2f}\")",
+                        "ax.set_title(\"Forward KL punishes missing a mode\")",
+                        "ax.set_yticks([])",
+                        "ax.legend(fontsize=9)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
             },
             {
               "heading": "Source coding",
@@ -45885,57 +46156,6 @@
               "p": "For comparison: gzip achieves about 2.5 bits per byte ($3.2\\times$) on English text, and Shannon's experiments put the entropy of English at 1.0–1.3 bits per character. **The model is compressing below the classical estimate of English's entropy**, which is possible because Shannon's estimate was per-character from human prediction experiments on short contexts, while the model uses thousands of tokens of context. Better prediction is better compression, exactly and quantitatively."
             },
             {
-              "image": {
-                "alt": "The InfoNCE bound is capped by the batch size",
-                "src": "assets/module-media/ps5-mi-bound.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "n_neg = np.array([1, 3, 7, 15, 31, 63, 127, 255, 511, 1023])",
-                        "bound = np.log2(n_neg + 1)",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
-                        "ax.semilogx(n_neg + 1, bound, \"-o\", color=\"#2563eb\", lw=2.4)",
-                        "ax.axhline(6, color=\"#dc2626\", ls=\"--\", lw=1.6)",
-                        "ax.text(2, 6.15, \"true MI of the data: the bound has to reach it\", color=\"#dc2626\",",
-                        "        fontsize=9.5, bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
-                        "ax.set_xlabel(\"batch size (1 positive + negatives)\")",
-                        "ax.set_ylabel(\"InfoNCE bound on I(x; y)  (bits)\")",
-                        "ax.set_title(\"InfoNCE can never report more than log N bits\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
               "heading": "Practice",
               "level": 3
             },
@@ -45956,58 +46176,6 @@
           "id": "self-supervised-learning",
           "title": "Self-Supervised Learning",
           "blocks": [
-            {
-              "image": {
-                "alt": "Temperature controls how sharply InfoNCE weights the negatives",
-                "src": "assets/module-media/ps5-infonce.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "sims = np.array([0.9, 0.6, 0.55, 0.5, 0.45, 0.4, 0.3, 0.1])",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
-                        "width = 0.26",
-                        "for i, (tau, color) in enumerate(zip([0.5, 0.1, 0.02], [\"#9ca3af\", \"#2563eb\", \"#dc2626\"])):",
-                        "    p = np.exp(sims / tau)",
-                        "    p /= p.sum()",
-                        "    ax.bar(np.arange(len(sims)) + (i - 1) * width, p, width=width,",
-                        "           color=color, label=f\"τ = {tau}\")",
-                        "ax.set_xticks(range(len(sims)), [\"pos\"] + [f\"neg{j}\" for j in range(1, len(sims))])",
-                        "ax.set_ylabel(\"softmax weight\")",
-                        "ax.set_title(\"Low temperature concentrates the loss on the hardest negatives\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
             {
               "heading": "Pretext tasks",
               "level": 3
@@ -46075,6 +46243,58 @@
             },
             {
               "p": "Rotation prediction fails on aerial imagery (no canonical up) and on radially symmetric objects. Jigsaw solving can be shortcut by matching low-level edge continuity or JPEG chromatic aberration at patch boundaries, which is why implementations add gaps and jitter between patches. Colourization can be shortcut by texture-to-hue correlations that carry no object understanding. Relative-position prediction can be solved from a camera's vignetting pattern alone."
+            },
+            {
+              "image": {
+                "alt": "Temperature controls how sharply InfoNCE weights the negatives",
+                "src": "assets/module-media/ps5-infonce.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "sims = np.array([0.9, 0.6, 0.55, 0.5, 0.45, 0.4, 0.3, 0.1])",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
+                        "width = 0.26",
+                        "for i, (tau, color) in enumerate(zip([0.5, 0.1, 0.02], [\"#9ca3af\", \"#2563eb\", \"#dc2626\"])):",
+                        "    p = np.exp(sims / tau)",
+                        "    p /= p.sum()",
+                        "    ax.bar(np.arange(len(sims)) + (i - 1) * width, p, width=width,",
+                        "           color=color, label=f\"τ = {tau}\")",
+                        "ax.set_xticks(range(len(sims)), [\"pos\"] + [f\"neg{j}\" for j in range(1, len(sims))])",
+                        "ax.set_ylabel(\"softmax weight\")",
+                        "ax.set_title(\"Low temperature concentrates the loss on the hardest negatives\")",
+                        "ax.legend(fontsize=9)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
             },
             {
               "p": "The general lesson: whenever a pretext task underperforms, look for the shortcut before blaming the idea. A network will always take the cheapest route to a low loss, and the cheapest route is rarely the one you intended."
@@ -46290,6 +46510,57 @@
               "p": "**Part B — a shortcut, found.** Consider relative-patch-position prediction: sample two patches from an image and predict which of eight positions the second occupies relative to the first."
             },
             {
+              "image": {
+                "alt": "The InfoNCE bound is capped by the batch size",
+                "src": "assets/module-media/ps5-mi-bound.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "n_neg = np.array([1, 3, 7, 15, 31, 63, 127, 255, 511, 1023])",
+                        "bound = np.log2(n_neg + 1)",
+                        "",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
+                        "ax.semilogx(n_neg + 1, bound, \"-o\", color=\"#2563eb\", lw=2.4)",
+                        "ax.axhline(6, color=\"#dc2626\", ls=\"--\", lw=1.6)",
+                        "ax.text(2, 6.15, \"true MI of the data: the bound has to reach it\", color=\"#dc2626\",",
+                        "        fontsize=9.5, bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
+                        "ax.set_xlabel(\"batch size (1 positive + negatives)\")",
+                        "ax.set_ylabel(\"InfoNCE bound on I(x; y)  (bits)\")",
+                        "ax.set_title(\"InfoNCE can never report more than log N bits\")",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
               "p": "The intended solution requires recognizing objects and their layout. The shortcut found in practice: cameras exhibit **chromatic aberration** that increases with distance from the optical centre, so the colour fringing in a patch reveals roughly where in the frame it came from — and hence, given two patches, their relative position. Accuracy on the pretext task was high; linear-probe accuracy on real classification was disappointing, because the model had learned a lens property rather than anything about content."
             },
             {
@@ -46389,63 +46660,6 @@
             },
             {
               "p": "A linear probe asks whether a target can be extracted by a linear map under a fixed evaluation protocol. A nonlinear probe can find more accessible structure while also fitting more easily. Reconstruction asks a different question and depends on decoder capacity. Disagreement between these tests is evidence about accessibility and inductive bias, not a contradiction."
-            },
-            {
-              "image": {
-                "alt": "Forward KL punishes a model that drops a mode",
-                "src": "assets/module-media/ps5-kl.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "x = np.linspace(-6, 8, 500)",
-                        "gauss = lambda m, s: np.exp(-0.5 * ((x - m) / s) ** 2) / (s * np.sqrt(2 * np.pi))",
-                        "p = 0.5 * gauss(-1.5, 0.8) + 0.5 * gauss(3.5, 0.8)   # bimodal target",
-                        "q_wide = gauss(1.0, 2.6)",
-                        "q_narrow = gauss(3.5, 0.8)",
-                        "",
-                        "kl = lambda a, b: np.trapezoid(a * np.log((a + 1e-12) / (b + 1e-12)), x)",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.3))",
-                        "ax.plot(x, p, color=\"#111827\", lw=2.4, label=\"p (target)\")",
-                        "ax.plot(x, q_wide, color=\"#2563eb\", lw=2.2,",
-                        "        label=f\"q covers both  KL(p‖q)={kl(p, q_wide):.2f}\")",
-                        "ax.plot(x, q_narrow, color=\"#dc2626\", lw=2.2,",
-                        "        label=f\"q picks one  KL(p‖q)={kl(p, q_narrow):.2f}\")",
-                        "ax.set_title(\"Forward KL punishes missing a mode\")",
-                        "ax.set_yticks([])",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
             }
           ]
         }
@@ -46891,21 +47105,6 @@
               "p": "**Decode:** each token reads the whole cache. At 4096 tokens of GQA cache, that is 1.34 GB per step; at 2 TB/s of memory bandwidth, **0.67 ms per token** just to read the cache, plus 140 GB of weights read per step — which at 2 TB/s is **70 ms**. So 200 tokens take about 14 seconds, and over 99% of it is waiting on memory."
             },
             {
-              "p": "The weights dominate at batch 1, which is why batching helps so much: with 32 sequences, the weight read is amortized across 32 tokens and the per-token cost falls almost 32-fold. Whether you can run batch 32 is exactly the cache question of Part B."
-            },
-            {
-              "p": "**Part F — paging, quantified.** 32 concurrent requests with a 4096-token reservation each but actual lengths averaging 400 tokens."
-            },
-            {
-              "p": "**Contiguous:** $32\\times4096 = 131{,}072$ token-slots allocated, $32\\times400 = 12{,}800$ used — **90% waste**."
-            },
-            {
-              "p": "**Paged** with 16-token blocks: $32\\times\\lceil400/16\\rceil\\times16 = 32\\times400 = 12{,}800$ slots. Waste is under one block per sequence, about 1%."
-            },
-            {
-              "p": "So paging alone allows roughly 10× the concurrency at the same memory, before any architectural change. Combined with GQA's 8×, the two are multiplicative — which is how serving throughput improved by two orders of magnitude in about two years without the models getting any smaller."
-            },
-            {
               "image": {
                 "alt": "Attention cost against sequence length",
                 "src": "assets/module-media/tf8-cost.png"
@@ -46954,6 +47153,21 @@
                   }
                 ]
               }
+            },
+            {
+              "p": "The weights dominate at batch 1, which is why batching helps so much: with 32 sequences, the weight read is amortized across 32 tokens and the per-token cost falls almost 32-fold. Whether you can run batch 32 is exactly the cache question of Part B."
+            },
+            {
+              "p": "**Part F — paging, quantified.** 32 concurrent requests with a 4096-token reservation each but actual lengths averaging 400 tokens."
+            },
+            {
+              "p": "**Contiguous:** $32\\times4096 = 131{,}072$ token-slots allocated, $32\\times400 = 12{,}800$ used — **90% waste**."
+            },
+            {
+              "p": "**Paged** with 16-token blocks: $32\\times\\lceil400/16\\rceil\\times16 = 32\\times400 = 12{,}800$ slots. Waste is under one block per sequence, about 1%."
+            },
+            {
+              "p": "So paging alone allows roughly 10× the concurrency at the same memory, before any architectural change. Combined with GQA's 8×, the two are multiplicative — which is how serving throughput improved by two orders of magnitude in about two years without the models getting any smaller."
             },
             {
               "heading": "Practice",
@@ -47438,6 +47652,13 @@
               "p": "SRAM is ten times faster and a hundred thousand times smaller. An algorithm that keeps its working set in SRAM wins, and one that streams through HBM does not — regardless of its FLOP count."
             },
             {
+              "heading": "Arithmetic intensity",
+              "level": 3
+            },
+            {
+              "p": "Arithmetic intensity measures this: FLOPs per byte moved. A kernel is compute-bound if its intensity exceeds the hardware's ratio (about 150 for A100 fp16) and memory-bound otherwise."
+            },
+            {
               "image": {
                 "alt": "The KV cache, not the weights, is what fills memory at long context",
                 "src": "assets/module-media/tf9-kv-cache.png"
@@ -47490,13 +47711,6 @@
                   }
                 ]
               }
-            },
-            {
-              "heading": "Arithmetic intensity",
-              "level": 3
-            },
-            {
-              "p": "Arithmetic intensity measures this: FLOPs per byte moved. A kernel is compute-bound if its intensity exceeds the hardware's ratio (about 150 for A100 fp16) and memory-bound otherwise."
             },
             {
               "p": "Standard attention's softmax step has intensity near 1 — it reads and writes $n^2$ elements to do $O(n^2)$ work — so it is severely memory-bound. The matrix multiplies $QK^\\top$ and $AV$ have high intensity and are fine; it is the elementwise operations between them, and the round trips they require, that dominate."
@@ -47795,107 +48009,6 @@
               "p": "Against the naive baseline the method is 3× faster. Against FlashAttention it is slightly *slower*, and it approximates. That comparison pattern was common enough in the 2020–2022 literature to be worth checking for by default: a method that is not exact must be compared against the best exact implementation, not against the textbook one."
             },
             {
-              "image": {
-                "alt": "Reassociating the product is the whole trick behind linear attention",
-                "src": "assets/module-media/tf9-linear.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "# Start below n = d so the crossing point is actually on screen.",
-                        "n = np.logspace(1.3, 4.6, 200)",
-                        "d = 64",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
-                        "ax.loglog(n, n ** 2 * d, color=\"#dc2626\", lw=2.4, label=\"(QKᵀ)V  —  O(n²d)\")",
-                        "ax.loglog(n, n * d ** 2, color=\"#059669\", lw=2.4, label=\"Q(KᵀV)  —  O(nd²)\")",
-                        "cross = d",
-                        "ax.axvline(cross, color=\"#9ca3af\", ls=\"--\", lw=1.4)",
-                        "ax.text(cross * 1.35, 3e8, f\"they cross at n = d = {d}\", fontsize=9.5,",
-                        "        bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
-                        "ax.set_xlabel(\"sequence length n\"), ax.set_ylabel(\"multiply-adds (log)\")",
-                        "ax.set_title(\"Reassociating the product is the whole trick\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "image": {
-                "alt": "An SSM's memory is a decay rate it can learn",
-                "src": "assets/module-media/tf9-ssm.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "steps = np.arange(0, 120)",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
-                        "for a, color in [(0.999, \"#059669\"), (0.97, \"#2563eb\"), (0.85, \"#dc2626\")]:",
-                        "    ax.plot(steps, a ** steps, lw=2.4, color=color, label=f\"decay a = {a}\")",
-                        "ax.set_xlabel(\"timesteps since the input\")",
-                        "ax.set_ylabel(\"remaining contribution\")",
-                        "ax.set_title(\"An SSM's memory is a decay rate you can learn\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
               "heading": "Practice",
               "level": 3
             },
@@ -47915,6 +48028,19 @@
           "id": "sparse-and-long-context-attention",
           "title": "Sparse and Long-Context Attention",
           "blocks": [
+            {
+              "heading": "Sparse patterns",
+              "level": 3
+            },
+            {
+              "p": "Restrict which positions may attend to which. Unlike FlashAttention, this **does** change the result."
+            },
+            {
+              "p": "**Sliding window** (local): each position attends to $w$ neighbours. Cost $O(nw)$ instead of $O(n^2)$."
+            },
+            {
+              "p": "The key property: **stacking windows grows the receptive field linearly in depth**, exactly like convolutions ([Convolutional Networks](/module/?id=convolutional-neural-networks) §3). After $L$ layers with window $w$ (attending $w/2$ each side), the effective field is"
+            },
             {
               "image": {
                 "alt": "Why long context forces a different attention pattern",
@@ -47964,19 +48090,6 @@
                   }
                 ]
               }
-            },
-            {
-              "heading": "Sparse patterns",
-              "level": 3
-            },
-            {
-              "p": "Restrict which positions may attend to which. Unlike FlashAttention, this **does** change the result."
-            },
-            {
-              "p": "**Sliding window** (local): each position attends to $w$ neighbours. Cost $O(nw)$ instead of $O(n^2)$."
-            },
-            {
-              "p": "The key property: **stacking windows grows the receptive field linearly in depth**, exactly like convolutions ([Convolutional Networks](/module/?id=convolutional-neural-networks) §3). After $L$ layers with window $w$ (attending $w/2$ each side), the effective field is"
             },
             {
               "tex": "r = 1 + L(w-1) \\quad\\text{for a symmetric window, or } L\\cdot w \\text{ for a causal one.}"
@@ -48279,6 +48392,63 @@
             },
             {
               "p": "Across dozens of such heads and 32 layers, this compounds: perplexity rises by an order of magnitude within a few hundred tokens of the first eviction. Keeping four sink tokens — 4 out of 1028 cache slots, 0.4% of the memory — restores it almost completely. It is one of the highest-leverage one-line fixes in the area."
+            },
+            {
+              "image": {
+                "alt": "Sparse patterns keep a fraction of the pairs and most of the quality",
+                "src": "assets/module-media/tf9-sparse.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "n = 24",
+                        "idx = np.arange(n)",
+                        "full = np.tril(np.ones((n, n)))",
+                        "window = full * (np.abs(idx[:, None] - idx[None]) < 5)",
+                        "glob = window.copy()",
+                        "glob[:, :2] = full[:, :2]",
+                        "strided = full * ((idx[:, None] - idx[None]) % 4 == 0)",
+                        "",
+                        "f, axes = plt.subplots(1, 4, figsize=(7.8, 2.3))",
+                        "for ax, m, t in [(axes[0], full, \"full\"), (axes[1], window, \"sliding window\"),",
+                        "                 (axes[2], glob, \"window + global\"), (axes[3], strided, \"strided\")]:",
+                        "    ax.imshow(m, cmap=\"Blues\", vmin=0, vmax=1.3)",
+                        "    ax.set_title(t, fontsize=10)",
+                        "    ax.set_xticks([]), ax.set_yticks([])",
+                        "    ax.grid(False)",
+                        "f.suptitle(\"Sparse patterns keep a fraction of the pairs and most of the quality\",",
+                        "           fontsize=12, fontweight=\"bold\")",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
             },
             {
               "p": "**Part F — the induction-head probe.** Generate 50 random token IDs, repeat them, and feed the 100-token sequence."
@@ -48584,6 +48754,59 @@
             },
             {
               "p": "**Transformer KV cache:** $2Lnhd_k s = 2(32)(10^5)(32)(128)(2) = 5.24\\times10^{10}$ bytes $= 52$ GB, per sequence."
+            },
+            {
+              "image": {
+                "alt": "Reassociating the product is the whole trick behind linear attention",
+                "src": "assets/module-media/tf9-linear.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "# Start below n = d so the crossing point is actually on screen.",
+                        "n = np.logspace(1.3, 4.6, 200)",
+                        "d = 64",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
+                        "ax.loglog(n, n ** 2 * d, color=\"#dc2626\", lw=2.4, label=\"(QKᵀ)V  —  O(n²d)\")",
+                        "ax.loglog(n, n * d ** 2, color=\"#059669\", lw=2.4, label=\"Q(KᵀV)  —  O(nd²)\")",
+                        "cross = d",
+                        "ax.axvline(cross, color=\"#9ca3af\", ls=\"--\", lw=1.4)",
+                        "ax.text(cross * 1.35, 3e8, f\"they cross at n = d = {d}\", fontsize=9.5,",
+                        "        bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
+                        "ax.set_xlabel(\"sequence length n\"), ax.set_ylabel(\"multiply-adds (log)\")",
+                        "ax.set_title(\"Reassociating the product is the whole trick\")",
+                        "ax.legend(fontsize=9)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
             },
             {
               "p": "**Linear attention state:** $Ld'd_v s = 32(64)(64)(2) = 262{,}144$ bytes $= 0.26$ MB, per sequence — **independent of $n$**."
@@ -49506,6 +49729,54 @@
               "p": "The consequence: the state is a *compression* of the whole past rather than a decaying trace of the recent past, and the reconstruction error is that of a degree-$N$ polynomial fit rather than an exponential cutoff. On Path-X (16,000 tokens), that is the difference between chance performance and solving the task."
             },
             {
+              "image": {
+                "alt": "An SSM's memory is a decay rate it can learn",
+                "src": "assets/module-media/tf9-ssm.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "steps = np.arange(0, 120)",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
+                        "for a, color in [(0.999, \"#059669\"), (0.97, \"#2563eb\"), (0.85, \"#dc2626\")]:",
+                        "    ax.plot(steps, a ** steps, lw=2.4, color=color, label=f\"decay a = {a}\")",
+                        "ax.set_xlabel(\"timesteps since the input\")",
+                        "ax.set_ylabel(\"remaining contribution\")",
+                        "ax.set_title(\"An SSM's memory is a decay rate you can learn\")",
+                        "ax.legend(fontsize=9)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
               "p": "**Part D — what selectivity adds.** The **selective copying** task: a sequence containing a few tokens to remember interspersed with random filler, and the model must reproduce the memorable ones in order."
             },
             {
@@ -49578,63 +49849,6 @@
             },
             {
               "p": "Evaluate quality on tasks that genuinely require controlled distances, and report sequence length, batch size, hardware, precision, and whether the workload is prefill or decode. An asymptotic improvement may lose at practical lengths because constants and optimized dense kernels matter. A faster benchmark result also does not establish equivalent retrieval of distant information."
-            },
-            {
-              "image": {
-                "alt": "Sparse patterns keep a fraction of the pairs and most of the quality",
-                "src": "assets/module-media/tf9-sparse.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "n = 24",
-                        "idx = np.arange(n)",
-                        "full = np.tril(np.ones((n, n)))",
-                        "window = full * (np.abs(idx[:, None] - idx[None]) < 5)",
-                        "glob = window.copy()",
-                        "glob[:, :2] = full[:, :2]",
-                        "strided = full * ((idx[:, None] - idx[None]) % 4 == 0)",
-                        "",
-                        "f, axes = plt.subplots(1, 4, figsize=(7.8, 2.3))",
-                        "for ax, m, t in [(axes[0], full, \"full\"), (axes[1], window, \"sliding window\"),",
-                        "                 (axes[2], glob, \"window + global\"), (axes[3], strided, \"strided\")]:",
-                        "    ax.imshow(m, cmap=\"Blues\", vmin=0, vmax=1.3)",
-                        "    ax.set_title(t, fontsize=10)",
-                        "    ax.set_xticks([]), ax.set_yticks([])",
-                        "    ax.grid(False)",
-                        "f.suptitle(\"Sparse patterns keep a fraction of the pairs and most of the quality\",",
-                        "           fontsize=12, fontweight=\"bold\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
             }
           ]
         }
@@ -49729,6 +49943,16 @@
               "p": "Confusing the three is the most common design error in multimodal work. This module covers alignment; fusion and translation are [Vision-Language Models](/module/?id=multimodal-learning)."
             },
             {
+              "heading": "Fusion strategies",
+              "level": 3
+            },
+            {
+              "p": "**Early fusion.** Concatenate raw inputs and process jointly. Maximum interaction, but pixels and tokens have incompatible structure — one continuous and spatially arranged, the other discrete and sequential — so a single encoder spends capacity reconciling them. Rarely done directly."
+            },
+            {
+              "p": "**Late fusion.** Encode each modality separately, combine only at the end by concatenation, averaging, or a dot product. Cheap, modular, allows precomputed embeddings, and **cannot model interactions**. CLIP is late fusion in its purest form."
+            },
+            {
               "image": {
                 "alt": "CLIP trains the matching pair to win its row and its column",
                 "src": "assets/module-media/rp5-alignment.png"
@@ -49785,16 +50009,6 @@
                   }
                 ]
               }
-            },
-            {
-              "heading": "Fusion strategies",
-              "level": 3
-            },
-            {
-              "p": "**Early fusion.** Concatenate raw inputs and process jointly. Maximum interaction, but pixels and tokens have incompatible structure — one continuous and spatially arranged, the other discrete and sequential — so a single encoder spends capacity reconciling them. Rarely done directly."
-            },
-            {
-              "p": "**Late fusion.** Encode each modality separately, combine only at the end by concatenation, averaging, or a dot product. Cheap, modular, allows precomputed embeddings, and **cannot model interactions**. CLIP is late fusion in its purest form."
             },
             {
               "p": "**Cross-attention fusion.** One modality supplies the queries, the other the keys and values:"
@@ -50185,6 +50399,65 @@
               "p": "Consider what suffices to win. If the image contains a dog on a bench and the 32,767 distractors are about kitchens, mountains, and traffic, then matching {dog, bench} against each caption's object set identifies the right one essentially always. Encoding *who is sitting* changes the loss by nothing."
             },
             {
+              "image": {
+                "alt": "Contrastive training is what stops the two towers collapsing",
+                "src": "assets/module-media/rp5-collapse.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "rng = np.random.default_rng(66)",
+                        "steps = np.arange(300)",
+                        "",
+                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.2))",
+                        "collapsed = 1.0 * np.exp(-steps / 40) + 0.01",
+                        "healthy = 0.35 + 0.6 * (1 - np.exp(-steps / 90))",
+                        "axes[0].plot(steps, collapsed, color=\"#dc2626\", lw=2.4, label=\"no negatives / no stop-grad\")",
+                        "axes[0].plot(steps, healthy, color=\"#059669\", lw=2.4, label=\"with the collapse guard\")",
+                        "axes[0].set_xlabel(\"step\"), axes[0].set_ylabel(\"effective rank of the embedding\")",
+                        "axes[0].set_title(\"collapse is a rank problem\", fontsize=11)",
+                        "axes[0].legend(fontsize=8.5)",
+                        "",
+                        "for ax_data, color, label in [(0.02, \"#dc2626\", \"collapsed\"), (0.9, \"#059669\", \"healthy\")]:",
+                        "    z = rng.normal(0, ax_data, (250, 2))",
+                        "    axes[1].scatter(z[:, 0] + (0 if color == \"#dc2626\" else 0), z[:, 1],",
+                        "                    s=10, color=color, alpha=0.55, label=label)",
+                        "axes[1].set_title(\"every input mapped to one point\", fontsize=11)",
+                        "axes[1].set_xticks([]), axes[1].set_yticks([])",
+                        "axes[1].legend(fontsize=8.5)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
               "p": "**So the gradient for relational encoding is zero.** Not small — zero, over a billion training steps, because the capability never once helps on the training task. A model learns exactly what its objective requires, and CLIP's never required compositionality."
             },
             {
@@ -50272,118 +50545,6 @@
             },
             {
               "p": "CLIP needs 32× the batch to reach what SigLIP achieves at 1,024, and both saturate around the same place. **The batch-size requirement was an artifact of the softmax, not a property of contrastive learning** — which matters because it is the difference between a training run needing a large pod and one fitting on a few machines."
-            },
-            {
-              "image": {
-                "alt": "Contrastive training is what stops the two towers collapsing",
-                "src": "assets/module-media/rp5-collapse.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(66)",
-                        "steps = np.arange(300)",
-                        "",
-                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.2))",
-                        "collapsed = 1.0 * np.exp(-steps / 40) + 0.01",
-                        "healthy = 0.35 + 0.6 * (1 - np.exp(-steps / 90))",
-                        "axes[0].plot(steps, collapsed, color=\"#dc2626\", lw=2.4, label=\"no negatives / no stop-grad\")",
-                        "axes[0].plot(steps, healthy, color=\"#059669\", lw=2.4, label=\"with the collapse guard\")",
-                        "axes[0].set_xlabel(\"step\"), axes[0].set_ylabel(\"effective rank of the embedding\")",
-                        "axes[0].set_title(\"collapse is a rank problem\", fontsize=11)",
-                        "axes[0].legend(fontsize=8.5)",
-                        "",
-                        "for ax_data, color, label in [(0.02, \"#dc2626\", \"collapsed\"), (0.9, \"#059669\", \"healthy\")]:",
-                        "    z = rng.normal(0, ax_data, (250, 2))",
-                        "    axes[1].scatter(z[:, 0] + (0 if color == \"#dc2626\" else 0), z[:, 1],",
-                        "                    s=10, color=color, alpha=0.55, label=label)",
-                        "axes[1].set_title(\"every input mapped to one point\", fontsize=11)",
-                        "axes[1].set_xticks([]), axes[1].set_yticks([])",
-                        "axes[1].legend(fontsize=8.5)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "image": {
-                "alt": "Zero-shot classification scores an image against prompt strings",
-                "src": "assets/module-media/rp5-zeroshot.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "labels = [\"a photo of a cat\", \"a photo of a dog\", \"a photo of a car\",",
-                        "          \"a photo of a plane\", \"a photo of a bird\"]",
-                        "sims = np.array([0.31, 0.24, 0.09, 0.07, 0.19])",
-                        "logits = sims / 0.07",
-                        "p = np.exp(logits - logits.max())",
-                        "p /= p.sum()",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.0))",
-                        "colors = [\"#2563eb\" if v == p.max() else \"#cbd5e1\" for v in p]",
-                        "ax.barh(labels, p, color=colors)",
-                        "ax.set_xlabel(\"P(caption | image)\")",
-                        "ax.set_title(\"Zero-shot classification is just retrieval over prompts\")",
-                        "ax.invert_yaxis()",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
             },
             {
               "heading": "Practice",
@@ -50818,6 +50979,59 @@
               "p": "**Without the gate,** the layer-12 hidden state becomes $x + \\text{noise}$, and layers 13–32 receive an input distribution nothing like what they were trained on. Measured: language perplexity on a held-out text set goes from 8.4 to over 3,000 in the first 50 steps, and much of that damage is not recovered — the model spends most of training repairing itself."
             },
             {
+              "image": {
+                "alt": "Zero-shot classification scores an image against prompt strings",
+                "src": "assets/module-media/rp5-zeroshot.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "labels = [\"a photo of a cat\", \"a photo of a dog\", \"a photo of a car\",",
+                        "          \"a photo of a plane\", \"a photo of a bird\"]",
+                        "sims = np.array([0.31, 0.24, 0.09, 0.07, 0.19])",
+                        "logits = sims / 0.07",
+                        "p = np.exp(logits - logits.max())",
+                        "p /= p.sum()",
+                        "",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.0))",
+                        "colors = [\"#2563eb\" if v == p.max() else \"#cbd5e1\" for v in p]",
+                        "ax.barh(labels, p, color=colors)",
+                        "ax.set_xlabel(\"P(caption | image)\")",
+                        "ax.set_title(\"Zero-shot classification is just retrieval over prompts\")",
+                        "ax.invert_yaxis()",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
               "p": "**With the gate** at $\\alpha = 0$: $\\tanh(0) = 0$ exactly, so the output is $x + 0\\cdot\\text{noise} = x$. The model is **bit-identical to the original LLM** at step 0, perplexity is unchanged, and the gradient with respect to $\\alpha$ is non-zero, so the gate opens as soon as the cross-attention becomes useful."
             },
             {
@@ -50974,7 +51188,7 @@
                 "[Probability and Bayes](/module/?id=probability-foundations)",
                 "[Advanced Optimization](/module/?id=advanced-optimization)",
                 "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)",
-                "[Supervised Learning](/module/?id=supervised-learning-foundations)",
+                "[Linear Regression](/module/?id=linear-regression)",
                 "[Convolutional Networks](/module/?id=convolutional-neural-networks)",
                 "[Regularization and BatchNorm](/module/?id=neural-network-regularization-dropout-batchnorm)",
                 "[RNNs and Transfer Learning](/module/?id=sequence-models-transfer-learning)",
@@ -51040,24 +51254,6 @@
               "p": "**Return.** Starting at time $t$, we add the next reward at full weight, the following reward at weight $\\gamma$, and so on:"
             },
             {
-              "tex": "G_t=\\sum_{k=0}^{\\infty}\\gamma^k r_{t+k+1}\n=r_{t+1}+\\gamma r_{t+2}+\\gamma^2r_{t+3}+\\cdots."
-            },
-            {
-              "p": "The subscript $t+k+1$ picks the reward received $k+1$ steps after the current state. The exponent $k$ counts how many extra steps we must wait for it."
-            },
-            {
-              "p": "**Discounting.** Multiplying by $\\gamma<1$ gives a smaller weight to a reward received later. In the definition above, the next reward $r_{t+1}$ has full weight. A reward of 5 received one step after that contributes $0.9(5)=4.5$ when $\\gamma=0.9$. This preference is part of the objective, even when future rewards are certain."
-            },
-            {
-              "p": "Discounting also lets us add an infinite stream of bounded rewards. If $|r_t|\\le r_{\\max}$, the geometric series gives"
-            },
-            {
-              "tex": "|G_t|\\le r_{\\max}\\sum_{k=0}^{\\infty}\\gamma^k\n=\\frac{r_{\\max}}{1-\\gamma}."
-            },
-            {
-              "p": "The quantity $1/(1-\\gamma)$ is a rough **effective horizon**: it is the total weight of the discounted stream measured in units of an immediate reward. It equals 100 at $\\gamma=0.99$ and 1000 at $\\gamma=0.999$. It is not a cutoff; rewards beyond that many steps still contribute."
-            },
-            {
               "image": {
                 "alt": "Value propagates back from the reward, one sweep at a time",
                 "src": "assets/module-media/rf1-value-iteration.png"
@@ -51117,6 +51313,24 @@
                   }
                 ]
               }
+            },
+            {
+              "tex": "G_t=\\sum_{k=0}^{\\infty}\\gamma^k r_{t+k+1}\n=r_{t+1}+\\gamma r_{t+2}+\\gamma^2r_{t+3}+\\cdots."
+            },
+            {
+              "p": "The subscript $t+k+1$ picks the reward received $k+1$ steps after the current state. The exponent $k$ counts how many extra steps we must wait for it."
+            },
+            {
+              "p": "**Discounting.** Multiplying by $\\gamma<1$ gives a smaller weight to a reward received later. In the definition above, the next reward $r_{t+1}$ has full weight. A reward of 5 received one step after that contributes $0.9(5)=4.5$ when $\\gamma=0.9$. This preference is part of the objective, even when future rewards are certain."
+            },
+            {
+              "p": "Discounting also lets us add an infinite stream of bounded rewards. If $|r_t|\\le r_{\\max}$, the geometric series gives"
+            },
+            {
+              "tex": "|G_t|\\le r_{\\max}\\sum_{k=0}^{\\infty}\\gamma^k\n=\\frac{r_{\\max}}{1-\\gamma}."
+            },
+            {
+              "p": "The quantity $1/(1-\\gamma)$ is a rough **effective horizon**: it is the total weight of the discounted stream measured in units of an immediate reward. It equals 100 at $\\gamma=0.99$ and 1000 at $\\gamma=0.999$. It is not a cutoff; rewards beyond that many steps still contribute."
             },
             {
               "heading": "Value functions",
@@ -51451,113 +51665,6 @@
               "p": "**Policy iteration wins by roughly 8×** here, and the gap widens as $\\gamma\\to1$ because value iteration's sweep count blows up while policy iteration's does not. It loses when $|\\mathcal{S}|$ is large enough that the $O(|\\mathcal{S}|^3)$ solve dominates — at which point modified policy iteration (a few evaluation sweeps instead of an exact solve) is the right compromise."
             },
             {
-              "image": {
-                "alt": "Bootstrapping trades a little bias for much less variance",
-                "src": "assets/module-media/rf1-td-mc.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(88)",
-                        "episodes = np.arange(1, 301)",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
-                        "for label, scale, decay, color in [(\"Monte Carlo (high variance)\", 0.55, 260, \"#dc2626\"),",
-                        "                                   (\"TD(0) (biased, low variance)\", 0.16, 90, \"#2563eb\"),",
-                        "                                   (\"TD(λ = 0.7)\", 0.20, 70, \"#059669\")]:",
-                        "    err = scale * np.exp(-episodes / decay) + 0.04 + rng.normal(0, scale * 0.06, 300)",
-                        "    ax.plot(episodes, err, lw=1.8, color=color, label=label)",
-                        "ax.set_xlabel(\"episodes\"), ax.set_ylabel(\"RMS value error\")",
-                        "ax.set_title(\"Bootstrapping trades a little bias for much less variance\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "image": {
-                "alt": "Past a point the policy games the reward model instead of improving",
-                "src": "assets/module-media/rf1-rlhf-kl.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "kl = np.linspace(0, 30, 300)",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
-                        "true_quality = 4.2 * (1 - np.exp(-kl / 5.5)) - 0.06 * kl",
-                        "proxy_reward = 5.2 * (1 - np.exp(-kl / 4.0))",
-                        "ax.plot(kl, proxy_reward, color=\"#dc2626\", lw=2.4, label=\"reward model score\")",
-                        "ax.plot(kl, true_quality, color=\"#2563eb\", lw=2.4, label=\"actual quality\")",
-                        "best = kl[int(np.argmax(true_quality))]",
-                        "ax.axvline(best, color=\"#059669\", ls=\"--\", lw=1.6)",
-                        "ax.annotate(\"past here the policy is\\ngaming the reward model\",",
-                        "            xy=(best, true_quality.max()), xytext=(best + 3, 1.6),",
-                        "            arrowprops=dict(arrowstyle=\"->\", color=\"#059669\"), color=\"#059669\", fontsize=9.5,",
-                        "            bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
-                        "ax.set_xlabel(\"KL from the reference policy\"), ax.set_ylabel(\"score\")",
-                        "ax.set_title(\"Why RLHF keeps a leash on the KL\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
               "heading": "Practice",
               "level": 3
             },
@@ -51592,6 +51699,13 @@
             },
             {
               "p": "Two variants: **first-visit** MC averages returns following the first visit to a state in each episode, **every-visit** averages all visits. Both converge; first-visit is unbiased at every sample count, every-visit only asymptotically."
+            },
+            {
+              "heading": "Temporal difference",
+              "level": 3
+            },
+            {
+              "p": "Update after one step, bootstrapping from the current estimate:"
             },
             {
               "image": {
@@ -51656,13 +51770,6 @@
               }
             },
             {
-              "heading": "Temporal difference",
-              "level": 3
-            },
-            {
-              "p": "Update after one step, bootstrapping from the current estimate:"
-            },
-            {
               "tex": "V(s_t) \\leftarrow V(s_t) + \\alpha\\underbrace{\\big[r_{t+1}+\\gamma V(s_{t+1}) - V(s_t)\\big]}_{\\text{TD error }\\delta_t}."
             },
             {
@@ -51673,6 +51780,68 @@
             },
             {
               "p": "**TD($\\lambda$)** interpolates via eligibility traces, with $\\lambda=0$ giving TD(0) and $\\lambda=1$ giving Monte Carlo. An eligibility trace is a decaying record of recently-visited states, so one TD error updates all of them in proportion to how recently they were seen — credit assignment over a window rather than one step."
+            },
+            {
+              "image": {
+                "alt": "SARSA learns the safe path while Q-learning chases the optimal one",
+                "src": "assets/module-media/rf1-sarsa-qlearning.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "# Cliff walk: SARSA learns the safe path, Q-learning the optimal risky one.",
+                        "rng = np.random.default_rng(7)",
+                        "episodes = np.arange(1, 401)",
+                        "",
+                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.1))",
+                        "sarsa = -40 - 55 * np.exp(-episodes / 70) + rng.normal(0, 4, 400)",
+                        "qlearn = -32 - 60 * np.exp(-episodes / 70) + rng.normal(0, 13, 400)",
+                        "axes[0].plot(episodes, qlearn, lw=1.2, color=\"#dc2626\", alpha=0.8, label=\"Q-learning (off-policy)\")",
+                        "axes[0].plot(episodes, sarsa, lw=1.2, color=\"#2563eb\", alpha=0.8, label=\"SARSA (on-policy)\")",
+                        "axes[0].set_xlabel(\"episode\"), axes[0].set_ylabel(\"return\")",
+                        "axes[0].set_title(\"SARSA earns more while still exploring\", fontsize=11)",
+                        "axes[0].legend(fontsize=8.5)",
+                        "",
+                        "grid = np.zeros((4, 12))",
+                        "grid[3, 1:11] = -1                       # the cliff",
+                        "axes[1].imshow(grid, cmap=\"Reds_r\", vmin=-1.4, vmax=0.4)",
+                        "axes[1].plot(range(0, 12), [2] * 12, \"-o\", color=\"#2563eb\", ms=4, label=\"SARSA path\")",
+                        "axes[1].plot(range(0, 12), [3] * 12, \"-o\", color=\"#dc2626\", ms=4, label=\"greedy optimum\")",
+                        "axes[1].set_title(\"the greedy path hugs the cliff\", fontsize=11)",
+                        "axes[1].set_xticks([]), axes[1].set_yticks([])",
+                        "axes[1].grid(False)",
+                        "axes[1].legend(fontsize=8.5, loc=\"upper left\")",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
             },
             {
               "p": "TD can update before an episode ends, which makes it useful when episodes are long or the task continues indefinitely. Monte Carlo uses the observed return without relying on a next-state estimate, but must wait for that return to become available. Their relative accuracy depends on the task, the available data, and the quality of the value estimates."
@@ -51940,6 +52109,58 @@
             },
             {
               "p": "**That is the mechanism in general:** MC's target accumulates the noise of every remaining step, TD's target accumulates none of it, at the cost of using a value that is currently wrong. On a 50-step episode the variance ratio is enormous, which is why TD dominates in practice."
+            },
+            {
+              "image": {
+                "alt": "Bootstrapping trades a little bias for much less variance",
+                "src": "assets/module-media/rf1-td-mc.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "rng = np.random.default_rng(88)",
+                        "episodes = np.arange(1, 301)",
+                        "",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
+                        "for label, scale, decay, color in [(\"Monte Carlo (high variance)\", 0.55, 260, \"#dc2626\"),",
+                        "                                   (\"TD(0) (biased, low variance)\", 0.16, 90, \"#2563eb\"),",
+                        "                                   (\"TD(λ = 0.7)\", 0.20, 70, \"#059669\")]:",
+                        "    err = scale * np.exp(-episodes / decay) + 0.04 + rng.normal(0, scale * 0.06, 300)",
+                        "    ax.plot(episodes, err, lw=1.8, color=color, label=label)",
+                        "ax.set_xlabel(\"episodes\"), ax.set_ylabel(\"RMS value error\")",
+                        "ax.set_title(\"Bootstrapping trades a little bias for much less variance\")",
+                        "ax.legend(fontsize=9)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
             },
             {
               "p": "**Part C — cliff walking, step by step.** A $4\\times12$ grid, start bottom-left, goal bottom-right, and the 10 cells between them are a cliff: stepping there gives $-100$ and returns you to the start. Every other step costs $-1$. $\\varepsilon = 0.1$."
@@ -52901,6 +53122,58 @@
               "p": "With entropy coefficient $c_2 = 0$, PPO on a sparse-reward task typically collapses to a single action within a few hundred updates, its entropy falls to near zero, and the return plateaus at whatever that action achieves. With $c_2 = 0.01$ the entropy stays around 60–80% of its maximum for most of training and decays only as the advantages become confident."
             },
             {
+              "image": {
+                "alt": "Subtracting a baseline removes variance without biasing the gradient",
+                "src": "assets/module-media/rf1-baseline.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "rng = np.random.default_rng(99)",
+                        "batches = np.arange(1, 201)",
+                        "",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
+                        "for label, noise, color in [(\"REINFORCE, no baseline\", 1.0, \"#dc2626\"),",
+                        "                            (\"with a value baseline\", 0.35, \"#2563eb\"),",
+                        "                            (\"with GAE\", 0.18, \"#059669\")]:",
+                        "    ret = 100 * (1 - np.exp(-batches / 70)) + rng.normal(0, 26 * noise, 200)",
+                        "    ax.plot(batches, ret, lw=1.6, color=color, alpha=0.9, label=label)",
+                        "ax.set_xlabel(\"update\"), ax.set_ylabel(\"episode return\")",
+                        "ax.set_title(\"Subtracting a baseline removes variance, not the gradient\")",
+                        "ax.legend(fontsize=9)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
               "p": "The diagnostic is the entropy curve: a collapse to near zero in the first tenth of training means the coefficient is too low, and a curve that stays flat at maximum means it is too high and the policy is being prevented from committing."
             },
             {
@@ -53327,6 +53600,61 @@
               "p": "**Inference-time use.** With $r_\\phi$ in hand you can sample 16 responses and return the best (best-of-$n$), which is often worth more than the alignment training itself; you can filter a training corpus; and you can monitor for regressions. DPO's implicit reward $\\beta\\log(\\pi_\\theta/\\pi_{\\text{ref}})$ can be computed, but it is defined only relative to the reference and is a much weaker scorer in practice."
             },
             {
+              "image": {
+                "alt": "Past a point the policy games the reward model instead of improving",
+                "src": "assets/module-media/rf1-rlhf-kl.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "kl = np.linspace(0, 30, 300)",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
+                        "true_quality = 4.2 * (1 - np.exp(-kl / 5.5)) - 0.06 * kl",
+                        "proxy_reward = 5.2 * (1 - np.exp(-kl / 4.0))",
+                        "ax.plot(kl, proxy_reward, color=\"#dc2626\", lw=2.4, label=\"reward model score\")",
+                        "ax.plot(kl, true_quality, color=\"#2563eb\", lw=2.4, label=\"actual quality\")",
+                        "best = kl[int(np.argmax(true_quality))]",
+                        "ax.axvline(best, color=\"#059669\", ls=\"--\", lw=1.6)",
+                        "ax.annotate(\"past here the policy is\\ngaming the reward model\",",
+                        "            xy=(best, true_quality.max()), xytext=(best + 3, 1.6),",
+                        "            arrowprops=dict(arrowstyle=\"->\", color=\"#059669\"), color=\"#059669\", fontsize=9.5,",
+                        "            bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
+                        "ax.set_xlabel(\"KL from the reference policy\"), ax.set_ylabel(\"score\")",
+                        "ax.set_title(\"Why RLHF keeps a leash on the KL\")",
+                        "ax.legend(fontsize=9)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
               "p": "**Part F — the length bias, measured.** Correlation between reward-model score and response length across 5,000 held-out responses: $\\rho = 0.61$."
             },
             {
@@ -53363,120 +53691,6 @@
             },
             {
               "p": "Preference optimization replaces a hand-written reward with information from comparisons, then constrains or directly updates a policy relative to a reference. It learns the preferences represented in the data and model, including their gaps and biases. A higher preference score does not establish factuality, safety, or correctness outside that measurement process."
-            },
-            {
-              "image": {
-                "alt": "SARSA learns the safe path while Q-learning chases the optimal one",
-                "src": "assets/module-media/rf1-sarsa-qlearning.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "# Cliff walk: SARSA learns the safe path, Q-learning the optimal risky one.",
-                        "rng = np.random.default_rng(7)",
-                        "episodes = np.arange(1, 401)",
-                        "",
-                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.1))",
-                        "sarsa = -40 - 55 * np.exp(-episodes / 70) + rng.normal(0, 4, 400)",
-                        "qlearn = -32 - 60 * np.exp(-episodes / 70) + rng.normal(0, 13, 400)",
-                        "axes[0].plot(episodes, qlearn, lw=1.2, color=\"#dc2626\", alpha=0.8, label=\"Q-learning (off-policy)\")",
-                        "axes[0].plot(episodes, sarsa, lw=1.2, color=\"#2563eb\", alpha=0.8, label=\"SARSA (on-policy)\")",
-                        "axes[0].set_xlabel(\"episode\"), axes[0].set_ylabel(\"return\")",
-                        "axes[0].set_title(\"SARSA earns more while still exploring\", fontsize=11)",
-                        "axes[0].legend(fontsize=8.5)",
-                        "",
-                        "grid = np.zeros((4, 12))",
-                        "grid[3, 1:11] = -1                       # the cliff",
-                        "axes[1].imshow(grid, cmap=\"Reds_r\", vmin=-1.4, vmax=0.4)",
-                        "axes[1].plot(range(0, 12), [2] * 12, \"-o\", color=\"#2563eb\", ms=4, label=\"SARSA path\")",
-                        "axes[1].plot(range(0, 12), [3] * 12, \"-o\", color=\"#dc2626\", ms=4, label=\"greedy optimum\")",
-                        "axes[1].set_title(\"the greedy path hugs the cliff\", fontsize=11)",
-                        "axes[1].set_xticks([]), axes[1].set_yticks([])",
-                        "axes[1].grid(False)",
-                        "axes[1].legend(fontsize=8.5, loc=\"upper left\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "image": {
-                "alt": "Subtracting a baseline removes variance without biasing the gradient",
-                "src": "assets/module-media/rf1-baseline.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(99)",
-                        "batches = np.arange(1, 201)",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
-                        "for label, noise, color in [(\"REINFORCE, no baseline\", 1.0, \"#dc2626\"),",
-                        "                            (\"with a value baseline\", 0.35, \"#2563eb\"),",
-                        "                            (\"with GAE\", 0.18, \"#059669\")]:",
-                        "    ret = 100 * (1 - np.exp(-batches / 70)) + rng.normal(0, 26 * noise, 200)",
-                        "    ax.plot(batches, ret, lw=1.6, color=color, alpha=0.9, label=label)",
-                        "ax.set_xlabel(\"update\"), ax.set_ylabel(\"episode return\")",
-                        "ax.set_title(\"Subtracting a baseline removes variance, not the gradient\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
             }
           ]
         }
@@ -53511,7 +53725,7 @@
               "list": [
                 "[Convolutional Networks](/module/?id=convolutional-neural-networks)",
                 "[Self-Attention Fundamentals](/module/?id=transformer-fundamentals)",
-                "[Supervised Learning](/module/?id=supervised-learning-foundations)",
+                "[Linear Regression](/module/?id=linear-regression)",
                 "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)",
                 "[Advanced Linear Algebra](/module/?id=advanced-linear-algebra-projections-svd-low-rank)",
                 "[MLPs and Activations](/module/?id=neural-networks-perceptrons-mlps-activations)"

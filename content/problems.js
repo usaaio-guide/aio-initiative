@@ -226,7 +226,7 @@
       },
       {
             "id": "classical-ml-overview-implementation-task",
-            "moduleId": "supervised-learning-foundations",
+            "moduleId": "linear-regression",
             "title": "Classical ML Baseline Practice",
             "source": "Custom",
             "difficulty": "Medium",
@@ -242,7 +242,7 @@
       },
       {
             "id": "linear-regression-implementation-task",
-            "moduleId": "supervised-learning-foundations",
+            "moduleId": "linear-regression",
             "title": "Ridge Regression Practice",
             "source": "Custom",
             "difficulty": "Medium",
@@ -258,7 +258,7 @@
       },
       {
             "id": "logistic-regression-implementation-task",
-            "moduleId": "supervised-learning-foundations",
+            "moduleId": "logistic-regression",
             "title": "Logistic Regression by Gradient Descent",
             "source": "Custom",
             "difficulty": "Medium",
@@ -274,7 +274,7 @@
       },
       {
             "id": "knn-implementation-task",
-            "moduleId": "supervised-learning-foundations",
+            "moduleId": "k-nearest-neighbours",
             "title": "k-Nearest Neighbors From Scratch",
             "source": "Custom",
             "difficulty": "Medium",
@@ -354,7 +354,7 @@
       },
       {
             "id": "model-training-implementation-task",
-            "moduleId": "supervised-learning-foundations",
+            "moduleId": "bias-variance-model-selection",
             "title": "Overfitting and Model Selection Practice",
             "source": "Custom",
             "difficulty": "Medium",
@@ -866,7 +866,7 @@
       },
       {
             "id": "statistical-learning-implementation-task",
-            "moduleId": "supervised-learning-foundations",
+            "moduleId": "bias-variance-model-selection",
             "title": "Bias-Variance and Cross-Validation Practice",
             "source": "Custom",
             "difficulty": "Very Hard",
@@ -1103,7 +1103,7 @@
       },
       {
             "id": "theory-linear-regression-ols",
-            "moduleId": "supervised-learning-foundations",
+            "moduleId": "linear-regression",
             "title": "Linear Regression: Normal Equations and Geometry",
             "source": "USAAIO-style",
             "difficulty": "Easy",
@@ -1119,7 +1119,7 @@
       },
       {
             "id": "theory-regularization-ridge-lasso",
-            "moduleId": "supervised-learning-foundations",
+            "moduleId": "linear-regression",
             "title": "Ridge, Lasso, and Where Sparsity Comes From",
             "source": "USAAIO-style",
             "difficulty": "Hard",
@@ -1135,7 +1135,7 @@
       },
       {
             "id": "theory-logistic-regression-crossentropy",
-            "moduleId": "supervised-learning-foundations",
+            "moduleId": "logistic-regression",
             "title": "Logistic Regression, Log-Odds, and Convexity",
             "source": "USAAIO-style",
             "difficulty": "Medium",
@@ -1151,7 +1151,7 @@
       },
       {
             "id": "theory-bias-variance-cv",
-            "moduleId": "supervised-learning-foundations",
+            "moduleId": "bias-variance-model-selection",
             "title": "The Bias-Variance Decomposition and Cross-Validation",
             "source": "USAAIO-style",
             "difficulty": "Medium",
@@ -1182,7 +1182,7 @@
       },
       {
             "id": "theory-knn-curse",
-            "moduleId": "supervised-learning-foundations",
+            "moduleId": "k-nearest-neighbours",
             "title": "k-Nearest Neighbors and the Curse of Dimensionality",
             "source": "USAAIO-style",
             "difficulty": "Medium",
@@ -1568,7 +1568,7 @@
       },
       {
             "id": "ml2-ridge-path",
-            "moduleId": "supervised-learning-foundations",
+            "moduleId": "linear-regression",
             "title": "Do Not Penalize the Intercept",
             "source": "Custom",
             "difficulty": "Medium",
@@ -1584,7 +1584,7 @@
       },
       {
             "id": "ml2-huber-irls",
-            "moduleId": "supervised-learning-foundations",
+            "moduleId": "linear-regression",
             "title": "Five Bad Rows Ruin Least Squares",
             "source": "Custom",
             "difficulty": "Hard",
@@ -1600,7 +1600,7 @@
       },
       {
             "id": "ml3-newton-separable",
-            "moduleId": "supervised-learning-foundations",
+            "moduleId": "logistic-regression",
             "title": "Logistic Regression Refuses to Converge",
             "source": "Custom",
             "difficulty": "Hard",
@@ -1616,7 +1616,7 @@
       },
       {
             "id": "ml3-threshold-tuning",
-            "moduleId": "supervised-learning-foundations",
+            "moduleId": "logistic-regression",
             "title": "Accuracy Says 99%, and the Model Is Useless",
             "source": "Custom",
             "difficulty": "Medium",
@@ -1632,7 +1632,7 @@
       },
       {
             "id": "ml4-weighted-knn-ties",
-            "moduleId": "supervised-learning-foundations",
+            "moduleId": "k-nearest-neighbours",
             "title": "Even k, Two Classes, and a Coin Flip",
             "source": "Custom",
             "difficulty": "Medium",
@@ -1648,7 +1648,7 @@
       },
       {
             "id": "ml4-knn-regression-k",
-            "moduleId": "supervised-learning-foundations",
+            "moduleId": "k-nearest-neighbours",
             "title": "Choosing k Without Fooling Yourself",
             "source": "Custom",
             "difficulty": "Medium",
@@ -1664,7 +1664,7 @@
       },
       {
             "id": "ml5-nested-cv",
-            "moduleId": "supervised-learning-foundations",
+            "moduleId": "bias-variance-model-selection",
             "title": "The Score You Get From Tuning on Your Test Set",
             "source": "Custom",
             "difficulty": "Hard",

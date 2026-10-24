@@ -2835,7 +2835,7 @@
     },
     {
         "id": "theory-linear-regression-ols",
-        "moduleId": "supervised-learning-foundations",
+        "moduleId": "linear-regression",
         "title": "Linear Regression: Normal Equations and Geometry",
         "difficulty": "Easy",
         "minutes": 45,
@@ -3106,7 +3106,7 @@
     },
     {
         "id": "theory-regularization-ridge-lasso",
-        "moduleId": "supervised-learning-foundations",
+        "moduleId": "linear-regression",
         "title": "Ridge, Lasso, and Where Sparsity Comes From",
         "difficulty": "Hard",
         "minutes": 50,
@@ -3372,7 +3372,7 @@
     },
     {
         "id": "theory-logistic-regression-crossentropy",
-        "moduleId": "supervised-learning-foundations",
+        "moduleId": "logistic-regression",
         "title": "Logistic Regression, Log-Odds, and Convexity",
         "difficulty": "Medium",
         "minutes": 50,
@@ -3627,7 +3627,7 @@
     },
     {
         "id": "theory-bias-variance-cv",
-        "moduleId": "supervised-learning-foundations",
+        "moduleId": "bias-variance-model-selection",
         "title": "The Bias-Variance Decomposition and Cross-Validation",
         "difficulty": "Medium",
         "minutes": 45,
@@ -4095,7 +4095,7 @@
     },
     {
         "id": "theory-knn-curse",
-        "moduleId": "supervised-learning-foundations",
+        "moduleId": "k-nearest-neighbours",
         "title": "k-Nearest Neighbors and the Curse of Dimensionality",
         "difficulty": "Medium",
         "minutes": 45,

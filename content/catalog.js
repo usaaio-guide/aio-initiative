@@ -249,27 +249,91 @@
       ]
     },
     {
-      "id": "supervised-learning-foundations",
-      "title": "Supervised Learning",
+      "id": "linear-regression",
+      "title": "Linear Regression",
       "section": "round1",
       "level": "Core",
-      "time": "2 weeks",
-      "summary": "Train and analyze linear models, logistic models, kNN, losses, and generalization.",
+      "time": "1 week",
+      "summary": "Fit a line by least squares, read its coefficients, and regularize it with ridge.",
       "prerequisites": [
         "linear-algebra-i-vectors-matrices-systems-transformations",
-        "data-processing-features",
-        "probability-foundations",
-        "statistics-hypothesis-testing"
+        "calculus-gradients",
+        "data-processing-features"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/1_Round_1/1.14-ML2-supervised-learning-foundations.md",
+      "file": "content/1_Round_1/1.14-ML2-linear-regression.md",
       "code": "ML2",
       "number": "1.14",
       "prerequisiteTitles": [
         "Vectors and Matrices",
-        "Data Preprocessing",
-        "Probability and Bayes",
-        "Statistical Inference"
+        "Calculus and Gradients",
+        "Data Preprocessing"
+      ]
+    },
+    {
+      "id": "logistic-regression",
+      "title": "Logistic Regression",
+      "section": "round1",
+      "level": "Core",
+      "time": "1 week",
+      "summary": "Model probabilities with the sigmoid, derive the log-loss gradient, and choose a threshold.",
+      "prerequisites": [
+        "linear-algebra-i-vectors-matrices-systems-transformations",
+        "calculus-gradients",
+        "data-processing-features"
+      ],
+      "author": "AIO Initiative Team",
+      "file": "content/1_Round_1/1.15-ML3-logistic-regression.md",
+      "code": "ML3",
+      "number": "1.15",
+      "prerequisiteTitles": [
+        "Vectors and Matrices",
+        "Calculus and Gradients",
+        "Data Preprocessing"
+      ]
+    },
+    {
+      "id": "k-nearest-neighbours",
+      "title": "k-Nearest Neighbours",
+      "section": "round1",
+      "level": "Core",
+      "time": "1 week",
+      "summary": "Classify by distance, choose k, pick a metric, and understand the curse of dimensionality.",
+      "prerequisites": [
+        "linear-algebra-i-vectors-matrices-systems-transformations",
+        "calculus-gradients",
+        "data-processing-features"
+      ],
+      "author": "AIO Initiative Team",
+      "file": "content/1_Round_1/1.16-ML4-k-nearest-neighbours.md",
+      "code": "ML4",
+      "number": "1.16",
+      "prerequisiteTitles": [
+        "Vectors and Matrices",
+        "Calculus and Gradients",
+        "Data Preprocessing"
+      ]
+    },
+    {
+      "id": "bias-variance-model-selection",
+      "title": "Bias, Variance, and Model Selection",
+      "section": "round1",
+      "level": "Core",
+      "time": "1 week",
+      "summary": "Decompose error into bias and variance, and select models with cross-validation.",
+      "prerequisites": [
+        "linear-algebra-i-vectors-matrices-systems-transformations",
+        "calculus-gradients",
+        "data-processing-features"
+      ],
+      "author": "AIO Initiative Team",
+      "file": "content/1_Round_1/1.17-ML5-bias-variance-model-selection.md",
+      "code": "ML5",
+      "number": "1.17",
+      "prerequisiteTitles": [
+        "Vectors and Matrices",
+        "Calculus and Gradients",
+        "Data Preprocessing"
       ]
     },
     {
@@ -280,16 +344,16 @@
       "time": "1 week",
       "summary": "Understand maximum-margin classifiers, hinge loss, support vectors, duality, and kernel SVMs.",
       "prerequisites": [
-        "supervised-learning-foundations",
+        "linear-regression",
         "linear-algebra-i-vectors-matrices-systems-transformations",
         "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/1_Round_1/1.15-ML3-kernel-methods-svms.md",
-      "code": "ML3",
-      "number": "1.15",
+      "file": "content/1_Round_1/1.18-ML6-kernel-methods-svms.md",
+      "code": "ML6",
+      "number": "1.18",
       "prerequisiteTitles": [
-        "Supervised Learning",
+        "Linear Regression",
         "Vectors and Matrices",
         "Eigenvalues and Spectral Theory"
       ]
@@ -302,16 +366,16 @@
       "time": "1 week",
       "summary": "Build decision trees, random forests, and boosting models while controlling overfit.",
       "prerequisites": [
-        "supervised-learning-foundations",
+        "linear-regression",
         "probability-foundations",
         "data-processing-features"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/1_Round_1/1.16-ML4-tree-based-models-ensembles.md",
-      "code": "ML4",
-      "number": "1.16",
+      "file": "content/1_Round_1/1.19-ML7-tree-based-models-ensembles.md",
+      "code": "ML7",
+      "number": "1.19",
       "prerequisiteTitles": [
-        "Supervised Learning",
+        "Linear Regression",
         "Probability and Bayes",
         "Data Preprocessing"
       ]
@@ -326,18 +390,18 @@
       "prerequisites": [
         "linear-algebra-i-vectors-matrices-systems-transformations",
         "data-processing-features",
-        "supervised-learning-foundations",
+        "linear-regression",
         "probability-foundations",
         "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/1_Round_1/1.17-ML5-clustering.md",
-      "code": "ML5",
-      "number": "1.17",
+      "file": "content/1_Round_1/1.20-ML8-clustering.md",
+      "code": "ML8",
+      "number": "1.20",
       "prerequisiteTitles": [
         "Vectors and Matrices",
         "Data Preprocessing",
-        "Supervised Learning",
+        "Linear Regression",
         "Probability and Bayes",
         "Eigenvalues and Spectral Theory"
       ]
@@ -352,16 +416,16 @@
       "prerequisites": [
         "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
         "probability-foundations",
-        "supervised-learning-foundations"
+        "linear-regression"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/1_Round_1/1.18-DL1-neural-networks-perceptrons-mlps-activations.md",
+      "file": "content/1_Round_1/1.21-DL1-neural-networks-perceptrons-mlps-activations.md",
       "code": "DL1",
-      "number": "1.18",
+      "number": "1.21",
       "prerequisiteTitles": [
         "Eigenvalues and Spectral Theory",
         "Probability and Bayes",
-        "Supervised Learning"
+        "Linear Regression"
       ]
     },
     {
@@ -372,16 +436,16 @@
       "time": "1-2 weeks",
       "summary": "Control overfitting with dropout, batch normalization, weight decay, and validation curves.",
       "prerequisites": [
-        "supervised-learning-foundations",
+        "linear-regression",
         "neural-networks-perceptrons-mlps-activations",
         "statistics-hypothesis-testing"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/1_Round_1/1.19-DL2-neural-network-regularization-dropout-batchnorm.md",
+      "file": "content/1_Round_1/1.22-DL2-neural-network-regularization-dropout-batchnorm.md",
       "code": "DL2",
-      "number": "1.19",
+      "number": "1.22",
       "prerequisiteTitles": [
-        "Supervised Learning",
+        "Linear Regression",
         "MLPs and Activations",
         "Statistical Inference"
       ]
@@ -394,18 +458,18 @@
       "time": "1-2 weeks",
       "summary": "Reason about train/test splits, cross-validation, overfitting, underfitting, bias, and variance.",
       "prerequisites": [
-        "supervised-learning-foundations",
+        "linear-regression",
         "probability-foundations",
         "statistics-hypothesis-testing",
         "data-processing-features",
         "neural-networks-perceptrons-mlps-activations"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/1_Round_1/1.20-DL3-model-training.md",
-      "code": "DL3",
-      "number": "1.20",
+      "file": "content/1_Round_1/1.23-DL4-model-training.md",
+      "code": "DL4",
+      "number": "1.23",
       "prerequisiteTitles": [
-        "Supervised Learning",
+        "Linear Regression",
         "Probability and Bayes",
         "Statistical Inference",
         "Data Preprocessing",
@@ -425,9 +489,9 @@
         "model-training"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/1_Round_1/1.21-DL4-optimization-adam-sgd.md",
-      "code": "DL4",
-      "number": "1.21",
+      "file": "content/1_Round_1/1.24-DL5-optimization-adam-sgd.md",
+      "code": "DL5",
+      "number": "1.24",
       "prerequisiteTitles": [
         "MLPs and Activations",
         "Probability and Bayes",
@@ -448,9 +512,9 @@
         "pytorch-essentials"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/1_Round_1/1.22-CV1-convolutional-neural-networks.md",
+      "file": "content/1_Round_1/1.25-CV1-convolutional-neural-networks.md",
       "code": "CV1",
-      "number": "1.22",
+      "number": "1.25",
       "prerequisiteTitles": [
         "MLPs and Activations",
         "Optimization",
@@ -470,7 +534,7 @@
         "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
         "linear-algebra-i-vectors-matrices-systems-transformations",
         "probability-foundations",
-        "supervised-learning-foundations",
+        "linear-regression",
         "optimization-adam-sgd"
       ],
       "author": "AIO Initiative Team",
@@ -482,7 +546,7 @@
         "Eigenvalues and Spectral Theory",
         "Vectors and Matrices",
         "Probability and Bayes",
-        "Supervised Learning",
+        "Linear Regression",
         "Optimization"
       ]
     },
@@ -495,7 +559,7 @@
       "summary": "Use projections, orthogonality, singular values, SVD, PCA links, and low-rank approximation.",
       "prerequisites": [
         "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
-        "supervised-learning-foundations"
+        "linear-regression"
       ],
       "author": "AIO Initiative Team",
       "file": "content/2_Round_2/2.2-MA5-advanced-linear-algebra-projections-svd-low-rank.md",
@@ -503,7 +567,7 @@
       "number": "2.2",
       "prerequisiteTitles": [
         "Eigenvalues and Spectral Theory",
-        "Supervised Learning"
+        "Linear Regression"
       ]
     },
     {
@@ -514,15 +578,15 @@
       "time": "1 week",
       "summary": "Evaluate models with honest splits, confusion-matrix metrics, threshold tradeoffs, curves, and calibration.",
       "prerequisites": [
-        "supervised-learning-foundations",
+        "linear-regression",
         "statistics-hypothesis-testing"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.3-ML6-model-evaluation.md",
-      "code": "ML6",
+      "file": "content/2_Round_2/2.3-ML12-model-evaluation.md",
+      "code": "ML12",
       "number": "2.3",
       "prerequisiteTitles": [
-        "Supervised Learning",
+        "Linear Regression",
         "Statistical Inference"
       ]
     },
@@ -542,8 +606,8 @@
         "clustering"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.4-ML7-dimensionality-reduction.md",
-      "code": "ML7",
+      "file": "content/2_Round_2/2.4-ML13-dimensionality-reduction.md",
+      "code": "ML13",
       "number": "2.4",
       "prerequisiteTitles": [
         "SVMs and Kernels",
@@ -568,14 +632,14 @@
         "statistics-hypothesis-testing",
         "neural-networks-perceptrons-mlps-activations",
         "probability-foundations",
-        "supervised-learning-foundations",
+        "linear-regression",
         "kernel-methods-svms",
         "data-processing-features",
         "model-training"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.5-DL5-advanced-optimization.md",
-      "code": "DL5",
+      "file": "content/2_Round_2/2.5-DL6-advanced-optimization.md",
+      "code": "DL6",
       "number": "2.5",
       "prerequisiteTitles": [
         "Optimization",
@@ -584,7 +648,7 @@
         "Statistical Inference",
         "MLPs and Activations",
         "Probability and Bayes",
-        "Supervised Learning",
+        "Linear Regression",
         "SVMs and Kernels",
         "Data Preprocessing",
         "Training and Generalization"
@@ -644,7 +708,7 @@
         "semantic-segmentation-unet-masks",
         "neural-network-regularization-dropout-batchnorm",
         "model-training",
-        "supervised-learning-foundations"
+        "linear-regression"
       ],
       "author": "AIO Initiative Team",
       "file": "content/2_Round_2/2.8-CV4-modern-vision-architectures-resnet-efficientnet-transfer.md",
@@ -655,7 +719,7 @@
         "U-Net Segmentation",
         "Regularization and BatchNorm",
         "Training and Generalization",
-        "Supervised Learning"
+        "Linear Regression"
       ]
     },
     {
@@ -768,7 +832,7 @@
       "time": "2 weeks",
       "summary": "Learn embeddings with positive/negative pairs, InfoNCE, temperature, SimCLR, MoCo, and CLIP.",
       "prerequisites": [
-        "supervised-learning-foundations",
+        "linear-regression",
         "convolutional-neural-networks",
         "clustering",
         "neural-network-regularization-dropout-batchnorm",
@@ -780,7 +844,7 @@
       "code": "RP2",
       "number": "2.14",
       "prerequisiteTitles": [
-        "Supervised Learning",
+        "Linear Regression",
         "Convolutional Networks",
         "Clustering",
         "Regularization and BatchNorm",
@@ -798,7 +862,7 @@
       "prerequisites": [
         "probability-foundations",
         "backpropagation-mechanics",
-        "supervised-learning-foundations",
+        "logistic-regression",
         "contrastive-learning"
       ],
       "author": "AIO Initiative Team",
@@ -808,7 +872,7 @@
       "prerequisiteTitles": [
         "Probability and Bayes",
         "Matrix Backpropagation",
-        "Supervised Learning",
+        "Logistic Regression",
         "Contrastive Learning"
       ]
     },
@@ -866,7 +930,7 @@
       "prerequisites": [
         "probability-foundations",
         "transformer-fundamentals",
-        "supervised-learning-foundations",
+        "logistic-regression",
         "linear-algebra-i-vectors-matrices-systems-transformations",
         "information-theory-core",
         "transformer-architectures-bert-mlm"
@@ -878,7 +942,7 @@
       "prerequisiteTitles": [
         "Probability and Bayes",
         "Self-Attention Fundamentals",
-        "Supervised Learning",
+        "Logistic Regression",
         "Vectors and Matrices",
         "Information Theory",
         "BERT and Masked LM"
@@ -897,7 +961,7 @@
         "neural-network-regularization-dropout-batchnorm",
         "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
         "convolutional-neural-networks",
-        "supervised-learning-foundations",
+        "logistic-regression",
         "transformer-architectures-gpt-autoregressive",
         "transformer-architectures-bert-mlm",
         "modern-vision-architectures-resnet-efficientnet-transfer",
@@ -913,7 +977,7 @@
         "Regularization and BatchNorm",
         "Eigenvalues and Spectral Theory",
         "Convolutional Networks",
-        "Supervised Learning",
+        "Logistic Regression",
         "GPT and Causal LM",
         "BERT and Masked LM",
         "ResNets and Transfer Learning",
@@ -1097,7 +1161,7 @@
         "advanced-optimization",
         "probability-foundations",
         "model-evaluation",
-        "supervised-learning-foundations"
+        "logistic-regression"
       ],
       "author": "AIO Initiative Team",
       "file": "content/3_Camp/3.11-GM1-generative-adversarial-networks.md",
@@ -1111,7 +1175,7 @@
         "Advanced Optimization",
         "Probability and Bayes",
         "Model Evaluation",
-        "Supervised Learning"
+        "Logistic Regression"
       ]
     },
     {
@@ -1176,7 +1240,7 @@
       "prerequisites": [
         "probability-foundations",
         "backpropagation-mechanics",
-        "supervised-learning-foundations",
+        "logistic-regression",
         "representation-learning-autoencoders-vaes-latent-spaces",
         "modern-vision-architectures-resnet-efficientnet-transfer",
         "natural-language-processing-tokenization-embeddings",
@@ -1190,7 +1254,7 @@
       "prerequisiteTitles": [
         "Probability and Bayes",
         "Matrix Backpropagation",
-        "Supervised Learning",
+        "Logistic Regression",
         "Autoencoders and Latent Spaces",
         "ResNets and Transfer Learning",
         "Tokenization and Embeddings",
@@ -1293,7 +1357,7 @@
         "probability-foundations",
         "advanced-optimization",
         "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
-        "supervised-learning-foundations",
+        "linear-regression",
         "convolutional-neural-networks",
         "neural-network-regularization-dropout-batchnorm",
         "sequence-models-transfer-learning",
@@ -1307,7 +1371,7 @@
         "Probability and Bayes",
         "Advanced Optimization",
         "Eigenvalues and Spectral Theory",
-        "Supervised Learning",
+        "Linear Regression",
         "Convolutional Networks",
         "Regularization and BatchNorm",
         "RNNs and Transfer Learning",
@@ -1324,7 +1388,7 @@
       "prerequisites": [
         "convolutional-neural-networks",
         "transformer-fundamentals",
-        "supervised-learning-foundations",
+        "linear-regression",
         "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
         "advanced-linear-algebra-projections-svd-low-rank",
         "neural-networks-perceptrons-mlps-activations"
@@ -1336,7 +1400,7 @@
       "prerequisiteTitles": [
         "Convolutional Networks",
         "Self-Attention Fundamentals",
-        "Supervised Learning",
+        "Linear Regression",
         "Eigenvalues and Spectral Theory",
         "Advanced Linear Algebra",
         "MLPs and Activations"

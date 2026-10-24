@@ -77,7 +77,7 @@
       [math(String.raw`p_i=\frac{e^{z_i}}{\sum_j e^{z_j}}.`), p(String.raw`Larger logits receive more probability, but every logit affects the shared denominator. Subtracting the largest logit before exponentiating gives the same result and helps avoid overflow.`)], 'calculus-gradients'),
     entry('logit', 'Logit', ['logits', 'logit'],
       'An unnormalized score before sigmoid or softmax; in binary probability, the log-odds.',
-      [math(String.raw`\operatorname{logit}(p)=\log\frac{p}{1-p}.`), p(String.raw`Sigmoid turns a binary logit back into a probability. In multiclass models, “logits” means the scores passed to softmax; their differences determine the class probability ratios.`)], 'supervised-learning-foundations'),
+      [math(String.raw`\operatorname{logit}(p)=\log\frac{p}{1-p}.`), p(String.raw`Sigmoid turns a binary logit back into a probability. In multiclass models, “logits” means the scores passed to softmax; their differences determine the class probability ratios.`)], 'logistic-regression'),
     entry('regularization', 'Regularization', ['regularization', 'regularisation'],
       'Constrain or bias learning to reduce sensitivity to limited or noisy training data.',
       [p(String.raw`One approach adds a penalty, such as $\lambda\|w\|^2$, to the training loss. This discourages large weights even when they reduce training error. Early stopping and dropout are other approaches; the right amount is usually chosen on validation data.`)], 'neural-network-regularization-dropout-batchnorm'),

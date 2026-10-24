@@ -42,7 +42,10 @@
           "description": "",
           "items": [
             "data-processing-features",
-            "supervised-learning-foundations",
+            "linear-regression",
+            "logistic-regression",
+            "k-nearest-neighbours",
+            "bias-variance-model-selection",
             "kernel-methods-svms",
             "tree-based-models-ensembles",
             "clustering"
