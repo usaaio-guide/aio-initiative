@@ -2,7 +2,7 @@
   const modules = [
     {
       "id": "programming-essentials",
-      "title": "NumPy Programming",
+      "title": "NumPy",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -16,7 +16,7 @@
     },
     {
       "id": "pandas-data-cleaning-storing",
-      "title": "Pandas Data Cleaning",
+      "title": "Pandas",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -29,12 +29,12 @@
       "code": "PY2",
       "number": "1.2",
       "prerequisiteTitles": [
-        "NumPy Programming"
+        "NumPy"
       ]
     },
     {
       "id": "plotting-matplotlib-seaborn",
-      "title": "Data Visualization",
+      "title": "Matplotlib and Seaborn",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -48,8 +48,8 @@
       "code": "PY3",
       "number": "1.3",
       "prerequisiteTitles": [
-        "NumPy Programming",
-        "Pandas Data Cleaning"
+        "NumPy",
+        "Pandas"
       ]
     },
     {
@@ -67,12 +67,12 @@
       "code": "PY4",
       "number": "1.4",
       "prerequisiteTitles": [
-        "NumPy Programming"
+        "NumPy"
       ]
     },
     {
       "id": "scikit-learn-api-ml-pipelines",
-      "title": "Scikit-Learn Pipelines",
+      "title": "Scikit-Learn",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -86,13 +86,13 @@
       "code": "PY5",
       "number": "1.5",
       "prerequisiteTitles": [
-        "Pandas Data Cleaning",
-        "Data Visualization"
+        "Pandas",
+        "Matplotlib and Seaborn"
       ]
     },
     {
       "id": "pytorch-essentials",
-      "title": "PyTorch Fundamentals",
+      "title": "PyTorch",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -105,7 +105,7 @@
       "code": "PY6",
       "number": "1.6",
       "prerequisiteTitles": [
-        "NumPy Programming"
+        "NumPy"
       ]
     },
     {
@@ -123,7 +123,7 @@
       "code": "MA1",
       "number": "1.7",
       "prerequisiteTitles": [
-        "NumPy Programming"
+        "NumPy"
       ]
     },
     {
@@ -181,7 +181,7 @@
       "number": "1.10",
       "prerequisiteTitles": [
         "Eigenvalues and Spectral Theory",
-        "NumPy Programming"
+        "NumPy"
       ]
     },
     {
@@ -203,7 +203,7 @@
       "prerequisiteTitles": [
         "Eigenvalues and Spectral Theory",
         "Probability and Bayes",
-        "NumPy Programming"
+        "NumPy"
       ]
     },
     {
@@ -223,12 +223,12 @@
       "number": "1.12",
       "prerequisiteTitles": [
         "Probability and Bayes",
-        "NumPy Programming"
+        "NumPy"
       ]
     },
     {
       "id": "data-processing-features",
-      "title": "Feature Engineering",
+      "title": "Data Preprocessing",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -243,14 +243,14 @@
       "code": "ML1",
       "number": "1.13",
       "prerequisiteTitles": [
-        "Pandas Data Cleaning",
+        "Pandas",
         "Probability and Bayes",
         "Statistical Inference"
       ]
     },
     {
       "id": "supervised-learning-foundations",
-      "title": "Supervised Learning Basics",
+      "title": "Supervised Learning",
       "section": "round1",
       "level": "Core",
       "time": "2 weeks",
@@ -267,7 +267,7 @@
       "number": "1.14",
       "prerequisiteTitles": [
         "Vectors and Matrices",
-        "Feature Engineering",
+        "Data Preprocessing",
         "Probability and Bayes",
         "Statistical Inference"
       ]
@@ -289,7 +289,7 @@
       "code": "ML3",
       "number": "1.15",
       "prerequisiteTitles": [
-        "Supervised Learning Basics",
+        "Supervised Learning",
         "Vectors and Matrices",
         "Eigenvalues and Spectral Theory"
       ]
@@ -311,14 +311,14 @@
       "code": "ML4",
       "number": "1.16",
       "prerequisiteTitles": [
-        "Supervised Learning Basics",
+        "Supervised Learning",
         "Probability and Bayes",
-        "Feature Engineering"
+        "Data Preprocessing"
       ]
     },
     {
       "id": "clustering",
-      "title": "Clustering Methods",
+      "title": "Clustering",
       "section": "round1",
       "level": "Core",
       "time": "2 weeks",
@@ -336,8 +336,8 @@
       "number": "1.17",
       "prerequisiteTitles": [
         "Vectors and Matrices",
-        "Feature Engineering",
-        "Supervised Learning Basics",
+        "Data Preprocessing",
+        "Supervised Learning",
         "Probability and Bayes",
         "Eigenvalues and Spectral Theory"
       ]
@@ -361,7 +361,7 @@
       "prerequisiteTitles": [
         "Eigenvalues and Spectral Theory",
         "Probability and Bayes",
-        "Supervised Learning Basics"
+        "Supervised Learning"
       ]
     },
     {
@@ -381,7 +381,7 @@
       "code": "DL2",
       "number": "1.19",
       "prerequisiteTitles": [
-        "Supervised Learning Basics",
+        "Supervised Learning",
         "MLPs and Activations",
         "Statistical Inference"
       ]
@@ -405,10 +405,10 @@
       "code": "DL3",
       "number": "1.20",
       "prerequisiteTitles": [
-        "Supervised Learning Basics",
+        "Supervised Learning",
         "Probability and Bayes",
         "Statistical Inference",
-        "Feature Engineering",
+        "Data Preprocessing",
         "MLPs and Activations"
       ]
     },
@@ -436,7 +436,7 @@
     },
     {
       "id": "convolutional-neural-networks",
-      "title": "CNN Fundamentals",
+      "title": "Convolutional Networks",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
@@ -454,8 +454,8 @@
       "prerequisiteTitles": [
         "MLPs and Activations",
         "Optimization",
-        "NumPy Programming",
-        "PyTorch Fundamentals"
+        "NumPy",
+        "PyTorch"
       ]
     },
     {
@@ -482,7 +482,7 @@
         "Eigenvalues and Spectral Theory",
         "Vectors and Matrices",
         "Probability and Bayes",
-        "Supervised Learning Basics",
+        "Supervised Learning",
         "Optimization"
       ]
     },
@@ -503,7 +503,7 @@
       "number": "2.2",
       "prerequisiteTitles": [
         "Eigenvalues and Spectral Theory",
-        "Supervised Learning Basics"
+        "Supervised Learning"
       ]
     },
     {
@@ -522,7 +522,7 @@
       "code": "ML6",
       "number": "2.3",
       "prerequisiteTitles": [
-        "Supervised Learning Basics",
+        "Supervised Learning",
         "Statistical Inference"
       ]
     },
@@ -551,7 +551,7 @@
         "Eigenvalues and Spectral Theory",
         "Vectors and Matrices",
         "Probability and Bayes",
-        "Clustering Methods"
+        "Clustering"
       ]
     },
     {
@@ -584,9 +584,9 @@
         "Statistical Inference",
         "MLPs and Activations",
         "Probability and Bayes",
-        "Supervised Learning Basics",
+        "Supervised Learning",
         "SVMs and Kernels",
-        "Feature Engineering",
+        "Data Preprocessing",
         "Training and Generalization"
       ]
     },
@@ -610,8 +610,8 @@
       "prerequisiteTitles": [
         "MLPs and Activations",
         "Optimization",
-        "NumPy Programming",
-        "PyTorch Fundamentals"
+        "NumPy",
+        "PyTorch"
       ]
     },
     {
@@ -629,7 +629,7 @@
       "code": "CV3",
       "number": "2.7",
       "prerequisiteTitles": [
-        "CNN Fundamentals"
+        "Convolutional Networks"
       ]
     },
     {
@@ -651,11 +651,11 @@
       "code": "CV4",
       "number": "2.8",
       "prerequisiteTitles": [
-        "CNN Fundamentals",
+        "Convolutional Networks",
         "U-Net Segmentation",
         "Regularization and BatchNorm",
         "Training and Generalization",
-        "Supervised Learning Basics"
+        "Supervised Learning"
       ]
     },
     {
@@ -683,7 +683,7 @@
         "Probability and Bayes",
         "MLPs and Activations",
         "Regularization and BatchNorm",
-        "CNN Fundamentals"
+        "Convolutional Networks"
       ]
     },
     {
@@ -705,7 +705,7 @@
       "prerequisiteTitles": [
         "Self-Attention Fundamentals",
         "Regularization and BatchNorm",
-        "CNN Fundamentals"
+        "Convolutional Networks"
       ]
     },
     {
@@ -731,7 +731,7 @@
         "Probability and Bayes",
         "BERT and Masked LM",
         "Regularization and BatchNorm",
-        "CNN Fundamentals"
+        "Convolutional Networks"
       ]
     },
     {
@@ -757,7 +757,7 @@
         "GPT and Causal LM",
         "BERT and Masked LM",
         "Regularization and BatchNorm",
-        "CNN Fundamentals"
+        "Convolutional Networks"
       ]
     },
     {
@@ -780,9 +780,9 @@
       "code": "RP2",
       "number": "2.14",
       "prerequisiteTitles": [
-        "Supervised Learning Basics",
-        "CNN Fundamentals",
-        "Clustering Methods",
+        "Supervised Learning",
+        "Convolutional Networks",
+        "Clustering",
         "Regularization and BatchNorm",
         "ResNets and Transfer Learning",
         "BERT and Masked LM"
@@ -808,7 +808,7 @@
       "prerequisiteTitles": [
         "Probability and Bayes",
         "Matrix Backpropagation",
-        "Supervised Learning Basics",
+        "Supervised Learning",
         "Contrastive Learning"
       ]
     },
@@ -829,7 +829,7 @@
       "code": "CV5",
       "number": "3.2",
       "prerequisiteTitles": [
-        "CNN Fundamentals",
+        "Convolutional Networks",
         "Model Evaluation",
         "Regularization and BatchNorm"
       ]
@@ -853,7 +853,7 @@
       "prerequisiteTitles": [
         "ResNets and Transfer Learning",
         "Self-Attention Fundamentals",
-        "CNN Fundamentals"
+        "Convolutional Networks"
       ]
     },
     {
@@ -878,7 +878,7 @@
       "prerequisiteTitles": [
         "Probability and Bayes",
         "Self-Attention Fundamentals",
-        "Supervised Learning Basics",
+        "Supervised Learning",
         "Vectors and Matrices",
         "Information Theory",
         "BERT and Masked LM"
@@ -912,8 +912,8 @@
         "MLPs and Activations",
         "Regularization and BatchNorm",
         "Eigenvalues and Spectral Theory",
-        "CNN Fundamentals",
-        "Supervised Learning Basics",
+        "Convolutional Networks",
+        "Supervised Learning",
         "GPT and Causal LM",
         "BERT and Masked LM",
         "ResNets and Transfer Learning",
@@ -1016,7 +1016,7 @@
       "code": "RP1",
       "number": "2.13",
       "prerequisiteTitles": [
-        "Clustering Methods",
+        "Clustering",
         "Dimensionality Reduction",
         "Advanced Linear Algebra",
         "MLPs and Activations",
@@ -1044,7 +1044,7 @@
       "code": "RP3",
       "number": "3.10",
       "prerequisiteTitles": [
-        "Clustering Methods",
+        "Clustering",
         "Autoencoders and Latent Spaces",
         "Information Theory",
         "GPT and Causal LM",
@@ -1111,7 +1111,7 @@
         "Advanced Optimization",
         "Probability and Bayes",
         "Model Evaluation",
-        "Supervised Learning Basics"
+        "Supervised Learning"
       ]
     },
     {
@@ -1160,10 +1160,10 @@
       "number": "3.13",
       "prerequisiteTitles": [
         "Matrix Backpropagation",
-        "PyTorch Fundamentals",
+        "PyTorch",
         "Optimization",
         "Advanced Optimization",
-        "CNN Fundamentals"
+        "Convolutional Networks"
       ]
     },
     {
@@ -1190,7 +1190,7 @@
       "prerequisiteTitles": [
         "Probability and Bayes",
         "Matrix Backpropagation",
-        "Supervised Learning Basics",
+        "Supervised Learning",
         "Autoencoders and Latent Spaces",
         "ResNets and Transfer Learning",
         "Tokenization and Embeddings",
@@ -1219,7 +1219,7 @@
         "Self-Attention Fundamentals",
         "GPT and Causal LM",
         "BERT and Masked LM",
-        "NumPy Programming"
+        "NumPy"
       ]
     },
     {
@@ -1244,9 +1244,9 @@
       "number": "4.3",
       "prerequisiteTitles": [
         "Self-Attention Fundamentals",
-        "NumPy Programming",
+        "NumPy",
         "GQA and MLA",
-        "CNN Fundamentals",
+        "Convolutional Networks",
         "SVMs and Kernels",
         "Advanced Linear Algebra",
         "RNNs and Transfer Learning"
@@ -1307,8 +1307,8 @@
         "Probability and Bayes",
         "Advanced Optimization",
         "Eigenvalues and Spectral Theory",
-        "Supervised Learning Basics",
-        "CNN Fundamentals",
+        "Supervised Learning",
+        "Convolutional Networks",
         "Regularization and BatchNorm",
         "RNNs and Transfer Learning",
         "Information Theory"
@@ -1334,9 +1334,9 @@
       "code": "XT2",
       "number": "4.6",
       "prerequisiteTitles": [
-        "CNN Fundamentals",
+        "Convolutional Networks",
         "Self-Attention Fundamentals",
-        "Supervised Learning Basics",
+        "Supervised Learning",
         "Eigenvalues and Spectral Theory",
         "Advanced Linear Algebra",
         "MLPs and Activations"

@@ -1019,7 +1019,7 @@
               }
             },
             {
-              "p": "Two habits there are worth copying. Every line carries its resulting shape in a comment, which is the fastest correctness check NumPy offers. And `mu` and `sd` come from `X[tr]` alone — a detail that matters more than anything else on this page once you start fitting models ([Scikit-Learn Pipelines](/module/?id=scikit-learn-api-ml-pipelines))."
+              "p": "Two habits there are worth copying. Every line carries its resulting shape in a comment, which is the fastest correctness check NumPy offers. And `mu` and `sd` come from `X[tr]` alone — a detail that matters more than anything else on this page once you start fitting models ([Scikit-Learn](/module/?id=scikit-learn-api-ml-pipelines))."
             }
           ]
         },
@@ -1072,7 +1072,7 @@
           "blocks": [
             {
               "list": [
-                "[NumPy Programming](/module/?id=programming-essentials)"
+                "[NumPy](/module/?id=programming-essentials)"
               ]
             }
           ]
@@ -1786,8 +1786,8 @@
           "blocks": [
             {
               "list": [
-                "[NumPy Programming](/module/?id=programming-essentials)",
-                "[Pandas Data Cleaning](/module/?id=pandas-data-cleaning-storing)"
+                "[NumPy](/module/?id=programming-essentials)",
+                "[Pandas](/module/?id=pandas-data-cleaning-storing)"
               ]
             }
           ]
@@ -2299,7 +2299,7 @@
           "blocks": [
             {
               "list": [
-                "[NumPy Programming](/module/?id=programming-essentials)"
+                "[NumPy](/module/?id=programming-essentials)"
               ]
             }
           ]
@@ -2878,8 +2878,8 @@
           "blocks": [
             {
               "list": [
-                "[Pandas Data Cleaning](/module/?id=pandas-data-cleaning-storing)",
-                "[Data Visualization](/module/?id=plotting-matplotlib-seaborn)"
+                "[Pandas](/module/?id=pandas-data-cleaning-storing)",
+                "[Matplotlib and Seaborn](/module/?id=plotting-matplotlib-seaborn)"
               ]
             }
           ]
@@ -3521,7 +3521,7 @@
           "blocks": [
             {
               "list": [
-                "[NumPy Programming](/module/?id=programming-essentials)"
+                "[NumPy](/module/?id=programming-essentials)"
               ]
             }
           ]
@@ -4198,7 +4198,7 @@
           "blocks": [
             {
               "list": [
-                "[NumPy Programming](/module/?id=programming-essentials)"
+                "[NumPy](/module/?id=programming-essentials)"
               ]
             }
           ]
@@ -4631,7 +4631,7 @@
               "p": "Those are the **normal equations**, and they are just the orthogonality condition written out. When $A$ has independent columns, $A^\\top A$ is invertible and $x = (A^\\top A)^{-1} A^\\top b$ — though in code you solve the system rather than inverting, and `np.linalg.lstsq` is better still because it handles rank deficiency."
             },
             {
-              "p": "Every linear regression you fit is this computation ([Supervised Learning Basics](/module/?id=supervised-learning-foundations))."
+              "p": "Every linear regression you fit is this computation ([Supervised Learning](/module/?id=supervised-learning-foundations))."
             }
           ]
         },
@@ -6369,7 +6369,7 @@
             {
               "list": [
                 "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)",
-                "[NumPy Programming](/module/?id=programming-essentials)"
+                "[NumPy](/module/?id=programming-essentials)"
               ]
             }
           ]
@@ -6629,7 +6629,7 @@
               "tex": "\\operatorname{Var}(X) = \\mathbb{E}[X^2 - 2\\mu X + \\mu^2] = \\mathbb{E}[X^2] - 2\\mu^2 + \\mu^2 = \\mathbb{E}[X^2] - \\mu^2 ."
             },
             {
-              "p": "Algebraically correct, numerically dangerous: when $\\mu$ is large relative to the spread, both terms are huge and nearly equal, and catastrophic cancellation destroys the answer ([NumPy Programming](/module/?id=programming-essentials))."
+              "p": "Algebraically correct, numerically dangerous: when $\\mu$ is large relative to the spread, both terms are huge and nearly equal, and catastrophic cancellation destroys the answer ([NumPy](/module/?id=programming-essentials))."
             },
             {
               "p": "**Affine transformation.**"
@@ -6970,7 +6970,7 @@
               "list": [
                 "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)",
                 "[Probability and Bayes](/module/?id=probability-foundations)",
-                "[NumPy Programming](/module/?id=programming-essentials)"
+                "[NumPy](/module/?id=programming-essentials)"
               ]
             }
           ]
@@ -7225,7 +7225,7 @@
               "tex": "\\operatorname{Var}(X) = \\mathbb{E}[X^2 - 2\\mu X + \\mu^2] = \\mathbb{E}[X^2] - 2\\mu^2 + \\mu^2 = \\mathbb{E}[X^2] - \\mu^2 ."
             },
             {
-              "p": "Algebraically correct, numerically dangerous: when $\\mu$ is large relative to the spread, both terms are huge and nearly equal, and catastrophic cancellation destroys the answer ([NumPy Programming](/module/?id=programming-essentials))."
+              "p": "Algebraically correct, numerically dangerous: when $\\mu$ is large relative to the spread, both terms are huge and nearly equal, and catastrophic cancellation destroys the answer ([NumPy](/module/?id=programming-essentials))."
             },
             {
               "p": "**Affine transformation.**"
@@ -8137,7 +8137,7 @@
             {
               "list": [
                 "[Probability and Bayes](/module/?id=probability-foundations)",
-                "[NumPy Programming](/module/?id=programming-essentials)"
+                "[NumPy](/module/?id=programming-essentials)"
               ]
             }
           ]
@@ -8791,7 +8791,7 @@
           "blocks": [
             {
               "list": [
-                "[Pandas Data Cleaning](/module/?id=pandas-data-cleaning-storing)",
+                "[Pandas](/module/?id=pandas-data-cleaning-storing)",
                 "[Probability and Bayes](/module/?id=probability-foundations)",
                 "[Statistical Inference](/module/?id=statistics-hypothesis-testing)"
               ]
@@ -9459,7 +9459,7 @@
             {
               "list": [
                 "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
-                "[Feature Engineering](/module/?id=data-processing-features)",
+                "[Data Preprocessing](/module/?id=data-processing-features)",
                 "[Probability and Bayes](/module/?id=probability-foundations)",
                 "[Statistical Inference](/module/?id=statistics-hypothesis-testing)"
               ]
@@ -10303,7 +10303,7 @@
               "p": "The Cover–Hart result says that as $n \\to \\infty$, the error rate of 1-NN is at most twice the Bayes error — the best any classifier could achieve on that distribution. It is a striking guarantee for a method that does no work at all, and it explains why kNN is a fair baseline: beating it by a wide margin is evidence that a model has found real structure. The catch is that \"as $n \\to \\infty$\" is doing heavy lifting, and the sample size needed grows exponentially in $d$ — the curse again, in a different costume."
             },
             {
-              "p": "**Scaling is mandatory** — see [Feature Engineering](/module/?id=data-processing-features) §3."
+              "p": "**Scaling is mandatory** — see [Data Preprocessing](/module/?id=data-processing-features) §3."
             },
             {
               "heading": "From Scratch",
@@ -10787,7 +10787,7 @@
           "blocks": [
             {
               "list": [
-                "[Supervised Learning Basics](/module/?id=supervised-learning-foundations)",
+                "[Supervised Learning](/module/?id=supervised-learning-foundations)",
                 "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
                 "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)"
               ]
@@ -11692,9 +11692,9 @@
           "blocks": [
             {
               "list": [
-                "[Supervised Learning Basics](/module/?id=supervised-learning-foundations)",
+                "[Supervised Learning](/module/?id=supervised-learning-foundations)",
                 "[Probability and Bayes](/module/?id=probability-foundations)",
-                "[Feature Engineering](/module/?id=data-processing-features)"
+                "[Data Preprocessing](/module/?id=data-processing-features)"
               ]
             },
             {
@@ -12983,8 +12983,8 @@
             {
               "list": [
                 "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
-                "[Feature Engineering](/module/?id=data-processing-features)",
-                "[Supervised Learning Basics](/module/?id=supervised-learning-foundations)",
+                "[Data Preprocessing](/module/?id=data-processing-features)",
+                "[Supervised Learning](/module/?id=supervised-learning-foundations)",
                 "[Probability and Bayes](/module/?id=probability-foundations)",
                 "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)"
               ]
@@ -14397,7 +14397,7 @@
               ]
             },
             {
-              "p": "**High dimension.** Choosing $\\varepsilon$ becomes hard for the reasons in [Supervised Learning Basics](/module/?id=supervised-learning-foundations) §5: distances concentrate, so the gap between \"in a cluster\" and \"noise\" narrows toward nothing. Reduce dimension first."
+              "p": "**High dimension.** Choosing $\\varepsilon$ becomes hard for the reasons in [Supervised Learning](/module/?id=supervised-learning-foundations) §5: distances concentrate, so the gap between \"in a cluster\" and \"noise\" narrows toward nothing. Reduce dimension first."
             },
             {
               "p": "**Nested or touching clusters of similar density** are merged, because density connectivity has no notion of a boundary between two equally crowded regions."
@@ -14685,7 +14685,7 @@
               "list": [
                 "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)",
                 "[Probability and Bayes](/module/?id=probability-foundations)",
-                "[Supervised Learning Basics](/module/?id=supervised-learning-foundations)"
+                "[Supervised Learning](/module/?id=supervised-learning-foundations)"
               ]
             }
           ]
@@ -15325,7 +15325,7 @@
           "blocks": [
             {
               "list": [
-                "[Supervised Learning Basics](/module/?id=supervised-learning-foundations)",
+                "[Supervised Learning](/module/?id=supervised-learning-foundations)",
                 "[MLPs and Activations](/module/?id=neural-networks-perceptrons-mlps-activations)",
                 "[Statistical Inference](/module/?id=statistics-hypothesis-testing)"
               ]
@@ -15368,7 +15368,7 @@
               "p": "The multiplier $(1-\\eta\\lambda) < 1$ shrinks every parameter geometrically toward zero each step — hence \"decay\". With no gradient at all, $\\theta_t = (1-\\eta\\lambda)^t\\theta_0 \\to 0$ exponentially."
             },
             {
-              "p": "What it buys, in the linear case, is exactly the shrinkage of [Supervised Learning Basics](/module/?id=supervised-learning-foundations) §5: directions the data constrains weakly are pulled hardest toward zero. In a network the same intuition applies loosely — the penalty is a constant pull that the gradient must actively fight to keep any weight large."
+              "p": "What it buys, in the linear case, is exactly the shrinkage of [Supervised Learning](/module/?id=supervised-learning-foundations) §5: directions the data constrains weakly are pulled hardest toward zero. In a network the same intuition applies loosely — the penalty is a constant pull that the gradient must actively fight to keep any weight large."
             },
             {
               "p": "**Decoupled weight decay (AdamW).** In Adam, the $\\ell_2$ term enters $g_t$ and is therefore divided by $\\sqrt{\\hat v_t}$ along with everything else — so parameters with large gradient magnitudes get *less* decay, which is backwards. AdamW applies the decay directly to the parameters instead:"
@@ -15478,14 +15478,14 @@
               "p": "It is a form of regularization because it limits how far $\\theta$ travels from its initialization: on a quadratic loss with gradient descent, stopping after $t$ steps is equivalent to an $\\ell_2$ penalty whose strength decreases with $t$, so \"train less\" and \"penalize more\" really are the same axis."
             },
             {
-              "p": "The pitfall is protocol. If you also select hyperparameters on the same validation set, the reported number is optimistic for the reasons in [Supervised Learning Basics](/module/?id=supervised-learning-foundations) §5 — reserve a separate test set, or nest the selection."
+              "p": "The pitfall is protocol. If you also select hyperparameters on the same validation set, the reported number is optimistic for the reasons in [Supervised Learning](/module/?id=supervised-learning-foundations) §5 — reserve a separate test set, or nest the selection."
             },
             {
               "heading": "Regularization that adds information",
               "level": 3
             },
             {
-              "p": "**Data augmentation** is often the strongest of all, since it adds genuine information about the invariances the task should respect: a rotated cat is still a cat, and telling the model so is worth more than any penalty. Covered in [CNN Fundamentals](/module/?id=convolutional-neural-networks)."
+              "p": "**Data augmentation** is often the strongest of all, since it adds genuine information about the invariances the task should respect: a rotated cat is still a cat, and telling the model so is worth more than any penalty. Covered in [Convolutional Networks](/module/?id=convolutional-neural-networks)."
             },
             {
               "p": "**Mixup** trains on convex combinations of pairs, $\\tilde x = \\alpha x_i + (1-\\alpha)x_j$ with the labels mixed identically, which flattens the model's behaviour between training points. **CutMix** pastes a patch of one image into another and mixes the labels by area."
@@ -16152,10 +16152,10 @@
           "blocks": [
             {
               "list": [
-                "[Supervised Learning Basics](/module/?id=supervised-learning-foundations)",
+                "[Supervised Learning](/module/?id=supervised-learning-foundations)",
                 "[Probability and Bayes](/module/?id=probability-foundations)",
                 "[Statistical Inference](/module/?id=statistics-hypothesis-testing)",
-                "[Feature Engineering](/module/?id=data-processing-features)",
+                "[Data Preprocessing](/module/?id=data-processing-features)",
                 "[MLPs and Activations](/module/?id=neural-networks-perceptrons-mlps-activations)"
               ]
             }
@@ -17023,7 +17023,7 @@
               "p": "The multiplier $(1-\\eta\\lambda) < 1$ shrinks every parameter geometrically toward zero each step — hence \"decay\". With no gradient at all, $\\theta_t = (1-\\eta\\lambda)^t\\theta_0 \\to 0$ exponentially."
             },
             {
-              "p": "What it buys, in the linear case, is exactly the shrinkage of [Supervised Learning Basics](/module/?id=supervised-learning-foundations) §5: directions the data constrains weakly are pulled hardest toward zero. In a network the same intuition applies loosely — the penalty is a constant pull that the gradient must actively fight to keep any weight large."
+              "p": "What it buys, in the linear case, is exactly the shrinkage of [Supervised Learning](/module/?id=supervised-learning-foundations) §5: directions the data constrains weakly are pulled hardest toward zero. In a network the same intuition applies loosely — the penalty is a constant pull that the gradient must actively fight to keep any weight large."
             },
             {
               "p": "**Decoupled weight decay (AdamW).** In Adam, the $\\ell_2$ term enters $g_t$ and is therefore divided by $\\sqrt{\\hat v_t}$ along with everything else — so parameters with large gradient magnitudes get *less* decay, which is backwards. AdamW applies the decay directly to the parameters instead:"
@@ -17074,14 +17074,14 @@
               "p": "It is a form of regularization because it limits how far $\\theta$ travels from its initialization: on a quadratic loss with gradient descent, stopping after $t$ steps is equivalent to an $\\ell_2$ penalty whose strength decreases with $t$, so \"train less\" and \"penalize more\" really are the same axis."
             },
             {
-              "p": "The pitfall is protocol. If you also select hyperparameters on the same validation set, the reported number is optimistic for the reasons in [Supervised Learning Basics](/module/?id=supervised-learning-foundations) §5 — reserve a separate test set, or nest the selection."
+              "p": "The pitfall is protocol. If you also select hyperparameters on the same validation set, the reported number is optimistic for the reasons in [Supervised Learning](/module/?id=supervised-learning-foundations) §5 — reserve a separate test set, or nest the selection."
             },
             {
               "heading": "Regularization that adds information",
               "level": 3
             },
             {
-              "p": "**Data augmentation** is often the strongest of all, since it adds genuine information about the invariances the task should respect: a rotated cat is still a cat, and telling the model so is worth more than any penalty. Covered in [CNN Fundamentals](/module/?id=convolutional-neural-networks)."
+              "p": "**Data augmentation** is often the strongest of all, since it adds genuine information about the invariances the task should respect: a rotated cat is still a cat, and telling the model so is worth more than any penalty. Covered in [Convolutional Networks](/module/?id=convolutional-neural-networks)."
             },
             {
               "p": "**Mixup** trains on convex combinations of pairs, $\\tilde x = \\alpha x_i + (1-\\alpha)x_j$ with the labels mixed identically, which flattens the model's behaviour between training points. **CutMix** pastes a patch of one image into another and mixes the labels by area."
@@ -17861,8 +17861,8 @@
               "list": [
                 "[MLPs and Activations](/module/?id=neural-networks-perceptrons-mlps-activations)",
                 "[Optimization](/module/?id=optimization-adam-sgd)",
-                "[NumPy Programming](/module/?id=programming-essentials)",
-                "[PyTorch Fundamentals](/module/?id=pytorch-essentials)"
+                "[NumPy](/module/?id=programming-essentials)",
+                "[PyTorch](/module/?id=pytorch-essentials)"
               ]
             }
           ]
@@ -18621,7 +18621,7 @@
                 "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)",
                 "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
                 "[Probability and Bayes](/module/?id=probability-foundations)",
-                "[Supervised Learning Basics](/module/?id=supervised-learning-foundations)",
+                "[Supervised Learning](/module/?id=supervised-learning-foundations)",
                 "[Optimization](/module/?id=optimization-adam-sgd)"
               ]
             }
@@ -19526,7 +19526,7 @@
             {
               "list": [
                 "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)",
-                "[Supervised Learning Basics](/module/?id=supervised-learning-foundations)"
+                "[Supervised Learning](/module/?id=supervised-learning-foundations)"
               ]
             }
           ]
@@ -20431,7 +20431,7 @@
           "blocks": [
             {
               "list": [
-                "[Supervised Learning Basics](/module/?id=supervised-learning-foundations)",
+                "[Supervised Learning](/module/?id=supervised-learning-foundations)",
                 "[Statistical Inference](/module/?id=statistics-hypothesis-testing)"
               ]
             }
@@ -21215,7 +21215,7 @@
                 "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)",
                 "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
                 "[Probability and Bayes](/module/?id=probability-foundations)",
-                "[Clustering Methods](/module/?id=clustering)"
+                "[Clustering](/module/?id=clustering)"
               ]
             }
           ]
@@ -21409,7 +21409,7 @@
             {
               "list": [
                 "**Explained-variance threshold**: smallest $k$ with cumulative ratio $\\ge$ 0.90 or 0.95.",
-                "**Scree plot**: look for the elbow, with the same caveats as in [Clustering Methods](/module/?id=clustering).",
+                "**Scree plot**: look for the elbow, with the same caveats as in [Clustering](/module/?id=clustering).",
                 "**Downstream cross-validation**: the only criterion that answers the question you actually care about.",
                 "**Parallel analysis**: keep components whose eigenvalue exceeds what a permuted version of the data produces."
               ]
@@ -22508,9 +22508,9 @@
                 "[Statistical Inference](/module/?id=statistics-hypothesis-testing)",
                 "[MLPs and Activations](/module/?id=neural-networks-perceptrons-mlps-activations)",
                 "[Probability and Bayes](/module/?id=probability-foundations)",
-                "[Supervised Learning Basics](/module/?id=supervised-learning-foundations)",
+                "[Supervised Learning](/module/?id=supervised-learning-foundations)",
                 "[SVMs and Kernels](/module/?id=kernel-methods-svms)",
-                "[Feature Engineering](/module/?id=data-processing-features)",
+                "[Data Preprocessing](/module/?id=data-processing-features)",
                 "[Training and Generalization](/module/?id=model-training)"
               ]
             }
@@ -23042,7 +23042,7 @@
               }
             },
             {
-              "p": "**Rescaling instead.** Substituting $u_2 = 5x_2$ gives $f = \\frac12(x_1^2+u_2^2)$ with $\\kappa=1$, and GD converges in one step. This is what feature standardization ([Feature Engineering](/module/?id=data-processing-features)) does, and it shows how scaling changes $\\kappa$ and therefore the iteration count."
+              "p": "**Rescaling instead.** Substituting $u_2 = 5x_2$ gives $f = \\frac12(x_1^2+u_2^2)$ with $\\kappa=1$, and GD converges in one step. This is what feature standardization ([Data Preprocessing](/module/?id=data-processing-features)) does, and it shows how scaling changes $\\kappa$ and therefore the iteration count."
             },
             {
               "image": {
@@ -24327,8 +24327,8 @@
               "list": [
                 "[MLPs and Activations](/module/?id=neural-networks-perceptrons-mlps-activations)",
                 "[Optimization](/module/?id=optimization-adam-sgd)",
-                "[NumPy Programming](/module/?id=programming-essentials)",
-                "[PyTorch Fundamentals](/module/?id=pytorch-essentials)"
+                "[NumPy](/module/?id=programming-essentials)",
+                "[PyTorch](/module/?id=pytorch-essentials)"
               ]
             }
           ]
@@ -24553,7 +24553,7 @@
               "tex": "\\frac{\\partial\\mathcal{L}}{\\partial K[u,v]} = \\sum_{i,j}\\frac{\\partial\\mathcal{L}}{\\partial Y[i,j]}\\,X[i+u,\\,j+v],"
             },
             {
-              "p": "a correlation of the input with the output gradient. Because the kernel is shared across all positions, its gradient **sums over every position** — the same fan-out summation as in [PyTorch Fundamentals](/module/?id=pytorch-essentials), just with a very large fan-out."
+              "p": "a correlation of the input with the output gradient. Because the kernel is shared across all positions, its gradient **sums over every position** — the same fan-out summation as in [PyTorch](/module/?id=pytorch-essentials), just with a very large fan-out."
             },
             {
               "p": "**Implementation: im2col.** Extract every $k\\times k\\times C_{\\text{in}}$ patch as a row of a matrix, so the convolution becomes one dense matrix multiply:"
@@ -25526,7 +25526,7 @@
           "blocks": [
             {
               "list": [
-                "[CNN Fundamentals](/module/?id=convolutional-neural-networks)"
+                "[Convolutional Networks](/module/?id=convolutional-neural-networks)"
               ]
             }
           ]
@@ -25970,11 +25970,11 @@
           "blocks": [
             {
               "list": [
-                "[CNN Fundamentals](/module/?id=convolutional-neural-networks)",
+                "[Convolutional Networks](/module/?id=convolutional-neural-networks)",
                 "[U-Net Segmentation](/module/?id=semantic-segmentation-unet-masks)",
                 "[Regularization and BatchNorm](/module/?id=neural-network-regularization-dropout-batchnorm)",
                 "[Training and Generalization](/module/?id=model-training)",
-                "[Supervised Learning Basics](/module/?id=supervised-learning-foundations)"
+                "[Supervised Learning](/module/?id=supervised-learning-foundations)"
               ]
             }
           ]
@@ -26041,7 +26041,7 @@
               "level": 3
             },
             {
-              "p": "Patch merging concatenates $2\\times2$ neighbouring patches and projects, halving resolution and doubling channels at each of four stages — exactly the CNN design rule of [CNN Fundamentals](/module/?id=convolutional-neural-networks). This gives multi-scale feature maps, which detection and segmentation heads need and plain ViT does not provide."
+              "p": "Patch merging concatenates $2\\times2$ neighbouring patches and projects, halving resolution and doubling channels at each of four stages — exactly the CNN design rule of [Convolutional Networks](/module/?id=convolutional-neural-networks). This gives multi-scale feature maps, which detection and segmentation heads need and plain ViT does not provide."
             },
             {
               "p": "The stage resolutions for a $224\\times224$ input with patch size 4 are $56\\times56 \\to 28\\times28 \\to 14\\times14 \\to 7\\times7$, matching a ResNet's stride-4 through stride-32 pyramid — which is precisely why an FPN detection head can be attached unchanged."
@@ -26533,7 +26533,7 @@
               }
             },
             {
-              "p": "The ordering is by trainable parameters, and the choice is essentially a bias–variance decision ([Supervised Learning Basics](/module/?id=supervised-learning-foundations)): more trainable parameters fit the target task better and overfit a small target set faster."
+              "p": "The ordering is by trainable parameters, and the choice is essentially a bias–variance decision ([Supervised Learning](/module/?id=supervised-learning-foundations)): more trainable parameters fit the target task better and overfit a small target set faster."
             },
             {
               "heading": "Learning rates and forgetting",
@@ -26835,7 +26835,7 @@
                 "[Probability and Bayes](/module/?id=probability-foundations)",
                 "[MLPs and Activations](/module/?id=neural-networks-perceptrons-mlps-activations)",
                 "[Regularization and BatchNorm](/module/?id=neural-network-regularization-dropout-batchnorm)",
-                "[CNN Fundamentals](/module/?id=convolutional-neural-networks)"
+                "[Convolutional Networks](/module/?id=convolutional-neural-networks)"
               ]
             }
           ]
@@ -27417,7 +27417,7 @@
               "p": "The original paper used **post-norm**, $x + \\text{Sublayer}(x)$ then LayerNorm. Modern models use **pre-norm**, normalizing the input to the sublayer as written above."
             },
             {
-              "p": "The reason is gradient flow. With pre-norm, the residual stream is a clean sum $x + f_1(x) + f_2(\\cdot) + \\cdots$ with no normalization on the identity path, so the gradient reaches every layer undiminished, exactly as in [CNN Fundamentals](/module/?id=convolutional-neural-networks) §6. With post-norm, LayerNorm sits *on* the residual path and rescales the gradient at every layer, which compounds — deep post-norm transformers require careful warmup and often diverge without it. Pre-norm trains stably at 100+ layers with much less tuning. The cost is a slight quality loss, usually recovered by a final LayerNorm before the output head."
+              "p": "The reason is gradient flow. With pre-norm, the residual stream is a clean sum $x + f_1(x) + f_2(\\cdot) + \\cdots$ with no normalization on the identity path, so the gradient reaches every layer undiminished, exactly as in [Convolutional Networks](/module/?id=convolutional-neural-networks) §6. With post-norm, LayerNorm sits *on* the residual path and rescales the gradient at every layer, which compounds — deep post-norm transformers require careful warmup and often diverge without it. Pre-norm trains stably at 100+ layers with much less tuning. The cost is a slight quality loss, usually recovered by a final LayerNorm before the output head."
             },
             {
               "p": "**LayerNorm, not BatchNorm.** LayerNorm normalizes across features within each token, so it is independent of batch size and of other sequence elements. BatchNorm would couple tokens across the batch and break at inference on a single sequence, and its running statistics do not make sense for variable-length input. **RMSNorm** drops the mean subtraction, keeping $x/\\text{RMS}(x)\\cdot\\gamma$ — cheaper and equally good, now standard."
@@ -27774,7 +27774,7 @@
               "list": [
                 "[Self-Attention Fundamentals](/module/?id=transformer-fundamentals)",
                 "[Regularization and BatchNorm](/module/?id=neural-network-regularization-dropout-batchnorm)",
-                "[CNN Fundamentals](/module/?id=convolutional-neural-networks)"
+                "[Convolutional Networks](/module/?id=convolutional-neural-networks)"
               ]
             }
           ]
@@ -27938,7 +27938,7 @@
               "tex": "x_L = x_0 + \\sum_{\\ell=1}^{L}f_\\ell\\big(\\text{LN}(x_{\\ell-1})\\big),\n\\qquad\n\\frac{\\partial x_L}{\\partial x_0} = I + \\sum_\\ell\\frac{\\partial f_\\ell}{\\partial x_0},"
             },
             {
-              "p": "so there is an identity path from the loss to every layer, exactly as in [CNN Fundamentals](/module/?id=convolutional-neural-networks) §6."
+              "p": "so there is an identity path from the loss to every layer, exactly as in [Convolutional Networks](/module/?id=convolutional-neural-networks) §6."
             },
             {
               "p": "With post-norm, the LayerNorm sits **on** the residual path:"
@@ -28656,7 +28656,7 @@
                 "[Probability and Bayes](/module/?id=probability-foundations)",
                 "[BERT and Masked LM](/module/?id=transformer-architectures-bert-mlm)",
                 "[Regularization and BatchNorm](/module/?id=neural-network-regularization-dropout-batchnorm)",
-                "[CNN Fundamentals](/module/?id=convolutional-neural-networks)"
+                "[Convolutional Networks](/module/?id=convolutional-neural-networks)"
               ]
             }
           ]
@@ -29337,7 +29337,7 @@
               "tex": "x_L = x_0 + \\sum_{\\ell=1}^{L}f_\\ell\\big(\\text{LN}(x_{\\ell-1})\\big),\n\\qquad\n\\frac{\\partial x_L}{\\partial x_0} = I + \\sum_\\ell\\frac{\\partial f_\\ell}{\\partial x_0},"
             },
             {
-              "p": "so there is an identity path from the loss to every layer, exactly as in [CNN Fundamentals](/module/?id=convolutional-neural-networks) §6."
+              "p": "so there is an identity path from the loss to every layer, exactly as in [Convolutional Networks](/module/?id=convolutional-neural-networks) §6."
             },
             {
               "p": "With post-norm, the LayerNorm sits **on** the residual path:"
@@ -29740,7 +29740,7 @@
                 "[GPT and Causal LM](/module/?id=transformer-architectures-gpt-autoregressive)",
                 "[BERT and Masked LM](/module/?id=transformer-architectures-bert-mlm)",
                 "[Regularization and BatchNorm](/module/?id=neural-network-regularization-dropout-batchnorm)",
-                "[CNN Fundamentals](/module/?id=convolutional-neural-networks)"
+                "[Convolutional Networks](/module/?id=convolutional-neural-networks)"
               ]
             }
           ]
@@ -30240,7 +30240,7 @@
               "tex": "x_L = x_0 + \\sum_{\\ell=1}^{L}f_\\ell\\big(\\text{LN}(x_{\\ell-1})\\big),\n\\qquad\n\\frac{\\partial x_L}{\\partial x_0} = I + \\sum_\\ell\\frac{\\partial f_\\ell}{\\partial x_0},"
             },
             {
-              "p": "so there is an identity path from the loss to every layer, exactly as in [CNN Fundamentals](/module/?id=convolutional-neural-networks) §6."
+              "p": "so there is an identity path from the loss to every layer, exactly as in [Convolutional Networks](/module/?id=convolutional-neural-networks) §6."
             },
             {
               "p": "With post-norm, the LayerNorm sits **on** the residual path:"
@@ -30640,9 +30640,9 @@
           "blocks": [
             {
               "list": [
-                "[Supervised Learning Basics](/module/?id=supervised-learning-foundations)",
-                "[CNN Fundamentals](/module/?id=convolutional-neural-networks)",
-                "[Clustering Methods](/module/?id=clustering)",
+                "[Supervised Learning](/module/?id=supervised-learning-foundations)",
+                "[Convolutional Networks](/module/?id=convolutional-neural-networks)",
+                "[Clustering](/module/?id=clustering)",
                 "[Regularization and BatchNorm](/module/?id=neural-network-regularization-dropout-batchnorm)",
                 "[ResNets and Transfer Learning](/module/?id=modern-vision-architectures-resnet-efficientnet-transfer)",
                 "[BERT and Masked LM](/module/?id=transformer-architectures-bert-mlm)"
@@ -31384,7 +31384,7 @@
               "p": "SimSiam strips BYOL further: no momentum encoder, just predictor plus stop-gradient — the target branch is the online network itself, detached. It still does not collapse, which isolates the stop-gradient as the essential ingredient."
             },
             {
-              "p": "The paper's interpretation is that the alternation resembles an expectation-maximization procedure ([Clustering Methods](/module/?id=clustering) §3), with the stop-gradient marking the \"hold this fixed\" step: one variable is optimized while the other is treated as a constant, then the roles alternate. Under that reading the predictor is approximating an expectation over augmentations that the exact algorithm would compute."
+              "p": "The paper's interpretation is that the alternation resembles an expectation-maximization procedure ([Clustering](/module/?id=clustering) §3), with the stop-gradient marking the \"hold this fixed\" step: one variable is optimized while the other is treated as a constant, then the roles alternate. Under that reading the predictor is approximating an expectation over augmentations that the exact algorithm would compute."
             },
             {
               "p": "SimSiam is also notably robust to batch size — it works at 256, where SimCLR degrades badly — which follows directly from having no negatives whose count depends on the batch."
@@ -32132,7 +32132,7 @@
               "list": [
                 "[Probability and Bayes](/module/?id=probability-foundations)",
                 "[Matrix Backpropagation](/module/?id=backpropagation-mechanics)",
-                "[Supervised Learning Basics](/module/?id=supervised-learning-foundations)",
+                "[Supervised Learning](/module/?id=supervised-learning-foundations)",
                 "[Contrastive Learning](/module/?id=contrastive-learning)"
               ]
             }
@@ -33097,7 +33097,7 @@
           "blocks": [
             {
               "list": [
-                "[CNN Fundamentals](/module/?id=convolutional-neural-networks)",
+                "[Convolutional Networks](/module/?id=convolutional-neural-networks)",
                 "[Model Evaluation](/module/?id=model-evaluation)",
                 "[Regularization and BatchNorm](/module/?id=neural-network-regularization-dropout-batchnorm)"
               ]
@@ -33897,7 +33897,7 @@
               "list": [
                 "[ResNets and Transfer Learning](/module/?id=modern-vision-architectures-resnet-efficientnet-transfer)",
                 "[Self-Attention Fundamentals](/module/?id=transformer-fundamentals)",
-                "[CNN Fundamentals](/module/?id=convolutional-neural-networks)"
+                "[Convolutional Networks](/module/?id=convolutional-neural-networks)"
               ]
             }
           ]
@@ -33961,7 +33961,7 @@
           "title": "Inductive bias and the data requirement",
           "blocks": [
             {
-              "p": "A CNN builds in two assumptions ([CNN Fundamentals](/module/?id=convolutional-neural-networks) §2): **locality** (a feature depends on a small window) and **translation equivariance** (the same detector applies everywhere). Both are true of images, and both are free — the model does not have to learn them."
+              "p": "A CNN builds in two assumptions ([Convolutional Networks](/module/?id=convolutional-neural-networks) §2): **locality** (a feature depends on a small window) and **translation equivariance** (the same detector applies everywhere). Both are true of images, and both are free — the model does not have to learn them."
             },
             {
               "p": "A ViT has neither. Attention is permutation-equivariant, so without position embeddings it does not even know the patches form a grid; and every layer can attend globally, so nothing enforces locality. Everything a CNN knows a priori, a ViT must infer from data."
@@ -34389,7 +34389,7 @@
               "list": [
                 "[Probability and Bayes](/module/?id=probability-foundations)",
                 "[Self-Attention Fundamentals](/module/?id=transformer-fundamentals)",
-                "[Supervised Learning Basics](/module/?id=supervised-learning-foundations)",
+                "[Supervised Learning](/module/?id=supervised-learning-foundations)",
                 "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
                 "[Information Theory](/module/?id=information-theory-core)",
                 "[BERT and Masked LM](/module/?id=transformer-architectures-bert-mlm)"
@@ -35267,8 +35267,8 @@
                 "[MLPs and Activations](/module/?id=neural-networks-perceptrons-mlps-activations)",
                 "[Regularization and BatchNorm](/module/?id=neural-network-regularization-dropout-batchnorm)",
                 "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)",
-                "[CNN Fundamentals](/module/?id=convolutional-neural-networks)",
-                "[Supervised Learning Basics](/module/?id=supervised-learning-foundations)",
+                "[Convolutional Networks](/module/?id=convolutional-neural-networks)",
+                "[Supervised Learning](/module/?id=supervised-learning-foundations)",
                 "[GPT and Causal LM](/module/?id=transformer-architectures-gpt-autoregressive)",
                 "[BERT and Masked LM](/module/?id=transformer-architectures-bert-mlm)",
                 "[ResNets and Transfer Learning](/module/?id=modern-vision-architectures-resnet-efficientnet-transfer)",
@@ -35734,7 +35734,7 @@
               "tex": "\\frac{\\partial c_t}{\\partial c_k} = \\prod_{i=k+1}^{t}f_i \\approx 1 \\quad\\text{when all } f_i\\approx1 ."
             },
             {
-              "p": "This is exactly the residual-connection argument of [CNN Fundamentals](/module/?id=convolutional-neural-networks) §6: put an identity path in and the gradient survives arbitrary depth. The LSTM's contribution is that the identity is *gated*, so the network can also choose to forget — which a plain residual cannot."
+              "p": "This is exactly the residual-connection argument of [Convolutional Networks](/module/?id=convolutional-neural-networks) §6: put an identity path in and the gradient survives arbitrary depth. The LSTM's contribution is that the identity is *gated*, so the network can also choose to forget — which a plain residual cannot."
             },
             {
               "p": "Two things to notice. The path is elementwise, so there is no matrix multiplication along it and hence no spectral radius to worry about. And $f_t \\le 1$ always, so the LSTM cannot explode along this path either — the gated identity bounds the gradient from above as well as below."
@@ -39859,7 +39859,7 @@
           "blocks": [
             {
               "list": [
-                "[Clustering Methods](/module/?id=clustering)",
+                "[Clustering](/module/?id=clustering)",
                 "[Dimensionality Reduction](/module/?id=dimensionality-reduction)",
                 "[Advanced Linear Algebra](/module/?id=advanced-linear-algebra-projections-svd-low-rank)",
                 "[MLPs and Activations](/module/?id=neural-networks-perceptrons-mlps-activations)",
@@ -40528,7 +40528,7 @@
           "blocks": [
             {
               "list": [
-                "[Clustering Methods](/module/?id=clustering)",
+                "[Clustering](/module/?id=clustering)",
                 "[Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces)",
                 "[Information Theory](/module/?id=information-theory-core)",
                 "[GPT and Causal LM](/module/?id=transformer-architectures-gpt-autoregressive)",
@@ -40581,7 +40581,7 @@
               "level": 3
             },
             {
-              "p": "Introduce an encoder $q_\\phi(z\\mid x)$ and use the ELBO decomposition of [Clustering Methods](/module/?id=clustering) §3:"
+              "p": "Introduce an encoder $q_\\phi(z\\mid x)$ and use the ELBO decomposition of [Clustering](/module/?id=clustering) §3:"
             },
             {
               "tex": "\\log p_\\theta(x) = \\underbrace{\\mathbb{E}_{q_\\phi}\\!\\left[\\log\\frac{p_\\theta(x,z)}{q_\\phi(z\\mid x)}\\right]}_{\\text{ELBO}} + \\underbrace{\\text{KL}\\big(q_\\phi(z\\mid x)\\,\\Vert\\,p_\\theta(z\\mid x)\\big)}_{\\ge0} ."
@@ -42567,7 +42567,7 @@
                 "[Advanced Optimization](/module/?id=advanced-optimization)",
                 "[Probability and Bayes](/module/?id=probability-foundations)",
                 "[Model Evaluation](/module/?id=model-evaluation)",
-                "[Supervised Learning Basics](/module/?id=supervised-learning-foundations)"
+                "[Supervised Learning](/module/?id=supervised-learning-foundations)"
               ]
             }
           ]
@@ -43214,7 +43214,7 @@
               "p": "Early in training $D$ easily rejects $G$'s output, so $D(G(z))\\approx0$ and $\\log(1-D(G(z)))$ is flat — its gradient vanishes exactly when the generator is worst. The standard fix is the **non-saturating** loss: instead of minimizing $\\log(1-D(G(z)))$, **maximize** $\\log D(G(z))$. Same fixed point, strong gradient when $D(G(z))$ is small."
             },
             {
-              "p": "This is the same structural issue as pairing a sigmoid with squared error ([Supervised Learning Basics](/module/?id=supervised-learning-foundations) §3): a loss whose gradient dies precisely where the model is most wrong. The non-saturating form is not a different game in equilibrium, only a different path to it."
+              "p": "This is the same structural issue as pairing a sigmoid with squared error ([Supervised Learning](/module/?id=supervised-learning-foundations) §3): a loss whose gradient dies precisely where the model is most wrong. The non-saturating form is not a different game in equilibrium, only a different path to it."
             },
             {
               "heading": "Mode collapse",
@@ -44614,10 +44614,10 @@
             {
               "list": [
                 "[Matrix Backpropagation](/module/?id=backpropagation-mechanics)",
-                "[PyTorch Fundamentals](/module/?id=pytorch-essentials)",
+                "[PyTorch](/module/?id=pytorch-essentials)",
                 "[Optimization](/module/?id=optimization-adam-sgd)",
                 "[Advanced Optimization](/module/?id=advanced-optimization)",
-                "[CNN Fundamentals](/module/?id=convolutional-neural-networks)"
+                "[Convolutional Networks](/module/?id=convolutional-neural-networks)"
               ]
             }
           ]
@@ -45920,7 +45920,7 @@
               "list": [
                 "[Probability and Bayes](/module/?id=probability-foundations)",
                 "[Matrix Backpropagation](/module/?id=backpropagation-mechanics)",
-                "[Supervised Learning Basics](/module/?id=supervised-learning-foundations)",
+                "[Supervised Learning](/module/?id=supervised-learning-foundations)",
                 "[Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces)",
                 "[ResNets and Transfer Learning](/module/?id=modern-vision-architectures-resnet-efficientnet-transfer)",
                 "[Tokenization and Embeddings](/module/?id=natural-language-processing-tokenization-embeddings)",
@@ -47289,7 +47289,7 @@
                 "[Self-Attention Fundamentals](/module/?id=transformer-fundamentals)",
                 "[GPT and Causal LM](/module/?id=transformer-architectures-gpt-autoregressive)",
                 "[BERT and Masked LM](/module/?id=transformer-architectures-bert-mlm)",
-                "[NumPy Programming](/module/?id=programming-essentials)"
+                "[NumPy](/module/?id=programming-essentials)"
               ]
             }
           ]
@@ -48186,9 +48186,9 @@
             {
               "list": [
                 "[Self-Attention Fundamentals](/module/?id=transformer-fundamentals)",
-                "[NumPy Programming](/module/?id=programming-essentials)",
+                "[NumPy](/module/?id=programming-essentials)",
                 "[GQA and MLA](/module/?id=gqa-mla-attention-complexity)",
-                "[CNN Fundamentals](/module/?id=convolutional-neural-networks)",
+                "[Convolutional Networks](/module/?id=convolutional-neural-networks)",
                 "[SVMs and Kernels](/module/?id=kernel-methods-svms)",
                 "[Advanced Linear Algebra](/module/?id=advanced-linear-algebra-projections-svd-low-rank)",
                 "[RNNs and Transfer Learning](/module/?id=sequence-models-transfer-learning)"
@@ -48796,7 +48796,7 @@
               "p": "**Sliding window** (local): each position attends to $w$ neighbours. Cost $O(nw)$ instead of $O(n^2)$."
             },
             {
-              "p": "The key property: **stacking windows grows the receptive field linearly in depth**, exactly like convolutions ([CNN Fundamentals](/module/?id=convolutional-neural-networks) §3). After $L$ layers with window $w$ (attending $w/2$ each side), the effective field is"
+              "p": "The key property: **stacking windows grows the receptive field linearly in depth**, exactly like convolutions ([Convolutional Networks](/module/?id=convolutional-neural-networks) §3). After $L$ layers with window $w$ (attending $w/2$ each side), the effective field is"
             },
             {
               "tex": "r = 1 + L(w-1) \\quad\\text{for a symmetric window, or } L\\cdot w \\text{ for a causal one.}"
@@ -51794,8 +51794,8 @@
                 "[Probability and Bayes](/module/?id=probability-foundations)",
                 "[Advanced Optimization](/module/?id=advanced-optimization)",
                 "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)",
-                "[Supervised Learning Basics](/module/?id=supervised-learning-foundations)",
-                "[CNN Fundamentals](/module/?id=convolutional-neural-networks)",
+                "[Supervised Learning](/module/?id=supervised-learning-foundations)",
+                "[Convolutional Networks](/module/?id=convolutional-neural-networks)",
                 "[Regularization and BatchNorm](/module/?id=neural-network-regularization-dropout-batchnorm)",
                 "[RNNs and Transfer Learning](/module/?id=sequence-models-transfer-learning)",
                 "[Information Theory](/module/?id=information-theory-core)"
@@ -54329,9 +54329,9 @@
           "blocks": [
             {
               "list": [
-                "[CNN Fundamentals](/module/?id=convolutional-neural-networks)",
+                "[Convolutional Networks](/module/?id=convolutional-neural-networks)",
                 "[Self-Attention Fundamentals](/module/?id=transformer-fundamentals)",
-                "[Supervised Learning Basics](/module/?id=supervised-learning-foundations)",
+                "[Supervised Learning](/module/?id=supervised-learning-foundations)",
                 "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)",
                 "[Advanced Linear Algebra](/module/?id=advanced-linear-algebra-projections-svd-low-rank)",
                 "[MLPs and Activations](/module/?id=neural-networks-perceptrons-mlps-activations)"
