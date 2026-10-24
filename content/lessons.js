@@ -5657,16 +5657,19 @@
           "title": "",
           "blocks": [
             {
-              "p": "Suppose a screening rule flags an unusual item. To decide how much a flag tells us, we need both how often unusual items are flagged and how common they were before screening. Counting only the first quantity can give a very misleading answer."
+              "p": "A test for a rare disease is 99% accurate. You test positive. What are the chances you have it?"
             },
             {
-              "p": "Probability provides a consistent way to keep track of these possibilities. We will start with events and conditioning, then use random variables to describe numerical outcomes. Expectation, variance, and covariance let us summarize their behaviour without pretending that every outcome equals its average."
+              "p": "Almost everyone says 99%. Here is the arithmetic. Suppose the disease affects 1 person in 1,000, and test 10,000 people. About 10 of them have it, and the test catches roughly all 10. The other 9,990 are healthy, and a 99% accurate test gets 1% of them wrong — which is about 100 false positives."
             },
             {
-              "p": "Imagine 100 objects, of which 10 are red. A detector flags 8 red objects and 9 other objects. Among flagged objects, the red fraction is $8/17$; among red objects, the flagged fraction is $8/10$."
+              "p": "So 110 people test positive and only 10 of them are ill. Your chance of being ill is about 10 in 110, or **9%**, not 99%."
             },
             {
-              "p": "The two fractions use the same intersection but different reference groups. Conditioning specifies that reference group. Bayes' rule follows by expressing the same intersection using either group, which is why keeping track of denominators is more useful than memorizing a verbal slogan about the rule."
+              "p": "Nothing clever happened there. The only trick was counting people instead of juggling percentages, and the answer came out ten times smaller than intuition promised — because the question depends not just on how good the test is, but on how rare the disease was to begin with."
+            },
+            {
+              "p": "This module is the machinery for getting answers like that right every time: how probabilities combine, what it means for one event to tell you something about another, and the formula — Bayes' theorem — that turns \"how often does the test fire\" into \"what should I believe now\"."
             }
           ]
         },
@@ -6243,16 +6246,19 @@
           "title": "",
           "blocks": [
             {
-              "p": "Suppose two sensors measure the same changing quantity. Averaging their readings seems sensible, but its reliability depends on whether their errors move together. If both share the same calibration error, taking their average will not cancel it."
+              "p": "Two thermometers sit in the same room. Each reads the true temperature plus a small error, and each error has a standard deviation of 1 degree. Average the two readings and how much better is the answer?"
             },
             {
-              "p": "This module connects expectations and joint distributions to sampling. We will follow how means, variances, and covariances propagate through calculations, then use those results to describe the uncertainty of estimates computed from a dataset."
+              "p": "It depends entirely on something the single-thermometer story cannot express. If the two errors are independent, the average has a standard deviation of $1/\\sqrt{2} \\approx 0.71$ — a real improvement. If both thermometers are miscalibrated the same way, so their errors always match, the average has a standard deviation of exactly 1 and you have gained nothing at all."
             },
             {
-              "p": "Let two zero-mean errors $X$ and $Y$ each have variance 1. Their average has variance $(1+1+2\\operatorname{Cov}(X,Y))/4$. For independent errors this is $1/2$. If $Y=X$, it is 1: averaging has changed nothing."
+              "p": "Same two devices, same individual accuracy, and the answer differs by a factor of $\\sqrt{2}$ purely because of how the errors move together."
             },
             {
-              "p": "This small calculation motivates the joint perspective. Marginal information about each variable is not enough to predict the behaviour of their sum. Keep the covariance term visible as we move from two observations to a sample mean."
+              "p": "That is the gap this module fills. One random quantity at a time is not enough; you need to describe several at once, and the new ingredient is **covariance** — whether two quantities tend to be large together, or one large when the other is small."
+            },
+            {
+              "p": "From there: how expectation behaves when quantities are combined, what a covariance matrix records, why averaging many independent measurements shrinks the error like $1/\\sqrt{n}$, and why the average of almost anything ends up looking like a bell curve."
             }
           ]
         },
@@ -7382,16 +7388,16 @@
           "title": "",
           "blocks": [
             {
-              "p": "Two models score 81% and 83% on one validation set. Is that enough evidence to prefer the second? The answer depends on how many examples were evaluated, which examples each model missed, and how the models were selected."
+              "p": "Two models score 81% and 83% on the same validation set of 200 examples. Pick the second one?"
             },
             {
-              "p": "Statistics asks how the result would vary if we repeated the data-collection procedure. We will use that idea to distinguish an estimate from an estimator, construct intervals, and interpret hypothesis tests. The aim is to describe what the data support without treating one observed sample as the entire population."
+              "p": "Count what the difference is made of. Two percentage points of 200 examples is four examples — the second model got four more right. Swap four borderline cases, cases either model could plausibly have gone either way on, and the ranking reverses."
             },
             {
-              "p": "If $n$ independent binary outcomes have success probability $p$, the sample proportion has variance $p(1-p)/n$. At $p=0.5$ and $n=100$, its standard deviation is $0.05$. A difference of one or two observed successes can therefore occur without a change in the underlying success probability."
+              "p": "That is the entire problem of this module. A score measured on a sample is not the thing you want to know; the thing you want to know is how the model behaves in general, and the score is a noisy glimpse of it. The question is always how much of the number is signal and how much is the particular examples that happened to be in the set."
             },
             {
-              "p": "For two models evaluated on the same examples, their errors are paired, so estimating uncertainty in their difference requires that pairing. This is an example of the first step in inference: write down what is random and how the observations depend on one another."
+              "p": "What follows is how to answer that: what a sample can and cannot tell you about the population it came from, how to put an honest interval around an estimate instead of a single number, how to ask whether a difference is larger than chance would produce, and what goes wrong when you ask that question many times over."
             }
           ]
         },
@@ -8018,16 +8024,19 @@
           "title": "",
           "blocks": [
             {
-              "p": "Suppose a feature column contains ages, with $-1$ used for “not recorded.” A model that treats every entry as an ordinary age may learn a relation driven by this code. Filling the missing entries changes the values again, and possibly removes information about which ages were absent."
+              "p": "Open a dataset and the `age` column reads: 34, 28, −1, 45, −1, 52."
             },
             {
-              "p": "Preprocessing requires decisions about what each column means and what will be available when a prediction is made. We will work through missing values, categories, scales, and splits by asking how each transformation changes the information the model receives."
+              "p": "Nobody is minus one year old. Somewhere upstream, a system needed a value for \"not recorded\" and wrote −1. Hand this column to a model and it will treat those as real ages, fit a relationship to them, and quietly go wrong — the mean age of that column is 26.2, when the mean of the ages actually recorded is 39.8."
             },
             {
-              "p": "Take training ages $20,40,-1$, where $-1$ marks missingness. Averaging all three gives a meaningless estimate for imputation. Recognizing the sentinel first leaves an observed mean of 30. We can replace the missing entry with 30 and add an indicator that distinguishes it from a genuinely observed age of 30."
+              "p": "So you fill them in instead, with the median of what is there. But now the model cannot tell a 40-year-old from someone whose age was never recorded, and if the recording itself was informative — if the people who skipped the question were different in some way — that information is gone."
             },
             {
-              "p": "This procedure learned a value from the training rows and made a modelling choice about how to represent missingness. Apply the same learned value to held-out rows; recomputing it there would evaluate a different procedure."
+              "p": "Neither choice is free, and that is the shape of this whole module. Raw data has gaps, text where numbers should be, columns on wildly different scales, and long tails. Every repair changes what the model sees, so each one is a decision rather than a cleanup step."
+            },
+            {
+              "p": "What follows is the decisions in order: missing values, categories, scaling, skew, and the one mistake that invalidates everything downstream — letting information from the test set reach the training data."
             }
           ]
         },
@@ -8679,16 +8688,19 @@
           "title": "",
           "blocks": [
             {
-              "p": "Suppose you want to predict a student's score from several measurements. You could fit a weighted sum, or look for similar students and average their scores. If the target is pass/fail, you might instead predict a probability. Each choice defines a different family of possible predictions."
+              "p": "You want to predict a student's exam score from the hours they practised."
             },
             {
-              "p": "Supervised learning fits one of these families to examples with known targets. We will compare linear regression, logistic regression, and nearest neighbours, then ask how to select their flexibility using data withheld from fitting. The same evaluation questions apply when we later replace these models with larger ones."
+              "p": "The simplest guess that uses the data at all is a straight line: score $= a \\times \\text{hours} + b$. Pick $a$ and $b$ to make the line pass as close to the observed points as possible, and you have linear regression — the whole idea, before any notation."
             },
             {
-              "p": "Take inputs $0,1,2$ with targets $1,3,5$. The line $f(x)=1+2x$ fits them exactly and predicts 7 at $x=3$. A nearest-neighbour regressor with $k=1$ predicts 5 there, using the last observed example."
+              "p": "Now change the question to pass or fail. A straight line still fits, but it predicts 1.4 for a hard-working student and −0.2 for an idle one, and neither is a possible answer to a yes-or-no question. Squash the line's output into the range 0 to 1 and read it as a probability, and you have logistic regression."
             },
             {
-              "p": "Both methods fit these training observations, but their extrapolation differs. Training fit alone cannot choose between their assumptions. The loss quantifies errors on observed pairs; a validation design must test behaviour resembling the predictions we actually plan to make."
+              "p": "Or refuse to fit anything at all. To predict a new student, find the five most similar students in the data and average their scores. That is k-nearest neighbours, and it has no parameters to fit whatsoever."
+            },
+            {
+              "p": "Three models, built from one example. The rest of this module is what each one actually optimises, how to compute it, and — the question that decides which to use — how to tell whether a model has learned the pattern or merely memorised the examples it was shown."
             }
           ]
         },
@@ -12204,16 +12216,19 @@
           "title": "",
           "blocks": [
             {
-              "p": "Imagine grouping photographs. Grouping by colour may give different results from grouping by subject, and both can be useful. Without a specified target, a clustering method needs a definition of what makes observations belong together."
+              "p": "Here are six points on a line: 1, 2, 3, 10, 11, 12."
             },
             {
-              "p": "This module compares four definitions. K-means seeks compact groups around centres. Hierarchical methods build nested groups using a chosen merge rule. Gaussian mixtures model overlapping probability distributions. DBSCAN connects sufficiently dense neighbourhoods and can leave some points unassigned. Understanding their definitions makes their different answers easier to interpret."
+              "p": "Asked to split them into two groups, everyone gives the same answer: $\\{1,2,3\\}$ and $\\{10,11,12\\}$. Nobody had to be told what the groups mean, and nobody was given labels to learn from — the gap between 3 and 10 is wider than any gap inside either group, and that was enough."
             },
             {
-              "p": "For points $0,1,9,10$ on a line, two centres at $0.5$ and $9.5$ give total squared distance 1. One centre at 5 gives total squared distance 82. The second centre buys a large improvement under this objective."
+              "p": "Make it harder. Split the same six points into three groups and the obvious answer disappears; several splits look defensible. Now spread the points in two dimensions, in a long thin streak, and \"the group nearest this centre\" stops matching what the eye sees at all."
             },
             {
-              "p": "Adding more centres can only improve the best training objective, so minimizing that value alone does not decide how many groups are useful. Keep separate the task of fitting an objective and the task of choosing a grouping that serves a purpose."
+              "p": "This is clustering: finding structure with no labels to check against. Because there is no right answer supplied, every method has to *define* what a good grouping is, and the definition is what makes it succeed or fail on a given dataset."
+            },
+            {
+              "p": "What follows is four such definitions — distance to a centre, merging the closest pair, a mixture of overlapping bell curves, and regions dense enough to count — along with what each one assumes, and how to tell when the data does not match."
             }
           ]
         },
@@ -13891,16 +13906,19 @@
           "title": "",
           "blocks": [
             {
-              "p": "Suppose two classes occupy opposite corners of a square. No single straight line can separate those two corners from the other two. A useful model must first construct features in which the classes are easier to separate."
+              "p": "Take four points: $(0,0)$ and $(1,1)$ in class A, $(0,1)$ and $(1,0)$ in class B. The corners of a square, with each class on one diagonal."
             },
             {
-              "p": "A multilayer perceptron learns such intermediate features through affine maps and nonlinear activations. We will calculate what one layer does, see why stacking linear maps alone is insufficient, and follow how a loss supplies gradients to the hidden layers."
+              "p": "Try to separate them with a straight line. You cannot — any line that puts both A corners on one side puts a B corner there too. This is the XOR problem, and it kills the simplest possible model outright."
             },
             {
-              "p": "On binary inputs, XOR is 1 when exactly one input is 1. The feature $|x_1-x_2|$ equals the desired output. We can construct it from two ReLU units: $\\max(x_1-x_2,0)+\\max(x_2-x_1,0)$."
+              "p": "Now add one step. Compute two new numbers from the originals, $h_1 = \\max(x_1 - x_2, 0)$ and $h_2 = \\max(x_2 - x_1, 0)$, and plot the four points again using those as coordinates. Both A points land at $(0,0)$; the B points land at $(1,0)$ and $(0,1)$. A straight line separates them easily now."
             },
             {
-              "p": "The output is linear in these two hidden activations, though it was not linearly separable in the original coordinates. This example gives us a concrete reason for a hidden layer and a nonlinearity before introducing a general network formula."
+              "p": "Nothing was added to the data. The four points were rewritten in terms of two features that made the problem easy, and then an ordinary linear model finished the job. That two-step shape — build features, then be linear in them — is what a neural network is."
+            },
+            {
+              "p": "The rest of this module makes it general: stacking those steps into layers, why the $\\max(\\cdot, 0)$ matters so much more than it looks, how the starting values are chosen, and what such a network can represent."
             }
           ]
         },
@@ -14537,16 +14555,22 @@
           "title": "",
           "blocks": [
             {
-              "p": "Suppose a network fits its training examples increasingly well while its validation predictions stop improving. We can change the learning procedure, constrain the parameters, or supply transformed examples that encode useful assumptions. These choices alter what the model is encouraged to learn."
+              "p": "Train a network on 1,000 examples for long enough and something specific happens. The training loss keeps falling — 0.40, then 0.20, then 0.05 — while the validation loss bottoms out around 0.35 and starts climbing back up. The model is still learning, but what it is learning now is the particular 1,000 examples in front of it, not the pattern behind them."
             },
             {
-              "p": "Regularization and normalization often appear together in code, but they do different jobs. We will examine penalties, dropout, augmentation, and early stopping, then track which values each normalization layer uses to rescale activations during training and evaluation."
+              "p": "That gap between the two curves is the problem this module is about. A network has far more parameters than it has examples to pin them down, so there is always more than one setting that fits the training data. Left alone, training will happily pick a setting that memorises."
             },
             {
-              "p": "Take a scalar activation $a$ and keep it with probability $q$. Returning $a/q$ when kept and zero otherwise gives expected output $q(a/q)=a$. This explains the scaling used by inverted dropout."
+              "p": "Everything here is a way of making that memorising setting less attractive, and the methods fall into two groups that are easy to confuse because they sit next to each other in code."
             },
             {
-              "p": "It preserves the expected activation at that operation, not every downstream nonlinear prediction. To understand a training device, calculate the property it preserves and avoid extending that property beyond the calculation. We will apply the same habit to normalization axes and weight penalties."
+              "p": "**Regularization** changes what the training is trying to achieve. Add a term to the loss that grows with the size of the weights, and large weights now cost something, so the model only grows one where the data pays for it. Switch off a random half of the units each step, and no single unit can be relied on. Stop training at the epoch where validation was best, and the memorising later epochs never happen."
+            },
+            {
+              "p": "**Normalization** changes the numbers flowing through the network rather than the objective. A layer rescales its inputs so they arrive with a predictable mean and spread, which keeps the next layer's gradients in a usable range. It happens to reduce overfitting a little, but that is a side effect rather than the point."
+            },
+            {
+              "p": "Keep the two apart. When a run overfits, reach for the first group; when a run will not train at all, reach for the second."
             }
           ]
         },
@@ -14559,7 +14583,16 @@
               "level": 3
             },
             {
-              "p": "Add $\\frac{\\lambda}{2}\\lVert\\theta\\rVert^2$ to the loss:"
+              "p": "Suppose two settings of the weights fit the training data equally well. One uses weights of size roughly 0.1; the other reaches the same fit with weights of size 50, large positive numbers cancelling large negative ones. The second is doing something fragile — move any input slightly and the cancellation breaks — and it is the kind of setting that memorises."
+            },
+            {
+              "p": "So make size cost something. Add a term to the loss that grows with the weights, and the model has to earn every large weight out of the fit it buys:"
+            },
+            {
+              "tex": "\\mathcal{L}_{\\text{total}} = \\mathcal{L}(\\theta) + \\frac{\\lambda}{2}\\lVert\\theta\\rVert^2."
+            },
+            {
+              "p": "The $\\lambda$ sets the exchange rate, and the $\\tfrac12$ is there only so the derivative comes out clean. Differentiating adds $\\lambda\\theta$ to the gradient, so the update becomes:"
             },
             {
               "tex": "\\theta_{t+1} = \\theta_t - \\eta(g_t + \\lambda\\theta_t) = (1-\\eta\\lambda)\\theta_t - \\eta g_t ."
@@ -15349,16 +15382,16 @@
           "title": "",
           "blocks": [
             {
-              "p": "A training run produces more than a final score. Its loss curve, validation behaviour, gradient scale, and learning-rate history help explain whether the model is fitting, overfitting, or barely changing."
+              "p": "Two training runs, same model, same data. One ends at 94% validation accuracy, the other at 71%."
             },
             {
-              "p": "This module brings those observations into a training procedure. We will distinguish model selection from optimization, examine schedules and batch size, and use regularization deliberately. The goal is to make each intervention answer a diagnosed question rather than assemble a collection of settings that happened to work elsewhere."
+              "p": "The difference was the learning rate: 0.001 against 0.1. Nothing else changed — not the architecture, not the examples, not the number of epochs. The second run was not a worse model; it was the same model, trained badly."
             },
             {
-              "p": "Imagine training loss falls while validation loss rises. One possibility is fitting sample-specific structure, but first compare the two measurements: training may include dropout, augmentation, or a penalty that validation omits. Losses computed under different conditions are not directly interchangeable."
+              "p": "This is why a training run needs watching rather than launching. The final number tells you where you ended up and nothing about how you got there, while the loss curve tells you which thing went wrong: a loss that explodes means steps too large, a loss that barely moves means steps too small, a training loss that keeps falling while validation turns upward means the model has started memorising."
             },
             {
-              "p": "Once the measurements are comparable, use a small controlled change to test an explanation. For example, evaluate several saved checkpoints to investigate overfitting, or reduce an unstable step size to investigate optimization. Keep the validation split fixed while making that comparison."
+              "p": "What follows is how to read those signals and what to do about each: choosing and scheduling a learning rate, what the batch size changes, how long to train, and the handful of diagnostics that distinguish a model that cannot learn from one that has learned too much."
             }
           ]
         },
@@ -16496,16 +16529,19 @@
           "title": "",
           "blocks": [
             {
-              "p": "Imagine descending a narrow valley by repeatedly stepping opposite its local slope. Across the valley, successive slopes can point in opposite directions; along the valley, a smaller component may persist. A rule that remembers previous gradients can treat those patterns differently."
+              "p": "Minimise $f(x, y) = x^2 + 20y^2$, starting from $(1, 1)$."
             },
             {
-              "p": "Momentum uses that history to change the update direction. Adam also tracks squared gradients to rescale coordinates. We will calculate the moving averages, their initialization effects, and their interaction with weight decay so the update is understandable one step at a time."
+              "p": "The surface is a narrow valley — steep across, gentle along. The gradient at the start is $(2, 40)$, pointing almost entirely in the $y$ direction, so a step downhill mostly travels across the valley rather than along it. Take a step of size 0.04 and $y$ goes from 1 to $-0.6$: past the bottom and up the other side. Take another and it comes back to 0.36. The $y$ coordinate oscillates while $x$, which is where the progress actually is, crawls."
             },
             {
-              "p": "Consider gradients $1,1,1$ and an exponential average $m_t=0.9m_{t-1}+0.1g_t$, starting from zero. Its first values are $0.1,0.19,0.271$. They are below 1 because the accumulated weights sum to less than one. Dividing by $1-0.9^t$ recovers 1 for this constant sequence."
+              "p": "Shrink the step until $y$ stops bouncing and $x$ now takes thousands of iterations. One step size has to serve both directions, and no single value is good for both."
             },
             {
-              "p": "For alternating gradients, positive and negative contributions partly cancel. The same recurrence therefore responds differently to persistent and changing directions. Keep track of whether an implementation uses this normalized average or an unnormalized momentum accumulator; their effective scales differ."
+              "p": "Every optimizer in this module is a response to that. Momentum averages successive gradients, so the oscillation in $y$ cancels while the steady pull in $x$ accumulates. Adaptive methods go further and give each coordinate its own effective step size, scaled by how large that coordinate's gradients have been."
+            },
+            {
+              "p": "What follows is those rules written out — SGD, momentum, RMSProp, Adam — and what each one actually fixes."
             }
           ]
         },
@@ -17024,13 +17060,19 @@
           "title": "",
           "blocks": [
             {
-              "p": "Imagine training a network to recognize a handwritten 7. At first, every example is near the centre of the image. Then someone writes the same 7 in a corner. The strokes have moved, but we would still like to use what the network learned about them."
+              "p": "A network learns to recognise a handwritten 7 from 28×28 images, and every 7 in training sat near the middle of the frame. Someone writes one in the top-left corner. The network fails."
             },
             {
-              "p": "A fully connected layer gives each pixel position its own weights. It can learn to recognize both versions, but learning a useful pattern in one location does not automatically install the same detector everywhere else. We could build that reuse into the network: learn a small detector, then apply it at every position."
+              "p": "Look at why. A plain fully-connected layer gives every pixel its own weight, so the weights that learned \"a stroke here\" learned it about *those pixel positions*. Move the same strokes 10 pixels left and they land on different inputs entirely, feeding weights that never saw a 7. The network has to learn the digit again, separately, in every position it might appear."
             },
             {
-              "p": "That is the starting point of a convolutional neural network. We will first make a detector whose output we can calculate by hand. Then we will see how several detectors can work together, how deeper layers combine their responses, and what is lost when we reduce the image's resolution."
+              "p": "The fix is to stop giving each position its own weights. Learn one small detector — a 3×3 grid of weights that responds to a short diagonal stroke — and slide it across the whole image, applying the same nine numbers everywhere. A stroke in the corner now produces the same response as a stroke in the middle, because the same detector is doing the looking."
+            },
+            {
+              "p": "That is a convolution, and two things follow from it. The parameter count collapses, since nine weights cover the entire image instead of 784. And the output is a map of *where* the feature was found, which the next layer can work on in turn."
+            },
+            {
+              "p": "The rest of this module is the arithmetic of that sliding, how stacking it lets a small detector eventually see a large region, and what pooling and channels add."
             }
           ]
         },
