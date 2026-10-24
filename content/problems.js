@@ -1,6 +1,22 @@
 (function () {
   const problems = [
       {
+            "id": "py2-pandas-tour",
+            "moduleId": "pandas-data-cleaning-storing",
+            "title": "Pandas Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=py2-pandas-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "A worked run-through of every pandas call in the module, in the same order and with the same comments, against one small table. Each group shows the table it uses, then prints each call above the value it returns.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
             "id": "py1-function-tour",
             "moduleId": "programming-essentials",
             "title": "NumPy Function Tour",
