@@ -166,7 +166,6 @@ def linear_map_unit_square():
             bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
     ax.text(*A[:, 0], "  A e₁", color="#dc2626", fontsize=11)
     ax.text(*A[:, 1], "  A e₂", color="#059669", fontsize=11)
-    ax.text(1.4, 0.25, f"area × |det A| = {abs(np.linalg.det(A)):.2f}", fontsize=10)
     ax.set_aspect("equal")
     ax.set_title("A matrix is what it does to the unit square")
     ax.legend(loc="upper left")
@@ -3275,17 +3274,10 @@ FIGURES = [
 
     ("1.7-MA1-linear-algebra-i-vectors-matrices-systems-transformations.md",
      ("## A Matrix Is a Linear Map", 3),
-     "ma1-linear-map", "A matrix is defined by what it does to the unit square",
+     "ma1-linear-map", "A matrix is defined by where it sends the basis vectors",
      linear_map_unit_square),
 
-    ("1.8-MA2-linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory.md",
-     ("## Directions a Matrix Leaves Alone", 2),
-     "ma2-eigen-directions", "The unit circle becomes an ellipse whose axes are the eigenvectors",
-     eigenvectors_are_fixed_directions),
 
-    ("1.9-MA3-calculus-gradients.md", ("## Why Gradient Descent Goes Downhill", 4),
-     "ma3-descent-path", "The steepest direction sets the largest step that stays stable",
-     gradient_descent_path),
 
     ("1.10-PS1-probability-foundations.md", ("## Axioms and immediate consequences", 4),
      "ps1-bayes-update", "Each batch of evidence concentrates the posterior",

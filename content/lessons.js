@@ -2076,6 +2076,15 @@
               }
             },
             {
+              "p": "A log axis turns equal *ratios* into equal distances, which is why a loss curve that looks finished after epoch 25 on a linear axis is still visibly halving on a log one."
+            },
+            {
+              "image": {
+                "alt": "The same loss curve on a linear axis and a log axis",
+                "src": "assets/module-media/log-axis-loss.svg"
+              }
+            },
+            {
               "p": "Bars encode magnitude by length, so a bar chart's axis must start at zero. Lines encode change, so a truncated range is fine as long as the axis is labelled."
             }
           ]
@@ -4356,6 +4365,12 @@
               "p": "and the leftover is $r = x - \\operatorname{proj}_{\\hat e}(x)$. The dot product $\\hat e^\\top x$ is the *amount* of $x$ in that direction, and multiplying by $\\hat e$ turns that amount back into a vector."
             },
             {
+              "image": {
+                "alt": "A vector splits into its shadow on a direction and a perpendicular residual",
+                "src": "assets/module-media/vector-projection.svg"
+              }
+            },
+            {
               "p": "If your direction $v$ does not have length 1, divide by its own squared length first:"
             },
             {
@@ -4390,7 +4405,7 @@
             },
             {
               "image": {
-                "alt": "A matrix is defined by what it does to the unit square",
+                "alt": "A matrix is defined by where it sends the basis vectors",
                 "src": "assets/module-media/ma1-linear-map.png"
               }
             },
@@ -4437,7 +4452,6 @@
                         "        bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
                         "ax.text(*A[:, 0], \"  A e₁\", color=\"#dc2626\", fontsize=11)",
                         "ax.text(*A[:, 1], \"  A e₂\", color=\"#059669\", fontsize=11)",
-                        "ax.text(1.4, 0.25, f\"area × |det A| = {abs(np.linalg.det(A)):.2f}\", fontsize=10)",
                         "ax.set_aspect(\"equal\")",
                         "ax.set_title(\"A matrix is what it does to the unit square\")",
                         "ax.legend(loc=\"upper left\")",
@@ -4764,65 +4778,8 @@
             },
             {
               "image": {
-                "alt": "The unit circle becomes an ellipse whose axes are the eigenvectors",
-                "src": "assets/module-media/ma2-eigen-directions.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "A = np.array([[2.0, 1.0], [1.0, 2.0]])",
-                        "vals, vecs = np.linalg.eigh(A)",
-                        "",
-                        "theta = np.linspace(0, 2 * np.pi, 60)",
-                        "circle = np.stack([np.cos(theta), np.sin(theta)])",
-                        "mapped = A @ circle",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.8, 4.4))",
-                        "ax.plot(circle[0], circle[1], color=\"#9ca3af\", lw=1.8, label=\"unit circle\")",
-                        "ax.plot(mapped[0], mapped[1], color=\"#2563eb\", lw=2.2, label=\"image under A\")",
-                        "for i, color in enumerate([\"#dc2626\", \"#059669\"]):",
-                        "    v = vecs[:, i]",
-                        "    ax.annotate(\"\", xy=v * vals[i], xytext=(0, 0),",
-                        "                arrowprops=dict(arrowstyle=\"->\", color=color, lw=2.5),",
-                        "        bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
-                        "    ax.annotate(\"\", xy=v, xytext=(0, 0),",
-                        "                arrowprops=dict(arrowstyle=\"->\", color=color, lw=1.2, alpha=0.5),",
-                        "        bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
-                        "    ax.text(*(v * vals[i] * 1.06), f\"  λ={vals[i]:.0f}\", color=color, fontsize=11,",
-                        "            bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
-                        "ax.set_aspect(\"equal\")",
-                        "ax.set_title(\"Eigenvectors keep their direction; only the length changes\")",
-                        "ax.legend(loc=\"lower right\", fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
+                "alt": "Most directions are turned by a matrix; the eigenvectors are the ones that are not",
+                "src": "assets/module-media/eigen-directions.svg"
               }
             },
             {
@@ -5346,6 +5303,12 @@
               "tex": "D_u f(x) = \\lim_{h\\to0}\\frac{f(x+hu) - f(x)}{h} = \\nabla f(x)^\\top u ."
             },
             {
+              "image": {
+                "alt": "The negative gradient points along the steepest way down the loss contours",
+                "src": "assets/module-media/mse-loss-contours.svg"
+              }
+            },
+            {
               "p": "**Theorem.** Among all unit $u$, $D_u f$ is minimized by $u = -\\nabla f/\\lVert\\nabla f\\rVert$."
             },
             {
@@ -5356,69 +5319,6 @@
             },
             {
               "p": "The lower bound is attained exactly when $u$ is antiparallel to $\\nabla f$. $\\blacksquare$"
-            },
-            {
-              "image": {
-                "alt": "The steepest direction sets the largest step that stays stable",
-                "src": "assets/module-media/ma3-descent-path.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "def f_val(x, y):",
-                        "    return 0.5 * x ** 2 + 4.0 * y ** 2",
-                        "",
-                        "xs = np.linspace(-4.5, 4.5, 200)",
-                        "ys = np.linspace(-2.2, 2.2, 200)",
-                        "X, Y = np.meshgrid(xs, ys)",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.4))",
-                        "ax.contour(X, Y, f_val(X, Y), levels=18, colors=\"#cbd5e1\", linewidths=0.9)",
-                        "",
-                        "for lr, color, label in [(0.06, \"#2563eb\", \"lr = 0.06\"), (0.22, \"#dc2626\", \"lr = 0.22\")]:",
-                        "    p = np.array([-4.0, 1.8])",
-                        "    path = [p.copy()]",
-                        "    for _ in range(40):",
-                        "        grad = np.array([p[0], 8.0 * p[1]])",
-                        "        p = p - lr * grad",
-                        "        path.append(p.copy())",
-                        "    path = np.array(path)",
-                        "    ax.plot(path[:, 0], path[:, 1], \"-o\", color=color, ms=3.2, lw=1.6, label=label)",
-                        "",
-                        "ax.plot(0, 0, \"*\", color=\"#059669\", ms=16)",
-                        "ax.set_title(\"Steep directions set the largest stable step\")",
-                        "ax.legend(loc=\"upper right\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
             },
             {
               "p": "So the negative gradient is not a heuristic; it is *optimal* among local directions. Combined with the Taylor expansion, a step $x' = x - \\eta\\nabla f$ gives"
