@@ -4212,7 +4212,6 @@
         "solving-ax-b",
         "when-there-is-no-exact-solution",
         "at-a-glance",
-        "intuition",
         "practice"
       ],
       "sections": [
@@ -4686,21 +4685,6 @@
           ]
         },
         {
-          "id": "intuition",
-          "title": "Intuition",
-          "blocks": [
-            {
-              "p": "Hold two pictures."
-            },
-            {
-              "p": "A vector is an arrow. Its dot product with another arrow is how much of it lies along that one — so zero means perpendicular, and splitting an arrow into \"along\" plus \"leftover\" is exact, with the two squared lengths adding back to the original."
-            },
-            {
-              "p": "A matrix is a machine that moves every arrow at once, and its columns tell you where the basis arrows go. Everything else follows: multiplying matrices is running two machines in a row, and $Ax = b$ asks whether $b$ is somewhere the machine can reach."
-            }
-          ]
-        },
-        {
           "id": "practice",
           "title": "Practice",
           "blocks": [
@@ -4731,7 +4715,6 @@
         "the-spectral-theorem",
         "positive-definiteness",
         "at-a-glance",
-        "intuition",
         "from-scratch",
         "using-the-library",
         "worked-example",
@@ -5041,18 +5024,6 @@
           ]
         },
         {
-          "id": "intuition",
-          "title": "Intuition",
-          "blocks": [
-            {
-              "p": "An eigenvector is a line through the origin that the matrix does not rotate, and the eigenvalue says what happens along it. Knowing all of them turns a confusing transformation into a list of independent one-dimensional stretches, which is why powers and curvature both become easy afterwards."
-            },
-            {
-              "p": "Symmetry is the thing to look for. It guarantees real eigenvalues, enough eigenvectors, and perpendicular ones — so a symmetric matrix maps a circle to an ellipse whose axes are its eigenvectors, with no twisting anywhere."
-            }
-          ]
-        },
-        {
           "id": "from-scratch",
           "title": "From Scratch",
           "blocks": [
@@ -5061,7 +5032,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "",
                   "def eig_sym_2x2(A):",
                   "    \"\"\"Eigenvalues and eigenvectors of a symmetric 2x2, by the quadratic",
@@ -5076,7 +5046,6 @@
                   "        v = np.array([b, lam - a]) if abs(b) > 1e-12 else np.array([1.0, 0.0])",
                   "        vecs.append(v / np.linalg.norm(v))",
                   "    return lams, np.array(vecs).T",
-                  "",
                   "",
                   "def check(A, lam, v):",
                   "    \"\"\"Confirm an eigenpair: A v should equal lam * v.\"\"\"",
@@ -5196,7 +5165,6 @@
         "the-matrix-calculus-identities",
         "checking-a-gradient-numerically",
         "derivatives-at-a-glance",
-        "intuition",
         "from-scratch",
         "using-the-library",
         "worked-example",
@@ -5468,18 +5436,6 @@
           ]
         },
         {
-          "id": "intuition",
-          "title": "Intuition",
-          "blocks": [
-            {
-              "p": "The gradient tells us how one scalar quantity responds to many possible nudges. The Jacobian answers the corresponding question for a vector of outputs. The chain rule connects those local response maps when one calculation feeds another."
-            },
-            {
-              "p": "For matrix derivatives, shapes are a useful constraint, but two incorrect expressions can have the same shape. Check one entry or a directional derivative when in doubt. For example, compare the predicted change $\\langle\\nabla_W f,\\Delta W\\rangle$ with a small numerical perturbation of $W$. This tests the meaning of the formula as well as its dimensions."
-            }
-          ]
-        },
-        {
           "id": "from-scratch",
           "title": "From Scratch",
           "blocks": [
@@ -5488,7 +5444,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "",
                   "def numerical_gradient(f, theta, eps=1e-5):",
                   "    \"\"\"Central-difference gradient of a scalar function, accurate to O(eps^2).\"\"\"",
@@ -5504,14 +5459,12 @@
                   "        it.iternext()",
                   "    return g",
                   "",
-                  "",
                   "def grad_check(analytic, f, theta, tol=1e-7):",
                   "    \"\"\"Compare a hand-derived gradient against finite differences.\"\"\"",
                   "    num = numerical_gradient(f, theta.copy())",
                   "    scale = np.linalg.norm(analytic) + np.linalg.norm(num) + 1e-30",
                   "    rel = np.linalg.norm(analytic - num) / scale",
                   "    return rel, rel < tol",
-                  "",
                   "",
                   "def numerical_hessian(f, theta, eps=1e-4):",
                   "    \"\"\"Second derivatives, by differencing the gradient.\"\"\"",
@@ -5681,7 +5634,6 @@
         "variance",
         "covariance-and-correlation",
         "the-distributions-that-matter",
-        "intuition",
         "from-scratch",
         "using-the-library",
         "worked-example",
@@ -6101,18 +6053,6 @@
           ]
         },
         {
-          "id": "intuition",
-          "title": "Intuition",
-          "blocks": [
-            {
-              "p": "For a finite collection of equally likely outcomes, conditioning restricts the collection and counts again within it. For unequal probabilities, it restricts probability mass and rescales it. The picture is the same, but counting objects alone is no longer enough."
-            },
-            {
-              "p": "Expectation similarly weights values by their probability mass. Variance measures squared distance from that weighted centre. Averaging independent measurements reduces variance because cross-covariance terms vanish; correlated measurements retain those terms. This explains why collecting ten near-duplicate observations may provide much less precision than collecting ten independent ones."
-            }
-          ]
-        },
-        {
           "id": "from-scratch",
           "title": "From Scratch",
           "blocks": [
@@ -6122,7 +6062,6 @@
                 "lines": [
                   "import numpy as np",
                   "",
-                  "",
                   "def mean_var(x, ddof=0):",
                   "    \"\"\"Two-pass variance: subtract the mean first to avoid cancellation.\"\"\"",
                   "    n = x.size",
@@ -6130,24 +6069,20 @@
                   "    ss = ((x - mu) ** 2).sum()",
                   "    return mu, ss / (n - ddof)",
                   "",
-                  "",
                   "def covariance_matrix(X, ddof=1):",
                   "    \"\"\"Sigma = (1/(n-ddof)) * Xc^T Xc for X with examples in rows.\"\"\"",
                   "    Xc = X - X.mean(axis=0, keepdims=True)",
                   "    return (Xc.T @ Xc) / (X.shape[0] - ddof)",
-                  "",
                   "",
                   "def correlation_matrix(X):",
                   "    S = covariance_matrix(X)",
                   "    d = np.sqrt(np.diag(S))",
                   "    return S / np.outer(d, d)",
                   "",
-                  "",
                   "def bayes_posterior(prior, likelihood):",
                   "    \"\"\"prior (k,), likelihood (k,) = P(evidence | H_i). Returns P(H_i | evidence).\"\"\"",
                   "    joint = prior * likelihood",
                   "    return joint / joint.sum()          # the denominator IS the evidence",
-                  "",
                   "",
                   "def naive_bayes_log_posterior(log_prior, log_lik):",
                   "    \"\"\"log_lik (k, d) of per-feature log P(x_j | H_i). Work in logs: a product of",
@@ -6155,16 +6090,13 @@
                   "    scores = log_prior + log_lik.sum(axis=1)",
                   "    return scores - logsumexp(scores)   # normalise in log space",
                   "",
-                  "",
                   "def logsumexp(a):",
                   "    m = a.max()",
                   "    return m + np.log(np.exp(a - m).sum())",
                   "",
-                  "",
                   "def empirical_cdf(x):",
                   "    xs = np.sort(x)",
                   "    return xs, np.arange(1, x.size + 1) / x.size",
-                  "",
                   "",
                   "def clt_demo(dist_sampler, n, trials, rng):",
                   "    \"\"\"Sample means of n draws, `trials` times. Standardise and compare to N(0,1).\"\"\"",
@@ -6290,8 +6222,7 @@
         "prerequisites",
         "intro",
         "probability",
-        "statistics-and-sampling",
-        "intuition"
+        "statistics-and-sampling"
       ],
       "sections": [
         {
@@ -6700,7 +6631,6 @@
                 "lines": [
                   "import numpy as np",
                   "",
-                  "",
                   "def mean_var(x, ddof=0):",
                   "    \"\"\"Two-pass variance: subtract the mean first to avoid cancellation.\"\"\"",
                   "    n = x.size",
@@ -6708,24 +6638,20 @@
                   "    ss = ((x - mu) ** 2).sum()",
                   "    return mu, ss / (n - ddof)",
                   "",
-                  "",
                   "def covariance_matrix(X, ddof=1):",
                   "    \"\"\"Sigma = (1/(n-ddof)) * Xc^T Xc for X with examples in rows.\"\"\"",
                   "    Xc = X - X.mean(axis=0, keepdims=True)",
                   "    return (Xc.T @ Xc) / (X.shape[0] - ddof)",
-                  "",
                   "",
                   "def correlation_matrix(X):",
                   "    S = covariance_matrix(X)",
                   "    d = np.sqrt(np.diag(S))",
                   "    return S / np.outer(d, d)",
                   "",
-                  "",
                   "def bayes_posterior(prior, likelihood):",
                   "    \"\"\"prior (k,), likelihood (k,) = P(evidence | H_i). Returns P(H_i | evidence).\"\"\"",
                   "    joint = prior * likelihood",
                   "    return joint / joint.sum()          # the denominator IS the evidence",
-                  "",
                   "",
                   "def naive_bayes_log_posterior(log_prior, log_lik):",
                   "    \"\"\"log_lik (k, d) of per-feature log P(x_j | H_i). Work in logs: a product of",
@@ -6733,16 +6659,13 @@
                   "    scores = log_prior + log_lik.sum(axis=1)",
                   "    return scores - logsumexp(scores)   # normalise in log space",
                   "",
-                  "",
                   "def logsumexp(a):",
                   "    m = a.max()",
                   "    return m + np.log(np.exp(a - m).sum())",
                   "",
-                  "",
                   "def empirical_cdf(x):",
                   "    xs = np.sort(x)",
                   "    return xs, np.arange(1, x.size + 1) / x.size",
-                  "",
                   "",
                   "def clt_demo(dist_sampler, n, trials, rng):",
                   "    \"\"\"Sample means of n draws, `trials` times. Standardise and compare to N(0,1).\"\"\"",
@@ -7216,14 +7139,12 @@
                 "lines": [
                   "import numpy as np",
                   "",
-                  "",
                   "def mean_and_se(x):",
                   "    \"\"\"Sample mean with its standard error, using the unbiased variance.\"\"\"",
                   "    n = x.size",
                   "    mu = x.mean()",
                   "    s2 = ((x - mu) ** 2).sum() / (n - 1)      # Bessel",
                   "    return mu, np.sqrt(s2 / n)",
-                  "",
                   "",
                   "def t_confidence_interval(x, alpha=0.05):",
                   "    \"\"\"CI using the normal quantile; for n < 30 substitute the t quantile.\"\"\"",
@@ -7232,14 +7153,12 @@
                   "    z = 1.959963984540054                     # z_{0.975}",
                   "    return mu - z * se, mu + z * se",
                   "",
-                  "",
                   "def proportion_ci(successes, n, alpha=0.05):",
                   "    \"\"\"Wald interval for a proportion. Unreliable when n*p < 5.\"\"\"",
                   "    p = successes / n",
                   "    z = 1.959963984540054",
                   "    half = z * np.sqrt(p * (1 - p) / n)",
                   "    return p - half, p + half",
-                  "",
                   "",
                   "def bootstrap_ci(x, statistic, B=10_000, alpha=0.05, seed=0):",
                   "    \"\"\"Percentile bootstrap interval for an arbitrary statistic.\"\"\"",
@@ -7252,7 +7171,6 @@
                   "    lo, hi = np.quantile(reps, [alpha / 2, 1 - alpha / 2])",
                   "    return lo, hi, reps",
                   "",
-                  "",
                   "def paired_t_test(a, b):",
                   "    \"\"\"Compare two models scored on the SAME items. Returns (t, df, mean diff).\"\"\"",
                   "    d = a - b",
@@ -7260,7 +7178,6 @@
                   "    mu = d.mean()",
                   "    s = np.sqrt(((d - mu) ** 2).sum() / (n - 1))",
                   "    return mu / (s / np.sqrt(n)), n - 1, mu",
-                  "",
                   "",
                   "def permutation_test(a, b, stat=lambda u, v: u.mean() - v.mean(), R=10_000, seed=0):",
                   "    \"\"\"Exact-ish two-sample test with no distributional assumption.",
@@ -7278,7 +7195,6 @@
                   "        if abs(stat(pool[:na], pool[na:])) >= abs(obs):",
                   "            count += 1",
                   "    return obs, (count + 1) / (R + 1)         # +1 avoids a p-value of exactly 0",
-                  "",
                   "",
                   "def benjamini_hochberg(pvals, alpha=0.05):",
                   "    \"\"\"Return a boolean mask of rejections controlling the FDR.\"\"\"",
@@ -7427,18 +7343,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "intuition",
-          "title": "Intuition",
-          "blocks": [
-            {
-              "p": "There are two sources of variation to keep separate. Individual observations vary within a dataset, and an estimated mean varies between hypothetical repeated datasets. The first is measured by a population standard deviation; the second by a standard error."
-            },
-            {
-              "p": "A sampling model connects them. Under independent draws with finite variance, the standard error of a mean is the population standard deviation divided by $\\sqrt n$. A different sampling design changes the calculation. Confidence intervals and bootstrap procedures inherit these assumptions, so their meaning depends on how the observations were obtained, not only on which formula was used."
-            }
-          ]
         }
       ]
     },
@@ -7455,7 +7359,6 @@
         "multiple-comparisons",
         "the-bootstrap",
         "sampling-designs",
-        "intuition",
         "from-scratch",
         "using-the-library",
         "worked-example",
@@ -7858,18 +7761,6 @@
           ]
         },
         {
-          "id": "intuition",
-          "title": "Intuition",
-          "blocks": [
-            {
-              "p": "A confidence interval comes from a procedure that would cover the fixed population parameter at a stated rate under repeated sampling and its assumptions. The interval we observed is one output of that procedure; the coverage rate does not assign a frequentist probability to the parameter after seeing it."
-            },
-            {
-              "p": "A hypothesis test uses a different reference: the distribution of a statistic under the null hypothesis. A small p-value says the observed statistic is unusual under that reference, according to the chosen tail rule. It does not establish the size, practical importance, or posterior probability of an effect. Report an effect estimate and its uncertainty alongside the test when those are the questions you care about."
-            }
-          ]
-        },
-        {
           "id": "from-scratch",
           "title": "From Scratch",
           "blocks": [
@@ -7879,14 +7770,12 @@
                 "lines": [
                   "import numpy as np",
                   "",
-                  "",
                   "def mean_and_se(x):",
                   "    \"\"\"Sample mean with its standard error, using the unbiased variance.\"\"\"",
                   "    n = x.size",
                   "    mu = x.mean()",
                   "    s2 = ((x - mu) ** 2).sum() / (n - 1)      # Bessel",
                   "    return mu, np.sqrt(s2 / n)",
-                  "",
                   "",
                   "def t_confidence_interval(x, alpha=0.05):",
                   "    \"\"\"CI using the normal quantile; for n < 30 substitute the t quantile.\"\"\"",
@@ -7895,14 +7784,12 @@
                   "    z = 1.959963984540054                     # z_{0.975}",
                   "    return mu - z * se, mu + z * se",
                   "",
-                  "",
                   "def proportion_ci(successes, n, alpha=0.05):",
                   "    \"\"\"Wald interval for a proportion. Unreliable when n*p < 5.\"\"\"",
                   "    p = successes / n",
                   "    z = 1.959963984540054",
                   "    half = z * np.sqrt(p * (1 - p) / n)",
                   "    return p - half, p + half",
-                  "",
                   "",
                   "def bootstrap_ci(x, statistic, B=10_000, alpha=0.05, seed=0):",
                   "    \"\"\"Percentile bootstrap interval for an arbitrary statistic.\"\"\"",
@@ -7915,7 +7802,6 @@
                   "    lo, hi = np.quantile(reps, [alpha / 2, 1 - alpha / 2])",
                   "    return lo, hi, reps",
                   "",
-                  "",
                   "def paired_t_test(a, b):",
                   "    \"\"\"Compare two models scored on the SAME items. Returns (t, df, mean diff).\"\"\"",
                   "    d = a - b",
@@ -7923,7 +7809,6 @@
                   "    mu = d.mean()",
                   "    s = np.sqrt(((d - mu) ** 2).sum() / (n - 1))",
                   "    return mu / (s / np.sqrt(n)), n - 1, mu",
-                  "",
                   "",
                   "def permutation_test(a, b, stat=lambda u, v: u.mean() - v.mean(), R=10_000, seed=0):",
                   "    \"\"\"Exact-ish two-sample test with no distributional assumption.",
@@ -7941,7 +7826,6 @@
                   "        if abs(stat(pool[:na], pool[na:])) >= abs(obs):",
                   "            count += 1",
                   "    return obs, (count + 1) / (R + 1)         # +1 avoids a p-value of exactly 0",
-                  "",
                   "",
                   "def benjamini_hochberg(pvals, alpha=0.05):",
                   "    \"\"\"Return a boolean mask of rejections controlling the FDR.\"\"\"",
@@ -8110,7 +7994,6 @@
         "data-leakage",
         "splitting",
         "feature-engineering",
-        "intuition",
         "from-scratch",
         "using-the-library",
         "worked-example",
@@ -8498,18 +8381,6 @@
           ]
         },
         {
-          "id": "intuition",
-          "title": "Intuition",
-          "blocks": [
-            {
-              "p": "Scaling changes the geometry seen by methods that use distances or coefficient penalties. A feature measured in thousands can dominate squared distance beside one measured in tenths. Standardization removes this particular unit effect, but it does not prove that all features deserve equal predictive influence."
-            },
-            {
-              "p": "A very strong score deserves an explanation, not automatic rejection. A simple model may genuinely solve the task, or it may be using a future field, duplicate record, or target-derived feature. Trace each input back to when and how it was produced. That investigation distinguishes useful information from information unavailable at deployment."
-            }
-          ]
-        },
-        {
           "id": "from-scratch",
           "title": "From Scratch",
           "blocks": [
@@ -8518,7 +8389,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "",
                   "class StandardScaler:",
                   "    \"\"\"The estimator contract in miniature: fit learns, transform applies.\"\"\"",
@@ -8535,7 +8405,6 @@
                   "    def fit_transform(self, X):",
                   "        return self.fit(X).transform(X)",
                   "",
-                  "",
                   "class OneHotEncoder:",
                   "    def fit(self, col):",
                   "        self.levels_ = np.unique(col)",
@@ -8549,7 +8418,6 @@
                   "            if j is not None:                      # unseen level -> all-zero row",
                   "                out[i, j] = 1.0",
                   "        return out",
-                  "",
                   "",
                   "class SmoothedTargetEncoder:",
                   "    \"\"\"Mean target per level, shrunk toward the global mean.",
@@ -8575,7 +8443,6 @@
                   "    def transform(self, col):",
                   "        return np.array([self.map_.get(v, self.global_) for v in col])",
                   "",
-                  "",
                   "def out_of_fold_target_encode(col, y, n_folds=5, m=10.0, seed=0):",
                   "    \"\"\"Each row's encoding is computed from folds that exclude it, so no row",
                   "    can ever see its own label. This is the version that does not leak.\"\"\"",
@@ -8589,7 +8456,6 @@
                   "        out[te] = enc.transform(col[te])",
                   "    return out",
                   "",
-                  "",
                   "def stratified_split(y, test_frac=0.2, seed=0):",
                   "    \"\"\"Preserve class proportions in both parts.\"\"\"",
                   "    rng = np.random.default_rng(seed)",
@@ -8600,7 +8466,6 @@
                   "        cut = int(round(len(idx) * (1 - test_frac)))",
                   "        tr.append(idx[:cut]); te.append(idx[cut:])",
                   "    return np.concatenate(tr), np.concatenate(te)",
-                  "",
                   "",
                   "def cyclic_encode(t, period):",
                   "    a = 2 * np.pi * t / period",
@@ -8792,8 +8657,7 @@
         "linear-regression",
         "logistic-regression",
         "k-nearest-neighbours",
-        "bias-variance-and-model-selection",
-        "intuition"
+        "bias-variance-and-model-selection"
       ],
       "sections": [
         {
@@ -9080,30 +8944,25 @@
                 "lines": [
                   "import numpy as np",
                   "",
-                  "",
                   "def fit_ols(X, y):",
                   "    \"\"\"Solve the normal equations. Never form the inverse explicitly, and prefer",
                   "    lstsq when X may be rank deficient (it returns the minimum-norm solution).\"\"\"",
                   "    return np.linalg.lstsq(X, y, rcond=None)[0]",
-                  "",
                   "",
                   "def fit_ridge(X, y, lam):",
                   "    d = X.shape[1]",
                   "    A = X.T @ X + lam * np.eye(d)",
                   "    return np.linalg.solve(A, X.T @ y)",
                   "",
-                  "",
                   "def r2_score(y, yhat):",
                   "    rss = ((y - yhat) ** 2).sum()",
                   "    tss = ((y - y.mean()) ** 2).sum()",
                   "    return 1.0 - rss / tss",
                   "",
-                  "",
                   "def leverage(X):",
                   "    \"\"\"Diagonal of the hat matrix, without forming the n x n matrix.\"\"\"",
                   "    Q, _ = np.linalg.qr(X)",
                   "    return (Q ** 2).sum(1)",
-                  "",
                   "",
                   "def loocv_ols(X, y):",
                   "    \"\"\"Exact leave-one-out error from ONE fit, using the hat matrix diagonal.\"\"\"",
@@ -9454,7 +9313,6 @@
                 "lines": [
                   "import numpy as np",
                   "",
-                  "",
                   "def sigmoid(z):",
                   "    \"\"\"Branch on the sign so neither exp() can overflow.\"\"\"",
                   "    out = np.empty_like(z, dtype=float)",
@@ -9464,13 +9322,11 @@
                   "    out[neg] = ez / (1.0 + ez)",
                   "    return out",
                   "",
-                  "",
                   "def logistic_loss(X, y, w, lam=0.0):",
                   "    z = X @ w",
                   "    # log(1+e^z) computed stably: max(z,0) + log1p(exp(-|z|))",
                   "    ll = np.maximum(z, 0) - y * z + np.log1p(np.exp(-np.abs(z)))",
                   "    return ll.mean() + 0.5 * lam * w @ w",
-                  "",
                   "",
                   "def fit_logistic(X, y, lam=1e-4, lr=0.1, iters=2000):",
                   "    w = np.zeros(X.shape[1])",
@@ -9479,7 +9335,6 @@
                   "        g = X.T @ (sigmoid(X @ w) - y) / n + lam * w",
                   "        w -= lr * g",
                   "    return w",
-                  "",
                   "",
                   "def fit_logistic_newton(X, y, lam=1e-4, iters=25):",
                   "    \"\"\"IRLS: quadratic convergence, few iterations, needs a d x d solve.\"\"\"",
@@ -9492,7 +9347,6 @@
                   "        H = (X * W[:, None]).T @ X / n + lam * np.eye(d)",
                   "        w -= np.linalg.solve(H, g)",
                   "    return w",
-                  "",
                   "",
                   "def softmax(Z):",
                   "    \"\"\"Row-wise softmax, shifted by the row max for stability.\"\"\"",
@@ -9689,7 +9543,6 @@
                 "lines": [
                   "import numpy as np",
                   "",
-                  "",
                   "def knn_predict(X_train, y_train, X_test, k=5, n_classes=None):",
                   "    \"\"\"Majority-vote kNN.",
                   "",
@@ -9708,7 +9561,6 @@
                   "    for c in range(n_classes):",
                   "        counts[:, c] = (votes == c).sum(1)",
                   "    return counts.argmax(1)",
-                  "",
                   "",
                   "def knn_regress(X_train, y_train, X_test, k=5, weighted=False):",
                   "    \"\"\"Mean (or inverse-distance weighted mean) of the k nearest targets.\"\"\"",
@@ -9959,12 +9811,10 @@
                 "lines": [
                   "import numpy as np",
                   "",
-                  "",
                   "def kfold_indices(n, K=5, seed=0):",
                   "    rng = np.random.default_rng(seed)",
                   "    idx = rng.permutation(n)",
                   "    return [(np.setdiff1d(idx, f), f) for f in np.array_split(idx, K)]",
-                  "",
                   "",
                   "def cross_val_score(fit, predict, X, y, metric, K=5, seed=0):",
                   "    scores = []",
@@ -9972,7 +9822,6 @@
                   "        model = fit(X[tr], y[tr])                 # fit sees ONLY the training fold",
                   "        scores.append(metric(y[te], predict(model, X[te])))",
                   "    return np.array(scores)",
-                  "",
                   "",
                   "def bias_variance_experiment(sample_dataset, fit_predict, x_query, f_true, trials=400):",
                   "    \"\"\"Empirical bias^2 / variance at one query point.",
@@ -10136,18 +9985,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "intuition",
-          "title": "Intuition",
-          "blocks": [
-            {
-              "p": "Least squares chooses a target vector the feature columns can express. The residual points away from that reachable subspace, so no small change of a fitted coefficient can reduce squared error at the optimum. Logistic regression changes the target interpretation to a probability and uses a likelihood-based loss; nearest neighbours replace a global formula with local comparisons."
-            },
-            {
-              "p": "Model selection asks how those choices behave on new data. Bias and variance describe repeated fits over repeated samples, not two directly observable labels attached to one model. Learning curves and validation errors provide evidence about the trade, but do not force every problem to follow a simple U-shaped curve. Keep preprocessing inside the same evaluation procedure as model fitting."
-            }
-          ]
         }
       ]
     },
@@ -10165,7 +10002,6 @@
         "why-the-rbf-kernel-is-infinite-dimensional",
         "overfitting-with-rbf-svms",
         "svm-choices-at-a-glance",
-        "intuition",
         "linear-svm-from-scratch",
         "linear-svm-code-shortcut",
         "rbf-kernel-svm-code-shortcut",
@@ -10911,15 +10747,6 @@
           ]
         },
         {
-          "id": "intuition",
-          "title": "Intuition",
-          "blocks": [
-            {
-              "p": "SVMs are easiest to remember as a geometry problem first and an optimization problem second. The classifier is not trying to make every point extremely confident; it is trying to leave the widest clean corridor between the two classes. Kernels keep that same margin idea but measure similarity in a richer feature space."
-            }
-          ]
-        },
-        {
           "id": "linear-svm-from-scratch",
           "title": "Linear SVM From Scratch",
           "blocks": [
@@ -11067,7 +10894,6 @@
         "adaboost",
         "gradient-boosting",
         "modern-boosted-tree-libraries",
-        "intuition",
         "decision-tree-classifier-from-scratch",
         "gradient-boosting-from-scratch",
         "random-forest-code",
@@ -11988,15 +11814,6 @@
           ]
         },
         {
-          "id": "intuition",
-          "title": "Intuition",
-          "blocks": [
-            {
-              "p": "A tree is a flowchart made from data. One tree is readable but fragile, so ensembles either average many noisy trees or add many small trees in sequence. Random forests mainly fight variance; boosting mainly builds a strong predictor from many weak corrections."
-            }
-          ]
-        },
-        {
           "id": "decision-tree-classifier-from-scratch",
           "title": "Decision Tree Classifier from scratch",
           "blocks": [
@@ -12364,8 +12181,7 @@
         "k-means-clustering",
         "hierarchical-clustering",
         "gaussian-mixture-models",
-        "density-based-clustering",
-        "intuition"
+        "density-based-clustering"
       ],
       "sections": [
         {
@@ -12633,12 +12449,10 @@
                 "lines": [
                   "import numpy as np",
                   "",
-                  "",
                   "def _sqdist(A, B):",
                   "    \"\"\"Pairwise squared distances via the ||a||^2 - 2a.b + ||b||^2 expansion.",
                   "    The clip removes cancellation noise that would otherwise give tiny negatives.\"\"\"",
                   "    return np.maximum((A ** 2).sum(1)[:, None] - 2 * A @ B.T + (B ** 2).sum(1)[None, :], 0.0)",
-                  "",
                   "",
                   "def kmeanspp_init(X, K, rng):",
                   "    n = X.shape[0]",
@@ -12649,7 +12463,6 @@
                   "        centers.append(X[rng.choice(n, p=probs)])",
                   "        d2 = np.minimum(d2, _sqdist(X, centers[-1][None, :]).ravel())",
                   "    return np.array(centers)",
-                  "",
                   "",
                   "def kmeans(X, K, n_init=10, max_iter=300, tol=1e-6, seed=0):",
                   "    rng = np.random.default_rng(seed)",
@@ -12673,7 +12486,6 @@
                   "        if best is None or J < best[0]:",
                   "            best = (J, mu.copy(), labels.copy())",
                   "    return best[1], best[2], best[0]",
-                  "",
                   "",
                   "def silhouette(X, labels):",
                   "    n = X.shape[0]",
@@ -13135,10 +12947,8 @@
                 "lines": [
                   "import numpy as np",
                   "",
-                  "",
                   "def _sqdist(A, B):",
                   "    return np.maximum((A ** 2).sum(1)[:, None] - 2 * A @ B.T + (B ** 2).sum(1)[None, :], 0.0)",
-                  "",
                   "",
                   "def ward_agglomerative(X, K):",
                   "    \"\"\"Naive O(n^3). Merge cost |A||B|/(|A|+|B|) * ||mu_A - mu_B||^2.\"\"\"",
@@ -13159,7 +12969,6 @@
                   "    for k, c in enumerate(clusters):",
                   "        labels[c] = k",
                   "    return labels",
-                  "",
                   "",
                   "def linkage_matrix(X, method=\"single\"):",
                   "    \"\"\"Returns merges as (i, j, height, size), the SciPy dendrogram format.\"\"\"",
@@ -13184,7 +12993,6 @@
                   "        active = [c for c in active if c not in (a, b)] + [next_id]",
                   "        next_id += 1",
                   "    return np.array(out)",
-                  "",
                   "",
                   "def cut_tree(Z, n, K):",
                   "    \"\"\"Cut a linkage matrix into K flat clusters by replaying the first n-K merges.\"\"\"",
@@ -13536,7 +13344,6 @@
                   "from scipy.linalg import solve_triangular",
                   "from k_means import kmeans                  # from the previous module",
                   "",
-                  "",
                   "def _log_gauss(X, mu, Sigma):",
                   "    \"\"\"Log density via Cholesky: reuse the factor to compute log|Sigma|.\"\"\"",
                   "    d = X.shape[1]",
@@ -13547,11 +13354,9 @@
                   "    logdet = 2.0 * np.log(np.diag(L)).sum()",
                   "    return -0.5 * (d * np.log(2 * np.pi) + logdet + maha)",
                   "",
-                  "",
                   "def _logsumexp(A, axis):",
                   "    m = A.max(axis, keepdims=True)",
                   "    return (m + np.log(np.exp(A - m).sum(axis, keepdims=True))).squeeze(axis)",
-                  "",
                   "",
                   "def gmm_em(X, K, iters=200, reg=1e-6, seed=0, tol=1e-7):",
                   "    rng = np.random.default_rng(seed)",
@@ -13578,12 +13383,10 @@
                   "        prev_ll = total_ll",
                   "    return pi, mu, Sigma, gamma, total_ll",
                   "",
-                  "",
                   "def bic(total_ll, n, d, K, covariance=\"full\"):",
                   "    per = {\"full\": d + d * (d + 1) // 2, \"diag\": 2 * d, \"spherical\": d + 1}[covariance]",
                   "    n_params = K * per + K - 1",
                   "    return -2 * total_ll + n_params * np.log(n)",
-                  "",
                   "",
                   "def sample_gmm(pi, mu, Sigma, n, rng):",
                   "    \"\"\"The generative story, run forwards.\"\"\"",
@@ -13862,10 +13665,8 @@
                 "lines": [
                   "import numpy as np",
                   "",
-                  "",
                   "def _sqdist(A, B):",
                   "    return np.maximum((A ** 2).sum(1)[:, None] - 2 * A @ B.T + (B ** 2).sum(1)[None, :], 0.0)",
-                  "",
                   "",
                   "def dbscan(X, eps, min_pts):",
                   "    \"\"\"Labels: -1 = noise, else a cluster id. BFS over the core-point graph.\"\"\"",
@@ -13889,14 +13690,12 @@
                   "        cid += 1",
                   "    return labels",
                   "",
-                  "",
                   "def k_distance_curve(X, k):",
                   "    \"\"\"Sorted distance to the k-th nearest neighbour — read eps off the knee.\"\"\"",
                   "    D = np.sqrt(_sqdist(X, X))",
                   "    np.fill_diagonal(D, np.inf)",
                   "    kth = np.sort(D, axis=1)[:, k - 1]",
                   "    return np.sort(kth)[::-1]",
-                  "",
                   "",
                   "def core_distances(X, min_pts):",
                   "    \"\"\"The distance at which a point first becomes core — the basis of HDBSCAN.\"\"\"",
@@ -14055,18 +13854,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "intuition",
-          "title": "Intuition",
-          "blocks": [
-            {
-              "p": "For two elongated groups, distances to a centre, distances between nearest members, and density connectivity may suggest different partitions. Sketch the data and predict how each rule will behave before running it. This helps distinguish a poor fit of the algorithm from a mismatch between its objective and your intended grouping."
-            },
-            {
-              "p": "EM adds another perspective: each observation contributes to several components through responsibilities, then each component is refitted using those weights. Its bound argument explains why exact E and M steps do not lower the likelihood. That improvement is local to the chosen model and does not ensure a useful clustering or a global optimum; covariance collapse is one reason to impose constraints."
-            }
-          ]
         }
       ]
     },
@@ -14080,7 +13867,6 @@
         "initialization",
         "universal-approximation",
         "training-loop",
-        "intuition",
         "from-scratch",
         "using-the-library",
         "worked-example",
@@ -14147,9 +13933,6 @@
               "p": "with the bias broadcast across rows. Shapes: $A^{(\\ell-1)}$ is $B\\times d_{\\ell-1}$, $W^{(\\ell)\\top}$ is $d_{\\ell-1}\\times d_\\ell$, so $Z^{(\\ell)}$ is $B\\times d_\\ell$. Getting these right by inspection is most of the debugging work in practice."
             },
             {
-              "p": "**Parameter count.** $\\sum_{\\ell}(d_{\\ell-1}d_\\ell + d_\\ell)$. A 784–128–64–10 network has $784(128)+128 + 128(64)+64 + 64(10)+10 = 100{,}352+128+8{,}192+64+640+10 = 109{,}386$ parameters."
-            },
-            {
               "image": {
                 "alt": "Each activation and the gradient it passes back",
                 "src": "assets/module-media/dl1-activations.png"
@@ -14211,6 +13994,9 @@
                   }
                 ]
               }
+            },
+            {
+              "p": "**Parameter count.** $\\sum_{\\ell}(d_{\\ell-1}d_\\ell + d_\\ell)$. A 784–128–64–10 network has $784(128)+128 + 128(64)+64 + 64(10)+10 = 100{,}352+128+8{,}192+64+640+10 = 109{,}386$ parameters."
             }
           ]
         },
@@ -14229,6 +14015,73 @@
             },
             {
               "p": "*Proof.* Let $f_1(x) = W_1x + b_1$ and $f_2(u) = W_2u+b_2$. Then"
+            },
+            {
+              "image": {
+                "alt": "A hidden layer bends the space until XOR becomes separable",
+                "src": "assets/module-media/dl1-xor.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=float)",
+                        "y = np.array([0, 1, 1, 0])",
+                        "",
+                        "# One hidden layer of two ReLUs is enough to separate XOR.",
+                        "W1 = np.array([[1.0, 1.0], [1.0, 1.0]])",
+                        "b1 = np.array([0.0, -1.0])",
+                        "W2 = np.array([1.0, -2.0])",
+                        "b2 = 0.0",
+                        "",
+                        "g = np.linspace(-0.3, 1.3, 220)",
+                        "XX, YY = np.meshgrid(g, g)",
+                        "grid = np.stack([XX.ravel(), YY.ravel()], 1)",
+                        "H = np.maximum(0, grid @ W1.T + b1)",
+                        "Z = (H @ W2 + b2).reshape(XX.shape)",
+                        "",
+                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.2))",
+                        "axes[0].scatter(*X[y == 0].T, s=110, color=\"#dc2626\", marker=\"s\", label=\"class 0\")",
+                        "axes[0].scatter(*X[y == 1].T, s=110, color=\"#2563eb\", marker=\"o\", label=\"class 1\")",
+                        "axes[0].plot([-0.3, 1.3], [1.1, -0.1], color=\"#9ca3af\", ls=\"--\")",
+                        "axes[0].set_title(\"no straight line separates XOR\")",
+                        "axes[0].legend(fontsize=9)",
+                        "",
+                        "axes[1].contourf(XX, YY, Z > 0.5, levels=[-0.5, 0.5, 1.5],",
+                        "                 colors=[\"#fee2e2\", \"#dbeafe\"])",
+                        "axes[1].scatter(*X[y == 0].T, s=110, color=\"#dc2626\", marker=\"s\")",
+                        "axes[1].scatter(*X[y == 1].T, s=110, color=\"#2563eb\", marker=\"o\")",
+                        "axes[1].set_title(\"two hidden ReLUs bend it into shape\")",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
             },
             {
               "tex": "f_2(f_1(x)) = W_2(W_1x+b_1)+b_2 = (W_2W_1)x + (W_2b_1+b_2) = W'x + b'."
@@ -14389,85 +14242,6 @@
           ]
         },
         {
-          "id": "intuition",
-          "title": "Intuition",
-          "blocks": [
-            {
-              "p": "Each hidden layer changes the description passed to the next one. An affine map chooses combinations of available features; an activation changes how those combinations respond in different input regions. ReLU, for example, preserves positive responses and sets negative ones to zero."
-            },
-            {
-              "p": "Expressing a function and learning it are separate questions. An approximation theorem may show that a suitable network exists without saying how wide it must be for a practical problem, whether optimization finds it, or whether it predicts well on new examples. Initialization and training determine the path taken through this expressive family, which is why the implementation needs more than a forward formula."
-            },
-            {
-              "image": {
-                "alt": "A hidden layer bends the space until XOR becomes separable",
-                "src": "assets/module-media/dl1-xor.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=float)",
-                        "y = np.array([0, 1, 1, 0])",
-                        "",
-                        "# One hidden layer of two ReLUs is enough to separate XOR.",
-                        "W1 = np.array([[1.0, 1.0], [1.0, 1.0]])",
-                        "b1 = np.array([0.0, -1.0])",
-                        "W2 = np.array([1.0, -2.0])",
-                        "b2 = 0.0",
-                        "",
-                        "g = np.linspace(-0.3, 1.3, 220)",
-                        "XX, YY = np.meshgrid(g, g)",
-                        "grid = np.stack([XX.ravel(), YY.ravel()], 1)",
-                        "H = np.maximum(0, grid @ W1.T + b1)",
-                        "Z = (H @ W2 + b2).reshape(XX.shape)",
-                        "",
-                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.2))",
-                        "axes[0].scatter(*X[y == 0].T, s=110, color=\"#dc2626\", marker=\"s\", label=\"class 0\")",
-                        "axes[0].scatter(*X[y == 1].T, s=110, color=\"#2563eb\", marker=\"o\", label=\"class 1\")",
-                        "axes[0].plot([-0.3, 1.3], [1.1, -0.1], color=\"#9ca3af\", ls=\"--\")",
-                        "axes[0].set_title(\"no straight line separates XOR\")",
-                        "axes[0].legend(fontsize=9)",
-                        "",
-                        "axes[1].contourf(XX, YY, Z > 0.5, levels=[-0.5, 0.5, 1.5],",
-                        "                 colors=[\"#fee2e2\", \"#dbeafe\"])",
-                        "axes[1].scatter(*X[y == 0].T, s=110, color=\"#dc2626\", marker=\"s\")",
-                        "axes[1].scatter(*X[y == 1].T, s=110, color=\"#2563eb\", marker=\"o\")",
-                        "axes[1].set_title(\"two hidden ReLUs bend it into shape\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        {
           "id": "from-scratch",
           "title": "From Scratch",
           "blocks": [
@@ -14477,26 +14251,21 @@
                 "lines": [
                   "import numpy as np",
                   "",
-                  "",
                   "# ---- activations -------------------------------------------------------------",
                   "",
                   "def relu(z):",
                   "    return np.maximum(0.0, z)",
                   "",
-                  "",
                   "def relu_grad(z):",
                   "    return (z > 0).astype(z.dtype)          # subgradient 0 at z == 0, by convention",
                   "",
-                  "",
                   "def tanh_grad(a):",
                   "    return 1.0 - a ** 2                     # cheaper in terms of the OUTPUT",
-                  "",
                   "",
                   "def softmax(z):",
                   "    z = z - z.max(axis=1, keepdims=True)    # shift-invariant; prevents overflow",
                   "    e = np.exp(z)",
                   "    return e / e.sum(axis=1, keepdims=True)",
-                  "",
                   "",
                   "# ---- the network -------------------------------------------------------------",
                   "",
@@ -14553,7 +14322,6 @@
                   "    def predict(self, X):",
                   "        return self.forward(X)[0].argmax(1)",
                   "",
-                  "",
                   "# ---- gradient check ----------------------------------------------------------",
                   "",
                   "def grad_check(net, X, y, n_samples=20, eps=1e-5, seed=0):",
@@ -14576,7 +14344,6 @@
                   "        rel = abs(num - ana) / max(1e-12, abs(num) + abs(ana))",
                   "        worst = max(worst, rel)",
                   "    return worst        # < 1e-6 is correct; > 1e-3 means a bug",
-                  "",
                   "",
                   "# ---- training ----------------------------------------------------------------",
                   "",
@@ -14749,8 +14516,7 @@
         "prerequisites",
         "intro",
         "regularization",
-        "normalization",
-        "intuition"
+        "normalization"
       ],
       "sections": [
         {
@@ -14980,7 +14746,6 @@
                 "lines": [
                   "import numpy as np",
                   "",
-                  "",
                   "class Dropout:",
                   "    def __init__(self, p=0.5):",
                   "        self.p = p",
@@ -14995,7 +14760,6 @@
                   "    def backward(self, dout):",
                   "        return dout * self.mask                       # same mask on the way back",
                   "",
-                  "",
                   "class EarlyStopping:",
                   "    def __init__(self, patience=10, min_delta=0.0):",
                   "        self.patience, self.min_delta = patience, min_delta",
@@ -15008,18 +14772,14 @@
                   "        self.wait += 1",
                   "        return self.wait >= self.patience             # True means stop",
                   "",
-                  "",
                   "def l2_penalty(params, lam):",
                   "    return 0.5 * lam * sum((p ** 2).sum() for p in params)",
-                  "",
                   "",
                   "def l1_subgradient(params, lam):",
                   "    return [lam * np.sign(p) for p in params]",
                   "",
-                  "",
                   "def label_smooth(y_onehot, alpha, n_classes):",
                   "    return (1 - alpha) * y_onehot + alpha / n_classes",
-                  "",
                   "",
                   "def mixup(X, Y, alpha=0.2, rng=np.random.default_rng(0)):",
                   "    \"\"\"Convex combinations of pairs; labels mixed by the same lambda.\"\"\"",
@@ -15387,7 +15147,6 @@
                 "lines": [
                   "import numpy as np",
                   "",
-                  "",
                   "class BatchNorm1d:",
                   "    def __init__(self, dim, momentum=0.1, eps=1e-5):",
                   "        self.gamma, self.beta = np.ones(dim), np.zeros(dim)",
@@ -15414,7 +15173,6 @@
                   "        # the two correction terms come from mu and var both depending on every x_i",
                   "        return (dxhat - dxhat.mean(0) - self.xhat * (dxhat * self.xhat).mean(0)) / self.std",
                   "",
-                  "",
                   "class LayerNorm:",
                   "    \"\"\"Statistics across features within each example — no batch dependence,",
                   "    so no running buffers and no train/eval switch.\"\"\"",
@@ -15428,7 +15186,6 @@
                   "        self.xhat = (x - mu) / np.sqrt(var + self.eps)",
                   "        return self.gamma * self.xhat + self.beta",
                   "",
-                  "",
                   "class RMSNorm:",
                   "    \"\"\"LayerNorm without the mean subtraction. One fewer pass over the data.\"\"\"",
                   "",
@@ -15438,7 +15195,6 @@
                   "    def forward(self, x):",
                   "        rms = np.sqrt((x ** 2).mean(-1, keepdims=True) + self.eps)",
                   "        return self.gamma * x / rms",
-                  "",
                   "",
                   "def clip_grad_norm(grads, max_norm):",
                   "    \"\"\"Global norm across ALL parameters, so relative layer scaling is preserved.\"\"\"",
@@ -15561,18 +15317,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "intuition",
-          "title": "Intuition",
-          "blocks": [
-            {
-              "p": "An L2 penalty makes large coefficients more expensive. An L1 penalty has a corner at zero, which can make zero an optimum for some coordinates; ordinary finite-step gradient updates do not automatically land exactly there. Dropout and augmentation change the examples or activations encountered during training rather than simply adding the same parameter penalty."
-            },
-            {
-              "p": "For normalization, sketch the tensor and mark the entries used to calculate one mean and variance. BatchNorm in a CNN pools over batch and spatial positions for each channel, while LayerNorm uses designated features within an example. This determines what changes if batch composition changes. BatchNorm's running statistics and dropout's masks also explain why evaluation mode must be chosen explicitly."
-            }
-          ]
         }
       ]
     },
@@ -15582,8 +15326,7 @@
         "intro",
         "bias-variance-and-model-selection",
         "learning-rate-schedules",
-        "regularization",
-        "intuition"
+        "regularization"
       ],
       "sections": [
         {
@@ -15810,12 +15553,10 @@
                 "lines": [
                   "import numpy as np",
                   "",
-                  "",
                   "def kfold_indices(n, K=5, seed=0):",
                   "    rng = np.random.default_rng(seed)",
                   "    idx = rng.permutation(n)",
                   "    return [(np.setdiff1d(idx, f), f) for f in np.array_split(idx, K)]",
-                  "",
                   "",
                   "def cross_val_score(fit, predict, X, y, metric, K=5, seed=0):",
                   "    scores = []",
@@ -15823,7 +15564,6 @@
                   "        model = fit(X[tr], y[tr])                 # fit sees ONLY the training fold",
                   "        scores.append(metric(y[te], predict(model, X[te])))",
                   "    return np.array(scores)",
-                  "",
                   "",
                   "def bias_variance_experiment(sample_dataset, fit_predict, x_query, f_true, trials=400):",
                   "    \"\"\"Empirical bias^2 / variance at one query point.",
@@ -16247,17 +15987,14 @@
                 "lines": [
                   "import numpy as np",
                   "",
-                  "",
                   "def step_decay(step, base_lr, drop=0.5, every=1000):",
                   "    return base_lr * drop ** (step // every)",
-                  "",
                   "",
                   "def cosine_with_warmup(step, base_lr, warmup_steps, total_steps, min_lr=0.0):",
                   "    if step < warmup_steps:",
                   "        return base_lr * (step + 1) / warmup_steps",
                   "    prog = (step - warmup_steps) / max(1, total_steps - warmup_steps)",
                   "    return min_lr + 0.5 * (base_lr - min_lr) * (1 + np.cos(np.pi * prog))",
-                  "",
                   "",
                   "def one_cycle(step, max_lr, total_steps, pct_start=0.3, final_div=1e4):",
                   "    \"\"\"Ramp up over the first pct_start of training, then cosine down past the start.\"\"\"",
@@ -16268,7 +16005,6 @@
                   "    prog = (step - peak) / max(1, total_steps - peak)",
                   "    return (max_lr / final_div) + 0.5 * (max_lr - max_lr / final_div) * (1 + np.cos(np.pi * prog))",
                   "",
-                  "",
                   "def warm_restarts(step, base_lr, t0=1000, mult=2, min_lr=0.0):",
                   "    \"\"\"SGDR: cosine cycles of length t0, t0*mult, t0*mult^2, ...\"\"\"",
                   "    cycle_len, start = t0, 0",
@@ -16277,7 +16013,6 @@
                   "        cycle_len *= mult",
                   "    prog = (step - start) / cycle_len",
                   "    return min_lr + 0.5 * (base_lr - min_lr) * (1 + np.cos(np.pi * prog))",
-                  "",
                   "",
                   "def lr_range_test(train_step, lo=1e-7, hi=1.0, n=200):",
                   "    \"\"\"Exponential sweep; the loss curve's knee gives a usable LR in one run.\"\"\"",
@@ -16582,7 +16317,6 @@
                 "lines": [
                   "import numpy as np",
                   "",
-                  "",
                   "class Dropout:",
                   "    def __init__(self, p=0.5):",
                   "        self.p = p",
@@ -16597,7 +16331,6 @@
                   "    def backward(self, dout):",
                   "        return dout * self.mask                       # same mask on the way back",
                   "",
-                  "",
                   "class EarlyStopping:",
                   "    def __init__(self, patience=10, min_delta=0.0):",
                   "        self.patience, self.min_delta = patience, min_delta",
@@ -16610,18 +16343,14 @@
                   "        self.wait += 1",
                   "        return self.wait >= self.patience             # True means stop",
                   "",
-                  "",
                   "def l2_penalty(params, lam):",
                   "    return 0.5 * lam * sum((p ** 2).sum() for p in params)",
-                  "",
                   "",
                   "def l1_subgradient(params, lam):",
                   "    return [lam * np.sign(p) for p in params]",
                   "",
-                  "",
                   "def label_smooth(y_onehot, alpha, n_classes):",
                   "    return (1 - alpha) * y_onehot + alpha / n_classes",
-                  "",
                   "",
                   "def mixup(X, Y, alpha=0.2, rng=np.random.default_rng(0)):",
                   "    \"\"\"Convex combinations of pairs; labels mixed by the same lambda.\"\"\"",
@@ -16730,18 +16459,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "intuition",
-          "title": "Intuition",
-          "blocks": [
-            {
-              "p": "A schedule changes the size of proposed updates over time. Smaller late steps can reduce fluctuations near a solution; a warmup can avoid excessively large changes during a sensitive initial phase. Neither shape is universally required, and its effect depends on the optimizer and objective."
-            },
-            {
-              "p": "Batch size changes gradient noise, update count per epoch, memory use, and sometimes normalization statistics. Those are several mechanisms, so batch size and learning rate are not one interchangeable knob. When comparing runs, record both examples seen and optimizer steps. A comparison at equal epochs can have a different interpretation from one at equal compute."
-            }
-          ]
         }
       ]
     },
@@ -16755,7 +16472,6 @@
         "why-bias-correction-is-needed",
         "weight-decay-versus-decoupled",
         "adam-versus-sgd",
-        "intuition",
         "from-scratch",
         "using-the-library",
         "worked-example",
@@ -17060,18 +16776,6 @@
           ]
         },
         {
-          "id": "intuition",
-          "title": "Intuition",
-          "blocks": [
-            {
-              "p": "The first moment summarizes signed direction; the second moment summarizes squared magnitude. A coordinate can have a large second moment and a small first moment when its gradient often reverses. Adam then makes a small update there. It does not generally make all coordinate steps equal."
-            },
-            {
-              "p": "Bias correction compensates for the missing mass of a zero-initialized exponential average under a stationary-mean interpretation. It cannot correct every mismatch when the gradient distribution changes during training. The time over which initialization matters depends on beta: a beta near one can retain that effect much longer than a few hundred steps."
-            }
-          ]
-        },
-        {
           "id": "from-scratch",
           "title": "From Scratch",
           "blocks": [
@@ -17080,7 +16784,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "",
                   "class SGD:",
                   "    def __init__(self, params, lr=0.01, momentum=0.0, weight_decay=0.0, nesterov=False):",
@@ -17096,7 +16799,6 @@
                   "            d = g + self.mu * self.v[i] if self.nesterov else self.v[i]",
                   "            p -= self.lr * d",
                   "",
-                  "",
                   "class RMSProp:",
                   "    def __init__(self, params, lr=1e-3, rho=0.9, eps=1e-8):",
                   "        self.p, self.lr, self.rho, self.eps = params, lr, rho, eps",
@@ -17106,7 +16808,6 @@
                   "        for i, (p, g) in enumerate(zip(self.p, grads)):",
                   "            self.s[i] = self.rho * self.s[i] + (1 - self.rho) * g * g",
                   "            p -= self.lr * g / (np.sqrt(self.s[i]) + self.eps)",
-                  "",
                   "",
                   "class Adam:",
                   "    \"\"\"m and v start at zero, so both are biased low early; the 1 - beta^t",
@@ -17298,7 +16999,6 @@
         "pooling-channel-mixing-and-the-classifier",
         "follow-a-gradient-through-a-filter",
         "residual-blocks-and-training-choices",
-        "intuition",
         "from-scratch",
         "using-the-library",
         "worked-example",
@@ -17387,6 +17087,67 @@
               "p": "Use the same argument for height. This formula assumes dilation 1 and a kernel that fits in the padded input."
             },
             {
+              "image": {
+                "alt": "One kernel, slid everywhere, finds the same feature anywhere",
+                "src": "assets/module-media/cv1-convolution.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "img = np.zeros((9, 9))",
+                        "img[2:7, 4] = 1.0          # a vertical bar",
+                        "kernel = np.array([[1, 0, -1], [2, 0, -2], [1, 0, -1]], dtype=float)  # Sobel-x",
+                        "",
+                        "out = np.zeros((7, 7))",
+                        "for i in range(7):",
+                        "    for j in range(7):",
+                        "        out[i, j] = np.sum(img[i:i + 3, j:j + 3] * kernel)",
+                        "",
+                        "f, axes = plt.subplots(1, 3, figsize=(7.8, 2.9))",
+                        "for ax, data, title, cmap in [",
+                        "    (axes[0], img, \"input\", \"Greys\"),",
+                        "    (axes[1], kernel, \"vertical-edge kernel\", \"RdBu\"),",
+                        "    (axes[2], out, \"feature map\", \"RdBu\"),",
+                        "]:",
+                        "    m = np.abs(data).max()",
+                        "    ax.imshow(data, cmap=cmap, vmin=-m, vmax=m)",
+                        "    ax.set_title(title, fontsize=11)",
+                        "    ax.set_xticks([]), ax.set_yticks([])",
+                        "f.suptitle(\"One kernel, slid everywhere, finds the same feature anywhere\",",
+                        "           fontsize=13, fontweight=\"bold\")",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
               "p": "With stride 1 and an odd kernel, $p=(k-1)/2$ preserves the size. With no padding, the size shrinks by $k-1$ at stride 1. Even kernels are also usable; preserving size can require unequal padding on the two sides."
             },
             {
@@ -17472,6 +17233,58 @@
             },
             {
               "p": "Pooling can make an output insensitive to some small movements, but a response crossing a pooling-window boundary can still change the result. Downsampling trades spatial detail for fewer feature-map entries; this is useful when computation is expensive, but it can discard information needed to locate a thin boundary or a small object."
+            },
+            {
+              "image": {
+                "alt": "Downsampling is what buys a global receptive field cheaply",
+                "src": "assets/module-media/cv1-receptive-field.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "layers = np.arange(1, 13)",
+                        "k3 = 1 + 2 * layers                      # stacked 3x3, stride 1",
+                        "k5 = 1 + 4 * layers                      # stacked 5x5",
+                        "pooled = 2 ** layers                     # with a stride-2 pool each layer",
+                        "",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
+                        "ax.plot(layers, k3, \"-o\", color=\"#2563eb\", lw=2.2, label=\"3×3 convs\")",
+                        "ax.plot(layers, k5, \"-o\", color=\"#d97706\", lw=2.2, label=\"5×5 convs\")",
+                        "ax.semilogy(layers, pooled, \"-o\", color=\"#dc2626\", lw=2.2, label=\"3×3 + stride-2 pooling\")",
+                        "ax.set_xlabel(\"layers\"), ax.set_ylabel(\"receptive field (pixels, log)\")",
+                        "ax.set_title(\"Downsampling is what buys a global view cheaply\")",
+                        "ax.legend(fontsize=9)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
             },
             {
               "p": "A strided convolution also downsamples, with learned weights. A $1\\times1$ convolution does something different: it combines channels at each location without looking at adjacent locations. If several channels describe different local patterns, this layer learns combinations of those descriptions."
@@ -17562,73 +17375,6 @@
           ]
         },
         {
-          "id": "intuition",
-          "title": "Intuition",
-          "blocks": [
-            {
-              "p": "Picture a feature map as a page of measurements. Its coordinates say *where* a measurement was taken; its channel says *which detector* took it. Moving across the page changes location. Moving between channels changes the question being asked about that location."
-            },
-            {
-              "p": "This gives us a way to read a network's shape changes. If a layer keeps height and width but adds channels, it can describe each location in more ways. If it halves height and width, the descriptions become less finely located. Later filters combine nearby descriptions, so their outputs can depend on larger arrangements of the original pixels."
-            },
-            {
-              "p": "For a digit classifier, coarse evidence of a top bar and a diagonal stroke may be useful together. For a task that marks the stroke's boundary, we also need to retain or recover precise positions. The same convolution operation can serve both tasks, but the choice of downsampling and readout should follow what the answer needs to contain."
-            },
-            {
-              "image": {
-                "alt": "Downsampling is what buys a global receptive field cheaply",
-                "src": "assets/module-media/cv1-receptive-field.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "layers = np.arange(1, 13)",
-                        "k3 = 1 + 2 * layers                      # stacked 3x3, stride 1",
-                        "k5 = 1 + 4 * layers                      # stacked 5x5",
-                        "pooled = 2 ** layers                     # with a stride-2 pool each layer",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
-                        "ax.plot(layers, k3, \"-o\", color=\"#2563eb\", lw=2.2, label=\"3×3 convs\")",
-                        "ax.plot(layers, k5, \"-o\", color=\"#d97706\", lw=2.2, label=\"5×5 convs\")",
-                        "ax.semilogy(layers, pooled, \"-o\", color=\"#dc2626\", lw=2.2, label=\"3×3 + stride-2 pooling\")",
-                        "ax.set_xlabel(\"layers\"), ax.set_ylabel(\"receptive field (pixels, log)\")",
-                        "ax.set_title(\"Downsampling is what buys a global view cheaply\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        {
           "id": "from-scratch",
           "title": "From Scratch",
           "blocks": [
@@ -17643,7 +17389,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "",
                   "# ---- im2col: strided view trickery, no data copied until reshape --------------",
                   "",
@@ -17660,7 +17405,6 @@
                   "        strides=(sn, sc, sh, sw, sh * s, sw * s), writeable=False)",
                   "    return patches.reshape(N, C * k * k, Ho * Wo), Ho, Wo",
                   "",
-                  "",
                   "def col2im(cols, X_shape, k, s=1, p=0):",
                   "    \"\"\"Scatter patch values back into the image, adding overlapping entries.",
                   "    This is the adjoint of patch extraction, not an inverse.\"\"\"",
@@ -17673,7 +17417,6 @@
                   "        for v in range(k):",
                   "            Xp[:, :, u:u + s * Ho:s, v:v + s * Wo:s] += cols[:, :, u, v]",
                   "    return Xp[:, :, p:p + H, p:p + W] if p else Xp",
-                  "",
                   "",
                   "# ---- convolution layer -------------------------------------------------------",
                   "",
@@ -17703,7 +17446,6 @@
                   "        Wf = self.W.reshape(cout, -1)",
                   "        dcols = np.einsum(\"oi,noj->nij\", Wf, d)",
                   "        return col2im(dcols, self.X_shape, self.k, self.s, self.p)",
-                  "",
                   "",
                   "# ---- pooling -----------------------------------------------------------------",
                   "",
@@ -17737,16 +17479,13 @@
                   "                dX[n, c, i * s + du, j * s + dv] += dout[:, :, i, j]",
                   "        return dX",
                   "",
-                  "",
                   "def global_avg_pool(X):",
                   "    return X.mean(axis=(2, 3))                              # (N, C, H, W) -> (N, C)",
-                  "",
                   "",
                   "# ---- shape and cost arithmetic -----------------------------------------------",
                   "",
                   "def conv_out(H, k, s=1, p=0):",
                   "    return (H + 2 * p - k) // s + 1",
-                  "",
                   "",
                   "def receptive_field(layers):",
                   "    \"\"\"layers: list of (kernel, stride). r += (k-1) * product of PREVIOUS strides.\"\"\"",
@@ -17755,7 +17494,6 @@
                   "        r += (k - 1) * jump",
                   "        jump *= s",
                   "    return r",
-                  "",
                   "",
                   "def conv_cost(H, W, k, cin, cout, s=1, p=0):",
                   "    Ho, Wo = conv_out(H, k, s, p), conv_out(W, k, s, p)",
@@ -17794,13 +17532,11 @@
                   "    transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),",
                   "])",
                   "",
-                  "",
                   "def block(cin, cout, stride=1):",
                   "    return nn.Sequential(",
                   "        nn.Conv2d(cin, cout, 3, stride, padding=1, bias=False),   # bias=False: BN has one",
                   "        nn.BatchNorm2d(cout), nn.ReLU(inplace=True),",
                   "    )",
-                  "",
                   "",
                   "class SmallCNN(nn.Module):",
                   "    def __init__(self, n_classes=10):",
@@ -17816,7 +17552,6 @@
                   "    def forward(self, x):",
                   "        x = self.pool(self.features(x)).flatten(1)",
                   "        return self.fc(x)",
-                  "",
                   "",
                   "# Transfer learning; downloads pretrained weights if they are not cached.",
                   "from torchvision.models import resnet18, ResNet18_Weights",
@@ -17836,67 +17571,6 @@
             },
             {
               "p": "Start evaluation with `pretrained_eval_tf`, the preprocessing associated with the selected weights. If you change it, measure the effect rather than assuming normalization choices are interchangeable."
-            },
-            {
-              "image": {
-                "alt": "One kernel, slid everywhere, finds the same feature anywhere",
-                "src": "assets/module-media/cv1-convolution.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "img = np.zeros((9, 9))",
-                        "img[2:7, 4] = 1.0          # a vertical bar",
-                        "kernel = np.array([[1, 0, -1], [2, 0, -2], [1, 0, -1]], dtype=float)  # Sobel-x",
-                        "",
-                        "out = np.zeros((7, 7))",
-                        "for i in range(7):",
-                        "    for j in range(7):",
-                        "        out[i, j] = np.sum(img[i:i + 3, j:j + 3] * kernel)",
-                        "",
-                        "f, axes = plt.subplots(1, 3, figsize=(7.8, 2.9))",
-                        "for ax, data, title, cmap in [",
-                        "    (axes[0], img, \"input\", \"Greys\"),",
-                        "    (axes[1], kernel, \"vertical-edge kernel\", \"RdBu\"),",
-                        "    (axes[2], out, \"feature map\", \"RdBu\"),",
-                        "]:",
-                        "    m = np.abs(data).max()",
-                        "    ax.imshow(data, cmap=cmap, vmin=-m, vmax=m)",
-                        "    ax.set_title(title, fontsize=11)",
-                        "    ax.set_xticks([]), ax.set_yticks([])",
-                        "f.suptitle(\"One kernel, slid everywhere, finds the same feature anywhere\",",
-                        "           fontsize=13, fontweight=\"bold\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
             }
           ]
         },

@@ -3323,7 +3323,7 @@ FIGURES = [
     ("1.18-DL1-neural-networks-perceptrons-mlps-activations.md", ("## The forward pass", 4),
      "dl1-activations", "Each activation and the gradient it passes back",
      activation_functions),
-    ("1.18-DL1-neural-networks-perceptrons-mlps-activations.md", ("## Intuition", 2),
+    ("1.18-DL1-neural-networks-perceptrons-mlps-activations.md", ("## Why nonlinearity is required", 2),
      "dl1-xor", "A hidden layer bends the space until XOR becomes separable",
      xor_needs_a_hidden_layer),
 
@@ -3342,7 +3342,7 @@ FIGURES = [
      "dl4-optimizers", "In a narrow valley, plain SGD zig-zags where momentum and Adam do not",
      optimizer_trajectories),
 
-    ("1.22-CV1-convolutional-neural-networks.md", ("## The convolution operation", 4),
+    ("1.22-CV1-convolutional-neural-networks.md", ("## Count where the filter fits", 3),
      "cv1-convolution", "One kernel, slid everywhere, finds the same feature anywhere",
      convolution_operation),
 
@@ -3522,7 +3522,7 @@ FIGURES = [
     ("1.20-DL3-model-training.md", ("## Regularization", "wall"),
      "dl3-weight-decay", "The penalty pulls the weights in, and test error has a minimum",
      weight_decay_shrinks_weights),
-    ("1.22-CV1-convolutional-neural-networks.md", ("## Intuition", "wall"),
+    ("1.22-CV1-convolutional-neural-networks.md", ("## Pooling, channel mixing, and the classifier", 2),
      "cv1-receptive-field", "Downsampling is what buys a global receptive field cheaply",
      receptive_field_growth),
     ("2.4-ML7-dimensionality-reduction.md", ("## Kernel PCA", "wall"),
