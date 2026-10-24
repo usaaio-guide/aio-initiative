@@ -33,6 +33,86 @@
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
       },
       {
+            "id": "py5-sklearn-tour",
+            "moduleId": "scikit-learn-api-ml-pipelines",
+            "title": "Scikit-Learn Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=py5-sklearn-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "Every idea in the module fitted on a small dataset: what each transformer stores, why a pipeline's scaler sees only the training rows, stratified folds against plain ones, and a leakage demonstration on 400 columns of pure noise.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "ma3-calculus-tour",
+            "moduleId": "calculus-gradients",
+            "title": "Calculus and Gradients Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=ma3-calculus-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "Every derivative in the module checked against finite differences: the activation derivatives, the vector-Jacobian product a backward pass computes, the steepest direction, and a Hessian classified as bowl, saddle or dome.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "ps1-probability-tour",
+            "moduleId": "probability-foundations",
+            "title": "Probability and Bayes Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=ps1-probability-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "The overview's screening example counted out, then simulated on two million people, plus independence, the variance of a sum, and every named distribution checked against its formula.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "ml4-knn-tour",
+            "moduleId": "k-nearest-neighbours",
+            "title": "k-Nearest Neighbours Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=ml4-knn-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "The algorithm in eight lines, k swept from 1 to n, the effect of rescaling one column, and the distance ratio that makes 'nearest' meaningless in high dimensions.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "dl5-optimization-tour",
+            "moduleId": "optimization-adam-sgd",
+            "title": "Optimization Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=dl5-optimization-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "Every update rule in the module driven over the narrow valley from the overview, with the stability limit, bias correction, and why weight decay in the loss behaves wrongly under Adam.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
             "id": "py1-function-tour",
             "moduleId": "programming-essentials",
             "title": "NumPy Function Tour",
