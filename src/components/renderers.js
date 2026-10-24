@@ -624,6 +624,42 @@
     `;
   }
 
+  /**
+   * The example problem for a module, rendered as a banner in the reader body
+   * rather than as a card in the problem grid: an orange rule, the title with
+   * an open icon, source and difficulty beneath, and one italic line saying
+   * what it is. Modules without an Example-difficulty problem render nothing.
+   */
+  function renderExampleProblem(moduleId, problems, root) {
+    const problem = problems.find(
+      (entry) => entry.moduleId === moduleId && entry.difficulty === "Example",
+    );
+    if (!problem) return "";
+    const isInternalLink = Boolean(problem.url) && problem.url.startsWith("/");
+    const href = isInternalLink ? `${root || ""}${problem.url.slice(1)}` : problem.url || "#";
+    const external = Boolean(problem.url) && !isInternalLink;
+    return `
+      <a class="reader-example-card" href="${escapeHtml(href)}"${
+        external ? ' target="_blank" rel="noopener"' : ""
+      }>
+        <span class="reader-example-head">
+          <strong>
+            ${escapeHtml(problem.title)}
+            <svg class="reader-example-open" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M14 4h6v6" />
+              <path d="M20 4 11 13" />
+              <path d="M18 14v5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 19V8a1.5 1.5 0 0 1 1.5-1.5H10" />
+            </svg>
+          </strong>
+          <small>${escapeHtml(problem.source)} - ${escapeHtml(problem.difficulty)}</small>
+        </span>
+        <span class="reader-example-foot">
+          Example Problem - every function in this module, in order, with its output.
+        </span>
+      </a>
+    `;
+  }
+
   function renderSectionLinks(links, root) {
     if (!Array.isArray(links) || !links.length) return "";
     const items = links
@@ -641,7 +677,7 @@
 
   // Mirrors DIFFICULTY_ORDER in app.js. Anything unrecognised sorts last rather
   // than jumping to the front on an index of -1.
-  const DIFFICULTY_ORDER = ["Easy", "Medium", "Hard", "Very Hard", "Mixed"];
+  const DIFFICULTY_ORDER = ["Example", "Easy", "Medium", "Hard", "Very Hard", "Mixed"];
   function difficultyRank(difficulty) {
     const index = DIFFICULTY_ORDER.indexOf(difficulty);
     return index === -1 ? DIFFICULTY_ORDER.length : index;
@@ -678,7 +714,8 @@
   // status control -- tracking lives on the dashboard, not here.
   function renderModuleProblems(moduleId, problems, root) {
     const mine = problems
-      .filter((problem) => problem.moduleId === moduleId)
+      // The Example problem has its own banner higher up the page.
+      .filter((problem) => problem.moduleId === moduleId && problem.difficulty !== "Example")
       .sort((a, b) => {
         const setA = a.tags.includes("Problem Set") ? 0 : 1;
         const setB = b.tags.includes("Problem Set") ? 0 : 1;
@@ -756,8 +793,13 @@
     // under the title, so the reader sees what it needs before the prose
     // starts rather than as body section two.
     const bodySections = lesson.sections.filter((entry) => entry.id !== "prerequisites");
+    // The example banner sits straight after the lead-in, so a reader meets the
+    // worked run-through before the reference sections rather than at the foot
+    // of the page.
+    const exampleCard = renderExampleProblem(module.id, context.problems, context.root);
     const sections = `${bodySections
-      .map((section) => renderLessonSection(section, problemLookup, context.root))
+      .map((section, index) =>
+        renderLessonSection(section, problemLookup, context.root) + (index === 0 ? exampleCard : ""))
       .join("")}
       <section class="reader-section reader-notebook-cell reader-problems-section" id="lesson-problems">
         <h2>Problems<a class="reader-anchor" href="#lesson-problems" aria-label="Link to Problems">#</a></h2>

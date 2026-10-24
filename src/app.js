@@ -464,7 +464,7 @@
     });
   }
 
-  const DIFFICULTY_ORDER = ["Easy", "Medium", "Hard", "Very Hard", "Mixed"];
+  const DIFFICULTY_ORDER = ["Example", "Easy", "Medium", "Hard", "Very Hard", "Mixed"];
 
   function filteredProblems() {
     const query = state.problemSearch.trim().toLowerCase();
