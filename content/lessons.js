@@ -5503,9 +5503,24 @@
       "anchors": [
         "prerequisites",
         "intro",
-        "calculus-for-learning",
-        "matrix-calculus",
-        "intuition"
+        "the-derivatives-worth-memorising",
+        "gradients-and-jacobians",
+        "the-chain-rule",
+        "why-gradient-descent-goes-downhill",
+        "curvature-and-the-hessian",
+        "the-matrix-calculus-identities",
+        "least-squares-derived-twice",
+        "the-logistic-regression-gradient",
+        "softmax-and-cross-entropy",
+        "backpropagation-derived",
+        "checking-a-gradient-numerically",
+        "derivatives-at-a-glance",
+        "intuition",
+        "from-scratch",
+        "using-the-library",
+        "worked-example-a-gradient-by-hand",
+        "worked-example-backpropagation",
+        "practice"
       ],
       "sections": [
         {
@@ -5539,12 +5554,11 @@
           ]
         },
         {
-          "id": "calculus-for-learning",
-          "title": "Calculus for Learning",
+          "id": "the-derivatives-worth-memorising",
+          "title": "The Derivatives Worth Memorising",
           "blocks": [
             {
-              "heading": "Derivatives to remember",
-              "level": 3
+              "p": "Three rules cover almost every derivative in this guide, and the activation functions are all built from them."
             },
             {
               "tex": "\\frac{d}{dx}e^x = e^x, \\qquad \\frac{d}{dx}\\ln x = \\frac1x, \\qquad \\frac{d}{dx}x^n = nx^{n-1}."
@@ -5569,6 +5583,78 @@
             },
             {
               "p": "**ReLU.** $\\operatorname{ReLU}(x) = \\max(0,x)$ has $\\operatorname{ReLU}'(x) = \\mathbb{1}[x>0]$ for $x \\neq 0$ and is not differentiable at 0. It is convex, so it has a *subdifferential* there, $\\partial\\operatorname{ReLU}(0) = [0,1]$; frameworks pick 0. The value never matters in floating point, but the fact that the derivative is exactly 1 on the positive side does — it is why ReLU does not attenuate gradients the way sigmoid does."
+            }
+          ]
+        },
+        {
+          "id": "gradients-and-jacobians",
+          "title": "Gradients and Jacobians",
+          "blocks": [
+            {
+              "p": "With one input the derivative is a number. With many inputs it becomes a vector, and with many outputs as well, a matrix — but it is the same idea each time: collect every partial derivative into one object."
+            },
+            {
+              "p": "For $f : \\mathbb{R}^n \\to \\mathbb{R}$, the **gradient** collects the partials:"
+            },
+            {
+              "tex": "\\nabla f(x) = \\left(\\frac{\\partial f}{\\partial x_1}, \\dots, \\frac{\\partial f}{\\partial x_n}\\right)^\\top \\in \\mathbb{R}^n ."
+            },
+            {
+              "p": "For $F : \\mathbb{R}^n \\to \\mathbb{R}^m$, the **Jacobian** is the $m \\times n$ matrix of all partials:"
+            },
+            {
+              "tex": "J_{ij} = \\frac{\\partial F_i}{\\partial x_j}, \\qquad J \\in \\mathbb{R}^{m\\times n}."
+            },
+            {
+              "p": "The gradient is the transpose of the Jacobian when $m = 1$. Getting this shape convention right is most of matrix calculus; we use the **denominator layout**, in which $\\nabla_\\theta \\mathcal{L}$ has the same shape as $\\theta$. That is the convention every framework uses, because it lets you write $\\theta \\leftarrow \\theta - \\eta\\nabla_\\theta\\mathcal{L}$ without reshaping."
+            },
+            {
+              "p": "The **first-order Taylor expansion** is the definition that actually matters:"
+            },
+            {
+              "tex": "f(x + \\delta) = f(x) + \\nabla f(x)^\\top \\delta + o(\\lVert\\delta\\rVert)."
+            }
+          ]
+        },
+        {
+          "id": "the-chain-rule",
+          "title": "The Chain Rule",
+          "blocks": [
+            {
+              "p": "Scalar: $\\dfrac{d}{dx}g(f(x)) = g'(f(x))\\,f'(x)$ — note that $g'$ is evaluated at $f(x)$, which is why a backward pass needs the cached forward values."
+            },
+            {
+              "p": "Multivariable, for $\\mathbb{R}^n \\xrightarrow{f} \\mathbb{R}^k \\xrightarrow{g} \\mathbb{R}$:"
+            },
+            {
+              "tex": "\\frac{\\partial (g\\circ f)}{\\partial x_j} = \\sum_{\\ell=1}^{k} \\frac{\\partial g}{\\partial u_\\ell}\\frac{\\partial f_\\ell}{\\partial x_j}\n\\qquad\\Longleftrightarrow\\qquad\n\\boxed{\\;\\nabla_x (g\\circ f) = J_f^\\top\\, \\nabla_u g\\;}"
+            },
+            {
+              "p": "Check the shapes: $J_f$ is $k\\times n$, so $J_f^\\top$ is $n\\times k$, and $J_f^\\top \\nabla_u g$ is $n\\times1$ — the same shape as $x$, as a gradient must be. **That transpose is backpropagation.** Reverse-mode autodiff never builds $J_f$; it implements the map $v \\mapsto J_f^\\top v$ directly, which is why a backward pass costs about the same as a forward pass no matter how large $n$ is."
+            }
+          ]
+        },
+        {
+          "id": "why-gradient-descent-goes-downhill",
+          "title": "Why Gradient Descent Goes Downhill",
+          "blocks": [
+            {
+              "p": "The derivative of $f$ at $x$ along a unit vector $u$ is"
+            },
+            {
+              "tex": "D_u f(x) = \\lim_{h\\to0}\\frac{f(x+hu) - f(x)}{h} = \\nabla f(x)^\\top u ."
+            },
+            {
+              "p": "**Theorem.** Among all unit $u$, $D_u f$ is minimized by $u = -\\nabla f/\\lVert\\nabla f\\rVert$."
+            },
+            {
+              "p": "*Proof.* By Cauchy–Schwarz, $|\\nabla f^\\top u| \\le \\lVert\\nabla f\\rVert\\lVert u\\rVert = \\lVert \\nabla f\\rVert$, so"
+            },
+            {
+              "tex": "-\\lVert\\nabla f\\rVert \\;\\le\\; \\nabla f^\\top u \\;\\le\\; \\lVert\\nabla f\\rVert ."
+            },
+            {
+              "p": "The lower bound is attained exactly when $u$ is antiparallel to $\\nabla f$. $\\blacksquare$"
             },
             {
               "image": {
@@ -5634,69 +5720,6 @@
               }
             },
             {
-              "heading": "Partial derivatives, gradient, Jacobian",
-              "level": 3
-            },
-            {
-              "p": "For $f : \\mathbb{R}^n \\to \\mathbb{R}$, the **gradient** collects the partials:"
-            },
-            {
-              "tex": "\\nabla f(x) = \\left(\\frac{\\partial f}{\\partial x_1}, \\dots, \\frac{\\partial f}{\\partial x_n}\\right)^\\top \\in \\mathbb{R}^n ."
-            },
-            {
-              "p": "For $F : \\mathbb{R}^n \\to \\mathbb{R}^m$, the **Jacobian** is the $m \\times n$ matrix of all partials:"
-            },
-            {
-              "tex": "J_{ij} = \\frac{\\partial F_i}{\\partial x_j}, \\qquad J \\in \\mathbb{R}^{m\\times n}."
-            },
-            {
-              "p": "The gradient is the transpose of the Jacobian when $m = 1$. Getting this shape convention right is most of matrix calculus; we use the **denominator layout**, in which $\\nabla_\\theta \\mathcal{L}$ has the same shape as $\\theta$. That is the convention every framework uses, because it lets you write $\\theta \\leftarrow \\theta - \\eta\\nabla_\\theta\\mathcal{L}$ without reshaping."
-            },
-            {
-              "p": "The **first-order Taylor expansion** is the definition that actually matters:"
-            },
-            {
-              "tex": "f(x + \\delta) = f(x) + \\nabla f(x)^\\top \\delta + o(\\lVert\\delta\\rVert)."
-            },
-            {
-              "heading": "The chain rule",
-              "level": 3
-            },
-            {
-              "p": "Scalar: $\\dfrac{d}{dx}g(f(x)) = g'(f(x))\\,f'(x)$ — note that $g'$ is evaluated at $f(x)$, which is why a backward pass needs the cached forward values."
-            },
-            {
-              "p": "Multivariable, for $\\mathbb{R}^n \\xrightarrow{f} \\mathbb{R}^k \\xrightarrow{g} \\mathbb{R}$:"
-            },
-            {
-              "tex": "\\frac{\\partial (g\\circ f)}{\\partial x_j} = \\sum_{\\ell=1}^{k} \\frac{\\partial g}{\\partial u_\\ell}\\frac{\\partial f_\\ell}{\\partial x_j}\n\\qquad\\Longleftrightarrow\\qquad\n\\boxed{\\;\\nabla_x (g\\circ f) = J_f^\\top\\, \\nabla_u g\\;}"
-            },
-            {
-              "p": "Check the shapes: $J_f$ is $k\\times n$, so $J_f^\\top$ is $n\\times k$, and $J_f^\\top \\nabla_u g$ is $n\\times1$ — the same shape as $x$, as a gradient must be. **That transpose is backpropagation.** Reverse-mode autodiff never builds $J_f$; it implements the map $v \\mapsto J_f^\\top v$ directly, which is why a backward pass costs about the same as a forward pass no matter how large $n$ is."
-            },
-            {
-              "heading": "Directional derivatives and steepest descent",
-              "level": 3
-            },
-            {
-              "p": "The derivative of $f$ at $x$ along a unit vector $u$ is"
-            },
-            {
-              "tex": "D_u f(x) = \\lim_{h\\to0}\\frac{f(x+hu) - f(x)}{h} = \\nabla f(x)^\\top u ."
-            },
-            {
-              "p": "**Theorem.** Among all unit $u$, $D_u f$ is minimized by $u = -\\nabla f/\\lVert\\nabla f\\rVert$."
-            },
-            {
-              "p": "*Proof.* By Cauchy–Schwarz, $|\\nabla f^\\top u| \\le \\lVert\\nabla f\\rVert\\lVert u\\rVert = \\lVert \\nabla f\\rVert$, so"
-            },
-            {
-              "tex": "-\\lVert\\nabla f\\rVert \\;\\le\\; \\nabla f^\\top u \\;\\le\\; \\lVert\\nabla f\\rVert ."
-            },
-            {
-              "p": "The lower bound is attained exactly when $u$ is antiparallel to $\\nabla f$. $\\blacksquare$"
-            },
-            {
               "p": "So the negative gradient is not a heuristic; it is *optimal* among local directions. Combined with the Taylor expansion, a step $x' = x - \\eta\\nabla f$ gives"
             },
             {
@@ -5704,11 +5727,13 @@
             },
             {
               "p": "for small enough $\\eta$ — a guaranteed decrease whenever $\\nabla f \\neq 0$. \"Small enough\" is made precise in [Advanced Optimization](/module/?id=advanced-optimization)."
-            },
-            {
-              "heading": "Second order: the Hessian",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "curvature-and-the-hessian",
+          "title": "Curvature and the Hessian",
+          "blocks": [
             {
               "tex": "H_{ij} = \\frac{\\partial^2 f}{\\partial x_i \\partial x_j}, \\qquad H \\in \\mathbb{R}^{n\\times n},"
             },
@@ -5720,152 +5745,13 @@
             },
             {
               "p": "At a critical point ($\\nabla f = 0$), the Hessian classifies it: $H \\succ 0$ gives a local minimum, $H \\prec 0$ a maximum, and indefinite $H$ a saddle. Since $H$ is symmetric, the spectral theorem applies: $\\delta^\\top H\\delta = \\sum_i \\lambda_i z_i^2$ in the eigenbasis, so the signs of the eigenvalues are the whole story."
-            },
-            {
-              "heading": "From Scratch",
-              "level": 3
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "",
-                  "def numerical_gradient(f, theta, eps=1e-5):",
-                  "    \"\"\"Central-difference gradient of a scalar function. O(eps^2) accurate.\"\"\"",
-                  "    g = np.zeros_like(theta, dtype=float)",
-                  "    it = np.nditer(theta, flags=[\"multi_index\"])",
-                  "    while not it.finished:",
-                  "        i = it.multi_index",
-                  "        old = theta[i]",
-                  "        theta[i] = old + eps; fp = f(theta)",
-                  "        theta[i] = old - eps; fm = f(theta)",
-                  "        theta[i] = old",
-                  "        g[i] = (fp - fm) / (2 * eps)",
-                  "        it.iternext()",
-                  "    return g",
-                  "",
-                  "",
-                  "def grad_check(analytic, f, theta, tol=1e-7):",
-                  "    num = numerical_gradient(f, theta.copy())",
-                  "    rel = np.linalg.norm(analytic - num) / (np.linalg.norm(analytic) + np.linalg.norm(num) + 1e-30)",
-                  "    return rel, rel < tol"
-                ]
-              }
-            },
-            {
-              "p": "The numerical gradient above is the tool that makes every later derivation checkable: derive a gradient by hand, then confirm it against central differences before trusting it in a training loop. It is $O(P)$ function evaluations for $P$ parameters, so it is a debugging instrument rather than a training method — which is precisely the asymmetry that makes reverse-mode differentiation worth building."
-            },
-            {
-              "heading": "Using the Library",
-              "level": 3
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "import sympy as sp",
-                  "",
-                  "# symbolic differentiation is useful for checking a derivation by hand",
-                  "x, y = sp.symbols(\"x y\")",
-                  "f = sp.exp(-x ** 2) * sp.log(1 + y ** 2)",
-                  "sp.simplify(sp.diff(f, x))          # partial derivative wrt x",
-                  "sp.hessian(f, (x, y))               # the full 2x2 Hessian, symbolically",
-                  "",
-                  "# numerical gradients and Hessians when a closed form is not available",
-                  "from scipy.optimize import approx_fprime, minimize",
-                  "approx_fprime(theta, loss, 1e-8)",
-                  "",
-                  "# scipy's optimizers take the analytic gradient when you have one",
-                  "minimize(loss, theta0, jac=grad, method=\"L-BFGS-B\")"
-                ]
-              }
-            },
-            {
-              "p": "Before using a hand-derived gradient in training, compare it with finite differences at a few small inputs. `scipy.optimize.check_grad` or the central-difference routine above can help identify sign errors and missing factors. Choose points where the function is differentiable; a mismatch at a kink, such as ReLU at zero, does not by itself mean the implementation is wrong."
-            },
-            {
-              "heading": "Worked Example",
-              "level": 3
-            },
-            {
-              "p": "Take $f(x, y) = x^2 y + e^{xy}$ and evaluate everything at the point $(x, y) = (1, 0)$, where the exponential is well behaved enough to do by hand."
-            },
-            {
-              "p": "**Step 1 — the partial derivatives.** Differentiating one variable at a time, holding the other fixed:"
-            },
-            {
-              "tex": "\\frac{\\partial f}{\\partial x} = 2xy + y\\,e^{xy}, \\qquad\n\\frac{\\partial f}{\\partial y} = x^2 + x\\,e^{xy}."
-            },
-            {
-              "p": "**Step 2 — the gradient at the point.** At $(1,0)$ we have $e^{xy} = e^0 = 1$, so"
-            },
-            {
-              "tex": "\\nabla f(1,0) = \\big(2(1)(0) + 0\\cdot 1,\\; 1 + 1\\cdot 1\\big) = (0, 2)^\\top ."
-            },
-            {
-              "p": "The $x$-component is zero: moving in $x$ from this point does not change $f$ to first order. All the steepness is in $y$."
-            },
-            {
-              "p": "**Step 3 — the steepest direction, and a check.** The unit vector of fastest increase is $\\nabla f/\\lVert\\nabla f\\rVert = (0,1)^\\top$, with rate $\\lVert\\nabla f\\rVert = 2$. Compare the diagonal direction $u = \\tfrac{1}{\\sqrt2}(1,1)^\\top$: its directional derivative is $\\nabla f^\\top u = \\tfrac{2}{\\sqrt2} = \\sqrt2 \\approx 1.414$, which is smaller than 2 ✓ — exactly as Cauchy–Schwarz requires."
-            },
-            {
-              "p": "**Step 4 — the Hessian.** Differentiate each partial again:"
-            },
-            {
-              "tex": "H = \\begin{bmatrix}\n2y + y^2 e^{xy} & 2x + e^{xy} + xy\\,e^{xy} \\\\\n2x + e^{xy} + xy\\,e^{xy} & x^2 e^{xy}\n\\end{bmatrix}\n\\;\\xrightarrow{\\;(1,0)\\;}\\;\n\\begin{bmatrix} 0 & 3 \\\\ 3 & 1 \\end{bmatrix}."
-            },
-            {
-              "p": "The two off-diagonal entries describe mixed derivatives: how the slope in $x$ changes when we move in $y$, and how the slope in $y$ changes when we move in $x$. For this twice-continuously-differentiable function, those derivatives must agree. Both evaluate to 3, as expected. Unequal results here would mean that one of the differentiations needs checking."
-            },
-            {
-              "p": "**Step 5 — curvature from the eigenvalues.** $\\operatorname{tr}H = 1$ and $\\det H = 0 - 9 = -9$, so the eigenvalues satisfy $\\lambda_1 + \\lambda_2 = 1$ and $\\lambda_1\\lambda_2 = -9$. Solving $\\lambda^2 - \\lambda - 9 = 0$ gives"
-            },
-            {
-              "tex": "\\lambda = \\frac{1 \\pm \\sqrt{1 + 36}}{2} = \\frac{1 \\pm \\sqrt{37}}{2} \\approx 3.541 \\text{ and } -2.541 ."
-            },
-            {
-              "p": "The eigenvectors give two perpendicular directions through $(1,0)$. To see how their eigenvalues describe bending, let $u$ be a unit eigenvector and move a small distance $t$ along it. The local approximation is"
-            },
-            {
-              "tex": "f((1,0)+tu) \\approx f(1,0)+t\\nabla f(1,0)^\\top u+\\tfrac12\\lambda t^2."
-            },
-            {
-              "p": "Along the eigenvector with $\\lambda\\approx3.541$, the quadratic term bends the graph upward relative to its tangent line. Along the other eigenvector, $\\lambda\\approx-2.541$ bends it downward. These directions need not be the coordinate axes. The point is not a stationary point because its gradient is $(0,2)^\\top$; opposite curvature signs would classify a stationary point as a saddle."
-            },
-            {
-              "p": "**Step 6 — a first-order prediction, and its error.** Step from $(1,0)$ by $\\Delta = (0.1, 0.1)$. The linear model predicts $f + \\nabla f^\\top\\Delta = 1 + 0.2 = 1.2$, since $f(1,0) = 0 + 1 = 1$."
-            },
-            {
-              "p": "The true value is $f(1.1, 0.1) = (1.21)(0.1) + e^{0.11} = 0.121 + 1.116278 = 1.237278$."
-            },
-            {
-              "p": "The error is about $0.0373$. The quadratic term predicts an additional $\\tfrac12\\Delta^\\top H\\Delta = \\tfrac12(0.01)(0+3+3+1)=0.035$, bringing the estimate to $1.235$. That is much closer to the actual value $1.237278$. The gradient alone describes the tangent plane; the Hessian accounts for how the surface bends away from it. A larger optimization step can make this bending too large to ignore."
-            },
-            {
-              "heading": "Practice",
-              "level": 3
-            },
-            {
-              "olist": [
-                "Show that for $f(x) = \\tfrac12 x^\\top A x - b^\\top x$ with $A \\succ 0$, Newton's step $x - H^{-1}\\nabla f$ reaches the exact minimizer in one iteration.",
-                "Implement forward-mode autodiff with dual numbers ($a + b\\epsilon$, $\\epsilon^2 = 0$) and explain why it costs $O(n)$ passes for $n$ inputs while reverse mode costs one.",
-                "Prove the equality of mixed partials fails for $f(x,y) = xy(x^2-y^2)/(x^2+y^2)$ at the origin, and say which hypothesis of Clairaut's theorem breaks.",
-                "Plot the level sets of $f(x,y) = x^2 + 10y^2$ with the gradient at several points, and confirm the gradient is perpendicular to the level set through each.",
-                "For $f(x) = \\tfrac12 x^\\top A x$ with $A$ symmetric, show the directional derivative along an eigenvector of $A$ is $\\lambda$ times the coordinate along it."
-              ]
             }
           ]
         },
         {
-          "id": "matrix-calculus",
-          "title": "Matrix Calculus",
+          "id": "the-matrix-calculus-identities",
+          "title": "The Matrix Calculus Identities",
           "blocks": [
-            {
-              "heading": "The core identities",
-              "level": 3
-            },
             {
               "p": "Let $a, x \\in \\mathbb{R}^n$ and $A \\in \\mathbb{R}^{n\\times n}$."
             },
@@ -5892,6 +5778,135 @@
             },
             {
               "p": "The second follows from the first with $B = A$, since $\\lVert A\\rVert_F^2 = \\operatorname{tr}(A^\\top A)$."
+            }
+          ]
+        },
+        {
+          "id": "least-squares-derived-twice",
+          "title": "Least Squares, Derived Twice",
+          "blocks": [
+            {
+              "p": "Minimize $\\mathcal{L}(w) = \\lVert y - Xw\\rVert^2$ with $X \\in \\mathbb{R}^{n\\times d}$."
+            },
+            {
+              "p": "**Route 1 — expand and use §6.**"
+            },
+            {
+              "tex": "\\mathcal{L}(w) = (y-Xw)^\\top(y-Xw) = y^\\top y - 2y^\\top X w + w^\\top (X^\\top X) w"
+            },
+            {
+              "p": "using $y^\\top Xw = w^\\top X^\\top y$ (both scalars). Now $\\nabla_w(-2y^\\top Xw) = -2X^\\top y$ and, since $X^\\top X$ is symmetric, $\\nabla_w\\big(w^\\top X^\\top X w\\big) = 2X^\\top X w$. Hence"
+            },
+            {
+              "tex": "\\boxed{\\;\\nabla_w\\mathcal{L} = -2X^\\top y + 2X^\\top X w = -2X^\\top(y - Xw)\\;}"
+            },
+            {
+              "p": "Setting this to zero gives the **normal equations** $X^\\top X w = X^\\top y$."
+            },
+            {
+              "p": "**Route 2 — chain rule.** Let $r = y - Xw$ so $\\mathcal{L} = r^\\top r$. Then $\\nabla_r \\mathcal{L} = 2r$ and $J_{r\\to w} = -X$, so $\\nabla_w\\mathcal{L} = J^\\top \\nabla_r\\mathcal{L} = -X^\\top(2r) = -2X^\\top(y-Xw)$ ✓."
+            },
+            {
+              "p": "**Hessian.** $\\nabla^2_w \\mathcal{L} = 2X^\\top X$, which is positive semidefinite because $z^\\top X^\\top X z = \\lVert Xz\\rVert^2 \\ge 0$. So the loss is convex and any stationary point is a global minimum."
+            },
+            {
+              "p": "**Reading the gradient.** In $X^\\top r$, component $j$ is $\\sum_i x_{ij}r_i$: multiply each example's residual by its value of feature $j$, then add. This measures how changing coefficient $j$ would affect the loss. At a least-squares optimum, all these sums are zero. No small change to a single coefficient can further reduce the loss."
+            }
+          ]
+        },
+        {
+          "id": "the-logistic-regression-gradient",
+          "title": "The Logistic Regression Gradient",
+          "blocks": [
+            {
+              "p": "Let $p_i = \\sigma(w^\\top x_i)$ and"
+            },
+            {
+              "tex": "\\mathcal{L}(w) = -\\sum_{i} \\big[y_i\\log p_i + (1-y_i)\\log(1-p_i)\\big]."
+            },
+            {
+              "p": "Work through one example. Write $z = w^\\top x$, $p = \\sigma(z)$. Then"
+            },
+            {
+              "tex": "\\frac{\\partial \\mathcal{L}_i}{\\partial p} = -\\frac{y}{p} + \\frac{1-y}{1-p}, \\qquad \\frac{\\partial p}{\\partial z} = p(1-p)."
+            },
+            {
+              "p": "The chain rule multiplies these derivatives. Distributing $p(1-p)$ removes each denominator:"
+            },
+            {
+              "tex": "\\frac{\\partial\\mathcal{L}_i}{\\partial z} = \\left(-\\frac{y}{p} + \\frac{1-y}{1-p}\\right)p(1-p) = -y(1-p) + (1-y)p = p - y ."
+            },
+            {
+              "p": "Then $\\partial z/\\partial w = x$, giving"
+            },
+            {
+              "tex": "\\boxed{\\;\\nabla_w \\mathcal{L} = \\sum_i (p_i - y_i)\\,x_i = X^\\top(\\sigma(Xw) - y)\\;}"
+            },
+            {
+              "p": "For one example, $(p-y)x$ tells us how each weight should change. Suppose $y=1$ but the model predicts $p=0.2$. Then $p-y=-0.8$. Gradient descent subtracts this negative multiple of $x$, increasing the logit $w^\\top x$ and hence the predicted probability. If $y=0$ and $p=0.8$, the sign reverses and the update lowers the logit."
+            },
+            {
+              "p": "Least squares also gives a prediction error multiplied by the input. Here, the sigmoid derivative $p(1-p)$ cancels with the denominators from binary cross-entropy, leaving $p-y$. In least squares the prediction is linear in the logit, so its derivative is already 1. The resulting gradients have a similar form, but their predictions and losses differ."
+            },
+            {
+              "p": "**Hessian.** $\\nabla^2_w\\mathcal{L} = X^\\top D X$ with $D = \\operatorname{diag}(p_i(1-p_i)) \\succeq 0$, so the loss is convex here too."
+            }
+          ]
+        },
+        {
+          "id": "softmax-and-cross-entropy",
+          "title": "Softmax and Cross-Entropy",
+          "blocks": [
+            {
+              "p": "With logits $z\\in\\mathbb{R}^C$ and $p_i = e^{z_i}/\\sum_k e^{z_k}$:"
+            },
+            {
+              "tex": "\\frac{\\partial p_i}{\\partial z_j} = p_i(\\delta_{ij} - p_j) \\qquad\\Longleftrightarrow\\qquad J = \\operatorname{diag}(p) - pp^\\top ."
+            },
+            {
+              "p": "*Proof.* Let $Z = \\sum_k e^{z_k}$. For $i=j$: $\\partial p_i/\\partial z_i = (e^{z_i}Z - e^{z_i}e^{z_i})/Z^2 = p_i - p_i^2$. For $i\\neq j$: $\\partial p_i/\\partial z_j = -e^{z_i}e^{z_j}/Z^2 = -p_ip_j$. $\\blacksquare$"
+            },
+            {
+              "p": "Now compose with cross-entropy $\\mathcal{L} = -\\sum_i y_i\\log p_i$ for one-hot $y$:"
+            },
+            {
+              "tex": "\\frac{\\partial\\mathcal{L}}{\\partial z_j} = -\\sum_i \\frac{y_i}{p_i}\\,p_i(\\delta_{ij}-p_j) = -\\sum_i y_i(\\delta_{ij}-p_j) = -y_j + p_j\\underbrace{\\textstyle\\sum_i y_i}_{=1}"
+            },
+            {
+              "tex": "\\boxed{\\;\\nabla_z\\mathcal{L} = p - y\\;}"
+            },
+            {
+              "p": "Read $p-y$ one coordinate at a time. Say the photo is a cat but the model assigns “cat” probability $0.2$. That coordinate is $0.2-1=-0.8$, so gradient descent raises the cat logit. A wrong class has target zero; the more probability it stole, the harder its logit is pushed down. The components add to zero, as they must: shifting every logit by the same amount leaves the softmax unchanged."
+            },
+            {
+              "p": "In code, pass logits directly to the cross-entropy operation. Computing softmax and then taking its logarithm can fail when a tiny probability rounds to zero; the combined operation uses log-sum-exp and never creates that fragile intermediate value."
+            }
+          ]
+        },
+        {
+          "id": "backpropagation-derived",
+          "title": "Backpropagation, Derived",
+          "blocks": [
+            {
+              "p": "Take an $L$-layer network,"
+            },
+            {
+              "tex": "z^{(\\ell)} = W^{(\\ell)}a^{(\\ell-1)} + b^{(\\ell)}, \\qquad a^{(\\ell)} = \\phi\\big(z^{(\\ell)}\\big), \\qquad a^{(0)} = x,"
+            },
+            {
+              "p": "with $W^{(\\ell)} \\in \\mathbb{R}^{n_\\ell \\times n_{\\ell-1}}$. Define the **error signal**"
+            },
+            {
+              "tex": "\\delta^{(\\ell)} = \\frac{\\partial\\mathcal{L}}{\\partial z^{(\\ell)}} \\in \\mathbb{R}^{n_\\ell}."
+            },
+            {
+              "p": "**(BP1) Output layer.** For softmax + cross-entropy, §9 gives directly"
+            },
+            {
+              "tex": "\\delta^{(L)} = p - y ."
+            },
+            {
+              "p": "**(BP2) Recursion.** $\\mathcal{L}$ depends on $z^{(\\ell)}$ only through $a^{(\\ell)} = \\phi(z^{(\\ell)})$, and then through $z^{(\\ell+1)} = W^{(\\ell+1)}a^{(\\ell)} + b^{(\\ell+1)}$. Applying the chain rule in two stages:"
             },
             {
               "image": {
@@ -5950,127 +5965,6 @@
               }
             },
             {
-              "heading": "Least squares, derived twice",
-              "level": 3
-            },
-            {
-              "p": "Minimize $\\mathcal{L}(w) = \\lVert y - Xw\\rVert^2$ with $X \\in \\mathbb{R}^{n\\times d}$."
-            },
-            {
-              "p": "**Route 1 — expand and use §6.**"
-            },
-            {
-              "tex": "\\mathcal{L}(w) = (y-Xw)^\\top(y-Xw) = y^\\top y - 2y^\\top X w + w^\\top (X^\\top X) w"
-            },
-            {
-              "p": "using $y^\\top Xw = w^\\top X^\\top y$ (both scalars). Now $\\nabla_w(-2y^\\top Xw) = -2X^\\top y$ and, since $X^\\top X$ is symmetric, $\\nabla_w\\big(w^\\top X^\\top X w\\big) = 2X^\\top X w$. Hence"
-            },
-            {
-              "tex": "\\boxed{\\;\\nabla_w\\mathcal{L} = -2X^\\top y + 2X^\\top X w = -2X^\\top(y - Xw)\\;}"
-            },
-            {
-              "p": "Setting this to zero gives the **normal equations** $X^\\top X w = X^\\top y$."
-            },
-            {
-              "p": "**Route 2 — chain rule.** Let $r = y - Xw$ so $\\mathcal{L} = r^\\top r$. Then $\\nabla_r \\mathcal{L} = 2r$ and $J_{r\\to w} = -X$, so $\\nabla_w\\mathcal{L} = J^\\top \\nabla_r\\mathcal{L} = -X^\\top(2r) = -2X^\\top(y-Xw)$ ✓."
-            },
-            {
-              "p": "**Hessian.** $\\nabla^2_w \\mathcal{L} = 2X^\\top X$, which is positive semidefinite because $z^\\top X^\\top X z = \\lVert Xz\\rVert^2 \\ge 0$. So the loss is convex and any stationary point is a global minimum."
-            },
-            {
-              "p": "**Reading the gradient.** In $X^\\top r$, component $j$ is $\\sum_i x_{ij}r_i$: multiply each example's residual by its value of feature $j$, then add. This measures how changing coefficient $j$ would affect the loss. At a least-squares optimum, all these sums are zero. No small change to a single coefficient can further reduce the loss."
-            },
-            {
-              "heading": "Logistic regression gradient",
-              "level": 3
-            },
-            {
-              "p": "Let $p_i = \\sigma(w^\\top x_i)$ and"
-            },
-            {
-              "tex": "\\mathcal{L}(w) = -\\sum_{i} \\big[y_i\\log p_i + (1-y_i)\\log(1-p_i)\\big]."
-            },
-            {
-              "p": "Work through one example. Write $z = w^\\top x$, $p = \\sigma(z)$. Then"
-            },
-            {
-              "tex": "\\frac{\\partial \\mathcal{L}_i}{\\partial p} = -\\frac{y}{p} + \\frac{1-y}{1-p}, \\qquad \\frac{\\partial p}{\\partial z} = p(1-p)."
-            },
-            {
-              "p": "The chain rule multiplies these derivatives. Distributing $p(1-p)$ removes each denominator:"
-            },
-            {
-              "tex": "\\frac{\\partial\\mathcal{L}_i}{\\partial z} = \\left(-\\frac{y}{p} + \\frac{1-y}{1-p}\\right)p(1-p) = -y(1-p) + (1-y)p = p - y ."
-            },
-            {
-              "p": "Then $\\partial z/\\partial w = x$, giving"
-            },
-            {
-              "tex": "\\boxed{\\;\\nabla_w \\mathcal{L} = \\sum_i (p_i - y_i)\\,x_i = X^\\top(\\sigma(Xw) - y)\\;}"
-            },
-            {
-              "p": "For one example, $(p-y)x$ tells us how each weight should change. Suppose $y=1$ but the model predicts $p=0.2$. Then $p-y=-0.8$. Gradient descent subtracts this negative multiple of $x$, increasing the logit $w^\\top x$ and hence the predicted probability. If $y=0$ and $p=0.8$, the sign reverses and the update lowers the logit."
-            },
-            {
-              "p": "Least squares also gives a prediction error multiplied by the input. Here, the sigmoid derivative $p(1-p)$ cancels with the denominators from binary cross-entropy, leaving $p-y$. In least squares the prediction is linear in the logit, so its derivative is already 1. The resulting gradients have a similar form, but their predictions and losses differ."
-            },
-            {
-              "p": "**Hessian.** $\\nabla^2_w\\mathcal{L} = X^\\top D X$ with $D = \\operatorname{diag}(p_i(1-p_i)) \\succeq 0$, so the loss is convex here too."
-            },
-            {
-              "heading": "Softmax and cross-entropy",
-              "level": 3
-            },
-            {
-              "p": "With logits $z\\in\\mathbb{R}^C$ and $p_i = e^{z_i}/\\sum_k e^{z_k}$:"
-            },
-            {
-              "tex": "\\frac{\\partial p_i}{\\partial z_j} = p_i(\\delta_{ij} - p_j) \\qquad\\Longleftrightarrow\\qquad J = \\operatorname{diag}(p) - pp^\\top ."
-            },
-            {
-              "p": "*Proof.* Let $Z = \\sum_k e^{z_k}$. For $i=j$: $\\partial p_i/\\partial z_i = (e^{z_i}Z - e^{z_i}e^{z_i})/Z^2 = p_i - p_i^2$. For $i\\neq j$: $\\partial p_i/\\partial z_j = -e^{z_i}e^{z_j}/Z^2 = -p_ip_j$. $\\blacksquare$"
-            },
-            {
-              "p": "Now compose with cross-entropy $\\mathcal{L} = -\\sum_i y_i\\log p_i$ for one-hot $y$:"
-            },
-            {
-              "tex": "\\frac{\\partial\\mathcal{L}}{\\partial z_j} = -\\sum_i \\frac{y_i}{p_i}\\,p_i(\\delta_{ij}-p_j) = -\\sum_i y_i(\\delta_{ij}-p_j) = -y_j + p_j\\underbrace{\\textstyle\\sum_i y_i}_{=1}"
-            },
-            {
-              "tex": "\\boxed{\\;\\nabla_z\\mathcal{L} = p - y\\;}"
-            },
-            {
-              "p": "Read $p-y$ one coordinate at a time. Say the photo is a cat but the model assigns “cat” probability $0.2$. That coordinate is $0.2-1=-0.8$, so gradient descent raises the cat logit. A wrong class has target zero; the more probability it stole, the harder its logit is pushed down. The components add to zero, as they must: shifting every logit by the same amount leaves the softmax unchanged."
-            },
-            {
-              "p": "In code, pass logits directly to the cross-entropy operation. Computing softmax and then taking its logarithm can fail when a tiny probability rounds to zero; the combined operation uses log-sum-exp and never creates that fragile intermediate value."
-            },
-            {
-              "heading": "Backpropagation, derived",
-              "level": 3
-            },
-            {
-              "p": "Take an $L$-layer network,"
-            },
-            {
-              "tex": "z^{(\\ell)} = W^{(\\ell)}a^{(\\ell-1)} + b^{(\\ell)}, \\qquad a^{(\\ell)} = \\phi\\big(z^{(\\ell)}\\big), \\qquad a^{(0)} = x,"
-            },
-            {
-              "p": "with $W^{(\\ell)} \\in \\mathbb{R}^{n_\\ell \\times n_{\\ell-1}}$. Define the **error signal**"
-            },
-            {
-              "tex": "\\delta^{(\\ell)} = \\frac{\\partial\\mathcal{L}}{\\partial z^{(\\ell)}} \\in \\mathbb{R}^{n_\\ell}."
-            },
-            {
-              "p": "**(BP1) Output layer.** For softmax + cross-entropy, §9 gives directly"
-            },
-            {
-              "tex": "\\delta^{(L)} = p - y ."
-            },
-            {
-              "p": "**(BP2) Recursion.** $\\mathcal{L}$ depends on $z^{(\\ell)}$ only through $a^{(\\ell)} = \\phi(z^{(\\ell)})$, and then through $z^{(\\ell+1)} = W^{(\\ell+1)}a^{(\\ell)} + b^{(\\ell+1)}$. Applying the chain rule in two stages:"
-            },
-            {
               "tex": "\\frac{\\partial \\mathcal{L}}{\\partial a^{(\\ell)}} = \\big(W^{(\\ell+1)}\\big)^\\top \\delta^{(\\ell+1)},\n\\qquad\n\\delta^{(\\ell)} = \\frac{\\partial\\mathcal{L}}{\\partial a^{(\\ell)}} \\odot \\phi'\\big(z^{(\\ell)}\\big)."
             },
             {
@@ -6099,11 +5993,13 @@
             },
             {
               "p": "**Cost.** For these dense layers, a forward pass and a reverse-mode backward pass each cost $O(\\sum_\\ell n_\\ell n_{\\ell-1})$. The backward pass computes derivatives with respect to all weights by reusing intermediate derivatives. Computing the same gradient with separate forward-mode passes for each weight would repeat much of that work. Reverse mode is well suited to a scalar loss with many parameters."
-            },
-            {
-              "heading": "Numerical gradient checking",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "checking-a-gradient-numerically",
+          "title": "Checking a Gradient Numerically",
+          "blocks": [
             {
               "p": "Central differences are second-order accurate:"
             },
@@ -6118,10 +6014,97 @@
             },
             {
               "tex": "\\frac{\\lVert g_{\\text{analytic}} - g_{\\text{numeric}}\\rVert}{\\lVert g_{\\text{analytic}}\\rVert + \\lVert g_{\\text{numeric}}\\rVert} < 10^{-7}."
+            }
+          ]
+        },
+        {
+          "id": "derivatives-at-a-glance",
+          "title": "Derivatives At A Glance",
+          "blocks": [
+            {
+              "table": {
+                "head": [
+                  "Object",
+                  "Shape",
+                  "What it answers"
+                ],
+                "rows": [
+                  [
+                    "$f'(x)$",
+                    "scalar",
+                    "how fast $f$ changes along the one axis"
+                  ],
+                  [
+                    "$\\nabla f(x)$",
+                    "$(n,)$, like $x$",
+                    "the direction of steepest increase"
+                  ],
+                  [
+                    "$J_F(x)$",
+                    "$(m, n)$",
+                    "how every output responds to every input"
+                  ],
+                  [
+                    "$J_f^\\top v$",
+                    "$(n,)$",
+                    "one backward pass — this is backpropagation"
+                  ],
+                  [
+                    "$H_f(x)$",
+                    "$(n, n)$",
+                    "curvature; its eigenvalues say bowl, saddle or dome"
+                  ]
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "intuition",
+          "title": "Intuition",
+          "blocks": [
+            {
+              "p": "The gradient tells us how one scalar quantity responds to many possible nudges. The Jacobian answers the corresponding question for a vector of outputs. The chain rule connects those local response maps when one calculation feeds another."
             },
             {
-              "heading": "From Scratch",
-              "level": 3
+              "p": "For matrix derivatives, shapes are a useful constraint, but two incorrect expressions can have the same shape. Check one entry or a directional derivative when in doubt. For example, compare the predicted change $\\langle\\nabla_W f,\\Delta W\\rangle$ with a small numerical perturbation of $W$. This tests the meaning of the formula as well as its dimensions."
+            }
+          ]
+        },
+        {
+          "id": "from-scratch",
+          "title": "From Scratch",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import numpy as np",
+                  "",
+                  "def numerical_gradient(f, theta, eps=1e-5):",
+                  "    \"\"\"Central-difference gradient of a scalar function. O(eps^2) accurate.\"\"\"",
+                  "    g = np.zeros_like(theta, dtype=float)",
+                  "    it = np.nditer(theta, flags=[\"multi_index\"])",
+                  "    while not it.finished:",
+                  "        i = it.multi_index",
+                  "        old = theta[i]",
+                  "        theta[i] = old + eps; fp = f(theta)",
+                  "        theta[i] = old - eps; fm = f(theta)",
+                  "        theta[i] = old",
+                  "        g[i] = (fp - fm) / (2 * eps)",
+                  "        it.iternext()",
+                  "    return g",
+                  "",
+                  "def grad_check(analytic, f, theta, tol=1e-7):",
+                  "    num = numerical_gradient(f, theta.copy())",
+                  "    scale = np.linalg.norm(analytic) + np.linalg.norm(num) + 1e-30",
+                  "    rel = np.linalg.norm(analytic - num) / scale",
+                  "    return rel, rel < tol"
+                ]
+              }
+            },
+            {
+              "p": "The numerical gradient above is the tool that makes every later derivation checkable: derive a gradient by hand, then confirm it against central differences before trusting it in a training loop. It is $O(P)$ function evaluations for $P$ parameters, so it is a debugging instrument rather than a training method — which is precisely the asymmetry that makes reverse-mode differentiation worth building."
             },
             {
               "code": {
@@ -6129,19 +6112,17 @@
                 "lines": [
                   "import numpy as np",
                   "",
-                  "# ---- the two closed-form gradients ------------------------------------------",
+                  "# ---- the two closed-form gradients -----------------------------------",
                   "",
                   "def lstsq_grad(X, y, w):",
                   "    return -2.0 * X.T @ (y - X @ w)",
-                  "",
                   "",
                   "def logistic_grad(X, y, w):",
                   "    p = 1.0 / (1.0 + np.exp(-(X @ w)))",
                   "    return X.T @ (p - y)",
                   "",
-                  "",
-                  "# ---- backprop for a 2-layer MLP, batched ------------------------------------",
-                  "# Rows are examples, so z = A @ W.T + b and the outer product becomes a matmul.",
+                  "# ---- backprop for a 2-layer MLP, batched ------------------------------",
+                  "# Rows are examples, so z = A @ W.T + b and the outer product is a matmul.",
                   "",
                   "def forward(X, W1, b1, W2, b2):",
                   "    Z1 = X @ W1.T + b1                 # (n, h)",
@@ -6151,7 +6132,6 @@
                   "    E = np.exp(Z2)",
                   "    P = E / E.sum(1, keepdims=True)",
                   "    return Z1, A1, P",
-                  "",
                   "",
                   "def backward(X, Y, W2, Z1, A1, P):",
                   "    \"\"\"Y is one-hot (n, C). Returns grads matching each parameter's shape.\"\"\"",
@@ -6166,10 +6146,37 @@
                   "    return dW1, db1, dW2, db2"
                 ]
               }
+            }
+          ]
+        },
+        {
+          "id": "using-the-library",
+          "title": "Using the Library",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import numpy as np",
+                  "import sympy as sp",
+                  "",
+                  "# symbolic differentiation is useful for checking a derivation by hand",
+                  "x, y = sp.symbols(\"x y\")",
+                  "f = sp.exp(-x ** 2) * sp.log(1 + y ** 2)",
+                  "sp.simplify(sp.diff(f, x))          # partial derivative wrt x",
+                  "sp.hessian(f, (x, y))               # the full 2x2 Hessian, symbolically",
+                  "",
+                  "# numerical gradients and Hessians when a closed form is not available",
+                  "from scipy.optimize import approx_fprime, minimize",
+                  "approx_fprime(theta, loss, 1e-8)",
+                  "",
+                  "# scipy's optimizers take the analytic gradient when you have one",
+                  "minimize(loss, theta0, jac=grad, method=\"L-BFGS-B\")"
+                ]
+              }
             },
             {
-              "heading": "Using the Library",
-              "level": 3
+              "p": "Before using a hand-derived gradient in training, compare it with finite differences at a few small inputs. `scipy.optimize.check_grad` or the central-difference routine above can help identify sign errors and missing factors. Choose points where the function is differentiable; a mismatch at a kink, such as ReLU at zero, does not by itself mean the implementation is wrong."
             },
             {
               "code": {
@@ -6201,11 +6208,73 @@
             },
             {
               "p": "`gradcheck` requires `float64`; in `float32` the finite differences are too noisy to certify anything."
+            }
+          ]
+        },
+        {
+          "id": "worked-example-a-gradient-by-hand",
+          "title": "Worked Example: A Gradient by Hand",
+          "blocks": [
+            {
+              "p": "Take $f(x, y) = x^2 y + e^{xy}$ and evaluate everything at the point $(x, y) = (1, 0)$, where the exponential is well behaved enough to do by hand."
             },
             {
-              "heading": "Worked Example",
-              "level": 3
+              "p": "**Step 1 — the partial derivatives.** Differentiating one variable at a time, holding the other fixed:"
             },
+            {
+              "tex": "\\frac{\\partial f}{\\partial x} = 2xy + y\\,e^{xy}, \\qquad\n\\frac{\\partial f}{\\partial y} = x^2 + x\\,e^{xy}."
+            },
+            {
+              "p": "**Step 2 — the gradient at the point.** At $(1,0)$ we have $e^{xy} = e^0 = 1$, so"
+            },
+            {
+              "tex": "\\nabla f(1,0) = \\big(2(1)(0) + 0\\cdot 1,\\; 1 + 1\\cdot 1\\big) = (0, 2)^\\top ."
+            },
+            {
+              "p": "The $x$-component is zero: moving in $x$ from this point does not change $f$ to first order. All the steepness is in $y$."
+            },
+            {
+              "p": "**Step 3 — the steepest direction, and a check.** The unit vector of fastest increase is $\\nabla f/\\lVert\\nabla f\\rVert = (0,1)^\\top$, with rate $\\lVert\\nabla f\\rVert = 2$. Compare the diagonal direction $u = \\tfrac{1}{\\sqrt2}(1,1)^\\top$: its directional derivative is $\\nabla f^\\top u = \\tfrac{2}{\\sqrt2} = \\sqrt2 \\approx 1.414$, which is smaller than 2 ✓ — exactly as Cauchy–Schwarz requires."
+            },
+            {
+              "p": "**Step 4 — the Hessian.** Differentiate each partial again:"
+            },
+            {
+              "tex": "H = \\begin{bmatrix}\n2y + y^2 e^{xy} & 2x + e^{xy} + xy\\,e^{xy} \\\\\n2x + e^{xy} + xy\\,e^{xy} & x^2 e^{xy}\n\\end{bmatrix}\n\\;\\xrightarrow{\\;(1,0)\\;}\\;\n\\begin{bmatrix} 0 & 3 \\\\ 3 & 1 \\end{bmatrix}."
+            },
+            {
+              "p": "The two off-diagonal entries describe mixed derivatives: how the slope in $x$ changes when we move in $y$, and how the slope in $y$ changes when we move in $x$. For this twice-continuously-differentiable function, those derivatives must agree. Both evaluate to 3, as expected. Unequal results here would mean that one of the differentiations needs checking."
+            },
+            {
+              "p": "**Step 5 — curvature from the eigenvalues.** $\\operatorname{tr}H = 1$ and $\\det H = 0 - 9 = -9$, so the eigenvalues satisfy $\\lambda_1 + \\lambda_2 = 1$ and $\\lambda_1\\lambda_2 = -9$. Solving $\\lambda^2 - \\lambda - 9 = 0$ gives"
+            },
+            {
+              "tex": "\\lambda = \\frac{1 \\pm \\sqrt{1 + 36}}{2} = \\frac{1 \\pm \\sqrt{37}}{2} \\approx 3.541 \\text{ and } -2.541 ."
+            },
+            {
+              "p": "The eigenvectors give two perpendicular directions through $(1,0)$. To see how their eigenvalues describe bending, let $u$ be a unit eigenvector and move a small distance $t$ along it. The local approximation is"
+            },
+            {
+              "tex": "f((1,0)+tu) \\approx f(1,0)+t\\nabla f(1,0)^\\top u+\\tfrac12\\lambda t^2."
+            },
+            {
+              "p": "Along the eigenvector with $\\lambda\\approx3.541$, the quadratic term bends the graph upward relative to its tangent line. Along the other eigenvector, $\\lambda\\approx-2.541$ bends it downward. These directions need not be the coordinate axes. The point is not a stationary point because its gradient is $(0,2)^\\top$; opposite curvature signs would classify a stationary point as a saddle."
+            },
+            {
+              "p": "**Step 6 — a first-order prediction, and its error.** Step from $(1,0)$ by $\\Delta = (0.1, 0.1)$. The linear model predicts $f + \\nabla f^\\top\\Delta = 1 + 0.2 = 1.2$, since $f(1,0) = 0 + 1 = 1$."
+            },
+            {
+              "p": "The true value is $f(1.1, 0.1) = (1.21)(0.1) + e^{0.11} = 0.121 + 1.116278 = 1.237278$."
+            },
+            {
+              "p": "The error is about $0.0373$. The quadratic term predicts an additional $\\tfrac12\\Delta^\\top H\\Delta = \\tfrac12(0.01)(0+3+3+1)=0.035$, bringing the estimate to $1.235$. That is much closer to the actual value $1.237278$. The gradient alone describes the tangent plane; the Hessian accounts for how the surface bends away from it. A larger optimization step can make this bending too large to ignore."
+            }
+          ]
+        },
+        {
+          "id": "worked-example-backpropagation",
+          "title": "Worked Example: Backpropagation",
+          "blocks": [
             {
               "p": "A 2-layer network with $d=2$, $h=2$, $C=2$, one example, ReLU hidden, softmax output."
             },
@@ -6250,30 +6319,25 @@
             },
             {
               "p": "**Sanity checks.** Every gradient matrix matches its parameter's shape ✓. The signs are right: $\\partial\\mathcal{L}/\\partial W^{(2)}_{00} < 0$, so *increasing* that weight raises the logit of the correct class and lowers the loss ✓. And $\\delta^{(2)}$ sums to zero, as $p - y$ always must, since both $p$ and $y$ sum to 1."
-            },
-            {
-              "heading": "Practice",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "practice",
+          "title": "Practice",
+          "blocks": [
             {
               "olist": [
+                "Show that for $f(x) = \\tfrac12 x^\\top A x - b^\\top x$ with $A \\succ 0$, Newton's step $x - H^{-1}\\nabla f$ reaches the exact minimizer in one iteration.",
+                "Implement forward-mode autodiff with dual numbers ($a + b\\epsilon$, $\\epsilon^2 = 0$) and explain why it costs $O(n)$ passes for $n$ inputs while reverse mode costs one.",
+                "Prove the equality of mixed partials fails for $f(x,y) = xy(x^2-y^2)/(x^2+y^2)$ at the origin, and say which hypothesis of Clairaut's theorem breaks.",
+                "Plot the level sets of $f(x,y) = x^2 + 10y^2$ with the gradient at several points, and confirm the gradient is perpendicular to the level set through each.",
+                "For $f(x) = \\tfrac12 x^\\top A x$ with $A$ symmetric, show the directional derivative along an eigenvector of $A$ is $\\lambda$ times the coordinate along it.",
                 "Derive $\\nabla_A \\log\\det A = (A^{-1})^\\top$ for invertible $A$. (Use $\\det(A + \\varepsilon E) \\approx \\det A\\,(1 + \\varepsilon\\operatorname{tr}(A^{-1}E))$.)",
                 "Derive the backprop equations for a layer with batch normalization, being careful that the batch mean and variance depend on every example in the batch.",
                 "Verify the $\\varepsilon^\\ast \\sim \\epsilon_{\\text{mach}}^{1/3}$ claim empirically: plot the relative error of a central difference against $\\varepsilon$ from $10^{-1}$ to $10^{-12}$ and find the minimum.",
                 "Derive $\\nabla_z \\mathcal{L}$ for softmax with **label smoothing**, where $y$ is $1-\\alpha$ on the true class and $\\alpha/(C-1)$ elsewhere."
               ]
-            }
-          ]
-        },
-        {
-          "id": "intuition",
-          "title": "Intuition",
-          "blocks": [
-            {
-              "p": "The gradient tells us how one scalar quantity responds to many possible nudges. The Jacobian answers the corresponding question for a vector of outputs. The chain rule connects those local response maps when one calculation feeds another."
-            },
-            {
-              "p": "For matrix derivatives, shapes are a useful constraint, but two incorrect expressions can have the same shape. Check one entry or a directional derivative when in doubt. For example, compare the predicted change $\\langle\\nabla_W f,\\Delta W\\rangle$ with a small numerical perturbation of $W$. This tests the meaning of the formula as well as its dimensions."
             }
           ]
         }

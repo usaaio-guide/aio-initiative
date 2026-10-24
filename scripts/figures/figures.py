@@ -3287,10 +3287,10 @@ FIGURES = [
      "ma2-svd-lowrank", "Truncating the small singular values keeps most of the matrix",
      svd_low_rank_approximation),
 
-    ("1.9-MA3-calculus-gradients.md", ("## Calculus for Learning", 5),
+    ("1.9-MA3-calculus-gradients.md", ("## Why Gradient Descent Goes Downhill", 4),
      "ma3-descent-path", "The steepest direction sets the largest step that stays stable",
      gradient_descent_path),
-    ("1.9-MA3-calculus-gradients.md", ("## Matrix Calculus", 4),
+    ("1.9-MA3-calculus-gradients.md", ("## Backpropagation, Derived", 4),
      "ma3-gradient-flow", "Depth multiplies the per-layer scale, so gradients vanish or explode",
      gradient_flow_by_depth),
 
