@@ -4168,23 +4168,19 @@
       "anchors": [
         "prerequisites",
         "intro",
-        "vectors-and-the-operations-on-them",
-        "span-independence-basis",
+        "what-a-vector-is",
+        "adding-and-scaling",
+        "how-long-a-vector-is",
         "the-dot-product",
-        "why-the-dot-product-measures-angle",
-        "norms",
-        "how-the-three-norms-compare",
-        "cauchy-schwarz",
-        "orthogonal-projection",
-        "pythagoras-and-what-pca-counts",
+        "what-the-dot-product-tells-you",
+        "splitting-a-vector-in-two",
         "a-matrix-is-a-linear-map",
-        "matrix-multiplication-is-composition",
-        "special-matrices",
-        "rank",
-        "linear-systems",
-        "solving-by-elimination",
-        "least-squares-when-there-is-no-solution",
-        "linear-algebra-at-a-glance",
+        "matrix-times-vector",
+        "matrix-times-matrix",
+        "matrices-worth-recognising",
+        "solving-ax-b",
+        "when-there-is-no-exact-solution",
+        "at-a-glance",
         "intuition",
         "from-scratch",
         "using-the-library",
@@ -4208,49 +4204,73 @@
           "title": "",
           "blocks": [
             {
-              "p": "Describe a point by how far east and how far north it sits, and you have written a vector. You can add a displacement to it, measure its length, or ask how much of it points in some chosen direction. Nothing changes when the two numbers stop being a map position and start being a student's practice hours and exam score — the operations are the same, and so is the geometry."
+              "p": "Describe a point by how far east and how far north it sits, and you have written a vector. Nothing changes when the two numbers stop being a map position and become a student's practice hours and exam score — the arithmetic is the same, and so is the geometry."
             },
             {
-              "p": "Take $x = (3,2)$ and the horizontal direction $e = (1,0)$. The dot product $x^\\top e = 3$ is how far along $e$ the vector reaches. Its shadow on that axis is $(3,0)$, and what is left over, $(0,2)$, points straight up — perpendicular to the direction we measured along. Splitting a vector into \"the part along a direction\" and \"the part perpendicular to it\" is the single most reused idea in this module."
+              "p": "This module covers four things you will use constantly. How long a vector is. How much two vectors point the same way. How to split a vector into \"the part along some direction\" and \"the part left over\". And what a matrix does to a vector, which is where equations like $Ax = b$ come from."
             },
             {
-              "p": "Then we let a matrix move every vector at once by one rule. Watching what it does to a couple of basis vectors explains matrix multiplication, rank, and when the equation $Ax = b$ has one solution, many, or none."
+              "p": "Everything here is two-dimensional wherever possible, so you can check it on paper."
             }
           ]
         },
         {
-          "id": "vectors-and-the-operations-on-them",
-          "title": "Vectors and the Operations on Them",
+          "id": "what-a-vector-is",
+          "title": "What a Vector Is",
           "blocks": [
             {
-              "p": "A vector $x \\in \\mathbb{R}^d$ is an ordered list of $d$ numbers, written as a column. Addition and scalar multiplication work componentwise:"
+              "p": "A vector is an ordered list of numbers, written as a column:"
             },
             {
-              "tex": "(x+y)_i = x_i + y_i, \\qquad (\\alpha x)_i = \\alpha x_i."
+              "tex": "x = \\begin{bmatrix} 3 \\\\ 2 \\end{bmatrix}."
             },
             {
-              "p": "Geometrically, adding is the tip-to-tail rule, and multiplying by $\\alpha$ stretches the vector by $|\\alpha|$, flipping it when $\\alpha < 0$."
+              "p": "A vector with $d$ entries lives in $\\mathbb{R}^d$. Two entries is a point on a page, three is a point in space, and 784 is a small grayscale image — the arithmetic does not care which."
             }
           ]
         },
         {
-          "id": "span-independence-basis",
-          "title": "Span, Independence, Basis",
+          "id": "adding-and-scaling",
+          "title": "Adding and Scaling",
           "blocks": [
             {
-              "p": "A **linear combination** of $v_1,\\dots,v_k$ is any $\\sum_i \\alpha_i v_i$. The set of all of them is the **span** — every point you can reach from those vectors."
+              "p": "Both operations work entry by entry:"
             },
             {
-              "p": "The vectors are **linearly independent** when the only way to combine them into zero is to use nothing at all:"
+              "tex": "x + y = \\begin{bmatrix} x_1 + y_1 \\\\ x_2 + y_2 \\end{bmatrix}, \\qquad \\alpha x = \\begin{bmatrix} \\alpha x_1 \\\\ \\alpha x_2 \\end{bmatrix}."
             },
             {
-              "tex": "\\sum_{i=1}^{k} \\alpha_i v_i = 0 \\;\\Longrightarrow\\; \\alpha_1 = \\cdots = \\alpha_k = 0."
+              "p": "Adding is \"walk along the first arrow, then the second\". Scaling by $\\alpha$ stretches the arrow by $|\\alpha|$, and flips it around if $\\alpha$ is negative."
             },
             {
-              "p": "If some non-trivial combination gives zero, one vector is a combination of the others and adds no new directions."
+              "p": "With $x = (3,2)$ and $y = (1,4)$: $x + y = (4,6)$, and $2x = (6,4)$."
+            }
+          ]
+        },
+        {
+          "id": "how-long-a-vector-is",
+          "title": "How Long a Vector Is",
+          "blocks": [
+            {
+              "p": "The length of a vector comes straight from Pythagoras:"
             },
             {
-              "p": "A **basis** of a subspace is an independent set that spans it. Every basis of the same subspace has the same size, and that size is the **dimension**."
+              "tex": "\\lVert x \\rVert = \\sqrt{x_1^2 + x_2^2 + \\cdots + x_d^2}."
+            },
+            {
+              "p": "For $x = (3,4)$ that gives $\\sqrt{9+16} = 5$."
+            },
+            {
+              "p": "This is the **Euclidean norm**, and it is the one meant whenever a length is mentioned without further comment. The distance between two vectors is the length of their difference, $\\lVert x - y \\rVert$."
+            },
+            {
+              "p": "Two other norms show up occasionally and are worth recognising:"
+            },
+            {
+              "tex": "\\lVert x \\rVert_1 = \\sum_i |x_i| \\quad \\text{(add the sizes)}, \\qquad \\lVert x \\rVert_\\infty = \\max_i |x_i| \\quad \\text{(the biggest one)}."
+            },
+            {
+              "p": "For $(3,4)$ those give 7 and 4."
             }
           ]
         },
@@ -4259,160 +4279,99 @@
           "title": "The Dot Product",
           "blocks": [
             {
+              "p": "Multiply matching entries and add them up:"
+            },
+            {
               "tex": "x^\\top y = \\sum_{i=1}^{d} x_i y_i."
             },
             {
-              "p": "It is symmetric, linear in each argument separately, and positive on any non-zero vector against itself: $x^\\top x = \\sum_i x_i^2 > 0$."
+              "p": "With $x = (3,2)$ and $y = (1,4)$, the dot product is $3(1) + 2(4) = 11$."
             },
             {
-              "p": "That last fact is why length comes from the dot product at all — $\\lVert x \\rVert = \\sqrt{x^\\top x}$."
+              "p": "Taking a vector's dot product with itself gives its squared length, since $x^\\top x = \\sum_i x_i^2 = \\lVert x \\rVert^2$. So length and the dot product are the same tool."
             }
           ]
         },
         {
-          "id": "why-the-dot-product-measures-angle",
-          "title": "Why the Dot Product Measures Angle",
+          "id": "what-the-dot-product-tells-you",
+          "title": "What the Dot Product Tells You",
           "blocks": [
             {
-              "p": "The identity everything else rests on is"
+              "p": "The dot product measures how much two vectors point the same way. Precisely,"
             },
             {
               "tex": "x^\\top y = \\lVert x\\rVert \\, \\lVert y \\rVert \\cos\\theta,"
             },
             {
-              "p": "and it is worth deriving rather than memorising, because the derivation is two lines."
+              "p": "where $\\theta$ is the angle between them. Since $\\cos\\theta$ runs from $-1$ to $1$, the sign is the useful part:"
             },
             {
-              "p": "Apply the law of cosines to the triangle with sides $x$, $y$ and $x-y$:"
+              "table": {
+                "head": [
+                  "Dot product",
+                  "Angle",
+                  "Meaning"
+                ],
+                "rows": [
+                  [
+                    "positive",
+                    "less than $90°$",
+                    "pointing broadly the same way"
+                  ],
+                  [
+                    "zero",
+                    "exactly $90°$",
+                    "**perpendicular**"
+                  ],
+                  [
+                    "negative",
+                    "more than $90°$",
+                    "pointing broadly opposite"
+                  ]
+                ]
+              }
             },
             {
-              "tex": "\\lVert x-y\\rVert^2 = \\lVert x\\rVert^2 + \\lVert y\\rVert^2 - 2\\lVert x\\rVert\\lVert y\\rVert\\cos\\theta."
+              "p": "Check it on a case you can see. Take $x = (1,0)$ and $y = (0,1)$, which are clearly at right angles. Their dot product is $1(0) + 0(1) = 0$."
             },
             {
-              "p": "Now expand the same quantity algebraically, using only the definition:"
+              "p": "Rearranging the formula gives **cosine similarity**, which is how two vectors get compared when only their direction matters:"
             },
             {
-              "tex": "\\lVert x-y\\rVert^2 = (x-y)^\\top(x-y) = \\lVert x \\rVert^2 - 2x^\\top y + \\lVert y\\rVert^2."
-            },
-            {
-              "p": "Both expressions equal the same number, so cancel $\\lVert x\\rVert^2 + \\lVert y\\rVert^2$ from each and divide by $-2$. The identity follows."
-            },
-            {
-              "p": "So the dot product measures **aligned length**: positive when two vectors point the same general way, zero when they are perpendicular, negative when opposed. Cosine similarity is nothing more than this identity rearranged, $\\cos\\theta = x^\\top y / (\\lVert x\\rVert \\lVert y\\rVert)$."
+              "tex": "\\cos\\theta = \\frac{x^\\top y}{\\lVert x\\rVert\\,\\lVert y\\rVert}."
             }
           ]
         },
         {
-          "id": "norms",
-          "title": "Norms",
+          "id": "splitting-a-vector-in-two",
+          "title": "Splitting a Vector in Two",
           "blocks": [
             {
-              "p": "A norm assigns a length. The family you need is"
+              "p": "Here is the move that gets reused everywhere. Given a vector $x$ and a direction, split $x$ into the part that points along that direction and the part that does not."
             },
             {
-              "tex": "\\lVert x \\rVert_p = \\Big( \\sum_i |x_i|^p \\Big)^{1/p}, \\qquad p \\ge 1,"
+              "p": "If $\\hat e$ is a direction of length 1, the part of $x$ along it is"
             },
             {
-              "p": "and three members of it do nearly all the work:"
+              "tex": "\\operatorname{proj}_{\\hat e}(x) = (\\hat e^\\top x)\\,\\hat e,"
             },
             {
-              "tex": "\\lVert x\\rVert_1 = \\sum_i |x_i|, \\qquad \\lVert x\\rVert_2 = \\sqrt{x^\\top x}, \\qquad \\lVert x\\rVert_\\infty = \\max_i |x_i|."
+              "p": "and the leftover is $r = x - \\operatorname{proj}_{\\hat e}(x)$. The dot product $\\hat e^\\top x$ is the *amount* of $x$ in that direction, and multiplying by $\\hat e$ turns that amount back into a vector."
             },
             {
-              "p": "Any norm satisfies three properties: it is zero only at the zero vector, scaling the vector scales the norm by $|\\alpha|$, and the triangle inequality $\\lVert x+y\\rVert \\le \\lVert x\\rVert + \\lVert y\\rVert$ holds."
-            }
-          ]
-        },
-        {
-          "id": "how-the-three-norms-compare",
-          "title": "How the Three Norms Compare",
-          "blocks": [
-            {
-              "p": "For every $x \\in \\mathbb{R}^d$,"
+              "p": "If your direction $v$ does not have length 1, divide by its own squared length first:"
             },
             {
-              "tex": "\\lVert x\\rVert_\\infty \\;\\le\\; \\lVert x\\rVert_2 \\;\\le\\; \\lVert x\\rVert_1 \\;\\le\\; \\sqrt{d}\\,\\lVert x\\rVert_2."
+              "tex": "\\operatorname{proj}_{v}(x) = \\frac{v^\\top x}{v^\\top v}\\,v."
             },
             {
-              "p": "The middle inequality comes out in one line. Square the $\\ell_1$ norm:"
+              "p": "The two pieces are always perpendicular, which means their squared lengths add up:"
             },
             {
-              "tex": "\\lVert x\\rVert_1^2 = \\Big(\\sum_i |x_i|\\Big)^2 = \\sum_i x_i^2 + \\sum_{i\\neq j} |x_i||x_j| \\;\\ge\\; \\sum_i x_i^2 = \\lVert x\\rVert_2^2,"
+              "tex": "\\lVert x \\rVert^2 = \\lVert \\operatorname{proj} \\rVert^2 + \\lVert r \\rVert^2."
             },
             {
-              "p": "since every cross term is non-negative. Take square roots."
-            },
-            {
-              "p": "This ordering is why an $\\ell_1$ penalty bites harder than an $\\ell_2$ one at the same budget, and so drives coefficients to exactly zero ([Advanced Optimization](/module/?id=advanced-optimization))."
-            }
-          ]
-        },
-        {
-          "id": "cauchy-schwarz",
-          "title": "Cauchy–Schwarz",
-          "blocks": [
-            {
-              "tex": "|x^\\top y| \\;\\le\\; \\lVert x\\rVert\\,\\lVert y\\rVert."
-            },
-            {
-              "p": "If $y = 0$ both sides are zero. Otherwise, pick any $t \\in \\mathbb{R}$ and note that a squared length cannot be negative:"
-            },
-            {
-              "tex": "0 \\le \\lVert x - ty\\rVert^2 = \\lVert x\\rVert^2 - 2t\\,x^\\top y + t^2\\lVert y\\rVert^2."
-            },
-            {
-              "p": "Read the right-hand side as a quadratic in $t$ that never dips below zero. A quadratic with no real root has a non-positive discriminant:"
-            },
-            {
-              "tex": "4(x^\\top y)^2 - 4\\lVert x\\rVert^2\\lVert y\\rVert^2 \\le 0."
-            },
-            {
-              "p": "Take square roots and the inequality follows. Equality needs a real root, which means $x = ty$ — the vectors are parallel."
-            },
-            {
-              "p": "The practical consequence: $\\cos\\theta$ always lands in $[-1, 1]$, so `arccos` is always defined. When a numerical implementation hands you $1.0000000002$ and `arccos` returns `nan`, clip before taking the inverse cosine."
-            }
-          ]
-        },
-        {
-          "id": "orthogonal-projection",
-          "title": "Orthogonal Projection",
-          "blocks": [
-            {
-              "p": "Project $x$ onto the line through a unit vector $\\hat e$. Write the answer as \"some multiple of $\\hat e$, plus a remainder\", and demand that the remainder be perpendicular:"
-            },
-            {
-              "tex": "x = c\\hat e + r, \\qquad \\hat e^\\top r = 0."
-            },
-            {
-              "p": "Substitute and solve:"
-            },
-            {
-              "tex": "0 = \\hat e^\\top (x - c\\hat e) = \\hat e^\\top x - c\\,\\underbrace{\\hat e^\\top \\hat e}_{=1} \\;\\Longrightarrow\\; c = \\hat e^\\top x."
-            },
-            {
-              "p": "So the coefficient *is* the dot product, which is why the dot product felt like a shadow in the first place:"
-            },
-            {
-              "tex": "\\operatorname{proj}_{\\hat e}(x) = (\\hat e^\\top x)\\,\\hat e, \\qquad r = x - (\\hat e^\\top x)\\hat e."
-            },
-            {
-              "p": "For a direction $v$ that is not unit length, divide by its own squared length: $c = (v^\\top x)/(v^\\top v)$."
-            }
-          ]
-        },
-        {
-          "id": "pythagoras-and-what-pca-counts",
-          "title": "Pythagoras, and What PCA Counts",
-          "blocks": [
-            {
-              "p": "Because $r$ is perpendicular to the projection, the cross term vanishes when you expand $\\lVert x \\rVert^2$:"
-            },
-            {
-              "tex": "\\lVert x\\rVert^2 = (\\hat e^\\top x)^2 + \\lVert r\\rVert^2."
-            },
-            {
-              "p": "Squared length splits exactly into the part captured by the direction and the part left over. That identity is the entire accounting behind PCA: \"variance explained\" plus \"reconstruction error\" sums to the total, so maximising the first is the same problem as minimising the second."
+              "p": "That is Pythagoras again, and it says the split loses nothing — the projection keeps some of the length and the remainder keeps the rest."
             }
           ]
         },
@@ -4421,16 +4380,16 @@
           "title": "A Matrix Is a Linear Map",
           "blocks": [
             {
-              "p": "A matrix $A \\in \\mathbb{R}^{m \\times n}$ turns an $n$-vector into an $m$-vector, and it does so *linearly*: $A(\\alpha x + \\beta y) = \\alpha Ax + \\beta Ay$."
+              "p": "A matrix takes a vector in and gives a vector out. A matrix with $m$ rows and $n$ columns turns an $n$-vector into an $m$-vector."
             },
             {
-              "p": "Linearity means the map is completely determined by what it does to the basis vectors. Writing $x = \\sum_j x_j e_j$,"
+              "p": "What makes it a **linear** map is that it respects addition and scaling:"
             },
             {
-              "tex": "Ax = \\sum_{j=1}^{n} x_j \\, (A e_j),"
+              "tex": "A(\\alpha x + \\beta y) = \\alpha Ax + \\beta Ay."
             },
             {
-              "p": "and $Ae_j$ is simply column $j$ of $A$. So **the columns of a matrix are the images of the basis vectors**, and $Ax$ is the combination of those columns weighted by the entries of $x$."
+              "p": "That single property has a strong consequence. Because any vector is built out of the basis vectors $e_1 = (1,0)$ and $e_2 = (0,1)$, knowing where $A$ sends those two tells you where it sends everything."
             },
             {
               "image": {
@@ -4493,193 +4452,199 @@
               }
             },
             {
-              "p": "That one sentence answers most questions about matrices. The set of reachable outputs is the span of the columns — the **column space**."
+              "p": "And where does it send them? $Ae_1$ is the first column of $A$, and $Ae_2$ is the second. So:"
+            },
+            {
+              "p": "**the columns of a matrix are where the basis vectors land.**"
             }
           ]
         },
         {
-          "id": "matrix-multiplication-is-composition",
-          "title": "Matrix Multiplication Is Composition",
+          "id": "matrix-times-vector",
+          "title": "Matrix Times Vector",
           "blocks": [
             {
-              "p": "The definition"
+              "p": "Multiplying a matrix by a vector combines the columns, using the entries of the vector as the amounts:"
             },
             {
-              "tex": "(AB)_{ij} = \\sum_k A_{ik} B_{kj}"
+              "tex": "\\begin{bmatrix} 2 & 0 \\\\ 0 & 3 \\end{bmatrix}\\begin{bmatrix} x_1 \\\\ x_2 \\end{bmatrix} = x_1\\begin{bmatrix} 2 \\\\ 0 \\end{bmatrix} + x_2\\begin{bmatrix} 0 \\\\ 3 \\end{bmatrix} = \\begin{bmatrix} 2x_1 \\\\ 3x_2 \\end{bmatrix}."
             },
             {
-              "p": "looks arbitrary until you ask what it is for. Apply $B$ and then $A$: the composite map sends $e_j$ to $A(Be_j)$, which is $A$ applied to column $j$ of $B$. Collecting those images as columns gives exactly the formula above."
+              "p": "Read the columns: this matrix sends $e_1$ to $(2,0)$ and $e_2$ to $(0,3)$, so it stretches the horizontal direction by 2 and the vertical by 3. Every vector gets the same treatment."
             },
             {
-              "p": "Two consequences follow immediately. Multiplication is associative, because composing maps is. And it is *not* commutative, because rotating then stretching is not the same as stretching then rotating."
+              "p": "The row-by-row recipe gives the same answer — entry $i$ of $Ax$ is the dot product of row $i$ with $x$ — and is usually the faster way to compute by hand."
             }
           ]
         },
         {
-          "id": "special-matrices",
-          "title": "Special Matrices",
+          "id": "matrix-times-matrix",
+          "title": "Matrix Times Matrix",
+          "blocks": [
+            {
+              "p": "Multiplying two matrices means doing one map and then the other. $AB$ is \"apply $B$, then apply $A$\", and the entry formula is"
+            },
+            {
+              "tex": "(AB)_{ij} = \\sum_k A_{ik} B_{kj},"
+            },
+            {
+              "p": "which is the dot product of row $i$ of $A$ with column $j$ of $B$."
+            },
+            {
+              "p": "Two things follow from reading it as \"do one, then the other\". The order matters — rotating and then stretching is not the same as stretching and then rotating, so $AB \\neq BA$ in general. And for the shapes to work at all, the inner dimensions must match: $(m \\times n)$ times $(n \\times p)$ gives $(m \\times p)$."
+            }
+          ]
+        },
+        {
+          "id": "matrices-worth-recognising",
+          "title": "Matrices Worth Recognising",
           "blocks": [
             {
               "table": {
                 "head": [
                   "Matrix",
-                  "Condition",
+                  "Looks like",
                   "What it does"
                 ],
                 "rows": [
                   [
                     "Identity $I$",
-                    "$I_{ij} = 1$ if $i=j$, else 0",
+                    "1s on the diagonal, 0s elsewhere",
                     "leaves every vector alone"
                   ],
                   [
                     "Diagonal",
                     "zero off the diagonal",
-                    "scales each axis independently"
+                    "stretches each axis on its own"
                   ],
                   [
                     "Symmetric",
                     "$A^\\top = A$",
-                    "no rotation; stretches along perpendicular axes"
+                    "stretches along perpendicular axes, no twisting"
                   ],
                   [
                     "Orthogonal",
                     "$Q^\\top Q = I$",
-                    "rotation or reflection; preserves lengths and angles"
-                  ],
-                  [
-                    "Projection",
-                    "$P^2 = P$",
-                    "flattens onto a subspace; applying it twice changes nothing"
+                    "rotates or reflects; lengths are unchanged"
                   ]
                 ]
               }
             },
             {
-              "p": "Orthogonal matrices are worth remembering because $Q^{-1} = Q^\\top$: the inverse is free, and $\\lVert Qx \\rVert = \\lVert x \\rVert$ for every $x$."
+              "p": "The transpose $A^\\top$ flips the matrix across its diagonal, turning rows into columns."
             }
           ]
         },
         {
-          "id": "rank",
-          "title": "Rank",
+          "id": "solving-ax-b",
+          "title": "Solving Ax = b",
           "blocks": [
             {
-              "p": "The **rank** of $A$ is the dimension of its column space — the number of genuinely independent directions among its columns."
+              "p": "An equation $Ax = b$ asks: which combination of the columns of $A$ produces $b$?"
             },
             {
-              "p": "Rank is the honest measure of how much a matrix can do. A $1000 \\times 1000$ matrix of rank 3 maps everything into a three-dimensional sliver of the output space, and no amount of input variety recovers the rest. Rank also obeys $\\operatorname{rank}(A) \\le \\min(m, n)$, and a matrix achieving that bound is called **full rank**."
+              "p": "Because $Ax$ is always a combination of $A$'s columns, there are only three possible answers."
             },
             {
-              "p": "For a feature matrix, a rank deficiency means some column is a combination of the others — a duplicated feature, or a one-hot encoding that kept all of its levels instead of dropping one."
+              "p": "**Exactly one solution.** The usual case for a square matrix: $b$ is reachable in one way, and $x = A^{-1}b$."
+            },
+            {
+              "p": "**No solution.** $b$ is not a combination of the columns at all. This is normal when there are more equations than unknowns — more rows than columns."
+            },
+            {
+              "p": "**Infinitely many.** The columns overlap, so some non-zero $z$ has $Az = 0$. Then $x + z$ is a solution whenever $x$ is."
+            },
+            {
+              "p": "Which case you are in comes down to whether the columns are **independent** — whether each one adds a direction the others cannot reach. If they do, the first case holds and $A$ is **invertible**."
+            },
+            {
+              "p": "In code, ask for the solution rather than the inverse:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "np.linalg.solve(A, b)        # solve it directly",
+                  "np.linalg.inv(A) @ b         # slower, and less accurate"
+                ]
+              }
             }
           ]
         },
         {
-          "id": "linear-systems",
-          "title": "Linear Systems",
+          "id": "when-there-is-no-exact-solution",
+          "title": "When There Is No Exact Solution",
           "blocks": [
             {
-              "p": "Solving $Ax = b$ asks: which combination of the columns of $A$ produces $b$? Three things can happen, and the column picture tells you which."
+              "p": "When $Ax = b$ has no solution, the useful question changes: which $x$ gets *closest*?"
             },
             {
-              "p": "**No solution.** If $b$ lies outside the column space, no combination reaches it. This is the normal case when $A$ has more rows than columns — more equations than unknowns."
+              "tex": "\\min_x \\lVert Ax - b \\rVert^2."
             },
             {
-              "p": "**Exactly one solution.** If $A$ is square and full rank, every $b$ is reachable in exactly one way."
+              "p": "The projection section already answers it. $Ax$ can only land somewhere reachable by the columns of $A$, so the best you can do is the projection of $b$ onto what is reachable, and the leftover points away from every column:"
             },
             {
-              "p": "**Infinitely many.** If the columns are dependent, some non-zero $z$ satisfies $Az = 0$ — the **null space** is non-trivial — and then $x + z$ solves the system whenever $x$ does."
+              "tex": "A^\\top(b - Ax) = 0 \\quad \\Longrightarrow \\quad A^\\top A\\, x = A^\\top b."
             },
             {
-              "p": "Those three cases line up with rank: a square system has a unique solution exactly when $\\operatorname{rank}(A) = n$, which is also exactly when $\\det A \\neq 0$ and $A^{-1}$ exists."
+              "p": "This is **least squares**, and it is the computation behind fitting a straight line to data ([Supervised Learning](/module/?id=supervised-learning-foundations)). In code it is one call:"
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "x, *_ = np.linalg.lstsq(A, b, rcond=None)"
+                ]
+              }
             }
           ]
         },
         {
-          "id": "solving-by-elimination",
-          "title": "Solving by Elimination",
-          "blocks": [
-            {
-              "p": "Gaussian elimination adds multiples of one row to another until the matrix is triangular, then back-substitutes. Each row operation leaves the solution set unchanged, because adding a multiple of one true equation to another keeps it true."
-            },
-            {
-              "p": "The cost is $O(n^3)$ for an $n \\times n$ system, which is also what it costs to compute an inverse — but the inverse then needs a further multiplication, and it is numerically worse behaved. Use `np.linalg.solve(A, b)`, never `np.linalg.inv(A) @ b`."
-            },
-            {
-              "p": "A matrix can be invertible in theory and useless in practice. The **condition number** measures how much a small change in $b$ can move the solution; when it is large the system is **ill-conditioned**, and the computed answer may be dominated by rounding error even though nothing errored."
-            }
-          ]
-        },
-        {
-          "id": "least-squares-when-there-is-no-solution",
-          "title": "Least Squares When There Is No Solution",
-          "blocks": [
-            {
-              "p": "With more equations than unknowns, $Ax = b$ usually has no solution at all. The useful question becomes: which $x$ gets closest?"
-            },
-            {
-              "tex": "\\min_x \\lVert Ax - b \\rVert_2^2."
-            },
-            {
-              "p": "Geometry answers it with the projection from earlier. $Ax$ can only ever land in the column space, so the best reachable point is the projection of $b$ onto that space, and the residual $b - Ax$ must be perpendicular to every column of $A$:"
-            },
-            {
-              "tex": "A^\\top(b - Ax) = 0 \\;\\Longrightarrow\\; A^\\top A \\, x = A^\\top b."
-            },
-            {
-              "p": "Those are the **normal equations**, and they are just the orthogonality condition written out. When $A$ has independent columns, $A^\\top A$ is invertible and $x = (A^\\top A)^{-1} A^\\top b$ — though in code you solve the system rather than inverting, and `np.linalg.lstsq` is better still because it handles rank deficiency."
-            },
-            {
-              "p": "Every linear regression you fit is this computation ([Supervised Learning](/module/?id=supervised-learning-foundations))."
-            }
-          ]
-        },
-        {
-          "id": "linear-algebra-at-a-glance",
-          "title": "Linear Algebra At A Glance",
+          "id": "at-a-glance",
+          "title": "At A Glance",
           "blocks": [
             {
               "table": {
                 "head": [
-                  "Object",
-                  "Definition",
-                  "What it tells you"
+                  "Idea",
+                  "Formula",
+                  "What it gives you"
                 ],
                 "rows": [
                   [
-                    "$x^\\top y$",
-                    "$\\sum_i x_i y_i$",
-                    "how much of $x$ lies along $y$"
+                    "length",
+                    "$\\lVert x\\rVert = \\sqrt{x^\\top x}$",
+                    "how big a vector is"
                   ],
                   [
-                    "$\\lVert x \\rVert_2$",
-                    "$\\sqrt{x^\\top x}$",
-                    "length"
+                    "dot product",
+                    "$x^\\top y = \\sum_i x_i y_i$",
+                    "how much two vectors agree"
                   ],
                   [
-                    "$\\operatorname{proj}_{\\hat e}(x)$",
+                    "angle",
+                    "$\\cos\\theta = \\dfrac{x^\\top y}{\\lVert x\\rVert \\lVert y\\rVert}$",
+                    "direction only, ignoring length"
+                  ],
+                  [
+                    "projection",
                     "$(\\hat e^\\top x)\\hat e$",
-                    "the part of $x$ a direction captures"
+                    "the part of $x$ along a direction"
                   ],
                   [
-                    "column space",
-                    "span of the columns",
-                    "every output the matrix can produce"
+                    "matrix columns",
+                    "$Ae_j$",
+                    "where the basis vectors land"
                   ],
                   [
-                    "null space",
-                    "$\\{z : Az = 0\\}$",
-                    "directions the matrix destroys"
+                    "$Ax = b$",
+                    "—",
+                    "which column combination makes $b$"
                   ],
                   [
-                    "rank",
-                    "dimension of the column space",
-                    "how many independent directions survive"
-                  ],
-                  [
+                    "least squares",
                     "$A^\\top A x = A^\\top b$",
-                    "normal equations",
                     "the closest thing to a solution"
                   ]
                 ]
@@ -4692,13 +4657,13 @@
           "title": "Intuition",
           "blocks": [
             {
-              "p": "Hold two pictures. A vector is an arrow, and the dot product is the length of one arrow's shadow on another — so \"perpendicular\" means \"no shadow\", and the split of a vector into shadow plus remainder is exact, with the squared lengths adding up."
+              "p": "Hold two pictures."
             },
             {
-              "p": "A matrix is a map, fully described by where it sends the basis vectors, which is what its columns are. Everything else follows from that: multiplication is doing two maps in a row, rank is how many independent directions survive the trip, and $Ax = b$ asks whether $b$ is somewhere the map can reach."
+              "p": "A vector is an arrow. Its dot product with another arrow is how much of it lies along that one — so zero means perpendicular, and splitting an arrow into \"along\" plus \"leftover\" is exact, with the two squared lengths adding back to the original."
             },
             {
-              "p": "When it cannot, you do not give up — you project. That is the move that turns an unsolvable system into least squares, and it is the same projection that turns the Pythagorean split into PCA."
+              "p": "A matrix is a machine that moves every arrow at once, and its columns tell you where the basis arrows go. Everything else follows: multiplying matrices is running two machines in a row, and $Ax = b$ asks whether $b$ is somewhere the machine can reach."
             }
           ]
         },
@@ -4713,38 +4678,28 @@
                   "import numpy as np",
                   "",
                   "",
-                  "def cosine_similarity(X, Y):",
-                  "    \"\"\"(n, m) cosine similarities between the rows of X and the rows of Y.\"\"\"",
-                  "    Xn = X / np.linalg.norm(X, axis=1, keepdims=True)",
-                  "    Yn = Y / np.linalg.norm(Y, axis=1, keepdims=True)",
-                  "    return Xn @ Yn.T                    # normalise once, then one matmul",
+                  "def length(x):",
+                  "    \"\"\"The Euclidean norm, written out.\"\"\"",
+                  "    return np.sqrt(np.sum(x ** 2))",
+                  "",
+                  "",
+                  "def cosine(x, y):",
+                  "    \"\"\"How aligned two vectors are, between -1 and 1.\"\"\"",
+                  "    return (x @ y) / (length(x) * length(y))",
                   "",
                   "",
                   "def project(x, v):",
-                  "    \"\"\"Orthogonal projection of x onto span(v), and the residual.\"\"\"",
-                  "    c = (v @ x) / (v @ v)",
-                  "    p = c * v",
-                  "    return p, x - p",
+                  "    \"\"\"Split x into the part along v and the part left over.\"\"\"",
+                  "    along = (v @ x) / (v @ v) * v",
+                  "    return along, x - along",
                   "",
                   "",
-                  "def gram_schmidt(A):",
-                  "    \"\"\"Orthonormal basis for the column space of A, modified Gram-Schmidt:",
-                  "    subtract each projection as soon as it is available, which is far more",
-                  "    stable numerically than the classical version.\"\"\"",
-                  "    Q = []",
-                  "    for a in A.T.astype(float):",
-                  "        v = a.copy()",
-                  "        for q in Q:",
-                  "            v -= (q @ v) * q            # note: uses the UPDATED v each time",
-                  "        nrm = np.linalg.norm(v)",
-                  "        if nrm > 1e-12:                 # skip a dependent column",
-                  "            Q.append(v / nrm)",
-                  "    return np.array(Q).T",
-                  "",
-                  "",
-                  "def least_squares(A, b):",
-                  "    \"\"\"Solve the normal equations without forming an inverse.\"\"\"",
-                  "    return np.linalg.solve(A.T @ A, A.T @ b)"
+                  "def matvec(A, x):",
+                  "    \"\"\"A @ x, as a combination of the columns of A.\"\"\"",
+                  "    out = np.zeros(A.shape[0])",
+                  "    for j in range(A.shape[1]):",
+                  "        out += x[j] * A[:, j]",
+                  "    return out"
                 ]
               }
             }
@@ -4760,28 +4715,24 @@
                 "lines": [
                   "import numpy as np",
                   "",
-                  "# dot product and norms",
+                  "# the dot product",
                   "x @ y",
-                  "np.linalg.norm(x, ord=2)            # ord=1, 2, np.inf",
-                  "np.linalg.norm(X, axis=1)           # the length of every row",
-                  "# every pairwise cosine similarity, in one matmul",
-                  "Xn = X / np.linalg.norm(X, axis=1, keepdims=True)",
-                  "S = Xn @ Xn.T",
-                  "# every pairwise squared distance, from the expansion",
-                  "D2 = (X ** 2).sum(1)[:, None] - 2 * X @ Y.T + (Y ** 2).sum(1)[None, :]",
-                  "# solving, in order of preference",
-                  "np.linalg.solve(A, b)               # square and invertible",
-                  "np.linalg.lstsq(A, b, rcond=None)   # over-determined, or rank deficient",
-                  "np.linalg.inv(A)                    # rarely what you want",
-                  "# structure",
-                  "np.linalg.matrix_rank(A)",
-                  "np.linalg.cond(A)                   # large means ill-conditioned",
-                  "np.linalg.qr(A)                     # the stable way to do least squares"
+                  "# length, and the length of every row of a stack",
+                  "np.linalg.norm(x)",
+                  "np.linalg.norm(X, axis=1)",
+                  "# distance between two vectors",
+                  "np.linalg.norm(x - y)",
+                  "# matrix times vector, and matrix times matrix",
+                  "A @ x",
+                  "A @ B",
+                  "# the transpose — a free view, nothing is copied",
+                  "A.T",
+                  "# solve a square system",
+                  "np.linalg.solve(A, b)",
+                  "# the closest answer when there is no exact one",
+                  "np.linalg.lstsq(A, b, rcond=None)"
                 ]
               }
-            },
-            {
-              "p": "Two habits. Normalise before comparing directions, or cosine similarity is dominated by whichever vector happens to be longest. And compute pairwise distances through the expansion rather than a double loop — on 10,000 rows that is the difference between a second and an hour."
             }
           ]
         },
@@ -4790,37 +4741,31 @@
           "title": "Worked Example",
           "blocks": [
             {
-              "p": "Take $x = (3,1)^\\top$ and the direction $v = (1,1)^\\top$, and carry the decomposition through by hand."
+              "p": "Take $x = (3,1)$ and the direction $v = (1,1)$, and split $x$ by hand."
             },
             {
-              "p": "**Step 1 — normalise the direction.** $\\lVert v\\rVert = \\sqrt{2}$, so $\\hat e = \\tfrac{1}{\\sqrt2}(1,1)^\\top$."
+              "p": "**Step 1 — make the direction length 1.** $\\lVert v \\rVert = \\sqrt{1+1} = \\sqrt2$, so $\\hat e = \\tfrac{1}{\\sqrt2}(1,1)$."
             },
             {
-              "p": "**Step 2 — the coefficient.** $\\hat e^\\top x = \\tfrac{1}{\\sqrt2}(3+1) = 2\\sqrt2 \\approx 2.828$, the signed length of $x$'s shadow."
+              "p": "**Step 2 — how much of $x$ lies along it.** $\\hat e^\\top x = \\tfrac{1}{\\sqrt2}(3+1) = \\tfrac{4}{\\sqrt2} = 2\\sqrt2 \\approx 2.83$."
             },
             {
-              "p": "**Step 3 — the projection.**"
+              "p": "**Step 3 — turn that amount back into a vector.**"
             },
             {
-              "tex": "\\operatorname{proj}_{\\hat e}(x) = 2\\sqrt2 \\cdot \\tfrac{1}{\\sqrt2}(1,1)^\\top = (2,2)^\\top."
+              "tex": "\\operatorname{proj}_{\\hat e}(x) = 2\\sqrt2 \\cdot \\tfrac{1}{\\sqrt2}(1,1) = (2,2)."
             },
             {
-              "p": "**Step 4 — the residual.** $r = (3,1)^\\top - (2,2)^\\top = (1,-1)^\\top$."
+              "p": "**Step 4 — the leftover.** $r = (3,1) - (2,2) = (1,-1)$."
             },
             {
-              "p": "**Step 5 — check it is perpendicular.** $r^\\top \\hat e = \\tfrac{1}{\\sqrt2}(1 - 1) = 0$. That is the defining property, not a coincidence — it is what step 2 was chosen to make true."
+              "p": "**Step 5 — check it is perpendicular.** $r^\\top \\hat e = \\tfrac{1}{\\sqrt2}\\big(1 - 1\\big) = 0$. It is, which is the whole point of the split."
             },
             {
-              "p": "**Step 6 — check Pythagoras.** $\\lVert x\\rVert^2 = 9+1 = 10$, while $\\lVert \\operatorname{proj}\\rVert^2 = 8$ and $\\lVert r\\rVert^2 = 2$. And $8 + 2 = 10$."
+              "p": "**Step 6 — check the lengths add up.** $\\lVert x \\rVert^2 = 9 + 1 = 10$. The two pieces give $\\lVert \\operatorname{proj}\\rVert^2 = 4+4 = 8$ and $\\lVert r \\rVert^2 = 1+1 = 2$, and $8 + 2 = 10$."
             },
             {
-              "p": "Read that as PCA in miniature: this direction keeps 8 of the 10 units of squared length, 80% explained, and throws away 2 as reconstruction error. A better direction is one that captures more of the 10."
-            },
-            {
-              "p": "**Step 7 — the angle.** $\\cos\\theta = \\dfrac{x^\\top v}{\\lVert x\\rVert \\lVert v\\rVert} = \\dfrac{4}{\\sqrt{10}\\sqrt2} \\approx 0.894$, so $\\theta \\approx 26.6°$."
-            },
-            {
-              "p": "**Step 8 — distance two ways.** Directly, $\\lVert x - v \\rVert^2 = \\lVert (2,0)^\\top \\rVert^2 = 4$. Through the expansion, $10 - 2(4) + 2 = 4$. The second route is the one that vectorises."
+              "p": "**Step 7 — the angle.** $\\cos\\theta = \\dfrac{x^\\top v}{\\lVert x\\rVert\\lVert v\\rVert} = \\dfrac{4}{\\sqrt{10}\\sqrt{2}} \\approx 0.894$, so $\\theta \\approx 26.6°$ — a small angle, which matches the projection keeping 8 of the 10."
             }
           ]
         },
@@ -4830,13 +4775,13 @@
           "blocks": [
             {
               "olist": [
-                "Prove the triangle inequality $\\lVert x+y\\rVert_2 \\le \\lVert x\\rVert_2 + \\lVert y\\rVert_2$ from Cauchy–Schwarz, by squaring both sides.",
-                "Find vectors attaining equality in each of $\\lVert x\\rVert_\\infty \\le \\lVert x\\rVert_2 \\le \\lVert x\\rVert_1$.",
-                "Implement Gram–Schmidt in classical and modified form, run both on nearly dependent columns, and compare $\\lVert Q^\\top Q - I\\rVert_F$. Explain the gap.",
-                "Build an $A$ whose columns are dependent, and show that $Ax = b$ has either no solution or infinitely many, never exactly one.",
-                "Solve the same least-squares problem with the normal equations, with `lstsq`, and with a QR decomposition. Compare the answers as the condition number of $A$ grows.",
-                "Time the loop and expanded forms of pairwise squared distances on 2,000 points, and check they agree to floating-point tolerance.",
-                "Show that cosine similarity and Euclidean distance rank pairs identically once every vector is normalised, and give a counterexample when they are not."
+                "For $x = (2,-1)$ and $y = (4,3)$, compute $x+y$, $3x$, both lengths, the dot product, and the angle between them.",
+                "Find a vector perpendicular to $(2,5)$, and verify with the dot product. How many such vectors are there?",
+                "Project $(4,2)$ onto the direction $(0,1)$ by hand, and check that the two squared lengths add to $\\lVert x \\rVert^2$.",
+                "Write down the matrix that stretches the horizontal direction by 3 and leaves the vertical alone, by deciding where $e_1$ and $e_2$ should land.",
+                "Find a $2 \\times 2$ matrix $A$ and vector $b$ for which $Ax = b$ has no solution, and explain it in terms of the columns of $A$.",
+                "Show by example that $AB \\neq BA$ for two $2\\times2$ matrices, and describe the two maps in words.",
+                "Fit a line to four points with `np.linalg.lstsq`, then confirm the residual vector is perpendicular to both columns of $A$."
               ]
             }
           ]
@@ -4849,15 +4794,12 @@
         "intro",
         "determinant-and-trace",
         "directions-a-matrix-leaves-alone",
-        "finding-them-the-characteristic-polynomial",
-        "trace-and-determinant-are-the-eigenvalues-in-disguise",
+        "finding-them-by-hand",
+        "two-free-checks",
         "diagonalization",
         "the-spectral-theorem",
-        "quadratic-forms-and-positive-definiteness",
-        "the-singular-value-decomposition",
-        "low-rank-approximation",
-        "power-iteration",
-        "eigen-toolkit-at-a-glance",
+        "positive-definiteness",
+        "at-a-glance",
         "intuition",
         "from-scratch",
         "using-the-library",
@@ -4881,13 +4823,13 @@
           "title": "",
           "blocks": [
             {
-              "p": "A matrix moves every vector, and in general it moves them in complicated ways — stretching some, rotating others, flattening a few. But most matrices have a handful of special directions that survive untouched: the vector comes back pointing exactly where it started, only longer or shorter."
+              "p": "A matrix moves every vector, usually in a complicated way — turning some, stretching others. But most matrices have a few special directions that come back pointing exactly where they started, only longer or shorter."
             },
             {
-              "p": "Those directions are the eigenvectors, and the factors are the eigenvalues. They matter because once you know them, the matrix stops being a grid of numbers and becomes a list of independent one-dimensional actions — stretch by $\\lambda_1$ along this line, by $\\lambda_2$ along that one. Raising the matrix to a power, deciding whether a quadratic has a minimum, or finding the direction of greatest variance in a dataset all collapse into arithmetic on that list."
+              "p": "Those directions are the **eigenvectors**, and the amounts are the **eigenvalues**. They are worth finding because once you have them, the matrix stops being a grid of numbers and becomes a short list of instructions: stretch by this much along that line, by that much along the other."
             },
             {
-              "p": "This module builds that picture: how to find the special directions, when a full set of them exists, why symmetric matrices are the well-behaved case, and what the singular value decomposition does when the matrix is not square at all."
+              "p": "This module covers how to find them for a small matrix by hand, when a full set exists, and the one case that is always well behaved — symmetric matrices, which cover the covariance matrices and Hessians you will meet later."
             }
           ]
         },
@@ -4896,28 +4838,19 @@
           "title": "Determinant and Trace",
           "blocks": [
             {
-              "p": "Two numbers summarise a square matrix, and both turn out to be statements about eigenvalues."
+              "p": "Two numbers summarise a square matrix, and both come back when eigenvalues appear."
             },
             {
-              "p": "The **determinant** is the signed volume scale factor: feed in a unit cube and the output has volume $|\\det A|$, with the sign recording whether orientation flipped. Composition multiplies volumes, so"
+              "p": "The **determinant** is the area (or volume) scale factor. Feed a unit square through the matrix and the output has area $|\\det A|$. For a $2\\times2$ matrix,"
             },
             {
-              "tex": "\\det(AB) = \\det A \\, \\det B, \\qquad A \\text{ invertible} \\iff \\det A \\neq 0."
+              "tex": "\\det\\begin{bmatrix}a&b\\\\c&d\\end{bmatrix} = ad-bc."
             },
             {
-              "p": "For a $2\\times2$ matrix, $\\det\\begin{bmatrix}a&b\\\\c&d\\end{bmatrix} = ad-bc$."
+              "p": "A determinant of zero means the matrix flattens the square to a line — it destroys a direction, and so has no inverse. That is the test for invertibility."
             },
             {
-              "p": "The **trace** is the sum of the diagonal, $\\operatorname{tr}A = \\sum_i A_{ii}$. It looks like an accident of how the numbers are written down, but it satisfies the cyclic property $\\operatorname{tr}(AB) = \\operatorname{tr}(BA)$, and from that it is invariant under a change of basis — so it is a genuine property of the map, not of the coordinates."
-            },
-            {
-              "p": "Rank completes the trio, and it ties the output space to what gets destroyed. For $A \\in \\mathbb{R}^{m\\times n}$, **rank–nullity** says"
-            },
-            {
-              "tex": "\\operatorname{rank}(A) + \\dim\\mathcal{N}(A) = n, \\qquad \\mathcal{N}(A) = \\{x : Ax = 0\\}."
-            },
-            {
-              "p": "Every input dimension either survives into the column space or is crushed into the null space, and the two counts add to $n$."
+              "p": "The **trace** is the sum of the diagonal entries, $\\operatorname{tr}A = \\sum_i A_{ii}$. On its own it looks arbitrary; two sections from now it turns out to be the sum of the eigenvalues."
             }
           ]
         },
@@ -4926,13 +4859,13 @@
           "title": "Directions a Matrix Leaves Alone",
           "blocks": [
             {
-              "p": "A non-zero $v$ is an **eigenvector** of $A$ with **eigenvalue** $\\lambda$ when"
+              "p": "A non-zero vector $v$ is an **eigenvector** of $A$ with **eigenvalue** $\\lambda$ when"
             },
             {
               "tex": "Av = \\lambda v."
             },
             {
-              "p": "Read it geometrically: $A$ does not turn $v$ at all, it only scales it. A positive $\\lambda$ keeps the orientation, a negative one reverses it, and $\\lambda = 0$ collapses that direction to the origin — which is exactly what it means for $v$ to lie in the null space."
+              "p": "In words: feeding $v$ through the matrix does not turn it, it only scales it by $\\lambda$."
             },
             {
               "image": {
@@ -4996,48 +4929,80 @@
                   }
                 ]
               }
+            },
+            {
+              "p": "What the eigenvalue tells you:"
+            },
+            {
+              "table": {
+                "head": [
+                  "$\\lambda$",
+                  "Effect on that direction"
+                ],
+                "rows": [
+                  [
+                    "$\\lambda > 1$",
+                    "stretched"
+                  ],
+                  [
+                    "$0 < \\lambda < 1$",
+                    "shrunk"
+                  ],
+                  [
+                    "$\\lambda < 0$",
+                    "flipped around, and scaled"
+                  ],
+                  [
+                    "$\\lambda = 0$",
+                    "collapsed to the origin"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "A quick example: $A = \\begin{bmatrix}2&0\\\\0&3\\end{bmatrix}$ sends $(1,0)$ to $(2,0)$ and $(0,1)$ to $(0,3)$. Both directions are left alone, so the eigenvalues are 2 and 3, with the axes as eigenvectors. For a diagonal matrix you can always read them off."
             }
           ]
         },
         {
-          "id": "finding-them-the-characteristic-polynomial",
-          "title": "Finding Them: the Characteristic Polynomial",
+          "id": "finding-them-by-hand",
+          "title": "Finding Them by Hand",
           "blocks": [
             {
-              "p": "Rearrange the definition into $(A - \\lambda I)v = 0$. We want a *non-zero* $v$ solving this, so $A - \\lambda I$ must destroy a direction — it must be singular. By the previous section, that happens exactly when its determinant vanishes:"
+              "p": "Rearrange $Av = \\lambda v$ into"
+            },
+            {
+              "tex": "(A - \\lambda I)v = 0."
+            },
+            {
+              "p": "We want a *non-zero* $v$ that this sends to zero, so $A - \\lambda I$ must flatten a direction — and by the previous section that means its determinant is zero:"
             },
             {
               "tex": "\\det(A - \\lambda I) = 0."
             },
             {
-              "p": "This is the **characteristic polynomial**, of degree $n$ in $\\lambda$, and its roots are the eigenvalues. Once you have a $\\lambda$, substituting it back and solving $(A - \\lambda I)v = 0$ gives the matching eigenvectors."
+              "p": "This is the **characteristic equation**. For a $2 \\times 2$ matrix it is a quadratic, so you solve it the usual way. Each root $\\lambda$ is an eigenvalue; substituting it back into $(A - \\lambda I)v = 0$ and solving gives the matching eigenvectors."
             }
           ]
         },
         {
-          "id": "trace-and-determinant-are-the-eigenvalues-in-disguise",
-          "title": "Trace and Determinant Are the Eigenvalues in Disguise",
+          "id": "two-free-checks",
+          "title": "Two Free Checks",
           "blocks": [
             {
-              "p": "For a $2 \\times 2$ matrix, expand the characteristic polynomial directly:"
+              "p": "Expand the characteristic equation for a $2\\times2$ matrix and you get"
             },
             {
-              "tex": "\\det(A - \\lambda I) = \\lambda^2 - (\\underbrace{a+d}_{\\operatorname{tr}A})\\lambda + (\\underbrace{ad-bc}_{\\det A})."
+              "tex": "\\lambda^2 - (\\operatorname{tr}A)\\,\\lambda + \\det A = 0."
             },
             {
-              "p": "Now factor the same polynomial over its roots:"
+              "p": "A quadratic's roots sum to minus its middle coefficient and multiply to its last one, so"
             },
             {
-              "tex": "(\\lambda-\\lambda_1)(\\lambda-\\lambda_2) = \\lambda^2 - (\\lambda_1+\\lambda_2)\\lambda + \\lambda_1\\lambda_2."
+              "tex": "\\lambda_1 + \\lambda_2 = \\operatorname{tr}A, \\qquad \\lambda_1 \\lambda_2 = \\det A."
             },
             {
-              "p": "The two expressions are the same polynomial, so their coefficients match:"
-            },
-            {
-              "tex": "\\operatorname{tr}A = \\sum_i \\lambda_i, \\qquad \\det A = \\prod_i \\lambda_i."
-            },
-            {
-              "p": "Both identities hold at any size, and both are excellent arithmetic checks: compute eigenvalues by hand, then confirm they sum to the trace and multiply to the determinant before going further."
+              "p": "Both hold for any size. Use them: after computing eigenvalues by hand, check that they add to the trace and multiply to the determinant before doing anything else with them."
             }
           ]
         },
@@ -5046,25 +5011,25 @@
           "title": "Diagonalization",
           "blocks": [
             {
-              "p": "Suppose $A$ has $n$ independent eigenvectors. Stack them as the columns of $V$ and put the eigenvalues on the diagonal of $\\Lambda$. Then $AV = V\\Lambda$ — each column obeys its own eigen-equation — and since $V$ is invertible,"
+              "p": "Suppose an $n \\times n$ matrix has $n$ independent eigenvectors. Put them in the columns of $V$ and the eigenvalues on the diagonal of $\\Lambda$. Then"
             },
             {
               "tex": "A = V\\Lambda V^{-1}."
             },
             {
-              "p": "This is a change of coordinates: $V^{-1}$ rewrites a vector in the eigenbasis, $\\Lambda$ scales each coordinate independently, and $V$ translates back."
+              "p": "Read it right to left as a change of viewpoint: $V^{-1}$ re-describes a vector in terms of the eigenvectors, $\\Lambda$ scales each one, and $V$ translates back to ordinary coordinates."
             },
             {
-              "p": "Powers become trivial, because the inner $V^{-1}V$ pairs cancel:"
+              "p": "The payoff is powers. Repeated multiplication cancels the inner $V^{-1}V$ pairs, leaving"
             },
             {
-              "tex": "A^k = V\\Lambda^k V^{-1}."
+              "tex": "A^k = V\\Lambda^k V^{-1},"
             },
             {
-              "p": "Raising a matrix to the hundredth power is then just raising $n$ numbers to the hundredth power, which is why eigenvalues govern whether a repeated process explodes, decays, or settles."
+              "p": "so raising a matrix to the hundredth power is just raising $n$ numbers to the hundredth power. Eigenvalues bigger than 1 grow, smaller than 1 decay — which is how you tell whether a repeated process blows up or settles down."
             },
             {
-              "p": "Not every matrix can be diagonalized. A planar rotation has no real eigendirection at all — every line turns — and some matrices lack enough independent eigenvectors even over the complex numbers."
+              "p": "Not every matrix can be diagonalized. A rotation turns *every* direction, so it has no real eigenvector at all."
             }
           ]
         },
@@ -5073,212 +5038,90 @@
           "title": "The Spectral Theorem",
           "blocks": [
             {
-              "p": "Symmetric matrices avoid both problems. If $A = A^\\top$ is real symmetric, then its eigenvalues are all real and its eigenvectors can be chosen **orthonormal**, so"
+              "p": "Symmetric matrices, where $A^\\top = A$, are the well-behaved case. For them:"
             },
             {
-              "tex": "A = Q\\Lambda Q^\\top, \\qquad Q^\\top Q = I."
+              "list": [
+                "every eigenvalue is a real number,",
+                "there are always enough eigenvectors,",
+                "and the eigenvectors are **perpendicular** to each other."
+              ]
             },
             {
-              "p": "Note that $Q^{-1}$ became $Q^\\top$: the change of basis is a rotation, and it costs nothing to undo."
+              "p": "Perpendicular eigenvectors can be scaled to length 1 and collected into an orthogonal $Q$, and since $Q^{-1} = Q^\\top$ for such a matrix, diagonalization becomes"
             },
             {
-              "p": "Here is why eigenvectors of distinct eigenvalues must be perpendicular. Take $Av_1 = \\lambda_1 v_1$ and $Av_2 = \\lambda_2 v_2$ with $\\lambda_1 \\neq \\lambda_2$, and compute $v_1^\\top A v_2$ two ways:"
+              "tex": "A = Q\\Lambda Q^\\top."
             },
             {
-              "tex": "v_1^\\top A v_2 = \\lambda_2\\, v_1^\\top v_2, \\qquad v_1^\\top A v_2 = (A^\\top v_1)^\\top v_2 = (Av_1)^\\top v_2 = \\lambda_1\\, v_1^\\top v_2."
+              "p": "Here is why the eigenvectors must be perpendicular. Take $Av_1 = \\lambda_1 v_1$ and $Av_2 = \\lambda_2 v_2$ with different eigenvalues, and compute $v_1^\\top A v_2$ two ways:"
             },
             {
-              "p": "Subtract: $(\\lambda_1 - \\lambda_2)\\,v_1^\\top v_2 = 0$, and the eigenvalues differ, so $v_1^\\top v_2 = 0$."
+              "tex": "v_1^\\top (A v_2) = \\lambda_2\\, v_1^\\top v_2, \\qquad (A v_1)^\\top v_2 = \\lambda_1\\, v_1^\\top v_2."
             },
             {
-              "p": "Symmetry did all the work in the second computation, where $A^\\top$ was replaced by $A$. Without it the eigenvectors are generally not orthogonal."
+              "p": "The two expressions are the same number, because $A$ is symmetric. Subtracting, $(\\lambda_1 - \\lambda_2)\\,v_1^\\top v_2 = 0$, and the eigenvalues differ — so $v_1^\\top v_2$ must be zero."
             },
             {
-              "p": "This is why covariance matrices are so well behaved — a covariance matrix is symmetric by construction, so its directions of variation are automatically perpendicular."
+              "p": "This matters because the matrices you meet later are symmetric by construction. A covariance matrix is symmetric, so a dataset's directions of variation are automatically perpendicular."
             }
           ]
         },
         {
-          "id": "quadratic-forms-and-positive-definiteness",
-          "title": "Quadratic Forms and Positive Definiteness",
+          "id": "positive-definiteness",
+          "title": "Positive Definiteness",
           "blocks": [
             {
-              "p": "A symmetric $A$ defines a quadratic form $x^\\top A x$, and the spectral theorem says exactly what it looks like. Substitute $A = Q\\Lambda Q^\\top$ and change coordinates with $z = Q^\\top x$:"
-            },
-            {
-              "tex": "x^\\top A x = z^\\top \\Lambda z = \\sum_i \\lambda_i z_i^2."
-            },
-            {
-              "p": "In the eigenbasis the form is a plain weighted sum of squares, with the eigenvalues as weights. Everything follows:"
+              "p": "A symmetric matrix turns a vector into a single number through $x^\\top A x$, and the sign of that number is decided entirely by the eigenvalues."
             },
             {
               "table": {
                 "head": [
-                  "Condition",
+                  "Eigenvalues",
                   "Name",
-                  "Shape of $x^\\top A x$"
+                  "$x^\\top A x$"
                 ],
                 "rows": [
                   [
-                    "all $\\lambda_i > 0$",
+                    "all positive",
                     "positive definite",
-                    "a bowl with a unique minimum"
+                    "always positive — a bowl"
                   ],
                   [
-                    "all $\\lambda_i \\ge 0$",
+                    "all non-negative",
                     "positive semidefinite",
-                    "a bowl, flat along some directions"
+                    "never negative — a bowl, flat in places"
                   ],
                   [
                     "mixed signs",
                     "indefinite",
-                    "a saddle"
+                    "positive some ways, negative others — a saddle"
                   ],
                   [
-                    "all $\\lambda_i < 0$",
+                    "all negative",
                     "negative definite",
-                    "a dome"
+                    "always negative — a dome"
                   ]
                 ]
               }
             },
             {
-              "p": "A positive definite Hessian is what makes a quadratic loss a bowl with one minimum, which is why this table reappears in optimisation ([Calculus and Gradients](/module/?id=calculus-gradients))."
+              "p": "The reason is the spectral theorem. Writing $A = Q\\Lambda Q^\\top$ and letting $z = Q^\\top x$,"
             },
             {
-              "p": "The same expression also bounds the form. Since $\\sum_i z_i^2 = \\lVert x \\rVert^2$ when $Q$ is orthogonal,"
+              "tex": "x^\\top A x = \\sum_i \\lambda_i z_i^2."
             },
             {
-              "tex": "\\lambda_{\\min}\\lVert x\\rVert^2 \\;\\le\\; x^\\top A x \\;\\le\\; \\lambda_{\\max}\\lVert x\\rVert^2,"
+              "p": "Every $z_i^2$ is non-negative, so the eigenvalues decide the sign on their own."
             },
             {
-              "p": "with each bound attained at the corresponding eigenvector. Maximising $x^\\top A x$ over unit vectors therefore returns $\\lambda_{\\max}$ — and that maximisation, applied to a covariance matrix, *is* the PCA objective."
+              "p": "This table comes back in [Calculus and Gradients](/module/?id=calculus-gradients): a function's curvature is a symmetric matrix, and these four cases are minimum, flat valley, saddle and maximum."
             }
           ]
         },
         {
-          "id": "the-singular-value-decomposition",
-          "title": "The Singular Value Decomposition",
-          "blocks": [
-            {
-              "p": "Eigenvalues need a square matrix. Data matrices are rarely square, and the SVD is the generalisation that always exists:"
-            },
-            {
-              "tex": "A = U\\Sigma V^\\top,"
-            },
-            {
-              "p": "with $U$ and $V$ orthogonal and $\\Sigma$ diagonal with non-negative entries $\\sigma_1 \\ge \\sigma_2 \\ge \\cdots \\ge 0$, the **singular values**."
-            },
-            {
-              "p": "Read it as three steps: rotate with $V^\\top$, scale each axis by a $\\sigma_i$, rotate again with $U$. Every linear map, of any shape, is a rotation followed by a stretch followed by a rotation."
-            },
-            {
-              "p": "The connection to eigenvalues is direct. $A^\\top A$ is symmetric and positive semidefinite, and"
-            },
-            {
-              "tex": "A^\\top A = V\\Sigma^\\top U^\\top U \\Sigma V^\\top = V(\\Sigma^\\top\\Sigma)V^\\top,"
-            },
-            {
-              "p": "so the singular values of $A$ are the square roots of the eigenvalues of $A^\\top A$, and $V$ holds its eigenvectors. The rank of $A$ is the number of non-zero singular values."
-            }
-          ]
-        },
-        {
-          "id": "low-rank-approximation",
-          "title": "Low-Rank Approximation",
-          "blocks": [
-            {
-              "p": "Writing the SVD as a sum makes its most useful property obvious:"
-            },
-            {
-              "tex": "A = \\sum_{i} \\sigma_i\\, u_i v_i^\\top."
-            },
-            {
-              "p": "Each term is a rank-one matrix, weighted by its singular value. Keeping only the largest $k$ terms gives the best possible rank-$k$ approximation of $A$, in the least-squares sense — no other rank-$k$ matrix is closer."
-            },
-            {
-              "p": "Since the singular values usually decay quickly, a handful of terms often reconstructs almost all of a matrix. That is compression, denoising, and PCA, all out of the same decomposition: PCA is the SVD of the centred data matrix, and the principal components are its right singular vectors."
-            },
-            {
-              "image": {
-                "alt": "Truncating the small singular values keeps most of the matrix",
-                "src": "assets/module-media/ma2-svd-lowrank.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(0)",
-                        "n = 64",
-                        "yy, xx = np.mgrid[0:n, 0:n]",
-                        "img = (np.sin(xx / 6.0) + np.cos(yy / 9.0) + 0.35 * rng.normal(size=(n, n)))",
-                        "",
-                        "U, S, Vt = np.linalg.svd(img, full_matrices=False)",
-                        "",
-                        "f, axes = plt.subplots(1, 4, figsize=(7.8, 2.5))",
-                        "for ax, k in zip(axes[:3], [2, 6, 20]):",
-                        "    approx = (U[:, :k] * S[:k]) @ Vt[:k]",
-                        "    ax.imshow(approx, cmap=\"Greys_r\")",
-                        "    kept = S[:k].sum() / S.sum()",
-                        "    ax.set_title(f\"rank {k}\\n{kept:.0%} of the mass\", fontsize=10)",
-                        "    ax.set_xticks([]), ax.set_yticks([])",
-                        "axes[3].semilogy(S, color=\"#2563eb\", lw=2.2)",
-                        "axes[3].set_title(\"singular values\", fontsize=10)",
-                        "axes[3].set_xlabel(\"index\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "power-iteration",
-          "title": "Power Iteration",
-          "blocks": [
-            {
-              "p": "For the largest eigenvalue alone, you do not need the characteristic polynomial. Multiply a random vector by $A$ repeatedly, normalising as you go."
-            },
-            {
-              "p": "Write the starting vector in the eigenbasis, $v^{(0)} = \\sum_i c_i q_i$. Then"
-            },
-            {
-              "tex": "A^k v^{(0)} = \\sum_i c_i \\lambda_i^k q_i = \\lambda_1^k \\Big( c_1 q_1 + \\sum_{i>1} c_i (\\lambda_i/\\lambda_1)^k q_i \\Big)."
-            },
-            {
-              "p": "Every ratio $\\lambda_i/\\lambda_1$ is less than one in absolute value, so every term but the first decays geometrically, and the iterate swings round to the top eigenvector. The error shrinks by $|\\lambda_2/\\lambda_1|$ per step — fast when the top eigenvalue is well separated, slow when two eigenvalues are close."
-            }
-          ]
-        },
-        {
-          "id": "eigen-toolkit-at-a-glance",
-          "title": "Eigen Toolkit At A Glance",
+          "id": "at-a-glance",
+          "title": "At A Glance",
           "blocks": [
             {
               "table": {
@@ -5289,39 +5132,34 @@
                 ],
                 "rows": [
                   [
-                    "$\\lambda_i$",
-                    "roots of $\\det(A-\\lambda I)=0$",
+                    "$\\det A$",
+                    "$ad - bc$ for $2\\times2$",
+                    "area scaling; zero means not invertible"
+                  ],
+                  [
+                    "$\\operatorname{tr}A$",
+                    "sum of the diagonal",
+                    "equals the sum of the eigenvalues"
+                  ],
+                  [
+                    "$\\lambda$",
+                    "roots of $\\det(A - \\lambda I) = 0$",
                     "the stretch along each fixed direction"
                   ],
                   [
-                    "$\\sum_i \\lambda_i$",
-                    "$\\operatorname{tr}A$",
-                    "a free check on hand computation"
-                  ],
-                  [
-                    "$\\prod_i \\lambda_i$",
-                    "$\\det A$",
-                    "volume scaling; zero means singular"
+                    "$v$",
+                    "solve $(A - \\lambda I)v = 0$",
+                    "the direction that is left alone"
                   ],
                   [
                     "$A = Q\\Lambda Q^\\top$",
-                    "`np.linalg.eigh`",
-                    "symmetric case: perpendicular axes"
+                    "symmetric case",
+                    "perpendicular axes, real eigenvalues"
                   ],
                   [
-                    "sign of the $\\lambda_i$",
-                    "definiteness",
+                    "signs of $\\lambda$",
+                    "—",
                     "bowl, saddle or dome"
-                  ],
-                  [
-                    "$\\sigma_i$",
-                    "`np.linalg.svd`",
-                    "works for any shape; rank and compression"
-                  ],
-                  [
-                    "$\\lambda_{\\max}$",
-                    "power iteration",
-                    "direction of greatest variance"
                   ]
                 ]
               }
@@ -5333,13 +5171,10 @@
           "title": "Intuition",
           "blocks": [
             {
-              "p": "An eigenvector is a line through the origin that the matrix does not rotate. The eigenvalue says what happens along it: stretch, shrink, flip, or collapse. Knowing a full set of them means knowing the whole transformation as a list of independent one-dimensional actions, which is why powers, definiteness and variance all become easy once you have them."
+              "p": "An eigenvector is a line through the origin that the matrix does not rotate, and the eigenvalue says what happens along it. Knowing all of them turns a confusing transformation into a list of independent one-dimensional stretches, which is why powers and curvature both become easy afterwards."
             },
             {
-              "p": "Symmetry is the thing to look for. It guarantees the eigenvalues are real, guarantees enough eigenvectors exist, and makes them perpendicular — so a symmetric matrix maps the unit circle to an ellipse whose axes are its eigenvectors, with no twisting. Covariance matrices and Hessians are both symmetric, which is why this whole picture carries straight into PCA and optimisation."
-            },
-            {
-              "p": "When the matrix is not square, or not symmetric, the SVD does the same job: rotate, stretch along perpendicular axes, rotate again. Keeping the largest stretches and discarding the rest is the best low-rank summary there is."
+              "p": "Symmetry is the thing to look for. It guarantees real eigenvalues, enough eigenvectors, and perpendicular ones — so a symmetric matrix maps a circle to an ellipse whose axes are its eigenvectors, with no twisting anywhere."
             }
           ]
         },
@@ -5354,50 +5189,24 @@
                   "import numpy as np",
                   "",
                   "",
-                  "def power_iteration(A, iters=1000, tol=1e-12, seed=0):",
-                  "    \"\"\"Dominant eigenpair of a symmetric matrix.",
-                  "",
-                  "    Converges because, written in the eigenbasis, A^k v0 has the lambda_1^k",
-                  "    term dominating: the error decays like |lambda_2 / lambda_1|^k.",
-                  "    \"\"\"",
-                  "    rng = np.random.default_rng(seed)",
-                  "    v = rng.normal(size=A.shape[0])",
-                  "    v /= np.linalg.norm(v)",
-                  "    lam = 0.0",
-                  "    for _ in range(iters):",
-                  "        w = A @ v",
-                  "        v_new = w / np.linalg.norm(w)",
-                  "        lam_new = v_new @ A @ v_new        # Rayleigh quotient",
-                  "        if abs(lam_new - lam) < tol:",
-                  "            v, lam = v_new, lam_new",
-                  "            break",
-                  "        v, lam = v_new, lam_new",
-                  "    return lam, v",
-                  "",
-                  "",
                   "def eig_sym_2x2(A):",
-                  "    \"\"\"Closed-form eigenpairs of a symmetric 2x2, from the",
-                  "    characteristic polynomial lambda^2 - tr*lambda + det.\"\"\"",
+                  "    \"\"\"Eigenvalues and eigenvectors of a symmetric 2x2, by the quadratic",
+                  "    formula on lambda^2 - tr*lambda + det = 0.\"\"\"",
                   "    a, b, d = A[0, 0], A[0, 1], A[1, 1]",
                   "    tr, det = a + d, a * d - b * b",
                   "    disc = np.sqrt(max(tr * tr / 4 - det, 0.0))",
-                  "    lams = np.array([tr / 2 + disc, tr / 2 - disc])       # descending",
+                  "    lams = np.array([tr / 2 + disc, tr / 2 - disc])      # larger one first",
                   "    vecs = []",
                   "    for lam in lams:",
-                  "        if abs(b) > 1e-12:",
-                  "            v = np.array([b, lam - a])",
-                  "        elif abs(a - lam) < 1e-12:",
-                  "            v = np.array([1.0, 0.0])",
-                  "        else:",
-                  "            v = np.array([0.0, 1.0])",
+                  "        # solve (A - lam I) v = 0; for a symmetric 2x2 this column works",
+                  "        v = np.array([b, lam - a]) if abs(b) > 1e-12 else np.array([1.0, 0.0])",
                   "        vecs.append(v / np.linalg.norm(v))",
                   "    return lams, np.array(vecs).T",
                   "",
                   "",
-                  "def low_rank(A, k):",
-                  "    \"\"\"Best rank-k approximation, by truncating the SVD.\"\"\"",
-                  "    U, s, Vt = np.linalg.svd(A, full_matrices=False)",
-                  "    return (U[:, :k] * s[:k]) @ Vt[:k]"
+                  "def check(A, lam, v):",
+                  "    \"\"\"Confirm an eigenpair: A v should equal lam * v.\"\"\"",
+                  "    return np.allclose(A @ v, lam * v)"
                 ]
               }
             }
@@ -5413,25 +5222,22 @@
                 "lines": [
                   "import numpy as np",
                   "",
-                  "# symmetric: real, ascending eigenvalues and an orthonormal Q",
+                  "# symmetric matrices: real eigenvalues, ascending, with perpendicular vectors",
                   "w, Q = np.linalg.eigh(S)",
-                  "# general square: may return complex values",
+                  "# any square matrix; can return complex numbers",
                   "w, V = np.linalg.eig(A)",
-                  "# eigenvalues only, when the vectors are not needed",
+                  "# eigenvalues only, when the directions are not needed",
                   "np.linalg.eigvalsh(S)",
-                  "# any shape; s comes back in descending order",
-                  "U, s, Vt = np.linalg.svd(A, full_matrices=False)",
-                  "# the summaries",
-                  "np.trace(A), np.linalg.det(A), np.linalg.matrix_rank(A)",
-                  "# how badly conditioned: the ratio of largest to smallest singular value",
-                  "np.linalg.cond(A)",
-                  "# a cheap positive-definiteness test: it raises if S is not PD",
-                  "np.linalg.cholesky(S)"
+                  "# the two summaries",
+                  "np.trace(A)",
+                  "np.linalg.det(A)",
+                  "# rebuild the matrix from its pieces, as a check",
+                  "Q @ np.diag(w) @ Q.T"
                 ]
               }
             },
             {
-              "p": "Use `eigh` whenever the matrix is symmetric. It exploits the structure, is faster, guarantees real output, and returns an orthonormal $Q$ — whereas `eig` can hand you complex numbers for a matrix you know to be symmetric, purely from rounding."
+              "p": "Use `eigh` whenever the matrix is symmetric. It is faster, and it guarantees real eigenvalues — `eig` can hand back tiny imaginary parts from rounding on a matrix you know is symmetric."
             }
           ]
         },
@@ -5443,40 +5249,46 @@
               "p": "Let"
             },
             {
-              "tex": "S = \\begin{bmatrix} 4 & 1 \\\\ 1 & 4 \\end{bmatrix}."
+              "tex": "S = \\begin{bmatrix} 4 & 1 \\\\ 1 & 4 \\end{bmatrix},"
             },
             {
-              "p": "**Step 1 — the characteristic polynomial.**"
+              "p": "which is symmetric, so everything above applies."
             },
             {
-              "tex": "\\det(S - \\lambda I) = (4-\\lambda)^2 - 1 = \\lambda^2 - 8\\lambda + 15 = (\\lambda-5)(\\lambda-3),"
+              "p": "**Step 1 — the characteristic equation.** $\\operatorname{tr}S = 8$ and $\\det S = 16 - 1 = 15$, so"
             },
             {
-              "p": "so $\\lambda_1 = 5$ and $\\lambda_2 = 3$."
+              "tex": "\\lambda^2 - 8\\lambda + 15 = 0 \\;\\Longrightarrow\\; (\\lambda - 5)(\\lambda - 3) = 0."
             },
             {
-              "p": "**Step 2 — check against trace and determinant.** $\\operatorname{tr}S = 8 = 5 + 3$, and $\\det S = 16 - 1 = 15 = 5 \\cdot 3$. Both agree, so the roots are right."
+              "p": "The eigenvalues are 5 and 3."
             },
             {
-              "p": "**Step 3 — the eigenvectors.** For $\\lambda = 5$, $(S-5I)v = \\begin{bmatrix}-1&1\\\\1&-1\\end{bmatrix}v = 0$ forces $v_1 = v_2$, giving $\\tfrac{1}{\\sqrt2}(1,1)^\\top$. For $\\lambda = 3$, $(S-3I)v = \\begin{bmatrix}1&1\\\\1&1\\end{bmatrix}v = 0$ forces $v_1 = -v_2$, giving $\\tfrac{1}{\\sqrt2}(1,-1)^\\top$."
+              "p": "**Step 2 — use the free checks.** $5 + 3 = 8 = \\operatorname{tr}S$, and $5 \\times 3 = 15 = \\det S$. Both agree."
             },
             {
-              "p": "**Step 4 — confirm they are perpendicular.** $\\tfrac12\\big[(1)(1) + (1)(-1)\\big] = 0$, as the spectral theorem promised for a symmetric matrix."
+              "p": "**Step 3 — the first eigenvector.** For $\\lambda = 5$,"
             },
             {
-              "p": "**Step 5 — diagonalise and multiply back.**"
+              "tex": "(S - 5I)v = \\begin{bmatrix}-1 & 1\\\\ 1 & -1\\end{bmatrix}v = 0,"
             },
             {
-              "tex": "Q = \\frac{1}{\\sqrt2}\\begin{bmatrix}1 & 1\\\\ 1 & -1\\end{bmatrix}, \\quad \\Lambda = \\begin{bmatrix}5&0\\\\0&3\\end{bmatrix}, \\quad Q\\Lambda Q^\\top = \\frac12\\begin{bmatrix}8&2\\\\2&8\\end{bmatrix} = S."
+              "p": "which says $v_1 = v_2$. So $(1,1)$ works, and dividing by its length gives $\\tfrac{1}{\\sqrt2}(1,1)$."
             },
             {
-              "p": "**Step 6 — read the geometry.** $S$ stretches by 5 along $(1,1)$ and by 3 along $(1,-1)$, so it maps the unit circle to an ellipse with semi-axes 5 and 3, rotated by $45°$. Its determinant, 15, is the area scale factor: a disc of area $\\pi$ becomes an ellipse of area $15\\pi$."
+              "p": "**Step 4 — the second.** For $\\lambda = 3$, the equation becomes $v_1 = -v_2$, giving $\\tfrac{1}{\\sqrt2}(1,-1)$."
             },
             {
-              "p": "**Step 7 — definiteness.** Both eigenvalues are positive, so $S$ is positive definite and $x^\\top S x$ is a bowl. The bound from earlier says the form ranges over $[3, 5]$ on the unit circle, hitting 5 along $(1,1)$ and 3 along $(1,-1)$."
+              "p": "**Step 5 — check they are perpendicular.** $(1)(1) + (1)(-1) = 0$, as the spectral theorem promised."
             },
             {
-              "p": "**Step 8 — power iteration.** The error decays by $(\\lambda_2/\\lambda_1)^k = (3/5)^k$ per step. After ten steps that is $0.6^{10} \\approx 0.006$, so the iterate already points within half a percent of the top eigenvector."
+              "p": "**Step 6 — check one eigenpair directly.**"
+            },
+            {
+              "tex": "S\\begin{bmatrix}1\\\\1\\end{bmatrix} = \\begin{bmatrix}4+1\\\\1+4\\end{bmatrix} = \\begin{bmatrix}5\\\\5\\end{bmatrix} = 5\\begin{bmatrix}1\\\\1\\end{bmatrix}."
+            },
+            {
+              "p": "**Step 7 — read the geometry.** $S$ stretches by 5 along $(1,1)$ and by 3 along $(1,-1)$, so it turns the unit circle into an ellipse with semi-axes 5 and 3, tilted at $45°$. Both eigenvalues are positive, so $S$ is positive definite."
             }
           ]
         },
@@ -5486,13 +5298,12 @@
           "blocks": [
             {
               "olist": [
-                "Give a $2\\times2$ real matrix with no real eigenvalues, and explain geometrically why none can exist.",
-                "Prove $\\operatorname{tr}(AB) = \\operatorname{tr}(BA)$ from the definition, then use it to show $\\operatorname{tr}(V^{-1}AV) = \\operatorname{tr}(A)$.",
-                "Show that $P = A(A^\\top A)^{-1}A^\\top$ is symmetric and idempotent, find its eigenvalues, and say what they mean geometrically.",
-                "For symmetric positive definite $S$, show $\\max_{\\lVert x\\rVert=1} x^\\top S x = \\lambda_{\\max}$ and that it is attained at the top eigenvector.",
-                "Build a matrix whose top two eigenvalues are nearly equal, and measure how many power-iteration steps it needs compared with a well-separated one.",
-                "Take an image as a matrix, truncate its SVD at $k = 5, 20, 100$, and plot reconstruction error against $k$ beside the cumulative sum of the singular values.",
-                "Compute a covariance matrix with `eigh` and with `svd` on the centred data, and show the two give the same principal directions."
+                "Find the eigenvalues and eigenvectors of $\\begin{bmatrix}3&0\\\\0&-2\\end{bmatrix}$ by inspection, and say what the matrix does to each axis.",
+                "For $\\begin{bmatrix}2&1\\\\1&2\\end{bmatrix}$, compute the eigenvalues by hand and check them against the trace and the determinant.",
+                "Give a $2\\times2$ matrix with no real eigenvalues, and explain geometrically why none can exist.",
+                "Verify that the eigenvectors of a symmetric $2\\times2$ of your own choosing come out perpendicular, and that those of a non-symmetric one generally do not.",
+                "Take a matrix with eigenvalues 0.5 and 2. Compute $A^{10}$ using $V\\Lambda^{10}V^{-1}$, and say which direction dominates.",
+                "Classify $\\begin{bmatrix}1&2\\\\2&1\\end{bmatrix}$ as definite, semidefinite or indefinite, and find a vector making $x^\\top A x$ negative."
               ]
             }
           ]
@@ -5509,17 +5320,12 @@
         "why-gradient-descent-goes-downhill",
         "curvature-and-the-hessian",
         "the-matrix-calculus-identities",
-        "least-squares-derived-twice",
-        "the-logistic-regression-gradient",
-        "softmax-and-cross-entropy",
-        "backpropagation-derived",
         "checking-a-gradient-numerically",
         "derivatives-at-a-glance",
         "intuition",
         "from-scratch",
         "using-the-library",
-        "worked-example-a-gradient-by-hand",
-        "worked-example-backpropagation",
+        "worked-example",
         "practice"
       ],
       "sections": [
@@ -5630,7 +5436,7 @@
               "tex": "\\frac{\\partial (g\\circ f)}{\\partial x_j} = \\sum_{\\ell=1}^{k} \\frac{\\partial g}{\\partial u_\\ell}\\frac{\\partial f_\\ell}{\\partial x_j}\n\\qquad\\Longleftrightarrow\\qquad\n\\boxed{\\;\\nabla_x (g\\circ f) = J_f^\\top\\, \\nabla_u g\\;}"
             },
             {
-              "p": "Check the shapes: $J_f$ is $k\\times n$, so $J_f^\\top$ is $n\\times k$, and $J_f^\\top \\nabla_u g$ is $n\\times1$ — the same shape as $x$, as a gradient must be. **That transpose is backpropagation.** Reverse-mode autodiff never builds $J_f$; it implements the map $v \\mapsto J_f^\\top v$ directly, which is why a backward pass costs about the same as a forward pass no matter how large $n$ is."
+              "p": "Check the shapes: $J_f$ is $k\\times n$, so $J_f^\\top$ is $n\\times k$, and $J_f^\\top \\nabla_u g$ is $n\\times1$ — the same shape as $x$, as a gradient must be. That transpose is what a backward pass computes ([MLPs and Activations](/module/?id=neural-networks-perceptrons-mlps-activations)). Reverse-mode autodiff never builds $J_f$; it implements the map $v \\mapsto J_f^\\top v$ directly, which is why a backward pass costs about the same as a forward pass no matter how large $n$ is."
             }
           ]
         },
@@ -5782,221 +5588,6 @@
           ]
         },
         {
-          "id": "least-squares-derived-twice",
-          "title": "Least Squares, Derived Twice",
-          "blocks": [
-            {
-              "p": "Minimize $\\mathcal{L}(w) = \\lVert y - Xw\\rVert^2$ with $X \\in \\mathbb{R}^{n\\times d}$."
-            },
-            {
-              "p": "**Route 1 — expand and use §6.**"
-            },
-            {
-              "tex": "\\mathcal{L}(w) = (y-Xw)^\\top(y-Xw) = y^\\top y - 2y^\\top X w + w^\\top (X^\\top X) w"
-            },
-            {
-              "p": "using $y^\\top Xw = w^\\top X^\\top y$ (both scalars). Now $\\nabla_w(-2y^\\top Xw) = -2X^\\top y$ and, since $X^\\top X$ is symmetric, $\\nabla_w\\big(w^\\top X^\\top X w\\big) = 2X^\\top X w$. Hence"
-            },
-            {
-              "tex": "\\boxed{\\;\\nabla_w\\mathcal{L} = -2X^\\top y + 2X^\\top X w = -2X^\\top(y - Xw)\\;}"
-            },
-            {
-              "p": "Setting this to zero gives the **normal equations** $X^\\top X w = X^\\top y$."
-            },
-            {
-              "p": "**Route 2 — chain rule.** Let $r = y - Xw$ so $\\mathcal{L} = r^\\top r$. Then $\\nabla_r \\mathcal{L} = 2r$ and $J_{r\\to w} = -X$, so $\\nabla_w\\mathcal{L} = J^\\top \\nabla_r\\mathcal{L} = -X^\\top(2r) = -2X^\\top(y-Xw)$ ✓."
-            },
-            {
-              "p": "**Hessian.** $\\nabla^2_w \\mathcal{L} = 2X^\\top X$, which is positive semidefinite because $z^\\top X^\\top X z = \\lVert Xz\\rVert^2 \\ge 0$. So the loss is convex and any stationary point is a global minimum."
-            },
-            {
-              "p": "**Reading the gradient.** In $X^\\top r$, component $j$ is $\\sum_i x_{ij}r_i$: multiply each example's residual by its value of feature $j$, then add. This measures how changing coefficient $j$ would affect the loss. At a least-squares optimum, all these sums are zero. No small change to a single coefficient can further reduce the loss."
-            }
-          ]
-        },
-        {
-          "id": "the-logistic-regression-gradient",
-          "title": "The Logistic Regression Gradient",
-          "blocks": [
-            {
-              "p": "Let $p_i = \\sigma(w^\\top x_i)$ and"
-            },
-            {
-              "tex": "\\mathcal{L}(w) = -\\sum_{i} \\big[y_i\\log p_i + (1-y_i)\\log(1-p_i)\\big]."
-            },
-            {
-              "p": "Work through one example. Write $z = w^\\top x$, $p = \\sigma(z)$. Then"
-            },
-            {
-              "tex": "\\frac{\\partial \\mathcal{L}_i}{\\partial p} = -\\frac{y}{p} + \\frac{1-y}{1-p}, \\qquad \\frac{\\partial p}{\\partial z} = p(1-p)."
-            },
-            {
-              "p": "The chain rule multiplies these derivatives. Distributing $p(1-p)$ removes each denominator:"
-            },
-            {
-              "tex": "\\frac{\\partial\\mathcal{L}_i}{\\partial z} = \\left(-\\frac{y}{p} + \\frac{1-y}{1-p}\\right)p(1-p) = -y(1-p) + (1-y)p = p - y ."
-            },
-            {
-              "p": "Then $\\partial z/\\partial w = x$, giving"
-            },
-            {
-              "tex": "\\boxed{\\;\\nabla_w \\mathcal{L} = \\sum_i (p_i - y_i)\\,x_i = X^\\top(\\sigma(Xw) - y)\\;}"
-            },
-            {
-              "p": "For one example, $(p-y)x$ tells us how each weight should change. Suppose $y=1$ but the model predicts $p=0.2$. Then $p-y=-0.8$. Gradient descent subtracts this negative multiple of $x$, increasing the logit $w^\\top x$ and hence the predicted probability. If $y=0$ and $p=0.8$, the sign reverses and the update lowers the logit."
-            },
-            {
-              "p": "Least squares also gives a prediction error multiplied by the input. Here, the sigmoid derivative $p(1-p)$ cancels with the denominators from binary cross-entropy, leaving $p-y$. In least squares the prediction is linear in the logit, so its derivative is already 1. The resulting gradients have a similar form, but their predictions and losses differ."
-            },
-            {
-              "p": "**Hessian.** $\\nabla^2_w\\mathcal{L} = X^\\top D X$ with $D = \\operatorname{diag}(p_i(1-p_i)) \\succeq 0$, so the loss is convex here too."
-            }
-          ]
-        },
-        {
-          "id": "softmax-and-cross-entropy",
-          "title": "Softmax and Cross-Entropy",
-          "blocks": [
-            {
-              "p": "With logits $z\\in\\mathbb{R}^C$ and $p_i = e^{z_i}/\\sum_k e^{z_k}$:"
-            },
-            {
-              "tex": "\\frac{\\partial p_i}{\\partial z_j} = p_i(\\delta_{ij} - p_j) \\qquad\\Longleftrightarrow\\qquad J = \\operatorname{diag}(p) - pp^\\top ."
-            },
-            {
-              "p": "*Proof.* Let $Z = \\sum_k e^{z_k}$. For $i=j$: $\\partial p_i/\\partial z_i = (e^{z_i}Z - e^{z_i}e^{z_i})/Z^2 = p_i - p_i^2$. For $i\\neq j$: $\\partial p_i/\\partial z_j = -e^{z_i}e^{z_j}/Z^2 = -p_ip_j$. $\\blacksquare$"
-            },
-            {
-              "p": "Now compose with cross-entropy $\\mathcal{L} = -\\sum_i y_i\\log p_i$ for one-hot $y$:"
-            },
-            {
-              "tex": "\\frac{\\partial\\mathcal{L}}{\\partial z_j} = -\\sum_i \\frac{y_i}{p_i}\\,p_i(\\delta_{ij}-p_j) = -\\sum_i y_i(\\delta_{ij}-p_j) = -y_j + p_j\\underbrace{\\textstyle\\sum_i y_i}_{=1}"
-            },
-            {
-              "tex": "\\boxed{\\;\\nabla_z\\mathcal{L} = p - y\\;}"
-            },
-            {
-              "p": "Read $p-y$ one coordinate at a time. Say the photo is a cat but the model assigns “cat” probability $0.2$. That coordinate is $0.2-1=-0.8$, so gradient descent raises the cat logit. A wrong class has target zero; the more probability it stole, the harder its logit is pushed down. The components add to zero, as they must: shifting every logit by the same amount leaves the softmax unchanged."
-            },
-            {
-              "p": "In code, pass logits directly to the cross-entropy operation. Computing softmax and then taking its logarithm can fail when a tiny probability rounds to zero; the combined operation uses log-sum-exp and never creates that fragile intermediate value."
-            }
-          ]
-        },
-        {
-          "id": "backpropagation-derived",
-          "title": "Backpropagation, Derived",
-          "blocks": [
-            {
-              "p": "Take an $L$-layer network,"
-            },
-            {
-              "tex": "z^{(\\ell)} = W^{(\\ell)}a^{(\\ell-1)} + b^{(\\ell)}, \\qquad a^{(\\ell)} = \\phi\\big(z^{(\\ell)}\\big), \\qquad a^{(0)} = x,"
-            },
-            {
-              "p": "with $W^{(\\ell)} \\in \\mathbb{R}^{n_\\ell \\times n_{\\ell-1}}$. Define the **error signal**"
-            },
-            {
-              "tex": "\\delta^{(\\ell)} = \\frac{\\partial\\mathcal{L}}{\\partial z^{(\\ell)}} \\in \\mathbb{R}^{n_\\ell}."
-            },
-            {
-              "p": "**(BP1) Output layer.** For softmax + cross-entropy, §9 gives directly"
-            },
-            {
-              "tex": "\\delta^{(L)} = p - y ."
-            },
-            {
-              "p": "**(BP2) Recursion.** $\\mathcal{L}$ depends on $z^{(\\ell)}$ only through $a^{(\\ell)} = \\phi(z^{(\\ell)})$, and then through $z^{(\\ell+1)} = W^{(\\ell+1)}a^{(\\ell)} + b^{(\\ell+1)}$. Applying the chain rule in two stages:"
-            },
-            {
-              "image": {
-                "alt": "Depth multiplies the per-layer scale, so gradients vanish or explode",
-                "src": "assets/module-media/ma3-gradient-flow.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(1)",
-                        "depth = 40",
-                        "layers = np.arange(1, depth + 1)",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.3))",
-                        "for gain, color, label in [(0.6, \"#dc2626\", \"weights too small: vanishing\"),",
-                        "                           (1.0, \"#059669\", \"well-scaled: stable\"),",
-                        "                           (1.6, \"#d97706\", \"weights too large: exploding\")]:",
-                        "    # Product of per-layer Jacobian norms as the signal walks back.",
-                        "    norms = np.cumprod(gain * np.exp(rng.normal(0, 0.05, depth)))",
-                        "    ax.semilogy(layers, norms, lw=2.4, color=color, label=label)",
-                        "ax.axhline(1.0, color=\"#9ca3af\", ls=\"--\", lw=1.2)",
-                        "ax.set_xlabel(\"layers back from the loss\")",
-                        "ax.set_ylabel(\"gradient magnitude (log)\")",
-                        "ax.set_title(\"The chain rule multiplies, so depth compounds the scale\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "tex": "\\frac{\\partial \\mathcal{L}}{\\partial a^{(\\ell)}} = \\big(W^{(\\ell+1)}\\big)^\\top \\delta^{(\\ell+1)},\n\\qquad\n\\delta^{(\\ell)} = \\frac{\\partial\\mathcal{L}}{\\partial a^{(\\ell)}} \\odot \\phi'\\big(z^{(\\ell)}\\big)."
-            },
-            {
-              "p": "Combining,"
-            },
-            {
-              "tex": "\\boxed{\\;\\delta^{(\\ell)} = \\Big(\\big(W^{(\\ell+1)}\\big)^\\top\\delta^{(\\ell+1)}\\Big) \\odot \\phi'\\big(z^{(\\ell)}\\big)\\;}"
-            },
-            {
-              "p": "The Hadamard product appears because $\\phi$ acts elementwise, so its Jacobian is diagonal — and multiplying by a diagonal matrix is just elementwise scaling."
-            },
-            {
-              "p": "**(BP3), (BP4) Parameter gradients.** Since $z^{(\\ell)}_i = \\sum_j W^{(\\ell)}_{ij}a^{(\\ell-1)}_j + b^{(\\ell)}_i$,"
-            },
-            {
-              "tex": "\\frac{\\partial z^{(\\ell)}_i}{\\partial W^{(\\ell)}_{ij}} = a^{(\\ell-1)}_j, \\qquad \\frac{\\partial z^{(\\ell)}_i}{\\partial b^{(\\ell)}_i} = 1,"
-            },
-            {
-              "p": "so"
-            },
-            {
-              "tex": "\\boxed{\\;\\frac{\\partial\\mathcal{L}}{\\partial W^{(\\ell)}} = \\delta^{(\\ell)}\\big(a^{(\\ell-1)}\\big)^\\top, \\qquad \\frac{\\partial\\mathcal{L}}{\\partial b^{(\\ell)}} = \\delta^{(\\ell)}\\;}"
-            },
-            {
-              "p": "**Shape check.** $\\delta^{(\\ell)}$ is $n_\\ell\\times1$ and $a^{(\\ell-1)}$ is $n_{\\ell-1}\\times1$, so the outer product is $n_\\ell \\times n_{\\ell-1}$ — exactly the shape of $W^{(\\ell)}$ ✓."
-            },
-            {
-              "p": "**Cost.** For these dense layers, a forward pass and a reverse-mode backward pass each cost $O(\\sum_\\ell n_\\ell n_{\\ell-1})$. The backward pass computes derivatives with respect to all weights by reusing intermediate derivatives. Computing the same gradient with separate forward-mode passes for each weight would repeat much of that work. Reverse mode is well suited to a scalar loss with many parameters."
-            }
-          ]
-        },
-        {
           "id": "checking-a-gradient-numerically",
           "title": "Checking a Gradient Numerically",
           "blocks": [
@@ -6047,7 +5638,7 @@
                   [
                     "$J_f^\\top v$",
                     "$(n,)$",
-                    "one backward pass — this is backpropagation"
+                    "what one backward pass computes"
                   ],
                   [
                     "$H_f(x)$",
@@ -6081,8 +5672,9 @@
                 "lines": [
                   "import numpy as np",
                   "",
+                  "",
                   "def numerical_gradient(f, theta, eps=1e-5):",
-                  "    \"\"\"Central-difference gradient of a scalar function. O(eps^2) accurate.\"\"\"",
+                  "    \"\"\"Central-difference gradient of a scalar function, accurate to O(eps^2).\"\"\"",
                   "    g = np.zeros_like(theta, dtype=float)",
                   "    it = np.nditer(theta, flags=[\"multi_index\"])",
                   "    while not it.finished:",
@@ -6095,57 +5687,29 @@
                   "        it.iternext()",
                   "    return g",
                   "",
+                  "",
                   "def grad_check(analytic, f, theta, tol=1e-7):",
+                  "    \"\"\"Compare a hand-derived gradient against finite differences.\"\"\"",
                   "    num = numerical_gradient(f, theta.copy())",
                   "    scale = np.linalg.norm(analytic) + np.linalg.norm(num) + 1e-30",
                   "    rel = np.linalg.norm(analytic - num) / scale",
-                  "    return rel, rel < tol"
+                  "    return rel, rel < tol",
+                  "",
+                  "",
+                  "def numerical_hessian(f, theta, eps=1e-4):",
+                  "    \"\"\"Second derivatives, by differencing the gradient.\"\"\"",
+                  "    n = theta.size",
+                  "    H = np.zeros((n, n))",
+                  "    for i in range(n):",
+                  "        step = np.zeros(n); step[i] = eps",
+                  "        H[i] = (numerical_gradient(f, theta + step)",
+                  "                - numerical_gradient(f, theta - step)) / (2 * eps)",
+                  "    return (H + H.T) / 2          # symmetrise away the rounding"
                 ]
               }
             },
             {
-              "p": "The numerical gradient above is the tool that makes every later derivation checkable: derive a gradient by hand, then confirm it against central differences before trusting it in a training loop. It is $O(P)$ function evaluations for $P$ parameters, so it is a debugging instrument rather than a training method — which is precisely the asymmetry that makes reverse-mode differentiation worth building."
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "",
-                  "# ---- the two closed-form gradients -----------------------------------",
-                  "",
-                  "def lstsq_grad(X, y, w):",
-                  "    return -2.0 * X.T @ (y - X @ w)",
-                  "",
-                  "def logistic_grad(X, y, w):",
-                  "    p = 1.0 / (1.0 + np.exp(-(X @ w)))",
-                  "    return X.T @ (p - y)",
-                  "",
-                  "# ---- backprop for a 2-layer MLP, batched ------------------------------",
-                  "# Rows are examples, so z = A @ W.T + b and the outer product is a matmul.",
-                  "",
-                  "def forward(X, W1, b1, W2, b2):",
-                  "    Z1 = X @ W1.T + b1                 # (n, h)",
-                  "    A1 = np.maximum(Z1, 0.0)           # ReLU",
-                  "    Z2 = A1 @ W2.T + b2                # (n, C)",
-                  "    Z2 = Z2 - Z2.max(1, keepdims=True) # stable softmax",
-                  "    E = np.exp(Z2)",
-                  "    P = E / E.sum(1, keepdims=True)",
-                  "    return Z1, A1, P",
-                  "",
-                  "def backward(X, Y, W2, Z1, A1, P):",
-                  "    \"\"\"Y is one-hot (n, C). Returns grads matching each parameter's shape.\"\"\"",
-                  "    n = X.shape[0]",
-                  "    dZ2 = (P - Y) / n                          # BP1, averaged over the batch",
-                  "    dW2 = dZ2.T @ A1                           # BP3: (C,n)@(n,h) -> (C,h)",
-                  "    db2 = dZ2.sum(0)                           # BP4",
-                  "    dA1 = dZ2 @ W2                             # BP2, first half: (n,C)@(C,h)",
-                  "    dZ1 = dA1 * (Z1 > 0)                       # BP2, second half: ReLU'",
-                  "    dW1 = dZ1.T @ X                            # (h,n)@(n,d) -> (h,d)",
-                  "    db1 = dZ1.sum(0)",
-                  "    return dW1, db1, dW2, db2"
-                ]
-              }
+              "p": "Derive a gradient by hand, then check it against `grad_check` before trusting it anywhere. It costs one function evaluation per parameter, so it is a debugging tool rather than a training method — and that cost is exactly why automatic differentiation exists."
             }
           ]
         },
@@ -6198,11 +5762,7 @@
                   "# Jacobians and Hessians when you actually need the full matrix",
                   "from torch.func import jacrev, hessian",
                   "J = jacrev(lambda v: v ** 2)(torch.arange(3.))",
-                  "H = hessian(lambda v: (v ** 3).sum())(torch.arange(3.))",
-                  "",
-                  "# always fuse softmax with the loss",
-                  "import torch.nn.functional as F",
-                  "loss = F.cross_entropy(logits, targets)     # NOT log(softmax(logits))"
+                  "H = hessian(lambda v: (v ** 3).sum())(torch.arange(3.))"
                 ]
               }
             },
@@ -6212,8 +5772,8 @@
           ]
         },
         {
-          "id": "worked-example-a-gradient-by-hand",
-          "title": "Worked Example: A Gradient by Hand",
+          "id": "worked-example",
+          "title": "Worked Example",
           "blocks": [
             {
               "p": "Take $f(x, y) = x^2 y + e^{xy}$ and evaluate everything at the point $(x, y) = (1, 0)$, where the exponential is well behaved enough to do by hand."
@@ -6268,57 +5828,6 @@
             },
             {
               "p": "The error is about $0.0373$. The quadratic term predicts an additional $\\tfrac12\\Delta^\\top H\\Delta = \\tfrac12(0.01)(0+3+3+1)=0.035$, bringing the estimate to $1.235$. That is much closer to the actual value $1.237278$. The gradient alone describes the tangent plane; the Hessian accounts for how the surface bends away from it. A larger optimization step can make this bending too large to ignore."
-            }
-          ]
-        },
-        {
-          "id": "worked-example-backpropagation",
-          "title": "Worked Example: Backpropagation",
-          "blocks": [
-            {
-              "p": "A 2-layer network with $d=2$, $h=2$, $C=2$, one example, ReLU hidden, softmax output."
-            },
-            {
-              "tex": "x = \\begin{bmatrix}1\\\\2\\end{bmatrix},\\;\nW^{(1)} = \\begin{bmatrix}1 & 0\\\\ -1 & 1\\end{bmatrix},\\; b^{(1)} = \\begin{bmatrix}0\\\\0\\end{bmatrix},\\;\nW^{(2)} = \\begin{bmatrix}1 & 1\\\\ 0 & -1\\end{bmatrix},\\; b^{(2)} = \\begin{bmatrix}0\\\\0\\end{bmatrix},"
-            },
-            {
-              "p": "true class $y = 0$, so one-hot $y = (1,0)^\\top$."
-            },
-            {
-              "p": "**Forward.**"
-            },
-            {
-              "tex": "z^{(1)} = W^{(1)}x = \\begin{bmatrix}1\\cdot1 + 0\\cdot2\\\\ -1\\cdot1 + 1\\cdot2\\end{bmatrix} = \\begin{bmatrix}1\\\\1\\end{bmatrix},\n\\qquad a^{(1)} = \\operatorname{ReLU}(z^{(1)}) = \\begin{bmatrix}1\\\\1\\end{bmatrix}"
-            },
-            {
-              "tex": "z^{(2)} = W^{(2)}a^{(1)} = \\begin{bmatrix}1+1\\\\ 0-1\\end{bmatrix} = \\begin{bmatrix}2\\\\-1\\end{bmatrix}"
-            },
-            {
-              "tex": "p = \\operatorname{softmax}(2,-1) = \\frac{(e^2, e^{-1})}{e^2 + e^{-1}} = \\frac{(7.389, 0.368)}{7.757} = (0.9526,\\; 0.0474)"
-            },
-            {
-              "p": "Loss $= -\\ln p_0 = -\\ln 0.9526 = 0.0486$."
-            },
-            {
-              "p": "**Backward.**"
-            },
-            {
-              "tex": "\\delta^{(2)} = p - y = (0.9526 - 1,\\; 0.0474 - 0) = (-0.0474,\\; 0.0474)^\\top"
-            },
-            {
-              "tex": "\\frac{\\partial\\mathcal{L}}{\\partial W^{(2)}} = \\delta^{(2)}\\big(a^{(1)}\\big)^\\top\n= \\begin{bmatrix}-0.0474\\\\ 0.0474\\end{bmatrix}\\begin{bmatrix}1 & 1\\end{bmatrix}\n= \\begin{bmatrix}-0.0474 & -0.0474\\\\ 0.0474 & 0.0474\\end{bmatrix}"
-            },
-            {
-              "tex": "\\frac{\\partial\\mathcal{L}}{\\partial a^{(1)}} = \\big(W^{(2)}\\big)^\\top\\delta^{(2)}\n= \\begin{bmatrix}1 & 0\\\\ 1 & -1\\end{bmatrix}\\begin{bmatrix}-0.0474\\\\ 0.0474\\end{bmatrix}\n= \\begin{bmatrix}-0.0474\\\\ -0.0949\\end{bmatrix}"
-            },
-            {
-              "p": "Since $z^{(1)} = (1,1)^\\top > 0$, $\\phi' = (1,1)^\\top$ and $\\delta^{(1)} = (-0.0474,\\; -0.0949)^\\top$."
-            },
-            {
-              "tex": "\\frac{\\partial\\mathcal{L}}{\\partial W^{(1)}} = \\delta^{(1)}x^\\top\n= \\begin{bmatrix}-0.0474\\\\ -0.0949\\end{bmatrix}\\begin{bmatrix}1 & 2\\end{bmatrix}\n= \\begin{bmatrix}-0.0474 & -0.0949\\\\ -0.0949 & -0.1897\\end{bmatrix}"
-            },
-            {
-              "p": "**Sanity checks.** Every gradient matrix matches its parameter's shape ✓. The signs are right: $\\partial\\mathcal{L}/\\partial W^{(2)}_{00} < 0$, so *increasing* that weight raises the logit of the correct class and lowers the loss ✓. And $\\delta^{(2)}$ sums to zero, as $p - y$ always must, since both $p$ and $y$ sum to 1."
             }
           ]
         },

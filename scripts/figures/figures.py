@@ -3282,17 +3282,10 @@ FIGURES = [
      ("## Directions a Matrix Leaves Alone", 2),
      "ma2-eigen-directions", "The unit circle becomes an ellipse whose axes are the eigenvectors",
      eigenvectors_are_fixed_directions),
-    ("1.8-MA2-linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory.md",
-     ("## Low-Rank Approximation", 3),
-     "ma2-svd-lowrank", "Truncating the small singular values keeps most of the matrix",
-     svd_low_rank_approximation),
 
     ("1.9-MA3-calculus-gradients.md", ("## Why Gradient Descent Goes Downhill", 4),
      "ma3-descent-path", "The steepest direction sets the largest step that stays stable",
      gradient_descent_path),
-    ("1.9-MA3-calculus-gradients.md", ("## Backpropagation, Derived", 4),
-     "ma3-gradient-flow", "Depth multiplies the per-layer scale, so gradients vanish or explode",
-     gradient_flow_by_depth),
 
     ("1.10-PS1-probability-foundations.md", ("## Axioms and immediate consequences", 4),
      "ps1-bayes-update", "Each batch of evidence concentrates the posterior",
