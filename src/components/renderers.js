@@ -654,7 +654,8 @@
           <small>${escapeHtml(problem.source)} - ${escapeHtml(problem.difficulty)}</small>
         </span>
         <span class="reader-example-foot">
-          Example Problem - every function in this module, in order, with its output.
+          Example Problem - the ideas in this module, implemented and run, with
+          the output of every line.
         </span>
       </a>
     `;

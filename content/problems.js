@@ -17,6 +17,22 @@
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
       },
       {
+            "id": "ma1-vectors-tour",
+            "moduleId": "linear-algebra-i-vectors-matrices-systems-transformations",
+            "title": "Vectors and Matrices Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=ma1-vectors-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "Every idea in the module, implemented and run on numbers small enough to check on paper: lengths, dot products, angles, the projection worked example step by step, matrices as maps, and the three things Ax = b can do.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
             "id": "py1-function-tour",
             "moduleId": "programming-essentials",
             "title": "NumPy Function Tour",

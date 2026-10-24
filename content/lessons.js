@@ -4182,9 +4182,6 @@
         "when-there-is-no-exact-solution",
         "at-a-glance",
         "intuition",
-        "from-scratch",
-        "using-the-library",
-        "worked-example",
         "practice"
       ],
       "sections": [
@@ -4664,108 +4661,6 @@
             },
             {
               "p": "A matrix is a machine that moves every arrow at once, and its columns tell you where the basis arrows go. Everything else follows: multiplying matrices is running two machines in a row, and $Ax = b$ asks whether $b$ is somewhere the machine can reach."
-            }
-          ]
-        },
-        {
-          "id": "from-scratch",
-          "title": "From Scratch",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "",
-                  "",
-                  "def length(x):",
-                  "    \"\"\"The Euclidean norm, written out.\"\"\"",
-                  "    return np.sqrt(np.sum(x ** 2))",
-                  "",
-                  "",
-                  "def cosine(x, y):",
-                  "    \"\"\"How aligned two vectors are, between -1 and 1.\"\"\"",
-                  "    return (x @ y) / (length(x) * length(y))",
-                  "",
-                  "",
-                  "def project(x, v):",
-                  "    \"\"\"Split x into the part along v and the part left over.\"\"\"",
-                  "    along = (v @ x) / (v @ v) * v",
-                  "    return along, x - along",
-                  "",
-                  "",
-                  "def matvec(A, x):",
-                  "    \"\"\"A @ x, as a combination of the columns of A.\"\"\"",
-                  "    out = np.zeros(A.shape[0])",
-                  "    for j in range(A.shape[1]):",
-                  "        out += x[j] * A[:, j]",
-                  "    return out"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "using-the-library",
-          "title": "Using the Library",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "",
-                  "# the dot product",
-                  "x @ y",
-                  "# length, and the length of every row of a stack",
-                  "np.linalg.norm(x)",
-                  "np.linalg.norm(X, axis=1)",
-                  "# distance between two vectors",
-                  "np.linalg.norm(x - y)",
-                  "# matrix times vector, and matrix times matrix",
-                  "A @ x",
-                  "A @ B",
-                  "# the transpose — a free view, nothing is copied",
-                  "A.T",
-                  "# solve a square system",
-                  "np.linalg.solve(A, b)",
-                  "# the closest answer when there is no exact one",
-                  "np.linalg.lstsq(A, b, rcond=None)"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "worked-example",
-          "title": "Worked Example",
-          "blocks": [
-            {
-              "p": "Take $x = (3,1)$ and the direction $v = (1,1)$, and split $x$ by hand."
-            },
-            {
-              "p": "**Step 1 — make the direction length 1.** $\\lVert v \\rVert = \\sqrt{1+1} = \\sqrt2$, so $\\hat e = \\tfrac{1}{\\sqrt2}(1,1)$."
-            },
-            {
-              "p": "**Step 2 — how much of $x$ lies along it.** $\\hat e^\\top x = \\tfrac{1}{\\sqrt2}(3+1) = \\tfrac{4}{\\sqrt2} = 2\\sqrt2 \\approx 2.83$."
-            },
-            {
-              "p": "**Step 3 — turn that amount back into a vector.**"
-            },
-            {
-              "tex": "\\operatorname{proj}_{\\hat e}(x) = 2\\sqrt2 \\cdot \\tfrac{1}{\\sqrt2}(1,1) = (2,2)."
-            },
-            {
-              "p": "**Step 4 — the leftover.** $r = (3,1) - (2,2) = (1,-1)$."
-            },
-            {
-              "p": "**Step 5 — check it is perpendicular.** $r^\\top \\hat e = \\tfrac{1}{\\sqrt2}\\big(1 - 1\\big) = 0$. It is, which is the whole point of the split."
-            },
-            {
-              "p": "**Step 6 — check the lengths add up.** $\\lVert x \\rVert^2 = 9 + 1 = 10$. The two pieces give $\\lVert \\operatorname{proj}\\rVert^2 = 4+4 = 8$ and $\\lVert r \\rVert^2 = 1+1 = 2$, and $8 + 2 = 10$."
-            },
-            {
-              "p": "**Step 7 — the angle.** $\\cos\\theta = \\dfrac{x^\\top v}{\\lVert x\\rVert\\lVert v\\rVert} = \\dfrac{4}{\\sqrt{10}\\sqrt{2}} \\approx 0.894$, so $\\theta \\approx 26.6°$ — a small angle, which matches the projection keeping 8 of the 10."
             }
           ]
         },
