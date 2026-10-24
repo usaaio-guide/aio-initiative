@@ -433,6 +433,12 @@
               "p": "Arrays of different shapes combine if NumPy can stretch the smaller one. Line the shapes up from the **right**, pad the shorter with 1s on the left, then require that each axis either matches or has a 1."
             },
             {
+              "image": {
+                "alt": "Shapes line up from the right, and a 1 is stretched to match",
+                "src": "assets/module-media/broadcasting.svg"
+              }
+            },
+            {
               "table": {
                 "head": [
                   "Shape A",
@@ -2120,6 +2126,12 @@
               }
             },
             {
+              "image": {
+                "alt": "Training and validation loss by epoch, with the lowest validation point marked",
+                "src": "assets/module-media/learning-curves.svg"
+              }
+            },
+            {
               "p": "Read residuals by shape: a trend means the model is systematically wrong over part of the range, a funnel means the error grows with the target and you probably want to predict `log y`, a curve means a nonlinearity it has not captured."
             },
             {
@@ -3197,6 +3209,8 @@
                   "from sklearn.model_selection import cross_val_score, cross_validate",
                   "from sklearn.model_selection import cross_val_predict",
                   "",
+                  "![fit runs on the training rows only; test rows are transformed by the fitted objects](assets/module-media/preprocessing-flow.svg)",
+                  "",
                   "# WRONG: the scaler saw every fold's validation rows before splitting",
                   "X_scaled = StandardScaler().fit_transform(X)",
                   "cross_val_score(LogisticRegression(), X_scaled, y, cv=5)",
@@ -3736,6 +3750,12 @@
               }
             },
             {
+              "image": {
+                "alt": "Each node records the operation and its inputs, so the reverse pass can fill in gradients",
+                "src": "assets/module-media/autograd-graph.svg"
+              }
+            },
+            {
               "p": "Accumulation is not a quirk. Inside the graph it is required: a tensor used in two places has its derivative *summed* over both paths, by the chain rule. At the leaves the same rule lets you split a large batch into several backward passes. The price is that you must clear `.grad` between optimisation steps, and forgetting to looks exactly like a learning rate that is too high."
             }
           ]
@@ -3941,6 +3961,8 @@
                   "        loss = criterion(pred, yb)               # 4. a scalar loss",
                   "        loss.backward()                          # 5. reverse sweep",
                   "        opt.step()                               # 6. update the parameters",
+                  "",
+                  "![The same six steps for every batch of every epoch](assets/module-media/training-loop-flow.svg)",
                   "",
                   "    model.eval()",
                   "    with torch.no_grad():",
@@ -5838,6 +5860,12 @@
           "blocks": [
             {
               "tex": "\\boxed{\\; P(H\\mid E) = \\frac{P(E\\mid H)\\,P(H)}{P(E)} = \\frac{P(E\\mid H)P(H)}{\\sum_i P(E\\mid H_i)P(H_i)} \\;}"
+            },
+            {
+              "image": {
+                "alt": "Counting out of 10,000 cases makes the base rate impossible to ignore",
+                "src": "assets/module-media/fraud-flag-tree.svg"
+              }
             },
             {
               "p": "*Derivation.* Both $P(H\\mid E)P(E)$ and $P(E\\mid H)P(H)$ equal $P(H\\cap E)$; equate and divide by $P(E)$. The only assumptions are $P(E) > 0$ and $P(H) > 0$. $\\blacksquare$"
@@ -8287,6 +8315,12 @@
               "p": "**Standardization (z-score).**"
             },
             {
+              "image": {
+                "alt": "The same skewed column raw, standardized, and log transformed",
+                "src": "assets/module-media/scaling-transforms.svg"
+              }
+            },
+            {
               "tex": "z = \\frac{x - \\mu}{\\sigma}, \\qquad \\mathbb{E}[z] = 0,\\; \\operatorname{Var}(z) = 1 ."
             },
             {
@@ -8445,6 +8479,12 @@
           "blocks": [
             {
               "p": "The transformations that repay effort most often:"
+            },
+            {
+              "image": {
+                "alt": "A radius feature separates classes that neither raw coordinate can",
+                "src": "assets/module-media/feature-radius.svg"
+              }
             },
             {
               "list": [
@@ -8952,6 +8992,12 @@
               "p": "The fitted values are $\\hat y = Hy$ with the **hat matrix**"
             },
             {
+              "image": {
+                "alt": "Least squares picks the line whose residuals are smallest in total",
+                "src": "assets/module-media/least-squares-residuals.svg"
+              }
+            },
+            {
               "tex": "H = X(X^\\top X)^{-1}X^\\top ."
             },
             {
@@ -8991,6 +9037,12 @@
             },
             {
               "p": "Minimize $\\lVert y - Xw\\rVert^2 + \\lambda\\lVert w\\rVert^2$:"
+            },
+            {
+              "image": {
+                "alt": "The lasso's corners put weights at exactly zero; ridge only shrinks them",
+                "src": "assets/module-media/ridge-lasso-geometry.svg"
+              }
             },
             {
               "tex": "\\hat w_{\\text{ridge}} = (X^\\top X + \\lambda I)^{-1}X^\\top y,"
@@ -9230,6 +9282,12 @@
               "p": "Model the probability directly:"
             },
             {
+              "image": {
+                "alt": "The sigmoid turns a weighted sum into a probability, with 0.5 at the boundary",
+                "src": "assets/module-media/sigmoid-probability.svg"
+              }
+            },
+            {
               "tex": "p(x) = \\sigma(w^\\top x) = \\frac{1}{1+e^{-w^\\top x}} ."
             },
             {
@@ -9311,6 +9369,12 @@
             },
             {
               "p": "Negative log-likelihood of the Bernoulli model:"
+            },
+            {
+              "image": {
+                "alt": "Log loss punishes a confident wrong answer far more than an unsure one",
+                "src": "assets/module-media/log-loss-curve.svg"
+              }
             },
             {
               "tex": "\\mathcal{L}(w) = -\\sum_i \\big[y_i\\log p_i + (1-y_i)\\log(1-p_i)\\big],\n\\qquad\n\\nabla_w\\mathcal{L} = X^\\top(\\sigma(Xw) - y)."
@@ -9581,6 +9645,12 @@
               "p": "At $k=1$ the training error is exactly zero — every point is its own neighbour — the boundary is maximally jagged, and one mislabelled point corrupts its whole neighbourhood. At $k=n$ every prediction is the global majority and the model ignores its input entirely. In between, increasing $k$ averages over more labels and produces a smoother boundary."
             },
             {
+              "image": {
+                "alt": "Small k follows every point; large k smooths the boundary flat",
+                "src": "assets/module-media/knn-boundaries.svg"
+              }
+            },
+            {
               "p": "Total error is therefore U-shaped in $k$, and $k$ is selected by cross-validation rather than by any formula. For binary problems use odd $k$: with even $k$ a tie is possible, and whatever the implementation does to break it (usually picking the lowest class index) has nothing to do with the data."
             },
             {
@@ -9748,6 +9818,12 @@
               "p": "Let $y = f(x) + \\varepsilon$ with $\\mathbb{E}[\\varepsilon]=0$, $\\operatorname{Var}(\\varepsilon)=\\sigma^2$, and let $\\hat f_{\\mathcal{D}}$ be trained on a random dataset $\\mathcal{D}$. Fix a test point $x$ and write $\\hat f = \\hat f_\\mathcal{D}(x)$, $\\bar f = \\mathbb{E}_\\mathcal{D}[\\hat f]$. We want"
             },
             {
+              "image": {
+                "alt": "Too simple misses the shape, too complex chases the noise",
+                "src": "assets/module-media/bias-variance.svg"
+              }
+            },
+            {
               "tex": "\\mathbb{E}_{\\mathcal{D},\\varepsilon}\\big[(y - \\hat f)^2\\big]."
             },
             {
@@ -9779,6 +9855,12 @@
             },
             {
               "p": "Increasing capacity lowers bias and raises variance, so total error is U-shaped in complexity. The diagnostic is the gap between training and validation error:"
+            },
+            {
+              "image": {
+                "alt": "Refitting on new samples: a flexible model moves a lot, a rigid one barely at all",
+                "src": "assets/module-media/bias-variance-fits.svg"
+              }
             },
             {
               "table": {
@@ -9831,6 +9913,12 @@
             },
             {
               "p": "Partition the data into $K$ folds; train on $K-1$, validate on the held-out one; average the scores. Every example is validated exactly once and trained on $K-1$ times, at a cost of $K$ fits."
+            },
+            {
+              "image": {
+                "alt": "The validation error across folds, with its spread",
+                "src": "assets/module-media/cv-curve.svg"
+              }
             },
             {
               "p": "**Stratified** folds preserve the class proportions in each fold and are the default for classification — with rare classes, unstratified folds can end up containing none of them. **Grouped** folds keep all rows sharing a group key (the same patient, the same image, the same user) on the same side of the split; without this, near-duplicate rows appear on both sides and the score is meaningless. For time series, use forward-chaining splits: train on the past, validate on the future, never the reverse."
@@ -12401,6 +12489,12 @@
               "p": "Initialize centroids, then alternate:"
             },
             {
+              "image": {
+                "alt": "Assign each point to the nearest centre, move each centre to its mean, repeat",
+                "src": "assets/module-media/kmeans.svg"
+              }
+            },
+            {
               "list": [
                 "**Assign:** $c_i = \\arg\\min_k \\lVert x_i - \\mu_k\\rVert^2$.",
                 "**Update:** $\\mu_k = \\frac{1}{|C_k|}\\sum_{i\\in C_k}x_i$."
@@ -12424,6 +12518,12 @@
             },
             {
               "p": "Minimizing squared distance to a centre implies three things, and every k-means failure is one of them being violated:"
+            },
+            {
+              "image": {
+                "alt": "k-means assumes round, similarly sized, similarly spread clusters",
+                "src": "assets/module-media/kmeans-assumptions.svg"
+              }
             },
             {
               "list": [
@@ -12467,6 +12567,12 @@
             },
             {
               "p": "**Elbow method.** Plot $J$ against $K$ and look for the kink. $J$ decreases monotonically in $K$ (reaching 0 at $K=n$), so you cannot just minimize it. The problem is that on real data the curve is usually smooth with no clear elbow, and different people read different elbows off the same plot. Treat it as a rough sanity check, not a decision procedure."
+            },
+            {
+              "image": {
+                "alt": "The elbow and the silhouette, on the same data",
+                "src": "assets/module-media/kmeans-choose-k.svg"
+              }
             },
             {
               "p": "**Silhouette.** For point $i$:"
@@ -14020,6 +14126,12 @@
               "p": "An $L$-layer MLP with input $x \\in \\mathbb{R}^{d_0}$:"
             },
             {
+              "image": {
+                "alt": "One unit: a weighted sum, a bias, and an activation",
+                "src": "assets/module-media/neuron.svg"
+              }
+            },
+            {
               "tex": "a^{(0)} = x, \\qquad\nz^{(\\ell)} = W^{(\\ell)}a^{(\\ell-1)} + b^{(\\ell)}, \\qquad\na^{(\\ell)} = \\sigma^{(\\ell)}\\!\\big(z^{(\\ell)}\\big),"
             },
             {
@@ -14110,6 +14222,12 @@
               "p": "**Theorem.** A composition of affine maps is affine."
             },
             {
+              "image": {
+                "alt": "Inputs, two hidden layers, and the scores that come out",
+                "src": "assets/module-media/mlp-network.svg"
+              }
+            },
+            {
               "p": "*Proof.* Let $f_1(x) = W_1x + b_1$ and $f_2(u) = W_2u+b_2$. Then"
             },
             {
@@ -14156,6 +14274,12 @@
             },
             {
               "p": "| ReLU | $\\max(0,z)$ | $\\mathbb{1}[z>0]$ | $[1.7 — Matrix Calculus](/module/?id=backpropagation-mechanics) §4). Frameworks fuse the two for exactly this reason — it is both faster and numerically stabler than computing $\\log$ of a softmax output."
+            },
+            {
+              "image": {
+                "alt": "Sigmoid, tanh and ReLU, on the same axes",
+                "src": "assets/module-media/activation-functions.svg"
+              }
             },
             {
               "p": "**Cost.** The backward pass is two matrix multiplies per layer against the forward pass's one, so roughly $2\\times$ the forward cost. Crucially, this is independent of the number of parameters: one backward pass yields *all* partial derivatives. Finite differences would need $2P$ forward passes for $P$ parameters — for a 100k-parameter network, 200,000 times more work."
@@ -14216,6 +14340,12 @@
           "blocks": [
             {
               "p": "**Theorem (Cybenko 1989, Hornik 1991).** Let $\\sigma$ be continuous, non-constant, bounded (or, in later versions, simply non-polynomial). Then for any continuous $f$ on a compact $S\\subset\\mathbb{R}^d$ and any $\\varepsilon>0$, there exist $N$, weights $w_i$, biases $b_i$, and coefficients $v_i$ with"
+            },
+            {
+              "image": {
+                "alt": "Each layer doubles the number of linear pieces the network can bend into",
+                "src": "assets/module-media/relu-sawtooth.svg"
+              }
             },
             {
               "tex": "\\Big|\\,f(x) - \\sum_{i=1}^N v_i\\,\\sigma(w_i^\\top x + b_i)\\,\\Big| < \\varepsilon \\quad \\text{for all } x\\in S ."
@@ -15076,6 +15206,12 @@
             },
             {
               "p": "For each feature, over the batch:"
+            },
+            {
+              "image": {
+                "alt": "BatchNorm averages down the batch; LayerNorm averages across the features",
+                "src": "assets/module-media/normalization-axes.svg"
+              }
             },
             {
               "tex": "\\mu_B = \\frac1B\\sum_i x_i, \\qquad \\sigma_B^2 = \\frac1B\\sum_i (x_i-\\mu_B)^2,"
@@ -16710,6 +16846,12 @@
               "p": "Plain SGD oscillates across a narrow ravine and crawls along it. Momentum accumulates an exponentially weighted average of past gradients:"
             },
             {
+              "image": {
+                "alt": "Down a narrow valley: SGD oscillates, momentum damps it, Adam rescales each axis",
+                "src": "assets/module-media/optimizer-ravine.svg"
+              }
+            },
+            {
               "tex": "v_{t} = \\beta v_{t-1} + g_t, \\qquad \\theta_{t+1} = \\theta_t - \\eta v_t ."
             },
             {
@@ -16818,6 +16960,12 @@
           "blocks": [
             {
               "p": "**AdaGrad.** Accumulate squared gradients and divide:"
+            },
+            {
+              "image": {
+                "alt": "Activation spread by depth, under three initializations",
+                "src": "assets/module-media/init-variance.svg"
+              }
             },
             {
               "tex": "s_t = s_{t-1} + g_t^2, \\qquad \\theta_{t+1} = \\theta_t - \\frac{\\eta}{\\sqrt{s_t}+\\varepsilon}\\,g_t ."
@@ -17194,6 +17342,12 @@
               "p": "Take a row of grayscale pixels. A simple way to find a transition from dark to bright is to subtract the pixel on the left from the pixel on the right. The weights $[-1,0,1]$ do exactly that."
             },
             {
+              "image": {
+                "alt": "A 3x3 kernel slid over the image, giving one response per position",
+                "src": "assets/module-media/cnn-convolution.png"
+              }
+            },
+            {
               "p": "On a patch $[2,2,8]$, the response is $-2+0+8=6$. On a flat patch $[5,5,5]$, it is zero. Reversing the transition gives a negative response. We have turned a visual question into a dot product."
             },
             {
@@ -17285,6 +17439,12 @@
           "blocks": [
             {
               "p": "One $3\\times3$ layer sees only a small patch. But the next layer operates on feature maps whose entries already summarize patches. Combining three adjacent responses in each direction brings a larger part of the original image into view."
+            },
+            {
+              "image": {
+                "alt": "Stacking layers grows the receptive field; downsampling grows it far faster",
+                "src": "assets/module-media/cnn-receptive-field.png"
+              }
             },
             {
               "p": "Two stride-1 $3\\times3$ layers have a $5\\times5$ **receptive field**: the outer responses reach one pixel beyond the first layer's patch on every side. Three such layers reach $7\\times7$."
