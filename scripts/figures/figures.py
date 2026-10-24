@@ -3274,20 +3274,16 @@ FIGURES = [
 
 
     ("1.7-MA1-linear-algebra-i-vectors-matrices-systems-transformations.md",
-     ("## Vectors, Norms, and Projection", 4),
+     ("## A Matrix Is a Linear Map", 3),
      "ma1-linear-map", "A matrix is defined by what it does to the unit square",
      linear_map_unit_square),
-    ("1.7-MA1-linear-algebra-i-vectors-matrices-systems-transformations.md",
-     ("## Matrices, Determinants, and Eigenvalues", 5),
-     "ma1-eigenvectors", "Eigenvectors keep their direction under the map",
-     eigenvectors_are_fixed_directions),
 
     ("1.8-MA2-linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory.md",
-     ("## Linear maps and the matrix that represents them", 4),
+     ("## Directions a Matrix Leaves Alone", 2),
      "ma2-eigen-directions", "The unit circle becomes an ellipse whose axes are the eigenvectors",
      eigenvectors_are_fixed_directions),
     ("1.8-MA2-linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory.md",
-     ("## Intuition", 2),
+     ("## Low-Rank Approximation", 3),
      "ma2-svd-lowrank", "Truncating the small singular values keeps most of the matrix",
      svd_low_rank_approximation),
 

@@ -134,16 +134,14 @@
       "time": "1 week",
       "summary": "Analyze eigenvalues, eigenvectors, diagonalization, positive definiteness, and the spectral theorem.",
       "prerequisites": [
-        "linear-algebra-i-vectors-matrices-systems-transformations",
-        "programming-essentials"
+        "linear-algebra-i-vectors-matrices-systems-transformations"
       ],
       "author": "AIO Initiative Team",
       "file": "content/1_Round_1/1.8-MA2-linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory.md",
       "code": "MA2",
       "number": "1.8",
       "prerequisiteTitles": [
-        "Vectors and Matrices",
-        "NumPy Programming"
+        "Vectors and Matrices"
       ]
     },
     {
