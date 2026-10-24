@@ -2602,33 +2602,741 @@ def adaboost_reweights():
     f.suptitle("Misclassified examples gain weight, so the next tree focuses on them",
                fontsize=12, fontweight="bold")
     plt.show()
+def index_alignment():
+    import matplotlib.pyplot as plt
+
+    left = [("A", 90), ("B", 80)]
+    right = [("B", 5), ("C", 7)]
+    out = [("A", None), ("B", 85), ("C", None)]
+
+    def column(ax, rows, title, highlight):
+        """One Series drawn as label/value cells."""
+        ax.set_xlim(0, 1), ax.set_ylim(-0.4, 3.3)
+        ax.axis("off")
+        ax.set_title(title, fontsize=10.5, color="#111827")
+        for k, (label, value) in enumerate(rows):
+            y = 2.6 - k
+            shown = "NaN" if value is None else str(value)
+            face = "#fee2e2" if value is None else ("#dbeafe" if label in highlight
+                                                    else "#f3f4f6")
+            ax.add_patch(plt.Rectangle((0.08, y - 0.34), 0.84, 0.68,
+                                       facecolor=face, edgecolor="#9ca3af", lw=1.1))
+            ax.text(0.26, y, label, ha="center", va="center", fontsize=11,
+                    fontweight="bold", color="#111827")
+            ax.text(0.68, y, shown, ha="center", va="center", fontsize=11,
+                    color="#dc2626" if value is None else "#111827")
+
+    f, axes = plt.subplots(1, 3, figsize=(7.4, 2.9))
+    column(axes[0], left, "scores", {"B"})
+    column(axes[1], right, "bonuses", {"B"})
+    column(axes[2], out, "scores + bonuses", {"B"})
+    f.suptitle("Only the label in both indexes gets a number",
+               fontsize=12.5, fontweight="bold")
+    plt.show()
+
+
+def agg_versus_transform():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    cat = np.array(list("AABBBCCC"))
+    val = np.array([4.0, 6.0, 1.0, 2.0, 9.0, 8.0, 8.0, 2.0])
+    groups = ["A", "B", "C"]
+    colors = {"A": "#2563eb", "B": "#dc2626", "C": "#059669"}
+    y = np.arange(8)[::-1]                       # row 0 at the top
+
+    f, axes = plt.subplots(1, 3, figsize=(7.8, 3.2), sharey=True)
+
+    axes[0].barh(y, val, color=[colors[c] for c in cat])
+    axes[0].set_yticks(y)
+    axes[0].set_yticklabels([f"{c}  {v:.0f}" for c, v in zip(cat, val)], fontsize=9)
+    axes[0].set_title("8 rows in", fontsize=10.5)
+
+    # agg: one bar per group, spanning the rows that collapsed into it
+    for g in groups:
+        rows = y[cat == g]
+        centre, span = rows.mean(), rows.size
+        axes[1].barh(centre, val[cat == g].mean(), height=span * 0.86,
+                     color=colors[g])
+        axes[1].text(0.25, centre, g, ha="left", va="center", fontsize=11,
+                     fontweight="bold", color="white")
+    axes[1].set_title("agg → 3 rows", fontsize=10.5)
+
+    # transform: the group mean sent back to every row it came from
+    axes[2].barh(y, [val[cat == c].mean() for c in cat],
+                 color=[colors[c] for c in cat])
+    axes[2].set_title("transform → 8 rows", fontsize=10.5)
+
+    for ax in axes:
+        ax.set_xlim(0, 9.5)
+        ax.set_xlabel("value")
+    f.suptitle("Pick the verb by how many rows the answer needs",
+               fontsize=12.5, fontweight="bold")
+    plt.show()
+
+
+def merge_row_counts():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    left = ["a", "b", "c", "d"]          # 4 rows, keys unique
+    right = ["b", "c", "e"]              # 3 rows, keys unique
+    dup = ["b", "b", "b", "c"]           # the same key three times
+
+    def merged_rows(lkeys, rkeys, how):
+        """Rows a key-based merge returns, counted the way pandas counts them."""
+        rows = 0
+        for k in set(lkeys) | set(rkeys):
+            nl, nr = lkeys.count(k), rkeys.count(k)
+            if how == "inner":
+                rows += nl * nr
+            elif how == "left":
+                rows += nl * max(nr, 1)
+            elif how == "right":
+                rows += max(nl, 1) * nr
+            else:                         # outer
+                rows += max(nl, 1) * max(nr, 1)
+        return rows
+
+    hows = ["inner", "left", "right", "outer"]
+    counts = [merged_rows(left, right, h) for h in hows]
+
+    f, axes = plt.subplots(1, 2, figsize=(7.8, 3.0))
+
+    bars = axes[0].bar(hows, counts, color=["#2563eb", "#059669", "#d97706", "#7c3aed"])
+    axes[0].axhline(len(left), color="#111827", ls="--", lw=1.4)
+    axes[0].text(-0.45, len(left) + 0.12, "rows in the left table", fontsize=8.5,
+                 color="#111827")
+    axes[0].bar_label(bars, fontsize=9)
+    axes[0].set_ylim(0, 6.4)
+    axes[0].set_ylabel("rows returned")
+    axes[0].set_title("4 left rows, 3 right rows, 2 keys shared", fontsize=10.5)
+
+    # a key repeated on the right multiplies every left row that matches it
+    reps = np.arange(1, 6)
+    axes[1].plot(reps, reps * 3, "o-", color="#dc2626", lw=2.2,
+                 label="3 matching left rows")
+    axes[1].plot(reps, reps * 1, "o-", color="#2563eb", lw=2.2,
+                 label="1 matching left row")
+    axes[1].set_xticks(reps)
+    axes[1].set_xlabel("copies of the key on the right")
+    axes[1].set_ylabel("rows for that key")
+    axes[1].set_title(f"a duplicated key multiplies rows "
+                      f"({merged_rows(left, dup, 'left')} out of 4)", fontsize=10.5)
+    axes[1].legend(fontsize=8.5)
+
+    f.suptitle("After every merge, check the row count",
+               fontsize=12.5, fontweight="bold")
+    plt.show()
+
+
+def skew_and_log_transform():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    rng = np.random.default_rng(5)
+    income = rng.lognormal(mean=10.2, sigma=0.9, size=4000)
+
+    def skew(a):
+        z = (a - a.mean()) / a.std()
+        return (z ** 3).mean()
+
+    f, axes = plt.subplots(1, 2, figsize=(7.8, 3.0))
+    axes[0].hist(income, bins=60, color="#dc2626")
+    axes[0].axvline(income.mean(), color="#111827", lw=1.8, label="mean")
+    axes[0].axvline(np.median(income), color="#2563eb", lw=1.8, ls="--", label="median")
+    axes[0].set_xlabel("income")
+    axes[0].set_title(f"raw: skew {skew(income):.2f}", fontsize=10.5)
+    axes[0].legend(fontsize=8.5)
+
+    logged = np.log1p(income)
+    axes[1].hist(logged, bins=60, color="#2563eb")
+    axes[1].axvline(logged.mean(), color="#111827", lw=1.8)
+    axes[1].axvline(np.median(logged), color="#2563eb", lw=1.8, ls="--")
+    axes[1].set_xlabel("log1p(income)")
+    axes[1].set_title(f"after log1p: skew {skew(logged):.2f}", fontsize=10.5)
+
+    f.suptitle("A log transform pulls the tail in and the mean back to the median",
+               fontsize=12, fontweight="bold")
+    plt.show()
+
+
+def bin_width_changes_the_story():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    rng = np.random.default_rng(11)
+    data = np.concatenate([rng.normal(-1.6, 0.55, 600), rng.normal(1.5, 0.55, 600)])
+
+    f, axes = plt.subplots(1, 3, figsize=(7.8, 2.9), sharey=False)
+    for ax, bins, verdict in [(axes[0], 4, "one lump: unimodal?"),
+                              (axes[1], 34, "two peaks, clearly"),
+                              (axes[2], 320, "noise that looks like structure")]:
+        ax.hist(data, bins=bins, color="#2563eb", edgecolor="white", linewidth=0.3)
+        ax.set_title(f"{bins} bins — {verdict}", fontsize=9.5)
+        ax.set_xlabel("x")
+    axes[0].set_ylabel("count")
+    f.suptitle("The same 1200 points, three conclusions",
+               fontsize=12.5, fontweight="bold")
+    plt.show()
+
+
+def overplotting_hides_a_class():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    rng = np.random.default_rng(4)
+    major = rng.normal(0, 1, (20000, 2))
+    minor = rng.normal([0.9, 0.9], 0.30, (220, 2))      # ~1% of the rows
+
+    f, axes = plt.subplots(1, 3, figsize=(7.8, 2.9))
+
+    # drawn majority-last at full opacity: the minority is simply gone
+    axes[0].scatter(*minor.T, s=14, color="#dc2626")
+    axes[0].scatter(*major.T, s=14, color="#2563eb")
+    axes[0].set_title("alpha=1, majority on top", fontsize=9.5)
+
+    axes[1].scatter(*major.T, s=6, color="#2563eb", alpha=0.06)
+    axes[1].scatter(*minor.T, s=10, color="#dc2626", alpha=0.9)
+    axes[1].set_title("alpha + smaller markers", fontsize=9.5)
+
+    axes[2].hexbin(*major.T, gridsize=34, cmap="Blues", mincnt=1)
+    axes[2].scatter(*minor.T, s=8, color="#dc2626")
+    axes[2].set_title("hexbin: density made explicit", fontsize=9.5)
+
+    for ax in axes:
+        ax.set_xlim(-3.6, 3.6), ax.set_ylim(-3.6, 3.6)
+        ax.set_xticks([]), ax.set_yticks([])
+    f.suptitle("A 1% class can vanish behind the majority cloud",
+               fontsize=12.5, fontweight="bold")
+    plt.show()
+
+
+def log_scale_equalises_ratios():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    epoch = np.arange(1, 61)
+    loss = 2.4 * np.exp(-epoch / 9) + 0.004 * np.exp(-epoch / 90) + 0.0012
+
+    f, axes = plt.subplots(1, 2, figsize=(7.8, 3.0))
+    axes[0].plot(epoch, loss, color="#2563eb", lw=2.2)
+    axes[0].set_xlabel("epoch"), axes[0].set_ylabel("loss")
+    axes[0].set_title("linear: everything after epoch 25 is flat", fontsize=10.5)
+
+    axes[1].semilogy(epoch, loss, color="#2563eb", lw=2.2)
+    axes[1].set_xlabel("epoch"), axes[1].set_ylabel("loss (log)")
+    axes[1].set_title("log: the late halvings are visible", fontsize=10.5)
+
+    f.suptitle("On a log axis, equal distance means equal ratio",
+               fontsize=12.5, fontweight="bold")
+    plt.show()
+
+
+def residual_shapes():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    rng = np.random.default_rng(8)
+    pred = rng.uniform(0, 10, 400)
+
+    panels = [
+        (rng.normal(0, 0.8, 400), "patternless: nothing left to extract"),
+        (-0.35 * pred + 1.75 + rng.normal(0, 0.5, 400), "trend: systematically wrong"),
+        (rng.normal(0, 0.12 * pred + 0.1), "funnel: error scales with the target"),
+    ]
+
+    f, axes = plt.subplots(1, 3, figsize=(7.8, 2.8), sharey=True)
+    for ax, (resid, title) in zip(axes, panels):
+        ax.scatter(pred, resid, s=9, color="#2563eb", alpha=0.5)
+        ax.axhline(0.0, color="#111827", lw=1.6)
+        ax.set_title(title, fontsize=9.5)
+        ax.set_xlabel("prediction")
+        ax.set_ylim(-4, 4)
+    axes[0].set_ylabel("prediction − truth")
+    f.suptitle("Any shape in the residuals is work the model has not done",
+               fontsize=12.5, fontweight="bold")
+    plt.show()
+
+
+def calibration_versus_ranking():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    rng = np.random.default_rng(2)
+    n = 4000
+    truth = rng.uniform(0, 1, n)                   # the honest probability
+    y = (rng.uniform(0, 1, n) < truth).astype(int)
+
+    # Same ranking, different numbers: squashing towards 0.5 keeps the order.
+    calibrated = truth
+    overconfident = np.clip((truth - 0.5) * 2.1 + 0.5, 0.001, 0.999)
+
+    edges = np.linspace(0, 1, 11)
+    f, ax = plt.subplots(figsize=(7.2, 3.3))
+    ax.plot([0, 1], [0, 1], color="#111827", ls="--", lw=1.6, label="perfect")
+    for probs, color, name in [(calibrated, "#2563eb", "calibrated"),
+                               (overconfident, "#dc2626", "overconfident")]:
+        idx = np.digitize(probs, edges) - 1
+        xs = [probs[idx == b].mean() for b in range(10)]
+        ys = [y[idx == b].mean() for b in range(10)]
+        ax.plot(xs, ys, "o-", color=color, lw=2.2, label=name)
+    ax.set_xlabel("predicted probability")
+    ax.set_ylabel("observed fraction positive")
+    ax.set_title("Both models rank cases identically; only one means what it says")
+    ax.legend(fontsize=9, loc="upper left")
+    plt.show()
+
+
+def hidden_state_in_a_notebook():
+    import matplotlib.pyplot as plt
+
+    # (code, execution count, state) for the cells as they sit in the file
+    cells = [
+        ("import numpy as np", "[1]", "ok"),
+        ("learning_rate = 0.01", "[2]", "deleted"),
+        ("df = load(...)", "[5]", "ok"),
+        ("model = train(df, learning_rate)", "[6]", "needs-the-deleted-cell"),
+        ("print(score)", "[7]", "ok"),
+    ]
+
+    f, axes = plt.subplots(1, 2, figsize=(7.8, 3.6))
+    for ax, fresh in [(axes[0], False), (axes[1], True)]:
+        ax.set_xlim(0, 1), ax.set_ylim(-0.2, 5.4)
+        ax.axis("off")
+        row = 0
+        for code, count, state in cells:
+            if fresh and state == "deleted":
+                continue                       # the cell is gone from the document
+            y = 4.7 - row * 1.05
+            row += 1
+            if fresh and state == "needs-the-deleted-cell":
+                face, edge, note = "#fee2e2", "#dc2626", "NameError: learning_rate"
+            elif not fresh and state == "deleted":
+                face, edge, note = "#fef3c7", "#d97706", "you delete this while tidying"
+            else:
+                face, edge, note = "#f3f4f6", "#d1d5db", ""
+            ax.add_patch(plt.Rectangle((0.03, y - 0.42), 0.94, 0.84,
+                                       facecolor=face, edgecolor=edge, lw=1.3))
+            ax.text(0.07, y + 0.12, "" if fresh else count, fontsize=8,
+                    va="center", color="#6b7280", family="monospace")
+            ax.text(0.17, y + 0.12, code, fontsize=8.5, va="center",
+                    color="#111827", family="monospace")
+            if note:
+                ax.text(0.17, y - 0.22, note, fontsize=7.5, va="center",
+                        color=edge, fontweight="bold")
+    axes[0].set_title("your session: run out of order, everything works",
+                      fontsize=10)
+    axes[1].set_title("a fresh runtime: the definition is gone", fontsize=10)
+    f.suptitle("The notebook works because of the kernel, not the document",
+               fontsize=12.5, fontweight="bold")
+    plt.show()
+
+
+def unseeded_split_spread():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    rng = np.random.default_rng(21)
+    n_val, p_true = 120, 0.78                 # a model that is right 78% of the time
+
+    # Each unseeded run scores on a different validation sample.
+    runs = rng.binomial(n_val, p_true, 400) / n_val
+
+    f, axes = plt.subplots(1, 2, figsize=(7.8, 3.0))
+    axes[0].plot(np.arange(1, 21), runs[:20], "o-", color="#dc2626", lw=1.8)
+    axes[0].axhline(p_true, color="#111827", ls="--", lw=1.5,
+                    label="the model's real accuracy")
+    axes[0].set_xlabel("run (unseeded split)")
+    axes[0].set_ylabel("validation accuracy")
+    axes[0].set_title("twenty runs of one model", fontsize=10.5)
+    axes[0].legend(fontsize=8.5, loc="lower right")
+
+    axes[1].hist(runs, bins=18, color="#2563eb")
+    lo, hi = np.percentile(runs, [2.5, 97.5])
+    axes[1].axvspan(lo, hi, color="#dbeafe", zorder=0)
+    axes[1].axvline(p_true, color="#111827", ls="--", lw=1.5)
+    axes[1].set_xlabel("validation accuracy")
+    axes[1].set_title(f"400 runs span {lo:.2f}–{hi:.2f}", fontsize=10.5)
+
+    f.suptitle(f"One unseeded split reports a sample, not a score "
+               f"(n = {n_val})", fontsize=12.5, fontweight="bold")
+    plt.show()
+
+
+def what_fit_stores():
+    import matplotlib.pyplot as plt
+
+    steps = [
+        ("SimpleImputer", "statistics_", "median of each column"),
+        ("StandardScaler", "mean_, scale_", "centre and spread per column"),
+        ("OneHotEncoder", "categories_", "the category list, and its column order"),
+        ("LogisticRegression", "coef_, intercept_", "the weights"),
+    ]
+
+    f, ax = plt.subplots(figsize=(7.4, 3.2))
+    ax.set_xlim(0, 1), ax.set_ylim(-0.2, 4.4)
+    ax.axis("off")
+    for k, (name, attrs, what) in enumerate(steps):
+        y = 3.7 - k
+        ax.add_patch(plt.Rectangle((0.02, y - 0.38), 0.30, 0.76,
+                                   facecolor="#dbeafe", edgecolor="#2563eb", lw=1.2))
+        ax.text(0.17, y, name, ha="center", va="center", fontsize=9.5,
+                color="#111827")
+        ax.annotate("", xy=(0.38, y), xytext=(0.33, y),
+                    arrowprops=dict(arrowstyle="->", color="#4b5563", lw=1.3))
+        ax.text(0.39, y + 0.13, attrs, fontsize=9, va="center", color="#dc2626",
+                family="monospace")
+        ax.text(0.39, y - 0.17, what, fontsize=8.5, va="center", color="#4b5563")
+    ax.text(0.5, -0.05, "every one of these is learned from data, and all of it "
+                        "must come from training rows",
+            ha="center", fontsize=9, style="italic", color="#111827")
+    f.suptitle("What a fitted pipeline has to remember to predict one new row",
+               fontsize=12.5, fontweight="bold")
+    plt.show()
+
+
+def cv_refits_the_whole_pipeline():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    n_folds = 5
+    f, axes = plt.subplots(1, 2, figsize=(7.8, 3.2))
+
+    for ax, leaky in [(axes[0], True), (axes[1], False)]:
+        ax.set_xlim(-0.04, 1.04), ax.set_ylim(-0.9, n_folds + 0.2)
+        ax.axis("off")
+        for k in range(n_folds):
+            y = n_folds - 1 - k
+            for b in range(n_folds):
+                held = (b == k)
+                ax.add_patch(plt.Rectangle((b / n_folds + 0.004, y + 0.12),
+                                           1 / n_folds - 0.008, 0.6,
+                                           facecolor="#fca5a5" if held else "#bfdbfe",
+                                           edgecolor="white", lw=1.0))
+            # where the scaler's mean came from for this fold
+            if leaky:
+                ax.annotate("", xy=(0.5, y + 0.06), xytext=(0.5, y - 0.12),
+                            arrowprops=dict(arrowstyle="-", color="#dc2626", lw=1.2))
+            ax.text(-0.02, y + 0.42, f"fold {k + 1}", ha="right", va="center",
+                    fontsize=8.5, color="#4b5563")
+
+        if leaky:
+            ax.add_patch(plt.Rectangle((0.004, -0.75), 0.992, 0.42,
+                                       facecolor="#fecaca",
+                                       edgecolor="#dc2626", lw=1.3))
+            ax.text(0.5, -0.54, "one scaler, fitted on ALL rows before splitting",
+                    ha="center", va="center", fontsize=8.5, color="#991b1b",
+                    fontweight="bold")
+        else:
+            for k in range(n_folds):
+                y = n_folds - 1 - k
+                ax.text(1.02, y + 0.42, "own scaler", ha="left", va="center",
+                        fontsize=7.5, color="#2563eb")
+
+    axes[0].set_title("fit_transform(X) then cross_val_score", fontsize=10)
+    axes[1].set_title("cross_val_score(pipeline, X)", fontsize=10)
+    f.suptitle("Blue trains, red is held out — the question is where the "
+               "transformer was fitted", fontsize=11.5, fontweight="bold")
+    plt.show()
+
+
+def random_split_versus_group_split():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    rng = np.random.default_rng(13)
+    n_people, rows_each = 40, 5
+    person = np.repeat(np.arange(n_people), rows_each)
+
+    # Each person has a strong personal offset; the real signal is weak.
+    offset = rng.normal(0, 1.4, n_people)[person]
+    signal = rng.normal(0, 0.35, person.size)
+    y = offset + signal + rng.normal(0, 0.25, person.size)
+
+    def score(train, test):
+        """Predict a row by the mean of its person's training rows, if any."""
+        pred = np.full(test.sum(), y[train].mean())
+        for p in np.unique(person[test]):
+            seen = train & (person == p)
+            if seen.any():
+                pred[person[test] == p] = y[seen].mean()
+        return 1 - ((y[test] - pred) ** 2).mean() / y[test].var()
+
+    random_scores, group_scores = [], []
+    for rep in range(40):
+        r = np.random.default_rng(rep)
+        mask = np.zeros(person.size, bool)
+        mask[r.choice(person.size, person.size // 5, replace=False)] = True
+        random_scores.append(score(~mask, mask))
+
+        held_people = r.choice(n_people, n_people // 5, replace=False)
+        gmask = np.isin(person, held_people)
+        group_scores.append(score(~gmask, gmask))
+
+    f, ax = plt.subplots(figsize=(7.2, 3.2))
+    ax.boxplot([random_scores, group_scores], tick_labels=["random KFold",
+                                                           "GroupKFold"],
+               widths=0.45, patch_artist=True,
+               boxprops=dict(facecolor="#dbeafe", edgecolor="#2563eb"),
+               medianprops=dict(color="#dc2626", lw=2))
+    ax.axhline(0.0, color="#111827", ls="--", lw=1.4)
+    ax.text(2.42, 0.03, "no better than\npredicting the mean", fontsize=8.5,
+            color="#111827", ha="right")
+    ax.set_ylabel("$R^2$ on held-out rows")
+    ax.set_title("Five rows per person: the random split scores the memorised person")
+    plt.show()
+
+
+def stratify_keeps_folds_comparable():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    n, rate, n_folds = 400, 0.08, 5
+    rng = np.random.default_rng(6)
+    y = (rng.uniform(0, 1, n) < rate).astype(int)
+
+    plain, strat = [], []
+    for rep in range(200):
+        r = np.random.default_rng(rep)
+        order = r.permutation(n)
+        for fold in np.array_split(order, n_folds):
+            plain.append(y[fold].mean())
+        pos, neg = order[y[order] == 1], order[y[order] == 0]
+        for a, b in zip(np.array_split(pos, n_folds), np.array_split(neg, n_folds)):
+            strat.append(y[np.concatenate([a, b])].mean())
+
+    f, ax = plt.subplots(figsize=(7.2, 3.1))
+    bins = np.linspace(0, 0.2, 40)
+    ax.hist(plain, bins=bins, color="#dc2626", alpha=0.75, label="KFold")
+    ax.hist(strat, bins=bins, color="#2563eb", alpha=0.75, label="StratifiedKFold")
+    ax.axvline(rate, color="#111827", ls="--", lw=1.6, label="true rate 8%")
+    ax.set_xlabel("positive rate within a fold")
+    ax.set_ylabel("folds")
+    ax.set_title("A plain split hands some folds twice the positives of others")
+    ax.legend(fontsize=9)
+    plt.show()
+
+
+def autograd_graph_fanout():
+    import matplotlib.pyplot as plt
+
+    # f = (x*y + x^2) * z at x=2, y=-3, z=4
+    nodes = {
+        "x": (0.08, 0.78, "x = 2", "grad 4"),
+        "y": (0.08, 0.50, "y = -3", "grad 8"),
+        "z": (0.08, 0.16, "z = 4", "grad -2"),
+        "u": (0.38, 0.72, "u = xy = -6", "grad 4"),
+        "v": (0.38, 0.40, "v = x² = 4", "grad 4"),
+        "w": (0.66, 0.56, "w = u+v = -2", "grad 4"),
+        "f": (0.90, 0.40, "f = wz = -8", "seed 1"),
+    }
+    edges = [("x", "u"), ("y", "u"), ("x", "v"), ("u", "w"), ("v", "w"),
+             ("w", "f"), ("z", "f")]
+
+    f, ax = plt.subplots(figsize=(7.6, 3.4))
+    ax.set_xlim(0, 1), ax.set_ylim(0, 1)
+    ax.axis("off")
+
+    for a, b in edges:
+        xa, ya = nodes[a][:2]
+        xb, yb = nodes[b][:2]
+        # the two edges leaving x are the fan-out whose gradients must be summed
+        hot = a == "x"
+        ax.annotate("", xy=(xb - 0.085, yb), xytext=(xa + 0.085, ya),
+                    arrowprops=dict(arrowstyle="->", lw=2.0 if hot else 1.3,
+                                    color="#dc2626" if hot else "#9ca3af"))
+
+    for key, (x, y, label, grad) in nodes.items():
+        leaf = key in "xyz"
+        ax.add_patch(plt.Rectangle((x - 0.085, y - 0.085), 0.17, 0.17,
+                                   facecolor="#dbeafe" if leaf else "#f3f4f6",
+                                   edgecolor="#2563eb" if leaf else "#9ca3af",
+                                   lw=1.4, zorder=3))
+        ax.text(x, y + 0.025, label, ha="center", va="center", fontsize=8.5,
+                color="#111827", zorder=4)
+        ax.text(x, y - 0.045, grad, ha="center", va="center", fontsize=8,
+                color="#dc2626", fontweight="bold", zorder=4)
+
+    ax.text(0.23, 0.95, "x feeds two operations, so its gradient is the sum of "
+                        "both paths:  4(y) + 4(2x) = -12 + 16 = 4",
+            fontsize=9, color="#dc2626", style="italic")
+    f.suptitle("Reverse mode: one sweep, and fan-out adds",
+               fontsize=12.5, fontweight="bold")
+    plt.show()
+
+
+def forgetting_zero_grad():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    # One parameter, quadratic loss, constant-ish gradient per step.
+    steps = np.arange(1, 61)
+    per_step_grad = 1.0
+
+    cleared = np.full(steps.size, per_step_grad)       # .grad holds one batch
+    accumulated = np.cumsum(cleared)                   # .grad holds every batch so far
+
+    f, axes = plt.subplots(1, 2, figsize=(7.8, 3.0))
+    axes[0].plot(steps, cleared, color="#2563eb", lw=2.2, label="with zero_grad")
+    axes[0].plot(steps, accumulated, color="#dc2626", lw=2.2, label="without")
+    axes[0].set_xlabel("optimisation step")
+    axes[0].set_ylabel("magnitude of .grad")
+    axes[0].set_title("the gradient becomes a running sum", fontsize=10.5)
+    axes[0].legend(fontsize=9, loc="upper left")
+
+    # The effective step size is lr * |grad|, so it grows without bound.
+    lr = 0.02
+    axes[1].semilogy(steps, lr * cleared, color="#2563eb", lw=2.2)
+    axes[1].semilogy(steps, lr * accumulated, color="#dc2626", lw=2.2)
+    axes[1].axhline(1.0, color="#111827", ls="--", lw=1.4)
+    axes[1].text(2, 1.25, "step larger than the parameter itself", fontsize=8.5,
+                 color="#111827")
+    axes[1].set_xlabel("optimisation step")
+    axes[1].set_ylabel("effective step size (log)")
+    axes[1].set_title("which is why it looks like too high a learning rate",
+                      fontsize=10.5)
+
+    f.suptitle("Missing zero_grad does not error; it inflates the step",
+               fontsize=12.5, fontweight="bold")
+    plt.show()
+
+
+def forward_versus_reverse_sweeps():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    n_params = np.logspace(1, 7, 100)
+
+    f, ax = plt.subplots(figsize=(7.2, 3.2))
+    ax.loglog(n_params, n_params, color="#dc2626", lw=2.4,
+              label="forward mode: one sweep per input")
+    ax.axhline(1.0, color="#2563eb", lw=2.4,
+               label="reverse mode: one sweep, scalar loss")
+    ax.set_xlabel("number of parameters $n$")
+    ax.set_ylabel("sweeps needed for the full gradient (log)")
+    ax.set_title("A scalar loss has one output, so reverse mode wins by $n$")
+    ax.legend(fontsize=9, loc="upper left")
+    plt.show()
+
+
+def eval_mode_matters():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    rng = np.random.default_rng(17)
+    p, n_batches, logit = 0.5, 240, 1.6
+
+    # eval(): dropout off, every unit contributes, predictions are deterministic.
+    # train(): half the units are zeroed per batch, so the logit is noisy.
+    kept = rng.binomial(10, 1 - p, n_batches) / (10 * (1 - p))
+    noisy_logit = logit * kept
+    acc_train_mode = 1 / (1 + np.exp(-noisy_logit))
+    acc_eval_mode = np.full(n_batches, 1 / (1 + np.exp(-logit)))
+
+    f, axes = plt.subplots(1, 2, figsize=(7.8, 3.0))
+    axes[0].plot(acc_train_mode, color="#dc2626", lw=1.2, label="forgot eval()")
+    axes[0].plot(acc_eval_mode, color="#2563eb", lw=2.0, label="model.eval()")
+    axes[0].set_xlabel("validation batch")
+    axes[0].set_ylabel("mean predicted confidence")
+    axes[0].set_title("dropout keeps randomising the answer", fontsize=10.5)
+    axes[0].legend(fontsize=8.5, loc="lower right")
+
+    axes[1].hist(acc_train_mode, bins=24, color="#dc2626", alpha=0.8,
+                 label="forgot eval()")
+    axes[1].axvline(acc_eval_mode[0], color="#2563eb", lw=2.4,
+                    label="model.eval()")
+    axes[1].set_xlabel("mean predicted confidence")
+    axes[1].set_ylabel("batches")
+    axes[1].set_title("noisy and biased low, never an error", fontsize=10.5)
+    axes[1].legend(fontsize=8.5)
+
+    f.suptitle(f"Validation with dropout p={p} still running",
+               fontsize=12.5, fontweight="bold")
+    plt.show()
+
+
 # ---------------------------------------------------------------- registry ---
 # (module file, anchor, slug, alt text, draw function)
 # An anchor of ("## Section", n) puts the figure after the nth paragraph of that
 # section, so it breaks up the prose instead of sitting under the heading.
 FIGURES = [
-    ("1.1-PY1-programming-essentials.md", ("## The array as strided memory", 4),
-     "py1-broadcasting", "Broadcasting stretches a smaller array without copying it",
-     broadcasting_rules),
-    ("1.1-PY1-programming-essentials.md", ("## Intuition", 2),
-     "py1-view-vs-copy", "A slice writes through to the original array; fancy indexing does not",
-     view_versus_copy),
 
-    ("1.2-PY2-pandas-data-cleaning-storing.md", ("## The DataFrame data model", 4),
+    ("1.2-PY2-pandas-data-cleaning-storing.md", ("## When Alignment Bites", 3),
+     "py2-alignment", "Only the label in both indexes gets a number",
+     index_alignment),
+    ("1.2-PY2-pandas-data-cleaning-storing.md", ("## Split, Apply, Combine", 4),
      "py2-split-apply-combine", "Split rows by key, apply a function, combine to one row per group",
      split_apply_combine),
+    ("1.2-PY2-pandas-data-cleaning-storing.md",
+     ("## Choosing agg, transform, or filter by the Shape of the Answer", 2),
+     "py2-agg-vs-transform", "Pick the verb by how many rows the answer needs",
+     agg_versus_transform),
+    ("1.2-PY2-pandas-data-cleaning-storing.md", ("## Joining, and What Falls Out", 3),
+     "py2-merge-rows", "After every merge, check the row count",
+     merge_row_counts),
+    ("1.2-PY2-pandas-data-cleaning-storing.md", ("## The EDA Checklist", 6),
+     "py2-skew-log", "A log transform pulls the tail in and the mean back to the median",
+     skew_and_log_transform),
 
-    ("1.3-PY3-plotting-matplotlib-seaborn.md", ("## Figure, axes, and artists", 3),
+    ("1.3-PY3-plotting-matplotlib-seaborn.md", ("## Match the Plot to the Question", 2),
      "py3-distribution-shapes", "Mean and median agree only when the distribution is symmetric",
      distribution_shapes),
+    ("1.3-PY3-plotting-matplotlib-seaborn.md", ("## Bin Width Changes the Story", 3),
+     "py3-bin-width", "The same 1200 points, three conclusions",
+     bin_width_changes_the_story),
+    ("1.3-PY3-plotting-matplotlib-seaborn.md", ("## Log Scales and What They Equalise", 3),
+     "py3-log-scale", "On a log axis, equal distance means equal ratio",
+     log_scale_equalises_ratios),
+    ("1.3-PY3-plotting-matplotlib-seaborn.md", ("## Overplotting", 3),
+     "py3-overplotting", "A 1% class can vanish behind the majority cloud",
+     overplotting_hides_a_class),
+    ("1.3-PY3-plotting-matplotlib-seaborn.md", ("## Residual Plots", 2),
+     "py3-residuals", "Any shape in the residuals is work the model has not done",
+     residual_shapes),
+    ("1.3-PY3-plotting-matplotlib-seaborn.md", ("## Confusion Matrices and Calibration", 4),
+     "py3-calibration", "Both models rank cases identically; only one means what it says",
+     calibration_versus_ranking),
 
-    ("1.5-PY5-scikit-learn-api-ml-pipelines.md", ("## The estimator contract", 4),
+    ("1.4-PY4-colab-markdown-notebooks.md", ("## Hidden State", 4),
+     "py4-hidden-state", "The notebook works because of the kernel, not the document",
+     hidden_state_in_a_notebook),
+    ("1.4-PY4-colab-markdown-notebooks.md", ("## Seeds and What They Fix", 4),
+     "py4-seed-spread", "One unseeded split reports a sample, not a score",
+     unseeded_split_spread),
+
+    ("1.5-PY5-scikit-learn-api-ml-pipelines.md",
+     ("## Everything Learned at Fit Time Is Part of the Model", 2),
+     "py5-fit-state", "What a fitted pipeline has to remember to predict one new row",
+     what_fit_stores),
+    ("1.5-PY5-scikit-learn-api-ml-pipelines.md", ("## Leakage in Cross-Validation", 3),
      "py5-leakage", "Fitting a transform outside the fold invents accuracy that is not there",
      leakage_vs_pipeline),
+    ("1.5-PY5-scikit-learn-api-ml-pipelines.md", ("## Why the Pipeline Fixes It", 2),
+     "py5-cv-folds", "Where the transformer was fitted is the whole difference",
+     cv_refits_the_whole_pipeline),
+    ("1.5-PY5-scikit-learn-api-ml-pipelines.md", ("## When a Random Split Lies", 2),
+     "py5-group-split", "Five rows per person: the random split scores the memorised person",
+     random_split_versus_group_split),
+    ("1.5-PY5-scikit-learn-api-ml-pipelines.md", ("## Stratification and Imbalance", 2),
+     "py5-stratify", "A plain split hands some folds twice the positives of others",
+     stratify_keeps_folds_comparable),
 
-    ("1.6-PY6-pytorch-essentials.md", ("## Tensors", 4),
+    ("1.6-PY6-pytorch-essentials.md", ("## Autograd: Recording the Graph", 4),
      "py6-autograd-loss", "The loss autograd minimises, and the fit it produces",
      autograd_graph_and_loss),
+    ("1.6-PY6-pytorch-essentials.md", ("## Why Gradients Accumulate", 4),
+     "py6-zero-grad", "Missing zero_grad does not error; it inflates the step",
+     forgetting_zero_grad),
+    ("1.6-PY6-pytorch-essentials.md", ("## Reverse Mode and the VJP", 5),
+     "py6-forward-vs-reverse", "A scalar loss has one output, so reverse mode wins",
+     forward_versus_reverse_sweeps),
+    ("1.6-PY6-pytorch-essentials.md", ("## train() and eval()", 4),
+     "py6-eval-mode", "Validation with dropout still running is noisy and biased low",
+     eval_mode_matters),
+    ("1.6-PY6-pytorch-essentials.md", ("## Worked Example", 6),
+     "py6-graph-fanout", "Reverse mode: one sweep, and fan-out adds",
+     autograd_graph_fanout),
 
     ("1.7-MA1-linear-algebra-i-vectors-matrices-systems-transformations.md",
      ("## Vectors, Norms, and Projection", 4),
