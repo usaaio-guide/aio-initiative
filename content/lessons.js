@@ -15011,6 +15011,9 @@
           "title": "Pseudoinverse",
           "blocks": [
             {
+              "p": "A matrix with no inverse still has a best stand-in. Inverting the singular values you have and leaving the rest at zero gives it:"
+            },
+            {
               "tex": "A^{+} = V\\Sigma^{+}U^\\top, \\qquad \\Sigma^{+} = \\operatorname{diag}\\!\\big(\\tfrac1{\\sigma_1},\\dots,\\tfrac1{\\sigma_r},0,\\dots,0\\big)^\\top ."
             },
             {
@@ -15358,6 +15361,9 @@
           "title": "Matrix norms",
           "blocks": [
             {
+              "p": "A vector norm measures length; a **matrix** norm has to measure how much a matrix stretches. Three answers are in common use, and all three can be read off the singular values:"
+            },
+            {
               "tex": "\\lVert A\\rVert_F = \\sqrt{\\sum_{i,j}a_{ij}^2} = \\sqrt{\\sum_i \\sigma_i^2}\n\\qquad\\text{(Frobenius)}"
             },
             {
@@ -15387,6 +15393,9 @@
           "id": "the-condition-number",
           "title": "The condition number",
           "blocks": [
+            {
+              "p": "If a matrix stretches some directions far more than others, solving with it amplifies whatever error is in the input. The ratio of the most to the least stretch is what measures that:"
+            },
             {
               "tex": "\\boxed{\\;\\kappa(A) = \\frac{\\sigma_{\\max}}{\\sigma_{\\min}} = \\lVert A\\rVert_2\\lVert A^{-1}\\rVert_2\\;}"
             },
@@ -15426,6 +15435,9 @@
           "title": "Why the normal equations are bad",
           "blocks": [
             {
+              "p": "The textbook route to least squares solves $A^\\top A x = A^\\top b$. That one product is the problem:"
+            },
+            {
               "tex": "\\kappa(A^\\top A) = \\kappa(A)^2 ."
             },
             {
@@ -15440,6 +15452,9 @@
           "id": "qr-decomposition",
           "title": "QR decomposition",
           "blocks": [
+            {
+              "p": "The fix is to factor $A$ without ever forming $A^\\top A$. **QR** splits it into an orthonormal part and a triangular part:"
+            },
             {
               "tex": "A = QR, \\qquad Q^\\top Q = I,\\ R \\text{ upper triangular}."
             },
@@ -19274,16 +19289,10 @@
           "title": "",
           "blocks": [
             {
-              "p": "Classification returns one label for an image. Segmentation returns a label for each pixel. A network must therefore combine broad context—what object is present—with precise spatial evidence—where its boundary lies."
+              "p": "**Segmentation** gives every pixel its own label, rather than one label for the whole image."
             },
             {
-              "p": "U-Net keeps a low-resolution path for context and sends high-resolution features directly to the decoder through skip connections. We will trace those shapes, compare upsampling methods, and calculate losses that behave sensibly when the foreground occupies only a small part of the image."
-            },
-            {
-              "p": "Imagine a $64\\times64$ feature map reduced four times by a factor of two. The deepest map is only $4\\times4$. It can summarize a large region, but cannot specify a boundary at the original pixel spacing from its coordinates alone."
-            },
-            {
-              "p": "An encoder feature retained at $64\\times64$ still contains local detail. Concatenating it with an upsampled decoder feature lets later layers use both resolutions. The skip does not automatically identify which detail matters; learned convolutions after concatenation make that choice."
+              "p": "Often, what you need is the boundary and not the class — which cells, which road, which tumour, and exactly where it stops. That takes the broad context only a deep layer has and the precise location only a shallow one keeps, at the same time, and a U-Net's skip connections are how both reach the output."
             }
           ]
         },
@@ -19438,6 +19447,9 @@
           "id": "dice-and-iou-are-the-same-information",
           "title": "Dice and IoU are the same information",
           "blocks": [
+            {
+              "p": "Papers report Dice and IoU as though they were separate measurements. They are not — either determines the other exactly:"
+            },
             {
               "tex": "\\text{Dice} = \\frac{2\\,\\text{IoU}}{1+\\text{IoU}}, \\qquad \\text{IoU} = \\frac{\\text{Dice}}{2-\\text{Dice}} ."
             },
@@ -19709,16 +19721,10 @@
           "title": "",
           "blocks": [
             {
-              "p": "An image may contain several objects, so a detector must produce a set of labelled boxes rather than one class. It must decide which candidate predictions correspond to objects, refine their locations, and remove repeated detections of the same instance."
+              "p": "**Object detection** returns a set of labelled boxes, so the model has to decide how many objects there are as well as what and where they are."
             },
             {
-              "p": "We will calculate box overlap, follow non-maximum suppression, and compare anchor-based and anchor-free output parameterizations. Then we will build average precision from ranked predictions, keeping localization thresholds and matching rules explicit."
-            },
-            {
-              "p": "Take two unit squares, with the second shifted horizontally by $0.5$. Their intersection has area $0.5$ and their union has area $1.5$, so their intersection-over-union is $1/3$."
-            },
-            {
-              "p": "This scale-free overlap score lets us set a matching rule for predictions and targets. But when boxes do not overlap, ordinary IoU remains zero regardless of their separation. That makes it informative as an evaluation threshold and less helpful as the only localization loss early in training."
+              "p": "Often, the same object gets predicted several times at slightly different positions, and nothing in the loss stops that. Detection is therefore as much about matching and pruning candidates — deciding which prediction counts as which object — as about the network that proposes them."
             }
           ]
         },
@@ -21132,6 +21138,9 @@
           "title": "The block",
           "blocks": [
             {
+              "p": "The whole block is two sublayers, each wrapped in a normalization and a residual connection:"
+            },
+            {
               "tex": "\\begin{aligned}\nh &= x + \\text{MHA}(\\text{LN}(x)) \\\\\ny &= h + \\text{FFN}(\\text{LN}(h))\n\\end{aligned}"
             },
             {
@@ -21694,6 +21703,9 @@
           "id": "rmsnorm",
           "title": "RMSNorm",
           "blocks": [
+            {
+              "p": "Most recent models replace LayerNorm with something simpler. Put the two side by side:"
+            },
             {
               "tex": "\\text{LayerNorm}(x) = \\gamma\\odot\\frac{x-\\mu}{\\sqrt{\\sigma^2+\\varepsilon}} + \\beta,\n\\qquad\n\\text{RMSNorm}(x) = \\gamma\\odot\\frac{x}{\\sqrt{\\frac1d\\sum_ix_i^2+\\varepsilon}} ."
             },
@@ -22526,6 +22538,9 @@
           "id": "perplexity",
           "title": "Perplexity",
           "blocks": [
+            {
+              "p": "Cross-entropy loss is in nats and hard to compare across tokenizers. **Perplexity** exponentiates it into a number with a meaning:"
+            },
             {
               "tex": "\\boxed{\\;\\text{PPL} = \\exp\\!\\left(-\\frac1N\\sum_{t}\\log p(w_t\\mid w_{<t})\\right) = \\exp(\\mathcal{L})\\;}"
             },
@@ -23496,16 +23511,10 @@
           "title": "",
           "blocks": [
             {
-              "p": "Self-attention compares tokens but needs a way to represent their relative positions. Rotary position embeddings rotate query and key coordinates by position-dependent angles, causing their dot product to depend on the position difference."
+              "p": "**Positional encoding** is how a transformer learns where a token sits, since attention on its own treats a sequence as a bag."
             },
             {
-              "p": "We will derive that relative-position property, compare it with additive biases and learned embeddings, and examine why extending the nominal context length requires more evidence than changing one configuration value."
-            },
-            {
-              "p": "In one two-dimensional coordinate pair, let $R_m$ rotate by angle $m\\theta$. Then $(R_mq)^\\top(R_nk)=q^\\top R_{n-m}k$. The absolute angles combine into their difference."
-            },
-            {
-              "p": "RoPE applies such rotations across coordinate pairs at different frequencies. The transformation leaves vector norms unchanged, while changing query-key dot products according to relative displacement."
+              "p": "Often, what matters is not a token's absolute index but its distance from another — three words back, same sentence. **RoPE** gets exactly that by rotating queries and keys through an angle proportional to position, so their dot product depends only on the gap between them."
             }
           ]
         },
@@ -24039,16 +24048,10 @@
           "title": "",
           "blocks": [
             {
-              "p": "A vision transformer turns an image into a sequence of patch tokens. Attention can then connect any pair of patches, while positional information tells the model where those patches came from."
+              "p": "A **vision transformer** cuts an image into patches, treats each patch as a token, and runs an ordinary transformer over them."
             },
             {
-              "p": "This removes several assumptions built into convolutions and replaces them with choices about patch size, data, and computational cost. We will trace token shapes and attention cost, then examine what changes when input resolution or pretraining strategy changes."
-            },
-            {
-              "p": "A $224\\times224$ image divided into $16\\times16$ patches produces $14\\times14=196$ tokens. Doubling each image side to 448 produces $28\\times28=784$ tokens, four times as many."
-            },
-            {
-              "p": "The attention matrix grows from $196^2$ to $784^2$, a factor of sixteen. Patch projection and other token-wise operations grow by four. This distinction explains why higher resolution changes the balance of costs inside the model."
+              "p": "Often, the appeal is that nothing in it assumes anything about images — no locality, no translation equivariance — so it can learn whatever the data supports instead. The cost is that it must learn what a convolution is given for free, which is why a ViT needs far more data before it beats a CNN."
             }
           ]
         },
@@ -26002,6 +26005,9 @@
           "title": "The recurrence",
           "blocks": [
             {
+              "p": "The entire model is one step applied over and over: combine the previous state with the current input, and read the output off the new state."
+            },
+            {
               "tex": "h_t = \\tanh\\big(W_{hh}h_{t-1} + W_{xh}x_t + b_h\\big), \\qquad\ny_t = W_{hy}h_t + b_y ."
             },
             {
@@ -26440,16 +26446,10 @@
           "title": "",
           "blocks": [
             {
-              "p": "Suppose each photograph in a dataset has thousands of pixel values, but the photographs show the same object under a few changing conditions: its angle, position, and lighting. We might hope to describe an image with far fewer numbers than its pixel count."
+              "p": "An **autoencoder** squeezes its input through a narrow code and asks a decoder to rebuild the input from that code alone."
             },
             {
-              "p": "One way to try is to train two networks together. The first turns the image into a short code. The second receives only that code and tries to reconstruct the image. If the reconstruction is good on new examples, the code has retained information that the decoder can use."
-            },
-            {
-              "p": "But retained information is not necessarily the information we wanted. A code might describe lighting very accurately while making object identity hard to extract. We will use this tension to understand autoencoders: what the reconstruction objective asks for, what extra constraints change, and how to evaluate what the model actually learned."
-            },
-            {
-              "p": "Then we will ask a different question. If we want a new image, where should its code come from? A variational autoencoder adds a distribution over codes and trains the decoder with that sampling procedure in mind."
+              "p": "Often, you have high-dimensional data you suspect is really described by a handful of numbers — angle, position, lighting — and nothing labelling which. Forcing everything through a bottleneck makes the network keep only what the decoder needs, though what it keeps is not always what you wanted."
             }
           ]
         },
@@ -28032,16 +28032,10 @@
           "title": "",
           "blocks": [
             {
-              "p": "A GAN trains a generator by asking a discriminator to distinguish generated examples from real ones. The discriminator supplies a learned loss that can respond to perceptual structure more flexibly than a fixed pixel distance."
+              "p": "A **GAN** trains a generator against a discriminator whose whole job is to tell generated data from real."
             },
             {
-              "p": "The two networks form a game rather than a single fixed optimization objective. We will solve for an ideal discriminator, examine what divergence follows under idealized assumptions, and then see why finite training can produce weak gradients, oscillation, or missing modes."
-            },
-            {
-              "p": "At one point $x$, suppose the real and generated densities are $p(x)=0.8$ and $q(x)=0.2$. For equal class priors, the discriminator that maximizes $p\\log D+q\\log(1-D)$ returns $D^*(x)=p/(p+q)=0.8$."
-            },
-            {
-              "p": "Where only generated mass exists, the ideal discriminator approaches zero. That makes the original saturating generator objective poorly conditioned for learning. The commonly used non-saturating loss changes the generator's gradient while preserving the desired fixed point."
+              "p": "Often, you cannot write down what makes a sample look right: a pixel distance will tell you a blurry average is excellent. Letting a second network learn the loss gives a signal that responds to structure instead, at the price of training a game rather than minimising a function."
             }
           ]
         },
@@ -30609,6 +30603,9 @@
           "title": "Entropy",
           "blocks": [
             {
+              "p": "If you had to write outcomes down in binary, a rare outcome needs a long code and a common one a short code. **Entropy** is the average length that the best possible code achieves:"
+            },
+            {
               "tex": "\\boxed{\\;H(X) = -\\sum_x p(x)\\log p(x) = \\mathbb{E}\\big[-\\log p(X)\\big]\\;}"
             },
             {
@@ -30718,6 +30715,9 @@
           "id": "cross-entropy-and-kl-divergence",
           "title": "Cross-entropy and KL divergence",
           "blocks": [
+            {
+              "p": "Now suppose you built that code for the wrong distribution. **Cross-entropy**"
+            },
             {
               "tex": "H(p,q) = -\\sum_xp(x)\\log q(x)"
             },
@@ -34028,6 +34028,9 @@
           "title": "Stochastic gradient descent",
           "blocks": [
             {
+              "p": "Replacing the full gradient with one computed from a minibatch changes two things, and only two:"
+            },
+            {
               "tex": "\\theta_{t+1} = \\theta_t - \\eta g_t, \\qquad \\mathbb{E}[g_t] = \\nabla f(\\theta_t), \\qquad \\operatorname{Var}(g_t) = \\frac{\\sigma^2}{B}."
             },
             {
@@ -37027,6 +37030,9 @@
           "title": "InfoNCE",
           "blocks": [
             {
+              "p": "The objective that made contrastive learning work is a softmax over one positive and $K$ negatives:"
+            },
+            {
               "tex": "\\boxed{\\;\\mathcal{L} = -\\log\\frac{\\exp\\big(\\text{sim}(z,z^+)/\\tau\\big)}{\\exp\\big(\\text{sim}(z,z^+)/\\tau\\big) + \\sum_{j=1}^{K}\\exp\\big(\\text{sim}(z,z^-_j)/\\tau\\big)}\\;}"
             },
             {
@@ -39719,6 +39725,9 @@
           "title": "Mutual information",
           "blocks": [
             {
+              "p": "Correlation only sees straight lines. **Mutual information** measures dependence of any shape, by asking how far the joint distribution is from the product of its marginals:"
+            },
+            {
               "tex": "\\boxed{\\;I(X;Y) = \\sum_{x,y}p(x,y)\\log\\frac{p(x,y)}{p(x)p(y)} = D_{\\text{KL}}\\big(p(x,y)\\,\\Vert\\,p(x)p(y)\\big)\\;}"
             },
             {
@@ -42080,16 +42089,10 @@
           "title": "",
           "blocks": [
             {
-              "p": "A language model may need a fact that is absent from its prompt and parameters. Retrieval-augmented generation first searches an external collection, then places selected evidence into the model's context."
+              "p": "**Retrieval-augmented generation** searches an external collection first, then puts what it finds into the model's prompt."
             },
             {
-              "p": "This creates a chain of possible failures: the query may miss the right document, chunking may separate relevant passages, ranking may bury them, or generation may ignore them. We will assign a measurable role to each stage."
-            },
-            {
-              "p": "Suppose a collection contains one relevant passage among 1,000 chunks. A retriever returns ten candidates and includes the passage. Its recall at 10 is successful even if the passage appears tenth. A reranker can then move it upward before generation."
-            },
-            {
-              "p": "If the retriever never returns the passage, changing the answer prompt cannot expose it. If it returns first and the answer still contradicts it, retrieval metrics alone do not describe the failure."
+              "p": "Often, the fact you need was never in the training data or is too recent to be — a price, a policy, last week's incident. Retrieval supplies it at query time, and the cost is a pipeline in which four separate stages can each lose the right passage before the model ever sees it."
             }
           ]
         },
