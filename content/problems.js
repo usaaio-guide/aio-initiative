@@ -1,6 +1,118 @@
 (function () {
   const problems = [
       {
+            "id": "ps3-generalization-tour",
+            "moduleId": "generalization-bounds",
+            "title": "Generalization Bounds Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=ps3-generalization-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "Hoeffding's bound measured against the tail it actually bounds - ninefold loose at worst, and no violations at all in 200,000 trials once the error is small - then the test-set size a given precision costs and the sqrt(log H) price of choosing among many candidates.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "ml6-evaluation-tour",
+            "moduleId": "model-evaluation",
+            "title": "Model Evaluation Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=ml6-evaluation-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "A 99%-accurate model that finds nothing, the confusion matrix behind every metric, five thresholds on one set of scores looking like five models, ROC-AUC holding at 0.98 while PR-AUC collapses to 0.58, and a distorted model with identical ROC-AUC and 70x the calibration error.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "ma4-matrix-calculus-tour",
+            "moduleId": "backpropagation-mechanics",
+            "title": "Matrix Calculus and Backpropagation Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=ma4-matrix-calculus-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "Three Jacobian identities checked against central differences, a two-layer backward pass written by hand and matching autograd to 1e-16, and the backward pass timed against finite differences as the parameter count grows - 20x, then 100x, then 637x.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "ma5-svd-tour",
+            "moduleId": "singular-value-decomposition",
+            "title": "The Singular Value Decomposition Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=ma5-svd-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "The three factors and the norms you can read off them, truncation error matching the discarded singular values exactly as Eckart-Young says, rank as a tolerance on a spectrum that is 1e-15 rather than zero, and the pseudoinverse shown to be the minimum-norm solution.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "ma6-conditioning-tour",
+            "moduleId": "matrix-norms-conditioning",
+            "title": "Matrix Norms and Conditioning Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=ma6-conditioning-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "Three norms from one spectrum, a condition number of 1e10 moving a tenth-digit perturbation into the first, the normal equations returning 56% error where QR returns 2e-9, and unscaled features costing eight orders of magnitude of conditioning.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "ma7-convex-optimization-tour",
+            "moduleId": "convex-optimization",
+            "title": "Convex Optimization Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=ma7-convex-optimization-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "Convexity decided by Hessian eigenvalues, gradient descent flipping from converging to diverging between step sizes 0.0999 and 0.1001 where the theory puts the limit at 2/L, and a non-convex loss returning two different minima depending only on where you started.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "ml11-pca-tour",
+            "moduleId": "principal-component-analysis",
+            "title": "Principal Component Analysis Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=ml11-pca-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "Components from the covariance eigendecomposition with variance explained summing to one, reconstruction error equal to the discarded eigenvalues to machine precision, PC1 becoming whichever feature has the big units, and whitening multiplying a near-empty direction by 98x.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
             "id": "py2-pandas-tour",
             "moduleId": "pandas-data-cleaning-storing",
             "title": "Pandas Tour",
