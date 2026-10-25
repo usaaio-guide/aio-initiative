@@ -1,6 +1,70 @@
 (function () {
   const problems = [
       {
+            "id": "tf7-rope-tour",
+            "moduleId": "positional-encoding-rope",
+            "title": "Positional Encoding Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=tf7-rope-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "RoPE's relative-position property verified to twelve places even at position 1000, norms unchanged by the rotation, wavelengths from 6 to 47,000 tokens across the coordinate pairs, and position interpolation explained by how much of each pair's circle the model has actually seen.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "tf9-kv-cache-tour",
+            "moduleId": "kv-caching",
+            "title": "KV Caching Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=tf9-kv-cache-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "The cache formula checked byte-for-byte against a real cache, 10.7 GB per sequence for a 70B model at 4096 tokens, and caching timed against recomputing from break-even at d=64 to 12x at d=512.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "nl1-tokenization-tour",
+            "moduleId": "tokenization",
+            "title": "Tokenization Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=nl1-tokenization-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "BPE merges learned from a corpus and read step by step, the vocabulary-against-sequence-length trade measured, and 1234 and 1235 segmenting completely differently - most of why language models are bad at arithmetic.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "nl2-embeddings-tour",
+            "moduleId": "word-embeddings",
+            "title": "Word Embeddings Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=nl2-embeddings-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "Embeddings factored out of a PPMI matrix with the frequency component dropped, word classes separating at 0.39 across against 0.999 within, the analogy test returning one of its own inputs when they are not excluded, and the Frobenius norm of the Gram matrix matching its SVD form exactly.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
             "id": "tf3-families-tour",
             "moduleId": "transformer-architectures-bert-mlm",
             "title": "Transformer Architecture Families Tour",
