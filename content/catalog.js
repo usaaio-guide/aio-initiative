@@ -455,7 +455,7 @@
       "title": "Training and Generalization",
       "section": "round1",
       "level": "Core",
-      "time": "1-2 weeks",
+      "time": "2 weeks",
       "summary": "Reason about train/test splits, cross-validation, overfitting, underfitting, bias, and variance.",
       "prerequisites": [
         "linear-regression",
