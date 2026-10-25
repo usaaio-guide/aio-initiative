@@ -3393,7 +3393,7 @@ FIGURES = [
      "tf4-cross-attention", "Cross-attention learns the alignment between source and target",
      encoder_decoder_attention),
 
-    ("2.24-GM1-representation-learning-autoencoders-vaes-latent-spaces.md",
+    ("2.25-GM1-representation-learning-autoencoders-vaes-latent-spaces.md",
      ("## What reconstruction teaches", 4),
      "rp1-bottleneck", "The bottleneck forces the network to keep only what matters",
      autoencoder_bottleneck),
@@ -3417,15 +3417,15 @@ FIGURES = [
      iou_and_nms),
 
 
-    ("2.21-NL1-tokenization.md", ("## The three options", "wall"),
+    ("2.22-NL1-tokenization.md", ("## The three options", "wall"),
      "nl1-zipf", "A few tokens cover most text and the tail is enormous",
      token_frequency_zipf),
 
-    ("2.23-NL3-recurrent-neural-networks.md", ("## The recurrence", "wall"),
+    ("2.24-NL3-recurrent-neural-networks.md", ("## The recurrence", "wall"),
      "nl2-horizon", "How far back a recurrent gradient survives",
      rnn_gradient_horizon),
 
-    ("4.6-TF15-rag-retrieval-embeddings.md", ("## The RAG pipeline", 4),
+    ("4.6-TF16-rag-retrieval-embeddings.md", ("## The RAG pipeline", 4),
      "tf5-retrieval", "Retrieval keeps the top-k documents; the rest never reach the model",
      retrieval_similarity_ranking),
 
@@ -3439,30 +3439,30 @@ FIGURES = [
 
 
 
-    ("2.27-GM4-generative-adversarial-networks.md",
+    ("2.28-GM4-generative-adversarial-networks.md",
      ("## Generative Adversarial Networks", 4),
      "gm1-dynamics", "Neither loss falls: the two networks chase each other",
      gan_training_dynamics),
 
-    ("2.28-GM5-diffusion-models.md", ("## The forward process", "wall"),
+    ("2.29-GM5-diffusion-models.md", ("## The forward process", "wall"),
      "gm2-forward", "Forward diffusion dissolves structure into noise on a fixed schedule",
      diffusion_forward_process),
 
-    ("2.29-XT1-physics-informed-neural-networks.md",
+    ("2.30-XT1-physics-informed-neural-networks.md",
      ("## The setup", "wall"),
      "xt1-residual", "A PINN is fit to the equation itself, not to sampled data",
      pinn_residual_loss),
 
 
-    ("2.20-TF9-gqa-mla-attention-complexity.md", ("## KV Cache and Attention Variants", 4),
+    ("2.20-TF9-kv-caching.md", ("## The KV cache", 4),
      "tf8-kv-cache", "Sharing KV heads is what makes a long context affordable",
      kv_cache_growth),
 
-    ("4.3-TF12-sparse-long-context-attention.md",
+    ("4.3-TF13-sparse-long-context-attention.md",
      ("## Sparse patterns", "wall"),
      "tf9-cost", "Why long context forces a different attention pattern",
      attention_cost_scaling),
-    ("4.2-TF11-flash-attention.md", ("## Where the time goes", "wall"),
+    ("4.2-TF12-flash-attention.md", ("## Where the time goes", "wall"),
      "tf9-kv-cache", "The KV cache, not the weights, is what fills memory at long context",
      kv_cache_growth),
 
@@ -3526,21 +3526,18 @@ FIGURES = [
     ("4.7-MM2-vision-language-models.md", ("## The pattern", "wall"),
      "tf7-zeroshot", "Zero-shot classification is retrieval over prompt strings",
      zero_shot_classification),
-    ("2.29-XT1-physics-informed-neural-networks.md",
+    ("2.30-XT1-physics-informed-neural-networks.md",
      ("## Why autograd is the enabling ingredient", "wall"),
      "xt1-collocation", "The residual is sampled inside the domain; data only pins the boundary",
      pinn_collocation_points),
-    ("2.20-TF9-gqa-mla-attention-complexity.md", ("## KV Cache and Attention Variants", "wall"),
-     "tf8-cost", "Attention cost against sequence length",
-     attention_cost_scaling),
-    ("4.3-TF12-sparse-long-context-attention.md",
+    ("4.3-TF13-sparse-long-context-attention.md",
      ("## Attention sinks", "wall"),
      "tf9-sparse", "Sparse patterns keep a fraction of the pairs and most of the quality",
      sparse_attention_patterns),
-    ("3.11-TF10-linear-attention.md", ("## The reassociation", "wall"),
+    ("3.11-TF11-linear-attention.md", ("## The reassociation", "wall"),
      "tf9-linear", "Reassociating the product is the whole trick behind linear attention",
      linear_attention_associativity),
-    ("4.5-TF14-state-space-models.md", ("## The model", "wall"),
+    ("4.5-TF15-state-space-models.md", ("## The model", "wall"),
      "tf9-ssm", "An SSM's memory is a decay rate it can learn",
      state_space_scan),
     ("4.9-RF2-temporal-difference-learning.md", ("## Temporal difference", "wall"),

@@ -276,6 +276,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.aioinitiative.com/module/?id=kv-caching</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.aioinitiative.com/module/?id=gqa-mla-attention-complexity</loc>
     <lastmod>2026-10-25</lastmod>
     <priority>0.7</priority>

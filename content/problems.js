@@ -3040,7 +3040,7 @@
       },
       {
             "id": "tf5-kv-cache-budget",
-            "moduleId": "gqa-mla-attention-complexity",
+            "moduleId": "kv-caching",
             "title": "The Cache Is Bigger Than the Model",
             "source": "Custom",
             "difficulty": "Medium",

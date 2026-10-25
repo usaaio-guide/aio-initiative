@@ -167,6 +167,7 @@ const CHAPTERS = {
         "transformer-architectures-t5-encoder-decoder",
         "positional-encoding-rope",
         "vision-transformers-vit-attention",
+        "kv-caching",
         "gqa-mla-attention-complexity"
       ]
     },

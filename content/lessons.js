@@ -24481,11 +24481,17 @@
         }
       ]
     },
-    "gqa-mla-attention-complexity": {
+    "kv-caching": {
       "anchors": [
         "prerequisites",
         "intro",
-        "kv-cache-and-attention-variants"
+        "the-kv-cache",
+        "prefill-versus-decode",
+        "pagedattention-and-other-systems-fixes",
+        "from-scratch",
+        "using-the-library",
+        "worked-example",
+        "practice"
       ],
       "sections": [
         {
@@ -24494,10 +24500,8 @@
           "blocks": [
             {
               "list": [
-                "[Self-Attention Fundamentals](/module/?id=transformer-fundamentals)",
-                "[GPT and Causal LM](/module/?id=transformer-architectures-gpt-autoregressive)",
-                "[BERT and Masked LM](/module/?id=transformer-architectures-bert-mlm)",
-                "[NumPy](/module/?id=programming-essentials)"
+                "[Attention Mechanisms](/module/?id=transformer-fundamentals)",
+                "[Language Modelling and Decoding](/module/?id=transformer-architectures-gpt-autoregressive)"
               ]
             }
           ]
@@ -24507,27 +24511,17 @@
           "title": "",
           "blocks": [
             {
-              "p": "During autoregressive generation, each new token attends to keys and values from every earlier token. Recomputing those states would waste work, so implementations cache them. For long contexts and large batches, this cache can dominate memory."
+              "p": "The **KV cache** stores the keys and values already computed for a sequence, so that generating the next token does not recompute them."
             },
             {
-              "p": "We will calculate that memory, then see how multi-query, grouped-query, and latent attention reduce what is stored. FlashAttention attacks a different bottleneck: moving attention intermediates between fast and slow memory during computation."
-            },
-            {
-              "p": "With batch $B$, sequence length $n$, $h_{kv}$ key-value heads, head width $d_h$, and $b$ bytes per value, one layer's K/V cache uses $2Bnh_{kv}d_hb$ bytes. Multiply by layer count for the model total."
-            },
-            {
-              "p": "Reducing $h_{kv}$ lowers cache size linearly. It does not reduce the number of query heads, so several query heads can share the same stored keys and values."
+              "p": "Often, the thing that limits how many users a model can serve at once is not its weights but this cache. It grows with every token generated, it is read in full at every step, and on a long context it becomes larger than the model itself — which makes budgeting it the first question in serving a transformer."
             }
           ]
         },
         {
-          "id": "kv-cache-and-attention-variants",
-          "title": "KV Cache and Attention Variants",
+          "id": "the-kv-cache",
+          "title": "The KV cache",
           "blocks": [
-            {
-              "heading": "The KV cache",
-              "level": 3
-            },
             {
               "p": "At autoregressive generation, computing token $t$'s attention needs the keys and values of tokens $1,\\dots,t-1$ — which were already computed when those tokens were generated. Recomputing them costs $O(n^2)$ per token and $O(n^3)$ per sequence. Caching them costs memory instead."
             },
@@ -24599,11 +24593,13 @@
                   }
                 ]
               }
-            },
-            {
-              "heading": "Prefill versus decode",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "prefill-versus-decode",
+          "title": "Prefill versus decode",
+          "blocks": [
             {
               "p": "Processing the prompt (prefill) is one large parallel pass — compute-bound, high arithmetic intensity. Generating each subsequent token (decode) processes a single token against the whole cache — **memory-bound**, since it reads the entire cache to do very little arithmetic."
             },
@@ -24612,11 +24608,180 @@
             },
             {
               "p": "It is also why **speculative decoding** works: a small draft model proposes several tokens, and the large model verifies them all in one pass. Verification is a prefill-shaped operation, so checking five tokens costs barely more than generating one."
+            }
+          ]
+        },
+        {
+          "id": "pagedattention-and-other-systems-fixes",
+          "title": "PagedAttention and other systems fixes",
+          "blocks": [
+            {
+              "p": "A naive server allocates each sequence a contiguous cache block sized for the maximum length. A request that generates 100 tokens out of a 4096 reservation wastes 97.5% of its allocation, and fragmentation between requests wastes more — measured at 60–80% of total cache memory in real systems."
             },
             {
-              "heading": "Multi-query and grouped-query attention",
-              "level": 3
+              "p": "**PagedAttention** allocates the cache in fixed-size blocks like virtual-memory pages, with a per-sequence block table mapping logical positions to physical blocks. Waste falls to under a block, blocks can be **shared** between sequences with a common prefix (a system prompt, or the parent of a beam), and copy-on-write handles divergence. This is what vLLM does, and it typically yields a 2–4× throughput improvement with no model change at all."
             },
+            {
+              "p": "Two further levers worth knowing:"
+            },
+            {
+              "list": [
+                "**Cache quantization.** Storing K and V in int8 or fp8 halves or quarters the cache at a small quality cost — and it is orthogonal to GQA and MLA, so the savings multiply.",
+                "**Cache eviction.** Drop tokens judged unimportant, keeping a sliding window plus the attention sinks of [Efficient Attention](/module/?id=linear-attention). Bounds memory at fixed quality loss."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "from-scratch",
+          "title": "From Scratch",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import numpy as np",
+                  "",
+                  "def kv_cache_bytes(L, n, h_kv, d_k, batch=1, dtype_bytes=2):",
+                  "    \"\"\"2 for K and V. Note h_kv, not h_q: sharing KV heads saves here, and",
+                  "    nowhere else.\"\"\"",
+                  "    return 2 * L * n * h_kv * d_k * batch * dtype_bytes",
+                  "",
+                  "def paged_waste(seq_lengths, max_len, block=16):",
+                  "    \"\"\"Contiguous allocation reserves max_len per sequence; paging reserves",
+                  "    ceil(len / block) blocks. The gap is the throughput vLLM recovers.\"\"\"",
+                  "    contiguous = len(seq_lengths) * max_len",
+                  "    paged = sum(int(np.ceil(n / block)) * block for n in seq_lengths)",
+                  "    return {\"contiguous\": contiguous, \"paged\": paged, \"waste_ratio\": contiguous / paged}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "using-the-library",
+          "title": "Using the Library",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import torch",
+                  "from transformers import AutoModelForCausalLM",
+                  "",
+                  "model = AutoModelForCausalLM.from_pretrained(\"meta-llama/Llama-3.1-70B\")",
+                  "",
+                  "# The cache is returned and fed back in; use_cache=True is the default.",
+                  "out = model(input_ids, use_cache=True)",
+                  "past = out.past_key_values                            # tuple of (K, V) per layer",
+                  "out = model(next_token, past_key_values=past)         # O(n) per token, not O(n^2)",
+                  "",
+                  "# Bound the cache with a sliding window plus sinks.",
+                  "from transformers import SinkCache",
+                  "cache = SinkCache(window_length=1024, num_sink_tokens=4)",
+                  "",
+                  "# Serving: PagedAttention recovers the memory that contiguous allocation wastes.",
+                  "#   pip install vllm",
+                  "#   from vllm import LLM; LLM(\"meta-llama/Llama-3.1-70B\", gpu_memory_utilization=0.9)"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "worked-example",
+          "title": "Worked Example",
+          "blocks": [
+            {
+              "p": "**Part A — the cache for a 70B model.** $L = 80$, $h = 64$, $d_k = 128$, fp16, context 4096."
+            },
+            {
+              "p": "**MHA** ($h_{kv} = 64$):"
+            },
+            {
+              "tex": "2(80)(4096)(64)(128)(2) = 1.07\\times10^{10} = 10.7\\text{ GB per sequence}."
+            },
+            {
+              "p": "**Part E — prefill versus decode, timed.** A 70B GQA model, prompt of 2000 tokens, generating 200."
+            },
+            {
+              "p": "**Prefill:** $2N n_{\\text{prompt}} = 2(7\\times10^{10})(2000) = 2.8\\times10^{14}$ FLOPs. At 400 TFLOP/s effective, **0.7 seconds** — compute-bound and well utilized."
+            },
+            {
+              "p": "**Decode:** each token reads the whole cache. At 4096 tokens of GQA cache, that is 1.34 GB per step; at 2 TB/s of memory bandwidth, **0.67 ms per token** just to read the cache, plus 140 GB of weights read per step — which at 2 TB/s is **70 ms**. So 200 tokens take about 14 seconds, and over 99% of it is waiting on memory."
+            },
+            {
+              "p": "The weights dominate at batch 1, which is why batching helps so much: with 32 sequences, the weight read is amortized across 32 tokens and the per-token cost falls almost 32-fold. Whether you can run batch 32 is exactly the cache question of Part B."
+            },
+            {
+              "p": "**Part F — paging, quantified.** 32 concurrent requests with a 4096-token reservation each but actual lengths averaging 400 tokens."
+            },
+            {
+              "p": "**Contiguous:** $32\\times4096 = 131{,}072$ token-slots allocated, $32\\times400 = 12{,}800$ used — **90% waste**."
+            },
+            {
+              "p": "**Paged** with 16-token blocks: $32\\times\\lceil400/16\\rceil\\times16 = 32\\times400 = 12{,}800$ slots. Waste is under one block per sequence, about 1%."
+            },
+            {
+              "p": "So paging alone allows roughly 10× the concurrency at the same memory, before any architectural change. Combined with GQA's 8×, the two are multiplicative — which is how serving throughput improved by two orders of magnitude in about two years without the models getting any smaller."
+            }
+          ]
+        },
+        {
+          "id": "practice",
+          "title": "Practice",
+          "blocks": [
+            {
+              "olist": [
+                "Compute the KV cache for three published models from their configs and compare against their claimed maximum batch sizes.",
+                "Measure decode throughput against batch size for a real model and locate the point where the cache exhausts memory.",
+                "Quantize the KV cache to int8 and measure both the memory saving and the quality change."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "gqa-mla-attention-complexity": {
+      "anchors": [
+        "prerequisites",
+        "intro",
+        "multi-query-and-grouped-query-attention",
+        "multi-head-latent-attention",
+        "from-scratch",
+        "using-the-library",
+        "worked-example",
+        "practice"
+      ],
+      "sections": [
+        {
+          "id": "prerequisites",
+          "title": "Prerequisites",
+          "blocks": [
+            {
+              "list": [
+                "[KV Caching](/module/?id=kv-caching)",
+                "[Attention Mechanisms](/module/?id=transformer-fundamentals)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intro",
+          "title": "",
+          "blocks": [
+            {
+              "p": "**Grouped-query** and **multi-head latent** attention both shrink the KV cache — the first by having several query heads share one set of keys and values, the second by storing a compressed version of them."
+            },
+            {
+              "p": "Often, you have measured the cache, found it is what caps your batch size, and want it smaller without making the model worse. These are the two answers in use, and they work by different mechanisms: one removes head-specific key spaces, the other compresses them."
+            }
+          ]
+        },
+        {
+          "id": "multi-query-and-grouped-query-attention",
+          "title": "Multi-query and grouped-query attention",
+          "blocks": [
             {
               "p": "**Multi-head attention (MHA):** $h$ query heads, $h$ key heads, $h$ value heads."
             },
@@ -24637,11 +24802,13 @@
             },
             {
               "p": "An existing MHA model can be **uptrained** into a GQA one: mean-pool the key and value heads within each group and fine-tune for a few percent of the original pretraining compute. That is how several GQA models were produced without retraining from scratch."
-            },
-            {
-              "heading": "Multi-head latent attention",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "multi-head-latent-attention",
+          "title": "Multi-head latent attention",
+          "blocks": [
             {
               "p": "MLA (introduced with DeepSeek-V2) takes a different route: rather than sharing key–value heads, **compress** them."
             },
@@ -24695,39 +24862,18 @@
                   ]
                 ]
               }
-            },
-            {
-              "heading": "PagedAttention and other systems fixes",
-              "level": 3
-            },
-            {
-              "p": "A naive server allocates each sequence a contiguous cache block sized for the maximum length. A request that generates 100 tokens out of a 4096 reservation wastes 97.5% of its allocation, and fragmentation between requests wastes more — measured at 60–80% of total cache memory in real systems."
-            },
-            {
-              "p": "**PagedAttention** allocates the cache in fixed-size blocks like virtual-memory pages, with a per-sequence block table mapping logical positions to physical blocks. Waste falls to under a block, blocks can be **shared** between sequences with a common prefix (a system prompt, or the parent of a beam), and copy-on-write handles divergence. This is what vLLM does, and it typically yields a 2–4× throughput improvement with no model change at all."
-            },
-            {
-              "p": "Two further levers worth knowing:"
-            },
-            {
-              "list": [
-                "**Cache quantization.** Storing K and V in int8 or fp8 halves or quarters the cache at a small quality cost — and it is orthogonal to GQA and MLA, so the savings multiply.",
-                "**Cache eviction.** Drop tokens judged unimportant, keeping a sliding window plus the attention sinks of [Efficient Attention](/module/?id=linear-attention). Bounds memory at fixed quality loss."
-              ]
-            },
-            {
-              "heading": "From Scratch",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "from-scratch",
+          "title": "From Scratch",
+          "blocks": [
             {
               "code": {
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
-                  "def kv_cache_bytes(L, n, h_kv, d_k, batch=1, dtype_bytes=2):",
-                  "    \"\"\"2 for K and V. Note h_kv, not h_q: GQA saves here and nowhere else.\"\"\"",
-                  "    return 2 * L * n * h_kv * d_k * batch * dtype_bytes",
                   "",
                   "def mla_cache_bytes(L, n, d_c, batch=1, dtype_bytes=2, rope_dims=64):",
                   "    \"\"\"ONE compressed latent instead of two full tensors.\"\"\"",
@@ -24775,63 +24921,38 @@
                   "    per = h // n_groups",
                   "    K = np.stack([K_heads[g * per:(g + 1) * per].mean(0) for g in range(n_groups)])",
                   "    V = np.stack([V_heads[g * per:(g + 1) * per].mean(0) for g in range(n_groups)])",
-                  "    return K, V",
-                  "",
-                  "def paged_waste(seq_lengths, max_len, block=16):",
-                  "    \"\"\"Contiguous allocation reserves max_len per sequence; paging reserves",
-                  "    ceil(len / block) blocks. The gap is the throughput vLLM recovers.\"\"\"",
-                  "    contiguous = len(seq_lengths) * max_len",
-                  "    paged = sum(int(np.ceil(n / block)) * block for n in seq_lengths)",
-                  "    return {\"contiguous\": contiguous, \"paged\": paged, \"waste_ratio\": contiguous / paged}"
+                  "    return K, V"
                 ]
               }
-            },
-            {
-              "heading": "Using the Library",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "using-the-library",
+          "title": "Using the Library",
+          "blocks": [
             {
               "code": {
                 "language": "python",
                 "lines": [
-                  "import torch",
-                  "from transformers import AutoModelForCausalLM, AutoConfig",
+                  "from transformers import AutoConfig",
                   "",
                   "cfg = AutoConfig.from_pretrained(\"meta-llama/Llama-3.1-70B\")",
-                  "cfg.num_attention_heads, cfg.num_key_value_heads      # 64 query heads, 8 KV groups -> GQA",
-                  "",
-                  "model = AutoModelForCausalLM.from_pretrained(\"meta-llama/Llama-3.1-70B\")",
-                  "",
-                  "# The cache is returned and fed back in; use_cache=True is the default.",
-                  "out = model(input_ids, use_cache=True)",
-                  "past = out.past_key_values                            # tuple of (K, V) per layer",
-                  "out = model(next_token, past_key_values=past)         # O(n) per token, not O(n^2)",
-                  "",
-                  "# Bound the cache with a sliding window plus sinks.",
-                  "from transformers import SinkCache",
-                  "cache = SinkCache(window_length=1024, num_sink_tokens=4)",
-                  "",
-                  "# Serving: PagedAttention recovers the memory that contiguous allocation wastes.",
-                  "#   pip install vllm",
-                  "#   from vllm import LLM; LLM(\"meta-llama/Llama-3.1-70B\", gpu_memory_utilization=0.9)"
+                  "cfg.num_attention_heads, cfg.num_key_value_heads      # 64 query heads, 8 KV groups -> GQA"
                 ]
               }
             },
             {
               "p": "Check `num_key_value_heads` against `num_attention_heads` in any config you are budgeting for: if they are equal the model is MHA and its cache is $h/g$ times larger than a GQA model of the same size, which changes the maximum batch by the same factor."
-            },
+            }
+          ]
+        },
+        {
+          "id": "worked-example",
+          "title": "Worked Example",
+          "blocks": [
             {
-              "heading": "Worked Example",
-              "level": 3
-            },
-            {
-              "p": "**Part A — the cache for a 70B model.** $L = 80$, $h = 64$, $d_k = 128$, fp16, context 4096."
-            },
-            {
-              "p": "**MHA** ($h_{kv} = 64$):"
-            },
-            {
-              "tex": "2(80)(4096)(64)(128)(2) = 1.07\\times10^{10} = 10.7\\text{ GB per sequence}."
+              "p": "**Part A — the variants, against the MHA baseline.** The same 70B model as [KV Caching](/module/?id=kv-caching): $L = 80$, $h = 64$, $d_k = 128$, fp16, context 4096, where MHA needs **10.7 GB per sequence**."
             },
             {
               "p": "**GQA at $g = 8$:**"
@@ -24900,93 +25021,18 @@
             },
             {
               "p": "This is why grouping MLA with MHA under \"multi-head attention variants\" obscures the point: MQA and GQA reduce cache by *removing* head-specific key spaces, and MLA reduces it by *compressing* them. Those are different mechanisms with different quality consequences."
-            },
-            {
-              "p": "**Part E — prefill versus decode, timed.** A 70B GQA model, prompt of 2000 tokens, generating 200."
-            },
-            {
-              "p": "**Prefill:** $2N n_{\\text{prompt}} = 2(7\\times10^{10})(2000) = 2.8\\times10^{14}$ FLOPs. At 400 TFLOP/s effective, **0.7 seconds** — compute-bound and well utilized."
-            },
-            {
-              "p": "**Decode:** each token reads the whole cache. At 4096 tokens of GQA cache, that is 1.34 GB per step; at 2 TB/s of memory bandwidth, **0.67 ms per token** just to read the cache, plus 140 GB of weights read per step — which at 2 TB/s is **70 ms**. So 200 tokens take about 14 seconds, and over 99% of it is waiting on memory."
-            },
-            {
-              "image": {
-                "alt": "Attention cost against sequence length",
-                "src": "assets/module-media/tf8-cost.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "n = np.logspace(2, 5.3, 200)",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
-                        "ax.loglog(n, n ** 2, color=\"#dc2626\", lw=2.4, label=\"full attention  O(n²)\")",
-                        "ax.loglog(n, n * np.log2(n), color=\"#d97706\", lw=2.2, label=\"sparse / windowed  O(n log n)\")",
-                        "ax.loglog(n, n, color=\"#059669\", lw=2.2, label=\"linear attention  O(n)\")",
-                        "ax.axvline(4096, color=\"#9ca3af\", ls=\"--\", lw=1.2)",
-                        "ax.text(4400, 3e3, \"typical context\", fontsize=9.5, bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
-                        "ax.set_xlabel(\"sequence length n\"), ax.set_ylabel(\"relative work (log)\")",
-                        "ax.set_title(\"Why long context forces a different attention\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "p": "The weights dominate at batch 1, which is why batching helps so much: with 32 sequences, the weight read is amortized across 32 tokens and the per-token cost falls almost 32-fold. Whether you can run batch 32 is exactly the cache question of Part B."
-            },
-            {
-              "p": "**Part F — paging, quantified.** 32 concurrent requests with a 4096-token reservation each but actual lengths averaging 400 tokens."
-            },
-            {
-              "p": "**Contiguous:** $32\\times4096 = 131{,}072$ token-slots allocated, $32\\times400 = 12{,}800$ used — **90% waste**."
-            },
-            {
-              "p": "**Paged** with 16-token blocks: $32\\times\\lceil400/16\\rceil\\times16 = 32\\times400 = 12{,}800$ slots. Waste is under one block per sequence, about 1%."
-            },
-            {
-              "p": "So paging alone allows roughly 10× the concurrency at the same memory, before any architectural change. Combined with GQA's 8×, the two are multiplicative — which is how serving throughput improved by two orders of magnitude in about two years without the models getting any smaller."
-            },
-            {
-              "heading": "Practice",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "practice",
+          "title": "Practice",
+          "blocks": [
             {
               "olist": [
-                "Compute the KV cache for three published models from their configs and compare against their claimed maximum batch sizes.",
                 "Implement GQA and confirm that its output matches MHA when $g = h$.",
                 "Uptrain a small MHA model into GQA by mean-pooling and brief fine-tuning; measure the quality cost.",
-                "Implement MLA's absorption trick and verify the absorbed form gives identical outputs.",
-                "Measure decode throughput against batch size for a real model and locate the point where the cache exhausts memory.",
-                "Quantize the KV cache to int8 and measure both the memory saving and the quality change."
+                "Implement MLA's absorption trick and verify the absorbed form gives identical outputs."
               ]
             }
           ]

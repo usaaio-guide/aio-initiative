@@ -953,27 +953,43 @@
       ]
     },
     {
+      "id": "kv-caching",
+      "title": "KV Caching",
+      "section": "round2",
+      "level": "Core",
+      "time": "1 week",
+      "summary": "Cache keys and values across decoding steps, and budget the memory it costs.",
+      "prerequisites": [
+        "transformer-fundamentals",
+        "transformer-architectures-gpt-autoregressive"
+      ],
+      "author": "AIO Initiative Team",
+      "file": "content/2_Round_2/2.20-TF9-kv-caching.md",
+      "code": "TF9",
+      "number": "2.20",
+      "prerequisiteTitles": [
+        "Attention Mechanisms",
+        "Language Modelling and Decoding"
+      ]
+    },
+    {
       "id": "gqa-mla-attention-complexity",
       "title": "GQA and MLA",
       "section": "round2",
       "level": "Core",
       "time": "1 week",
-      "summary": "Reduce attention serving cost with multi-query, grouped-query, and multi-head latent attention.",
+      "summary": "Reduce the cache with multi-query, grouped-query, and multi-head latent attention.",
       "prerequisites": [
-        "transformer-fundamentals",
-        "transformer-architectures-gpt-autoregressive",
-        "transformer-architectures-bert-mlm",
-        "programming-essentials"
+        "kv-caching",
+        "transformer-fundamentals"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.20-TF9-gqa-mla-attention-complexity.md",
-      "code": "TF9",
-      "number": "2.20",
+      "file": "content/2_Round_2/2.21-TF10-gqa-mla-attention-complexity.md",
+      "code": "TF10",
+      "number": "2.21",
       "prerequisiteTitles": [
-        "Attention Mechanisms",
-        "Language Modelling and Decoding",
-        "Transformer Architecture Families",
-        "NumPy"
+        "KV Caching",
+        "Attention Mechanisms"
       ]
     },
     {
@@ -991,9 +1007,9 @@
         "transformer-architectures-bert-mlm"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.21-NL1-tokenization.md",
+      "file": "content/2_Round_2/2.22-NL1-tokenization.md",
       "code": "NL1",
-      "number": "2.21",
+      "number": "2.22",
       "prerequisiteTitles": [
         "Probability and Bayes",
         "Attention Mechanisms",
@@ -1017,9 +1033,9 @@
         "transformer-architectures-bert-mlm"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.22-NL2-word-embeddings.md",
+      "file": "content/2_Round_2/2.23-NL2-word-embeddings.md",
       "code": "NL2",
-      "number": "2.22",
+      "number": "2.23",
       "prerequisiteTitles": [
         "Probability and Bayes",
         "Attention Mechanisms",
@@ -1040,9 +1056,9 @@
         "backpropagation-mechanics"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.23-NL3-recurrent-neural-networks.md",
+      "file": "content/2_Round_2/2.24-NL3-recurrent-neural-networks.md",
       "code": "NL3",
-      "number": "2.23",
+      "number": "2.24",
       "prerequisiteTitles": [
         "MLPs and Activations",
         "Matrix Calculus and Backpropagation"
@@ -1063,9 +1079,9 @@
         "computer-vision-classification-augmentation"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.24-GM1-representation-learning-autoencoders-vaes-latent-spaces.md",
+      "file": "content/2_Round_2/2.25-GM1-representation-learning-autoencoders-vaes-latent-spaces.md",
       "code": "GM1",
-      "number": "2.24",
+      "number": "2.25",
       "prerequisiteTitles": [
         "k-Means Clustering",
         "Principal Component Analysis",
@@ -1089,9 +1105,9 @@
         "model-evaluation"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.25-GM2-generative-model-families.md",
+      "file": "content/2_Round_2/2.26-GM2-generative-model-families.md",
       "code": "GM2",
-      "number": "2.25",
+      "number": "2.26",
       "prerequisiteTitles": [
         "k-Means Clustering",
         "Autoencoders and Latent Spaces",
@@ -1115,9 +1131,9 @@
         "model-evaluation"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.26-GM3-vae-encoder-decoder-generation.md",
+      "file": "content/2_Round_2/2.27-GM3-vae-encoder-decoder-generation.md",
       "code": "GM3",
-      "number": "2.26",
+      "number": "2.27",
       "prerequisiteTitles": [
         "k-Means Clustering",
         "Autoencoders and Latent Spaces",
@@ -1143,9 +1159,9 @@
         "logistic-regression"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.27-GM4-generative-adversarial-networks.md",
+      "file": "content/2_Round_2/2.28-GM4-generative-adversarial-networks.md",
       "code": "GM4",
-      "number": "2.27",
+      "number": "2.28",
       "prerequisiteTitles": [
         "Autoencoders and Latent Spaces",
         "Language Modelling and Decoding",
@@ -1170,9 +1186,9 @@
         "hierarchical-vision-architectures"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.28-GM5-diffusion-models.md",
+      "file": "content/2_Round_2/2.29-GM5-diffusion-models.md",
       "code": "GM5",
-      "number": "2.28",
+      "number": "2.29",
       "prerequisiteTitles": [
         "Variational Autoencoders",
         "Autoencoders and Latent Spaces",
@@ -1195,9 +1211,9 @@
         "convolutional-neural-networks"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.29-XT1-physics-informed-neural-networks.md",
+      "file": "content/2_Round_2/2.30-XT1-physics-informed-neural-networks.md",
       "code": "XT1",
-      "number": "2.29",
+      "number": "2.30",
       "prerequisiteTitles": [
         "Matrix Calculus and Backpropagation",
         "PyTorch",
@@ -1454,8 +1470,8 @@
         "singular-value-decomposition"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/3_Camp/3.11-TF10-linear-attention.md",
-      "code": "TF10",
+      "file": "content/3_Camp/3.11-TF11-linear-attention.md",
+      "code": "TF11",
       "number": "3.11",
       "prerequisiteTitles": [
         "Attention Mechanisms",
@@ -1701,8 +1717,8 @@
         "recurrent-neural-networks"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/4_Advanced/4.2-TF11-flash-attention.md",
-      "code": "TF11",
+      "file": "content/4_Advanced/4.2-TF12-flash-attention.md",
+      "code": "TF12",
       "number": "4.2",
       "prerequisiteTitles": [
         "Attention Mechanisms",
@@ -1731,8 +1747,8 @@
         "recurrent-neural-networks"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/4_Advanced/4.3-TF12-sparse-long-context-attention.md",
-      "code": "TF12",
+      "file": "content/4_Advanced/4.3-TF13-sparse-long-context-attention.md",
+      "code": "TF13",
       "number": "4.3",
       "prerequisiteTitles": [
         "Attention Mechanisms",
@@ -1761,8 +1777,8 @@
         "recurrent-neural-networks"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/4_Advanced/4.4-TF13-low-rank-hashing-attention.md",
-      "code": "TF13",
+      "file": "content/4_Advanced/4.4-TF14-low-rank-hashing-attention.md",
+      "code": "TF14",
       "number": "4.4",
       "prerequisiteTitles": [
         "Attention Mechanisms",
@@ -1791,8 +1807,8 @@
         "recurrent-neural-networks"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/4_Advanced/4.5-TF14-state-space-models.md",
-      "code": "TF14",
+      "file": "content/4_Advanced/4.5-TF15-state-space-models.md",
+      "code": "TF15",
       "number": "4.5",
       "prerequisiteTitles": [
         "Attention Mechanisms",
@@ -1818,8 +1834,8 @@
         "transformer-architectures-gpt-autoregressive"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/4_Advanced/4.6-TF15-rag-retrieval-embeddings.md",
-      "code": "TF15",
+      "file": "content/4_Advanced/4.6-TF16-rag-retrieval-embeddings.md",
+      "code": "TF16",
       "number": "4.6",
       "prerequisiteTitles": [
         "Attention Mechanisms",
