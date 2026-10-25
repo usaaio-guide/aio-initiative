@@ -147,8 +147,8 @@ const MODULES = [
       "code": "DL2",
       "title": "Regularization and BatchNorm",
       "slides": 40,
-      "file": "neural-network-regularization-dropout-batchnorm.pptx",
-      "page": "https://www.aioinitiative.com/module/?id=neural-network-regularization-dropout-batchnorm"
+      "file": "neural-network-regularization.pptx",
+      "page": "https://www.aioinitiative.com/module/?id=neural-network-regularization"
     },
     {
       "stage": "Round 1",
@@ -227,8 +227,8 @@ const MODULES = [
       "code": "ML5",
       "title": "Clustering Methods",
       "slides": 40,
-      "file": "clustering.pptx",
-      "page": "https://www.aioinitiative.com/module/?id=clustering"
+      "file": "k-means-clustering.pptx",
+      "page": "https://www.aioinitiative.com/module/?id=k-means-clustering"
     },
     {
       "stage": "Round 1",

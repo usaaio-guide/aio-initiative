@@ -383,29 +383,85 @@
       ]
     },
     {
-      "id": "clustering",
-      "title": "Clustering",
+      "id": "k-means-clustering",
+      "title": "k-Means Clustering",
       "section": "round1",
       "level": "Core",
-      "time": "2 weeks",
-      "summary": "Compare k-means, hierarchical, spectral, and density clustering without labels.",
+      "time": "1 week",
+      "summary": "Minimise the within-cluster sum of squares with Lloyd's algorithm, initialise it well, and choose K.",
       "prerequisites": [
         "linear-algebra-i-vectors-matrices-systems-transformations",
-        "data-processing-features",
-        "linear-regression",
-        "probability-foundations",
-        "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory"
+        "data-processing-features"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/1_Round_1/1.20-ML8-clustering.md",
+      "file": "content/1_Round_1/1.20-ML8-k-means-clustering.md",
       "code": "ML8",
       "number": "1.20",
       "prerequisiteTitles": [
         "Vectors and Matrices",
-        "Data Preprocessing",
-        "Linear Regression",
+        "Data Preprocessing"
+      ]
+    },
+    {
+      "id": "hierarchical-clustering",
+      "title": "Hierarchical Clustering",
+      "section": "round1",
+      "level": "Core",
+      "time": "1 week",
+      "summary": "Build and read a dendrogram, and choose a linkage criterion.",
+      "prerequisites": [
+        "k-means-clustering",
+        "linear-algebra-i-vectors-matrices-systems-transformations"
+      ],
+      "author": "AIO Initiative Team",
+      "file": "content/1_Round_1/1.21-ML9-hierarchical-clustering.md",
+      "code": "ML9",
+      "number": "1.21",
+      "prerequisiteTitles": [
+        "k-Means Clustering",
+        "Vectors and Matrices"
+      ]
+    },
+    {
+      "id": "gaussian-mixture-models",
+      "title": "Gaussian Mixture Models",
+      "section": "round1",
+      "level": "Core",
+      "time": "1 week",
+      "summary": "Fit a mixture with EM, read the ELBO, and choose a covariance type.",
+      "prerequisites": [
+        "k-means-clustering",
+        "probability-foundations",
+        "expectations-multivariate-distributions"
+      ],
+      "author": "AIO Initiative Team",
+      "file": "content/1_Round_1/1.22-ML10-gaussian-mixture-models.md",
+      "code": "ML10",
+      "number": "1.22",
+      "prerequisiteTitles": [
+        "k-Means Clustering",
         "Probability and Bayes",
-        "Eigenvalues and Spectral Theory"
+        "Expectation and Joint Distributions"
+      ]
+    },
+    {
+      "id": "density-based-clustering",
+      "title": "Density-Based Clustering",
+      "section": "round1",
+      "level": "Core",
+      "time": "1 week",
+      "summary": "Find arbitrarily shaped clusters and label noise with DBSCAN.",
+      "prerequisites": [
+        "k-means-clustering",
+        "data-processing-features"
+      ],
+      "author": "AIO Initiative Team",
+      "file": "content/1_Round_1/1.23-ML11-density-based-clustering.md",
+      "code": "ML11",
+      "number": "1.23",
+      "prerequisiteTitles": [
+        "k-Means Clustering",
+        "Data Preprocessing"
       ]
     },
     {
@@ -421,9 +477,9 @@
         "linear-regression"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/1_Round_1/1.21-DL1-neural-networks-perceptrons-mlps-activations.md",
+      "file": "content/1_Round_1/1.24-DL1-neural-networks-perceptrons-mlps-activations.md",
       "code": "DL1",
-      "number": "1.21",
+      "number": "1.24",
       "prerequisiteTitles": [
         "Eigenvalues and Spectral Theory",
         "Probability and Bayes",
@@ -431,25 +487,45 @@
       ]
     },
     {
-      "id": "neural-network-regularization-dropout-batchnorm",
-      "title": "Regularization and BatchNorm",
+      "id": "neural-network-regularization",
+      "title": "Regularization",
       "section": "round1",
       "level": "Core",
-      "time": "1-2 weeks",
-      "summary": "Control overfitting with dropout, batch normalization, weight decay, and validation curves.",
+      "time": "1 week",
+      "summary": "Control overfitting with weight decay, $\\ell_1$, dropout, and early stopping.",
       "prerequisites": [
         "linear-regression",
-        "neural-networks-perceptrons-mlps-activations",
-        "statistics-hypothesis-testing"
+        "bias-variance-model-selection",
+        "neural-networks-perceptrons-mlps-activations"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/1_Round_1/1.22-DL2-neural-network-regularization-dropout-batchnorm.md",
+      "file": "content/1_Round_1/1.25-DL2-neural-network-regularization.md",
       "code": "DL2",
-      "number": "1.22",
+      "number": "1.25",
       "prerequisiteTitles": [
         "Linear Regression",
+        "Bias, Variance, and Model Selection",
+        "MLPs and Activations"
+      ]
+    },
+    {
+      "id": "normalization",
+      "title": "Normalization",
+      "section": "round1",
+      "level": "Core",
+      "time": "1 week",
+      "summary": "Stabilise training with batch, layer, and group normalization, and clip gradients.",
+      "prerequisites": [
+        "neural-networks-perceptrons-mlps-activations",
+        "neural-network-regularization"
+      ],
+      "author": "AIO Initiative Team",
+      "file": "content/1_Round_1/1.26-DL3-normalization.md",
+      "code": "DL3",
+      "number": "1.26",
+      "prerequisiteTitles": [
         "MLPs and Activations",
-        "Statistical Inference"
+        "Regularization"
       ]
     },
     {
@@ -464,9 +540,9 @@
         "bias-variance-model-selection"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/1_Round_1/1.23-DL4-model-training.md",
+      "file": "content/1_Round_1/1.27-DL4-model-training.md",
       "code": "DL4",
-      "number": "1.23",
+      "number": "1.27",
       "prerequisiteTitles": [
         "MLPs and Activations",
         "Bias, Variance, and Model Selection"
@@ -485,9 +561,9 @@
         "model-training"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/1_Round_1/1.24-DL5-optimization-adam-sgd.md",
+      "file": "content/1_Round_1/1.28-DL5-optimization-adam-sgd.md",
       "code": "DL5",
-      "number": "1.24",
+      "number": "1.28",
       "prerequisiteTitles": [
         "MLPs and Activations",
         "Probability and Bayes",
@@ -508,9 +584,9 @@
         "pytorch-essentials"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/1_Round_1/1.25-CV1-convolutional-neural-networks.md",
+      "file": "content/1_Round_1/1.29-CV1-convolutional-neural-networks.md",
       "code": "CV1",
-      "number": "1.25",
+      "number": "1.29",
       "prerequisiteTitles": [
         "MLPs and Activations",
         "Optimization",
@@ -599,7 +675,7 @@
         "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
         "linear-algebra-i-vectors-matrices-systems-transformations",
         "probability-foundations",
-        "clustering"
+        "k-means-clustering"
       ],
       "author": "AIO Initiative Team",
       "file": "content/2_Round_2/2.4-ML13-dimensionality-reduction.md",
@@ -611,7 +687,7 @@
         "Eigenvalues and Spectral Theory",
         "Vectors and Matrices",
         "Probability and Bayes",
-        "Clustering"
+        "k-Means Clustering"
       ]
     },
     {
@@ -702,7 +778,7 @@
       "prerequisites": [
         "convolutional-neural-networks",
         "semantic-segmentation-unet-masks",
-        "neural-network-regularization-dropout-batchnorm",
+        "neural-network-regularization",
         "model-training",
         "linear-regression"
       ],
@@ -713,7 +789,7 @@
       "prerequisiteTitles": [
         "Convolutional Networks",
         "U-Net Segmentation",
-        "Regularization and BatchNorm",
+        "Regularization",
         "Learning Rates and Batch Size",
         "Linear Regression"
       ]
@@ -730,7 +806,7 @@
         "backpropagation-mechanics",
         "probability-foundations",
         "neural-networks-perceptrons-mlps-activations",
-        "neural-network-regularization-dropout-batchnorm",
+        "neural-network-regularization",
         "convolutional-neural-networks"
       ],
       "author": "AIO Initiative Team",
@@ -742,7 +818,7 @@
         "Matrix Backpropagation",
         "Probability and Bayes",
         "MLPs and Activations",
-        "Regularization and BatchNorm",
+        "Regularization",
         "Convolutional Networks"
       ]
     },
@@ -755,7 +831,7 @@
       "summary": "Understand encoder-only transformers, masked language modeling, pretraining, and fine-tuning.",
       "prerequisites": [
         "transformer-fundamentals",
-        "neural-network-regularization-dropout-batchnorm",
+        "neural-network-regularization",
         "convolutional-neural-networks"
       ],
       "author": "AIO Initiative Team",
@@ -764,7 +840,7 @@
       "number": "2.10",
       "prerequisiteTitles": [
         "Self-Attention Fundamentals",
-        "Regularization and BatchNorm",
+        "Regularization",
         "Convolutional Networks"
       ]
     },
@@ -779,7 +855,7 @@
         "transformer-fundamentals",
         "probability-foundations",
         "transformer-architectures-bert-mlm",
-        "neural-network-regularization-dropout-batchnorm",
+        "neural-network-regularization",
         "convolutional-neural-networks"
       ],
       "author": "AIO Initiative Team",
@@ -790,7 +866,7 @@
         "Self-Attention Fundamentals",
         "Probability and Bayes",
         "BERT and Masked LM",
-        "Regularization and BatchNorm",
+        "Regularization",
         "Convolutional Networks"
       ]
     },
@@ -805,7 +881,7 @@
         "transformer-fundamentals",
         "transformer-architectures-gpt-autoregressive",
         "transformer-architectures-bert-mlm",
-        "neural-network-regularization-dropout-batchnorm",
+        "neural-network-regularization",
         "convolutional-neural-networks"
       ],
       "author": "AIO Initiative Team",
@@ -816,7 +892,7 @@
         "Self-Attention Fundamentals",
         "GPT and Causal LM",
         "BERT and Masked LM",
-        "Regularization and BatchNorm",
+        "Regularization",
         "Convolutional Networks"
       ]
     },
@@ -830,8 +906,8 @@
       "prerequisites": [
         "linear-regression",
         "convolutional-neural-networks",
-        "clustering",
-        "neural-network-regularization-dropout-batchnorm",
+        "k-means-clustering",
+        "neural-network-regularization",
         "modern-vision-architectures-resnet-efficientnet-transfer",
         "transformer-architectures-bert-mlm"
       ],
@@ -842,8 +918,8 @@
       "prerequisiteTitles": [
         "Linear Regression",
         "Convolutional Networks",
-        "Clustering",
-        "Regularization and BatchNorm",
+        "k-Means Clustering",
+        "Regularization",
         "ResNets and Transfer Learning",
         "BERT and Masked LM"
       ]
@@ -882,7 +958,7 @@
       "prerequisites": [
         "convolutional-neural-networks",
         "model-evaluation",
-        "neural-network-regularization-dropout-batchnorm"
+        "neural-network-regularization"
       ],
       "author": "AIO Initiative Team",
       "file": "content/3_Camp/3.2-CV5-object-detection-fpn-yolo.md",
@@ -891,7 +967,7 @@
       "prerequisiteTitles": [
         "Convolutional Networks",
         "Model Evaluation",
-        "Regularization and BatchNorm"
+        "Regularization"
       ]
     },
     {
@@ -954,7 +1030,7 @@
       "prerequisites": [
         "transformer-fundamentals",
         "neural-networks-perceptrons-mlps-activations",
-        "neural-network-regularization-dropout-batchnorm",
+        "neural-network-regularization",
         "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
         "convolutional-neural-networks",
         "logistic-regression",
@@ -970,7 +1046,7 @@
       "prerequisiteTitles": [
         "Self-Attention Fundamentals",
         "MLPs and Activations",
-        "Regularization and BatchNorm",
+        "Regularization",
         "Eigenvalues and Spectral Theory",
         "Convolutional Networks",
         "Logistic Regression",
@@ -1064,7 +1140,7 @@
       "time": "1 week",
       "summary": "Learn compressed representations with autoencoders, bottlenecks, reconstruction loss, and latent geometry.",
       "prerequisites": [
-        "clustering",
+        "k-means-clustering",
         "dimensionality-reduction",
         "advanced-linear-algebra-projections-svd-low-rank",
         "neural-networks-perceptrons-mlps-activations",
@@ -1076,7 +1152,7 @@
       "code": "RP1",
       "number": "2.13",
       "prerequisiteTitles": [
-        "Clustering",
+        "k-Means Clustering",
         "Dimensionality Reduction",
         "Advanced Linear Algebra",
         "MLPs and Activations",
@@ -1092,7 +1168,7 @@
       "time": "1-2 weeks",
       "summary": "Derive VAEs with latent distributions, ELBO, KL terms, and the reparameterization trick.",
       "prerequisites": [
-        "clustering",
+        "k-means-clustering",
         "representation-learning-autoencoders-vaes-latent-spaces",
         "information-theory-core",
         "transformer-architectures-gpt-autoregressive",
@@ -1104,7 +1180,7 @@
       "code": "RP3",
       "number": "3.10",
       "prerequisiteTitles": [
-        "Clustering",
+        "k-Means Clustering",
         "Autoencoders and Latent Spaces",
         "Information Theory",
         "GPT and Causal LM",
@@ -1355,7 +1431,7 @@
         "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
         "linear-regression",
         "convolutional-neural-networks",
-        "neural-network-regularization-dropout-batchnorm",
+        "neural-network-regularization",
         "sequence-models-transfer-learning",
         "information-theory-core"
       ],
@@ -1369,7 +1445,7 @@
         "Eigenvalues and Spectral Theory",
         "Linear Regression",
         "Convolutional Networks",
-        "Regularization and BatchNorm",
+        "Regularization",
         "RNNs and Transfer Learning",
         "Information Theory"
       ]

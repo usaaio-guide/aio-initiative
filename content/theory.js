@@ -4587,7 +4587,7 @@
     },
     {
         "id": "theory-kmeans-lloyd",
-        "moduleId": "clustering",
+        "moduleId": "k-means-clustering",
         "title": "k-Means, Lloyd's Algorithm, and Why It Converges",
         "difficulty": "Medium",
         "minutes": 45,

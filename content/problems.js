@@ -209,19 +209,67 @@
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
       },
       {
-            "id": "ml8-clustering-tour",
-            "moduleId": "clustering",
-            "title": "Clustering Tour",
+            "id": "ml8-kmeans-tour",
+            "moduleId": "k-means-clustering",
+            "title": "k-Means Clustering Tour",
             "source": "AIO Initiative",
             "difficulty": "Example",
-            "url": "/editor/?nb=ml8-clustering-tour",
+            "url": "/editor/?nb=ml8-kmeans-tour",
             "tags": [
                   "Coding",
                   "Reference",
                   "Notebook",
                   "Round 1"
             ],
-            "prompt": "The overview's six points, Lloyd's algorithm written out and converging in three passes, the four shapes k-means assumes, why inertia cannot choose k, and DBSCAN on two crescents.",
+            "prompt": "Lloyd's algorithm written out and converging on six points, the four data shapes the objective cannot find, and inertia against the silhouette for choosing K.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "ml9-hierarchical-tour",
+            "moduleId": "hierarchical-clustering",
+            "title": "Hierarchical Clustering Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=ml9-hierarchical-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "A merge table read row by row, the same tree cut at four heights, the four linkage criteria compared, and a bridge of 30 points chaining two blobs under single linkage.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "ml10-gmm-tour",
+            "moduleId": "gaussian-mixture-models",
+            "title": "Gaussian Mixture Models Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=ml10-gmm-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "A tight cluster inside a broad one that k-means cannot split, the responsibilities a mixture assigns instead, EM's log-likelihood rising every iteration, and what each covariance type costs.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "ml11-dbscan-tour",
+            "moduleId": "density-based-clustering",
+            "title": "Density-Based Clustering Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=ml11-dbscan-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "Two crescents and twenty planted outliers, the narrow band of eps that recovers them, and reading eps off the k-distance curve without labels.",
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
       },
       {
@@ -290,8 +338,8 @@
       },
       {
             "id": "dl2-regularization-tour",
-            "moduleId": "neural-network-regularization-dropout-batchnorm",
-            "title": "Regularization and BatchNorm Tour",
+            "moduleId": "neural-network-regularization",
+            "title": "Regularization Tour",
             "source": "AIO Initiative",
             "difficulty": "Example",
             "url": "/editor/?nb=dl2-regularization-tour",
@@ -301,7 +349,23 @@
                   "Notebook",
                   "Round 1"
             ],
-            "prompt": "An overfit built on purpose, then ridge, lasso, dropout's scaling and early stopping each measured against it, plus BatchNorm and LayerNorm normalising different axes.",
+            "prompt": "An overfit built on purpose, then ridge, lasso, dropout's scaling and early stopping each measured against it.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "dl3-normalization-tour",
+            "moduleId": "normalization",
+            "title": "Normalization Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=dl3-normalization-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "BatchNorm standardising columns and LayerNorm standardising rows on the same matrix, and gradient clipping bounding a step's length without turning it.",
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
       },
       {
@@ -866,7 +930,7 @@
       },
       {
             "id": "clustering-implementation-task",
-            "moduleId": "clustering",
+            "moduleId": "k-means-clustering",
             "title": "k-Means From Scratch",
             "source": "Custom",
             "difficulty": "Medium",
@@ -882,7 +946,7 @@
       },
       {
             "id": "unsupervised-implementation-task",
-            "moduleId": "clustering",
+            "moduleId": "density-based-clustering",
             "title": "Unsupervised Anomaly Detection Practice",
             "source": "Custom",
             "difficulty": "Medium",
@@ -1566,7 +1630,7 @@
       },
       {
             "id": "theory-kmeans-lloyd",
-            "moduleId": "clustering",
+            "moduleId": "k-means-clustering",
             "title": "k-Means, Lloyd's Algorithm, and Why It Converges",
             "source": "USAAIO-style",
             "difficulty": "Medium",
@@ -2144,7 +2208,7 @@
       },
       {
             "id": "ml10-kmeans-init",
-            "moduleId": "clustering",
+            "moduleId": "k-means-clustering",
             "title": "Same Algorithm, Twenty Different Answers",
             "source": "Custom",
             "difficulty": "Medium",
@@ -2160,7 +2224,7 @@
       },
       {
             "id": "ml11-elliptical-clusters",
-            "moduleId": "clustering",
+            "moduleId": "gaussian-mixture-models",
             "title": "Clusters That Are Not Round",
             "source": "Custom",
             "difficulty": "Medium",
@@ -2176,7 +2240,7 @@
       },
       {
             "id": "ml12-linkage-chaining",
-            "moduleId": "clustering",
+            "moduleId": "hierarchical-clustering",
             "title": "One Bridge Ruins Single Linkage",
             "source": "Custom",
             "difficulty": "Medium",
@@ -2192,7 +2256,7 @@
       },
       {
             "id": "ml12-dendrogram-cut",
-            "moduleId": "clustering",
+            "moduleId": "hierarchical-clustering",
             "title": "Build the Merge Tree Yourself",
             "source": "Custom",
             "difficulty": "Hard",
@@ -2208,7 +2272,7 @@
       },
       {
             "id": "ml13-dbscan-knee",
-            "moduleId": "clustering",
+            "moduleId": "density-based-clustering",
             "title": "Choosing eps From the k-Distance Curve",
             "source": "Custom",
             "difficulty": "Medium",
@@ -2304,7 +2368,7 @@
       },
       {
             "id": "dl4-inverted-dropout",
-            "moduleId": "neural-network-regularization-dropout-batchnorm",
+            "moduleId": "neural-network-regularization",
             "title": "The Dropout Bug That Only Shows Up at Test Time",
             "source": "Custom",
             "difficulty": "Medium",
@@ -2320,7 +2384,7 @@
       },
       {
             "id": "dl4-early-stopping",
-            "moduleId": "neural-network-regularization-dropout-batchnorm",
+            "moduleId": "neural-network-regularization",
             "title": "Stop Before It Memorizes",
             "source": "Custom",
             "difficulty": "Medium",
@@ -2336,7 +2400,7 @@
       },
       {
             "id": "dl5-batchnorm-modes",
-            "moduleId": "neural-network-regularization-dropout-batchnorm",
+            "moduleId": "normalization",
             "title": "Batch Norm Behaves Differently When You Are Watching",
             "source": "Custom",
             "difficulty": "Hard",
@@ -2352,7 +2416,7 @@
       },
       {
             "id": "dl5-layernorm-batch-one",
-            "moduleId": "neural-network-regularization-dropout-batchnorm",
+            "moduleId": "normalization",
             "title": "Batch Size One Breaks Batch Norm",
             "source": "Custom",
             "difficulty": "Medium",

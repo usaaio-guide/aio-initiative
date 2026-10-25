@@ -80,7 +80,7 @@
       [math(String.raw`\operatorname{logit}(p)=\log\frac{p}{1-p}.`), p(String.raw`Sigmoid turns a binary logit back into a probability. In multiclass models, “logits” means the scores passed to softmax; their differences determine the class probability ratios.`)], 'logistic-regression'),
     entry('regularization', 'Regularization', ['regularization', 'regularisation'],
       'Constrain or bias learning to reduce sensitivity to limited or noisy training data.',
-      [p(String.raw`One approach adds a penalty, such as $\lambda\|w\|^2$, to the training loss. This discourages large weights even when they reduce training error. Early stopping and dropout are other approaches; the right amount is usually chosen on validation data.`)], 'neural-network-regularization-dropout-batchnorm'),
+      [p(String.raw`One approach adds a penalty, such as $\lambda\|w\|^2$, to the training loss. This discourages large weights even when they reduce training error. Early stopping and dropout are other approaches; the right amount is usually chosen on validation data.`)], 'neural-network-regularization'),
     entry('mle', 'Maximum likelihood', ['maximum likelihood', 'MLE'],
       'Choose model parameters that make the observed data most probable.',
       [math(String.raw`\hat\theta=\arg\max_\theta\sum_i\log p_\theta(x_i).`), p(String.raw`For independent observations the joint likelihood is a product, so its logarithm is a sum. We often minimize the negative log-likelihood because optimization libraries conventionally minimize losses.`)], 'statistics-hypothesis-testing'),

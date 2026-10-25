@@ -48,7 +48,10 @@
             "bias-variance-model-selection",
             "kernel-methods-svms",
             "tree-based-models-ensembles",
-            "clustering"
+            "k-means-clustering",
+            "hierarchical-clustering",
+            "gaussian-mixture-models",
+            "density-based-clustering"
           ]
         },
         {
@@ -56,7 +59,8 @@
           "description": "",
           "items": [
             "neural-networks-perceptrons-mlps-activations",
-            "neural-network-regularization-dropout-batchnorm",
+            "neural-network-regularization",
+            "normalization",
             "model-training",
             "optimization-adam-sgd"
           ]

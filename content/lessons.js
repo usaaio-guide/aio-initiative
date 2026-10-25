@@ -8097,7 +8097,7 @@
               "p": "always invertible for $\\lambda > 0$, since the eigenvalues of $X^\\top X$ shift up by $\\lambda$. In the eigenbasis of $X^\\top X$ the effect is explicit: the component of the solution along an eigenvector with eigenvalue $\\sigma_i^2$ is shrunk by the factor $\\sigma_i^2/(\\sigma_i^2 + \\lambda)$, so directions the data barely constrains are shrunk almost to nothing while well-determined directions are left alone."
             },
             {
-              "p": "Replacing $\\lVert w\\rVert^2$ with $\\lVert w\\rVert_1$ gives the **lasso**, whose solutions are sparse: the non-differentiable corner of the $\\ell_1$ ball at zero means the optimum frequently lands exactly on a coordinate axis. Both are taken up as general tools in [Regularization and BatchNorm](/module/?id=neural-network-regularization-dropout-batchnorm). Either way the features must be scaled first, since the penalty treats every coefficient alike."
+              "p": "Replacing $\\lVert w\\rVert^2$ with $\\lVert w\\rVert_1$ gives the **lasso**, whose solutions are sparse: the non-differentiable corner of the $\\ell_1$ ball at zero means the optimum frequently lands exactly on a coordinate axis. Both are taken up as general tools in [Regularization](/module/?id=neural-network-regularization). Either way the features must be scaled first, since the penalty treats every coefficient alike."
             }
           ]
         },
@@ -11551,14 +11551,21 @@
         }
       ]
     },
-    "clustering": {
+    "k-means-clustering": {
       "anchors": [
         "prerequisites",
         "intro",
-        "k-means-clustering",
-        "hierarchical-clustering",
-        "gaussian-mixture-models",
-        "density-based-clustering"
+        "the-objective",
+        "lloyd-s-algorithm",
+        "what-the-objective-assumes",
+        "initialization-and-k-means",
+        "choosing-k",
+        "variants-worth-knowing",
+        "evaluation-with-labels",
+        "from-scratch",
+        "using-the-library",
+        "worked-example",
+        "practice"
       ],
       "sections": [
         {
@@ -11568,10 +11575,7 @@
             {
               "list": [
                 "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
-                "[Data Preprocessing](/module/?id=data-processing-features)",
-                "[Linear Regression](/module/?id=linear-regression)",
-                "[Probability and Bayes](/module/?id=probability-foundations)",
-                "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)"
+                "[Data Preprocessing](/module/?id=data-processing-features)"
               ]
             }
           ]
@@ -11581,21 +11585,17 @@
           "title": "",
           "blocks": [
             {
-              "p": "**Clustering** is finding groups in data when nobody has told you what the groups are."
+              "p": "**k-means** splits data into $K$ groups by putting each point with the nearest of $K$ moving centres."
             },
             {
-              "p": "Often, when you have observations and no labels, you still want structure. With no right answer to check against, every method has to *define* what a good grouping is, and that definition is what makes it succeed or fail on a given dataset."
+              "p": "Often, when you have observations and no labels, you still want to know which ones belong together. k-means answers that by committing to a definition of \"good\": every point sits with the centre it is closest to, and the centres sit at the mean of what they were given. Those two rules are the whole algorithm, and the shapes they can and cannot find follow from them."
             }
           ]
         },
         {
-          "id": "k-means-clustering",
-          "title": "k-Means Clustering",
+          "id": "the-objective",
+          "title": "The objective",
           "blocks": [
-            {
-              "heading": "The objective",
-              "level": 3
-            },
             {
               "p": "Partition $\\{x_1,\\dots,x_n\\}\\subset\\mathbb{R}^d$ into $K$ clusters $C_1,\\dots,C_K$ with centroids $\\mu_k$, minimizing the **within-cluster sum of squares**:"
             },
@@ -11604,11 +11604,13 @@
             },
             {
               "p": "This is NP-hard in general — the number of partitions is a Stirling number of the second kind, astronomically large. Lloyd's algorithm is a heuristic."
-            },
-            {
-              "heading": "Lloyd's algorithm",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "lloyd-s-algorithm",
+          "title": "Lloyd's algorithm",
+          "blocks": [
             {
               "p": "Initialize centroids, then alternate:"
             },
@@ -11698,11 +11700,13 @@
             },
             {
               "p": "**Cost.** $O(nKd)$ per iteration. For very large $n$, minibatch k-means updates centroids from small random batches and reaches almost the same objective in a fraction of the time."
-            },
-            {
-              "heading": "What the objective assumes",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "what-the-objective-assumes",
+          "title": "What the objective assumes",
+          "blocks": [
             {
               "p": "Minimizing squared distance to a centre implies three things, and every k-means failure is one of them being violated:"
             },
@@ -11721,11 +11725,13 @@
             },
             {
               "p": "Because the objective is stated in raw distances, **scaling is mandatory**: a feature with a large range dominates $J$ outright."
-            },
-            {
-              "heading": "Initialization and k-means++",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "initialization-and-k-means",
+          "title": "Initialization and k-means++",
+          "blocks": [
             {
               "p": "Random initialization can be arbitrarily bad. Standard fix: run $m$ times from different seeds and keep the lowest $J$ (`n_init` in scikit-learn)."
             },
@@ -11747,11 +11753,13 @@
             },
             {
               "p": "an $O(\\log K)$ approximation *before* any Lloyd iterations run."
-            },
-            {
-              "heading": "Choosing K",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "choosing-k",
+          "title": "Choosing K",
+          "blocks": [
             {
               "p": "**Elbow method.** Plot $J$ against $K$ and look for the kink. $J$ decreases monotonically in $K$ (reaching 0 at $K=n$), so you cannot just minimize it. The problem is that on real data the curve is usually smooth with no clear elbow, and different people read different elbows off the same plot. Treat it as a rough sanity check, not a decision procedure."
             },
@@ -11781,11 +11789,13 @@
             },
             {
               "p": "**Domain knowledge** beats all of them when available."
-            },
-            {
-              "heading": "Variants worth knowing",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "variants-worth-knowing",
+          "title": "Variants worth knowing",
+          "blocks": [
             {
               "list": [
                 "**k-medoids (PAM).** Centres must be data points, and any distance may be used. Robust to outliers and applicable to non-Euclidean metrics; costs far more per iteration.",
@@ -11793,11 +11803,13 @@
                 "**Spectral clustering.** Cluster the eigenvectors of a similarity graph's Laplacian rather than the raw points, which handles non-convex shapes; the last step is usually k-means in the embedded space.",
                 "**Bisecting k-means.** Repeatedly split the worst cluster with $K=2$, producing a hierarchy and often a better objective than one flat run."
               ]
-            },
-            {
-              "heading": "Evaluation with labels",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "evaluation-with-labels",
+          "title": "Evaluation with labels",
+          "blocks": [
             {
               "p": "When ground truth exists (for benchmarking only):"
             },
@@ -11809,11 +11821,13 @@
             },
             {
               "p": "Both are invariant to permuting cluster labels, which raw accuracy is not."
-            },
-            {
-              "heading": "From Scratch",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "from-scratch",
+          "title": "From Scratch",
+          "blocks": [
             {
               "code": {
                 "language": "python",
@@ -11879,11 +11893,13 @@
             },
             {
               "p": "The empty-cluster branch matters: without it, a centroid that loses every point produces a division by zero and the run dies several iterations in, usually only on the unlucky seed of a long sweep."
-            },
-            {
-              "heading": "Using the Library",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "using-the-library",
+          "title": "Using the Library",
+          "blocks": [
             {
               "code": {
                 "language": "python",
@@ -11914,11 +11930,13 @@
             },
             {
               "p": "`n_init` defaults changed across scikit-learn versions — set it explicitly. And note that `KMeans` will happily return $K$ clusters from pure noise; that a partition exists is never evidence that structure does."
-            },
-            {
-              "heading": "Worked Example",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "worked-example",
+          "title": "Worked Example",
+          "blocks": [
             {
               "p": "Cluster the 1-D points $\\{1, 2, 4, 8, 9\\}$ into $K=2$, starting from centroids $\\mu_1 = 1$, $\\mu_2 = 2$."
             },
@@ -12040,11 +12058,13 @@
             },
             {
               "p": "Doing the same for all five points gives $s = (0.7333,\\ 0.7692,\\ 0.4444,\\ 0.8235,\\ 0.8500)$ and a mean silhouette of $0.7241$ — solidly clustered, with $x=4$ the weakest member, as its position between the groups suggests."
-            },
-            {
-              "heading": "Practice",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "practice",
+          "title": "Practice",
+          "blocks": [
             {
               "olist": [
                 "Prove that in 1-D the optimal k-means partition always consists of contiguous intervals.",
@@ -12055,25 +12075,65 @@
               ]
             }
           ]
-        },
+        }
+      ]
+    },
+    "hierarchical-clustering": {
+      "anchors": [
+        "prerequisites",
+        "intro",
+        "agglomerative-clustering",
+        "linkage-criteria",
+        "ward-s-criterion",
+        "chaining",
+        "reading-a-dendrogram",
+        "cost",
+        "from-scratch",
+        "using-the-library",
+        "worked-example",
+        "practice"
+      ],
+      "sections": [
         {
-          "id": "hierarchical-clustering",
-          "title": "Hierarchical Clustering",
+          "id": "prerequisites",
+          "title": "Prerequisites",
           "blocks": [
             {
-              "heading": "Agglomerative clustering",
-              "level": 3
+              "list": [
+                "[k-Means Clustering](/module/?id=k-means-clustering)",
+                "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intro",
+          "title": "",
+          "blocks": [
+            {
+              "p": "**Hierarchical clustering** merges the two closest groups over and over, recording the whole sequence as a tree."
             },
+            {
+              "p": "Often, when you do not know how many groups there are, fixing $K$ in advance is the problem rather than the answer. Merging everything into one tree defers that choice: you cut the tree wherever you like afterwards, and the height of each merge tells you how far apart the things being joined actually were."
+            }
+          ]
+        },
+        {
+          "id": "agglomerative-clustering",
+          "title": "Agglomerative clustering",
+          "blocks": [
             {
               "p": "Start with $n$ singletons and repeatedly merge the closest pair, producing a **dendrogram** whose merge heights show at what distance each fusion happened. Cutting it at any height yields a flat clustering; no $K$ needs to be fixed in advance."
             },
             {
               "p": "The complementary approach, **divisive** clustering, starts from one cluster and repeatedly splits — bisecting k-means is the common version. Divisive methods look at the global structure first and are therefore better at the top of the tree, but there are $2^{n-1}-1$ ways to split a set, so every practical implementation is a heuristic. Agglomerative is the default because each merge step is an exact minimization over a manageable number of pairs."
-            },
-            {
-              "heading": "Linkage criteria",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "linkage-criteria",
+          "title": "Linkage criteria",
+          "blocks": [
             {
               "p": "The distance between clusters $A$ and $B$:"
             },
@@ -12176,11 +12236,13 @@
                   }
                 ]
               }
-            },
-            {
-              "heading": "Ward's criterion",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "ward-s-criterion",
+          "title": "Ward's criterion",
+          "blocks": [
             {
               "p": "Single and complete linkage merge by distance between points. Ward's merges the pair that increases the total within-cluster spread least:"
             },
@@ -12192,21 +12254,25 @@
             },
             {
               "p": "*Where the formula comes from:* the merged cluster's SSE minus the two separate SSEs is exactly this expression, because the mean of the union is the size-weighted average of the two means and the cross terms cancel."
-            },
-            {
-              "heading": "Chaining",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "chaining",
+          "title": "Chaining",
+          "blocks": [
             {
               "p": "**Single-linkage chaining** is the classic failure: a thin bridge of noise points between two well-separated blobs lets them merge at a tiny distance, since only the single closest pair matters. Delete one noise point and the two blobs stay apart until much later, so the result is unstable in exactly the way you do not want."
             },
             {
               "p": "It is also the strength — single linkage recovers non-convex shapes that Ward never will, and is the only linkage that can trace a spiral or a crescent. The same transitivity that lets noise bridge two clusters is what lets a genuine elongated cluster hold together. In fact single-linkage clustering is precisely the minimum spanning tree of the data with its longest edges cut, which is the cleanest way to remember what it does."
-            },
-            {
-              "heading": "Reading a dendrogram",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "reading-a-dendrogram",
+          "title": "Reading a dendrogram",
+          "blocks": [
             {
               "list": [
                 "**Merge height** is the linkage distance at which the fusion happened; the vertical axis is a distance, not a count.",
@@ -12217,11 +12283,13 @@
             },
             {
               "p": "The **cophenetic correlation** — the correlation between original pairwise distances and the merge heights at which each pair first joins — is the standard numeric check on whether the tree faithfully represents the data."
-            },
-            {
-              "heading": "Cost",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "cost",
+          "title": "Cost",
+          "blocks": [
             {
               "p": "$O(n^3)$ naively, $O(n^2\\log n)$ with a priority queue, and $O(n^2)$ memory for the distance matrix. Single linkage is the exception: it can be computed in $O(n^2)$ time via the minimum spanning tree. Past tens of thousands of points the memory alone rules the method out — at $n = 10^5$ the distance matrix is 40 GB in single precision."
             },
@@ -12230,11 +12298,13 @@
             },
             {
               "p": "**Connectivity constraints** are the other practical extension: supply a neighbour graph and only permit merges between adjacent clusters. This makes the cost near-linear and is how hierarchical clustering is applied to image segmentation, where merging two non-adjacent regions is meaningless."
-            },
-            {
-              "heading": "From Scratch",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "from-scratch",
+          "title": "From Scratch",
+          "blocks": [
             {
               "code": {
                 "language": "python",
@@ -12312,11 +12382,13 @@
             },
             {
               "p": "The $O(n^3)$ loop above is written for clarity. Real implementations keep a priority queue of inter-cluster distances and update it with the Lance–Williams recurrence, which expresses the distance from a merged cluster to any third cluster in terms of the three distances that already existed — no recomputation from raw points."
-            },
-            {
-              "heading": "Using the Library",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "using-the-library",
+          "title": "Using the Library",
+          "blocks": [
             {
               "code": {
                 "language": "python",
@@ -12351,11 +12423,13 @@
             },
             {
               "p": "scikit-learn gives you the flat labels; SciPy gives you the tree, the plot, and the cophenetic check. Use SciPy when the dendrogram itself is the deliverable."
-            },
-            {
-              "heading": "Worked Example",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "worked-example",
+          "title": "Worked Example",
+          "blocks": [
             {
               "p": "Six 1-D points: $x = (1, 2, 4, 9, 10, 20)$. Build the tree under single and under complete linkage and compare."
             },
@@ -12455,11 +12529,13 @@
             },
             {
               "p": "**Where they would disagree.** Insert bridge points at $x = 5, 6, 7$. Single linkage now merges everything from 1 to 10 in a chain of steps of size 1 or 2, producing one long cluster; complete linkage still sees a maximum distance of 9 across that span and keeps the ends apart until late. Single linkage treats a chain of nearby points as connected; complete linkage asks whether all points in the proposed cluster remain close. Choose the criterion that matches the kind of group you intend to find."
-            },
-            {
-              "heading": "Practice",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "practice",
+          "title": "Practice",
+          "blocks": [
             {
               "olist": [
                 "Build a dataset where single linkage and Ward linkage give completely different answers, and say which you would trust for each of two different downstream tasks.",
@@ -12470,15 +12546,55 @@
               ]
             }
           ]
-        },
+        }
+      ]
+    },
+    "gaussian-mixture-models": {
+      "anchors": [
+        "prerequisites",
+        "intro",
+        "the-model",
+        "em",
+        "why-em-works-the-elbo",
+        "k-means-is-hard-assignment-em",
+        "the-singularity",
+        "covariance-types-and-parameter-counts",
+        "what-a-mixture-buys-you-beyond-clustering",
+        "from-scratch",
+        "using-the-library",
+        "worked-example",
+        "practice"
+      ],
+      "sections": [
         {
-          "id": "gaussian-mixture-models",
-          "title": "Gaussian Mixture Models",
+          "id": "prerequisites",
+          "title": "Prerequisites",
           "blocks": [
             {
-              "heading": "The model",
-              "level": 3
+              "list": [
+                "[k-Means Clustering](/module/?id=k-means-clustering)",
+                "[Probability and Bayes](/module/?id=probability-foundations)",
+                "[Expectation and Joint Distributions](/module/?id=expectations-multivariate-distributions)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intro",
+          "title": "",
+          "blocks": [
+            {
+              "p": "A **Gaussian mixture** models data as drawn from several Gaussians, and fitting it means recovering which one each point came from."
             },
+            {
+              "p": "Often, when clusters overlap or are stretched into ellipses, assigning every point to exactly one group throws away what you know. A mixture gives each point a probability of belonging to each cluster, and the algorithm that fits it — expectation-maximization — alternates between guessing those probabilities and re-fitting the Gaussians to match."
+            }
+          ]
+        },
+        {
+          "id": "the-model",
+          "title": "The model",
+          "blocks": [
             {
               "p": "Model the data as generated by"
             },
@@ -12493,11 +12609,13 @@
             },
             {
               "p": "has a sum inside the log, which blocks a closed-form maximum. If you knew each $z_i$, the sum would collapse and each component's parameters would be an ordinary Gaussian MLE — which is exactly the observation EM is built on."
-            },
-            {
-              "heading": "EM",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "em",
+          "title": "EM",
+          "blocks": [
             {
               "p": "**E step.** Compute responsibilities — the posterior over components:"
             },
@@ -12512,11 +12630,13 @@
             },
             {
               "p": "These are exactly the sample mean and covariance, weighted by responsibility. Each iteration costs $O(nKd^2)$ for full covariances, dominated by the density evaluations."
-            },
-            {
-              "heading": "Why EM works: the ELBO",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "why-em-works-the-elbo",
+          "title": "Why EM works: the ELBO",
+          "blocks": [
             {
               "p": "For any distribution $q(z)$,"
             },
@@ -12546,11 +12666,13 @@
             },
             {
               "p": "This same decomposition, with $q$ restricted to a parametric family because the true posterior is intractable, is the variational autoencoder's objective ([Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces))."
-            },
-            {
-              "heading": "k-means is hard-assignment EM",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "k-means-is-hard-assignment-em",
+          "title": "k-means is hard-assignment EM",
+          "blocks": [
             {
               "p": "Fix $\\Sigma_k = \\sigma^2 I$ with equal $\\pi_k$ and let $\\sigma^2\\to0$. The responsibility"
             },
@@ -12562,21 +12684,25 @@
             },
             {
               "p": "Read in reverse: a GMM is k-means with two restrictions lifted. Soft responsibilities replace hard assignment, and per-component covariances replace the shared spherical one, which is what lets a cluster be a long thin ellipse at an arbitrary angle."
-            },
-            {
-              "heading": "The singularity",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "the-singularity",
+          "title": "The singularity",
+          "blocks": [
             {
               "p": "If one component's mean sits exactly on a data point and $\\Sigma_k \\to 0$, the density at that point $\\to\\infty$ and so does the likelihood. The MLE is therefore unbounded; practical fixes are a covariance floor (`reg_covar`), tied or diagonal covariances, or restarting when it happens."
             },
             {
               "p": "This is not a rare pathology — with $K$ large relative to $n$, EM finds these degenerate solutions routinely, and the symptom is a log-likelihood that suddenly jumps by orders of magnitude while one component's weight collapses toward $1/n$."
-            },
-            {
-              "heading": "Covariance types and parameter counts",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "covariance-types-and-parameter-counts",
+          "title": "Covariance types and parameter counts",
+          "blocks": [
             {
               "p": "Full covariances cost $K\\big(d + \\frac{d(d+1)}{2}\\big) + K - 1$ parameters, quadratic in $d$:"
             },
@@ -12613,11 +12739,13 @@
             },
             {
               "p": "Diagonal or spherical are standard restrictions in high dimensions, where a full covariance per component is both slow and badly estimated. Model selection uses BIC: $-2\\log\\hat L + p\\log n$, minimized over both $K$ and the covariance type — one of the few places in clustering where a principled criterion is genuinely available, because a GMM is a proper probability model."
-            },
-            {
-              "heading": "What a mixture buys you beyond clustering",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "what-a-mixture-buys-you-beyond-clustering",
+          "title": "What a mixture buys you beyond clustering",
+          "blocks": [
             {
               "list": [
                 "**Density estimation.** $p(x)$ is a usable model of the data distribution; low $p(x)$ flags anomalies.",
@@ -12625,11 +12753,13 @@
                 "**Held-out likelihood.** A number that says whether a fit is better, without labels and without a distance heuristic.",
                 "**Soft membership.** Downstream models can consume $\\gamma_{ik}$ as features rather than a hard label."
               ]
-            },
-            {
-              "heading": "From Scratch",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "from-scratch",
+          "title": "From Scratch",
+          "blocks": [
             {
               "code": {
                 "language": "python",
@@ -12691,11 +12821,13 @@
             },
             {
               "p": "Three details make this stable rather than merely correct: the Cholesky factorization (never invert $\\Sigma$), the log-sum-exp (densities underflow to zero in more than a few dimensions), and `reg` on the covariance diagonal (the singularity of §5)."
-            },
-            {
-              "heading": "Using the Library",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "using-the-library",
+          "title": "Using the Library",
+          "blocks": [
             {
               "code": {
                 "language": "python",
@@ -12730,11 +12862,13 @@
             },
             {
               "p": "Watch `reg_covar` when a fit reports an implausibly high likelihood or a component with almost no weight — that is the singularity, and raising the floor is the fix. `n_init` matters more than for k-means, since the likelihood surface has more local maxima than the k-means objective."
-            },
-            {
-              "heading": "Worked Example",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "worked-example",
+          "title": "Worked Example",
+          "blocks": [
             {
               "p": "Fit a two-component 1-D GMM to $x = (0, 1, 8, 9)$ with fixed variances $\\sigma^2 = 1$ and equal weights $\\pi = (0.5, 0.5)$, starting from $\\mu = (2, 7)$."
             },
@@ -12815,11 +12949,13 @@
             },
             {
               "p": "**Step 6 — the singularity, in one line.** Free the variances and set $\\mu_1 = 0$ exactly with $\\sigma_1^2 \\to 0$. Then $\\mathcal{N}(0\\mid 0,\\sigma_1^2) = 1/\\sqrt{2\\pi\\sigma_1^2} \\to \\infty$, so $\\log p(x_1) \\to \\infty$ while the other three points are still explained by component 2. The likelihood is unbounded above, and only `reg_covar` stops the optimizer from finding this."
-            },
-            {
-              "heading": "Practice",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "practice",
+          "title": "Practice",
+          "blocks": [
             {
               "olist": [
                 "Verify empirically that GMM log-likelihood is monotone across EM iterations, then break it by removing the covariance floor and watch a singularity form.",
@@ -12830,15 +12966,53 @@
               ]
             }
           ]
-        },
+        }
+      ]
+    },
+    "density-based-clustering": {
+      "anchors": [
+        "prerequisites",
+        "intro",
+        "dbscan-s-three-kinds-of-point",
+        "the-algorithm",
+        "properties",
+        "choosing-the-parameters",
+        "failure-modes-and-the-fixes",
+        "choosing-a-clustering-method",
+        "from-scratch",
+        "using-the-library",
+        "worked-example",
+        "practice"
+      ],
+      "sections": [
         {
-          "id": "density-based-clustering",
-          "title": "Density-Based Clustering",
+          "id": "prerequisites",
+          "title": "Prerequisites",
           "blocks": [
             {
-              "heading": "DBSCAN's three kinds of point",
-              "level": 3
+              "list": [
+                "[k-Means Clustering](/module/?id=k-means-clustering)",
+                "[Data Preprocessing](/module/?id=data-processing-features)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intro",
+          "title": "",
+          "blocks": [
+            {
+              "p": "**DBSCAN** grows clusters out of regions where points are packed closely together, and calls everything else noise."
             },
+            {
+              "p": "Often, the groups in real data are not round blobs — they are curves, rings, or long filaments, and some points belong to nothing at all. Methods built on distance to a centre cannot represent either case. Defining a cluster by local density instead handles both, and it decides the number of clusters for you."
+            }
+          ]
+        },
+        {
+          "id": "dbscan-s-three-kinds-of-point",
+          "title": "DBSCAN's three kinds of point",
+          "blocks": [
             {
               "p": "Two parameters: radius $\\varepsilon$ and $\\texttt{minPts}$."
             },
@@ -12854,21 +13028,25 @@
             },
             {
               "p": "The key relation is **density reachability**: $q$ is reachable from core point $p$ if there is a chain $p = p_1, \\dots, p_m = q$ where each $p_{i+1}$ is within $\\varepsilon$ of the core point $p_i$. Reachability is transitive through cores but stops at borders, which is precisely why a cluster can snake around a curve but cannot leak across a sparse gap."
-            },
-            {
-              "heading": "The algorithm",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "the-algorithm",
+          "title": "The algorithm",
+          "blocks": [
             {
               "p": "Pick an unvisited point. If it is not core, mark it noise (provisionally — it may later be claimed as a border point). If it is core, start a new cluster and expand: add every point within $\\varepsilon$, and for each of those that is itself core, add *its* neighbourhood too, until nothing new is reachable. Repeat until every point is visited."
             },
             {
               "p": "Cost is $n$ neighbourhood queries: $O(n^2)$ by brute force, $O(n\\log n)$ with a spatial index (k-d tree, ball tree) in low dimension. Memory is $O(n)$ — a real advantage over hierarchical clustering, which needs the full distance matrix."
-            },
-            {
-              "heading": "Properties",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "properties",
+          "title": "Properties",
+          "blocks": [
             {
               "list": [
                 "**Arbitrary shapes.** Density connectivity is transitive along a chain of core points, so a crescent or a spiral is one cluster.",
@@ -12878,9 +13056,91 @@
               ]
             },
             {
-              "heading": "Choosing the parameters",
-              "level": 3
+              "image": {
+                "alt": "Density-based clustering follows shapes k-means cannot cut",
+                "src": "assets/module-media/ml5-dbscan.png"
+              }
             },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "rng = np.random.default_rng(22)",
+                        "t = rng.uniform(0, np.pi, 200)",
+                        "moon1 = np.stack([np.cos(t), np.sin(t)], 1) + rng.normal(0, 0.07, (200, 2))",
+                        "moon2 = np.stack([1 - np.cos(t), 0.5 - np.sin(t)], 1) + rng.normal(0, 0.07, (200, 2))",
+                        "X = np.vstack([moon1, moon2])",
+                        "",
+                        "def kmeans(X, k=2, iters=40):",
+                        "    mu = X[rng.choice(len(X), k, replace=False)]",
+                        "    for _ in range(iters):",
+                        "        lab = ((X[:, None] - mu[None]) ** 2).sum(-1).argmin(1)",
+                        "        mu = np.array([X[lab == j].mean(0) for j in range(k)])",
+                        "    return lab",
+                        "",
+                        "# DBSCAN by hand: grow clusters through dense neighbourhoods.",
+                        "eps, min_pts = 0.22, 5",
+                        "D = np.linalg.norm(X[:, None] - X[None], axis=-1)",
+                        "core = (D <= eps).sum(1) >= min_pts",
+                        "labels = -np.ones(len(X), int)",
+                        "cid = 0",
+                        "for i in range(len(X)):",
+                        "    if labels[i] != -1 or not core[i]:",
+                        "        continue",
+                        "    stack, labels[i] = [i], cid",
+                        "    while stack:",
+                        "        j = stack.pop()",
+                        "        for n in np.flatnonzero(D[j] <= eps):",
+                        "            if labels[n] == -1:",
+                        "                labels[n] = cid",
+                        "                if core[n]:",
+                        "                    stack.append(n)",
+                        "    cid += 1",
+                        "",
+                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.2))",
+                        "axes[0].scatter(*X.T, c=kmeans(X), cmap=\"coolwarm\", s=10)",
+                        "axes[0].set_title(\"k-means: forced to cut with a straight edge\", fontsize=11)",
+                        "axes[1].scatter(*X[labels >= 0].T, c=labels[labels >= 0], cmap=\"coolwarm\", s=10)",
+                        "axes[1].scatter(*X[labels < 0].T, color=\"#9ca3af\", s=10, marker=\"x\")",
+                        "axes[1].set_title(\"DBSCAN: follows density, and labels noise\", fontsize=11)",
+                        "for ax in axes:",
+                        "    ax.set_xticks([]), ax.set_yticks([]), ax.set_aspect(\"equal\")",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "choosing-the-parameters",
+          "title": "Choosing the parameters",
+          "blocks": [
             {
               "p": "**$\\texttt{minPts}$** sets how many neighbours count as \"crowded\". Rule of thumb: $\\texttt{minPts} \\ge d+1$, commonly $2d$. Larger values give smoother, more noise-tolerant clusters and more points labelled noise."
             },
@@ -12889,11 +13149,13 @@
             },
             {
               "p": "Both parameters live in the units of the (scaled) features, so re-tune whenever the preprocessing changes."
-            },
-            {
-              "heading": "Failure modes and the fixes",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "failure-modes-and-the-fixes",
+          "title": "Failure modes and the fixes",
+          "blocks": [
             {
               "p": "**Varying density.** A single global $\\varepsilon$ cannot handle a dense cluster next to a sparse one: raise $\\varepsilon$ to find the sparse cluster and the dense ones merge; lower it and the sparse cluster becomes noise. This is the fundamental limitation."
             },
@@ -12908,11 +13170,13 @@
             },
             {
               "p": "**Nested or touching clusters of similar density** are merged, because density connectivity has no notion of a boundary between two equally crowded regions."
-            },
-            {
-              "heading": "Choosing a clustering method",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "choosing-a-clustering-method",
+          "title": "Choosing a clustering method",
+          "blocks": [
             {
               "table": {
                 "head": [
@@ -12948,11 +13212,13 @@
                   ]
                 ]
               }
-            },
-            {
-              "heading": "From Scratch",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "from-scratch",
+          "title": "From Scratch",
+          "blocks": [
             {
               "code": {
                 "language": "python",
@@ -13000,11 +13266,13 @@
             },
             {
               "p": "Two details in `dbscan` are easy to get wrong. Noise must be assigned *provisionally*, since a point that is not core may later be reached as a border point — that is why the label is overwritten inside the expansion rather than fixed on first visit. And only core points are pushed onto the queue, which is the whole difference between DBSCAN and single-linkage clustering."
-            },
-            {
-              "heading": "Using the Library",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "using-the-library",
+          "title": "Using the Library",
+          "blocks": [
             {
               "code": {
                 "language": "python",
@@ -13036,11 +13304,13 @@
             },
             {
               "p": "DBSCAN has no `predict`: it is transductive, so classifying a new point means either refitting or approximating (assign to the cluster of the nearest core point within $\\varepsilon$). If a noise fraction of 60% comes back, $\\varepsilon$ is too small or the data has no density structure at that scale — check the $k$-distance plot rather than tuning blindly."
-            },
-            {
-              "heading": "Worked Example",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "worked-example",
+          "title": "Worked Example",
+          "blocks": [
             {
               "p": "Nine 1-D points: $x = (1,\\ 1.5,\\ 2,\\ 2.5,\\ 8,\\ 8.5,\\ 9,\\ 15,\\ 30)$, with $\\varepsilon = 1$ and $\\texttt{minPts} = 3$."
             },
@@ -13129,95 +13399,17 @@
               "p": "**Step 5 — what k-means would have done.** With $K=2$ it must place all nine points, so 15 and 30 are assigned somewhere; the centroid pulled toward 30 drags the whole second cluster rightward, and the fitted centres end up near $2$ and $15$ — with $8, 8.5, 9$ split awkwardly. Even $K=3$ does not fix it, since 30 alone forms a cluster and the two real groups merge. Forcing every point into a cluster is exactly what DBSCAN refuses to do."
             },
             {
-              "image": {
-                "alt": "Density-based clustering follows shapes k-means cannot cut",
-                "src": "assets/module-media/ml5-dbscan.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(22)",
-                        "t = rng.uniform(0, np.pi, 200)",
-                        "moon1 = np.stack([np.cos(t), np.sin(t)], 1) + rng.normal(0, 0.07, (200, 2))",
-                        "moon2 = np.stack([1 - np.cos(t), 0.5 - np.sin(t)], 1) + rng.normal(0, 0.07, (200, 2))",
-                        "X = np.vstack([moon1, moon2])",
-                        "",
-                        "def kmeans(X, k=2, iters=40):",
-                        "    mu = X[rng.choice(len(X), k, replace=False)]",
-                        "    for _ in range(iters):",
-                        "        lab = ((X[:, None] - mu[None]) ** 2).sum(-1).argmin(1)",
-                        "        mu = np.array([X[lab == j].mean(0) for j in range(k)])",
-                        "    return lab",
-                        "",
-                        "# DBSCAN by hand: grow clusters through dense neighbourhoods.",
-                        "eps, min_pts = 0.22, 5",
-                        "D = np.linalg.norm(X[:, None] - X[None], axis=-1)",
-                        "core = (D <= eps).sum(1) >= min_pts",
-                        "labels = -np.ones(len(X), int)",
-                        "cid = 0",
-                        "for i in range(len(X)):",
-                        "    if labels[i] != -1 or not core[i]:",
-                        "        continue",
-                        "    stack, labels[i] = [i], cid",
-                        "    while stack:",
-                        "        j = stack.pop()",
-                        "        for n in np.flatnonzero(D[j] <= eps):",
-                        "            if labels[n] == -1:",
-                        "                labels[n] = cid",
-                        "                if core[n]:",
-                        "                    stack.append(n)",
-                        "    cid += 1",
-                        "",
-                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.2))",
-                        "axes[0].scatter(*X.T, c=kmeans(X), cmap=\"coolwarm\", s=10)",
-                        "axes[0].set_title(\"k-means: forced to cut with a straight edge\", fontsize=11)",
-                        "axes[1].scatter(*X[labels >= 0].T, c=labels[labels >= 0], cmap=\"coolwarm\", s=10)",
-                        "axes[1].scatter(*X[labels < 0].T, color=\"#9ca3af\", s=10, marker=\"x\")",
-                        "axes[1].set_title(\"DBSCAN: follows density, and labels noise\", fontsize=11)",
-                        "for ax in axes:",
-                        "    ax.set_xticks([]), ax.set_yticks([]), ax.set_aspect(\"equal\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
               "p": "**Step 6 — vary the parameters.** Raise $\\varepsilon$ to 7 with $\\texttt{minPts}=3$: now $8$'s neighbourhood is $\\{2.5, 8, 8.5, 9, 15\\}$, so the two clusters and $15$ merge into one, leaving only 30 as noise. Lower $\\varepsilon$ to 0.6: the point 1.5 has neighbours $\\{1, 1.5, 2\\}$ so it stays core, but 8.5 has only $\\{8, 8.5, 9\\}$ at distance 0.5 — still core — while cluster 0 loses $2.5$. Small changes to $\\varepsilon$ move points between border and noise; the *core* structure is much more stable, which is why the $k$-distance knee is a reliable guide."
             },
             {
               "p": "**Step 7 — where a single $\\varepsilon$ fails.** Replace the second group with $(8, 8.05, 8.1)$ — much denser — and spread the first over $(1, 3, 5, 7)$. No single $\\varepsilon$ works: at $\\varepsilon = 0.2$ only the dense group is found and the sparse one is all noise; at $\\varepsilon = 2.5$ the sparse group is found and everything merges. This is precisely the case HDBSCAN was built for."
-            },
-            {
-              "heading": "Practice",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "practice",
+          "title": "Practice",
+          "blocks": [
             {
               "olist": [
                 "Fit a GMM to two interlocking crescents and show it fails; then fit DBSCAN and show it succeeds. Explain the difference in terms of the cluster definitions.",
@@ -13489,12 +13681,30 @@
                     "$1-\\tanh^2$",
                     "$(-1,1)$",
                     "zero-centred; max slope 1"
+                  ],
+                  [
+                    "ReLU",
+                    "$\\max(0,z)$",
+                    "$\\mathbb{1}[z>0]$",
+                    "$[0,\\infty)$",
+                    "slope exactly 1 where it is on; units can die"
+                  ],
+                  [
+                    "Leaky ReLU",
+                    "$\\max(\\alpha z, z)$",
+                    "$1$ or $\\alpha$",
+                    "$(-\\infty,\\infty)$",
+                    "$\\alpha\\approx0.01$ keeps a gradient on the off side"
+                  ],
+                  [
+                    "GELU",
+                    "$z\\,\\Phi(z)$",
+                    "—",
+                    "$\\approx(-0.17,\\infty)$",
+                    "smooth near zero; the usual choice in transformers"
                   ]
                 ]
               }
-            },
-            {
-              "p": "| ReLU | $\\max(0,z)$ | $\\mathbb{1}[z>0]$ | $[1.7 — Matrix Calculus](/module/?id=backpropagation-mechanics) §4). Frameworks fuse the two for exactly this reason — it is both faster and numerically stabler than computing $\\log$ of a softmax output."
             },
             {
               "image": {
@@ -13503,10 +13713,10 @@
               }
             },
             {
-              "p": "**Cost.** The backward pass is two matrix multiplies per layer against the forward pass's one, so roughly $2\\times$ the forward cost. Crucially, this is independent of the number of parameters: one backward pass yields *all* partial derivatives. Finite differences would need $2P$ forward passes for $P$ parameters — for a 100k-parameter network, 200,000 times more work."
+              "p": "The column that decides which to use is $\\sigma'$. Sigmoid's derivative never exceeds $0.25$, so a gradient crossing ten sigmoid layers is multiplied by at most $0.25^{10} \\approx 10^{-6}$ and arrives as nothing — the vanishing gradient. ReLU's derivative is exactly 1 wherever the unit is on, so depth costs the gradient nothing, and that one property is why it replaced both of the saturating functions as the default."
             },
             {
-              "p": "**Memory.** Every $a^{(\\ell)}$ must be kept for the backward pass, so activation memory scales with batch size × total width. This, not parameter count, is usually what fills the GPU."
+              "p": "Its own failure is the other half of that derivative: a unit whose input is negative for every example has derivative 0 and receives no gradient ever again, so it is **dead** and cannot recover. Leaky ReLU and GELU both exist to leave a small slope on the negative side."
             }
           ]
         },
@@ -13879,12 +14089,20 @@
         }
       ]
     },
-    "neural-network-regularization-dropout-batchnorm": {
+    "neural-network-regularization": {
       "anchors": [
         "prerequisites",
         "intro",
-        "regularization",
-        "normalization"
+        "and-weight-decay",
+        "and-sparsity",
+        "dropout",
+        "early-stopping",
+        "regularization-that-adds-information",
+        "diagnosing-overfitting",
+        "from-scratch",
+        "using-the-library",
+        "worked-example",
+        "practice"
       ],
       "sections": [
         {
@@ -13894,8 +14112,8 @@
             {
               "list": [
                 "[Linear Regression](/module/?id=linear-regression)",
-                "[MLPs and Activations](/module/?id=neural-networks-perceptrons-mlps-activations)",
-                "[Statistical Inference](/module/?id=statistics-hypothesis-testing)"
+                "[Bias, Variance, and Model Selection](/module/?id=bias-variance-model-selection)",
+                "[MLPs and Activations](/module/?id=neural-networks-perceptrons-mlps-activations)"
               ]
             }
           ]
@@ -13905,21 +14123,17 @@
           "title": "",
           "blocks": [
             {
-              "p": "**Regularization** is anything that makes a model prefer a simpler answer. **Normalization** rescales the numbers flowing through a network so the next layer gets something predictable. They sit next to each other in code and do different jobs."
+              "p": "**Regularization** is anything that makes a model prefer a simpler answer than the training data strictly requires."
             },
             {
-              "p": "Often, when a network has far more parameters than examples, more than one setting fits the training data and training picks one that memorises. Reach for the first group when a run overfits, the second when a run will not train at all."
+              "p": "Often, when a network has far more parameters than examples, many different settings fit the training data perfectly and training lands on one that has memorised it. Every method here works the same way — it makes some of those settings more expensive to reach than others."
             }
           ]
         },
         {
-          "id": "regularization",
-          "title": "Regularization",
+          "id": "and-weight-decay",
+          "title": "$\\ell_2$ and weight decay",
           "blocks": [
-            {
-              "heading": "$\\ell_2$ and weight decay",
-              "level": 3
-            },
             {
               "p": "Suppose two settings of the weights fit the training data equally well. One uses weights of size roughly 0.1; the other reaches the same fit with weights of size 50, large positive numbers cancelling large negative ones. The second is doing something fragile — move any input slightly and the cancellation breaks — and it is the kind of setting that memorises."
             },
@@ -14008,21 +14222,25 @@
             },
             {
               "p": "Do not decay biases or normalization parameters: shrinking a LayerNorm gain toward zero is a change of scale, not a regularizer."
-            },
-            {
-              "heading": "$\\ell_1$ and sparsity",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "and-sparsity",
+          "title": "$\\ell_1$ and sparsity",
+          "blocks": [
             {
               "p": "$\\ell_1$ adds $\\lambda\\lVert\\theta\\rVert_1$, whose subgradient is $\\lambda\\,\\text{sign}(\\theta)$ — a constant pull toward zero regardless of magnitude, which drives small weights exactly to zero and produces sparsity. Contrast $\\ell_2$, whose pull $\\lambda\\theta$ vanishes as the weight approaches zero, so it shrinks without ever eliminating."
             },
             {
               "p": "Geometrically, the $\\ell_1$ ball has corners on the axes, and a level set of the loss is most likely to first touch it at a corner — a corner being precisely a point where some coordinates are exactly zero. **Elastic net** combines both, $\\lambda_1\\lVert\\theta\\rVert_1 + \\frac{\\lambda_2}{2}\\lVert\\theta\\rVert^2$, keeping sparsity while handling correlated features gracefully."
-            },
-            {
-              "heading": "Dropout",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "dropout",
+          "title": "Dropout",
+          "blocks": [
             {
               "p": "During training, zero each unit independently with probability $p$ and scale survivors by $1/(1-p)$:"
             },
@@ -14037,11 +14255,13 @@
             },
             {
               "p": "Structured variants drop more than single units: **DropPath** (stochastic depth) drops a whole residual branch, which is standard in modern vision transformers and ConvNets; **DropBlock** drops contiguous spatial regions in a feature map, since dropping isolated pixels in a convolutional layer removes little information."
-            },
-            {
-              "heading": "Early stopping",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "early-stopping",
+          "title": "Early stopping",
+          "blocks": [
             {
               "p": "Track validation loss, keep the best checkpoint, stop after `patience` epochs without improvement. Free, effective, and it also picks the checkpoint for you."
             },
@@ -14050,11 +14270,13 @@
             },
             {
               "p": "The pitfall is protocol. If you also select hyperparameters on the same validation set, the reported number is optimistic for the reasons in [Bias, Variance, and Model Selection](/module/?id=bias-variance-model-selection) — reserve a separate test set, or nest the selection."
-            },
-            {
-              "heading": "Regularization that adds information",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "regularization-that-adds-information",
+          "title": "Regularization that adds information",
+          "blocks": [
             {
               "p": "**Data augmentation** is often the strongest of all, since it adds genuine information about the invariances the task should respect: a rotated cat is still a cat, and telling the model so is worth more than any penalty. Covered in [Convolutional Networks](/module/?id=convolutional-neural-networks)."
             },
@@ -14066,11 +14288,13 @@
             },
             {
               "p": "**Noise as a regularizer** covers a family: small batch sizes, high learning rates, and even batch norm's dependence on batch composition all inject noise that biases training toward flatter minima. Removing them (huge batches, tiny rates) often *requires* adding explicit regularization to compensate."
-            },
-            {
-              "heading": "Diagnosing overfitting",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "diagnosing-overfitting",
+          "title": "Diagnosing overfitting",
+          "blocks": [
             {
               "table": {
                 "head": [
@@ -14103,138 +14327,6 @@
             },
             {
               "p": "When the diagnosis is overfitting, the fixes in order of expected value are: early stopping (free), augmentation, more data, then explicit penalties, then a smaller model. Lowering the learning rate is *not* on the list — it fits the noise more precisely, not less."
-            },
-            {
-              "p": "**The first debugging step, always:** overfit a single batch of 10 examples. If the loss cannot reach ~0, the bug is in the model, the loss, or the loop — never in the regularization. This one check finds most bugs in minutes."
-            },
-            {
-              "heading": "From Scratch",
-              "level": 3
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "",
-                  "class Dropout:",
-                  "    def __init__(self, p=0.5):",
-                  "        self.p = p",
-                  "        self.mask = None",
-                  "",
-                  "    def forward(self, x, training=True):",
-                  "        if not training or self.p == 0:",
-                  "            return x                                  # inverted dropout: no test-time scaling",
-                  "        self.mask = (np.random.rand(*x.shape) > self.p) / (1 - self.p)",
-                  "        return x * self.mask",
-                  "",
-                  "    def backward(self, dout):",
-                  "        return dout * self.mask                       # same mask on the way back",
-                  "",
-                  "class EarlyStopping:",
-                  "    def __init__(self, patience=10, min_delta=0.0):",
-                  "        self.patience, self.min_delta = patience, min_delta",
-                  "        self.best, self.wait, self.best_state = np.inf, 0, None",
-                  "",
-                  "    def __call__(self, val_loss, state=None):",
-                  "        if val_loss < self.best - self.min_delta:",
-                  "            self.best, self.wait, self.best_state = val_loss, 0, state",
-                  "            return False",
-                  "        self.wait += 1",
-                  "        return self.wait >= self.patience             # True means stop",
-                  "",
-                  "def l2_penalty(params, lam):",
-                  "    return 0.5 * lam * sum((p ** 2).sum() for p in params)",
-                  "",
-                  "def l1_subgradient(params, lam):",
-                  "    return [lam * np.sign(p) for p in params]",
-                  "",
-                  "def label_smooth(y_onehot, alpha, n_classes):",
-                  "    return (1 - alpha) * y_onehot + alpha / n_classes",
-                  "",
-                  "def mixup(X, Y, alpha=0.2, rng=np.random.default_rng(0)):",
-                  "    \"\"\"Convex combinations of pairs; labels mixed by the same lambda.\"\"\"",
-                  "    lam = rng.beta(alpha, alpha)",
-                  "    idx = rng.permutation(X.shape[0])",
-                  "    return lam * X + (1 - lam) * X[idx], lam * Y + (1 - lam) * Y[idx]"
-                ]
-              }
-            },
-            {
-              "p": "The dropout mask is part of the backward pass, not a disposable forward-pass detail: a unit that was zeroed on the way in must receive no gradient on the way out. Early stopping has a similar bookkeeping catch. Save the model state at the best epoch; stopping later without restoring that checkpoint throws away the model you meant to keep."
-            },
-            {
-              "heading": "Using the Library",
-              "level": 3
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import torch, torch.nn as nn",
-                  "",
-                  "model = nn.Sequential(",
-                  "    nn.Linear(256, 512), nn.ReLU(), nn.Dropout(0.3),",
-                  "    nn.Linear(512, 512), nn.ReLU(), nn.Dropout(0.3),",
-                  "    nn.Linear(512, 10),",
-                  ")",
-                  "",
-                  "# Split parameters: never decay biases or norm weights.",
-                  "decay, no_decay = [], []",
-                  "for name, p in model.named_parameters():",
-                  "    if not p.requires_grad:",
-                  "        continue",
-                  "    (no_decay if p.ndim <= 1 or name.endswith(\".bias\") else decay).append(p)",
-                  "",
-                  "opt = torch.optim.AdamW(",
-                  "    [{\"params\": decay, \"weight_decay\": 0.01},",
-                  "     {\"params\": no_decay, \"weight_decay\": 0.0}],",
-                  "    lr=3e-4,",
-                  ")",
-                  "",
-                  "criterion = nn.CrossEntropyLoss(label_smoothing=0.1)",
-                  "",
-                  "model.train()      # dropout ON",
-                  "...",
-                  "model.eval()       # dropout OFF — this is not optional",
-                  "with torch.no_grad():",
-                  "    val_loss = sum(criterion(model(xb), yb) for xb, yb in val_loader)"
-                ]
-              }
-            },
-            {
-              "p": "Check the `model.train()` / `model.eval()` switch when validation results are unexpectedly noisy. Dropout stays active in train mode, so a validation loop that forgets to switch reports a loss that is both noisy and pessimistic — and if the model contains batch norm, the running statistics are silently corrupted by the validation data as well."
-            },
-            {
-              "heading": "Worked Example",
-              "level": 3
-            },
-            {
-              "p": "**Part A — $\\ell_2$ shrinks geometrically.** With gradient $\\nabla\\mathcal{L}$ and penalty $\\tfrac{\\lambda}{2}\\lVert w\\rVert^2$, one SGD step is"
-            },
-            {
-              "tex": "w \\leftarrow w - \\eta(\\nabla\\mathcal{L} + \\lambda w) = (1 - \\eta\\lambda)\\,w - \\eta\\nabla\\mathcal{L} ."
-            },
-            {
-              "p": "With $\\eta = 0.1$ and $\\lambda = 0.01$ the multiplier is $0.999$ per step. Over 10,000 steps with no gradient at all, a weight decays by $0.999^{10000} \\approx 4.5\\times10^{-5}$ — effectively to zero. That is the sense in which the penalty is a *decay*: a constant proportional pull toward the origin."
-            },
-            {
-              "p": "**Part B — the equilibrium weight.** Now suppose a constant gradient of $-0.02$ pushes the weight up. The fixed point satisfies"
-            },
-            {
-              "tex": "w^\\ast = (1-\\eta\\lambda)w^\\ast + \\eta(0.02) \\;\\Longrightarrow\\; \\eta\\lambda w^\\ast = 0.02\\eta \\;\\Longrightarrow\\; w^\\ast = \\frac{0.02}{\\lambda} = 2 ."
-            },
-            {
-              "p": "The weight settles where the data's pull exactly balances the penalty's. Double $\\lambda$ and the equilibrium halves — which is the concrete meaning of \"$\\lambda$ controls how large the weights are allowed to get\"."
-            },
-            {
-              "p": "**Part C — $\\ell_1$ on the same weight.** Replace the penalty with $\\lambda|w|$, whose subgradient is $\\lambda\\,\\text{sign}(w)$. The update is $w \\leftarrow w - \\eta(-0.02 + \\lambda\\,\\text{sign}(w))$. With $\\lambda = 0.01$, the two forces are $0.02$ up and $0.01$ down: the weight grows without bound until the loss gradient falls. But with $\\lambda = 0.03$, the penalty dominates at every positive $w$, so the weight is driven to exactly zero and *stays* there — the subgradient at zero is any value in $[-\\lambda, \\lambda]$, which includes $0.02$, so zero is a fixed point."
-            },
-            {
-              "p": "The threshold is sharp: $\\ell_1$ eliminates a feature exactly when $\\lambda$ exceeds the gradient magnitude the data supplies for it. $\\ell_2$ has no such threshold at any $\\lambda$."
-            },
-            {
-              "p": "**Part D — inverted dropout keeps the scale.** Take four incoming activations all equal to 1, with $p = 0.5$, and suppose the mask keeps units 1 and 3."
             },
             {
               "image": {
@@ -14304,6 +14396,144 @@
               }
             },
             {
+              "p": "**The first debugging step, always:** overfit a single batch of 10 examples. If the loss cannot reach ~0, the bug is in the model, the loss, or the loop — never in the regularization. This one check finds most bugs in minutes."
+            }
+          ]
+        },
+        {
+          "id": "from-scratch",
+          "title": "From Scratch",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import numpy as np",
+                  "",
+                  "class Dropout:",
+                  "    def __init__(self, p=0.5):",
+                  "        self.p = p",
+                  "        self.mask = None",
+                  "",
+                  "    def forward(self, x, training=True):",
+                  "        if not training or self.p == 0:",
+                  "            return x                                  # inverted dropout: no test-time scaling",
+                  "        self.mask = (np.random.rand(*x.shape) > self.p) / (1 - self.p)",
+                  "        return x * self.mask",
+                  "",
+                  "    def backward(self, dout):",
+                  "        return dout * self.mask                       # same mask on the way back",
+                  "",
+                  "class EarlyStopping:",
+                  "    def __init__(self, patience=10, min_delta=0.0):",
+                  "        self.patience, self.min_delta = patience, min_delta",
+                  "        self.best, self.wait, self.best_state = np.inf, 0, None",
+                  "",
+                  "    def __call__(self, val_loss, state=None):",
+                  "        if val_loss < self.best - self.min_delta:",
+                  "            self.best, self.wait, self.best_state = val_loss, 0, state",
+                  "            return False",
+                  "        self.wait += 1",
+                  "        return self.wait >= self.patience             # True means stop",
+                  "",
+                  "def l2_penalty(params, lam):",
+                  "    return 0.5 * lam * sum((p ** 2).sum() for p in params)",
+                  "",
+                  "def l1_subgradient(params, lam):",
+                  "    return [lam * np.sign(p) for p in params]",
+                  "",
+                  "def label_smooth(y_onehot, alpha, n_classes):",
+                  "    return (1 - alpha) * y_onehot + alpha / n_classes",
+                  "",
+                  "def mixup(X, Y, alpha=0.2, rng=np.random.default_rng(0)):",
+                  "    \"\"\"Convex combinations of pairs; labels mixed by the same lambda.\"\"\"",
+                  "    lam = rng.beta(alpha, alpha)",
+                  "    idx = rng.permutation(X.shape[0])",
+                  "    return lam * X + (1 - lam) * X[idx], lam * Y + (1 - lam) * Y[idx]"
+                ]
+              }
+            },
+            {
+              "p": "The dropout mask is part of the backward pass, not a disposable forward-pass detail: a unit that was zeroed on the way in must receive no gradient on the way out. Early stopping has a similar bookkeeping catch. Save the model state at the best epoch; stopping later without restoring that checkpoint throws away the model you meant to keep."
+            }
+          ]
+        },
+        {
+          "id": "using-the-library",
+          "title": "Using the Library",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import torch, torch.nn as nn",
+                  "",
+                  "model = nn.Sequential(",
+                  "    nn.Linear(256, 512), nn.ReLU(), nn.Dropout(0.3),",
+                  "    nn.Linear(512, 512), nn.ReLU(), nn.Dropout(0.3),",
+                  "    nn.Linear(512, 10),",
+                  ")",
+                  "",
+                  "# Split parameters: never decay biases or norm weights.",
+                  "decay, no_decay = [], []",
+                  "for name, p in model.named_parameters():",
+                  "    if not p.requires_grad:",
+                  "        continue",
+                  "    (no_decay if p.ndim <= 1 or name.endswith(\".bias\") else decay).append(p)",
+                  "",
+                  "opt = torch.optim.AdamW(",
+                  "    [{\"params\": decay, \"weight_decay\": 0.01},",
+                  "     {\"params\": no_decay, \"weight_decay\": 0.0}],",
+                  "    lr=3e-4,",
+                  ")",
+                  "",
+                  "criterion = nn.CrossEntropyLoss(label_smoothing=0.1)",
+                  "",
+                  "model.train()      # dropout ON",
+                  "...",
+                  "model.eval()       # dropout OFF — this is not optional",
+                  "with torch.no_grad():",
+                  "    val_loss = sum(criterion(model(xb), yb) for xb, yb in val_loader)"
+                ]
+              }
+            },
+            {
+              "p": "Check the `model.train()` / `model.eval()` switch when validation results are unexpectedly noisy. Dropout stays active in train mode, so a validation loop that forgets to switch reports a loss that is both noisy and pessimistic — and if the model contains batch norm, the running statistics are silently corrupted by the validation data as well."
+            }
+          ]
+        },
+        {
+          "id": "worked-example",
+          "title": "Worked Example",
+          "blocks": [
+            {
+              "p": "**Part A — $\\ell_2$ shrinks geometrically.** With gradient $\\nabla\\mathcal{L}$ and penalty $\\tfrac{\\lambda}{2}\\lVert w\\rVert^2$, one SGD step is"
+            },
+            {
+              "tex": "w \\leftarrow w - \\eta(\\nabla\\mathcal{L} + \\lambda w) = (1 - \\eta\\lambda)\\,w - \\eta\\nabla\\mathcal{L} ."
+            },
+            {
+              "p": "With $\\eta = 0.1$ and $\\lambda = 0.01$ the multiplier is $0.999$ per step. Over 10,000 steps with no gradient at all, a weight decays by $0.999^{10000} \\approx 4.5\\times10^{-5}$ — effectively to zero. That is the sense in which the penalty is a *decay*: a constant proportional pull toward the origin."
+            },
+            {
+              "p": "**Part B — the equilibrium weight.** Now suppose a constant gradient of $-0.02$ pushes the weight up. The fixed point satisfies"
+            },
+            {
+              "tex": "w^\\ast = (1-\\eta\\lambda)w^\\ast + \\eta(0.02) \\;\\Longrightarrow\\; \\eta\\lambda w^\\ast = 0.02\\eta \\;\\Longrightarrow\\; w^\\ast = \\frac{0.02}{\\lambda} = 2 ."
+            },
+            {
+              "p": "The weight settles where the data's pull exactly balances the penalty's. Double $\\lambda$ and the equilibrium halves — which is the concrete meaning of \"$\\lambda$ controls how large the weights are allowed to get\"."
+            },
+            {
+              "p": "**Part C — $\\ell_1$ on the same weight.** Replace the penalty with $\\lambda|w|$, whose subgradient is $\\lambda\\,\\text{sign}(w)$. The update is $w \\leftarrow w - \\eta(-0.02 + \\lambda\\,\\text{sign}(w))$. With $\\lambda = 0.01$, the two forces are $0.02$ up and $0.01$ down: the weight grows without bound until the loss gradient falls. But with $\\lambda = 0.03$, the penalty dominates at every positive $w$, so the weight is driven to exactly zero and *stays* there — the subgradient at zero is any value in $[-\\lambda, \\lambda]$, which includes $0.02$, so zero is a fixed point."
+            },
+            {
+              "p": "The threshold is sharp: $\\ell_1$ eliminates a feature exactly when $\\lambda$ exceeds the gradient magnitude the data supplies for it. $\\ell_2$ has no such threshold at any $\\lambda$."
+            },
+            {
+              "p": "**Part D — inverted dropout keeps the scale.** Take four incoming activations all equal to 1, with $p = 0.5$, and suppose the mask keeps units 1 and 3."
+            },
+            {
               "p": "Without rescaling, the layer's sum falls from 4 to 2 — the next layer sees inputs half their usual size, and would see full size again at test time when dropout is off. Inverted dropout divides the survivors by $1-p = 0.5$, giving kept values of 2 each and a sum of $2 + 2 = 4$."
             },
             {
@@ -14311,11 +14541,13 @@
             },
             {
               "p": "**Part E — reading the curve.** Training loss 0.05, validation loss 0.60, and the validation curve turned upward 20 epochs ago. The gap is the diagnosis: the model is fitting noise. In order of what to try — restore the best checkpoint, more data, stronger augmentation, higher weight decay or dropout, then a smaller model. Note that *lowering the learning rate* is not on the list; it would fit the noise more precisely, not less."
-            },
-            {
-              "heading": "Practice",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "practice",
+          "title": "Practice",
+          "blocks": [
             {
               "olist": [
                 "Sweep the dropout rate from 0 to 0.9 and plot train and validation loss together to locate the point where regularization becomes underfitting.",
@@ -14326,15 +14558,54 @@
               ]
             }
           ]
-        },
+        }
+      ]
+    },
+    "normalization": {
+      "anchors": [
+        "prerequisites",
+        "intro",
+        "batch-normalization",
+        "the-train-eval-asymmetry",
+        "the-backward-pass",
+        "the-other-normalizations",
+        "where-the-norm-goes",
+        "gradient-clipping",
+        "diagnosing-instability",
+        "from-scratch",
+        "using-the-library",
+        "worked-example",
+        "practice"
+      ],
+      "sections": [
         {
-          "id": "normalization",
-          "title": "Normalization",
+          "id": "prerequisites",
+          "title": "Prerequisites",
           "blocks": [
             {
-              "heading": "Batch normalization",
-              "level": 3
+              "list": [
+                "[MLPs and Activations](/module/?id=neural-networks-perceptrons-mlps-activations)",
+                "[Regularization](/module/?id=neural-network-regularization)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intro",
+          "title": "",
+          "blocks": [
+            {
+              "p": "**Normalization** rescales the numbers flowing through a network so that each layer receives something predictable."
             },
+            {
+              "p": "Often, a deep network will not train at all: the activations in later layers drift to enormous or tiny values, and the gradient that comes back is useless. Standardising the activations at each layer removes that drift, which is why it is what makes very deep networks trainable in the first place."
+            }
+          ]
+        },
+        {
+          "id": "batch-normalization",
+          "title": "Batch normalization",
+          "blocks": [
             {
               "p": "For each feature, over the batch:"
             },
@@ -14358,11 +14629,13 @@
             },
             {
               "p": "Benefits: much higher learning rates become stable, initialization matters less, and it acts as a mild regularizer (each example's normalization depends on its batch-mates, injecting noise). The original \"internal covariate shift\" explanation has not held up; the better-supported account is that BN smooths the loss landscape, bounding the gradient magnitudes."
-            },
-            {
-              "heading": "The train/eval asymmetry",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "the-train-eval-asymmetry",
+          "title": "The train/eval asymmetry",
+          "blocks": [
             {
               "p": "At test time, batch statistics are unavailable — the batch may be one example, and predictions must not depend on batch composition — so BN uses running estimates accumulated during training:"
             },
@@ -14374,11 +14647,13 @@
             },
             {
               "p": "Problems beyond the asymmetry: BN fails at small batch sizes (noisy statistics — at batch 2 the estimated variance is nearly meaningless), it is awkward for variable-length sequences, and it interacts badly with dropout, since dropout changes the variance the running statistics were estimated on."
-            },
-            {
-              "heading": "The backward pass",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "the-backward-pass",
+          "title": "The backward pass",
+          "blocks": [
             {
               "p": "The subtlety is that $\\mu_B$ and $\\sigma_B^2$ both depend on *every* $x_i$, so the gradient of the output at example $i$ flows back into every input in the batch. Writing $s = \\sqrt{\\sigma_B^2+\\varepsilon}$ and $\\delta_i = \\frac{\\partial\\mathcal{L}}{\\partial \\hat x_i} = \\gamma\\frac{\\partial\\mathcal{L}}{\\partial y_i}$, the result collapses to"
             },
@@ -14387,11 +14662,13 @@
             },
             {
               "p": "where the bars denote batch means. The two subtracted terms are the corrections for the mean and the variance path respectively: the first removes the batch-average gradient, the second removes the component aligned with the normalized activations. A useful consequence is that the gradient is automatically centred and decorrelated from $\\hat x$, which is part of why BN stabilizes training."
-            },
-            {
-              "heading": "The other normalizations",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "the-other-normalizations",
+          "title": "The other normalizations",
+          "blocks": [
             {
               "table": {
                 "head": [
@@ -14442,18 +14719,22 @@
             },
             {
               "p": "**RMSNorm** drops the mean subtraction, keeping only $x/\\text{RMS}(x)$ with $\\text{RMS}(x) = \\sqrt{\\frac1d\\sum_j x_j^2 + \\varepsilon}$ — cheaper and empirically just as good; now standard in large language models."
-            },
-            {
-              "heading": "Where the norm goes",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "where-the-norm-goes",
+          "title": "Where the norm goes",
+          "blocks": [
             {
               "p": "In a residual network the placement matters. **Post-norm** applies normalization after the residual addition, $x \\leftarrow \\text{Norm}(x + F(x))$; **pre-norm** applies it inside the branch, $x \\leftarrow x + F(\\text{Norm}(x))$. Pre-norm leaves a clean identity path from input to output, so gradients reach the early layers undiminished and deep stacks train without warmup tricks; post-norm often reaches slightly better final quality but is much harder to train deep. The trade-off is taken up in [BERT and Masked LM](/module/?id=transformer-architectures-bert-mlm)."
-            },
-            {
-              "heading": "Gradient clipping",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "gradient-clipping",
+          "title": "Gradient clipping",
+          "blocks": [
             {
               "p": "A single bad batch can produce an enormous gradient and undo an entire run. Clipping bounds how far one step can move:"
             },
@@ -14465,11 +14746,13 @@
             },
             {
               "p": "Clipping by value (`clip_grad_value_`) is the cruder alternative and does change direction; use it only as a last resort. Under mixed precision, unscale the gradients before clipping, or the threshold is applied to scaled values and means nothing."
-            },
-            {
-              "heading": "Diagnosing instability",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "diagnosing-instability",
+          "title": "Diagnosing instability",
+          "blocks": [
             {
               "table": {
                 "head": [
@@ -14510,11 +14793,13 @@
                   ]
                 ]
               }
-            },
-            {
-              "heading": "From Scratch",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "from-scratch",
+          "title": "From Scratch",
+          "blocks": [
             {
               "code": {
                 "language": "python",
@@ -14582,11 +14867,13 @@
             },
             {
               "p": "`clip_grad_norm` returning the pre-clip norm is worth keeping: logging it is the cheapest instability detector there is, and a norm that spikes by three orders of magnitude on one batch tells you which batch to inspect."
-            },
-            {
-              "heading": "Using the Library",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "using-the-library",
+          "title": "Using the Library",
+          "blocks": [
             {
               "code": {
                 "language": "python",
@@ -14627,11 +14914,13 @@
             },
             {
               "p": "Three traps. `scaler.unscale_()` must run before clipping, or you clip the *scaled* gradients and the threshold means nothing. `nn.BatchNorm` uses `momentum=0.1` to mean the weight on the *new* value, the opposite of the convention in most papers. And with distributed training, each device computes its own batch statistics, so an effective batch of 512 across 8 GPUs normalizes as batch 64 unless you convert to `SyncBatchNorm`."
-            },
-            {
-              "heading": "Worked Example",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "worked-example",
+          "title": "Worked Example",
+          "blocks": [
             {
               "p": "**Part A — batch norm, forward.** One feature, a batch of four activations $z = (2, 4, 4, 6)$, with $\\gamma = 1$, $\\beta = 0$, $\\varepsilon = 10^{-5}$."
             },
@@ -14676,11 +14965,13 @@
             },
             {
               "p": "**Part E — RMSNorm.** Same vector, no mean subtraction: $\\text{RMS} = \\sqrt{(4+16+16+36)/4} = \\sqrt{18} = 4.243$, so the output is $(0.471,\\ 0.943,\\ 0.943,\\ 1.414)$. The values are no longer centred, and empirically this costs nothing while saving one pass over the data — the reason RMSNorm displaced LayerNorm in large models."
-            },
-            {
-              "heading": "Practice",
-              "level": 3
-            },
+            }
+          ]
+        },
+        {
+          "id": "practice",
+          "title": "Practice",
+          "blocks": [
             {
               "olist": [
                 "Implement batch norm's backward pass from scratch and verify it against autograd. (It is harder than it looks — $\\mu$ and $\\sigma^2$ both depend on every input.)",
@@ -19023,7 +19314,7 @@
                 "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)",
                 "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
                 "[Probability and Bayes](/module/?id=probability-foundations)",
-                "[Clustering](/module/?id=clustering)"
+                "[k-Means Clustering](/module/?id=k-means-clustering)"
               ]
             }
           ]
@@ -19217,7 +19508,7 @@
             {
               "list": [
                 "**Explained-variance threshold**: smallest $k$ with cumulative ratio $\\ge$ 0.90 or 0.95.",
-                "**Scree plot**: look for the elbow, with the same caveats as in [Clustering](/module/?id=clustering).",
+                "**Scree plot**: look for the elbow, with the same caveats as in [k-Means Clustering](/module/?id=k-means-clustering).",
                 "**Downstream cross-validation**: the only criterion that answers the question you actually care about.",
                 "**Parallel analysis**: keep components whose eigenvalue exceeds what a permuted version of the data produces."
               ]
@@ -23780,7 +24071,7 @@
               "list": [
                 "[Convolutional Networks](/module/?id=convolutional-neural-networks)",
                 "[U-Net Segmentation](/module/?id=semantic-segmentation-unet-masks)",
-                "[Regularization and BatchNorm](/module/?id=neural-network-regularization-dropout-batchnorm)",
+                "[Regularization](/module/?id=neural-network-regularization)",
                 "[Learning Rates and Batch Size](/module/?id=model-training)",
                 "[Linear Regression](/module/?id=linear-regression)"
               ]
@@ -24642,7 +24933,7 @@
                 "[Matrix Backpropagation](/module/?id=backpropagation-mechanics)",
                 "[Probability and Bayes](/module/?id=probability-foundations)",
                 "[MLPs and Activations](/module/?id=neural-networks-perceptrons-mlps-activations)",
-                "[Regularization and BatchNorm](/module/?id=neural-network-regularization-dropout-batchnorm)",
+                "[Regularization](/module/?id=neural-network-regularization)",
                 "[Convolutional Networks](/module/?id=convolutional-neural-networks)"
               ]
             }
@@ -25581,7 +25872,7 @@
             {
               "list": [
                 "[Self-Attention Fundamentals](/module/?id=transformer-fundamentals)",
-                "[Regularization and BatchNorm](/module/?id=neural-network-regularization-dropout-batchnorm)",
+                "[Regularization](/module/?id=neural-network-regularization)",
                 "[Convolutional Networks](/module/?id=convolutional-neural-networks)"
               ]
             }
@@ -26463,7 +26754,7 @@
                 "[Self-Attention Fundamentals](/module/?id=transformer-fundamentals)",
                 "[Probability and Bayes](/module/?id=probability-foundations)",
                 "[BERT and Masked LM](/module/?id=transformer-architectures-bert-mlm)",
-                "[Regularization and BatchNorm](/module/?id=neural-network-regularization-dropout-batchnorm)",
+                "[Regularization](/module/?id=neural-network-regularization)",
                 "[Convolutional Networks](/module/?id=convolutional-neural-networks)"
               ]
             }
@@ -27547,7 +27838,7 @@
                 "[Self-Attention Fundamentals](/module/?id=transformer-fundamentals)",
                 "[GPT and Causal LM](/module/?id=transformer-architectures-gpt-autoregressive)",
                 "[BERT and Masked LM](/module/?id=transformer-architectures-bert-mlm)",
-                "[Regularization and BatchNorm](/module/?id=neural-network-regularization-dropout-batchnorm)",
+                "[Regularization](/module/?id=neural-network-regularization)",
                 "[Convolutional Networks](/module/?id=convolutional-neural-networks)"
               ]
             }
@@ -28450,8 +28741,8 @@
               "list": [
                 "[Linear Regression](/module/?id=linear-regression)",
                 "[Convolutional Networks](/module/?id=convolutional-neural-networks)",
-                "[Clustering](/module/?id=clustering)",
-                "[Regularization and BatchNorm](/module/?id=neural-network-regularization-dropout-batchnorm)",
+                "[k-Means Clustering](/module/?id=k-means-clustering)",
+                "[Regularization](/module/?id=neural-network-regularization)",
                 "[ResNets and Transfer Learning](/module/?id=modern-vision-architectures-resnet-efficientnet-transfer)",
                 "[BERT and Masked LM](/module/?id=transformer-architectures-bert-mlm)"
               ]
@@ -29184,7 +29475,7 @@
               "p": "SimSiam strips BYOL further: no momentum encoder, just predictor plus stop-gradient — the target branch is the online network itself, detached. It still does not collapse, which isolates the stop-gradient as the essential ingredient."
             },
             {
-              "p": "The paper's interpretation is that the alternation resembles an expectation-maximization procedure ([Clustering](/module/?id=clustering) §3), with the stop-gradient marking the \"hold this fixed\" step: one variable is optimized while the other is treated as a constant, then the roles alternate. Under that reading the predictor is approximating an expectation over augmentations that the exact algorithm would compute."
+              "p": "The paper's interpretation is that the alternation resembles an expectation-maximization procedure ([Gaussian Mixture Models](/module/?id=gaussian-mixture-models)), with the stop-gradient marking the \"hold this fixed\" step: one variable is optimized while the other is treated as a constant, then the roles alternate. Under that reading the predictor is approximating an expectation over augmentations that the exact algorithm would compute."
             },
             {
               "p": "SimSiam is also notably robust to batch size — it works at 256, where SimCLR degrades badly — which follows directly from having no negatives whose count depends on the batch."
@@ -30907,7 +31198,7 @@
               "list": [
                 "[Convolutional Networks](/module/?id=convolutional-neural-networks)",
                 "[Model Evaluation](/module/?id=model-evaluation)",
-                "[Regularization and BatchNorm](/module/?id=neural-network-regularization-dropout-batchnorm)"
+                "[Regularization](/module/?id=neural-network-regularization)"
               ]
             }
           ]
@@ -33073,7 +33364,7 @@
               "list": [
                 "[Self-Attention Fundamentals](/module/?id=transformer-fundamentals)",
                 "[MLPs and Activations](/module/?id=neural-networks-perceptrons-mlps-activations)",
-                "[Regularization and BatchNorm](/module/?id=neural-network-regularization-dropout-batchnorm)",
+                "[Regularization](/module/?id=neural-network-regularization)",
                 "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)",
                 "[Convolutional Networks](/module/?id=convolutional-neural-networks)",
                 "[Logistic Regression](/module/?id=logistic-regression)",
@@ -33210,7 +33501,7 @@
               "level": 3
             },
             {
-              "p": "**Exploding gradients are easy to fix**: clip the global norm ([Regularization and BatchNorm](/module/?id=neural-network-regularization-dropout-batchnorm) §6), which rescales without changing direction. The signal is intact; it is merely too large, and dividing by its norm recovers it."
+              "p": "**Exploding gradients are easy to fix**: clip the global norm ([Normalization](/module/?id=normalization)), which rescales without changing direction. The signal is intact; it is merely too large, and dividing by its norm recovers it."
             },
             {
               "p": "**Vanishing gradients are not** — you cannot rescale a signal that has already been destroyed by underflow, because the *relative* contributions of distant steps have vanished, not just the magnitude. Multiplying the whole gradient by $10^5$ would scale up the recent contributions equally, leaving the ratio unchanged."
@@ -37667,7 +37958,7 @@
           "blocks": [
             {
               "list": [
-                "[Clustering](/module/?id=clustering)",
+                "[k-Means Clustering](/module/?id=k-means-clustering)",
                 "[Dimensionality Reduction](/module/?id=dimensionality-reduction)",
                 "[Advanced Linear Algebra](/module/?id=advanced-linear-algebra-projections-svd-low-rank)",
                 "[MLPs and Activations](/module/?id=neural-networks-perceptrons-mlps-activations)",
@@ -38336,7 +38627,7 @@
           "blocks": [
             {
               "list": [
-                "[Clustering](/module/?id=clustering)",
+                "[k-Means Clustering](/module/?id=k-means-clustering)",
                 "[Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces)",
                 "[Information Theory](/module/?id=information-theory-core)",
                 "[GPT and Causal LM](/module/?id=transformer-architectures-gpt-autoregressive)",
@@ -38389,7 +38680,7 @@
               "level": 3
             },
             {
-              "p": "Introduce an encoder $q_\\phi(z\\mid x)$ and use the ELBO decomposition of [Clustering](/module/?id=clustering) §3:"
+              "p": "Introduce an encoder $q_\\phi(z\\mid x)$ and use the ELBO decomposition of [Gaussian Mixture Models](/module/?id=gaussian-mixture-models):"
             },
             {
               "tex": "\\log p_\\theta(x) = \\underbrace{\\mathbb{E}_{q_\\phi}\\!\\left[\\log\\frac{p_\\theta(x,z)}{q_\\phi(z\\mid x)}\\right]}_{\\text{ELBO}} + \\underbrace{\\text{KL}\\big(q_\\phi(z\\mid x)\\,\\Vert\\,p_\\theta(z\\mid x)\\big)}_{\\ge0} ."
@@ -49604,7 +49895,7 @@
                 "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)",
                 "[Linear Regression](/module/?id=linear-regression)",
                 "[Convolutional Networks](/module/?id=convolutional-neural-networks)",
-                "[Regularization and BatchNorm](/module/?id=neural-network-regularization-dropout-batchnorm)",
+                "[Regularization](/module/?id=neural-network-regularization)",
                 "[RNNs and Transfer Learning](/module/?id=sequence-models-transfer-learning)",
                 "[Information Theory](/module/?id=information-theory-core)"
               ]

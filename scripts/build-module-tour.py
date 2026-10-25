@@ -2435,7 +2435,7 @@ MODULES = {
          "description": "Runnable cells that draw each plot in the module. Run them and look.",
          "cells": PY3_CELLS},
 
- "1.23": {"module_id": "model-training", "slug": "dl4-training-tour",
+ "1.27": {"module_id": "model-training", "slug": "dl4-training-tour",
           "title": "Training and Generalization Tour",
           "description": "The same model trained at four learning rates, and the curves that diagnose each.",
           "cells": DL4_CELLS},
@@ -2448,7 +2448,7 @@ MODULES = {
           "title": "MLPs and Activations Tour",
           "description": "XOR separated by hand, then a network trained on it in NumPy.",
           "cells": DL1_CELLS},
- "1.22": {"module_id": "neural-network-regularization-dropout-batchnorm", "slug": "dl2-regularization-tour",
+ "1.25": {"module_id": "neural-network-regularization", "slug": "dl2-regularization-tour",
           "title": "Regularization and BatchNorm Tour",
           "description": "An overfit built on purpose, then every remedy measured against it.",
           "cells": DL2_CELLS},
@@ -2462,7 +2462,7 @@ MODULES = {
           "description": "The two thermometers, variance of a sum, zero correlation with perfect dependence, and the CLT.",
           "cells": PS2_CELLS},
 
- "1.20": {"module_id": "clustering", "slug": "ml8-clustering-tour",
+ "1.20": {"module_id": "k-means-clustering", "slug": "ml8-clustering-tour",
           "title": "Clustering Tour",
           "description": "Lloyd's algorithm written out, what k-means assumes, and where DBSCAN wins.",
           "cells": ML8_CELLS},

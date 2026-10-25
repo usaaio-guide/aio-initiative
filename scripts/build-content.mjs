@@ -103,7 +103,10 @@ const CHAPTERS = {
         "bias-variance-model-selection",
         "kernel-methods-svms",
         "tree-based-models-ensembles",
-        "clustering"
+        "k-means-clustering",
+        "hierarchical-clustering",
+        "gaussian-mixture-models",
+        "density-based-clustering"
       ]
     },
     {
@@ -111,7 +114,8 @@ const CHAPTERS = {
       "description": "Deep Learning modules in this stage of the guide.",
       "items": [
         "neural-networks-perceptrons-mlps-activations",
-        "neural-network-regularization-dropout-batchnorm",
+        "neural-network-regularization",
+        "normalization",
         "model-training",
         "optimization-adam-sgd"
       ]
