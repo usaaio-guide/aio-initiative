@@ -1,6 +1,70 @@
 (function () {
   const problems = [
       {
+            "id": "tf1-attention-tour",
+            "moduleId": "transformer-fundamentals",
+            "title": "Attention Mechanisms Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=tf1-attention-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "Attention computed by hand on four tokens, the 1/sqrt(d) scaling holding softmax entropy near 5 bits from d=4 to d=1024 where unscaled it collapses to 0.20, a causal mask tested by editing the last token, and heads shown to cost no parameters.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "tf2-transformer-block-tour",
+            "moduleId": "transformer-block",
+            "title": "The Transformer Block Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=tf2-transformer-block-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "The four parts with the feed-forward holding two thirds of them, a one-token perturbation spreading through attention but not the feed-forward, attention shown permutation-equivariant, and the pre-norm gradient 31x the post-norm one at depth 40.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "cv4-unet-tour",
+            "moduleId": "semantic-segmentation-unet-masks",
+            "title": "U-Net Segmentation Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=cv4-unet-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "Encoder shapes down to a 4x4 bottleneck, a diagonal edge losing a sixth of its pixels through it and recovered exactly from a skip, Dice and IoU shown to determine each other, and 99% of cross-entropy's gradient coming from background on a 1% foreground.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "cv5-detection-tour",
+            "moduleId": "object-detection-fpn-yolo",
+            "title": "Object Detection Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=cv5-detection-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "IoU by hand and shown scale-free across three orders of magnitude, NMS collapsing five detections onto two objects, average precision built from a ranked list, and AP falling from 0.75 to 0.08 on identical predictions as the threshold tightens.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
             "id": "ps3-generalization-tour",
             "moduleId": "generalization-bounds",
             "title": "Generalization Bounds Tour",
