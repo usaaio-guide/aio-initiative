@@ -1,6 +1,102 @@
 (function () {
   const problems = [
       {
+            "id": "tf3-families-tour",
+            "moduleId": "transformer-architectures-bert-mlm",
+            "title": "Transformer Architecture Families Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=tf3-families-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "The three families built from nothing but their attention mask, information flow traced by editing a token inside and outside a prefix, and an encoder-decoder costing 2.33x a decoder of the same depth.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "tf4-objectives-tour",
+            "moduleId": "pretraining-objectives",
+            "title": "Pretraining Objectives Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=tf4-objectives-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "Causal and masked language modelling on one sequence, the 6.7x difference in predictions each extracts from the same tokens, and a span-corruption input and target built by hand.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "tf5-decoding-tour",
+            "moduleId": "transformer-architectures-gpt-autoregressive",
+            "title": "Language Modelling and Decoding Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=tf5-decoding-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "Perplexity shown to be the effective branching factor, temperature and top-p reshaping one fixed distribution, and greedy decoding falling into a three-token loop that sampling escapes.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "tf6-seq2seq-tour",
+            "moduleId": "transformer-architectures-t5-encoder-decoder",
+            "title": "Sequence-to-Sequence and Attention Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=tf6-seq2seq-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "An encoder-decoder trained to reverse a sequence, the cross-attention it learns turning out to be exactly the anti-diagonal alignment, and the same model without attention reaching 0.32 where it reached 1.00.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "cv2-vision-training-tour",
+            "moduleId": "computer-vision-classification-augmentation",
+            "title": "Training Vision Classifiers Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=cv2-vision-training-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "Normalization statistics from the training split and the leak from using the test split's, augmentation turning a memorised 40-image set from 0.53 test accuracy to 0.69, and resolution costing 4x in convolution against 16x in attention.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "cv3-resnets-tour",
+            "moduleId": "hierarchical-vision-architectures",
+            "title": "ResNets and Hierarchical Vision Architectures Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=cv3-resnets-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "A plain stack's gradient underflowing to zero by depth 40 where a residual stack's holds steady, the residual block shown to start as the identity, plain training loss getting worse with depth, and the channels-double-resolution-halves pattern costing identical FLOPs at every stage.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
             "id": "tf1-attention-tour",
             "moduleId": "transformer-fundamentals",
             "title": "Attention Mechanisms Tour",
