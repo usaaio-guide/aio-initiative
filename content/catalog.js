@@ -695,7 +695,7 @@
       "title": "Advanced Optimization",
       "section": "round2",
       "level": "Core",
-      "time": "2 weeks",
+      "time": "1-2 weeks",
       "summary": "Study convexity, conditioning, momentum, AdamW, schedules, weight decay, and convergence rates.",
       "prerequisites": [
         "optimization-adam-sgd",
@@ -849,7 +849,7 @@
       "title": "GPT and Causal LM",
       "section": "round2",
       "level": "Core",
-      "time": "1-2 weeks",
+      "time": "1 week",
       "summary": "Understand decoder-only transformers, causal masks, next-token prediction, sampling, and perplexity.",
       "prerequisites": [
         "transformer-fundamentals",
@@ -875,7 +875,7 @@
       "title": "T5 and Seq2Seq Models",
       "section": "round2",
       "level": "Core",
-      "time": "1-2 weeks",
+      "time": "1 week",
       "summary": "Map input sequences to output sequences with encoder-decoder attention and text-to-text training.",
       "prerequisites": [
         "transformer-fundamentals",
@@ -1189,41 +1189,11 @@
       ]
     },
     {
-      "id": "autoregressive-generative-models",
-      "title": "Autoregressive Generation",
-      "section": "camp",
-      "level": "Advanced",
-      "time": "1-2 weeks",
-      "summary": "Factor sequence or image distributions into conditional predictions and sample from them.",
-      "prerequisites": [
-        "natural-language-processing-tokenization-embeddings",
-        "probability-foundations",
-        "information-theory-core",
-        "representation-learning-autoencoders-vaes-latent-spaces",
-        "transformer-architectures-gpt-autoregressive",
-        "contrastive-learning",
-        "model-evaluation"
-      ],
-      "author": "AIO Initiative Team",
-      "file": "content/3_Camp/3.9-RP4-autoregressive-generative-models.md",
-      "code": "RP4",
-      "number": "3.9",
-      "prerequisiteTitles": [
-        "Tokenization and Embeddings",
-        "Probability and Bayes",
-        "Information Theory",
-        "Autoencoders and Latent Spaces",
-        "GPT and Causal LM",
-        "Contrastive Learning",
-        "Model Evaluation"
-      ]
-    },
-    {
       "id": "generative-adversarial-networks",
       "title": "GANs",
       "section": "camp",
       "level": "Advanced",
-      "time": "1-2 weeks",
+      "time": "1 week",
       "summary": "Train generator-discriminator systems and evaluate adversarial generation quality.",
       "prerequisites": [
         "representation-learning-autoencoders-vaes-latent-spaces",
@@ -1303,43 +1273,11 @@
       ]
     },
     {
-      "id": "applied-information-theory",
-      "title": "Applied Information Theory",
-      "section": "advanced",
-      "level": "Advanced",
-      "time": "2 weeks",
-      "summary": "Apply mutual information, information bottlenecks, variational bounds, and compression ideas.",
-      "prerequisites": [
-        "probability-foundations",
-        "backpropagation-mechanics",
-        "logistic-regression",
-        "representation-learning-autoencoders-vaes-latent-spaces",
-        "modern-vision-architectures-resnet-efficientnet-transfer",
-        "natural-language-processing-tokenization-embeddings",
-        "contrastive-learning",
-        "transformer-architectures-bert-mlm"
-      ],
-      "author": "AIO Initiative Team",
-      "file": "content/4_Advanced/4.1-PS5-applied-information-theory.md",
-      "code": "PS5",
-      "number": "4.1",
-      "prerequisiteTitles": [
-        "Probability and Bayes",
-        "Matrix Backpropagation",
-        "Logistic Regression",
-        "Autoencoders and Latent Spaces",
-        "ResNets and Transfer Learning",
-        "Tokenization and Embeddings",
-        "Contrastive Learning",
-        "BERT and Masked LM"
-      ]
-    },
-    {
       "id": "gqa-mla-attention-complexity",
       "title": "GQA and MLA",
       "section": "advanced",
       "level": "Advanced",
-      "time": "1-2 weeks",
+      "time": "1 week",
       "summary": "Reduce attention serving cost with multi-query, grouped-query, and multi-head latent attention.",
       "prerequisites": [
         "transformer-fundamentals",
@@ -1386,36 +1324,6 @@
         "SVMs and Kernels",
         "Advanced Linear Algebra",
         "RNNs and Transfer Learning"
-      ]
-    },
-    {
-      "id": "multimodal-learning",
-      "title": "Vision-Language Models",
-      "section": "advanced",
-      "level": "Advanced",
-      "time": "2 weeks",
-      "summary": "Align images and text with shared embeddings, cross-attention, contrastive pretraining, and multimodal adapters.",
-      "prerequisites": [
-        "contrastive-learning",
-        "vision-transformers-vit-attention",
-        "transformer-fundamentals",
-        "modern-vision-architectures-resnet-efficientnet-transfer",
-        "sequence-models-transfer-learning",
-        "diffusion-models",
-        "vae-encoder-decoder-generation"
-      ],
-      "author": "AIO Initiative Team",
-      "file": "content/4_Advanced/4.4-RP5-multimodal-learning.md",
-      "code": "RP5",
-      "number": "4.4",
-      "prerequisiteTitles": [
-        "Contrastive Learning",
-        "Vision Transformers",
-        "Self-Attention Fundamentals",
-        "ResNets and Transfer Learning",
-        "RNNs and Transfer Learning",
-        "Diffusion Models",
-        "Variational Autoencoders"
       ]
     },
     {

@@ -217,8 +217,7 @@ const CHAPTERS = {
       "description": "Representation Learning modules in this stage of the guide.",
       "items": [
         "representation-learning-autoencoders-vaes-latent-spaces",
-        "vae-encoder-decoder-generation",
-        "autoregressive-generative-models"
+        "vae-encoder-decoder-generation"
       ]
     },
     {
@@ -242,7 +241,6 @@ const CHAPTERS = {
       "name": "Probability and Statistics",
       "description": "Probability and Statistics modules in this stage of the guide.",
       "items": [
-        "applied-information-theory"
       ]
     },
     {
@@ -257,7 +255,6 @@ const CHAPTERS = {
       "name": "Representation Learning",
       "description": "Representation Learning modules in this stage of the guide.",
       "items": [
-        "multimodal-learning"
       ]
     },
     {
@@ -702,7 +699,7 @@ const SITEMAP_ROUTES = [
   ["/resources/", "0.6"],
   ["/official/", "0.6"],
   ["/about/", "0.5"],
-  ["/contact/", "0.4"],
+  ["/contact/", "0.4"]
 ];
 
 function writeSitemap(modules) {
@@ -751,7 +748,7 @@ function writeSitemap(modules) {
       "# list the bare URL.",
       "",
       `Sitemap: ${ORIGIN}/sitemap.xml`,
-      "",
+      ""
     ].join("\n"),
   );
 

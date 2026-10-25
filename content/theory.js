@@ -2374,7 +2374,7 @@
     },
     {
         "id": "theory-hoeffding-generalization",
-        "moduleId": "applied-information-theory",
+        "moduleId": "bias-variance-model-selection",
         "title": "Hoeffding's Inequality and Generalization",
         "difficulty": "Hard",
         "minutes": 50,

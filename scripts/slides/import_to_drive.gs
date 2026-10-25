@@ -480,14 +480,6 @@ const MODULES = [
     },
     {
       "stage": "Camp",
-      "code": "RP4",
-      "title": "Autoregressive Generation",
-      "slides": 40,
-      "file": "autoregressive-generative-models.pptx",
-      "page": "https://www.aioinitiative.com/module/?id=autoregressive-generative-models"
-    },
-    {
-      "stage": "Camp",
       "code": "TF5",
       "title": "RAG and Retrieval",
       "slides": 23,
@@ -520,27 +512,11 @@ const MODULES = [
     },
     {
       "stage": "Advanced",
-      "code": "PS5",
-      "title": "Applied Information Theory",
-      "slides": 40,
-      "file": "applied-information-theory.pptx",
-      "page": "https://www.aioinitiative.com/module/?id=applied-information-theory"
-    },
-    {
-      "stage": "Advanced",
       "code": "RF1",
       "title": "Reinforcement Learning",
       "slides": 40,
       "file": "reinforcement-learning.pptx",
       "page": "https://www.aioinitiative.com/module/?id=reinforcement-learning"
-    },
-    {
-      "stage": "Advanced",
-      "code": "RP5",
-      "title": "Vision-Language Models",
-      "slides": 41,
-      "file": "multimodal-learning.pptx",
-      "page": "https://www.aioinitiative.com/module/?id=multimodal-learning"
     },
     {
       "stage": "Advanced",

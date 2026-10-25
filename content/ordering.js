@@ -176,8 +176,7 @@
           "description": "",
           "items": [
             "representation-learning-autoencoders-vaes-latent-spaces",
-            "vae-encoder-decoder-generation",
-            "autoregressive-generative-models"
+            "vae-encoder-decoder-generation"
           ]
         },
         {
@@ -207,9 +206,7 @@
         {
           "name": "Probability and Statistics",
           "description": "",
-          "items": [
-            "applied-information-theory"
-          ]
+          "items": []
         },
         {
           "name": "Transformers and Attention",
@@ -222,9 +219,7 @@
         {
           "name": "Representation Learning",
           "description": "",
-          "items": [
-            "multimodal-learning"
-          ]
+          "items": []
         },
         {
           "name": "Reinforcement Learning",

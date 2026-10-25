@@ -3360,12 +3360,6 @@ FIGURES = [
      "ml7-pca", "A handful of components carry nearly all the variance",
      pca_variance_explained),
 
-    ("2.5-DL6-advanced-optimization.md", ("## Optimizers", 3),
-     "dl5-optimizers", "Adam adapts its step per parameter; SGD does not",
-     optimizer_trajectories),
-    ("2.5-DL6-advanced-optimization.md", ("## Learning-Rate Schedules", 3),
-     "dl5-schedules", "Warmup then cosine decay, against a constant rate",
-     learning_rate_schedules),
 
     ("2.6-CV2-computer-vision-classification-augmentation.md",
      ("## Convolutional Neural Networks", 4),
@@ -3430,10 +3424,6 @@ FIGURES = [
     ("3.5-NL2-sequence-models-transfer-learning.md", ("## Recurrent Neural Networks", 4),
      "nl2-horizon", "How far back a recurrent gradient survives",
      rnn_gradient_horizon),
-    ("3.5-NL2-sequence-models-transfer-learning.md",
-     ("## Sequence-to-Sequence and Attention", 4),
-     "nl2-cross-attention", "Attention gives the decoder a direct look at every source token",
-     encoder_decoder_attention),
 
     ("3.6-TF5-rag-retrieval-embeddings.md", ("## The RAG pipeline", 4),
      "tf5-retrieval", "Retrieval keeps the top-k documents; the rest never reach the model",
@@ -3443,17 +3433,10 @@ FIGURES = [
      "tf6-rope", "RoPE makes the attention score depend only on the distance between tokens",
      rope_relative_decay),
 
-    ("3.8-TF7-cross-attention-multimodal-attention.md", ("## Attention Mechanisms", 4),
-     "tf7-cross-attention", "Cross-attention aligns one sequence against another",
-     encoder_decoder_attention),
     ("3.8-TF7-cross-attention-multimodal-attention.md", ("## Multimodal Alignment", 3),
      "tf7-alignment", "Contrastive training trains the diagonal to win each row and column",
      multimodal_alignment_matrix),
 
-    ("3.9-RP4-autoregressive-generative-models.md",
-     ("## Language Modelling and Decoding", 4),
-     "rp4-temperature", "Temperature reshapes the next-token distribution",
-     sampling_temperature),
 
 
     ("3.11-GM1-generative-adversarial-networks.md",
@@ -3470,12 +3453,6 @@ FIGURES = [
      "xt1-residual", "A PINN is fit to the equation itself, not to sampled data",
      pinn_residual_loss),
 
-    ("4.1-PS5-applied-information-theory.md", ("## Information Theory", 4),
-     "ps5-perplexity", "Cross-entropy in bits, and the perplexity it corresponds to",
-     cross_entropy_and_perplexity),
-    ("4.1-PS5-applied-information-theory.md", ("## Self-Supervised Learning", 3),
-     "ps5-infonce", "Temperature controls how sharply InfoNCE weights the negatives",
-     infonce_temperature),
 
     ("4.2-TF8-gqa-mla-attention-complexity.md", ("## KV Cache and Attention Variants", 4),
      "tf8-kv-cache", "Sharing KV heads is what makes a long context affordable",
@@ -3489,9 +3466,6 @@ FIGURES = [
      "tf9-kv-cache", "The KV cache, not the weights, is what fills memory at long context",
      kv_cache_growth),
 
-    ("4.4-RP5-multimodal-learning.md", ("## Multimodal Alignment", 4),
-     "rp5-alignment", "CLIP trains the matching pair to win its row and its column",
-     multimodal_alignment_matrix),
 
     ("4.5-RF1-reinforcement-learning.md", ("## Markov Decision Processes", 4),
      "rf1-value-iteration", "Value propagates back from the reward, one sweep at a time",
@@ -3556,12 +3530,6 @@ FIGURES = [
      ("## Physics-Informed Neural Networks", "wall"),
      "xt1-collocation", "The residual is sampled inside the domain; data only pins the boundary",
      pinn_collocation_points),
-    ("4.1-PS5-applied-information-theory.md", ("## Information Theory", "wall"),
-     "ps5-kl", "Forward KL punishes a model that drops a mode",
-     kl_divergence_asymmetry),
-    ("4.1-PS5-applied-information-theory.md", ("## Self-Supervised Learning", "wall"),
-     "ps5-mi-bound", "The InfoNCE bound is capped by the batch size",
-     mutual_information_bound),
     ("4.2-TF8-gqa-mla-attention-complexity.md", ("## KV Cache and Attention Variants", "wall"),
      "tf8-cost", "Attention cost against sequence length",
      attention_cost_scaling),
@@ -3575,12 +3543,6 @@ FIGURES = [
     ("4.3-TF9-efficient-attention-long-context.md", ("## State-Space Models", "wall"),
      "tf9-ssm", "An SSM's memory is a decay rate it can learn",
      state_space_scan),
-    ("4.4-RP5-multimodal-learning.md", ("## Multimodal Alignment", "wall"),
-     "rp5-collapse", "Contrastive training is what stops the two towers collapsing",
-     representation_collapse),
-    ("4.4-RP5-multimodal-learning.md", ("## Vision\u2013Language Models", "wall"),
-     "rp5-zeroshot", "Zero-shot classification scores an image against prompt strings",
-     zero_shot_classification),
     ("4.5-RF1-reinforcement-learning.md", ("## Temporal-Difference Learning", "wall"),
      "rf1-td-mc", "Bootstrapping trades a little bias for much less variance",
      td_versus_monte_carlo),

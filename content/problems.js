@@ -1266,7 +1266,7 @@
       },
       {
             "id": "nlp-generative-implementation-task",
-            "moduleId": "autoregressive-generative-models",
+            "moduleId": "transformer-architectures-gpt-autoregressive",
             "title": "Character-Level Language Model Practice",
             "source": "Custom",
             "difficulty": "Hard",
@@ -1275,7 +1275,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Camp"
+                  "Round 2"
             ],
             "prompt": "N-gram counts with backoff (or a tiny neural LM) at character level. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
             "answer": "Auto-graded inside the notebook. Next-character accuracy must reach the target shown in the evaluation cell."
@@ -1330,7 +1330,7 @@
       },
       {
             "id": "multimodal-learning-implementation-task",
-            "moduleId": "multimodal-learning",
+            "moduleId": "cross-attention-multimodal-attention",
             "title": "Multimodal Feature Fusion Practice",
             "source": "Custom",
             "difficulty": "Very Hard",
@@ -1339,7 +1339,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Advanced"
+                  "Camp"
             ],
             "prompt": "Feature fusion: combine image and tabular inputs in one model. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
             "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
@@ -1488,7 +1488,7 @@
       },
       {
             "id": "theory-hoeffding-generalization",
-            "moduleId": "applied-information-theory",
+            "moduleId": "bias-variance-model-selection",
             "title": "Hoeffding's Inequality and Generalization",
             "source": "USAAIO-style",
             "difficulty": "Hard",
@@ -1497,7 +1497,7 @@
                   "Theory",
                   "Multi-part",
                   "Includes code",
-                  "Advanced"
+                  "Round 1"
             ],
             "prompt": "Bound the gap between test error and true error, invert the bound to size a test set, then extend it with a union bound over many candidate models. 7 parts, each with its own grading instruction. Solutions revealed part by part.",
             "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
@@ -3136,7 +3136,7 @@
       },
       {
             "id": "ps4-vc-bound-slack",
-            "moduleId": "applied-information-theory",
+            "moduleId": "bias-variance-model-selection",
             "title": "The Bound Is True and Useless",
             "source": "Custom",
             "difficulty": "Medium",
@@ -3145,14 +3145,14 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Advanced"
+                  "Round 1"
             ],
             "prompt": "Measure the true generalization gap of a threshold classifier across sample sizes and compare it against the VC bound it is supposed to satisfy.",
             "answer": "Auto-graded inside the notebook. Empirical gaps and bound values must match to 1e-6, with the bound holding everywhere and loose by at least 3x."
       },
       {
             "id": "ps5-random-labels",
-            "moduleId": "applied-information-theory",
+            "moduleId": "bias-variance-model-selection",
             "title": "It Fits Random Labels Perfectly",
             "source": "Custom",
             "difficulty": "Medium",
@@ -3161,7 +3161,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Advanced"
+                  "Round 1"
             ],
             "prompt": "Fit random labels at six model widths, measure where memorization becomes perfect, and track empirical Rademacher complexity alongside real-label test accuracy.",
             "answer": "Auto-graded inside the notebook. All four curves must match to 1e-6, with the widest model fitting noise perfectly while real-label test accuracy holds up."

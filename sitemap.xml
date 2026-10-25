@@ -301,11 +301,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.aioinitiative.com/module/?id=autoregressive-generative-models</loc>
-    <lastmod>2026-10-25</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://www.aioinitiative.com/module/?id=vae-encoder-decoder-generation</loc>
     <lastmod>2026-10-25</lastmod>
     <priority>0.7</priority>
@@ -331,22 +326,12 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.aioinitiative.com/module/?id=applied-information-theory</loc>
-    <lastmod>2026-10-25</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://www.aioinitiative.com/module/?id=gqa-mla-attention-complexity</loc>
     <lastmod>2026-10-25</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.aioinitiative.com/module/?id=efficient-attention-long-context</loc>
-    <lastmod>2026-10-25</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.aioinitiative.com/module/?id=multimodal-learning</loc>
     <lastmod>2026-10-25</lastmod>
     <priority>0.7</priority>
   </url>
