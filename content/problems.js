@@ -241,6 +241,150 @@
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
       },
       {
+            "id": "ml1-preprocessing-tour",
+            "moduleId": "data-processing-features",
+            "title": "Data Preprocessing Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=ml1-preprocessing-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "The overview's sentinel age column, what each repair costs the distribution, robust scaling against an outlier, a log transform that preserves ordering, and a target encoder scoring 0.76 on a coin flip.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "ps2-expectation-tour",
+            "moduleId": "expectations-multivariate-distributions",
+            "title": "Expectation and Joint Distributions Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=ps2-expectation-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "The two thermometers from the overview, the variance of a sum with its covariance term, a perfect nonlinear relationship correlating at zero, and the central limit theorem by simulation.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "dl1-mlp-tour",
+            "moduleId": "neural-networks-perceptrons-mlps-activations",
+            "title": "MLPs and Activations Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=dl1-mlp-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "Every straight line failing on XOR at 0.75, the two ReLU features that fix it, two linear layers collapsing into one, and a network trained on XOR in twenty lines of NumPy.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "dl2-regularization-tour",
+            "moduleId": "neural-network-regularization-dropout-batchnorm",
+            "title": "Regularization and BatchNorm Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=dl2-regularization-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "An overfit built on purpose, then ridge, lasso, dropout's scaling and early stopping each measured against it, plus BatchNorm and LayerNorm normalising different axes.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "dl4-training-tour",
+            "moduleId": "model-training",
+            "title": "Training and Generalization Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=dl4-training-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "The same model at four learning rates - barely moved, trained, trained, diverged - the loss curve that diagnoses each, what batch size changes about the gradient, and capacity memorising 40 rows.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "cv1-cnn-tour",
+            "moduleId": "convolutional-neural-networks",
+            "title": "Convolutional Networks Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=cv1-cnn-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "A convolution in four lines, the same detector finding a line wherever it moves, the output-size formula checked against the loop, receptive field growth, and pooling absorbing a shift.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "py3-plotting-tour",
+            "moduleId": "plotting-matplotlib-seaborn",
+            "title": "Matplotlib and Seaborn Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=py3-plotting-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "Runnable cells that draw each plot the module describes: the same data at three bin widths, overplotting against hexbin, a linear and a log axis, a truncated bar chart, three residual shapes, and seaborn's aggregating default. Run the cells and look at what they draw.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "py6-pytorch-tour",
+            "moduleId": "pytorch-essentials",
+            "title": "PyTorch Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=py6-pytorch-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "Download this one and open it in Colab - the in-browser runtime has no PyTorch. Tensors and views, the autograd worked example, what registers on a Module, dropout's scaling, a full training loop, and the gradient growing when zero_grad is missing.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "py4-colab-template",
+            "moduleId": "colab-markdown-notebooks",
+            "title": "Colab Notebook Template",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=py4-colab-template",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "Download this one and open it in Colab - it is a skeleton to copy into your own work. The setup cell, the seeds, the version record, a state check, output discipline, and a Markdown cell worth imitating.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
             "id": "py1-function-tour",
             "moduleId": "programming-essentials",
             "title": "NumPy Function Tour",

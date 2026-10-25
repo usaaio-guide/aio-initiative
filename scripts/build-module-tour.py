@@ -1620,7 +1620,848 @@ PS3_CELLS = [
 ]
 
 
+ML1_CELLS = [
+ ("md", "# Data Preprocessing - the module, run\n\n"
+        "The overview's age column, what each repair costs, and the leak that invalidates "
+        "everything downstream.\n"),
+ ("code", "import numpy as np\n"
+          "import pandas as pd\n\n"
+          "df = pd.DataFrame({\"age\": [34, 28, -1, 45, -1, 52, 31, -1]})\n"
+          "print(\"raw column:\", df['age'].tolist())\n"
+          "print(\"mean as read       :\", round(float(df['age'].mean()), 3))\n\n"
+          "real = df['age'].replace(-1, np.nan)\n"
+          "print(\"mean of real ages  :\", round(float(real.mean()), 3))\n"
+          "print(\"\\nNobody is -1 years old. Treated as a number it drags the mean\")\n"
+          "print(\"down by\", round(float(real.mean() - df['age'].mean()), 1), \"years.\")"),
+
+ ("md", "## Missing data\n\nEvery fill changes the distribution. The question is which part.\n"),
+ ("code", "strategies = {\n"
+          "    \"drop the rows \": real.dropna(),\n"
+          "    \"fill with mean\": real.fillna(real.mean()),\n"
+          "    \"fill with 0   \": real.fillna(0),\n"
+          "}\n"
+          "print(f\"{'strategy':16} {'n':>4} {'mean':>8} {'std':>8}\")\n"
+          "for name, s in strategies.items():\n"
+          "    print(f\"{name:16} {len(s):>4} {s.mean():8.2f} {s.std():8.2f}\")\n"
+          "print(\"\\nFilling with the mean keeps n but shrinks the spread - those rows\")\n"
+          "print(\"now sit exactly at the centre, which is a claim about them.\")"),
+ ("code", "# keeping the fact of missingness as its own column\n"
+          "out = pd.DataFrame({\"age\": real.fillna(real.mean()),\n"
+          "                    \"age_was_missing\": real.isna().astype(int)})\n"
+          "print(out.to_string(index=False))\n"
+          "print(\"\\nIf the missingness itself predicts the target, that column is\")\n"
+          "print(\"the only place the information survives.\")"),
+
+ ("md", "## Scaling\n\n"
+        "Models that measure distance care about units; trees do not.\n"),
+ ("code", "from sklearn.preprocessing import StandardScaler, MinMaxScaler, RobustScaler\n\n"
+          "col = np.array([[10.], [12.], [11.], [13.], [200.]])     # one outlier\n"
+          "print(\"raw          :\", col.ravel())\n"
+          "for name, sc in [(\"standard\", StandardScaler()), (\"minmax  \", MinMaxScaler()),\n"
+          "                 (\"robust  \", RobustScaler())]:\n"
+          "    print(f\"{name}     :\", sc.fit_transform(col).ravel().round(3))\n"
+          "print(\"\\nStandard and minmax are both dominated by the 200. Robust uses the\")\n"
+          "print(\"median and IQR, so the ordinary values keep a usable spread.\")"),
+
+ ("md", "## Skew and monotone transforms\n\nA log pulls the tail in without reordering anything.\n"),
+ ("code", "rng = np.random.default_rng(0)\n"
+          "income = rng.lognormal(10.2, 0.9, 5000)\n"
+          "def skew(a):\n"
+          "    z = (a - a.mean()) / a.std()\n"
+          "    return float((z ** 3).mean())\n"
+          "print(f\"{'':14} {'mean':>12} {'median':>12} {'skew':>8}\")\n"
+          "print(f\"{'raw':14} {income.mean():12.1f} {np.median(income):12.1f} {skew(income):8.3f}\")\n"
+          "lg = np.log1p(income)\n"
+          "print(f\"{'log1p':14} {lg.mean():12.3f} {np.median(lg):12.3f} {skew(lg):8.3f}\")\n"
+          "order_kept = bool((np.argsort(income) == np.argsort(lg)).all())\n"
+          "print(\"\\nthe ordering is unchanged:\", order_kept)"),
+
+ ("md", "## Data leakage\n\n"
+        "Scaling before the split lets test rows influence the training numbers. "
+        "Here is the size of that effect, and why a target encoder makes it fatal.\n"),
+ ("code", "from sklearn.model_selection import cross_val_score, KFold\n"
+          "from sklearn.linear_model import LogisticRegression\n"
+          "from sklearn.pipeline import Pipeline\n\n"
+          "# a categorical column replaced by the mean target within each category,\n"
+          "# computed over the whole dataset: the label leaks straight into the feature\n"
+          "rng = np.random.default_rng(0)\n"
+          "n = 300\n"
+          "cat = rng.integers(0, 150, n)            # almost unique per row\n"
+          "y = rng.integers(0, 2, n)                # a coin flip - nothing to learn\n"
+          "encoded = np.array([y[cat == c].mean() for c in cat]).reshape(-1, 1)\n\n"
+          "leaky = cross_val_score(LogisticRegression(), encoded, y,\n"
+          "                        cv=KFold(5, shuffle=True, random_state=0)).mean()\n"
+          "print(\"target-encoded on all rows, then cross-validated:\", round(float(leaky), 3))\n"
+          "print(\"truth                                          : 0.5\")\n"
+          "print(\"\\nWith 150 categories over 300 rows, each category's mean is mostly\")\n"
+          "print(\"that row's own label. The feature is the answer in disguise.\")"),
+]
+
+PS2_CELLS = [
+ ("md", "# Expectation and Joint Distributions - the module, run\n\n"
+        "The two thermometers from the overview, and what covariance does to an average.\n"),
+ ("code", "import numpy as np\n\n"
+          "rng = np.random.default_rng(0)\n"
+          "N, TRUE = 200_000, 20.0\n\n"
+          "e1 = rng.normal(0, 1, N)\n"
+          "indep = rng.normal(0, 1, N)              # a second, unrelated error\n"
+          "same = e1                                 # the same miscalibration\n\n"
+          "for name, e2 in [(\"independent errors\", indep), (\"identical errors  \", same)]:\n"
+          "    avg = TRUE + (e1 + e2) / 2\n"
+          "    print(f\"{name}: sd of the average = {avg.std():.4f}\")\n"
+          "print(f\"\\n1/sqrt(2) = {1/np.sqrt(2):.4f}, and 1.0 - exactly the two cases.\")"),
+
+ ("md", "## Expectation is linear; variance is not\n"),
+ ("code", "x = rng.normal(0, 1, N)\n"
+          "for name, y in [(\"independent\", rng.normal(0, 1, N)), (\"y = x      \", x),\n"
+          "                (\"y = -x     \", -x)]:\n"
+          "    print(f\"{name}  E[x+y]={np.mean(x + y):+.4f}\"\n"
+          "          f\"  Var[x+y]={np.var(x + y):6.3f}\"\n"
+          "          f\"  Var[x]+Var[y]={np.var(x) + np.var(y):6.3f}\"\n"
+          "          f\"  2Cov={2 * np.cov(x, y)[0, 1]:+6.3f}\")\n"
+          "print(\"\\nVar[x+y] = Var[x] + Var[y] + 2Cov(x,y), every time.\")"),
+
+ ("md", "## Covariance and correlation\n\n"
+        "Correlation measures *linear* association only. A perfect nonlinear "
+        "relationship can read zero.\n"),
+ ("code", "u = rng.uniform(-1, 1, N)\n"
+          "pairs = {\n"
+          "    \"y = 2x        \": 2 * u,\n"
+          "    \"y = -2x       \": -2 * u,\n"
+          "    \"y = x^2       \": u ** 2,\n"
+          "    \"y independent \": rng.uniform(-1, 1, N),\n"
+          "}\n"
+          "for name, v in pairs.items():\n"
+          "    print(f\"{name} cov={np.cov(u, v)[0,1]:+.4f}  corr={np.corrcoef(u, v)[0,1]:+.4f}\")\n"
+          "print(\"\\ny = x^2 is a perfect function of x and correlates at ~0: the\")\n"
+          "print(\"upward and downward halves cancel exactly.\")"),
+
+ ("md", "## The covariance matrix\n\nIt is symmetric, and its eigenvalues are the spread along perpendicular axes.\n"),
+ ("code", "mean = np.array([1.0, -2.0])\n"
+          "cov = np.array([[4.0, 1.5], [1.5, 1.0]])\n"
+          "data = rng.multivariate_normal(mean, cov, 200_000)\n\n"
+          "print(\"sample mean      :\", data.mean(0).round(3), \" asked for\", mean)\n"
+          "print(\"sample covariance:\\n\", np.cov(data.T).round(3))\n"
+          "print(\"asked for        :\\n\", cov)\n"
+          "w, Q = np.linalg.eigh(cov)\n"
+          "print(\"\\neigenvalues:\", w.round(4), \"-> spread along the two principal axes\")\n"
+          "print(\"symmetric? \", np.allclose(cov, cov.T))"),
+
+ ("md", "## The central limit theorem\n\n"
+        "Average enough draws from almost anything and the average looks normal.\n"),
+ ("code", "from scipy import stats\n\n"
+          "base = lambda size: rng.exponential(1.0, size)      # heavily skewed\n"
+          "print(\"one draw from Exponential(1): skew =\",\n"
+          "      round(float(stats.skew(base(100_000))), 3))\n"
+          "print(f\"\\n{'n averaged':>11} {'mean':>8} {'sd':>8} {'skew':>8} {'sd*sqrt(n)':>12}\")\n"
+          "for n in [1, 2, 5, 30, 200]:\n"
+          "    avg = base((100_000, n)).mean(axis=1)\n"
+          "    print(f\"{n:>11} {avg.mean():8.4f} {avg.std():8.4f}\"\n"
+          "          f\" {stats.skew(avg):8.4f} {avg.std() * np.sqrt(n):12.4f}\")\n"
+          "print(\"\\nSkew falls toward 0 and the spread shrinks like 1/sqrt(n) - the\")\n"
+          "print(\"last column stays put, which is what that means.\")"),
+]
+
+
+DL1_CELLS = [
+ ("md", "# MLPs and Activations - the module, run\n\n"
+        "The XOR corners from the overview, separated by hand with two ReLUs, then a "
+        "network trained on them in NumPy.\n"),
+ ("code", "import numpy as np\n\n"
+          "X = np.array([[0., 0.], [1., 1.], [0., 1.], [1., 0.]])\n"
+          "y = np.array([0, 0, 1, 1])                      # XOR\n\n"
+          "# a single line cannot do it: try every direction\n"
+          "best = 0\n"
+          "for angle in np.linspace(0, np.pi, 180):\n"
+          "    w = np.array([np.cos(angle), np.sin(angle)])\n"
+          "    for b in np.linspace(-2, 2, 81):\n"
+          "        acc = ((X @ w + b > 0).astype(int) == y).mean()\n"
+          "        best = max(best, acc, 1 - acc)\n"
+          "print(\"best accuracy any straight line can reach:\", best)\n"
+          "print(\"(0.75 means three of four - never all four)\")"),
+
+ ("code", "# the module's two features, built by hand\n"
+          "h1 = np.maximum(X[:, 0] - X[:, 1], 0)\n"
+          "h2 = np.maximum(X[:, 1] - X[:, 0], 0)\n"
+          "H = np.column_stack([h1, h2])\n"
+          "print(\"original coordinates -> hidden coordinates\")\n"
+          "for xi, hi, yi in zip(X, H, y):\n"
+          "    print(f\"   {xi} -> {hi}   class {yi}\")\n"
+          "print(\"\\nNow a line separates them: h1 + h2 > 0.5\")\n"
+          "print(\"predictions:\", ((H.sum(1) > 0.5).astype(int) == y).all())"),
+
+ ("md", "## The forward pass\n\nA two-layer network, written out, with the shapes at each step.\n"),
+ ("code", "rng = np.random.default_rng(0)\n"
+          "d_in, d_h, d_out = 2, 8, 1\n"
+          "W1 = rng.normal(0, np.sqrt(2 / d_in), (d_h, d_in)); b1 = np.zeros(d_h)\n"
+          "W2 = rng.normal(0, np.sqrt(2 / d_h), (d_out, d_h)); b2 = np.zeros(d_out)\n\n"
+          "Z1 = X @ W1.T + b1\n"
+          "A1 = np.maximum(Z1, 0)\n"
+          "Z2 = A1 @ W2.T + b2\n"
+          "print(\"X \", X.shape, \"-> Z1\", Z1.shape, \"-> A1\", A1.shape, \"-> Z2\", Z2.shape)\n"
+          "print(\"\\nparameter count:\", W1.size + b1.size + W2.size + b2.size)"),
+
+ ("md", "## Why nonlinearity is required\n\n"
+        "Stack two linear layers with no activation and you get one linear layer.\n"),
+ ("code", "L1 = rng.normal(size=(5, 3))\n"
+          "L2 = rng.normal(size=(4, 5))\n"
+          "v = rng.normal(size=3)\n"
+          "two_layers = L2 @ (L1 @ v)\n"
+          "one_layer = (L2 @ L1) @ v\n"
+          "print(\"two linear layers :\", two_layers.round(6))\n"
+          "print(\"one matrix L2 @ L1:\", one_layer.round(6))\n"
+          "print(\"identical:\", np.allclose(two_layers, one_layer))\n"
+          "print(\"\\nDepth without a nonlinearity buys nothing at all.\")"),
+
+ ("md", "## Activation functions\n\nThe derivative ceiling is why sigmoid stacks badly.\n"),
+ ("code", "sig = lambda z: 1 / (1 + np.exp(-z))\n"
+          "acts = {\n"
+          "    \"sigmoid\": (sig, lambda z: sig(z) * (1 - sig(z))),\n"
+          "    \"tanh   \": (np.tanh, lambda z: 1 - np.tanh(z) ** 2),\n"
+          "    \"relu   \": (lambda z: np.maximum(z, 0), lambda z: (z > 0) * 1.0),\n"
+          "}\n"
+          "zs = np.linspace(-5, 5, 2001)\n"
+          "print(f\"{'activation':11} {'max slope':>10} {'slope at 3':>12} {'after 10 layers':>17}\")\n"
+          "for name, (f, df) in acts.items():\n"
+          "    m = float(df(zs).max())\n"
+          "    print(f\"{name:11} {m:10.4f} {float(df(np.array(3.0))):12.4f} {m ** 10:17.2e}\")\n"
+          "print(\"\\nTen stacked sigmoids can attenuate a gradient to one part in a\")\n"
+          "print(\"million before any weights are even considered.\")"),
+
+ ("md", "## Training loop\n\nThe whole thing, trained on XOR, in about twenty lines.\n"),
+ ("code", "W1 = rng.normal(0, np.sqrt(2 / d_in), (d_h, d_in)); b1 = np.zeros(d_h)\n"
+          "W2 = rng.normal(0, np.sqrt(2 / d_h), (d_out, d_h)); b2 = np.zeros(d_out)\n"
+          "Y = y.reshape(-1, 1).astype(float)\n\n"
+          "for step in range(1, 4001):\n"
+          "    Z1 = X @ W1.T + b1; A1 = np.maximum(Z1, 0)\n"
+          "    Z2 = A1 @ W2.T + b2; P = sig(Z2)\n"
+          "    loss = -np.mean(Y * np.log(P + 1e-12) + (1 - Y) * np.log(1 - P + 1e-12))\n"
+          "    dZ2 = (P - Y) / len(X)\n"
+          "    dW2 = dZ2.T @ A1; db2 = dZ2.sum(0)\n"
+          "    dZ1 = (dZ2 @ W2) * (Z1 > 0)\n"
+          "    dW1 = dZ1.T @ X;  db1 = dZ1.sum(0)\n"
+          "    for p, g in ((W1, dW1), (b1, db1), (W2, dW2), (b2, db2)):\n"
+          "        p -= 0.5 * g\n"
+          "    if step in (1, 100, 500, 2000, 4000):\n"
+          "        print(f\"  step {step:>5}  loss {loss:.5f}\")\n\n"
+          "print(\"\\nfinal predictions:\", (sig(np.maximum(X @ W1.T + b1, 0) @ W2.T + b2)\n"
+          "                               .ravel() > 0.5).astype(int))\n"
+          "print(\"targets          :\", y)"),
+]
+
+DL2_CELLS = [
+ ("md", "# Regularization and BatchNorm - the module, run\n\n"
+        "The overfit from the overview, each remedy applied to it, and the two "
+        "normalizations that are not remedies at all.\n"),
+ ("code", "import numpy as np\n\n"
+          "rng = np.random.default_rng(0)\n"
+          "n, d = 40, 38                                 # nearly as many features as rows\n"
+          "Xtr = rng.normal(size=(n, d))\n"
+          "w_true = np.zeros(d); w_true[:3] = [2.0, -3.0, 1.5]\n"
+          "ytr = Xtr @ w_true + rng.normal(0, 0.5, n)\n"
+          "Xte = rng.normal(size=(500, d))\n"
+          "yte = Xte @ w_true + rng.normal(0, 0.5, 500)\n\n"
+          "w_ols = np.linalg.lstsq(Xtr, ytr, rcond=None)[0]\n"
+          "tr = float(((Xtr @ w_ols - ytr) ** 2).mean())\n"
+          "te = float(((Xte @ w_ols - yte) ** 2).mean())\n"
+          "print(f\"unregularised: train mse {tr:.6f}   test mse {te:.3f}\")\n"
+          "print(f\"weight norm  : {np.linalg.norm(w_ols):.2f}  (the truth has norm \"\n"
+          "      f\"{np.linalg.norm(w_true):.2f})\")\n"
+          "print(\"\\nTraining error is almost zero and test error is 3000x larger:\")\n"
+          "print(\"the fit used its 38 free parameters on 40 rows of noise.\")"),
+
+ ("md", "## $\\ell_2$ and weight decay\n\nMaking size cost something.\n"),
+ ("code", "print(f\"{'lambda':>9} {'train':>9} {'test':>9} {'||w||':>9}\")\n"
+          "for lam in [0.0, 0.1, 1.0, 10.0, 100.0]:\n"
+          "    w = np.linalg.solve(Xtr.T @ Xtr + lam * np.eye(d), Xtr.T @ ytr)\n"
+          "    print(f\"{lam:>9} {((Xtr @ w - ytr) ** 2).mean():9.4f}\"\n"
+          "          f\" {((Xte @ w - yte) ** 2).mean():9.3f} {np.linalg.norm(w):9.3f}\")\n"
+          "print(\"\\nTraining error rises and test error falls - the penalty is buying\")\n"
+          "print(\"generalisation with training fit, which is the whole trade.\")"),
+ ("code", "# weight decay says the same thing as a multiplier on each step\n"
+          "lr, lam = 0.1, 0.05\n"
+          "theta = 1.0\n"
+          "print(\"with no gradient at all, the parameter decays geometrically:\")\n"
+          "for step in range(1, 6):\n"
+          "    theta = (1 - lr * lam) * theta\n"
+          "    print(f\"   step {step}: {theta:.6f}   predicted {(1 - lr*lam) ** step:.6f}\")"),
+
+ ("md", "## $\\ell_1$ and sparsity\n\nThe corner of the $\\ell_1$ ball is what sets coefficients to exactly zero.\n"),
+ ("code", "from sklearn.linear_model import Lasso, Ridge\n\n"
+          "print(f\"{'model':>18} {'exact zeros':>13} {'test mse':>10}\")\n"
+          "for name, m in [(\"ridge alpha=1\", Ridge(alpha=1.0)),\n"
+          "                (\"lasso alpha=0.05\", Lasso(alpha=0.05, max_iter=10000)),\n"
+          "                (\"lasso alpha=0.2\", Lasso(alpha=0.2, max_iter=10000))]:\n"
+          "    m.fit(Xtr, ytr)\n"
+          "    zeros = int((np.abs(m.coef_) < 1e-10).sum())\n"
+          "    print(f\"{name:>18} {zeros:>8} / {d} {((m.predict(Xte) - yte) ** 2).mean():10.3f}\")\n"
+          "print(\"\\nRidge shrinks everything and zeroes nothing; lasso removes features\")\n"
+          "print(\"outright - and only 3 of the 38 were real.\")"),
+
+ ("md", "## Dropout\n\n"
+        "The $1/(1-p)$ scaling is what makes training and evaluation agree in expectation.\n"),
+ ("code", "rng = np.random.default_rng(0)\n"
+          "a = 4.0\n"
+          "for p in [0.0, 0.2, 0.5, 0.8]:\n"
+          "    keep = rng.random(200_000) > p\n"
+          "    naive = np.where(keep, a, 0.0)\n"
+          "    inverted = np.where(keep, a / (1 - p), 0.0)\n"
+          "    print(f\"p={p}:  E[no scaling] = {naive.mean():6.3f}\"\n"
+          "          f\"   E[inverted] = {inverted.mean():6.3f}   (a = {a})\")\n"
+          "print(\"\\nWithout the scaling the activations shrink by (1-p) during training\")\n"
+          "print(\"and jump back up at evaluation. Inverted dropout removes that step.\")"),
+
+ ("md", "## Early stopping\n\nThe cheapest regulariser: stop where validation was best.\n"),
+ ("code", "w = np.zeros(d)\n"
+          "best = (1e18, -1)\n"
+          "print(f\"{'epoch':>7} {'train':>9} {'val':>9}\")\n"
+          "for epoch in range(1, 20001):\n"
+          "    w -= 0.01 * (2 * Xtr.T @ (Xtr @ w - ytr) / n)\n"
+          "    val = float(((Xte @ w - yte) ** 2).mean())\n"
+          "    if val < best[0]:\n"
+          "        best = (val, epoch)\n"
+          "    if epoch in (500, 1000, 2000, 4000, 8000, 16000, 20000):\n"
+          "        print(f\"{epoch:>7} {((Xtr @ w - ytr) ** 2).mean():9.4f} {val:9.3f}\")\n"
+          "print(f\"\\nbest validation {best[0]:.3f} at epoch {best[1]}\")\n"
+          "print(\"Validation bottoms out and then climbs, while training error keeps\")\n"
+          "print(\"falling. Stopping at the bottom is free regularisation.\")"),
+
+ ("md", "## Normalization\n\n"
+        "BatchNorm averages down the batch, LayerNorm across the features. Different "
+        "axes, different behaviour at evaluation.\n"),
+ ("code", "A = rng.normal(5.0, 3.0, (8, 4))          # 8 examples, 4 features\n"
+          "bn = (A - A.mean(0)) / (A.std(0) + 1e-5)\n"
+          "ln = (A - A.mean(1, keepdims=True)) / (A.std(1, keepdims=True) + 1e-5)\n"
+          "print(\"BatchNorm: each COLUMN gets mean 0, sd 1\")\n"
+          "print(\"   column means:\", bn.mean(0).round(6), \" column sds:\", bn.std(0).round(4))\n"
+          "print(\"\\nLayerNorm: each ROW gets mean 0, sd 1\")\n"
+          "print(\"   row means   :\", ln.mean(1).round(6))\n"
+          "print(\"   row sds     :\", ln.std(1).round(4))\n"
+          "print(\"\\nBatchNorm's statistics depend on the other examples in the batch,\")\n"
+          "print(\"which is why it needs running estimates at evaluation. LayerNorm\")\n"
+          "print(\"does not - each row is normalised on its own.\")"),
+]
+
+
+DL4_CELLS = [
+ ("md", "# Training and Generalization - the module, run\n\n"
+        "The overview's claim was that the same model and data give 94% or 71% depending "
+        "on the learning rate. Here is that run, and the curves that tell you which "
+        "thing went wrong.\n"),
+ ("code", "import numpy as np\n"
+          "from sklearn.datasets import make_moons\n"
+          "from sklearn.model_selection import train_test_split\n\n"
+          "X, y = make_moons(600, noise=0.2, random_state=0)\n"
+          "Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, random_state=0)\n"
+          "mu, sd = Xtr.mean(0), Xtr.std(0)\n"
+          "Xtr, Xte = (Xtr - mu) / sd, (Xte - mu) / sd\n"
+          "print(\"train\", Xtr.shape, \" test\", Xte.shape)"),
+ ("code", "sig = lambda z: 1 / (1 + np.exp(-np.clip(z, -60, 60)))\n\n"
+          "def train(lr, epochs=400, h=16, seed=0, subset=None):\n"
+          "    r = np.random.default_rng(seed)\n"
+          "    Xf, yf = (Xtr, ytr) if subset is None else (Xtr[:subset], ytr[:subset])\n"
+          "    W1 = r.normal(0, np.sqrt(2 / 2), (h, 2)); b1 = np.zeros(h)\n"
+          "    W2 = r.normal(0, np.sqrt(2 / h), (1, h)); b2 = np.zeros(1)\n"
+          "    Y = yf.reshape(-1, 1).astype(float)\n"
+          "    hist = []\n"
+          "    for e in range(1, epochs + 1):\n"
+          "        Z1 = Xf @ W1.T + b1; A1 = np.maximum(Z1, 0)\n"
+          "        P = sig(A1 @ W2.T + b2)\n"
+          "        loss = -np.mean(Y * np.log(P + 1e-9) + (1 - Y) * np.log(1 - P + 1e-9))\n"
+          "        dZ2 = (P - Y) / len(Xf)\n"
+          "        dW2 = dZ2.T @ A1; db2 = dZ2.sum(0)\n"
+          "        dZ1 = (dZ2 @ W2) * (Z1 > 0)\n"
+          "        dW1 = dZ1.T @ Xf; db1 = dZ1.sum(0)\n"
+          "        for p, g in ((W1, dW1), (b1, db1), (W2, dW2), (b2, db2)):\n"
+          "            p -= lr * g\n"
+          "        hist.append(loss)\n"
+          "    acc = lambda Xa, ya: float(((sig(np.maximum(Xa @ W1.T + b1, 0) @ W2.T + b2)\n"
+          "                                 .ravel() > 0.5) == ya).mean())\n"
+          "    return hist, acc(Xf, yf), acc(Xte, yte)\n\n"
+          "print(f\"{'lr':>8} {'final loss':>12} {'train acc':>11} {'test acc':>10}  diagnosis\")\n"
+          "for lr in [0.0003, 0.05, 2.0, 50.0]:\n"
+          "    hist, tr, te = train(lr)\n"
+          "    note = (\"diverged\" if not np.isfinite(hist[-1]) or hist[-1] > hist[0]\n"
+          "            else \"barely moved\" if hist[0] - hist[-1] < 0.3\n"
+          "            else \"trained\")\n"
+          "    print(f\"{lr:>8} {hist[-1]:12.4f} {tr:11.3f} {te:10.3f}  {note}\")"),
+
+ ("md", "## Reading the loss curve\n\nThe shape says which knob is wrong.\n"),
+ ("code", "for lr in [0.0003, 0.05, 50.0]:\n"
+          "    hist, _, _ = train(lr)\n"
+          "    marks = [hist[i] for i in (0, 20, 100, 399)]\n"
+          "    print(f\"lr={lr:<8} loss at epochs 1/20/100/400: \"\n"
+          "          + \"  \".join(f\"{m:8.4f}\" for m in marks))\n"
+          "print(\"\\nFlat means the steps are too small. Rising or NaN means too large.\")\n"
+          "print(\"Falling then flattening is what you want.\")"),
+
+ ("md", "## Batch size\n\nSmaller batches are noisier per step but take more steps per epoch.\n"),
+ ("code", "rng = np.random.default_rng(0)\n"
+          "full_grad = 2 * Xtr.T @ (Xtr @ np.ones(2) - ytr) / len(Xtr)\n"
+          "print(\"gradient from the whole training set:\", full_grad.round(4))\n"
+          "print(f\"\\n{'batch':>7} {'mean estimate':>28} {'sd of the estimate':>20}\")\n"
+          "for bs in [8, 32, 128, len(Xtr)]:\n"
+          "    ests = []\n"
+          "    for _ in range(400):\n"
+          "        idx = rng.choice(len(Xtr), bs, replace=False)\n"
+          "        ests.append(2 * Xtr[idx].T @ (Xtr[idx] @ np.ones(2) - ytr[idx]) / bs)\n"
+          "    ests = np.array(ests)\n"
+          "    print(f\"{bs:>7} {str(ests.mean(0).round(4)):>28} {ests.std(0).mean():20.4f}\")\n"
+          "print(\"\\nEvery batch size gives the right answer on average; only the\")\n"
+          "print(\"noise changes, and it shrinks like 1/sqrt(batch).\")"),
+
+ ("md", "## Overfitting\n\nA model with enough capacity will memorise if you let it.\n"),
+ ("code", "print(f\"{'hidden units':>13} {'train acc':>11} {'test acc':>10}\")\n"
+          "for h in [1, 2, 8, 64, 512]:\n"
+          "    _, tr, te = train(0.2, epochs=4000, h=h, subset=40)\n"
+          "    print(f\"{h:>13} {tr:11.3f} {te:10.3f}\")\n"
+          "print(\"\\nOn 40 training points, train accuracy reaches 1.0 while test\")\n"
+          "print(\"accuracy peaks and then slips - the extra capacity went into\")\n"
+          "print(\"memorising those 40 rows.\")"),
+]
+
+CV1_CELLS = [
+ ("md", "# Convolutional Networks - the module, run\n\n"
+        "A convolution written out in four lines, the parameter saving it buys, and the "
+        "translation invariance that motivated it.\n"),
+ ("code", "import numpy as np\n\n"
+          "def conv2d(img, kernel):\n"
+          "    kh, kw = kernel.shape\n"
+          "    out = np.zeros((img.shape[0] - kh + 1, img.shape[1] - kw + 1))\n"
+          "    for i in range(out.shape[0]):\n"
+          "        for j in range(out.shape[1]):\n"
+          "            out[i, j] = (img[i:i+kh, j:j+kw] * kernel).sum()\n"
+          "    return out\n\n"
+          "img = np.zeros((9, 9)); img[:, 4] = 1.0          # one vertical line\n"
+          "vertical = np.array([[1., 0., -1.], [2., 0., -2.], [1., 0., -1.]])\n"
+          "print(\"image:\\n\", img.astype(int))\n"
+          "print(\"\\nvertical-edge response:\\n\", conv2d(img, vertical).astype(int))"),
+
+ ("code", "horizontal = vertical.T\n"
+          "print(\"the same detector rotated finds nothing:\\n\",\n"
+          "      conv2d(img, horizontal).astype(int))\n"
+          "print(\"\\nA kernel responds to the pattern it matches and ignores the rest.\")"),
+
+ ("md", "## What weight sharing gives us\n\nThe same nine numbers, applied everywhere.\n"),
+ ("code", "shifted = np.zeros((9, 9)); shifted[:, 6] = 1.0   # the same line, moved right\n"
+          "a = conv2d(img, vertical)\n"
+          "b = conv2d(shifted, vertical)\n"
+          "print(\"response to the line at column 4:\", a[0])\n"
+          "print(\"response to the line at column 6:\", b[0])\n"
+          "print(\"the second is the first, shifted by 2:\",\n"
+          "      np.allclose(a[0][:-2], b[0][2:]))\n"
+          "print(\"\\nSame values, shifted along - the detector found it in both places.\")\n"
+          "print(\"A fully-connected layer would have had to learn each position\")\n"
+          "print(\"separately, because each pixel owns its own weight.\")"),
+ ("code", "H = W = 28\n"
+          "fc = H * W * 100                                  # 100 hidden units\n"
+          "conv = 3 * 3 * 100                                # 100 filters, 3x3\n"
+          "print(f\"fully connected, 28x28 -> 100 units : {fc:,} weights\")\n"
+          "print(f\"100 convolutional 3x3 filters       : {conv:,} weights\")\n"
+          "print(f\"ratio: {fc / conv:.0f}x fewer\")"),
+
+ ("md", "## Count where the filter fits\n\nThe output size formula, checked against the loop.\n"),
+ ("code", "def out_size(n, k, stride=1, pad=0):\n"
+          "    return (n + 2 * pad - k) // stride + 1\n\n"
+          "print(f\"{'input':>6} {'kernel':>7} {'stride':>7} {'pad':>5} {'formula':>8} {'actual':>7}\")\n"
+          "for n, k, s, p in [(7, 3, 1, 0), (7, 3, 1, 1), (7, 3, 2, 0), (28, 5, 1, 2)]:\n"
+          "    big = np.zeros((n + 2 * p, n + 2 * p))\n"
+          "    ker = np.ones((k, k))\n"
+          "    actual = conv2d(big, ker)[::s].shape[0]\n"
+          "    print(f\"{n:>6} {k:>7} {s:>7} {p:>5} {out_size(n,k,s,p):>8} {actual:>7}\")\n"
+          "print(\"\\npadding of (k-1)/2 with stride 1 keeps the size unchanged.\")"),
+
+ ("md", "## How a local detector gains context\n\n"
+        "Stacking grows the receptive field slowly; downsampling grows it fast.\n"),
+ ("code", "print(f\"{'layers':>7} {'3x3 stacked':>13} {'3x3 + stride 2':>16}\")\n"
+          "r_plain, r_down, stride = 1, 1, 1\n"
+          "for layer in range(1, 9):\n"
+          "    r_plain += 2\n"
+          "    r_down += 2 * stride\n"
+          "    stride *= 2\n"
+          "    print(f\"{layer:>7} {r_plain:>13} {r_down:>16}\")\n"
+          "print(\"\\nEight plain layers see 17 pixels. Eight with downsampling see 511 -\")\n"
+          "print(\"which is why real networks shrink the map as they deepen.\")"),
+
+ ("md", "## Pooling\n\nTake the strongest response in each window, and small shifts stop mattering.\n"),
+ ("code", "def maxpool(a, k=2):\n"
+          "    h, w = a.shape[0] // k, a.shape[1] // k\n"
+          "    return a[:h*k, :w*k].reshape(h, k, w, k).max(axis=(1, 3))\n\n"
+          "feat = conv2d(img, vertical)\n"
+          "feat_shift = conv2d(np.roll(img, 1, axis=1), vertical)\n"
+          "print(\"before pooling, shifting changes the map:\",\n"
+          "      not np.allclose(feat, feat_shift))\n"
+          "print(\"after pooling, the strongest responses agree:\",\n"
+          "      np.allclose(np.sort(maxpool(feat).ravel()),\n"
+          "                  np.sort(maxpool(feat_shift).ravel())))"),
+]
+
+
+PY3_CELLS = [
+ ("md", "# Matplotlib and Seaborn - the module, run\n\n"
+        "Unlike the other tours this one has little to print - the output is the picture. "
+        "**Run each cell** and look at what it draws; the comments say what to look for.\n"),
+ ("code", "import numpy as np\n"
+          "import matplotlib.pyplot as plt\n\n"
+          "rng = np.random.default_rng(0)\n"
+          "hours = rng.uniform(0, 10, 300)\n"
+          "score = 40 + 5 * hours + rng.normal(0, 8, 300)\n"
+          "income = rng.lognormal(10.2, 0.9, 2000)\n"
+          "bimodal = np.r_[rng.normal(-1.6, 0.55, 600), rng.normal(1.5, 0.55, 600)]\n"
+          "epochs = np.arange(1, 61)\n"
+          "loss = 2.4 * np.exp(-epochs / 9) + 0.004 * np.exp(-epochs / 90) + 0.0012\n"
+          "print(\"data ready:\", hours.shape, income.shape, bimodal.shape)"),
+
+ ("md", "## Figure and Axes\n\nOne canvas, one panel. `ax.set` labels it; `fig.tight_layout` stops overlap.\n"),
+ ("code", "fig, ax = plt.subplots(figsize=(7, 4))\n"
+          "ax.scatter(hours, score, alpha=0.35, s=14)\n"
+          "ax.set(title=\"Practice time vs score\", xlabel=\"hours\", ylabel=\"score\")\n"
+          "fig.tight_layout()\n"
+          "plt.show()"),
+
+ ("md", "## Bin width changes the story\n\n"
+        "The same 1,200 points three times. The first says one lump, the second says "
+        "two peaks, the third says noise.\n"),
+ ("code", "fig, axes = plt.subplots(1, 3, figsize=(12, 3.2))\n"
+          "for ax, bins in zip(axes, [4, 34, 320]):\n"
+          "    ax.hist(bimodal, bins=bins, edgecolor=\"white\", linewidth=0.3)\n"
+          "    ax.set_title(f\"{bins} bins\")\n"
+          "fig.tight_layout()\n"
+          "plt.show()"),
+
+ ("md", "## Overplotting\n\nAt `alpha=1` a dense cloud saturates and you cannot see density at all.\n"),
+ ("code", "big_x = rng.normal(0, 1, 20000)\n"
+          "big_y = rng.normal(0, 1, 20000)\n"
+          "fig, axes = plt.subplots(1, 3, figsize=(12, 3.6))\n"
+          "axes[0].scatter(big_x, big_y, s=14);            axes[0].set_title(\"alpha=1\")\n"
+          "axes[1].scatter(big_x, big_y, s=6, alpha=0.05); axes[1].set_title(\"alpha=0.05\")\n"
+          "axes[2].hexbin(big_x, big_y, gridsize=40, cmap=\"Blues\", mincnt=1)\n"
+          "axes[2].set_title(\"hexbin\")\n"
+          "fig.tight_layout()\n"
+          "plt.show()"),
+
+ ("md", "## Scales\n\n"
+        "The same loss curve. On a linear axis it looks finished after epoch 25; on a "
+        "log axis it is visibly still halving.\n"),
+ ("code", "fig, axes = plt.subplots(1, 2, figsize=(11, 3.6))\n"
+          "axes[0].plot(epochs, loss, lw=2); axes[0].set(title=\"linear\", xlabel=\"epoch\")\n"
+          "axes[1].semilogy(epochs, loss, lw=2); axes[1].set(title=\"log\", xlabel=\"epoch\")\n"
+          "fig.tight_layout()\n"
+          "plt.show()"),
+
+ ("md", "## A truncated axis\n\nBars encode length, so a non-zero baseline misleads.\n"),
+ ("code", "names, vals = [\"A\", \"B\", \"C\"], [95.0, 96.0, 97.0]\n"
+          "fig, axes = plt.subplots(1, 2, figsize=(10, 3.4))\n"
+          "axes[0].bar(names, vals); axes[0].set_ylim(94.5, 97.5)\n"
+          "axes[0].set_title(\"truncated: looks like a huge difference\")\n"
+          "axes[1].bar(names, vals); axes[1].set_ylim(0, 100)\n"
+          "axes[1].set_title(\"from zero: the real difference\")\n"
+          "fig.tight_layout()\n"
+          "plt.show()"),
+
+ ("md", "## Residual plots\n\nThree shapes, three different messages.\n"),
+ ("code", "pred = rng.uniform(0, 10, 400)\n"
+          "panels = [(rng.normal(0, 0.8, 400), \"patternless: nothing left\"),\n"
+          "          (-0.35 * pred + 1.75 + rng.normal(0, 0.5, 400), \"trend: systematically wrong\"),\n"
+          "          (rng.normal(0, 0.12 * pred + 0.1), \"funnel: error scales with target\")]\n"
+          "fig, axes = plt.subplots(1, 3, figsize=(12, 3.2), sharey=True)\n"
+          "for ax, (resid, title) in zip(axes, panels):\n"
+          "    ax.scatter(pred, resid, s=9, alpha=0.5)\n"
+          "    ax.axhline(0, color=\"black\", lw=1.4)\n"
+          "    ax.set_title(title, fontsize=10); ax.set_xlabel(\"prediction\")\n"
+          "fig.tight_layout()\n"
+          "plt.show()"),
+
+ ("md", "## Seaborn's aggregating default\n\n"
+        "`lineplot` groups repeated x values and draws the mean with a band. For five "
+        "training runs that is what you want; for a raw trace it is not.\n"),
+ ("code", "import pandas as pd, seaborn as sns\n"
+          "runs = pd.DataFrame({\n"
+          "    \"epoch\": np.tile(epochs, 5),\n"
+          "    \"loss\": np.concatenate([loss * rng.uniform(0.85, 1.15, len(epochs))\n"
+          "                             for _ in range(5)]),\n"
+          "})\n"
+          "fig, axes = plt.subplots(1, 2, figsize=(11, 3.6))\n"
+          "sns.lineplot(data=runs, x=\"epoch\", y=\"loss\", ax=axes[0])\n"
+          "axes[0].set_title(\"default: mean of the 5 runs, with a band\")\n"
+          "sns.lineplot(data=runs, x=\"epoch\", y=\"loss\", estimator=None,\n"
+          "             units=np.tile(np.arange(5).repeat(len(epochs)), 1), ax=axes[1])\n"
+          "axes[1].set_title(\"estimator=None: all 5 traces\")\n"
+          "fig.tight_layout()\n"
+          "plt.show()"),
+
+ ("md", "## Saving\n\n`bbox_inches=\"tight\"` is what stops the labels being cropped.\n"),
+ ("code", "fig, ax = plt.subplots(figsize=(6, 3.5))\n"
+          "ax.hist(np.log1p(income), bins=40)\n"
+          "ax.set(title=\"log1p(income)\", xlabel=\"log1p(income)\", ylabel=\"count\")\n"
+          "fig.savefig(\"income.png\", dpi=160, bbox_inches=\"tight\")\n"
+          "plt.close(fig)\n"
+          "import os\n"
+          "print(\"wrote income.png:\", os.path.getsize(\"income.png\"), \"bytes\")\n"
+          "print(\"plt.close matters in loops - otherwise the figures accumulate.\")"),
+]
+
+
+PY6_CELLS = [
+ ("md", "# PyTorch - the module, run\n\n"
+        "> **Download this notebook and open it in Colab.** The in-browser runtime has "
+        "NumPy, pandas and scikit-learn but no PyTorch, so the cells below will not run "
+        "here. The outputs are written under each cell so the page is still readable.\n\n"
+        "Tensors, autograd, modules and a full training loop, each checked.\n"),
+ ("code", "import torch\n"
+          "import torch.nn as nn\n"
+          "import numpy as np\n\n"
+          "print(\"torch\", torch.__version__)\n"
+          "device = \"cuda\" if torch.cuda.is_available() else \"cpu\"\n"
+          "print(\"device:\", device)\n\n"
+          "x = torch.zeros(3, 4)\n"
+          "print(\"\\nshape\", tuple(x.shape), \" dtype\", x.dtype, \" device\", x.device)\n"
+          "print(\"numpy's default would be float64; torch's is\", x.dtype)"),
+
+ ("md", "## Views and copies, expand and repeat\n"),
+ ("code", "a = torch.arange(12).reshape(3, 4)\n"
+          "v = a.t()\n"
+          "print(\"transpose shares storage:\", v.data_ptr() == a.data_ptr())\n"
+          "print(\"is it contiguous?        :\", v.is_contiguous())\n"
+          "try:\n"
+          "    v.view(12)\n"
+          "except RuntimeError as e:\n"
+          "    print(\"view on it raises        :\", str(e)[:60], \"...\")\n"
+          "print(\"reshape copes            :\", tuple(v.reshape(12).shape))\n\n"
+          "small = torch.arange(4).reshape(1, 4)\n"
+          "exp = small.expand(1000, 4)\n"
+          "rep = small.repeat(1000, 1)\n"
+          "print(\"\\nexpand storage elements:\", exp.untyped_storage().nbytes() // 8)\n"
+          "print(\"repeat storage elements:\", rep.untyped_storage().nbytes() // 8)\n"
+          "print(\"same values:\", torch.equal(exp, rep))"),
+
+ ("md", "## Autograd\n\n"
+        "The worked example from the module: $f = (xy + x^2)z$ at $x=2$, $y=-3$, $z=4$.\n"),
+ ("code", "x = torch.tensor(2.0, requires_grad=True)\n"
+          "y = torch.tensor(-3.0, requires_grad=True)\n"
+          "z = torch.tensor(4.0, requires_grad=True)\n\n"
+          "f = (x * y + x ** 2) * z\n"
+          "f.backward()\n"
+          "print(\"f      =\", f.item())\n"
+          "print(\"df/dx  =\", x.grad.item(), \" by hand: z(y+2x) = 4(1) = 4\")\n"
+          "print(\"df/dy  =\", y.grad.item(), \" by hand: zx = 8\")\n"
+          "print(\"df/dz  =\", z.grad.item(), \" by hand: xy+x^2 = -2\")"),
+ ("code", "# gradients accumulate: the second backward ADDS to the first\n"
+          "print(\"x.grad now        :\", x.grad.item())\n"
+          "f2 = (x * y + x ** 2) * z\n"
+          "f2.backward()\n"
+          "print(\"after a 2nd pass  :\", x.grad.item(), \"<- doubled, not recomputed\")\n"
+          "x.grad.zero_()\n"
+          "print(\"after zero_()     :\", x.grad.item())\n\n"
+          "with torch.no_grad():\n"
+          "    q = (x * y) * z\n"
+          "print(\"\\ninside no_grad, requires_grad is\", q.requires_grad)"),
+
+ ("md", "## nn.Module\n\nWhat registers, and what silently does not.\n"),
+ ("code", "class Net(nn.Module):\n"
+          "    def __init__(self):\n"
+          "        super().__init__()\n"
+          "        self.fc = nn.Linear(4, 2)\n"
+          "        self.register_buffer(\"mask\", torch.ones(4))   # saved, not learned\n"
+          "        self.plain = torch.ones(4)                     # neither\n\n"
+          "net = Net()\n"
+          "print(\"parameters:\", [n for n, _ in net.named_parameters()])\n"
+          "print(\"buffers   :\", [n for n, _ in net.named_buffers()])\n"
+          "print(\"state_dict:\", list(net.state_dict().keys()))\n"
+          "print(\"\\n'plain' appears in none of them - it will not move to a GPU\")\n"
+          "print(\"and will not be saved.\")\n"
+          "print(\"\\nparameter count:\", sum(p.numel() for p in net.parameters()))"),
+
+ ("md", "## train() and eval()\n\nDropout and BatchNorm are the two layers that read the flag.\n"),
+ ("code", "torch.manual_seed(0)\n"
+          "drop = nn.Dropout(p=0.5)\n"
+          "v = torch.ones(10)\n\n"
+          "drop.train()\n"
+          "outs = torch.stack([drop(v) for _ in range(1000)])\n"
+          "print(\"train(): one sample  :\", drop(v).tolist()[:6], \"...\")\n"
+          "print(\"train(): mean output :\", round(outs.mean().item(), 4),\n"
+          "      \" (inputs were all 1.0)\")\n\n"
+          "drop.eval()\n"
+          "print(\"eval() : output      :\", drop(v).tolist()[:6], \"...\")\n"
+          "print(\"\\nThe 1/(1-p) scaling is why the training mean already matches\")\n"
+          "print(\"the evaluation output, with no adjustment needed at test time.\")"),
+
+ ("md", "## The training loop\n\nThe six steps, on a problem with a known answer.\n"),
+ ("code", "torch.manual_seed(0)\n"
+          "X = torch.randn(200, 3)\n"
+          "true_w = torch.tensor([2.0, -3.0, 0.5])\n"
+          "Y = X @ true_w + 0.1 * torch.randn(200)\n\n"
+          "model = nn.Linear(3, 1, bias=False)\n"
+          "opt = torch.optim.Adam(model.parameters(), lr=0.05)\n"
+          "crit = nn.MSELoss()\n\n"
+          "for epoch in range(1, 401):\n"
+          "    opt.zero_grad(set_to_none=True)          # 2. clear\n"
+          "    pred = model(X).squeeze()                # 3. forward\n"
+          "    loss = crit(pred, Y)                     # 4. scalar loss\n"
+          "    loss.backward()                          # 5. reverse sweep\n"
+          "    opt.step()                               # 6. update\n"
+          "    if epoch % 100 == 0:\n"
+          "        print(f\"  epoch {epoch:>4}  loss {loss.item():.6f}\")\n\n"
+          "print(\"\\nlearned:\", model.weight.detach().numpy().round(3))\n"
+          "print(\"true   :\", true_w.numpy())"),
+ ("code", "# forgetting zero_grad: the gradient becomes a running sum\n"
+          "m = nn.Linear(3, 1, bias=False)\n"
+          "for step in range(1, 5):\n"
+          "    loss = nn.MSELoss()(m(X).squeeze(), Y)\n"
+          "    loss.backward()                          # no zero_grad anywhere\n"
+          "    print(f\"  after {step} backward passes, |grad| = \"\n"
+          "          f\"{m.weight.grad.norm().item():.4f}\")\n"
+          "print(\"\\nIt grows every step. With an optimizer attached this looks\")\n"
+          "print(\"exactly like a learning rate that is far too high.\")"),
+
+ ("md", "## Saving\n\nSave the weights, not the object.\n"),
+ ("code", "import tempfile, os\n"
+          "path = os.path.join(tempfile.gettempdir(), \"m.pt\")\n"
+          "torch.save(model.state_dict(), path)\n\n"
+          "fresh = nn.Linear(3, 1, bias=False)\n"
+          "print(\"before loading:\", fresh.weight.detach().numpy().round(3))\n"
+          "fresh.load_state_dict(torch.load(path))\n"
+          "print(\"after loading :\", fresh.weight.detach().numpy().round(3))\n"
+          "print(\"agrees with the trained model:\",\n"
+          "      torch.allclose(fresh.weight, model.weight))"),
+]
+
+PY4_CELLS = [
+ ("md", "# Colab Notebooks - the module, as a template\n\n"
+        "> **Download this and open it in Colab.** Most of it is a skeleton to copy into "
+        "your own work, and the fresh-runtime rule can only really be exercised in a "
+        "real Colab session.\n\n"
+        "The cells below are in the order the module recommends: setup, seeds, versions, "
+        "then the checks.\n"),
+ ("md", "## 1. Setup\n\nEverything the notebook depends on, in one cell near the top.\n"),
+ ("code", "from pathlib import Path\n"
+          "import random\n"
+          "import numpy as np\n\n"
+          "SEED = 7\n"
+          "# /content is Colab's working directory; fall back when running elsewhere\n"
+          "DATA_DIR = Path(\"/content/data\") if Path(\"/content\").exists() else Path(\"data\")\n"
+          "DATA_DIR.mkdir(parents=True, exist_ok=True)\n\n"
+          "random.seed(SEED)\n"
+          "np.random.seed(SEED)\n"
+          "print(\"seeded:\", SEED, \" data dir:\", DATA_DIR)"),
+
+ ("md", "## 2. Record the environment\n\nSo a changed number later means a changed method, not a changed library.\n"),
+ ("code", "import sys\n"
+          "print(sys.version.split()[0])\n"
+          "for name in [\"numpy\", \"pandas\", \"sklearn\", \"matplotlib\"]:\n"
+          "    try:\n"
+          "        mod = __import__(name)\n"
+          "        print(f\"  {name:12} {getattr(mod, '__version__', '?')}\")\n"
+          "    except ImportError:\n"
+          "        print(f\"  {name:12} not installed\")"),
+
+ ("md", "## 3. Why the seed matters\n\n"
+        "An unseeded split reports one draw from a spread. Here is how wide that spread "
+        "is on a small validation set.\n"),
+ ("code", "scores = []\n"
+          "for trial in range(200):\n"
+          "    rng = np.random.default_rng()            # deliberately unseeded\n"
+          "    correct = rng.random(120) < 0.78         # a model that is right 78% of the time\n"
+          "    scores.append(correct.mean())\n"
+          "scores = np.array(scores)\n"
+          "print(\"true accuracy      : 0.78\")\n"
+          "print(\"lowest reported    :\", round(float(scores.min()), 3))\n"
+          "print(\"highest reported   :\", round(float(scores.max()), 3))\n"
+          "print(\"spread (95% of runs):\",\n"
+          "      np.percentile(scores, [2.5, 97.5]).round(3))\n"
+          "print(\"\\nTwo models three points apart cannot be separated by one run\")\n"
+          "print(\"of this size. Seed the split, and report more than one number.\")"),
+
+ ("md", "## 4. A state check\n\n"
+        "Cheap insurance against a missing object. It is not a substitute for Restart "
+        "and Run All, which is the only thing that catches a *stale* one.\n"),
+ ("code", "def check_notebook_state(required_names, namespace):\n"
+          "    \"\"\"Confirm the important objects exist before reporting a result.\"\"\"\n"
+          "    missing = [n for n in required_names if n not in namespace]\n"
+          "    if missing:\n"
+          "        raise RuntimeError(f\"Missing expected objects: {missing}\")\n"
+          "    print(\"Notebook state looks complete.\")\n\n"
+          "check_notebook_state([\"SEED\", \"DATA_DIR\", \"np\"], globals())\n\n"
+          "try:\n"
+          "    check_notebook_state([\"SEED\", \"model\", \"valid_score\"], globals())\n"
+          "except RuntimeError as e:\n"
+          "    print(\"caught:\", e)"),
+
+ ("md", "## 5. Output discipline\n\nShow the check, not the dump.\n"),
+ ("code", "import pandas as pd\n\n"
+          "df = pd.DataFrame({\"a\": np.arange(500), \"b\": np.random.default_rng(0).normal(size=500)})\n"
+          "print(\"shape:\", df.shape)\n"
+          "print(\"\\nhead:\")\n"
+          "print(df.head(3).to_string(index=False))\n"
+          "print(\"\\nsummary:\")\n"
+          "print(df.describe().round(3).to_string())\n"
+          "print(\"\\nThat is three compact views. Printing all 500 rows would bury them.\")"),
+
+ ("md", "## 6. Markdown that earns marks\n\n"
+        "Copy the shape of this cell. It names the imbalance, rules out a metric with a "
+        "number, compares models on one split, and says where the gain came from.\n\n"
+        "---\n\n"
+        "### Model Choice\n\n"
+        "The target is imbalanced at 9% positive, so accuracy is not informative — "
+        "predicting all negatives already scores 0.91. I report F1 and recall.\n\n"
+        "| Model | F1 | Recall |\n| --- | ---: | ---: |\n"
+        "| Logistic regression | 0.42 | 0.38 |\n| Gradient boosting | 0.57 | 0.61 |\n\n"
+        "Both rows use the same stratified 5-fold split. Gradient boosting wins mainly "
+        "by recovering positives with a high notebook score but moderate practice hours.\n\n"
+        "Inline maths is $F_1 = 2pr/(p+r)$, and display maths goes on its own lines:\n\n"
+        "$$\\text{F1} = \\frac{2 \\cdot \\text{precision} \\cdot \\text{recall}}"
+        "{\\text{precision} + \\text{recall}}$$\n\n---\n"),
+ ("md", "## 7. Before you submit\n\n"
+        "1. `Runtime -> Restart and run all`.\n"
+        "2. Check every cell ran, top to bottom, with no red.\n"
+        "3. Check the numbers in your conclusion match the numbers the cells just printed.\n\n"
+        "A notebook that only works because of a since-deleted cell scores zero, "
+        "however good the modelling was.\n"),
+]
+
+
 MODULES = {
+ "1.6": {"module_id": "pytorch-essentials", "slug": "py6-pytorch-tour",
+         "title": "PyTorch Tour",
+         "description": "Tensors, autograd, modules and a training loop. Download to Colab to run.",
+         "cells": PY6_CELLS},
+ "1.4": {"module_id": "colab-markdown-notebooks", "slug": "py4-colab-template",
+         "title": "Colab Notebook Template",
+         "description": "The skeleton the module recommends. Download to Colab to use.",
+         "cells": PY4_CELLS},
+
+ "1.3": {"module_id": "plotting-matplotlib-seaborn", "slug": "py3-plotting-tour",
+         "title": "Matplotlib and Seaborn Tour",
+         "description": "Runnable cells that draw each plot in the module. Run them and look.",
+         "cells": PY3_CELLS},
+
+ "1.23": {"module_id": "model-training", "slug": "dl4-training-tour",
+          "title": "Training and Generalization Tour",
+          "description": "The same model trained at four learning rates, and the curves that diagnose each.",
+          "cells": DL4_CELLS},
+ "1.25": {"module_id": "convolutional-neural-networks", "slug": "cv1-cnn-tour",
+          "title": "Convolutional Networks Tour",
+          "description": "Convolution in four lines, weight sharing, receptive fields and pooling.",
+          "cells": CV1_CELLS},
+
+ "1.21": {"module_id": "neural-networks-perceptrons-mlps-activations", "slug": "dl1-mlp-tour",
+          "title": "MLPs and Activations Tour",
+          "description": "XOR separated by hand, then a network trained on it in NumPy.",
+          "cells": DL1_CELLS},
+ "1.22": {"module_id": "neural-network-regularization-dropout-batchnorm", "slug": "dl2-regularization-tour",
+          "title": "Regularization and BatchNorm Tour",
+          "description": "An overfit built on purpose, then every remedy measured against it.",
+          "cells": DL2_CELLS},
+
+ "1.13": {"module_id": "data-processing-features", "slug": "ml1-preprocessing-tour",
+          "title": "Data Preprocessing Tour",
+          "description": "The sentinel age column, what each repair costs, and a target encoder leaking the label.",
+          "cells": ML1_CELLS},
+ "1.11": {"module_id": "expectations-multivariate-distributions", "slug": "ps2-expectation-tour",
+          "title": "Expectation and Joint Distributions Tour",
+          "description": "The two thermometers, variance of a sum, zero correlation with perfect dependence, and the CLT.",
+          "cells": PS2_CELLS},
+
  "1.20": {"module_id": "clustering", "slug": "ml8-clustering-tour",
           "title": "Clustering Tour",
           "description": "Lloyd's algorithm written out, what k-means assumes, and where DBSCAN wins.",
