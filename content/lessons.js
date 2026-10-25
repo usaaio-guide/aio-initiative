@@ -44,16 +44,13 @@
           "title": "",
           "blocks": [
             {
-              "p": "NumPy is the array library that nearly all Python numerical work is built on. An **array** is a grid of numbers of a single type, stored in one unbroken block of memory, and NumPy operates on the whole block at once in compiled C."
+              "p": "NumPy is the array library almost all Python numerical work is built on. An **array** is a grid of numbers of one type, held in a single block of memory and operated on all at once in compiled C."
             },
             {
-              "p": "Often, when you have a table of numbers and want to do the same arithmetic to every row — centre a column, scale a feature, compute a distance — you reach for NumPy instead of a loop. A loop over a million Python numbers takes seconds; `a + b` on a million-element array is one call and takes milliseconds."
+              "p": "Often, when you want the same arithmetic applied to every row of a table — centre a column, scale a feature, compute a distance — you reach for NumPy instead of a loop, and it runs in milliseconds rather than seconds."
             },
             {
-              "p": "The main idea is to stop writing loops over elements and start writing expressions over whole arrays. Two mechanisms make that possible: **broadcasting**, which stretches a smaller array so differently shaped arrays can combine, and the **axis** argument, which says in which direction an operation collapses the grid. Almost every function below creates an array, changes its shape, selects part of it, or reduces it to something smaller."
-            },
-            {
-              "p": "The rest of this page is the syntax, grouped by which of those four you want. Assume `import numpy as np` throughout."
+              "p": "Assume `import numpy as np` throughout."
             }
           ]
         },
@@ -1088,16 +1085,13 @@
           "title": "",
           "blocks": [
             {
-              "p": "Pandas is the library for tables — data with named columns, mixed types, and missing values. Its main object is the **DataFrame**: a set of columns, each one a **Series**, and a Series is a typed array plus an **index** that labels every row."
+              "p": "Pandas is the library for tables: data with named columns, mixed types and missing values. Its main object is the **DataFrame**, a set of columns where each column is a **Series** — a typed array plus an **index** labelling every row."
             },
             {
-              "p": "Often, when you have a CSV rather than a clean matrix — a column of names, a column of dates, some cells blank, and a second table that has to be matched to the first by identity rather than position — you reach for pandas. It adds four things to NumPy: a type per column, a label on every row, missing values that survive arithmetic, and operations that match on those labels rather than on position."
+              "p": "Often, when you have a CSV rather than a clean matrix, you reach for pandas because it matches rows by label rather than by position. That is also where most of its surprises come from."
             },
             {
-              "p": "That last one is the main idea and the source of most surprises. `scores + bonuses` pairs each student with their own bonus even when the two tables are in different orders — and when a label is missing from one side, the result quietly gains a `NaN` instead of raising."
-            },
-            {
-              "p": "So three questions follow any table you touch: what identifies a row, whether those identifiers repeat, and how many rows came back. Assume `import pandas as pd` and `import numpy as np` throughout."
+              "p": "Assume `import pandas as pd` and `import numpy as np` throughout."
             }
           ]
         },
@@ -1803,16 +1797,13 @@
           "title": "",
           "blocks": [
             {
-              "p": "Matplotlib is the plotting library that draws; seaborn is a layer on top of it that turns a tidy DataFrame straight into a statistical plot."
+              "p": "Matplotlib is the plotting library that draws; seaborn is a layer on top that turns a tidy DataFrame straight into a statistical plot."
             },
             {
-              "p": "Often, when a single number is hiding something — a model with a mean absolute error of 0.75 that happens to miss every large value — you reach for a plot. Residuals against the target make that visible in one picture, and no summary statistic was going to."
+              "p": "Often, when a single number is hiding something — a mean error of 0.75 that happens to miss every large value — you reach for a plot, because no summary statistic was going to show it."
             },
             {
-              "p": "The whole of matplotlib is three objects. A **Figure** is the canvas, an **Axes** is one panel on it, and an **Artist** is anything drawn in a panel: a line, a bar, a label. You make a figure and axes, call methods on the axes, and save the figure."
-            },
-            {
-              "p": "The one habit that matters is choosing the plot from the question. Every plot type makes one comparison easy and hides something else, so the table below pairs each question with its display and with what that display conceals. Assume `import matplotlib.pyplot as plt`, `import seaborn as sns` and `import numpy as np` throughout."
+              "p": "Assume `import matplotlib.pyplot as plt`, `import seaborn as sns` and `import numpy as np` throughout."
             }
           ]
         },
@@ -1820,6 +1811,9 @@
           "id": "figure-and-axes",
           "title": "Figure and Axes",
           "blocks": [
+            {
+              "p": "Matplotlib has three kinds of object. A **Figure** is the whole canvas, an **Axes** is one panel on it — the whole panel, not the axis lines — and an **Artist** is anything drawn inside a panel: a line, a bar, a label. You make a figure and axes, call methods on the axes, and save the figure."
+            },
             {
               "code": {
                 "language": "python",
@@ -2330,16 +2324,10 @@
           "title": "",
           "blocks": [
             {
-              "p": "A notebook is a document of code cells that can be run in any order, and that is both why it is convenient and why it goes wrong."
+              "p": "A notebook is a document of code cells that can be run in any order, which is both why it is convenient and why it goes wrong."
             },
             {
-              "p": "Often, when you are handing in work — a contest submission, a write-up someone else has to check — you need the result to follow from the cells as they are saved, not from the order you happened to run them in. Those are two different things. The **document** is the cells in the order they appear in the file, which is what a grader opens. The **kernel** is the live Python session holding every variable every cell has ever produced, which is what made the numbers on your screen."
-            },
-            {
-              "p": "They drift apart constantly. You set `learning_rate = 0.01`, tidy up later and delete that cell, and the training cell below still runs because the value is sitting in memory. You submit, and the first person to run it from the top gets a `NameError` on the cell that produced your result."
-            },
-            {
-              "p": "So this module is a checklist rather than an API. The rule that catches almost everything is **Restart and Run All** before you report any number, and most of what follows exists to make that run succeed."
+              "p": "Often, when you are handing work in, you need the result to follow from the cells as saved rather than from the order you happened to run them. Those are two different things: the **document** is what a grader opens, the **kernel** is the live session that made your numbers."
             }
           ]
         },
@@ -2913,16 +2901,10 @@
           "title": "",
           "blocks": [
             {
-              "p": "Scikit-learn is the library of classical machine learning models, and more usefully it is one interface that every one of them obeys: `fit` learns from data and stores what it learned, `transform` or `predict` applies it."
+              "p": "Scikit-learn is the library of classical machine learning models, and one interface they all obey: `fit` learns from data and stores what it learned, `transform` or `predict` applies it."
             },
             {
-              "p": "Often, when you want to fit a model, the model is not the only thing being fitted. A classifier usually needs its missing values filled, its numbers scaled and its categories encoded first — and to predict on one new row tomorrow you have to repeat all of it, with the *same* fill values and the *same* scaling constants you learned at training time. A `Pipeline` chains those steps into one object that is still just `fit` and `predict`."
-            },
-            {
-              "p": "The idea to carry through the page: **anything learned from data is part of the model, and may only be learned from training rows.** A column mean is as much a parameter as a coefficient."
-            },
-            {
-              "p": "Pipelines are not optional because of that. `fit` and `predict` do different things — one learns, the other only applies — and writing the steps out by hand gives you no such guarantee."
+              "p": "Often, when you fit a model, the model is not the only thing fitted — the fill values, the scaling constants and the category list are learned too, and all of them must come from training rows only. A `Pipeline` is what enforces that."
             }
           ]
         },
@@ -3557,16 +3539,13 @@
           "title": "",
           "blocks": [
             {
-              "p": "PyTorch is the library for building and training neural networks. Its central object is the **tensor**, which is a NumPy array plus two things: a **device** saying where the memory lives, and a flag saying whether to record operations performed on it."
+              "p": "PyTorch is the library for building and training neural networks. Its central object is the **tensor**: a NumPy array plus a **device** saying where the memory lives and a flag saying whether to record operations on it."
             },
             {
-              "p": "Often, when you are training a model, you need one question answered over and over: if I nudge this parameter, does the loss go up or down? With millions of parameters you cannot differentiate by hand, and you cannot afford to perturb each one and re-measure. PyTorch answers it by watching the arithmetic you do — every operation on a recorded tensor goes into a graph, and calling `.backward()` on the resulting scalar loss walks that graph in reverse and fills in the derivative for every parameter in one pass."
+              "p": "Often, when training, you need one question answered over and over — if I nudge this parameter, does the loss go up or down? PyTorch answers it by recording the arithmetic you do and replaying it backwards, which is why the loss has to be a single number."
             },
             {
-              "p": "That is the whole value proposition, and it is why the loss has to be a single number."
-            },
-            {
-              "p": "Everything you know about shapes, strides, views and broadcasting carries over from NumPy unchanged. What is new is the four-line ritual in the training loop — zero the gradients, forward, backward, step — and the switches that decide what the model and the recorder are doing. Assume `import torch`, `import torch.nn as nn` and `import torch.nn.functional as F` throughout."
+              "p": "Assume `import torch`, `import torch.nn as nn` and `import torch.nn.functional as F` throughout."
             }
           ]
         },
@@ -4234,16 +4213,13 @@
           "title": "",
           "blocks": [
             {
-              "p": "A **vector** is an ordered list of numbers, and a **matrix** is a rule for turning one vector into another."
+              "p": "A **vector** is an ordered list of numbers; a **matrix** is a rule for turning one vector into another."
             },
             {
-              "p": "Often, when you have measurements about something — a student's practice hours and exam score, a pixel's three colour channels, a word's 300 embedding numbers — you treat them as a single vector and ask geometric questions about it. How long is it? How much do two of them point the same way? What part of one lies along another?"
+              "p": "Often, when you have measurements about something — practice hours and a score, a word's 300 embedding numbers — you treat them as one vector and ask geometric questions: how long is it, how much do two of them point the same way, what part of one lies along another. All three are the dot product."
             },
             {
-              "p": "Those three questions are the dot product, and almost everything in this module comes out of it. The dot product gives you length, angle, and the split of a vector into \"the part along some direction\" plus \"the part left over\" — a split that reappears in least squares, in PCA, and in every projection you will meet."
-            },
-            {
-              "p": "A matrix then moves every vector at once by one rule. Watching what it does to a couple of basis vectors explains matrix multiplication, rank, and when the equation $Ax = b$ has one solution, many, or none. Everything here is two-dimensional wherever possible, so you can check it on paper."
+              "p": "Everything here is two-dimensional wherever possible, so you can check it on paper."
             }
           ]
         },
@@ -4743,13 +4719,10 @@
           "title": "",
           "blocks": [
             {
-              "p": "An **eigenvector** of a matrix is a direction the matrix does not turn — feed it in, and it comes back pointing exactly where it started, only longer or shorter. The amount it is scaled by is the **eigenvalue**."
+              "p": "An **eigenvector** of a matrix is a direction the matrix does not turn: feed it in and it comes back pointing the same way, only longer or shorter. The scale factor is its **eigenvalue**."
             },
             {
-              "p": "Often, when a matrix is doing something complicated to every vector, you want to know what it is *really* doing, and the eigenvectors answer that. Once you have them, the matrix stops being a grid of numbers and becomes a short list of instructions: stretch by $\\lambda_1$ along this line, by $\\lambda_2$ along that one. Raising the matrix to a power, deciding whether a quadratic has a minimum, or finding the direction of greatest variance in a dataset all collapse into arithmetic on that list."
-            },
-            {
-              "p": "This module covers how to find them for a small matrix by hand, when a full set exists, and the one case that is always well behaved — symmetric matrices, which is what covariance matrices and Hessians always are."
+              "p": "Often, when a matrix is doing something complicated, its eigenvectors are what it is really doing — the matrix becomes a short list of stretches along fixed directions, and powers, curvature and variance all reduce to arithmetic on that list."
             }
           ]
         },
@@ -5194,16 +5167,10 @@
           "title": "",
           "blocks": [
             {
-              "p": "A **derivative** answers one question: if I change this input a little, how much does the output change? A **gradient** is that answer for every input at once, collected into a vector."
+              "p": "A **derivative** answers one question: change this input a little, and how much does the output change? A **gradient** is that answer for every input at once, collected into a vector."
             },
             {
-              "p": "Often, when you are training a model, that is the only question you have. The loss is too complicated to minimise by solving an equation, so instead you ask which direction reduces it fastest and take a small step that way — which means you need the derivative of the loss with respect to every parameter."
-            },
-            {
-              "p": "This module builds that from one variable up: the derivatives worth memorising, what a gradient and a Jacobian are and what shapes they have, the chain rule that composes them, why the negative gradient is the steepest way down, and what second derivatives say about the shape you are standing on."
-            },
-            {
-              "p": "Getting the shapes right is most of the work, so there is a table of them at the end."
+              "p": "Often, when training a model, that is the only question you have. The loss cannot be minimised by solving an equation, so you ask which direction reduces it fastest and take a small step that way."
             }
           ]
         },
@@ -5331,6 +5298,9 @@
           "id": "curvature-and-the-hessian",
           "title": "Curvature and the Hessian",
           "blocks": [
+            {
+              "p": "The gradient says which way is downhill. The **Hessian** says how that slope is itself changing — it collects every second derivative:"
+            },
             {
               "tex": "H_{ij} = \\frac{\\partial^2 f}{\\partial x_i \\partial x_j}, \\qquad H \\in \\mathbb{R}^{n\\times n},"
             },
@@ -5666,13 +5636,7 @@
               "p": "**Probability** is the arithmetic of uncertainty, and **Bayes' theorem** is the rule for updating a belief once you see evidence."
             },
             {
-              "p": "Often, when you have a test, a filter, or a model that fires on some cases and not others, you want to run that backwards: not \"how often does it fire when the thing is true\", but \"given that it fired, how likely is the thing?\" Those two numbers can differ enormously, and confusing them is the single most common probability mistake there is."
-            },
-            {
-              "p": "Here is the version everyone gets wrong. A test for a rare disease is 99% accurate, and you test positive. The disease affects 1 in 1,000, so out of 10,000 people about 10 are ill and the test catches roughly all of them — while the 9,990 healthy people produce about 100 false positives. So 110 test positive and only 10 are ill: your chance of being ill is about **9%**, not 99%."
-            },
-            {
-              "p": "Nothing clever happened there. The only trick was counting people instead of juggling percentages. This module is the machinery for getting that right every time: how probabilities combine, what independence means, and how expectation and variance summarise a random quantity."
+              "p": "Often, when a test or a model fires on some cases and not others, you need to run that backwards — not \"how often does it fire when the thing is true\" but \"it fired, so how likely is the thing?\" Those two numbers can differ enormously, and confusing them is the most common probability mistake there is."
             }
           ]
         },
@@ -5817,6 +5781,9 @@
           "title": "Bayes' theorem",
           "blocks": [
             {
+              "p": "Conditional probability runs one way; Bayes' theorem is how you turn it round. Rearranging the definition of $P(A \\cap B)$ two ways and equating them gives:"
+            },
+            {
               "tex": "\\boxed{\\; P(H\\mid E) = \\frac{P(E\\mid H)\\,P(H)}{P(E)} = \\frac{P(E\\mid H)P(H)}{\\sum_i P(E\\mid H_i)P(H_i)} \\;}"
             },
             {
@@ -5910,6 +5877,9 @@
           "title": "Variance",
           "blocks": [
             {
+              "p": "Expectation gives the centre of a random quantity. **Variance** gives its spread — the average squared distance from that centre:"
+            },
+            {
               "tex": "\\operatorname{Var}(X) = \\mathbb{E}\\big[(X-\\mu)^2\\big], \\qquad \\mu = \\mathbb{E}[X]."
             },
             {
@@ -5954,6 +5924,9 @@
           "id": "covariance-and-correlation",
           "title": "Covariance and correlation",
           "blocks": [
+            {
+              "p": "Variance describes one quantity. **Covariance** describes two, and measures whether they tend to be large together:"
+            },
             {
               "tex": "\\operatorname{Cov}(X,Y) = \\mathbb{E}[(X-\\mu_X)(Y-\\mu_Y)] = \\mathbb{E}[XY] - \\mathbb{E}[X]\\mathbb{E}[Y]."
             },
@@ -6249,16 +6222,10 @@
           "title": "",
           "blocks": [
             {
-              "p": "**Expectation** is the long-run average of a random quantity, and **covariance** is how two of them move together."
+              "p": "**Expectation** is the long-run average of a random quantity; **covariance** is how two of them move together."
             },
             {
-              "p": "Often, when you combine measurements — averaging two sensors, summing a portfolio, pooling several models — you want to know how good the combination is. Expectation alone cannot tell you: it is linear whatever the quantities do, so the average's expected value is the average of the expectations, always. The spread is where the answer lives, and the spread depends on whether the errors move together."
-            },
-            {
-              "p": "Two thermometers make it concrete. Each reads the truth plus an error with a standard deviation of 1 degree. Average them, and if the errors are independent the standard deviation drops to $1/\\sqrt{2} \\approx 0.71$ — a real improvement. If both thermometers are miscalibrated the same way, the average has a standard deviation of exactly 1 and you have gained nothing."
-            },
-            {
-              "p": "Same devices, same individual accuracy, answers differing by a factor of $\\sqrt{2}$ purely because of covariance. This module covers how expectation behaves when quantities are combined, what a covariance matrix records, and why averaging many independent measurements shrinks the error like $1/\\sqrt{n}$."
+              "p": "Often, when you combine measurements — averaging two sensors, pooling several models — you want to know how much the combination helps. Expectation cannot tell you, because it is linear whatever the quantities do. The answer is in the spread, and the spread depends on the covariance."
             }
           ]
         },
@@ -6404,6 +6371,9 @@
               "level": 3
             },
             {
+              "p": "Conditional probability runs one way; Bayes' theorem is how you turn it round:"
+            },
+            {
               "tex": "\\boxed{\\; P(H\\mid E) = \\frac{P(E\\mid H)\\,P(H)}{P(E)} = \\frac{P(E\\mid H)P(H)}{\\sum_i P(E\\mid H_i)P(H_i)} \\;}"
             },
             {
@@ -6485,6 +6455,9 @@
               "level": 3
             },
             {
+              "p": "Expectation gives the centre of a random quantity. **Variance** gives its spread:"
+            },
+            {
               "tex": "\\operatorname{Var}(X) = \\mathbb{E}\\big[(X-\\mu)^2\\big], \\qquad \\mu = \\mathbb{E}[X]."
             },
             {
@@ -6526,6 +6499,9 @@
             {
               "heading": "Covariance and correlation",
               "level": 3
+            },
+            {
+              "p": "Variance describes one quantity. **Covariance** describes two:"
             },
             {
               "tex": "\\operatorname{Cov}(X,Y) = \\mathbb{E}[(X-\\mu_X)(Y-\\mu_Y)] = \\mathbb{E}[XY] - \\mathbb{E}[X]\\mathbb{E}[Y]."
@@ -6882,6 +6858,9 @@
             {
               "heading": "The sample mean",
               "level": 3
+            },
+            {
+              "p": "The obvious estimator of a population mean is the average of what you saw:"
             },
             {
               "tex": "\\bar X = \\frac1n\\sum_i X_i ."
@@ -7388,16 +7367,10 @@
           "title": "",
           "blocks": [
             {
-              "p": "**Statistical inference** is the business of saying what a sample tells you about the population it came from — and how much of what you are looking at is noise."
+              "p": "**Statistical inference** is saying what a sample tells you about the population it came from, and how much of what you are looking at is noise."
             },
             {
-              "p": "Often, when you have measured something once, the number you have is not the number you want. A model scoring 83% on a validation set has not been shown to be 83% accurate; it scored 83% on those particular examples. Change the examples and the number moves."
-            },
-            {
-              "p": "Two models at 81% and 83% on 200 examples make this concrete: two percentage points of 200 is **four examples**. Swap four borderline cases either model could have gone either way on, and the ranking reverses."
-            },
-            {
-              "p": "So this module is about separating signal from sample. How to put an honest interval around an estimate instead of a single number, how to ask whether a difference is larger than chance would produce, what goes wrong when you ask that question many times over, and how to get an error bar for a statistic that has no formula."
+              "p": "Often, when you have measured something once, the number you have is not the number you want. A model scoring 83% on a validation set scored 83% *on those examples*; two models at 81% and 83% on 200 examples differ by four examples."
             }
           ]
         },
@@ -7498,6 +7471,9 @@
           "id": "the-sample-mean",
           "title": "The sample mean",
           "blocks": [
+            {
+              "p": "The obvious estimator of a population mean is the average of what you saw:"
+            },
             {
               "tex": "\\bar X = \\frac1n\\sum_i X_i ."
             },
@@ -8024,16 +8000,10 @@
           "title": "",
           "blocks": [
             {
-              "p": "**Data preprocessing** is everything that happens between a raw file and a matrix a model can accept: filling gaps, encoding categories, putting columns on comparable scales."
+              "p": "**Data preprocessing** is everything between a raw file and a matrix a model will accept: filling gaps, encoding categories, putting columns on comparable scales."
             },
             {
-              "p": "Often, when you open a dataset, it is not in a state any model can use. An `age` column reads 34, 28, −1, 45, −1, 52 — and nobody is minus one year old. Somewhere upstream a system needed a value for \"not recorded\" and wrote −1. Hand that column to a model and it treats those as real ages: the mean of the column as written is 26.2, while the mean of the ages actually recorded is 39.8."
-            },
-            {
-              "p": "So you fill them in with the median instead. But now the model cannot tell a 40-year-old from someone whose age was never recorded, and if the recording itself was informative, that information is gone."
-            },
-            {
-              "p": "Neither choice is free, and that is the shape of the whole module. Every repair changes what the model sees, so each one is a decision rather than a cleanup step — and one of them, letting information from the test set reach the training data, invalidates everything downstream."
+              "p": "Often, when you open a dataset, no model can use it yet — an `age` column reads 34, 28, −1, 45, and nobody is minus one year old. Every repair changes what the model sees, so each one is a decision rather than a cleanup step."
             }
           ]
         },
@@ -8325,6 +8295,9 @@
           "id": "splitting",
           "title": "Splitting",
           "blocks": [
+            {
+              "p": "Every honest score needs data the model has not seen, so the rows get divided before anything is fitted:"
+            },
             {
               "tex": "\\text{train} \\xrightarrow{\\text{fit}} \\text{model}, \\qquad\n\\text{validation} \\xrightarrow{\\text{select}} \\text{hyperparameters}, \\qquad\n\\text{test} \\xrightarrow{\\text{report, once}} \\text{score}."
             },
@@ -8691,16 +8664,13 @@
           "title": "",
           "blocks": [
             {
-              "p": "**Linear regression** fits a straight line — or a flat plane, in more dimensions — to predict a number from other numbers."
+              "p": "**Linear regression** fits a straight line — a flat plane in more dimensions — to predict a number from other numbers."
             },
             {
-              "p": "Often, when you want to predict a quantity and have no reason to expect anything exotic, this is where you start. It is the simplest model that uses the data at all, it has a closed-form answer so nothing has to be searched for, and its coefficients can be read directly as \"how much the prediction moves per unit of this feature\"."
+              "p": "Often, when you want to predict a quantity and have no reason to expect anything exotic, this is where you start: it has a closed-form answer, and its coefficients read directly as how much the prediction moves per unit of each feature."
             },
             {
-              "p": "Four points make the question concrete. Practising 0, 1, 2 and 3 hours gave scores of 1, 2.9, 5.2 and 6.8. Guess `score = 2 × hours + 1` and the predictions are 1, 3, 5, 7 — errors of 0, −0.1, +0.2, −0.2. Small, but not zero, and a slightly different line would make them smaller still."
-            },
-            {
-              "p": "No straight line passes through all four points, so \"the best line\" needs a definition of best. The usual one is the line whose errors, squared and added up, come to the smallest total — and the rest of this module is what that choice gives you, what the fitted numbers mean, and what to do when the line fits the training points far better than new ones."
+              "p": "No line passes through every point, so \"best\" needs a definition. The usual one is the line whose errors, squared and added up, come to the smallest total."
             }
           ]
         },
@@ -8949,6 +8919,9 @@
           "title": "$R^2$",
           "blocks": [
             {
+              "p": "A squared error is in the units of the target squared, which makes it hard to read. $R^2$ rescales it against the error a flat line at the mean would make:"
+            },
+            {
               "tex": "R^2 = 1 - \\frac{\\text{RSS}}{\\text{TSS}} = 1 - \\frac{\\sum_i (y_i - \\hat y_i)^2}{\\sum_i (y_i - \\bar y)^2},"
             },
             {
@@ -9133,16 +9106,10 @@
           "title": "",
           "blocks": [
             {
-              "p": "**Logistic regression** predicts a probability rather than a number, which makes it the standard starting model for classification."
+              "p": "**Logistic regression** predicts a probability rather than a number, which makes it the standard first model for classification."
             },
             {
-              "p": "Often, when the question is yes-or-no — will this student pass, is this transaction fraud — you still want a linear model, because they are fast and readable. But a straight line is the wrong shape for the answer. Code pass as 1 and fail as 0 and least squares will happily fit a line, then predict 1.4 for a hard-working student and −0.2 for an idle one. Neither is a possible probability, and the model has no way to know."
-            },
-            {
-              "p": "The fix is to bend the output. Take the weighted sum the line produces and push it through a function that squashes everything into the range 0 to 1: large positive sums come out near 1, large negative near 0, and zero comes out at exactly 0.5. That function is the **sigmoid**, and a linear model wearing it is logistic regression."
-            },
-            {
-              "p": "What follows is why that particular squashing function, the loss that goes with it, how the model is fitted when no formula gives the answer, and how to turn a probability back into a decision."
+              "p": "Often, when the question is yes-or-no, you still want something linear and readable — but a straight line predicts 1.4 for one student and −0.2 for another, and neither is a possible probability. Pushing the weighted sum through the **sigmoid** squashes it into $[0, 1]$ and fixes exactly that."
             }
           ]
         },
@@ -9267,6 +9234,9 @@
           "id": "hessian-and-convexity",
           "title": "Hessian and convexity",
           "blocks": [
+            {
+              "p": "Gradient descent can get stuck in a local minimum on a general loss. For this loss it cannot, and the second derivative is why:"
+            },
             {
               "tex": "\\nabla^2_w\\mathcal{L} = X^\\top D X, \\qquad D = \\operatorname{diag}\\big(p_i(1-p_i)\\big) \\succeq 0,"
             },
@@ -9519,16 +9489,10 @@
           "title": "",
           "blocks": [
             {
-              "p": "**k-nearest neighbours** predicts by looking up the most similar examples it has seen and copying their answer."
+              "p": "**k-nearest neighbours** predicts by finding the most similar examples it has seen and copying their answer."
             },
             {
-              "p": "Often, when you want a baseline that assumes almost nothing, this is it. There is no training step at all: to predict a new student's score, you find the five students whose practice hours are closest and average their scores. There are no coefficients, nothing was minimised, and the \"fitting\" was storing the data."
-            },
-            {
-              "p": "It works better than it has any right to, because if similar inputs really do have similar outputs — the assumption behind most of machine learning — the nearest examples carry most of the answer."
-            },
-            {
-              "p": "The cost shows up elsewhere. Every prediction searches the whole dataset, \"closest\" needs a definition, and that definition decides everything about the model. The number of neighbours controls how jagged or smooth the result is. And in enough dimensions the idea of a nearest neighbour quietly stops meaning anything, which is worth seeing before you trust it."
+              "p": "Often, when you want a baseline that assumes almost nothing, this is it: there is no training step at all, and the \"fitting\" was storing the data. It works because similar inputs usually have similar outputs — and its cost lands on prediction, on the definition of \"closest\", and on the number of dimensions."
             }
           ]
         },
@@ -9854,16 +9818,10 @@
           "title": "",
           "blocks": [
             {
-              "p": "**Bias** is error from a model being too rigid to capture the pattern; **variance** is error from it being so flexible that it captures the noise as well. **Model selection** is choosing between models when you cannot see the answer."
+              "p": "**Bias** is error from a model too rigid to capture the pattern; **variance** is error from one so flexible it captures the noise as well."
             },
             {
-              "p": "Often, when a model scores well on its training data and badly on anything new, you need to know which of those two is responsible, because they call for opposite fixes."
-            },
-            {
-              "p": "Twenty noisy points make it concrete. A straight line misses the curve in the data — it was never flexible enough. A degree-19 polynomial passes through every point exactly, training error zero. Now draw twenty *fresh* points from the same source: the line does about as badly as before, and the polynomial does far worse, because it bent itself around noise that is not in the new points."
-            },
-            {
-              "p": "So error has at least two sources, they pull against each other, and lowering one usually raises the other. This module makes that precise, then answers the practical question it raises: since the training score cannot tell them apart, how do you choose honestly using only the data you have?"
+              "p": "Often, when a model scores well on training data and badly on anything new, you need to know which of the two is responsible, because they call for opposite fixes. They also trade against each other, so lowering one usually raises the other — and the training score cannot tell them apart."
             }
           ]
         },
@@ -12430,13 +12388,7 @@
               "p": "**Clustering** is finding groups in data when nobody has told you what the groups are."
             },
             {
-              "p": "Often, when you have observations and no labels, you still want structure — which customers behave alike, which images belong together, which measurements came from the same source. There is no right answer supplied to check against, so every clustering method has to *define* what a good grouping is, and that definition is what makes it succeed or fail on a given dataset."
-            },
-            {
-              "p": "Six points on a line show both halves of that. Asked to split 1, 2, 3, 10, 11, 12 into two groups, everyone gives the same answer — the gap between 3 and 10 is wider than any gap inside either group, and that was enough. Ask for three groups and the obvious answer disappears. Spread the points into a long thin streak in two dimensions, and \"the group nearest this centre\" stops matching what the eye sees at all."
-            },
-            {
-              "p": "What follows is four definitions — distance to a centre, merging the closest pair, a mixture of overlapping bell curves, and regions dense enough to count — along with what each assumes and how to tell when the data does not match."
+              "p": "Often, when you have observations and no labels, you still want structure. With no right answer to check against, every method has to *define* what a good grouping is, and that definition is what makes it succeed or fail on a given dataset."
             }
           ]
         },
@@ -13032,6 +12984,9 @@
             {
               "heading": "Ward's criterion",
               "level": 3
+            },
+            {
+              "p": "Single and complete linkage merge by distance between points. Ward's merges the pair that increases the total within-cluster spread least:"
             },
             {
               "tex": "\\Delta(A,B) = \\frac{|A||B|}{|A|+|B|}\\,\\lVert\\mu_A-\\mu_B\\rVert^2 ."
@@ -14114,16 +14069,10 @@
           "title": "",
           "blocks": [
             {
-              "p": "A **multilayer perceptron** is a model that builds its own features: a layer computes new numbers from the inputs, a nonlinearity bends them, and a linear model finishes the job on top."
+              "p": "A **multilayer perceptron** builds its own features: a layer computes new numbers from the inputs, a nonlinearity bends them, and a linear model finishes the job on top."
             },
             {
-              "p": "Often, when a problem is not linearly separable, this is the cheapest fix. Four points show why it is needed at all. Put $(0,0)$ and $(1,1)$ in one class and $(0,1)$ and $(1,0)$ in another — the corners of a square, each class on one diagonal. No straight line separates them; any line putting both of one class on one side puts a point of the other there too."
-            },
-            {
-              "p": "Now add a step. Compute $h_1 = \\max(x_1 - x_2, 0)$ and $h_2 = \\max(x_2 - x_1, 0)$, and plot the four points using those as coordinates. Both points of the first class land at $(0,0)$; the others land at $(1,0)$ and $(0,1)$. A straight line separates them easily."
-            },
-            {
-              "p": "Nothing was added to the data — it was rewritten in terms of two features that made the problem easy. That two-step shape, build features then be linear in them, is what a network is. The rest of this module makes it general: stacking those steps into layers, why the $\\max(\\cdot, 0)$ matters so much, how the starting values are chosen, and what such a network can represent."
+              "p": "Often, when a problem is not linearly separable, that two-step shape is the cheapest fix. Four points on the corners of a square, one class on each diagonal, cannot be split by any straight line — but rewritten in two well-chosen features they separate easily."
             }
           ]
         },
@@ -14760,16 +14709,10 @@
           "title": "",
           "blocks": [
             {
-              "p": "**Regularization** is anything that makes a model prefer a simpler answer; **normalization** is rescaling the numbers flowing through a network so the next layer receives something predictable. They sit next to each other in code and do different jobs."
+              "p": "**Regularization** is anything that makes a model prefer a simpler answer. **Normalization** rescales the numbers flowing through a network so the next layer gets something predictable. They sit next to each other in code and do different jobs."
             },
             {
-              "p": "Often, when a network has far more parameters than examples, there is more than one setting that fits the training data and training will happily pick one that memorises. Train on 1,000 examples long enough and the training loss keeps falling — 0.40, then 0.20, then 0.05 — while the validation loss bottoms out around 0.35 and climbs back up. The model is still learning; what it is learning now is those particular 1,000 examples."
-            },
-            {
-              "p": "Regularization changes what training is trying to achieve. Add a term to the loss that grows with the size of the weights and large weights now cost something. Switch off a random half of the units each step and no single unit can be relied on. Stop at the epoch where validation was best and the memorising later epochs never happen."
-            },
-            {
-              "p": "Normalization changes the numbers instead of the objective, which keeps gradients in a usable range. It reduces overfitting a little, but that is a side effect. When a run overfits, reach for the first group; when a run will not train at all, reach for the second."
+              "p": "Often, when a network has far more parameters than examples, more than one setting fits the training data and training picks one that memorises. Reach for the first group when a run overfits, the second when a run will not train at all."
             }
           ]
         },
@@ -15316,6 +15259,9 @@
               "level": 3
             },
             {
+              "p": "A single bad batch can produce an enormous gradient and undo an entire run. Clipping bounds how far one step can move:"
+            },
+            {
               "tex": "g \\leftarrow g\\cdot\\min\\Big(1, \\frac{\\tau}{\\lVert g\\rVert}\\Big)."
             },
             {
@@ -15581,16 +15527,10 @@
           "title": "",
           "blocks": [
             {
-              "p": "**Training** is the loop that turns a model and a dataset into fitted parameters, and **generalization** is whether those parameters work on anything else."
+              "p": "**Training** is the loop that turns a model and a dataset into fitted parameters; **generalization** is whether those parameters work on anything else."
             },
             {
-              "p": "Often, the thing that decides your result is not the model at all. Two runs, same architecture, same data, same number of epochs: one ends at 94% validation accuracy and the other at 71%. The difference was a learning rate of 0.001 against 0.1. The second was not a worse model; it was the same model, trained badly."
-            },
-            {
-              "p": "That is why a run needs watching rather than launching. The final number tells you where you ended up and nothing about how you got there, while the loss curve tells you which thing went wrong: a loss that explodes means steps too large, a loss that barely moves means steps too small, and a training loss that keeps falling while validation turns upward means the model has started memorising."
-            },
-            {
-              "p": "What follows is how to read those signals and what to do about each — choosing and scheduling a learning rate, what batch size changes, how long to train, and the diagnostics that distinguish a model that cannot learn from one that has learned too much."
+              "p": "Often, the thing deciding your result is not the model. The same architecture on the same data reaches 94% or 71% depending on the learning rate — so a run needs watching rather than launching, and the loss curve is what says which thing went wrong."
             }
           ]
         },
@@ -16728,16 +16668,10 @@
           "title": "",
           "blocks": [
             {
-              "p": "An **optimizer** is the rule that turns a gradient into an actual change in the parameters. Gradient descent is the simplest one: step a little way downhill, repeat."
+              "p": "An **optimizer** is the rule that turns a gradient into an actual change in the parameters. Gradient descent is the simplest: step a little way downhill, repeat."
             },
             {
-              "p": "Often, the plain rule is not good enough, and the reason is that one step size has to serve every direction at once. Minimise $f(x,y) = x^2 + 20y^2$ starting from $(1,1)$ and you are in a narrow valley — steep across, gentle along. The gradient is $(2, 40)$, pointing almost entirely in $y$, so a step downhill mostly travels *across* the valley. A step of size 0.04 sends $y$ from 1 to $-0.6$: past the bottom and up the other side. Shrink the step until $y$ settles and $x$, where the progress actually is, now takes thousands of iterations."
-            },
-            {
-              "p": "Every optimizer here is a response to that. Momentum averages successive gradients, so the oscillation in $y$ cancels while the steady pull in $x$ accumulates. Adaptive methods go further and give each coordinate its own effective step size, scaled by how large that coordinate's gradients have been."
-            },
-            {
-              "p": "What follows is those rules written out — SGD, momentum, RMSProp, Adam — and what each one actually fixes."
+              "p": "Often, that is not good enough, because one step size has to serve every direction at once. In a narrow valley the gradient points mostly across it, so a step large enough to make progress along the valley overshoots across it."
             }
           ]
         },
@@ -16745,6 +16679,9 @@
           "id": "gradient-descent-and-its-variants",
           "title": "Gradient descent and its variants",
           "blocks": [
+            {
+              "p": "The whole family starts from one update: move against the gradient, scaled by a learning rate."
+            },
             {
               "tex": "\\theta_{t+1} = \\theta_t - \\eta\\,\\nabla_\\theta\\mathcal{L}(\\theta_t)."
             },
@@ -17256,16 +17193,10 @@
           "title": "",
           "blocks": [
             {
-              "p": "A **convolutional network** is a network that applies the same small detector everywhere in an image instead of giving every pixel its own weights."
+              "p": "A **convolutional network** applies the same small detector everywhere in an image instead of giving every pixel its own weights."
             },
             {
-              "p": "Often, when the input is an image, position should not matter: a handwritten 7 is a 7 whether it sits in the middle of the frame or the corner. A plain fully-connected layer cannot express that. It gives every pixel its own weight, so the weights that learned \"a stroke here\" learned it about *those pixel positions*. Move the same strokes ten pixels left and they land on different inputs entirely, feeding weights that never saw a 7."
-            },
-            {
-              "p": "The fix is to stop giving each position its own weights. Learn one small detector — a 3×3 grid of weights that responds to a short diagonal stroke — and slide it across the whole image, applying the same nine numbers everywhere. A stroke in the corner now produces the same response as one in the middle, because the same detector is doing the looking."
-            },
-            {
-              "p": "That is a **convolution**, and two things follow. The parameter count collapses, since nine weights cover an entire image instead of 784. And the output is a map of *where* the feature was found, which the next layer can work on in turn."
+              "p": "Often, when the input is an image, position should not matter — a handwritten 7 is a 7 in the corner as much as in the middle. A fully-connected layer cannot express that, because the weights that learned a stroke learned it about *those pixel positions*."
             }
           ]
         },
