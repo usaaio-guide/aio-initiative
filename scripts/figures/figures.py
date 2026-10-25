@@ -3328,10 +3328,7 @@ FIGURES = [
      "dl2-curves", "Regularization trades training loss for a smaller train/validation gap",
      regularization_curves),
 
-    ("1.23-DL4-model-training.md", ("## Bias, Variance, and Model Selection", 4),
-     "dl3-learning-curves", "Learning curves tell high bias apart from high variance",
-     learning_curves_diagnosis),
-    ("1.23-DL4-model-training.md", ("## Learning-Rate Schedules", 3),
+    ("1.23-DL4-model-training.md", ("## Warmup", 1),
      "dl3-schedules", "Warmup protects the first few hundred steps",
      learning_rate_schedules),
 
@@ -3515,9 +3512,6 @@ FIGURES = [
      density_clustering_shapes),
     ("1.22-DL2-neural-network-regularization-dropout-batchnorm.md", ("## Regularization", "wall"),
      "dl2-weight-decay", "Weight decay shrinks the weights, and there is a best amount of it",
-     weight_decay_shrinks_weights),
-    ("1.23-DL4-model-training.md", ("## Regularization", "wall"),
-     "dl3-weight-decay", "The penalty pulls the weights in, and test error has a minimum",
      weight_decay_shrinks_weights),
     ("1.25-CV1-convolutional-neural-networks.md", ("## Pooling, channel mixing, and the classifier", 2),
      "cv1-receptive-field", "Downsampling is what buys a global receptive field cheaply",

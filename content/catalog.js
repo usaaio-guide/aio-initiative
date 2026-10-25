@@ -454,28 +454,22 @@
     },
     {
       "id": "model-training",
-      "title": "Training and Generalization",
+      "title": "Learning Rates and Batch Size",
       "section": "round1",
       "level": "Core",
-      "time": "1-2 weeks",
-      "summary": "Reason about train/test splits, cross-validation, overfitting, underfitting, bias, and variance.",
+      "time": "1 week",
+      "summary": "Set the learning rate, schedule it over a run, choose a batch size, and read a loss curve.",
       "prerequisites": [
-        "linear-regression",
-        "probability-foundations",
-        "statistics-hypothesis-testing",
-        "data-processing-features",
-        "neural-networks-perceptrons-mlps-activations"
+        "neural-networks-perceptrons-mlps-activations",
+        "bias-variance-model-selection"
       ],
       "author": "AIO Initiative Team",
       "file": "content/1_Round_1/1.23-DL4-model-training.md",
       "code": "DL4",
       "number": "1.23",
       "prerequisiteTitles": [
-        "Linear Regression",
-        "Probability and Bayes",
-        "Statistical Inference",
-        "Data Preprocessing",
-        "MLPs and Activations"
+        "MLPs and Activations",
+        "Bias, Variance, and Model Selection"
       ]
     },
     {
@@ -497,7 +491,7 @@
       "prerequisiteTitles": [
         "MLPs and Activations",
         "Probability and Bayes",
-        "Training and Generalization"
+        "Learning Rates and Batch Size"
       ]
     },
     {
@@ -653,7 +647,7 @@
         "Linear Regression",
         "SVMs and Kernels",
         "Data Preprocessing",
-        "Training and Generalization"
+        "Learning Rates and Batch Size"
       ]
     },
     {
@@ -720,7 +714,7 @@
         "Convolutional Networks",
         "U-Net Segmentation",
         "Regularization and BatchNorm",
-        "Training and Generalization",
+        "Learning Rates and Batch Size",
         "Linear Regression"
       ]
     },

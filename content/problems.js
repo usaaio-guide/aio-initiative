@@ -307,7 +307,7 @@
       {
             "id": "dl4-training-tour",
             "moduleId": "model-training",
-            "title": "Training and Generalization Tour",
+            "title": "Learning Rates and Batch Size Tour",
             "source": "AIO Initiative",
             "difficulty": "Example",
             "url": "/editor/?nb=dl4-training-tour",
@@ -317,7 +317,7 @@
                   "Notebook",
                   "Round 1"
             ],
-            "prompt": "The same model at four learning rates - barely moved, trained, trained, diverged - the loss curve that diagnoses each, what batch size changes about the gradient, and capacity memorising 40 rows.",
+            "prompt": "The same model at four learning rates - barely moved, trained, trained, diverged - then warmup into cosine decay across six peak rates, what batch size changes about the gradient, and the loss curve that diagnoses each failure.",
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
       },
       {
