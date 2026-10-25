@@ -189,11 +189,11 @@
       "title": "Expectation and Joint Distributions",
       "section": "round1",
       "level": "Core",
-      "time": "1-2 weeks",
+      "time": "1 week",
       "summary": "Compute expectation, variance, covariance, marginals, conditionals, and common multivariate quantities.",
       "prerequisites": [
-        "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
         "probability-foundations",
+        "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
         "programming-essentials"
       ],
       "author": "AIO Initiative Team",
@@ -201,8 +201,8 @@
       "code": "PS2",
       "number": "1.11",
       "prerequisiteTitles": [
-        "Eigenvalues and Spectral Theory",
         "Probability and Bayes",
+        "Eigenvalues and Spectral Theory",
         "NumPy"
       ]
     },
@@ -215,6 +215,7 @@
       "summary": "Estimate from samples using confidence intervals, hypothesis tests, p-values, and sampling distributions.",
       "prerequisites": [
         "probability-foundations",
+        "expectations-multivariate-distributions",
         "programming-essentials"
       ],
       "author": "AIO Initiative Team",
@@ -223,6 +224,7 @@
       "number": "1.12",
       "prerequisiteTitles": [
         "Probability and Bayes",
+        "Expectation and Joint Distributions",
         "NumPy"
       ]
     },

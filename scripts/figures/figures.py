@@ -3283,12 +3283,9 @@ FIGURES = [
      "ps1-bayes-update", "Each batch of evidence concentrates the posterior",
      bayes_posterior_update),
 
-    ("1.11-PS2-expectations-multivariate-distributions.md", ("## Probability", 5),
+    ("1.11-PS2-expectations-multivariate-distributions.md", ("## The central limit theorem", 2),
      "ps2-lln-clt", "The running mean settles, and the distribution of means turns Gaussian",
      law_of_large_numbers),
-    ("1.11-PS2-expectations-multivariate-distributions.md", ("## Statistics and Sampling", 4),
-     "ps2-sampling-ci", "Sampling distribution of the mean and the coverage of 95% intervals",
-     sampling_distribution_and_ci),
 
     ("1.12-PS3-statistics-hypothesis-testing.md", ("## Populations, samples, estimators", 4),
      "ps3-sampling-ci", "About 95% of the intervals contain the true mean",
@@ -3406,7 +3403,7 @@ FIGURES = [
      encoder_decoder_attention),
 
     ("2.13-RP1-representation-learning-autoencoders-vaes-latent-spaces.md",
-     ("## Autoencoders", 4),
+     ("## What reconstruction teaches", 4),
      "rp1-bottleneck", "The bottleneck forces the network to keep only what matters",
      autoencoder_bottleneck),
 
@@ -3506,7 +3503,7 @@ FIGURES = [
      "rf1-exploration", "Pure greed locks onto the first arm that looks good",
      exploration_tradeoff),
 
-    ("4.6-XT2-graph-neural-networks.md", ("## Message-Passing Neural Networks", 4),
+    ("4.6-XT2-graph-neural-networks.md", ("## How far does the computation spread?", 4),
      "xt2-receptive-field", "Each message-passing layer widens the receptive field by one hop",
      message_passing_receptive_field),
     # --- second pass: one figure per remaining wall of prose -----------------
@@ -3599,13 +3596,13 @@ FIGURES = [
     ("4.5-RF1-reinforcement-learning.md", ("## RLHF and Preference Optimization", "wall"),
      "rf1-rlhf-kl", "Past a point the policy games the reward model instead of improving",
      rlhf_kl_penalty),
-    ("4.6-XT2-graph-neural-networks.md", ("## Message-Passing Neural Networks", "wall"),
+    ("4.6-XT2-graph-neural-networks.md", ("## Two ways distant information can be lost", "wall"),
      "xt2-oversmoothing", "Enough layers and every node ends up looking the same",
      oversmoothing_with_depth),
-    ("4.6-XT2-graph-neural-networks.md", ("## Spectral Graph Networks", "wall"),
+    ("4.6-XT2-graph-neural-networks.md", ("## A graph version of frequency", "wall"),
      "xt2-spectral", "A GCN layer is a low-pass filter on the graph spectrum",
      spectral_graph_filter),
-    ("4.6-XT2-graph-neural-networks.md", ("## Expressive Power and the Limits of GNNs", "wall"),
+    ("4.6-XT2-graph-neural-networks.md", ("## What identical messages cannot reveal", "wall"),
      "xt2-wl", "Two graphs message passing cannot tell apart",
      wl_test_limit),
     ("4.5-RF1-reinforcement-learning.md", ("## Temporal-Difference Learning", "wall"),

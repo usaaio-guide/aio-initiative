@@ -5606,9 +5606,7 @@
         "conditional-probability",
         "bayes-theorem",
         "independence",
-        "random-variables-and-expectation",
-        "variance",
-        "covariance-and-correlation",
+        "random-variables",
         "the-distributions-that-matter",
         "from-scratch",
         "using-the-library",
@@ -5846,113 +5844,20 @@
           ]
         },
         {
-          "id": "random-variables-and-expectation",
-          "title": "Random variables and expectation",
+          "id": "random-variables",
+          "title": "Random variables",
           "blocks": [
             {
-              "p": "A random variable is a function $X : \\Omega \\to \\mathbb{R}$. Discrete ones have a pmf $p(x) = P(X = x)$; continuous ones a pdf $f(x)$ with $P(a\\le X\\le b) = \\int_a^b f$."
+              "p": "A random variable is a function $X : \\Omega \\to \\mathbb{R}$ — it attaches a number to each outcome, so that \"the coin came up heads\" becomes a 1 and the arithmetic of the previous sections applies. Discrete ones have a pmf $p(x) = P(X = x)$; continuous ones a pdf $f(x)$ with $P(a\\le X\\le b) = \\int_a^b f$."
+            },
+            {
+              "p": "Its **expectation** is the average of those numbers, weighted by how often each occurs:"
             },
             {
               "tex": "\\mathbb{E}[X] = \\sum_x x\\,p(x) \\quad\\text{or}\\quad \\int x f(x)\\,dx ."
             },
             {
-              "p": "**Linearity.** For any $X, Y$ and constants $a,b$,"
-            },
-            {
-              "tex": "\\mathbb{E}[aX + bY] = a\\mathbb{E}[X] + b\\mathbb{E}[Y],"
-            },
-            {
-              "p": "**with no independence required.** This is the most-used and least-appreciated fact in the module."
-            },
-            {
-              "p": "**LOTUS.** $\\mathbb{E}[g(X)] = \\sum_x g(x)p(x)$ — you do not need the distribution of $g(X)$."
-            },
-            {
-              "p": "**Law of total expectation.** $\\mathbb{E}[X] = \\mathbb{E}\\big[\\mathbb{E}[X\\mid Y]\\big]$."
-            }
-          ]
-        },
-        {
-          "id": "variance",
-          "title": "Variance",
-          "blocks": [
-            {
-              "p": "Expectation gives the centre of a random quantity. **Variance** gives its spread — the average squared distance from that centre:"
-            },
-            {
-              "tex": "\\operatorname{Var}(X) = \\mathbb{E}\\big[(X-\\mu)^2\\big], \\qquad \\mu = \\mathbb{E}[X]."
-            },
-            {
-              "p": "**Computational form.**"
-            },
-            {
-              "tex": "\\operatorname{Var}(X) = \\mathbb{E}[X^2 - 2\\mu X + \\mu^2] = \\mathbb{E}[X^2] - 2\\mu^2 + \\mu^2 = \\mathbb{E}[X^2] - \\mu^2 ."
-            },
-            {
-              "p": "Algebraically correct, numerically dangerous: when $\\mu$ is large relative to the spread, both terms are huge and nearly equal, and catastrophic cancellation destroys the answer ([NumPy](/module/?id=programming-essentials))."
-            },
-            {
-              "p": "**Affine transformation.**"
-            },
-            {
-              "tex": "\\operatorname{Var}(aX+b) = \\mathbb{E}\\big[(aX + b - a\\mu - b)^2\\big] = a^2\\mathbb{E}[(X-\\mu)^2] = a^2\\operatorname{Var}(X)."
-            },
-            {
-              "p": "Shifts do not change spread; scaling squares. Variance carries squared units, which is why standard deviation $\\sigma = \\sqrt{\\operatorname{Var}}$ is the quantity comparable to the data."
-            },
-            {
-              "p": "**Sum.** In general"
-            },
-            {
-              "tex": "\\operatorname{Var}\\!\\left(\\sum_i X_i\\right) = \\sum_i \\operatorname{Var}(X_i) + \\sum_{i\\neq j}\\operatorname{Cov}(X_i, X_j),"
-            },
-            {
-              "p": "so for **independent** variables the variances simply add."
-            },
-            {
-              "p": "**The $\\sqrt{n}$ rule.** For i.i.d. $X_i$ with variance $\\sigma^2$,"
-            },
-            {
-              "tex": "\\operatorname{Var}(\\bar X) = \\operatorname{Var}\\!\\left(\\frac1n\\sum_i X_i\\right) = \\frac{1}{n^2}\\sum_i\\operatorname{Var}(X_i) = \\frac{n\\sigma^2}{n^2} = \\frac{\\sigma^2}{n},"
-            },
-            {
-              "p": "so the standard error is $\\sigma/\\sqrt n$. Independence is used exactly once, to drop the covariance terms. Halving your error bar costs 4× the data — and correlated samples (augmented copies of one image) break the calculation entirely."
-            }
-          ]
-        },
-        {
-          "id": "covariance-and-correlation",
-          "title": "Covariance and correlation",
-          "blocks": [
-            {
-              "p": "Variance describes one quantity. **Covariance** describes two, and measures whether they tend to be large together:"
-            },
-            {
-              "tex": "\\operatorname{Cov}(X,Y) = \\mathbb{E}[(X-\\mu_X)(Y-\\mu_Y)] = \\mathbb{E}[XY] - \\mathbb{E}[X]\\mathbb{E}[Y]."
-            },
-            {
-              "tex": "\\rho_{XY} = \\frac{\\operatorname{Cov}(X,Y)}{\\sigma_X\\sigma_Y} \\in [-1,1],"
-            },
-            {
-              "p": "with the bound following from Cauchy–Schwarz applied to the centred variables."
-            },
-            {
-              "p": "**Independence $\\Rightarrow$ zero covariance, but not conversely.** Let $X \\sim \\text{Uniform}(-1,1)$ and $Y = X^2$. Then $\\mathbb{E}[X] = 0$ and $\\mathbb{E}[XY] = \\mathbb{E}[X^3] = 0$ by symmetry, so $\\operatorname{Cov} = 0$ — yet $Y$ is a deterministic function of $X$. Correlation measures *linear* association only."
-            },
-            {
-              "p": "**Covariance matrix.** For $X \\in \\mathbb{R}^d$,"
-            },
-            {
-              "tex": "\\Sigma = \\mathbb{E}\\big[(X-\\mu)(X-\\mu)^\\top\\big] \\in \\mathbb{R}^{d\\times d},"
-            },
-            {
-              "p": "symmetric and positive semidefinite, since for any $a$,"
-            },
-            {
-              "tex": "a^\\top \\Sigma a = \\mathbb{E}\\big[(a^\\top(X-\\mu))^2\\big] = \\operatorname{Var}(a^\\top X) \\ge 0 ."
-            },
-            {
-              "p": "Its eigenvectors are the principal components ([Dimensionality Reduction](/module/?id=dimensionality-reduction)), and under a linear map, $\\operatorname{Cov}(AX) = A\\Sigma A^\\top$."
+              "p": "The algebra of expectation — what it does to sums, products and transformations — is the next module ([Expectation and Joint Distributions](/module/?id=expectations-multivariate-distributions)). Here it is only needed to read the **Mean** column below."
             }
           ]
         },
@@ -6021,13 +5926,7 @@
               "p": "Maximizing over $f$ is minimizing $\\sum_i(y_i-f(x_i))^2$. So squared error is not an arbitrary choice; it is the right loss *if* you believe the noise is Gaussian with constant variance — and the wrong one for heavy tails, where the squared penalty overreacts to outliers."
             },
             {
-              "p": "**Central limit theorem.** For i.i.d. $X_i$ with finite mean and variance,"
-            },
-            {
-              "tex": "\\frac{\\bar X_n - \\mu}{\\sigma/\\sqrt n} \\;\\xrightarrow{d}\\; \\mathcal{N}(0,1)."
-            },
-            {
-              "p": "This is why Gaussians appear everywhere: any quantity that is a sum of many small independent contributions is approximately Gaussian regardless of what those contributions look like."
+              "p": "Each distribution above has a mean and a variance you can derive rather than memorise, which is what the next module does."
             }
           ]
         },
@@ -6040,23 +5939,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
-                  "def mean_var(x, ddof=0):",
-                  "    \"\"\"Two-pass variance: subtract the mean first to avoid cancellation.\"\"\"",
-                  "    n = x.size",
-                  "    mu = x.sum() / n",
-                  "    ss = ((x - mu) ** 2).sum()",
-                  "    return mu, ss / (n - ddof)",
-                  "",
-                  "def covariance_matrix(X, ddof=1):",
-                  "    \"\"\"Sigma = (1/(n-ddof)) * Xc^T Xc for X with examples in rows.\"\"\"",
-                  "    Xc = X - X.mean(axis=0, keepdims=True)",
-                  "    return (Xc.T @ Xc) / (X.shape[0] - ddof)",
-                  "",
-                  "def correlation_matrix(X):",
-                  "    S = covariance_matrix(X)",
-                  "    d = np.sqrt(np.diag(S))",
-                  "    return S / np.outer(d, d)",
                   "",
                   "def bayes_posterior(prior, likelihood):",
                   "    \"\"\"prior (k,), likelihood (k,) = P(evidence | H_i). Returns P(H_i | evidence).\"\"\"",
@@ -6075,12 +5957,7 @@
                   "",
                   "def empirical_cdf(x):",
                   "    xs = np.sort(x)",
-                  "    return xs, np.arange(1, x.size + 1) / x.size",
-                  "",
-                  "def clt_demo(dist_sampler, n, trials, rng):",
-                  "    \"\"\"Sample means of n draws, `trials` times. Standardise and compare to N(0,1).\"\"\"",
-                  "    means = np.array([dist_sampler(n, rng).mean() for _ in range(trials)])",
-                  "    return (means - means.mean()) / means.std()"
+                  "    return xs, np.arange(1, x.size + 1) / x.size"
                 ]
               }
             }
@@ -6103,8 +5980,6 @@
                   "rng.choice([0, 1, 2], size=100, p=[0.5, 0.3, 0.2])",
                   "",
                   "np.mean(x); np.var(x, ddof=1); np.std(x, ddof=1)",
-                  "np.cov(X, rowvar=False)          # rowvar=False when examples are rows",
-                  "np.corrcoef(X, rowvar=False)",
                   "",
                   "stats.norm.pdf(x, loc=0, scale=1)",
                   "stats.norm.cdf(1.96)             # 0.975",
@@ -6159,7 +6034,7 @@
               "p": "Sequential updating gives the same answer as recomputing from scratch with $0.9^4$ and $0.5^4$ — which is what makes Bayes usable online."
             },
             {
-              "p": "**Step 6 — expectation and variance of the next flip.** Let $X = 1$ if the next flip is heads. By the law of total expectation,"
+              "p": "**Step 6 — the chance the next flip is heads.** Weight each coin's heads probability by how likely that coin now is:"
             },
             {
               "tex": "\\mathbb{E}[X] = 0.9(0.8400) + 0.5(0.1600) = 0.7560 + 0.0800 = 0.8360 ."
@@ -6184,7 +6059,7 @@
           "blocks": [
             {
               "olist": [
-                "Prove $\\operatorname{Var}(X+Y) = \\operatorname{Var}X + \\operatorname{Var}Y + 2\\operatorname{Cov}(X,Y)$ from the definition, and deduce when the variances simply add.",
+                "Three boxes hold two gold coins, two silver, and one of each. You pick a box at random, draw a coin, and it is gold. What is the probability the other coin in that box is gold? Answer it with Bayes, then by counting coins.",
                 "Simulate the Monty Hall problem 100,000 times and confirm the 2/3 switching advantage. Then prove it with Bayes.",
                 "Show that if $X \\sim \\mathcal{N}(\\mu,\\sigma^2)$ then $aX + b \\sim \\mathcal{N}(a\\mu+b, a^2\\sigma^2)$, using the change-of-variables formula for densities.",
                 "Verify the CLT empirically for an extremely skewed distribution (e.g. Exponential(1)) and find how large $n$ must be before the sample-mean distribution looks Gaussian.",
@@ -6200,8 +6075,16 @@
       "anchors": [
         "prerequisites",
         "intro",
-        "probability",
-        "statistics-and-sampling"
+        "expectation",
+        "variance",
+        "joint-marginal-and-conditional-distributions",
+        "covariance-and-correlation",
+        "the-covariance-matrix",
+        "the-multivariate-normal",
+        "the-central-limit-theorem",
+        "from-scratch",
+        "using-the-library",
+        "practice"
       ],
       "sections": [
         {
@@ -6210,8 +6093,8 @@
           "blocks": [
             {
               "list": [
-                "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)",
                 "[Probability and Bayes](/module/?id=probability-foundations)",
+                "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)",
                 "[NumPy](/module/?id=programming-essentials)"
               ]
             }
@@ -6230,37 +6113,266 @@
           ]
         },
         {
-          "id": "probability",
-          "title": "Probability",
+          "id": "expectation",
+          "title": "Expectation",
           "blocks": [
             {
-              "heading": "Axioms and immediate consequences",
-              "level": 3
+              "p": "The definition came at the end of the last module: $\\mathbb{E}[X]$ is the average of the values $X$ takes, weighted by how often it takes them. What makes it useful is how it behaves under the operations you actually perform."
             },
             {
-              "p": "A probability space is $(\\Omega, \\mathcal{F}, P)$: a sample space, a collection of events, and a measure satisfying"
+              "p": "**Linearity.** For any $X, Y$ and constants $a,b$,"
             },
             {
-              "olist": [
-                "$P(A) \\ge 0$ for all $A$,",
-                "$P(\\Omega) = 1$,",
-                "countable additivity: $P\\!\\left(\\bigcup_i A_i\\right) = \\sum_i P(A_i)$ for pairwise disjoint $A_i$."
+              "tex": "\\mathbb{E}[aX + bY] = a\\mathbb{E}[X] + b\\mathbb{E}[Y],"
+            },
+            {
+              "p": "**with no independence required.** This is the most-used and least-appreciated fact in the module. You may split the expectation of any sum, however tangled the dependence between the terms — which is why the expected value of a complicated quantity is usually easy even when its distribution is hopeless."
+            },
+            {
+              "p": "**LOTUS** (the law of the unconscious statistician). To average a function of $X$ you do not need the distribution of that function:"
+            },
+            {
+              "tex": "\\mathbb{E}[g(X)] = \\sum_x g(x)\\,p(x)."
+            },
+            {
+              "p": "Note that $\\mathbb{E}[g(X)] \\neq g(\\mathbb{E}[X])$ in general. For $X$ equally likely to be $1$ or $3$ and $g(x) = x^2$: the left side is $(1 + 9)/2 = 5$, the right side is $2^2 = 4$. Averaging and squaring do not commute, and the gap between them is exactly the variance."
+            },
+            {
+              "p": "**Law of total expectation.** Split on any quantity $Y$, average within each case, then average the cases:"
+            },
+            {
+              "tex": "\\mathbb{E}[X] = \\mathbb{E}\\big[\\mathbb{E}[X\\mid Y]\\big] = \\sum_y \\mathbb{E}[X \\mid Y = y]\\,P(Y = y)."
+            }
+          ]
+        },
+        {
+          "id": "variance",
+          "title": "Variance",
+          "blocks": [
+            {
+              "p": "Expectation gives the centre of a random quantity. **Variance** gives its spread — the average squared distance from that centre:"
+            },
+            {
+              "tex": "\\operatorname{Var}(X) = \\mathbb{E}\\big[(X-\\mu)^2\\big], \\qquad \\mu = \\mathbb{E}[X]."
+            },
+            {
+              "p": "**Computational form.** Expanding the square and using linearity,"
+            },
+            {
+              "tex": "\\operatorname{Var}(X) = \\mathbb{E}[X^2 - 2\\mu X + \\mu^2] = \\mathbb{E}[X^2] - 2\\mu^2 + \\mu^2 = \\mathbb{E}[X^2] - \\mu^2 ."
+            },
+            {
+              "p": "Algebraically correct, numerically dangerous: when $\\mu$ is large relative to the spread, both terms are huge and nearly equal, and catastrophic cancellation destroys the answer ([NumPy](/module/?id=programming-essentials)). Subtract the mean first."
+            },
+            {
+              "p": "**Affine transformation.**"
+            },
+            {
+              "tex": "\\operatorname{Var}(aX+b) = \\mathbb{E}\\big[(aX + b - a\\mu - b)^2\\big] = a^2\\mathbb{E}[(X-\\mu)^2] = a^2\\operatorname{Var}(X)."
+            },
+            {
+              "p": "Shifts do not change spread; scaling squares. Variance carries squared units, which is why standard deviation $\\sigma = \\sqrt{\\operatorname{Var}}$ is the quantity comparable to the data."
+            },
+            {
+              "p": "**Sums.** Variance is *not* linear. In general"
+            },
+            {
+              "tex": "\\operatorname{Var}\\!\\left(\\sum_i X_i\\right) = \\sum_i \\operatorname{Var}(X_i) + \\sum_{i\\neq j}\\operatorname{Cov}(X_i, X_j),"
+            },
+            {
+              "p": "so the variances add only when the cross terms vanish — and the next section is about those cross terms."
+            },
+            {
+              "p": "**The $\\sqrt{n}$ rule.** For i.i.d. $X_i$ with variance $\\sigma^2$,"
+            },
+            {
+              "tex": "\\operatorname{Var}(\\bar X) = \\operatorname{Var}\\!\\left(\\frac1n\\sum_i X_i\\right) = \\frac{1}{n^2}\\sum_i\\operatorname{Var}(X_i) = \\frac{n\\sigma^2}{n^2} = \\frac{\\sigma^2}{n},"
+            },
+            {
+              "p": "so the standard error is $\\sigma/\\sqrt n$. Independence is used exactly once, to drop the covariance terms. Halving your error bar costs 4× the data — and correlated samples (augmented copies of one image) break the calculation entirely."
+            }
+          ]
+        },
+        {
+          "id": "joint-marginal-and-conditional-distributions",
+          "title": "Joint, marginal, and conditional distributions",
+          "blocks": [
+            {
+              "p": "Two random variables observed together have a **joint** distribution, $p(x,y) = P(X = x, Y = y)$, which holds everything there is to know about the pair. From it you can recover each variable separately and each variable given the other."
+            },
+            {
+              "p": "Take a bank of emails, with $X = 1$ if the message contains the word \"free\" and $Y = 1$ if it is spam:"
+            },
+            {
+              "table": {
+                "head": [
+                  "",
+                  "$Y=0$ (ham)",
+                  "$Y=1$ (spam)",
+                  "**$p_X$**"
+                ],
+                "rows": [
+                  [
+                    "$X=0$",
+                    "0.60",
+                    "0.10",
+                    "**0.70**"
+                  ],
+                  [
+                    "$X=1$",
+                    "0.10",
+                    "0.20",
+                    "**0.30**"
+                  ],
+                  [
+                    "**$p_Y$**",
+                    "**0.70**",
+                    "**0.30**",
+                    "1.00"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "**Marginals** are the row and column totals — you sum out the variable you do not care about:"
+            },
+            {
+              "tex": "p_X(x) = \\sum_y p(x,y), \\qquad p_Y(y) = \\sum_x p(x,y)."
+            },
+            {
+              "p": "**Conditionals** rescale one row or column so it sums to 1 again:"
+            },
+            {
+              "tex": "p(y \\mid x) = \\frac{p(x,y)}{p_X(x)}, \\qquad\\text{so}\\qquad P(Y = 1 \\mid X = 1) = \\frac{0.20}{0.30} = \\frac{2}{3}."
+            },
+            {
+              "p": "Spam is 30% of the bank, but two thirds of the messages containing \"free\" — the conditional is what a classifier is after, and the joint table is what it has to estimate."
+            },
+            {
+              "p": "**Independence** is the case where conditioning changes nothing, which happens exactly when the joint factorizes:"
+            },
+            {
+              "tex": "p(x,y) = p_X(x)\\,p_Y(y) \\quad\\text{for every } x, y."
+            },
+            {
+              "p": "Here $p_X(1)p_Y(1) = 0.30 \\times 0.30 = 0.09$, not $0.20$, so the two are dependent — as they had better be, or the word would be useless for filtering. Checking independence means checking every cell, not just one."
+            },
+            {
+              "p": "For continuous variables every sum becomes an integral, $p_X(x) = \\int f(x,y)\\,dy$, and nothing else changes."
+            }
+          ]
+        },
+        {
+          "id": "covariance-and-correlation",
+          "title": "Covariance and correlation",
+          "blocks": [
+            {
+              "p": "Variance describes one quantity. **Covariance** describes two, and measures whether they tend to be large together:"
+            },
+            {
+              "tex": "\\operatorname{Cov}(X,Y) = \\mathbb{E}[(X-\\mu_X)(Y-\\mu_Y)] = \\mathbb{E}[XY] - \\mathbb{E}[X]\\mathbb{E}[Y]."
+            },
+            {
+              "p": "Each term in that average is positive when $X$ and $Y$ fall on the same side of their means and negative when they fall on opposite sides, so the sign of the total says which tendency wins. Setting $Y = X$ recovers $\\operatorname{Var}(X)$, so variance is the special case of a quantity covarying with itself."
+            },
+            {
+              "p": "Covariance carries the units of $X$ times the units of $Y$, which makes its size impossible to interpret. Dividing by both standard deviations fixes that:"
+            },
+            {
+              "tex": "\\rho_{XY} = \\frac{\\operatorname{Cov}(X,Y)}{\\sigma_X\\sigma_Y} \\in [-1,1],"
+            },
+            {
+              "p": "with the bound following from Cauchy–Schwarz applied to the centred variables, and $|\\rho| = 1$ exactly when $Y$ is an affine function of $X$."
+            },
+            {
+              "p": "**Independence $\\Rightarrow$ zero covariance, but not conversely.** Let $X \\sim \\text{Uniform}(-1,1)$ and $Y = X^2$. Then $\\mathbb{E}[X] = 0$ and $\\mathbb{E}[XY] = \\mathbb{E}[X^3] = 0$ by symmetry, so $\\operatorname{Cov} = 0$ — yet $Y$ is a deterministic function of $X$. Correlation measures *linear* association only, and \"uncorrelated\" is a much weaker claim than \"independent\"."
+            },
+            {
+              "p": "**Back to the two sensors.** Average two readings with the same error variance $\\sigma^2$:"
+            },
+            {
+              "tex": "\\operatorname{Var}\\!\\left(\\frac{X_1 + X_2}{2}\\right) = \\frac{1}{4}\\big(2\\sigma^2 + 2\\operatorname{Cov}(X_1,X_2)\\big) = \\frac{\\sigma^2}{2}\\big(1 + \\rho\\big)."
+            },
+            {
+              "p": "At $\\rho = 0$ averaging halves the variance. At $\\rho = 1$ — two sensors with the same miscalibration — it achieves nothing at all. This single formula is why ensembles work, and why they stop working when their members are trained on the same data in the same way ([Trees and Ensembles](/module/?id=tree-based-models-ensembles))."
+            }
+          ]
+        },
+        {
+          "id": "the-covariance-matrix",
+          "title": "The covariance matrix",
+          "blocks": [
+            {
+              "p": "For a vector-valued $X \\in \\mathbb{R}^d$ there is a covariance for every pair of coordinates, and they are collected into one matrix:"
+            },
+            {
+              "tex": "\\Sigma = \\mathbb{E}\\big[(X-\\mu)(X-\\mu)^\\top\\big] \\in \\mathbb{R}^{d\\times d},"
+            },
+            {
+              "p": "with variances down the diagonal and covariances off it. It is symmetric because $\\operatorname{Cov}(X_i,X_j) = \\operatorname{Cov}(X_j,X_i)$, and positive semidefinite, since for any $a$,"
+            },
+            {
+              "tex": "a^\\top \\Sigma a = \\mathbb{E}\\big[(a^\\top(X-\\mu))^2\\big] = \\operatorname{Var}(a^\\top X) \\ge 0 ."
+            },
+            {
+              "p": "That identity is worth reading twice: $a^\\top \\Sigma a$ is the variance of the data projected onto the direction $a$, so $\\Sigma$ answers \"how spread out is this cloud, that way?\" for every direction at once. Its eigenvectors are the directions of greatest and least spread and its eigenvalues are those spreads — which is all principal component analysis is ([Dimensionality Reduction](/module/?id=dimensionality-reduction))."
+            },
+            {
+              "p": "Under a linear map, covariance transforms as"
+            },
+            {
+              "tex": "\\operatorname{Cov}(AX) = A\\Sigma A^\\top ."
+            }
+          ]
+        },
+        {
+          "id": "the-multivariate-normal",
+          "title": "The multivariate normal",
+          "blocks": [
+            {
+              "p": "The Gaussian generalizes to $d$ dimensions by replacing the mean with a vector and the variance with a covariance matrix:"
+            },
+            {
+              "tex": "f(x) = \\frac{1}{\\sqrt{(2\\pi)^d \\det\\Sigma}}\\exp\\!\\left(-\\tfrac12 (x-\\mu)^\\top \\Sigma^{-1}(x-\\mu)\\right),"
+            },
+            {
+              "p": "written $X \\sim \\mathcal{N}(\\mu, \\Sigma)$. The exponent is a squared distance that has been rescaled by $\\Sigma^{-1}$, so the level sets are ellipses centred at $\\mu$, with axes along the eigenvectors of $\\Sigma$ and radii proportional to the square roots of its eigenvalues."
+            },
+            {
+              "p": "For"
+            },
+            {
+              "tex": "\\Sigma = \\begin{bmatrix} 4 & 1.5 \\\\ 1.5 & 1\\end{bmatrix},"
+            },
+            {
+              "p": "the trace is 5 and the determinant $4 - 2.25 = 1.75$, so the eigenvalues solve $\\lambda^2 - 5\\lambda + 1.75 = 0$, giving $\\lambda = (5 \\pm \\sqrt{18})/2 \\approx 4.62$ and $0.38$. The cloud is about $\\sqrt{4.62/0.38} \\approx 3.5$ times longer than it is wide."
+            },
+            {
+              "p": "Two properties make this the distribution that appears in every derivation:"
+            },
+            {
+              "list": [
+                "**Affine maps stay normal.** $AX + b \\sim \\mathcal{N}(A\\mu + b,\\; A\\Sigma A^\\top)$ — no other distribution family is this well behaved.",
+                "**Marginals and conditionals stay normal.** Dropping coordinates leaves a normal with the corresponding block of $\\Sigma$; conditioning on some coordinates leaves a normal whose mean moves linearly with what you conditioned on."
               ]
             },
             {
-              "p": "The complement and union rules below follow from these axioms."
+              "p": "For the multivariate normal, and only here, zero covariance really does mean independence: $\\Sigma$ diagonal makes the exponent a sum and the density a product."
+            }
+          ]
+        },
+        {
+          "id": "the-central-limit-theorem",
+          "title": "The central limit theorem",
+          "blocks": [
+            {
+              "p": "Two results explain why averages are so much better behaved than the things being averaged. The $\\sqrt n$ rule above already says the spread of $\\bar X_n$ shrinks; the **law of large numbers** says it shrinks to the right place, $\\bar X_n \\to \\mu$. The **central limit theorem** says more — it names the shape:"
             },
             {
-              "p": "**Complement.** $A$ and $A^c$ are disjoint with union $\\Omega$, so $P(A) + P(A^c) = 1$, giving $P(A^c) = 1 - P(A)$."
+              "tex": "\\frac{\\bar X_n - \\mu}{\\sigma/\\sqrt n} \\;\\xrightarrow{d}\\; \\mathcal{N}(0,1)."
             },
             {
-              "p": "**Inclusion–exclusion.** Decompose $A\\cup B$ into three disjoint pieces $A\\setminus B$, $A\\cap B$, $B\\setminus A$:"
-            },
-            {
-              "tex": "P(A\\cup B) = P(A\\setminus B) + P(A\\cap B) + P(B\\setminus A)."
-            },
-            {
-              "p": "Since $P(A) = P(A\\setminus B) + P(A\\cap B)$ and similarly for $B$, adding gives $P(A)+P(B) = P(A\\cup B) + P(A\\cap B)$, hence"
+              "p": "The only requirements are i.i.d. draws with finite mean and variance. The distribution you drew from may be skewed, discrete, or bounded; average enough of it and the average is approximately Gaussian anyway. This is why Gaussians appear everywhere a quantity is a sum of many small independent contributions, and it is the licence for every confidence interval in the next module ([Statistical Inference](/module/?id=statistics-hypothesis-testing))."
             },
             {
               "image": {
@@ -6321,292 +6433,14 @@
               }
             },
             {
-              "tex": "P(A\\cup B) = P(A) + P(B) - P(A\\cap B)."
-            },
-            {
-              "p": "**Union bound.** Dropping the (non-negative) intersection terms in the general expansion,"
-            },
-            {
-              "tex": "P\\!\\left(\\bigcup_i A_i\\right) \\le \\sum_i P(A_i),"
-            },
-            {
-              "p": "with no independence assumed. This is the workhorse behind generalization bounds over finitely many hypotheses."
-            },
-            {
-              "heading": "Conditional probability",
-              "level": 3
-            },
-            {
-              "p": "For $P(B) > 0$,"
-            },
-            {
-              "tex": "P(A\\mid B) = \\frac{P(A\\cap B)}{P(B)} ."
-            },
-            {
-              "p": "Conditioning renormalizes: it restricts the sample space to $B$ and rescales so the total is 1 again."
-            },
-            {
-              "p": "Rearranged, this is the **chain rule**:"
-            },
-            {
-              "tex": "P(A\\cap B) = P(A\\mid B)P(B) = P(B\\mid A)P(A),"
-            },
-            {
-              "p": "which extends to"
-            },
-            {
-              "tex": "P(A_1,\\dots,A_n) = \\prod_{i=1}^n P(A_i \\mid A_1,\\dots,A_{i-1})."
-            },
-            {
-              "p": "That factorization is exactly what autoregressive language models compute ([BERT and Masked LM](/module/?id=transformer-architectures-bert-mlm))."
-            },
-            {
-              "p": "**Law of total probability.** If $\\{B_i\\}$ partitions $\\Omega$,"
-            },
-            {
-              "tex": "P(A) = \\sum_i P(A\\mid B_i)P(B_i)."
-            },
-            {
-              "heading": "Bayes' theorem",
-              "level": 3
-            },
-            {
-              "p": "Conditional probability runs one way; Bayes' theorem is how you turn it round:"
-            },
-            {
-              "tex": "\\boxed{\\; P(H\\mid E) = \\frac{P(E\\mid H)\\,P(H)}{P(E)} = \\frac{P(E\\mid H)P(H)}{\\sum_i P(E\\mid H_i)P(H_i)} \\;}"
-            },
-            {
-              "p": "*Derivation.* Both $P(H\\mid E)P(E)$ and $P(E\\mid H)P(H)$ equal $P(H\\cap E)$; equate and divide by $P(E)$. The only assumptions are $P(E) > 0$ and $P(H) > 0$. $\\blacksquare$"
-            },
-            {
-              "p": "The four names: $P(H)$ prior, $P(E\\mid H)$ likelihood, $P(E)$ evidence, $P(H\\mid E)$ posterior. The evidence is the same for every hypothesis, so classifiers rank by prior × likelihood and never compute it:"
-            },
-            {
-              "tex": "\\hat{H} = \\arg\\max_H P(E\\mid H)P(H)."
-            },
-            {
-              "p": "**The base-rate fallacy.** Let $P(D) = 0.01$, $P(+\\mid D) = 0.99$, $P(+\\mid \\neg D) = 0.05$. Then"
-            },
-            {
-              "tex": "P(+) = 0.99(0.01) + 0.05(0.99) = 0.0099 + 0.0495 = 0.0594,"
-            },
-            {
-              "tex": "P(D\\mid +) = \\frac{0.0099}{0.0594} = \\frac{1}{6} \\approx 16.7\\%."
-            },
-            {
-              "p": "Count it out over 10,000 people: 100 have the disease and 99 of them test positive; 9,900 do not and 495 of them test positive anyway. Of $99 + 495 = 594$ positives, only 99 are ill. The healthy group is 99 times larger, so even a 5% error rate on it produces five times more positives than the sick group produces in total. The identical structure explains why precision collapses on rare classes ([Model Evaluation](/module/?id=model-evaluation))."
-            },
-            {
-              "heading": "Independence",
-              "level": 3
-            },
-            {
-              "p": "$A$ and $B$ are **independent** iff"
-            },
-            {
-              "tex": "P(A\\cap B) = P(A)P(B) \\iff P(A\\mid B) = P(A) \\quad (\\text{when } P(B)>0)."
-            },
-            {
-              "p": "They are **conditionally independent given $C$** iff"
-            },
-            {
-              "tex": "P(A\\cap B\\mid C) = P(A\\mid C)P(B\\mid C)."
-            },
-            {
-              "p": "**Neither implies the other.**"
-            },
-            {
-              "p": "*Conditionally independent but dependent.* Let $C$ be \"the message is spam\", $A$ = contains \"free\", $B$ = contains \"offer\". Within spam the two words may be independent, and within non-spam too, yet marginally they are correlated because both are commoner in spam. Conditioning removed a common cause."
-            },
-            {
-              "p": "*Independent but conditionally dependent.* Let $A, B$ be independent fair coin flips and $C = A \\oplus B$. Marginally $A$ says nothing about $B$. Given $C = 1$, knowing $A$ determines $B$ exactly. Conditioning on a common *effect* created dependence — \"explaining away\"."
-            },
-            {
-              "p": "This is why the Naive Bayes assumption cannot be checked by inspecting marginal correlations."
-            },
-            {
-              "heading": "Random variables and expectation",
-              "level": 3
-            },
-            {
-              "p": "A random variable is a function $X : \\Omega \\to \\mathbb{R}$. Discrete ones have a pmf $p(x) = P(X = x)$; continuous ones a pdf $f(x)$ with $P(a\\le X\\le b) = \\int_a^b f$."
-            },
-            {
-              "tex": "\\mathbb{E}[X] = \\sum_x x\\,p(x) \\quad\\text{or}\\quad \\int x f(x)\\,dx ."
-            },
-            {
-              "p": "**Linearity.** For any $X, Y$ and constants $a,b$,"
-            },
-            {
-              "tex": "\\mathbb{E}[aX + bY] = a\\mathbb{E}[X] + b\\mathbb{E}[Y],"
-            },
-            {
-              "p": "**with no independence required.** This is the most-used and least-appreciated fact in the module."
-            },
-            {
-              "p": "**LOTUS.** $\\mathbb{E}[g(X)] = \\sum_x g(x)p(x)$ — you do not need the distribution of $g(X)$."
-            },
-            {
-              "p": "**Law of total expectation.** $\\mathbb{E}[X] = \\mathbb{E}\\big[\\mathbb{E}[X\\mid Y]\\big]$."
-            },
-            {
-              "heading": "Variance",
-              "level": 3
-            },
-            {
-              "p": "Expectation gives the centre of a random quantity. **Variance** gives its spread:"
-            },
-            {
-              "tex": "\\operatorname{Var}(X) = \\mathbb{E}\\big[(X-\\mu)^2\\big], \\qquad \\mu = \\mathbb{E}[X]."
-            },
-            {
-              "p": "**Computational form.**"
-            },
-            {
-              "tex": "\\operatorname{Var}(X) = \\mathbb{E}[X^2 - 2\\mu X + \\mu^2] = \\mathbb{E}[X^2] - 2\\mu^2 + \\mu^2 = \\mathbb{E}[X^2] - \\mu^2 ."
-            },
-            {
-              "p": "Algebraically correct, numerically dangerous: when $\\mu$ is large relative to the spread, both terms are huge and nearly equal, and catastrophic cancellation destroys the answer ([NumPy](/module/?id=programming-essentials))."
-            },
-            {
-              "p": "**Affine transformation.**"
-            },
-            {
-              "tex": "\\operatorname{Var}(aX+b) = \\mathbb{E}\\big[(aX + b - a\\mu - b)^2\\big] = a^2\\mathbb{E}[(X-\\mu)^2] = a^2\\operatorname{Var}(X)."
-            },
-            {
-              "p": "Shifts do not change spread; scaling squares. Variance carries squared units, which is why standard deviation $\\sigma = \\sqrt{\\operatorname{Var}}$ is the quantity comparable to the data."
-            },
-            {
-              "p": "**Sum.** In general"
-            },
-            {
-              "tex": "\\operatorname{Var}\\!\\left(\\sum_i X_i\\right) = \\sum_i \\operatorname{Var}(X_i) + \\sum_{i\\neq j}\\operatorname{Cov}(X_i, X_j),"
-            },
-            {
-              "p": "so for **independent** variables the variances simply add."
-            },
-            {
-              "p": "**The $\\sqrt{n}$ rule.** For i.i.d. $X_i$ with variance $\\sigma^2$,"
-            },
-            {
-              "tex": "\\operatorname{Var}(\\bar X) = \\operatorname{Var}\\!\\left(\\frac1n\\sum_i X_i\\right) = \\frac{1}{n^2}\\sum_i\\operatorname{Var}(X_i) = \\frac{n\\sigma^2}{n^2} = \\frac{\\sigma^2}{n},"
-            },
-            {
-              "p": "so the standard error is $\\sigma/\\sqrt n$. Independence is used exactly once, to drop the covariance terms. Halving your error bar costs 4× the data — and correlated samples (augmented copies of one image) break the calculation entirely."
-            },
-            {
-              "heading": "Covariance and correlation",
-              "level": 3
-            },
-            {
-              "p": "Variance describes one quantity. **Covariance** describes two:"
-            },
-            {
-              "tex": "\\operatorname{Cov}(X,Y) = \\mathbb{E}[(X-\\mu_X)(Y-\\mu_Y)] = \\mathbb{E}[XY] - \\mathbb{E}[X]\\mathbb{E}[Y]."
-            },
-            {
-              "tex": "\\rho_{XY} = \\frac{\\operatorname{Cov}(X,Y)}{\\sigma_X\\sigma_Y} \\in [-1,1],"
-            },
-            {
-              "p": "with the bound following from Cauchy–Schwarz applied to the centred variables."
-            },
-            {
-              "p": "**Independence $\\Rightarrow$ zero covariance, but not conversely.** Let $X \\sim \\text{Uniform}(-1,1)$ and $Y = X^2$. Then $\\mathbb{E}[X] = 0$ and $\\mathbb{E}[XY] = \\mathbb{E}[X^3] = 0$ by symmetry, so $\\operatorname{Cov} = 0$ — yet $Y$ is a deterministic function of $X$. Correlation measures *linear* association only."
-            },
-            {
-              "p": "**Covariance matrix.** For $X \\in \\mathbb{R}^d$,"
-            },
-            {
-              "tex": "\\Sigma = \\mathbb{E}\\big[(X-\\mu)(X-\\mu)^\\top\\big] \\in \\mathbb{R}^{d\\times d},"
-            },
-            {
-              "p": "symmetric and positive semidefinite, since for any $a$,"
-            },
-            {
-              "tex": "a^\\top \\Sigma a = \\mathbb{E}\\big[(a^\\top(X-\\mu))^2\\big] = \\operatorname{Var}(a^\\top X) \\ge 0 ."
-            },
-            {
-              "p": "Its eigenvectors are the principal components ([Dimensionality Reduction](/module/?id=dimensionality-reduction)), and under a linear map, $\\operatorname{Cov}(AX) = A\\Sigma A^\\top$."
-            },
-            {
-              "heading": "The distributions that matter",
-              "level": 3
-            },
-            {
-              "table": {
-                "head": [
-                  "Distribution",
-                  "pmf / pdf",
-                  "Mean",
-                  "Variance",
-                  "Induces"
-                ],
-                "rows": [
-                  [
-                    "Bernoulli$(p)$",
-                    "$p^x(1-p)^{1-x}$",
-                    "$p$",
-                    "$p(1-p)$",
-                    "binary cross-entropy"
-                  ],
-                  [
-                    "Binomial$(n,p)$",
-                    "$\\binom{n}{k}p^k(1-p)^{n-k}$",
-                    "$np$",
-                    "$np(1-p)$",
-                    "count models"
-                  ],
-                  [
-                    "Categorical$(\\pi)$",
-                    "$\\prod_c \\pi_c^{y_c}$",
-                    "$\\pi$",
-                    "—",
-                    "softmax cross-entropy"
-                  ],
-                  [
-                    "Gaussian$(\\mu,\\sigma^2)$",
-                    "$\\frac{1}{\\sqrt{2\\pi\\sigma^2}}e^{-(x-\\mu)^2/2\\sigma^2}$",
-                    "$\\mu$",
-                    "$\\sigma^2$",
-                    "squared error"
-                  ],
-                  [
-                    "Uniform$(a,b)$",
-                    "$\\frac{1}{b-a}$",
-                    "$\\frac{a+b}{2}$",
-                    "$\\frac{(b-a)^2}{12}$",
-                    "—"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "*Bernoulli variance.* $\\mathbb{E}[X^2] = p$ (since $X^2 = X$ for $X\\in\\{0,1\\}$), so $\\operatorname{Var} = p - p^2 = p(1-p)$, maximized at $p = \\tfrac12$."
-            },
-            {
-              "p": "**Why Gaussian noise gives squared error.** With $y = f(x) + \\varepsilon$, $\\varepsilon\\sim\\mathcal{N}(0,\\sigma^2)$, the log-likelihood of $n$ i.i.d. observations is"
-            },
-            {
-              "tex": "\\log L = -\\frac{n}{2}\\log(2\\pi\\sigma^2) - \\frac{1}{2\\sigma^2}\\sum_i (y_i - f(x_i))^2 ."
-            },
-            {
-              "p": "Maximizing over $f$ is minimizing $\\sum_i(y_i-f(x_i))^2$. So squared error is not an arbitrary choice; it is the right loss *if* you believe the noise is Gaussian with constant variance — and the wrong one for heavy tails, where the squared penalty overreacts to outliers."
-            },
-            {
-              "p": "**Central limit theorem.** For i.i.d. $X_i$ with finite mean and variance,"
-            },
-            {
-              "tex": "\\frac{\\bar X_n - \\mu}{\\sigma/\\sqrt n} \\;\\xrightarrow{d}\\; \\mathcal{N}(0,1)."
-            },
-            {
-              "p": "This is why Gaussians appear everywhere: any quantity that is a sum of many small independent contributions is approximately Gaussian regardless of what those contributions look like."
-            },
-            {
-              "heading": "From Scratch",
-              "level": 3
-            },
+              "p": "The convergence is not uniform in practice. Mildly skewed data is close by $n \\approx 30$; heavy tails take far longer, and distributions without finite variance never get there at all."
+            }
+          ]
+        },
+        {
+          "id": "from-scratch",
+          "title": "From Scratch",
+          "blocks": [
             {
               "code": {
                 "language": "python",
@@ -6626,705 +6460,66 @@
                   "    return (Xc.T @ Xc) / (X.shape[0] - ddof)",
                   "",
                   "def correlation_matrix(X):",
+                  "    \"\"\"Covariance rescaled by the standard deviations: unitless, in [-1, 1].\"\"\"",
                   "    S = covariance_matrix(X)",
                   "    d = np.sqrt(np.diag(S))",
                   "    return S / np.outer(d, d)",
                   "",
-                  "def bayes_posterior(prior, likelihood):",
-                  "    \"\"\"prior (k,), likelihood (k,) = P(evidence | H_i). Returns P(H_i | evidence).\"\"\"",
-                  "    joint = prior * likelihood",
-                  "    return joint / joint.sum()          # the denominator IS the evidence",
+                  "def marginal_and_conditional(joint):",
+                  "    \"\"\"joint (r, c) summing to 1. Returns p(x), p(y), and p(y | x) row-wise.\"\"\"",
+                  "    px, py = joint.sum(axis=1), joint.sum(axis=0)",
+                  "    return px, py, joint / px[:, None]",
                   "",
-                  "def naive_bayes_log_posterior(log_prior, log_lik):",
-                  "    \"\"\"log_lik (k, d) of per-feature log P(x_j | H_i). Work in logs: a product of",
-                  "    d probabilities underflows to zero for d in the hundreds.\"\"\"",
-                  "    scores = log_prior + log_lik.sum(axis=1)",
-                  "    return scores - logsumexp(scores)   # normalise in log space",
+                  "def variance_of_average(sigma, rho, n=2):",
+                  "    \"\"\"Var of the mean of n equi-correlated variables: sigma^2 (1 + (n-1)rho) / n.\"\"\"",
+                  "    return sigma ** 2 * (1 + (n - 1) * rho) / n",
                   "",
-                  "def logsumexp(a):",
-                  "    m = a.max()",
-                  "    return m + np.log(np.exp(a - m).sum())",
-                  "",
-                  "def empirical_cdf(x):",
-                  "    xs = np.sort(x)",
-                  "    return xs, np.arange(1, x.size + 1) / x.size",
-                  "",
-                  "def clt_demo(dist_sampler, n, trials, rng):",
-                  "    \"\"\"Sample means of n draws, `trials` times. Standardise and compare to N(0,1).\"\"\"",
-                  "    means = np.array([dist_sampler(n, rng).mean() for _ in range(trials)])",
-                  "    return (means - means.mean()) / means.std()"
+                  "def sample_mvn(mean, cov, size, rng):",
+                  "    \"\"\"Draw from N(mean, cov) via a Cholesky factor: x = mean + L z.\"\"\"",
+                  "    L = np.linalg.cholesky(cov)",
+                  "    z = rng.standard_normal((size, mean.size))",
+                  "    return mean + z @ L.T"
                 ]
               }
-            },
-            {
-              "heading": "Using the Library",
-              "level": 3
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "from scipy import stats",
-                  "",
-                  "rng = np.random.default_rng(0)",
-                  "rng.normal(loc=0, scale=1, size=1000)",
-                  "rng.binomial(n=10, p=0.3, size=1000)",
-                  "rng.choice([0, 1, 2], size=100, p=[0.5, 0.3, 0.2])",
-                  "",
-                  "np.mean(x); np.var(x, ddof=1); np.std(x, ddof=1)",
-                  "np.cov(X, rowvar=False)          # rowvar=False when examples are rows",
-                  "np.corrcoef(X, rowvar=False)",
-                  "",
-                  "stats.norm.pdf(x, loc=0, scale=1)",
-                  "stats.norm.cdf(1.96)             # 0.975",
-                  "stats.norm.ppf(0.975)            # 1.96 — the inverse CDF",
-                  "stats.binom.pmf(k=3, n=10, p=0.3)"
-                ]
-              }
-            },
-            {
-              "p": "**The `ddof` trap.** `np.var` defaults to `ddof=0` (the maximum-likelihood estimator, dividing by $n$) while `pandas.Series.var` defaults to `ddof=1` (the unbiased estimator, dividing by $n-1$). Mixing the two silently changes your numbers; see [Statistical Inference](/module/?id=statistics-hypothesis-testing) for why the correction exists."
-            },
-            {
-              "heading": "Worked Example",
-              "level": 3
-            },
-            {
-              "p": "A bag holds three coins: two fair ($p = 0.5$) and one biased with $p = 0.9$ of heads. You draw one at random and flip it three times, getting **three heads**. What is the probability you drew the biased coin?"
-            },
-            {
-              "p": "**Step 1 — priors.** $P(B) = 1/3$, $P(F) = 2/3$."
-            },
-            {
-              "p": "**Step 2 — likelihoods.**"
-            },
-            {
-              "tex": "P(HHH\\mid B) = 0.9^3 = 0.729, \\qquad P(HHH\\mid F) = 0.5^3 = 0.125 ."
-            },
-            {
-              "p": "**Step 3 — evidence.**"
-            },
-            {
-              "tex": "P(HHH) = 0.729\\cdot\\tfrac13 + 0.125\\cdot\\tfrac23 = 0.243 + 0.08\\overline{3} = 0.3263 ."
-            },
-            {
-              "p": "**Step 4 — posterior.**"
-            },
-            {
-              "tex": "P(B\\mid HHH) = \\frac{0.243}{0.3263} = 0.7446 ."
-            },
-            {
-              "p": "The prior of $1/3$ has risen to about 74.5%."
-            },
-            {
-              "p": "**Step 5 — one more head.** Rather than restart, use the posterior as the new prior:"
-            },
-            {
-              "tex": "P(B \\mid HHHH) = \\frac{0.9 \\times 0.7446}{0.9\\times0.7446 + 0.5\\times 0.2553} = \\frac{0.6701}{0.6701 + 0.1277} = 0.8400 ."
-            },
-            {
-              "p": "Sequential updating gives the same answer as recomputing from scratch with $0.9^4$ and $0.5^4$ — which is what makes Bayes usable online."
-            },
-            {
-              "p": "**Step 6 — expectation and variance of the next flip.** Let $X = 1$ if the next flip is heads. By the law of total expectation,"
-            },
-            {
-              "tex": "\\mathbb{E}[X] = 0.9(0.8400) + 0.5(0.1600) = 0.7560 + 0.0800 = 0.8360 ."
-            },
-            {
-              "p": "Since $X$ is Bernoulli, $\\operatorname{Var}(X) = 0.8360(1-0.8360) = 0.1371$."
-            },
-            {
-              "p": "**Step 7 — why the posterior never reaches 1.** No finite run of heads rules out a fair coin, since $0.5^n > 0$ always. The posterior odds are"
-            },
-            {
-              "tex": "\\frac{P(B\\mid n\\text{ heads})}{P(F\\mid n\\text{ heads})} = \\frac{1/3}{2/3}\\left(\\frac{0.9}{0.5}\\right)^{n} = 0.5 \\cdot 1.8^{n},"
-            },
-            {
-              "p": "growing geometrically but never infinite. Evidence accumulates multiplicatively in the odds, which is the cleanest way to see Bayes at work."
-            },
-            {
-              "heading": "Practice",
-              "level": 3
-            },
-            {
-              "olist": [
-                "Prove $\\operatorname{Var}(X+Y) = \\operatorname{Var}X + \\operatorname{Var}Y + 2\\operatorname{Cov}(X,Y)$ from the definition, and deduce when the variances simply add.",
-                "Simulate the Monty Hall problem 100,000 times and confirm the 2/3 switching advantage. Then prove it with Bayes.",
-                "Show that if $X \\sim \\mathcal{N}(\\mu,\\sigma^2)$ then $aX + b \\sim \\mathcal{N}(a\\mu+b, a^2\\sigma^2)$, using the change-of-variables formula for densities.",
-                "Verify the CLT empirically for an extremely skewed distribution (e.g. Exponential(1)) and find how large $n$ must be before the sample-mean distribution looks Gaussian.",
-                "Prove $\\Sigma \\succeq 0$ for any covariance matrix, then show $\\operatorname{Cov}(AX) = A\\Sigma A^\\top$.",
-                "Derive the posterior for a Beta prior with Bernoulli likelihood and show it is Beta again (conjugacy). Explain how this relates to Laplace smoothing."
-              ]
             }
           ]
         },
         {
-          "id": "statistics-and-sampling",
-          "title": "Statistics and Sampling",
+          "id": "using-the-library",
+          "title": "Using the Library",
           "blocks": [
             {
-              "heading": "Populations, samples, estimators",
-              "level": 3
-            },
-            {
-              "p": "A **population** has a parameter $\\theta$ (a fixed unknown number). A **sample** $X_1,\\dots,X_n$ produces an **estimator** $\\hat\\theta = g(X_1,\\dots,X_n)$, which is a *random variable* because the sample is random. A particular realized value is an **estimate**."
-            },
-            {
-              "p": "Three ways to judge an estimator:"
-            },
-            {
-              "tex": "\\operatorname{Bias}(\\hat\\theta) = \\mathbb{E}[\\hat\\theta] - \\theta, \\qquad\n\\operatorname{Var}(\\hat\\theta), \\qquad\n\\operatorname{MSE}(\\hat\\theta) = \\mathbb{E}\\big[(\\hat\\theta - \\theta)^2\\big]."
-            },
-            {
-              "p": "**The decomposition.** Add and subtract $\\mathbb{E}[\\hat\\theta]$:"
-            },
-            {
-              "tex": "\\operatorname{MSE} = \\mathbb{E}\\big[(\\hat\\theta - \\mathbb{E}\\hat\\theta + \\mathbb{E}\\hat\\theta - \\theta)^2\\big]\n= \\underbrace{\\mathbb{E}\\big[(\\hat\\theta-\\mathbb{E}\\hat\\theta)^2\\big]}_{\\text{Variance}} + \\underbrace{(\\mathbb{E}\\hat\\theta - \\theta)^2}_{\\text{Bias}^2},"
-            },
-            {
-              "p": "because the cross term is $2(\\mathbb{E}\\hat\\theta - \\theta)\\,\\mathbb{E}[\\hat\\theta - \\mathbb{E}\\hat\\theta] = 0$."
-            },
-            {
-              "image": {
-                "alt": "Sampling distribution of the mean and the coverage of 95% intervals",
-                "src": "assets/module-media/ps2-sampling-ci.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(11)",
-                        "true_mu, sigma, n = 5.0, 2.0, 25",
-                        "",
-                        "means = np.array([rng.normal(true_mu, sigma, n).mean() for _ in range(4000)])",
-                        "",
-                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.2))",
-                        "axes[0].hist(means, bins=45, color=\"#2563eb\", alpha=0.85)",
-                        "axes[0].axvline(true_mu, color=\"#dc2626\", lw=2)",
-                        "axes[0].set_title(f\"means of {n}-sample draws\")",
-                        "axes[0].set_xlabel(\"sample mean\")",
-                        "axes[0].set_yticks([])",
-                        "",
-                        "covered = 0",
-                        "for k in range(30):",
-                        "    s = rng.normal(true_mu, sigma, n)",
-                        "    half = 1.96 * s.std(ddof=1) / np.sqrt(n)",
-                        "    lo, hi = s.mean() - half, s.mean() + half",
-                        "    hit = lo <= true_mu <= hi",
-                        "    covered += hit",
-                        "    axes[1].plot([lo, hi], [k, k], color=\"#059669\" if hit else \"#dc2626\", lw=2)",
-                        "axes[1].axvline(true_mu, color=\"#111827\", ls=\"--\", lw=1.5)",
-                        "axes[1].set_title(f\"95% intervals: {covered}/30 contain μ\")",
-                        "axes[1].set_yticks([])",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "tex": "\\boxed{\\;\\operatorname{MSE}(\\hat\\theta) = \\operatorname{Var}(\\hat\\theta) + \\operatorname{Bias}(\\hat\\theta)^2\\;}"
-            },
-            {
-              "p": "**Unbiasedness is not the goal.** A biased estimator with small variance can beat an unbiased one with large variance. This is the same trade that justifies ridge regression, and the same algebra that reappears as the bias–variance decomposition of prediction error."
-            },
-            {
-              "heading": "The sample mean",
-              "level": 3
-            },
-            {
-              "p": "The obvious estimator of a population mean is the average of what you saw:"
-            },
-            {
-              "tex": "\\bar X = \\frac1n\\sum_i X_i ."
-            },
-            {
-              "p": "**Unbiased**, using only linearity of expectation:"
-            },
-            {
-              "tex": "\\mathbb{E}[\\bar X] = \\frac1n\\sum_i \\mathbb{E}[X_i] = \\mu ."
-            },
-            {
-              "p": "**Variance**, using independence to kill covariances:"
-            },
-            {
-              "tex": "\\operatorname{Var}(\\bar X) = \\frac{1}{n^2}\\sum_i\\operatorname{Var}(X_i) = \\frac{\\sigma^2}{n}, \\qquad \\text{SE} = \\frac{\\sigma}{\\sqrt n}."
-            },
-            {
-              "heading": "Sample variance and Bessel's correction",
-              "level": 3
-            },
-            {
-              "p": "The maximum-likelihood estimator is"
-            },
-            {
-              "tex": "\\hat\\sigma^2_{\\text{MLE}} = \\frac1n\\sum_i (X_i - \\bar X)^2 ."
-            },
-            {
-              "p": "**Theorem.** $\\mathbb{E}[\\hat\\sigma^2_{\\text{MLE}}] = \\frac{n-1}{n}\\sigma^2$ — it underestimates."
-            },
-            {
-              "p": "*Proof.* Write $d_i = X_i - \\mu$ and $\\bar d = \\bar X - \\mu$. Then"
-            },
-            {
-              "tex": "\\sum_i (X_i - \\bar X)^2 = \\sum_i (d_i - \\bar d)^2 = \\sum_i d_i^2 - 2\\bar d\\sum_i d_i + n\\bar d^2 = \\sum_i d_i^2 - n\\bar d^2,"
-            },
-            {
-              "p": "using $\\sum_i d_i = n\\bar d$. Taking expectations, with $\\mathbb{E}[d_i^2] = \\sigma^2$ and $\\mathbb{E}[\\bar d^2] = \\operatorname{Var}(\\bar X) = \\sigma^2/n$:"
-            },
-            {
-              "tex": "\\mathbb{E}\\Big[\\sum_i (X_i-\\bar X)^2\\Big] = n\\sigma^2 - n\\cdot\\frac{\\sigma^2}{n} = (n-1)\\sigma^2 ."
-            },
-            {
-              "p": "Dividing by $n$ gives the claim. $\\blacksquare$"
-            },
-            {
-              "p": "So the unbiased estimator divides by $n-1$:"
-            },
-            {
-              "tex": "s^2 = \\frac{1}{n-1}\\sum_i (X_i - \\bar X)^2, \\qquad \\mathbb{E}[s^2] = \\sigma^2 ."
-            },
-            {
-              "p": "**Why $n-1$, conceptually.** The $n$ residuals $X_i - \\bar X$ satisfy one exact linear constraint, $\\sum_i (X_i - \\bar X) = 0$: knowing any $n-1$ determines the last. They therefore span an $(n-1)$-dimensional space, and dividing by the number of *free* directions is what makes the estimator unbiased. The same accounting gives $n - d$ in regression after fitting $d$ coefficients."
-            },
-            {
-              "p": "The intuition for the bias: $\\bar X$ is the value that *minimizes* $\\sum_i (X_i - c)^2$, so deviations measured from the sample mean are systematically smaller than deviations from the true mean."
-            },
-            {
-              "p": "Note $s$ is **not** an unbiased estimator of $\\sigma$, because $\\sqrt{\\cdot}$ is concave and Jensen gives $\\mathbb{E}[s] \\le \\sqrt{\\mathbb{E}[s^2]} = \\sigma$. Unbiasedness does not survive nonlinear transformation."
-            },
-            {
-              "heading": "Sampling distributions",
-              "level": 3
-            },
-            {
-              "p": "For $X_i\\sim\\mathcal{N}(\\mu,\\sigma^2)$ i.i.d.:"
-            },
-            {
-              "tex": "\\bar X \\sim \\mathcal{N}\\!\\left(\\mu, \\frac{\\sigma^2}{n}\\right), \\qquad\n\\frac{(n-1)s^2}{\\sigma^2}\\sim\\chi^2_{n-1}, \\qquad\n\\frac{\\bar X - \\mu}{s/\\sqrt n} \\sim t_{n-1}."
-            },
-            {
-              "p": "The $t$ distribution appears because we estimated $\\sigma$ from the same data; it has heavier tails than the normal, converging to it as $n\\to\\infty$. In practice $t \\approx z$ for $n \\gtrsim 30$."
-            },
-            {
-              "p": "By the CLT the first result holds *approximately* for any distribution with finite variance, which is why these tools apply far beyond Gaussian data."
-            },
-            {
-              "heading": "Confidence intervals",
-              "level": 3
-            },
-            {
-              "p": "A $(1-\\alpha)$ CI for $\\mu$ with known $\\sigma$:"
-            },
-            {
-              "tex": "\\bar X \\pm z_{1-\\alpha/2}\\,\\frac{\\sigma}{\\sqrt n}, \\qquad z_{0.975} = 1.96 ."
-            },
-            {
-              "p": "With $\\sigma$ estimated, replace $z$ by $t_{n-1,1-\\alpha/2}$ and $\\sigma$ by $s$."
-            },
-            {
-              "p": "**Derivation.** Start from $P\\!\\left(-z \\le \\frac{\\bar X - \\mu}{\\sigma/\\sqrt n} \\le z\\right) = 1-\\alpha$ and rearrange the inequality to isolate $\\mu$."
-            },
-            {
-              "p": "**What 95% means.** The *procedure* covers the true $\\mu$ in 95% of repeated samples. It does **not** mean \"there is a 95% probability $\\mu$ lies in this particular interval\" — $\\mu$ is fixed and the interval is random, so for a realized interval the probability is 0 or 1. The randomness lives in the interval, not the parameter."
-            },
-            {
-              "p": "**For a proportion** (accuracy, error rate), $\\sigma = \\sqrt{p(1-p)}$, so"
-            },
-            {
-              "tex": "\\hat p \\pm z\\sqrt{\\frac{\\hat p(1-\\hat p)}{n}} ."
-            },
-            {
-              "p": "At $\\hat p = 0.5$ this is widest; a useful rule of thumb is that the half-width is about $1/\\sqrt n$ for a 95% interval near $p = 0.5$."
-            },
-            {
-              "p": "**Sample size.** To achieve half-width $\\varepsilon$:"
-            },
-            {
-              "tex": "n \\ge \\frac{z^2 p(1-p)}{\\varepsilon^2},"
-            },
-            {
-              "p": "so precision costs quadratically — 10× tighter needs 100× the data."
-            },
-            {
-              "heading": "Hypothesis testing",
-              "level": 3
-            },
-            {
-              "p": "Set up a null $H_0$ and an alternative $H_1$; compute a test statistic; compute the probability of a statistic at least as extreme *assuming $H_0$*. That probability is the $p$-value:"
-            },
-            {
-              "tex": "p = P\\big(|T| \\ge |t_{\\text{obs}}| \\;\\big|\\; H_0\\big)."
-            },
-            {
-              "p": "Reject when $p < \\alpha$."
-            },
-            {
-              "table": {
-                "head": [
-                  "",
-                  "$H_0$ true",
-                  "$H_0$ false"
-                ],
-                "rows": [
-                  [
-                    "Reject",
-                    "Type I error ($\\alpha$)",
-                    "correct (power $= 1-\\beta$)"
-                  ],
-                  [
-                    "Fail to reject",
-                    "correct",
-                    "Type II error ($\\beta$)"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "**What a $p$-value is not.** It is not $P(H_0 \\mid \\text{data})$ — that would require a prior, and getting it via Bayes gives a very different number. It is not the probability the result was chance. It is not a measure of effect size: with $n = 10^6$, a meaningless 0.01% difference is \"highly significant\"."
-            },
-            {
-              "p": "**Two-sample $t$-test** (unpaired, unequal variances — Welch's):"
-            },
-            {
-              "tex": "t = \\frac{\\bar X_1 - \\bar X_2}{\\sqrt{s_1^2/n_1 + s_2^2/n_2}} ."
-            },
-            {
-              "p": "**Paired test.** When the two samples are measurements *on the same items* — two models evaluated on the same test set — take differences $d_i = x_{1i} - x_{2i}$ and test whether $\\bar d = 0$:"
-            },
-            {
-              "tex": "t = \\frac{\\bar d}{s_d/\\sqrt n}, \\qquad \\text{df} = n-1 ."
-            },
-            {
-              "p": "Pairing removes the between-item variance, which is usually far larger than the between-model variance, so the paired test is dramatically more powerful. **Always pair when comparing models on a shared test set.**"
-            },
-            {
-              "heading": "Multiple comparisons",
-              "level": 3
-            },
-            {
-              "p": "Run $m$ independent tests at level $\\alpha$ with all nulls true. The probability of at least one false positive is"
-            },
-            {
-              "tex": "\\text{FWER} = 1 - (1-\\alpha)^m ."
-            },
-            {
-              "p": "For $\\alpha = 0.05$, $m = 20$ gives $1 - 0.95^{20} = 0.64$. Try twenty hyperparameter settings and you are more likely than not to find a \"significant\" one by chance."
-            },
-            {
-              "list": [
-                "**Bonferroni:** test each at $\\alpha/m$. Controls FWER, conservative.",
-                "**Benjamini–Hochberg:** sort $p_{(1)}\\le\\cdots\\le p_{(m)}$, find the largest $k$ with $p_{(k)} \\le \\frac{k}{m}\\alpha$, reject the first $k$. Controls the false discovery rate, far more powerful."
-              ]
-            },
-            {
-              "p": "This is the statistical content of \"do not tune on the test set\" ([Model Evaluation](/module/?id=model-evaluation))."
-            },
-            {
-              "heading": "The bootstrap",
-              "level": 3
-            },
-            {
-              "p": "When the sampling distribution of a statistic has no closed form (a median, an AUC, an F1), resample."
-            },
-            {
-              "olist": [
-                "Draw $B$ samples of size $n$ **with replacement** from the data.",
-                "Compute $\\hat\\theta^{*b}$ on each.",
-                "The spread of $\\{\\hat\\theta^{*b}\\}$ estimates the sampling distribution."
-              ]
-            },
-            {
-              "p": "**Percentile interval:** take the $\\alpha/2$ and $1-\\alpha/2$ quantiles of the bootstrap replicates."
-            },
-            {
-              "p": "The justification is a plug-in argument: the empirical distribution $\\hat F_n$ approximates $F$, so sampling from $\\hat F_n$ approximates sampling from $F$. It needs $n$ reasonably large and the statistic to be smooth; it fails for extremes like the maximum, whose bootstrap distribution is degenerate."
-            },
-            {
-              "p": "Sampling with replacement leaves out about $(1-1/n)^n \\to e^{-1} \\approx 36.8\\%$ of the data in each replicate — the \"out-of-bag\" set that random forests reuse as free validation ([SVMs and Kernels](/module/?id=kernel-methods-svms))."
-            },
-            {
-              "heading": "Sampling designs",
-              "level": 3
-            },
-            {
-              "table": {
-                "head": [
-                  "Design",
-                  "Method",
-                  "Use when"
-                ],
-                "rows": [
-                  [
-                    "Simple random",
-                    "uniform without replacement",
-                    "homogeneous population"
-                  ],
-                  [
-                    "Stratified",
-                    "sample within each stratum",
-                    "classes imbalanced; reduces variance"
-                  ],
-                  [
-                    "Cluster",
-                    "sample whole groups",
-                    "groups are the natural unit"
-                  ],
-                  [
-                    "Systematic",
-                    "every $k$-th item",
-                    "ordered list, no periodicity"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "**Stratification reduces variance.** With strata of proportion $w_h$ and within-stratum variance $\\sigma_h^2$, proportional allocation gives"
-            },
-            {
-              "tex": "\\operatorname{Var}(\\bar X_{\\text{strat}}) = \\frac1n\\sum_h w_h\\sigma_h^2 \\;\\le\\; \\frac{\\sigma^2}{n} = \\operatorname{Var}(\\bar X_{\\text{SRS}}),"
-            },
-            {
-              "p": "because total variance decomposes into within-stratum plus between-stratum parts, and stratifying eliminates the between-stratum component. That is why stratified $k$-fold is the default for classification."
-            },
-            {
-              "heading": "From Scratch",
-              "level": 3
-            },
-            {
               "code": {
                 "language": "python",
                 "lines": [
                   "import numpy as np",
                   "",
-                  "def mean_and_se(x):",
-                  "    \"\"\"Sample mean with its standard error, using the unbiased variance.\"\"\"",
-                  "    n = x.size",
-                  "    mu = x.mean()",
-                  "    s2 = ((x - mu) ** 2).sum() / (n - 1)      # Bessel",
-                  "    return mu, np.sqrt(s2 / n)",
+                  "rng = np.random.default_rng(0)",
                   "",
-                  "def t_confidence_interval(x, alpha=0.05):",
-                  "    \"\"\"CI using the normal quantile; for n < 30 substitute the t quantile.\"\"\"",
-                  "    from math import sqrt",
-                  "    mu, se = mean_and_se(x)",
-                  "    z = 1.959963984540054                     # z_{0.975}",
-                  "    return mu - z * se, mu + z * se",
+                  "np.mean(x); np.var(x, ddof=1); np.std(x, ddof=1)",
+                  "np.cov(X, rowvar=False)          # rowvar=False when examples are rows",
+                  "np.corrcoef(X, rowvar=False)     # the same matrix, rescaled to [-1, 1]",
                   "",
-                  "def proportion_ci(successes, n, alpha=0.05):",
-                  "    \"\"\"Wald interval for a proportion. Unreliable when n*p < 5.\"\"\"",
-                  "    p = successes / n",
-                  "    z = 1.959963984540054",
-                  "    half = z * np.sqrt(p * (1 - p) / n)",
-                  "    return p - half, p + half",
-                  "",
-                  "def bootstrap_ci(x, statistic, B=10_000, alpha=0.05, seed=0):",
-                  "    \"\"\"Percentile bootstrap interval for an arbitrary statistic.\"\"\"",
-                  "    rng = np.random.default_rng(seed)",
-                  "    n = x.shape[0]",
-                  "    reps = np.empty(B)",
-                  "    for b in range(B):",
-                  "        idx = rng.integers(0, n, size=n)      # with replacement",
-                  "        reps[b] = statistic(x[idx])",
-                  "    lo, hi = np.quantile(reps, [alpha / 2, 1 - alpha / 2])",
-                  "    return lo, hi, reps",
-                  "",
-                  "def paired_t_test(a, b):",
-                  "    \"\"\"Compare two models scored on the SAME items. Returns (t, df, mean diff).\"\"\"",
-                  "    d = a - b",
-                  "    n = d.size",
-                  "    mu = d.mean()",
-                  "    s = np.sqrt(((d - mu) ** 2).sum() / (n - 1))",
-                  "    return mu / (s / np.sqrt(n)), n - 1, mu",
-                  "",
-                  "def permutation_test(a, b, stat=lambda u, v: u.mean() - v.mean(), R=10_000, seed=0):",
-                  "    \"\"\"Exact-ish two-sample test with no distributional assumption.",
-                  "",
-                  "    Under H0 the group labels are exchangeable, so reshuffling them gives the",
-                  "    null distribution directly.",
-                  "    \"\"\"",
-                  "    rng = np.random.default_rng(seed)",
-                  "    obs = stat(a, b)",
-                  "    pool = np.concatenate([a, b])",
-                  "    na = a.size",
-                  "    count = 0",
-                  "    for _ in range(R):",
-                  "        rng.shuffle(pool)",
-                  "        if abs(stat(pool[:na], pool[na:])) >= abs(obs):",
-                  "            count += 1",
-                  "    return obs, (count + 1) / (R + 1)         # +1 avoids a p-value of exactly 0",
-                  "",
-                  "def benjamini_hochberg(pvals, alpha=0.05):",
-                  "    \"\"\"Return a boolean mask of rejections controlling the FDR.\"\"\"",
-                  "    p = np.asarray(pvals)",
-                  "    m = p.size",
-                  "    order = np.argsort(p)",
-                  "    thresh = (np.arange(1, m + 1) / m) * alpha",
-                  "    passed = p[order] <= thresh",
-                  "    k = np.nonzero(passed)[0].max() + 1 if passed.any() else 0",
-                  "    out = np.zeros(m, dtype=bool)",
-                  "    out[order[:k]] = True",
-                  "    return out"
+                  "rng.multivariate_normal(mean, cov, size=1000)",
+                  "np.linalg.eigh(cov)              # symmetric eigendecomposition: spreads and axes"
                 ]
               }
             },
             {
-              "heading": "Using the Library",
-              "level": 3
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "from scipy import stats",
-                  "",
-                  "x = rng.normal(size=100)",
-                  "",
-                  "stats.ttest_1samp(x, popmean=0)          # one-sample t",
-                  "stats.ttest_ind(a, b, equal_var=False)   # Welch's two-sample",
-                  "stats.ttest_rel(a, b)                    # PAIRED — use this for two models",
-                  "stats.wilcoxon(a, b)                     # paired, nonparametric",
-                  "stats.mannwhitneyu(a, b)                 # unpaired, nonparametric",
-                  "",
-                  "stats.norm.interval(0.95, loc=x.mean(), scale=stats.sem(x))",
-                  "stats.t.interval(0.95, df=len(x)-1, loc=x.mean(), scale=stats.sem(x))",
-                  "",
-                  "res = stats.bootstrap((x,), np.median, confidence_level=0.95, n_resamples=10_000)",
-                  "print(res.confidence_interval)",
-                  "",
-                  "from statsmodels.stats.multitest import multipletests",
-                  "reject, p_adj, _, _ = multipletests(pvals, alpha=0.05, method=\"fdr_bh\")"
-                ]
-              }
-            },
-            {
-              "p": "`stats.sem` already applies Bessel's correction. Note again that `np.var` defaults to `ddof=0` while `pandas.Series.var` defaults to `ddof=1`."
-            },
-            {
-              "heading": "Worked Example",
-              "level": 3
-            },
-            {
-              "p": "Two models are evaluated on the same 500-example test set. Model A gets 435 right, Model B gets 448."
-            },
-            {
-              "p": "**Step 1 — point estimates.**"
-            },
-            {
-              "tex": "\\hat p_A = 435/500 = 0.870, \\qquad \\hat p_B = 448/500 = 0.896 ."
-            },
-            {
-              "p": "**Step 2 — individual confidence intervals.**"
-            },
-            {
-              "tex": "\\text{SE}_A = \\sqrt{\\frac{0.870 \\times 0.130}{500}} = \\sqrt{\\frac{0.1131}{500}} = \\sqrt{0.0002262} = 0.01504,"
-            },
-            {
-              "p": "so a 95% CI is $0.870 \\pm 1.96(0.01504) = [0.8405,\\; 0.8995]$."
-            },
-            {
-              "tex": "\\text{SE}_B = \\sqrt{\\frac{0.896\\times0.104}{500}} = \\sqrt{0.00018637} = 0.01365,"
-            },
-            {
-              "p": "giving $[0.8692,\\; 0.9228]$."
-            },
-            {
-              "p": "**Step 3 — the tempting wrong conclusion.** The intervals overlap substantially, so \"the difference is not significant\"? That reasoning is invalid. Overlapping marginal intervals do **not** imply a non-significant difference, because they ignore the correlation between the two measurements."
-            },
-            {
-              "p": "**Step 4 — the right test.** Both models were scored on the *same* examples, so the comparison is paired. Suppose the joint counts are:"
-            },
-            {
-              "table": {
-                "head": [
-                  "",
-                  "B correct",
-                  "B wrong",
-                  "total"
-                ],
-                "rows": [
-                  [
-                    "**A correct**",
-                    "420",
-                    "15",
-                    "435"
-                  ],
-                  [
-                    "**A wrong**",
-                    "28",
-                    "37",
-                    "65"
-                  ],
-                  [
-                    "**total**",
-                    "448",
-                    "52",
-                    "500"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "Only the 43 **discordant** pairs carry information: 28 where B is right and A wrong, 15 the reverse. Under $H_0$ each discordant pair is a fair coin. McNemar's test:"
-            },
-            {
-              "tex": "\\chi^2 = \\frac{(|b - c| - 1)^2}{b + c} = \\frac{(|15-28|-1)^2}{43} = \\frac{144}{43} = 3.35 ."
-            },
-            {
-              "p": "With 1 degree of freedom, $p \\approx 0.067$."
-            },
-            {
-              "p": "**Step 5 — read it honestly.** $p = 0.067$ does not clear the conventional 0.05 bar. B is probably better, but 500 examples cannot establish a 2.6-point difference. Note how much sharper this is than the overlapping-interval reasoning: the paired test used the 420 examples both models got right to *cancel* shared difficulty, which is exactly the variance the unpaired comparison could not remove."
-            },
-            {
-              "p": "**Step 6 — how much data would settle it?** To detect $\\varepsilon = 0.026$ at 95% confidence with roughly 80% power, a rule of thumb needs"
-            },
-            {
-              "tex": "n \\approx \\frac{(z_{0.975} + z_{0.80})^2\\, p(1-p)}{\\varepsilon^2} = \\frac{(1.96 + 0.84)^2 (0.88)(0.12)}{0.026^2} \\approx \\frac{7.84 \\times 0.1056}{0.000676} \\approx 1225 ,"
-            },
-            {
-              "p": "so on the order of 1,200+ examples for an unpaired comparison — fewer if paired, since pairing cuts the effective variance."
-            },
-            {
-              "heading": "Practice",
-              "level": 3
-            },
+              "p": "**The `ddof` trap.** `np.var` defaults to `ddof=0` (dividing by $n$) while `np.cov` defaults to `ddof=1` (dividing by $n-1$), so the diagonal of `np.cov(X)` does not match `np.var(X, axis=1)` out of the box. Why the correction exists is the subject of the next module."
+            }
+          ]
+        },
+        {
+          "id": "practice",
+          "title": "Practice",
+          "blocks": [
             {
               "olist": [
-                "Simulate 10,000 samples of size 10 from any distribution and confirm empirically that dividing by $n$ underestimates $\\sigma^2$ by the factor $(n-1)/n$ while dividing by $n-1$ does not.",
-                "Show by simulation that a 95% CI covers the true mean about 95% of the time, then break it by using a heavy-tailed distribution (Cauchy) and explain why coverage fails.",
-                "Demonstrate $p$-hacking: generate pure noise, run 100 tests, and show that about 5 come out \"significant\". Then apply Benjamini–Hochberg.",
-                "Compare a paired and an unpaired $t$-test on the same two-model comparison and quantify the power gain.",
-                "Bootstrap the median and the maximum of the same sample. Explain why the interval for the maximum is untrustworthy.",
-                "Derive the Wilson score interval for a proportion and explain why it beats the Wald interval when $\\hat p$ is near 0 or 1."
+                "Prove $\\operatorname{Var}(X+Y) = \\operatorname{Var}X + \\operatorname{Var}Y + 2\\operatorname{Cov}(X,Y)$ from the definition, and deduce when the variances simply add.",
+                "From the spam table above, compute $P(X = 1 \\mid Y = 1)$ and $\\operatorname{Cov}(X, Y)$ by hand, then confirm both with NumPy.",
+                "You average $n$ models whose errors are equi-correlated with coefficient $\\rho$. Show the variance of the average is $\\sigma^2(1 + (n-1)\\rho)/n$ and find its limit as $n \\to \\infty$. What does that say about adding more members to an ensemble?",
+                "Let $X \\sim \\mathcal{N}(0, \\Sigma)$ in two dimensions with $\\Sigma = \\begin{bmatrix} 4 & 1.5 \\\\ 1.5 & 1\\end{bmatrix}$. Find the direction $a$ (with $\\|a\\| = 1$) maximizing $\\operatorname{Var}(a^\\top X)$, and the value it attains."
               ]
             }
           ]
@@ -7357,6 +6552,7 @@
             {
               "list": [
                 "[Probability and Bayes](/module/?id=probability-foundations)",
+                "[Expectation and Joint Distributions](/module/?id=expectations-multivariate-distributions)",
                 "[NumPy](/module/?id=programming-essentials)"
               ]
             }
@@ -39211,12 +38407,6 @@
               "p": "Now imagine a large network that assigns each training example a separate code and memorizes its reconstruction. It may fit the training set perfectly without learning how to handle new examples. A bottleneck limits dimension, but dimension alone does not specify the number of bits, the smoothness of the encoding, or its generalization."
             },
             {
-              "p": "An **overcomplete** latent has more coordinates than the input, so an identity map is especially easy to represent. Such models can still be useful when constraints such as sparsity or denoising change what counts as a good solution."
-            },
-            {
-              "p": "Evaluate according to the intended use. For compression, inspect held-out reconstruction and storage cost. For classification, freeze the encoder and fit a simple classifier using training labels, then evaluate on held-out labels. For transfer, use a task or dataset excluded from representation training. These tests can disagree because they ask different questions of the code."
-            },
-            {
               "image": {
                 "alt": "The bottleneck forces the network to keep only what matters",
                 "src": "assets/module-media/rp1-bottleneck.png"
@@ -39274,6 +38464,12 @@
                   }
                 ]
               }
+            },
+            {
+              "p": "An **overcomplete** latent has more coordinates than the input, so an identity map is especially easy to represent. Such models can still be useful when constraints such as sparsity or denoising change what counts as a good solution."
+            },
+            {
+              "p": "Evaluate according to the intended use. For compression, inspect held-out reconstruction and storage cost. For classification, freeze the encoder and fit a simple classifier using training labels, then evaluate on held-out labels. For transfer, use a task or dataset excluded from representation training. These tests can disagree because they ask different questions of the code."
             }
           ]
         },
@@ -53933,18 +53129,6 @@
               "p": "For the combinatorial Laplacian, each connected component contributes one zero eigenvalue. On a connected graph with at least two nodes, the second-smallest eigenvalue is the Fiedler value; it helps describe connectivity. Its eigenvector can separate weakly connected regions, which motivates spectral clustering."
             },
             {
-              "p": "A normalized version is $L_{\\text{sym}}=I-D^{-1/2}AD^{-1/2}$ for nodes of positive degree. It has spectrum in $[0,2]$. Isolated nodes require a stated convention; our code gives them zero Laplacian rows and columns. The simple edge-difference identity above refers to the combinatorial $L$."
-            },
-            {
-              "p": "A spectral filter transforms a signal into eigenvector coordinates, weights those coordinates, and transforms back:"
-            },
-            {
-              "tex": "y=Ug(\\Lambda)U^\\top x."
-            },
-            {
-              "p": "This is useful for reasoning and small examples. Computing a full dense eigenbasis costs about $O(n^3)$, and a general filter gives a dense operator even when the graph is sparse. Learning an unrelated weight for every eigenvector also ties the parameterization to that graph."
-            },
-            {
               "image": {
                 "alt": "A GCN layer is a low-pass filter on the graph spectrum",
                 "src": "assets/module-media/xt2-spectral.png"
@@ -53992,6 +53176,18 @@
                   }
                 ]
               }
+            },
+            {
+              "p": "A normalized version is $L_{\\text{sym}}=I-D^{-1/2}AD^{-1/2}$ for nodes of positive degree. It has spectrum in $[0,2]$. Isolated nodes require a stated convention; our code gives them zero Laplacian rows and columns. The simple edge-difference identity above refers to the combinatorial $L$."
+            },
+            {
+              "p": "A spectral filter transforms a signal into eigenvector coordinates, weights those coordinates, and transforms back:"
+            },
+            {
+              "tex": "y=Ug(\\Lambda)U^\\top x."
+            },
+            {
+              "p": "This is useful for reasoning and small examples. Computing a full dense eigenbasis costs about $O(n^3)$, and a general filter gives a dense operator even when the graph is sparse. Learning an unrelated weight for every eigenvector also ties the parameterization to that graph."
             }
           ]
         },
@@ -54049,12 +53245,6 @@
             },
             {
               "p": "The **one-dimensional Weisfeiler–Lehman test**, or **1-WL**, formalizes this comparison. It repeatedly replaces each node's colour by a new identifier for its current colour and multiset of neighbour colours. When comparing graphs, the identifiers must have the same meaning across both graphs. If the colour histograms differ, the graphs cannot be isomorphic. Matching histograms do not prove isomorphism."
-            },
-            {
-              "p": "Ordinary neighbourhood-aggregation GNNs with matched initial features and invariant graph readouts are no more discriminative than this refinement. The induction is short: equal colours imply equal node states; equal multisets of colours then imply equal multisets of messages; the same update applied to these equal inputs yields equal new states."
-            },
-            {
-              "p": "Under suitable injectivity assumptions, GIN can attain this level of discrimination. See [Xu et al.](https://arxiv.org/abs/1810.00826) for the precise assumptions. Structural encodings, higher-order methods, and subgraph models can expose information outside the ordinary setup. Full attention alone does not automatically give a model unlimited graph expressiveness."
             },
             {
               "image": {
@@ -54116,6 +53306,12 @@
                   }
                 ]
               }
+            },
+            {
+              "p": "Ordinary neighbourhood-aggregation GNNs with matched initial features and invariant graph readouts are no more discriminative than this refinement. The induction is short: equal colours imply equal node states; equal multisets of colours then imply equal multisets of messages; the same update applied to these equal inputs yields equal new states."
+            },
+            {
+              "p": "Under suitable injectivity assumptions, GIN can attain this level of discrimination. See [Xu et al.](https://arxiv.org/abs/1810.00826) for the precise assumptions. Structural encodings, higher-order methods, and subgraph models can expose information outside the ordinary setup. Full attention alone does not automatically give a model unlimited graph expressiveness."
             }
           ]
         },
@@ -54137,37 +53333,6 @@
             },
             {
               "p": "Initial residuals repeatedly reintroduce the input, for example $h^{(\\ell+1)}=(1-\\alpha)Sh^{(\\ell)}+\\alpha h^{(0)}$. Jumping Knowledge lets a readout use earlier layers. PairNorm controls representation dispersion, and DropEdge changes the mixing graph during training. Each changes a part of the mechanism; validation should determine whether it helps the task."
-            },
-            {
-              "p": "**Over-squashing** concerns how much relevant information can travel through limited intermediate representations. Imagine two large regions connected by one edge. A node on the left may need several independent facts from the right, but messages crossing the bridge have a fixed width. More layers allow more communication, yet do not necessarily make those facts easy to transmit and recover."
-            },
-            {
-              "p": "Graph rewiring can add communication paths. A virtual node can reduce hop distances, although its own vector may become a bottleneck. Full attention permits direct communication between distant nodes at greater cost, but still aggregates into finite-width states. Wider representations or changes to the message function can also matter."
-            },
-            {
-              "table": {
-                "head": [
-                  "Diagnostic question",
-                  "What to examine"
-                ],
-                "rows": [
-                  [
-                    "Are node representations becoming similar as layers increase?",
-                    "Over-smoothing; inspect input-dependent variation and earlier layers"
-                  ],
-                  [
-                    "Does changing a distant task-relevant feature barely affect the target output?",
-                    "Communication and possible over-squashing; inspect paths and sensitivity"
-                  ],
-                  [
-                    "Does the feature lie beyond the receptive field?",
-                    "It cannot arrive through the current local layers at all"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "These failures can coexist. Residual connections can preserve local information without supplying a missing communication path. Rewiring can shorten paths while also changing smoothing behaviour. Diagnose the failure on the actual task before choosing a modification."
             },
             {
               "image": {
@@ -54228,6 +53393,37 @@
                   }
                 ]
               }
+            },
+            {
+              "p": "**Over-squashing** concerns how much relevant information can travel through limited intermediate representations. Imagine two large regions connected by one edge. A node on the left may need several independent facts from the right, but messages crossing the bridge have a fixed width. More layers allow more communication, yet do not necessarily make those facts easy to transmit and recover."
+            },
+            {
+              "p": "Graph rewiring can add communication paths. A virtual node can reduce hop distances, although its own vector may become a bottleneck. Full attention permits direct communication between distant nodes at greater cost, but still aggregates into finite-width states. Wider representations or changes to the message function can also matter."
+            },
+            {
+              "table": {
+                "head": [
+                  "Diagnostic question",
+                  "What to examine"
+                ],
+                "rows": [
+                  [
+                    "Are node representations becoming similar as layers increase?",
+                    "Over-smoothing; inspect input-dependent variation and earlier layers"
+                  ],
+                  [
+                    "Does changing a distant task-relevant feature barely affect the target output?",
+                    "Communication and possible over-squashing; inspect paths and sensitivity"
+                  ],
+                  [
+                    "Does the feature lie beyond the receptive field?",
+                    "It cannot arrive through the current local layers at all"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "These failures can coexist. Residual connections can preserve local information without supplying a missing communication path. Rewiring can shorten paths while also changing smoothing behaviour. Diagnose the failure on the actual task before choosing a modification."
             }
           ]
         },
