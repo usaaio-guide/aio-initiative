@@ -4309,7 +4309,7 @@
     },
     {
         "id": "theory-decision-trees-entropy",
-        "moduleId": "tree-based-models-ensembles",
+        "moduleId": "decision-trees",
         "title": "Entropy, Information Gain, and Decision Trees",
         "difficulty": "Medium",
         "minutes": 45,

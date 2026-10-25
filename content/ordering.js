@@ -53,7 +53,8 @@
             "bias-variance-model-selection",
             "model-evaluation",
             "kernel-methods-svms",
-            "tree-based-models-ensembles",
+            "decision-trees",
+            "ensembles-bagging-boosting",
             "k-means-clustering",
             "hierarchical-clustering",
             "gaussian-mixture-models",
@@ -92,7 +93,8 @@
           "name": "Probability and Statistics",
           "description": "",
           "items": [
-            "information-theory-core"
+            "entropy-kl-divergence",
+            "mutual-information"
           ]
         },
         {
@@ -236,7 +238,8 @@
           "name": "Extra Topics",
           "description": "",
           "items": [
-            "graph-neural-networks"
+            "graph-neural-networks",
+            "spectral-graph-networks"
           ]
         }
       ]

@@ -171,7 +171,12 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.aioinitiative.com/module/?id=tree-based-models-ensembles</loc>
+    <loc>https://www.aioinitiative.com/module/?id=decision-trees</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.aioinitiative.com/module/?id=ensembles-bagging-boosting</loc>
     <lastmod>2026-10-25</lastmod>
     <priority>0.7</priority>
   </url>
@@ -231,7 +236,12 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.aioinitiative.com/module/?id=information-theory-core</loc>
+    <loc>https://www.aioinitiative.com/module/?id=entropy-kl-divergence</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.aioinitiative.com/module/?id=mutual-information</loc>
     <lastmod>2026-10-25</lastmod>
     <priority>0.7</priority>
   </url>
@@ -472,6 +482,11 @@
   </url>
   <url>
     <loc>https://www.aioinitiative.com/module/?id=graph-neural-networks</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.aioinitiative.com/module/?id=spectral-graph-networks</loc>
     <lastmod>2026-10-25</lastmod>
     <priority>0.7</priority>
   </url>

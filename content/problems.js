@@ -193,19 +193,35 @@
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
       },
       {
-            "id": "ml7-trees-tour",
-            "moduleId": "tree-based-models-ensembles",
-            "title": "Trees and Ensembles Tour",
+            "id": "ml8-decision-trees-tour",
+            "moduleId": "decision-trees",
+            "title": "Decision Trees Tour",
             "source": "AIO Initiative",
             "difficulty": "Example",
-            "url": "/editor/?nb=ml7-trees-tour",
+            "url": "/editor/?nb=ml8-decision-trees-tour",
             "tags": [
                   "Coding",
                   "Reference",
                   "Notebook",
                   "Round 1"
             ],
-            "prompt": "Gini and entropy by hand, information gain for a perfect, a helpful and a useless split, depth driving an unpruned tree to memorise, and the disagreement between resampled trees that averaging removes.",
+            "prompt": "Gini and entropy measured on a node, the information gain from a real split, and the depth sweep where training accuracy reaches 1.000 while test accuracy falls.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "ml9-ensembles-tour",
+            "moduleId": "ensembles-bagging-boosting",
+            "title": "Ensembles Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=ml9-ensembles-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 1"
+            ],
+            "prompt": "Bagging and a random forest measured against one unpruned tree, how far a single tree moves between resamples, and boosting with and without shrinkage.",
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
       },
       {
@@ -706,7 +722,7 @@
       },
       {
             "id": "decision-trees-implementation-task",
-            "moduleId": "tree-based-models-ensembles",
+            "moduleId": "decision-trees",
             "title": "Decision Tree Classification Practice",
             "source": "Custom",
             "difficulty": "Medium",
@@ -722,7 +738,7 @@
       },
       {
             "id": "random-forests-implementation-task",
-            "moduleId": "tree-based-models-ensembles",
+            "moduleId": "ensembles-bagging-boosting",
             "title": "Random Forest Practice",
             "source": "Custom",
             "difficulty": "Medium",
@@ -738,7 +754,7 @@
       },
       {
             "id": "gradient-boosting-implementation-task",
-            "moduleId": "tree-based-models-ensembles",
+            "moduleId": "ensembles-bagging-boosting",
             "title": "Gradient Boosting Regression Practice",
             "source": "Custom",
             "difficulty": "Medium",
@@ -1138,7 +1154,7 @@
       },
       {
             "id": "information-theory-implementation-task",
-            "moduleId": "information-theory-core",
+            "moduleId": "mutual-information",
             "title": "Mutual Information Feature Selection Practice",
             "source": "Custom",
             "difficulty": "Hard",
@@ -1614,7 +1630,7 @@
       },
       {
             "id": "theory-decision-trees-entropy",
-            "moduleId": "tree-based-models-ensembles",
+            "moduleId": "decision-trees",
             "title": "Entropy, Information Gain, and Decision Trees",
             "source": "USAAIO-style",
             "difficulty": "Medium",
@@ -2160,7 +2176,7 @@
       },
       {
             "id": "ml8-id-column-split",
-            "moduleId": "tree-based-models-ensembles",
+            "moduleId": "decision-trees",
             "title": "The Feature That Splits Everything Perfectly",
             "source": "Custom",
             "difficulty": "Medium",
@@ -2176,7 +2192,7 @@
       },
       {
             "id": "ml9-bagging-variance",
-            "moduleId": "tree-based-models-ensembles",
+            "moduleId": "ensembles-bagging-boosting",
             "title": "Bagging Cuts Variance, Not Bias",
             "source": "Custom",
             "difficulty": "Hard",
@@ -2192,7 +2208,7 @@
       },
       {
             "id": "ml9-boosting-shrinkage",
-            "moduleId": "tree-based-models-ensembles",
+            "moduleId": "ensembles-bagging-boosting",
             "title": "Boosting Without the Brakes",
             "source": "Custom",
             "difficulty": "Hard",
@@ -3072,7 +3088,7 @@
       },
       {
             "id": "ps3-kl-asymmetry",
-            "moduleId": "information-theory-core",
+            "moduleId": "entropy-kl-divergence",
             "title": "Which Way Round Does Your KL Go?",
             "source": "Custom",
             "difficulty": "Medium",

@@ -13280,7 +13280,7 @@
         }
       ]
     },
-    "tree-based-models-ensembles": {
+    "decision-trees": {
       "anchors": [
         "prerequisites",
         "intro",
@@ -13291,20 +13291,8 @@
         "information-gain",
         "gini-impurity",
         "overfitting-regularization",
-        "ensembles",
-        "bagging",
-        "random-forests",
-        "boosting",
-        "adaboost",
-        "gradient-boosting",
-        "modern-boosted-tree-libraries",
         "decision-tree-classifier-from-scratch",
-        "gradient-boosting-from-scratch",
-        "random-forest-code",
-        "gradient-boosting-code",
-        "adaboost-code",
         "using-the-library",
-        "worked-example",
         "important-notes"
       ],
       "sections": [
@@ -13326,24 +13314,10 @@
           "title": "",
           "blocks": [
             {
-              "p": "A **decision tree** splits the data by asking one yes-or-no question at a time; an **ensemble** combines many trees into one prediction."
+              "p": "A **decision tree** predicts by asking one yes-or-no question about a feature at a time, following the answers down to a leaf."
             },
             {
-              "p": "Often, the rule you need is not one global equation but a different answer in different regions — above this income and under that age, do something else. A tree represents exactly that, and because a single tree is unstable, the models people actually use average a great many of them."
-            },
-            {
-              "p": "Unlike linear models, decision trees do not try to fit one global equation across the entire input space. Instead, they divide the feature space into smaller regions and make simple predictions inside each region. This makes trees useful for problems where the decision rule depends on thresholds, interactions between features, or different behavior in different parts of the data."
-            },
-            {
-              "p": "A tree can represent rules such as:"
-            },
-            {
-              "p": "If income is greater than 70,000 and age is less than 30, predict class 1. This kind of rule is difficult for a linear model to capture unless we manually add interaction features."
-            },
-            {
-              "quote": [
-                "**The big idea.** Trees learn rules by partitioning the feature space into smaller regions. Ensembles improve trees by averaging or correcting many trees instead of trusting one unstable tree."
-              ]
+              "p": "Often, the rule you need is not one equation over the whole input but a different answer in different regions — above this income and under that age, do something else. A tree represents exactly that, and the only thing it has to decide is which question to ask at each step."
             }
           ]
         },
@@ -13772,6 +13746,264 @@
             },
             {
               "p": "where $R(T)$ is the training error and $|T|$ is the number of leaves. A larger $\\alpha$ penalizes larger trees more strongly"
+            }
+          ]
+        },
+        {
+          "id": "decision-tree-classifier-from-scratch",
+          "title": "Decision Tree Classifier from scratch",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import numpy as np",
+                  "",
+                  "class DecisionTreeScratch:",
+                  "    def __init__(self, max_depth=3, min_samples_split=2):",
+                  "        self.max_depth = max_depth",
+                  "        self.min_samples_split = min_samples_split",
+                  "        self.tree = None",
+                  "",
+                  "    def gini(self, y):",
+                  "        classes, counts = np.unique(y, return_counts=True)",
+                  "        probs = counts / len(y)",
+                  "        return 1 - np.sum(probs ** 2)",
+                  "",
+                  "    def best_split(self, X, y):",
+                  "        best_feature = None",
+                  "        best_threshold = None",
+                  "        best_gini = float(\"inf\")",
+                  "",
+                  "        n_samples, n_features = X.shape",
+                  "",
+                  "        for feature in range(n_features):",
+                  "            thresholds = np.unique(X[:, feature])",
+                  "",
+                  "            for threshold in thresholds:",
+                  "                left_mask = X[:, feature] <= threshold",
+                  "                right_mask = X[:, feature] > threshold",
+                  "",
+                  "                if left_mask.sum() == 0 or right_mask.sum() == 0:",
+                  "                    continue",
+                  "",
+                  "                left_gini = self.gini(y[left_mask])",
+                  "                right_gini = self.gini(y[right_mask])",
+                  "",
+                  "                weighted_gini = (",
+                  "                    left_mask.sum() / n_samples * left_gini",
+                  "                    + right_mask.sum() / n_samples * right_gini",
+                  "                )",
+                  "",
+                  "                if weighted_gini < best_gini:",
+                  "                    best_gini = weighted_gini",
+                  "                    best_feature = feature",
+                  "                    best_threshold = threshold",
+                  "",
+                  "        return best_feature, best_threshold",
+                  "",
+                  "    def majority_class(self, y):",
+                  "        classes, counts = np.unique(y, return_counts=True)",
+                  "        return classes[np.argmax(counts)]",
+                  "",
+                  "    def build_tree(self, X, y, depth):",
+                  "        if len(np.unique(y)) == 1:",
+                  "            return self.majority_class(y)",
+                  "        if depth >= self.max_depth:",
+                  "            return self.majority_class(y)",
+                  "        if len(y) < self.min_samples_split:",
+                  "            return self.majority_class(y)",
+                  "",
+                  "        feature, threshold = self.best_split(X, y)",
+                  "        if feature is None:",
+                  "            return self.majority_class(y)",
+                  "",
+                  "        left_mask = X[:, feature] <= threshold",
+                  "        right_mask = X[:, feature] > threshold",
+                  "",
+                  "        left_tree = self.build_tree(X[left_mask], y[left_mask], depth + 1)",
+                  "        right_tree = self.build_tree(X[right_mask], y[right_mask], depth + 1)",
+                  "",
+                  "        return {",
+                  "            \"feature\": feature,",
+                  "            \"threshold\": threshold,",
+                  "            \"left\": left_tree,",
+                  "            \"right\": right_tree",
+                  "        }",
+                  "",
+                  "    def fit(self, X, y):",
+                  "        self.tree = self.build_tree(X, y, depth=0)",
+                  "",
+                  "    def predict_one(self, x, tree):",
+                  "        if not isinstance(tree, dict):",
+                  "            return tree",
+                  "",
+                  "        feature = tree[\"feature\"]",
+                  "        threshold = tree[\"threshold\"]",
+                  "",
+                  "        if x[feature] <= threshold:",
+                  "            return self.predict_one(x, tree[\"left\"])",
+                  "        else:",
+                  "            return self.predict_one(x, tree[\"right\"])",
+                  "",
+                  "    def predict(self, X):",
+                  "        return np.array([self.predict_one(x, self.tree) for x in X])"
+                ]
+              }
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "class RandomForestScratch:",
+                  "    def __init__(self,n_estimators=10,max_depth=3,min_samples_split=2,max_features=None):",
+                  "        self.n_estimators = n_estimators",
+                  "        self.max_depth = max_depth",
+                  "        self.min_samples_split = min_samples_split",
+                  "        self.max_features = max_features",
+                  "        self.trees = []",
+                  "        self.feature_indices = []",
+                  "",
+                  "    def bootstrap_sample(self, X, y):",
+                  "        n_samples = X.shape[0]",
+                  "        indices = np.random.choice(n_samples, size=n_samples, replace=True)",
+                  "        return X[indices], y[indices]",
+                  "",
+                  "    def choose_features(self, X):",
+                  "        n_features = X.shape[1]",
+                  "",
+                  "        if self.max_features is None:",
+                  "            max_features = int(np.sqrt(n_features))",
+                  "        else:",
+                  "            max_features = self.max_features",
+                  "",
+                  "        return np.random.choice(",
+                  "            n_features,",
+                  "            size=max_features,",
+                  "            replace=False",
+                  "        )",
+                  "",
+                  "    def fit(self, X, y):",
+                  "        self.trees = []",
+                  "        self.feature_indices = []",
+                  "",
+                  "        for _ in range(self.n_estimators):",
+                  "            X_sample, y_sample = self.bootstrap_sample(X, y)",
+                  "",
+                  "            features = self.choose_features(X_sample)",
+                  "            X_sample_subset = X_sample[:, features]",
+                  "",
+                  "            tree = DecisionTreeScratch(",
+                  "                max_depth=self.max_depth,",
+                  "                min_samples_split=self.min_samples_split",
+                  "            )",
+                  "",
+                  "            tree.fit(X_sample_subset, y_sample)",
+                  "",
+                  "            self.trees.append(tree)",
+                  "            self.feature_indices.append(features)",
+                  "",
+                  "    def majority_vote(self, predictions):",
+                  "        classes, counts = np.unique(predictions, return_counts=True)",
+                  "        return classes[np.argmax(counts)]",
+                  "",
+                  "    def predict(self, X):",
+                  "        all_predictions = []",
+                  "",
+                  "        for tree, features in zip(self.trees, self.feature_indices):",
+                  "            X_subset = X[:, features]",
+                  "            preds = tree.predict(X_subset)",
+                  "            all_predictions.append(preds)",
+                  "",
+                  "        all_predictions = np.array(all_predictions).T",
+                  "",
+                  "        return np.array([",
+                  "            self.majority_vote(row)",
+                  "            for row in all_predictions",
+                  "        ])"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "using-the-library",
+          "title": "Using the Library",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "from sklearn.tree import DecisionTreeClassifier",
+                  "",
+                  "tree = DecisionTreeClassifier(max_depth=4,random_state=42)",
+                  "",
+                  "tree.fit(X,y)",
+                  "predictions = tree.predict(X)"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "important-notes",
+          "title": "Important Notes",
+          "blocks": [
+            {
+              "list": [
+                "A decision tree predicts by recursively splitting the feature space",
+                "Classification trees choose splits using impurity measures such as Gini impurity or entropy",
+                "Regression trees choose splits by reducing squared error",
+                "Deep trees often overfit because they have high variance",
+                "Pruning and regularization control tree complexity",
+                "Bagging reduces variance by averaging many trees trained on bootstrap samples",
+                "Random forests add random feature selection to make trees less correlated",
+                "Boosting trains trees sequentially so each new tree improves the current ensemble"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ensembles-bagging-boosting": {
+      "anchors": [
+        "prerequisites",
+        "intro",
+        "ensembles",
+        "bagging",
+        "random-forests",
+        "boosting",
+        "adaboost",
+        "gradient-boosting",
+        "modern-boosted-tree-libraries",
+        "gradient-boosting-from-scratch",
+        "random-forest-code",
+        "gradient-boosting-code",
+        "adaboost-code",
+        "important-notes"
+      ],
+      "sections": [
+        {
+          "id": "prerequisites",
+          "title": "Prerequisites",
+          "blocks": [
+            {
+              "list": [
+                "[Decision Trees](/module/?id=decision-trees)",
+                "[Bias, Variance, and Model Selection](/module/?id=bias-variance-model-selection)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intro",
+          "title": "",
+          "blocks": [
+            {
+              "p": "An **ensemble** combines many models into one prediction, either by averaging them or by having each correct the last."
+            },
+            {
+              "p": "Often, a single decision tree is accurate on the training data and unstable on anything else — move a few rows and it changes shape. Averaging many trees cancels that instability, and training them in sequence instead attacks a different error entirely, which is why the two strategies are not interchangeable."
             }
           ]
         },
@@ -14230,183 +14462,6 @@
           ]
         },
         {
-          "id": "decision-tree-classifier-from-scratch",
-          "title": "Decision Tree Classifier from scratch",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "",
-                  "class DecisionTreeScratch:",
-                  "    def __init__(self, max_depth=3, min_samples_split=2):",
-                  "        self.max_depth = max_depth",
-                  "        self.min_samples_split = min_samples_split",
-                  "        self.tree = None",
-                  "",
-                  "    def gini(self, y):",
-                  "        classes, counts = np.unique(y, return_counts=True)",
-                  "        probs = counts / len(y)",
-                  "        return 1 - np.sum(probs ** 2)",
-                  "",
-                  "    def best_split(self, X, y):",
-                  "        best_feature = None",
-                  "        best_threshold = None",
-                  "        best_gini = float(\"inf\")",
-                  "",
-                  "        n_samples, n_features = X.shape",
-                  "",
-                  "        for feature in range(n_features):",
-                  "            thresholds = np.unique(X[:, feature])",
-                  "",
-                  "            for threshold in thresholds:",
-                  "                left_mask = X[:, feature] <= threshold",
-                  "                right_mask = X[:, feature] > threshold",
-                  "",
-                  "                if left_mask.sum() == 0 or right_mask.sum() == 0:",
-                  "                    continue",
-                  "",
-                  "                left_gini = self.gini(y[left_mask])",
-                  "                right_gini = self.gini(y[right_mask])",
-                  "",
-                  "                weighted_gini = (",
-                  "                    left_mask.sum() / n_samples * left_gini",
-                  "                    + right_mask.sum() / n_samples * right_gini",
-                  "                )",
-                  "",
-                  "                if weighted_gini < best_gini:",
-                  "                    best_gini = weighted_gini",
-                  "                    best_feature = feature",
-                  "                    best_threshold = threshold",
-                  "",
-                  "        return best_feature, best_threshold",
-                  "",
-                  "    def majority_class(self, y):",
-                  "        classes, counts = np.unique(y, return_counts=True)",
-                  "        return classes[np.argmax(counts)]",
-                  "",
-                  "    def build_tree(self, X, y, depth):",
-                  "        if len(np.unique(y)) == 1:",
-                  "            return self.majority_class(y)",
-                  "        if depth >= self.max_depth:",
-                  "            return self.majority_class(y)",
-                  "        if len(y) < self.min_samples_split:",
-                  "            return self.majority_class(y)",
-                  "",
-                  "        feature, threshold = self.best_split(X, y)",
-                  "        if feature is None:",
-                  "            return self.majority_class(y)",
-                  "",
-                  "        left_mask = X[:, feature] <= threshold",
-                  "        right_mask = X[:, feature] > threshold",
-                  "",
-                  "        left_tree = self.build_tree(X[left_mask], y[left_mask], depth + 1)",
-                  "        right_tree = self.build_tree(X[right_mask], y[right_mask], depth + 1)",
-                  "",
-                  "        return {",
-                  "            \"feature\": feature,",
-                  "            \"threshold\": threshold,",
-                  "            \"left\": left_tree,",
-                  "            \"right\": right_tree",
-                  "        }",
-                  "",
-                  "    def fit(self, X, y):",
-                  "        self.tree = self.build_tree(X, y, depth=0)",
-                  "",
-                  "    def predict_one(self, x, tree):",
-                  "        if not isinstance(tree, dict):",
-                  "            return tree",
-                  "",
-                  "        feature = tree[\"feature\"]",
-                  "        threshold = tree[\"threshold\"]",
-                  "",
-                  "        if x[feature] <= threshold:",
-                  "            return self.predict_one(x, tree[\"left\"])",
-                  "        else:",
-                  "            return self.predict_one(x, tree[\"right\"])",
-                  "",
-                  "    def predict(self, X):",
-                  "        return np.array([self.predict_one(x, self.tree) for x in X])"
-                ]
-              }
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "class RandomForestScratch:",
-                  "    def __init__(self,n_estimators=10,max_depth=3,min_samples_split=2,max_features=None):",
-                  "        self.n_estimators = n_estimators",
-                  "        self.max_depth = max_depth",
-                  "        self.min_samples_split = min_samples_split",
-                  "        self.max_features = max_features",
-                  "        self.trees = []",
-                  "        self.feature_indices = []",
-                  "",
-                  "    def bootstrap_sample(self, X, y):",
-                  "        n_samples = X.shape[0]",
-                  "        indices = np.random.choice(n_samples, size=n_samples, replace=True)",
-                  "        return X[indices], y[indices]",
-                  "",
-                  "    def choose_features(self, X):",
-                  "        n_features = X.shape[1]",
-                  "",
-                  "        if self.max_features is None:",
-                  "            max_features = int(np.sqrt(n_features))",
-                  "        else:",
-                  "            max_features = self.max_features",
-                  "",
-                  "        return np.random.choice(",
-                  "            n_features,",
-                  "            size=max_features,",
-                  "            replace=False",
-                  "        )",
-                  "",
-                  "    def fit(self, X, y):",
-                  "        self.trees = []",
-                  "        self.feature_indices = []",
-                  "",
-                  "        for _ in range(self.n_estimators):",
-                  "            X_sample, y_sample = self.bootstrap_sample(X, y)",
-                  "",
-                  "            features = self.choose_features(X_sample)",
-                  "            X_sample_subset = X_sample[:, features]",
-                  "",
-                  "            tree = DecisionTreeScratch(",
-                  "                max_depth=self.max_depth,",
-                  "                min_samples_split=self.min_samples_split",
-                  "            )",
-                  "",
-                  "            tree.fit(X_sample_subset, y_sample)",
-                  "",
-                  "            self.trees.append(tree)",
-                  "            self.feature_indices.append(features)",
-                  "",
-                  "    def majority_vote(self, predictions):",
-                  "        classes, counts = np.unique(predictions, return_counts=True)",
-                  "        return classes[np.argmax(counts)]",
-                  "",
-                  "    def predict(self, X):",
-                  "        all_predictions = []",
-                  "",
-                  "        for tree, features in zip(self.trees, self.feature_indices):",
-                  "            X_subset = X[:, features]",
-                  "            preds = tree.predict(X_subset)",
-                  "            all_predictions.append(preds)",
-                  "",
-                  "        all_predictions = np.array(all_predictions).T",
-                  "",
-                  "        return np.array([",
-                  "            self.majority_vote(row)",
-                  "            for row in all_predictions",
-                  "        ])"
-                ]
-              }
-            }
-          ]
-        },
-        {
           "id": "gradient-boosting-from-scratch",
           "title": "Gradient Boosting from Scratch",
           "blocks": [
@@ -14539,52 +14594,13 @@
           ]
         },
         {
-          "id": "using-the-library",
-          "title": "Using the Library",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "from sklearn.tree import DecisionTreeClassifier",
-                  "",
-                  "tree = DecisionTreeClassifier(max_depth=4,random_state=42)",
-                  "",
-                  "tree.fit(X,y)",
-                  "predictions = tree.predict(X)"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "worked-example",
-          "title": "Worked Example",
-          "blocks": [
-            {
-              "p": "Use the library examples above as small worked examples: fit the model, inspect the important metric or prediction, and then change one hyperparameter at a time."
-            }
-          ]
-        },
-        {
           "id": "important-notes",
           "title": "Important Notes",
           "blocks": [
             {
               "list": [
-                "A decision tree predicts by recursively splitting the feature space",
-                "Classification trees choose splits using impurity measures such as Gini impurity or entropy",
-                "Regression trees choose splits by reducing squared error",
-                "Deep trees often overfit because they have high variance",
-                "Pruning and regularization control tree complexity",
-                "Bagging reduces variance by averaging many trees trained on bootstrap samples",
-                "Random forests add random feature selection to make trees less correlated",
-                "Boosting trains trees sequentially so each new tree improves the current ensemble",
-                "Gradient boosting is one of the strongest classical methods for tabular data."
+                "Gradient boosting is one of the strongest classical methods for tabular data. After the notebook problems, compare how max depth, number of estimators, learning rate, and feature subsampling change train accuracy, test accuracy, and stability."
               ]
-            },
-            {
-              "p": "After the notebook problems, compare how max depth, number of estimators, learning rate, and feature subsampling change train accuracy, test accuracy, and stability."
             }
           ]
         }
@@ -20278,7 +20294,7 @@
         }
       ]
     },
-    "information-theory-core": {
+    "entropy-kl-divergence": {
       "anchors": [
         "prerequisites",
         "intro",
@@ -20286,10 +20302,6 @@
         "cross-entropy-and-kl-divergence",
         "why-cross-entropy-is-the-classification-loss",
         "forward-and-reverse-kl",
-        "mutual-information",
-        "the-data-processing-inequality",
-        "source-coding",
-        "the-information-bottleneck",
         "from-scratch",
         "using-the-library",
         "worked-example",
@@ -20313,16 +20325,10 @@
           "title": "",
           "blocks": [
             {
-              "p": "Suppose a symbol occurs with probability one half and two others with probability one quarter each. A code can represent them efficiently with lengths one, two, and two bits. Frequent outcomes receive shorter descriptions."
+              "p": "**Entropy** is how uncertain a distribution is, measured in bits; **KL divergence** is how many extra bits you pay for using the wrong distribution."
             },
             {
-              "p": "Information theory turns this relationship between uncertainty and description length into mathematics. We will derive entropy, cross-entropy, KL divergence, and mutual information, then connect them to classification losses and representations while keeping clear which quantities are properties of distributions and which require a model."
-            },
-            {
-              "p": "For probabilities $(1/2,1/4,1/4)$, entropy in bits is $-(1/2)(-1)-(1/4)(-2)-(1/4)(-2)=1.5$. The code lengths $(1,2,2)$ have the same average."
-            },
-            {
-              "p": "This exact match is possible because the probabilities are powers of two. In general, prefix codes use integer lengths and approach the entropy limit across longer messages. The example motivates $-\\log p$ as the information assigned to an outcome."
+              "p": "Often, you want to know what a loss function is actually measuring. Cross-entropy — the loss behind every classifier in this guide — turns out to be entropy plus a KL divergence, which is why minimising it is the same as making your predicted distribution match the real one."
             }
           ]
         },
@@ -20338,63 +20344,6 @@
             },
             {
               "p": "**Interpretation.** $-\\log p(x)$ is the **surprisal** of outcome $x$: an event of probability $1/8$ carries 3 bits of surprise. Entropy is the average surprisal — the expected number of bits needed to describe one draw, using an optimal code."
-            },
-            {
-              "image": {
-                "alt": "Forward KL punishes a model that misses a mode",
-                "src": "assets/module-media/ps4-kl.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "x = np.linspace(-6, 8, 500)",
-                        "gauss = lambda m, s: np.exp(-0.5 * ((x - m) / s) ** 2) / (s * np.sqrt(2 * np.pi))",
-                        "p = 0.5 * gauss(-1.5, 0.8) + 0.5 * gauss(3.5, 0.8)   # bimodal target",
-                        "q_wide = gauss(1.0, 2.6)",
-                        "q_narrow = gauss(3.5, 0.8)",
-                        "",
-                        "kl = lambda a, b: np.trapezoid(a * np.log((a + 1e-12) / (b + 1e-12)), x)",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.3))",
-                        "ax.plot(x, p, color=\"#111827\", lw=2.4, label=\"p (target)\")",
-                        "ax.plot(x, q_wide, color=\"#2563eb\", lw=2.2,",
-                        "        label=f\"q covers both  KL(p‖q)={kl(p, q_wide):.2f}\")",
-                        "ax.plot(x, q_narrow, color=\"#dc2626\", lw=2.2,",
-                        "        label=f\"q picks one  KL(p‖q)={kl(p, q_narrow):.2f}\")",
-                        "ax.set_title(\"Forward KL punishes missing a mode\")",
-                        "ax.set_yticks([])",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
             },
             {
               "p": "Properties:"
@@ -20639,6 +20588,63 @@
               "p": "Wherever $p(x)>0$ and $q(x)\\approx0$, the term $\\log(p/q)\\to\\infty$. So $q$ is heavily penalized for **missing mass** and must cover every mode of $p$. Result: **mode-covering** (also called zero-avoiding). If $p$ is bimodal and $q$ is a single Gaussian, forward KL puts $q$ between the modes, covering both and placing mass where there is no data."
             },
             {
+              "image": {
+                "alt": "Forward KL punishes a model that misses a mode",
+                "src": "assets/module-media/ps4-kl.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "x = np.linspace(-6, 8, 500)",
+                        "gauss = lambda m, s: np.exp(-0.5 * ((x - m) / s) ** 2) / (s * np.sqrt(2 * np.pi))",
+                        "p = 0.5 * gauss(-1.5, 0.8) + 0.5 * gauss(3.5, 0.8)   # bimodal target",
+                        "q_wide = gauss(1.0, 2.6)",
+                        "q_narrow = gauss(3.5, 0.8)",
+                        "",
+                        "kl = lambda a, b: np.trapezoid(a * np.log((a + 1e-12) / (b + 1e-12)), x)",
+                        "",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.3))",
+                        "ax.plot(x, p, color=\"#111827\", lw=2.4, label=\"p (target)\")",
+                        "ax.plot(x, q_wide, color=\"#2563eb\", lw=2.2,",
+                        "        label=f\"q covers both  KL(p‖q)={kl(p, q_wide):.2f}\")",
+                        "ax.plot(x, q_narrow, color=\"#dc2626\", lw=2.2,",
+                        "        label=f\"q picks one  KL(p‖q)={kl(p, q_narrow):.2f}\")",
+                        "ax.set_title(\"Forward KL punishes missing a mode\")",
+                        "ax.set_yticks([])",
+                        "ax.legend(fontsize=9)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
               "p": "**Reverse KL, $D_{\\text{KL}}(q\\Vert p)$** — averaging over the *model*:"
             },
             {
@@ -20685,6 +20691,275 @@
             },
             {
               "p": "**This explains real behaviour.** Maximum-likelihood generative models (VAEs, autoregressive models) minimize forward KL and produce blurry, over-dispersed samples — they would rather cover everything than commit. Variational inference minimizes reverse KL and produces over-confident posteriors that under-estimate uncertainty. Both are the objective working as designed, not a bug."
+            }
+          ]
+        },
+        {
+          "id": "from-scratch",
+          "title": "From Scratch",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import numpy as np",
+                  "",
+                  "# ---- entropy -----------------------------------------------------------------",
+                  "",
+                  "def entropy(p, base=2, eps=1e-12):",
+                  "    \"\"\"0 log 0 = 0 by convention, justified by lim p log p = 0.\"\"\"",
+                  "    p = np.asarray(p, dtype=float)",
+                  "    p = p[p > eps]",
+                  "    h = -(p * np.log(p)).sum()",
+                  "    return h / np.log(base)",
+                  "",
+                  "def binary_entropy(p, base=2):",
+                  "    if p in (0.0, 1.0):",
+                  "        return 0.0",
+                  "    return entropy([p, 1 - p], base)",
+                  "",
+                  "def joint_entropy(P, base=2):",
+                  "    return entropy(np.asarray(P).ravel(), base)",
+                  "",
+                  "def conditional_entropy(P, base=2, eps=1e-12):",
+                  "    \"\"\"H(Y|X) = H(X,Y) - H(X). Never exceeds H(Y) ON AVERAGE, though H(Y|X=x)",
+                  "    for a specific x can.\"\"\"",
+                  "    P = np.asarray(P, dtype=float)",
+                  "    return joint_entropy(P, base) - entropy(P.sum(1), base)",
+                  "",
+                  "def nats_to_bits(x):",
+                  "    return x / np.log(2)",
+                  "",
+                  "# ---- cross-entropy and KL ----------------------------------------------------",
+                  "",
+                  "def cross_entropy(p, q, base=2, eps=1e-12):",
+                  "    \"\"\"Expected code length when the data is p but the code assumed q.",
+                  "    Always >= H(p), with equality iff q == p.\"\"\"",
+                  "    p, q = np.asarray(p, float), np.asarray(q, float)",
+                  "    return -(p * np.log(np.maximum(q, eps))).sum() / np.log(base)",
+                  "",
+                  "def kl_divergence(p, q, base=2, eps=1e-12):",
+                  "    \"\"\"INFINITE where q = 0 and p > 0 -- the standard practical failure, and the",
+                  "    reason smoothing matters.\"\"\"",
+                  "    p, q = np.asarray(p, float), np.asarray(q, float)",
+                  "    mask = p > eps",
+                  "    if np.any(q[mask] <= eps):",
+                  "        return np.inf",
+                  "    return (p[mask] * np.log(p[mask] / q[mask])).sum() / np.log(base)",
+                  "",
+                  "def js_divergence(p, q, base=2):",
+                  "    \"\"\"Symmetric, bounded by log 2, and FINITE even for disjoint support.\"\"\"",
+                  "    p, q = np.asarray(p, float), np.asarray(q, float)",
+                  "    m = 0.5 * (p + q)",
+                  "    return 0.5 * kl_divergence(p, m, base) + 0.5 * kl_divergence(q, m, base)",
+                  "",
+                  "def kl_gaussian(mu1, var1, mu2, var2):",
+                  "    \"\"\"Closed form for two 1-D Gaussians.\"\"\"",
+                  "    return 0.5 * (np.log(var2 / var1) + (var1 + (mu1 - mu2) ** 2) / var2 - 1)",
+                  "",
+                  "# ---- forward vs reverse KL ---------------------------------------------------",
+                  "",
+                  "def fit_gaussian_forward_kl(x_grid, p):",
+                  "    \"\"\"Forward KL D(p||q): moment matching. Penalizes MISSING mass, so q spreads",
+                  "    to cover every mode -- including the empty space between them.\"\"\"",
+                  "    p = np.asarray(p, float); p = p / p.sum()",
+                  "    mu = float((x_grid * p).sum())",
+                  "    var = float((p * (x_grid - mu) ** 2).sum())",
+                  "    return mu, var",
+                  "",
+                  "def fit_gaussian_reverse_kl(x_grid, p, n_restarts=25, seed=0):",
+                  "    \"\"\"Reverse KL D(q||p): penalizes SPURIOUS mass but not omission, so q locks",
+                  "    onto ONE mode. Multiple restarts because the objective is multimodal.\"\"\"",
+                  "    rng = np.random.default_rng(seed)",
+                  "    p = np.asarray(p, float); p = p / p.sum()",
+                  "    dx = x_grid[1] - x_grid[0]",
+                  "",
+                  "    def obj(mu, logvar):",
+                  "        var = np.exp(logvar)",
+                  "        q = np.exp(-0.5 * (x_grid - mu) ** 2 / var) / np.sqrt(2 * np.pi * var)",
+                  "        q = q / (q.sum() * dx)",
+                  "        qn = q * dx",
+                  "        m = qn > 1e-12",
+                  "        return float((qn[m] * np.log(qn[m] / np.maximum(p[m], 1e-12))).sum())",
+                  "",
+                  "    best = (np.inf, None)",
+                  "    for _ in range(n_restarts):",
+                  "        mu, lv = rng.choice(x_grid), rng.normal(0, 1)",
+                  "        for _ in range(400):                        # crude coordinate descent",
+                  "            for step in (0.1, 0.01):",
+                  "                for dmu in (-step, step):",
+                  "                    if obj(mu + dmu, lv) < obj(mu, lv):",
+                  "                        mu += dmu",
+                  "                for dlv in (-step, step):",
+                  "                    if obj(mu, lv + dlv) < obj(mu, lv):",
+                  "                        lv += dlv",
+                  "        v = obj(mu, lv)",
+                  "        if v < best[0]:",
+                  "            best = (v, (mu, np.exp(lv)))",
+                  "    return best[1]",
+                  "",
+                  "# ---- mutual information ------------------------------------------------------"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "using-the-library",
+          "title": "Using the Library",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import numpy as np, torch, torch.nn.functional as F",
+                  "from scipy.stats import entropy as scipy_entropy",
+                  "from scipy.spatial.distance import jensenshannon",
+                  "from sklearn.metrics import mutual_info_score, normalized_mutual_info_score",
+                  "from sklearn.feature_selection import mutual_info_classif",
+                  "",
+                  "scipy_entropy(p, base=2)                 # entropy",
+                  "scipy_entropy(p, q, base=2)              # KL(p||q) -- note: two args means KL",
+                  "jensenshannon(p, q, base=2) ** 2         # scipy returns the DISTANCE (sqrt of JSD)",
+                  "",
+                  "# torch: kl_div expects LOG-probabilities as the first argument",
+                  "F.kl_div(q.log(), p, reduction=\"batchmean\")          # this computes KL(p || q)",
+                  "F.cross_entropy(logits, targets)                     # fused log_softmax + NLL",
+                  "F.binary_cross_entropy_with_logits(logits, targets)  # stable; never feed sigmoid output",
+                  "",
+                  "normalized_mutual_info_score(labels_true, labels_pred)   # clustering eval",
+                  "mutual_info_classif(X, y)                                # per-feature MI, kNN-estimated",
+                  "",
+                  "# a language model's bits per byte",
+                  "nll = F.cross_entropy(logits.view(-1, V), targets.view(-1), reduction=\"sum\")",
+                  "bpb = nll.item() / (np.log(2) * n_bytes)"
+                ]
+              }
+            },
+            {
+              "p": "Two traps that cost real time. `F.kl_div(input, target)` computes $D_{\\text{KL}}(\\text{target}\\Vert\\text{input})$ with `input` expected in **log** space — the argument order is the reverse of the mathematical notation, and forgetting the `.log()` gives a silently wrong number. And `scipy.spatial.distance.jensenshannon` returns the **square root** of the divergence, because that is the metric; square it if you want the divergence itself."
+            }
+          ]
+        },
+        {
+          "id": "worked-example",
+          "title": "Worked Example",
+          "blocks": [
+            {
+              "p": "**Part A — entropy of a loaded die.** $p = (0.5, 0.25, 0.125, 0.0625, 0.03125, 0.03125)$."
+            },
+            {
+              "tex": "H = -\\sum_ip_i\\log_2p_i = 0.5(1) + 0.25(2) + 0.125(3) + 0.0625(4) + 2(0.03125)(5)"
+            },
+            {
+              "tex": "= 0.5 + 0.5 + 0.375 + 0.25 + 0.3125 = 1.9375 \\text{ bits}."
+            },
+            {
+              "p": "A fair die has entropy $\\log_2 6\\approx2.585$ bits per roll. The loaded distribution has entropy lower by about $0.647$ bits, or 25%. A code adapted to that distribution can use shorter descriptions for the more probable outcomes. These entropy values describe the limiting average for long sequences; a practical finite-length code also has overhead."
+            },
+            {
+              "p": "**Huffman check.** Because every probability is a power of two, Huffman achieves the entropy exactly with lengths $(1,2,3,4,5,5)$:"
+            },
+            {
+              "tex": "L = 0.5(1)+0.25(2)+0.125(3)+0.0625(4)+0.03125(5)+0.03125(5) = 1.9375 \\text{ bits} ."
+            },
+            {
+              "p": "Kraft sum: $2^{-1}+2^{-2}+2^{-3}+2^{-4}+2^{-5}+2^{-5} = 0.5+0.25+0.125+0.0625+0.03125+0.03125 = 1$ exactly — the code is complete, wasting nothing."
+            },
+            {
+              "p": "**Part B — cross-entropy and KL.** True $p = (0.5, 0.3, 0.2)$; model $q = (0.4, 0.4, 0.2)$."
+            },
+            {
+              "tex": "H(p) = -[0.5\\log_20.5 + 0.3\\log_20.3 + 0.2\\log_20.2]"
+            },
+            {
+              "tex": "= 0.5(1) + 0.3(1.7370) + 0.2(2.3219) = 0.5 + 0.5211 + 0.4644 = 1.4855 \\text{ bits}."
+            },
+            {
+              "tex": "H(p,q) = -[0.5\\log_20.4 + 0.3\\log_20.4 + 0.2\\log_20.2]"
+            },
+            {
+              "tex": "= 0.5(1.3219) + 0.3(1.3219) + 0.2(2.3219) = 0.6610 + 0.3966 + 0.4644 = 1.5219 \\text{ bits}."
+            },
+            {
+              "tex": "D_{\\text{KL}}(p\\Vert q) = 1.5219 - 1.4855 = 0.0364 \\text{ bits}."
+            },
+            {
+              "p": "Direct check: $0.5\\log_2\\frac{0.5}{0.4} + 0.3\\log_2\\frac{0.3}{0.4} + 0.2\\log_2\\frac{0.2}{0.2} = 0.5(0.3219) + 0.3(-0.4150) + 0 = 0.1610 - 0.1245 = 0.0365$ ✓ (the difference is rounding)."
+            },
+            {
+              "p": "**Reverse direction:**"
+            },
+            {
+              "tex": "D_{\\text{KL}}(q\\Vert p) = 0.4\\log_2\\tfrac{0.4}{0.5} + 0.4\\log_2\\tfrac{0.4}{0.3} + 0.2\\log_2\\tfrac{0.2}{0.2} = 0.4(-0.3219)+0.4(0.4150)+0 = 0.0372 \\text{ bits}."
+            },
+            {
+              "p": "**$0.0364 \\ne 0.0372$** — small here because the distributions are close, but the asymmetry is real and grows fast when they are not."
+            },
+            {
+              "p": "**A dramatic asymmetry.** Let $p = (0.5, 0.5, 0)$ and $q = (0.4, 0.4, 0.2)$."
+            },
+            {
+              "tex": "D_{\\text{KL}}(p\\Vert q) = 0.5\\log_2\\tfrac{0.5}{0.4}\\cdot2 = 2(0.5)(0.3219) = 0.3219 \\text{ bits (finite)}."
+            },
+            {
+              "tex": "D_{\\text{KL}}(q\\Vert p) = 0.4\\log_2\\tfrac{0.4}{0.5}\\cdot2 + 0.2\\log_2\\tfrac{0.2}{0} = \\boxed{\\infty}"
+            },
+            {
+              "p": "because $q$ puts mass where $p$ has none. This is the practical failure: **the KL is infinite the moment the second argument has a zero where the first does not.** It is why label smoothing exists, why VAEs use a full-support Gaussian prior, and why estimating KL from empirical histograms without smoothing routinely returns infinity."
+            }
+          ]
+        },
+        {
+          "id": "practice",
+          "title": "Practice",
+          "blocks": [
+            {
+              "olist": [
+                "Prove that $H(Y\\mid X)\\le H(Y)$ with equality iff independent, and construct a case where $H(Y\\mid X=x) > H(Y)$ for a particular $x$.",
+                "Implement Huffman coding and verify $H\\le L< H+1$ across many random distributions; find the distribution that maximizes the gap.",
+                "Fit a single Gaussian to a bimodal target under forward and reverse KL numerically, and plot both.",
+                "Show empirically that squared error on sigmoid outputs has vanishing gradients when confidently wrong, and that cross-entropy does not."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "mutual-information": {
+      "anchors": [
+        "prerequisites",
+        "intro",
+        "mutual-information",
+        "the-data-processing-inequality",
+        "source-coding",
+        "the-information-bottleneck",
+        "from-scratch",
+        "worked-example",
+        "practice"
+      ],
+      "sections": [
+        {
+          "id": "prerequisites",
+          "title": "Prerequisites",
+          "blocks": [
+            {
+              "list": [
+                "[Entropy and KL Divergence](/module/?id=entropy-kl-divergence)",
+                "[Expectation and Joint Distributions](/module/?id=expectations-multivariate-distributions)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intro",
+          "title": "",
+          "blocks": [
+            {
+              "p": "**Mutual information** is how many bits knowing one variable saves you when guessing another."
+            },
+            {
+              "p": "Often, correlation is the tool reached for and it only detects straight-line relationships. Mutual information detects any dependence at all, which makes it the right measure for whether a feature carries signal — and it comes with a hard limit: no amount of processing can create information that was not in the input."
             }
           ]
         },
@@ -20810,104 +21085,6 @@
               "code": {
                 "language": "python",
                 "lines": [
-                  "import numpy as np",
-                  "",
-                  "# ---- entropy -----------------------------------------------------------------",
-                  "",
-                  "def entropy(p, base=2, eps=1e-12):",
-                  "    \"\"\"0 log 0 = 0 by convention, justified by lim p log p = 0.\"\"\"",
-                  "    p = np.asarray(p, dtype=float)",
-                  "    p = p[p > eps]",
-                  "    h = -(p * np.log(p)).sum()",
-                  "    return h / np.log(base)",
-                  "",
-                  "def binary_entropy(p, base=2):",
-                  "    if p in (0.0, 1.0):",
-                  "        return 0.0",
-                  "    return entropy([p, 1 - p], base)",
-                  "",
-                  "def joint_entropy(P, base=2):",
-                  "    return entropy(np.asarray(P).ravel(), base)",
-                  "",
-                  "def conditional_entropy(P, base=2, eps=1e-12):",
-                  "    \"\"\"H(Y|X) = H(X,Y) - H(X). Never exceeds H(Y) ON AVERAGE, though H(Y|X=x)",
-                  "    for a specific x can.\"\"\"",
-                  "    P = np.asarray(P, dtype=float)",
-                  "    return joint_entropy(P, base) - entropy(P.sum(1), base)",
-                  "",
-                  "def nats_to_bits(x):",
-                  "    return x / np.log(2)",
-                  "",
-                  "# ---- cross-entropy and KL ----------------------------------------------------",
-                  "",
-                  "def cross_entropy(p, q, base=2, eps=1e-12):",
-                  "    \"\"\"Expected code length when the data is p but the code assumed q.",
-                  "    Always >= H(p), with equality iff q == p.\"\"\"",
-                  "    p, q = np.asarray(p, float), np.asarray(q, float)",
-                  "    return -(p * np.log(np.maximum(q, eps))).sum() / np.log(base)",
-                  "",
-                  "def kl_divergence(p, q, base=2, eps=1e-12):",
-                  "    \"\"\"INFINITE where q = 0 and p > 0 -- the standard practical failure, and the",
-                  "    reason smoothing matters.\"\"\"",
-                  "    p, q = np.asarray(p, float), np.asarray(q, float)",
-                  "    mask = p > eps",
-                  "    if np.any(q[mask] <= eps):",
-                  "        return np.inf",
-                  "    return (p[mask] * np.log(p[mask] / q[mask])).sum() / np.log(base)",
-                  "",
-                  "def js_divergence(p, q, base=2):",
-                  "    \"\"\"Symmetric, bounded by log 2, and FINITE even for disjoint support.\"\"\"",
-                  "    p, q = np.asarray(p, float), np.asarray(q, float)",
-                  "    m = 0.5 * (p + q)",
-                  "    return 0.5 * kl_divergence(p, m, base) + 0.5 * kl_divergence(q, m, base)",
-                  "",
-                  "def kl_gaussian(mu1, var1, mu2, var2):",
-                  "    \"\"\"Closed form for two 1-D Gaussians.\"\"\"",
-                  "    return 0.5 * (np.log(var2 / var1) + (var1 + (mu1 - mu2) ** 2) / var2 - 1)",
-                  "",
-                  "# ---- forward vs reverse KL ---------------------------------------------------",
-                  "",
-                  "def fit_gaussian_forward_kl(x_grid, p):",
-                  "    \"\"\"Forward KL D(p||q): moment matching. Penalizes MISSING mass, so q spreads",
-                  "    to cover every mode -- including the empty space between them.\"\"\"",
-                  "    p = np.asarray(p, float); p = p / p.sum()",
-                  "    mu = float((x_grid * p).sum())",
-                  "    var = float((p * (x_grid - mu) ** 2).sum())",
-                  "    return mu, var",
-                  "",
-                  "def fit_gaussian_reverse_kl(x_grid, p, n_restarts=25, seed=0):",
-                  "    \"\"\"Reverse KL D(q||p): penalizes SPURIOUS mass but not omission, so q locks",
-                  "    onto ONE mode. Multiple restarts because the objective is multimodal.\"\"\"",
-                  "    rng = np.random.default_rng(seed)",
-                  "    p = np.asarray(p, float); p = p / p.sum()",
-                  "    dx = x_grid[1] - x_grid[0]",
-                  "",
-                  "    def obj(mu, logvar):",
-                  "        var = np.exp(logvar)",
-                  "        q = np.exp(-0.5 * (x_grid - mu) ** 2 / var) / np.sqrt(2 * np.pi * var)",
-                  "        q = q / (q.sum() * dx)",
-                  "        qn = q * dx",
-                  "        m = qn > 1e-12",
-                  "        return float((qn[m] * np.log(qn[m] / np.maximum(p[m], 1e-12))).sum())",
-                  "",
-                  "    best = (np.inf, None)",
-                  "    for _ in range(n_restarts):",
-                  "        mu, lv = rng.choice(x_grid), rng.normal(0, 1)",
-                  "        for _ in range(400):                        # crude coordinate descent",
-                  "            for step in (0.1, 0.01):",
-                  "                for dmu in (-step, step):",
-                  "                    if obj(mu + dmu, lv) < obj(mu, lv):",
-                  "                        mu += dmu",
-                  "                for dlv in (-step, step):",
-                  "                    if obj(mu, lv + dlv) < obj(mu, lv):",
-                  "                        lv += dlv",
-                  "        v = obj(mu, lv)",
-                  "        if v < best[0]:",
-                  "            best = (v, (mu, np.exp(lv)))",
-                  "    return best[1]",
-                  "",
-                  "# ---- mutual information ------------------------------------------------------",
-                  "",
                   "def mutual_information(P, base=2, eps=1e-12):",
                   "    \"\"\"I(X;Y) = KL(p(x,y) || p(x)p(y)). Zero iff independent; catches ANY",
                   "    dependence, not just linear -- unlike correlation.\"\"\"",
@@ -20981,109 +21158,9 @@
           ]
         },
         {
-          "id": "using-the-library",
-          "title": "Using the Library",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np, torch, torch.nn.functional as F",
-                  "from scipy.stats import entropy as scipy_entropy",
-                  "from scipy.spatial.distance import jensenshannon",
-                  "from sklearn.metrics import mutual_info_score, normalized_mutual_info_score",
-                  "from sklearn.feature_selection import mutual_info_classif",
-                  "",
-                  "scipy_entropy(p, base=2)                 # entropy",
-                  "scipy_entropy(p, q, base=2)              # KL(p||q) -- note: two args means KL",
-                  "jensenshannon(p, q, base=2) ** 2         # scipy returns the DISTANCE (sqrt of JSD)",
-                  "",
-                  "# torch: kl_div expects LOG-probabilities as the first argument",
-                  "F.kl_div(q.log(), p, reduction=\"batchmean\")          # this computes KL(p || q)",
-                  "F.cross_entropy(logits, targets)                     # fused log_softmax + NLL",
-                  "F.binary_cross_entropy_with_logits(logits, targets)  # stable; never feed sigmoid output",
-                  "",
-                  "normalized_mutual_info_score(labels_true, labels_pred)   # clustering eval",
-                  "mutual_info_classif(X, y)                                # per-feature MI, kNN-estimated",
-                  "",
-                  "# a language model's bits per byte",
-                  "nll = F.cross_entropy(logits.view(-1, V), targets.view(-1), reduction=\"sum\")",
-                  "bpb = nll.item() / (np.log(2) * n_bytes)"
-                ]
-              }
-            },
-            {
-              "p": "Two traps that cost real time. `F.kl_div(input, target)` computes $D_{\\text{KL}}(\\text{target}\\Vert\\text{input})$ with `input` expected in **log** space — the argument order is the reverse of the mathematical notation, and forgetting the `.log()` gives a silently wrong number. And `scipy.spatial.distance.jensenshannon` returns the **square root** of the divergence, because that is the metric; square it if you want the divergence itself."
-            }
-          ]
-        },
-        {
           "id": "worked-example",
           "title": "Worked Example",
           "blocks": [
-            {
-              "p": "**Part A — entropy of a loaded die.** $p = (0.5, 0.25, 0.125, 0.0625, 0.03125, 0.03125)$."
-            },
-            {
-              "tex": "H = -\\sum_ip_i\\log_2p_i = 0.5(1) + 0.25(2) + 0.125(3) + 0.0625(4) + 2(0.03125)(5)"
-            },
-            {
-              "tex": "= 0.5 + 0.5 + 0.375 + 0.25 + 0.3125 = 1.9375 \\text{ bits}."
-            },
-            {
-              "p": "A fair die has entropy $\\log_2 6\\approx2.585$ bits per roll. The loaded distribution has entropy lower by about $0.647$ bits, or 25%. A code adapted to that distribution can use shorter descriptions for the more probable outcomes. These entropy values describe the limiting average for long sequences; a practical finite-length code also has overhead."
-            },
-            {
-              "p": "**Huffman check.** Because every probability is a power of two, Huffman achieves the entropy exactly with lengths $(1,2,3,4,5,5)$:"
-            },
-            {
-              "tex": "L = 0.5(1)+0.25(2)+0.125(3)+0.0625(4)+0.03125(5)+0.03125(5) = 1.9375 \\text{ bits} ."
-            },
-            {
-              "p": "Kraft sum: $2^{-1}+2^{-2}+2^{-3}+2^{-4}+2^{-5}+2^{-5} = 0.5+0.25+0.125+0.0625+0.03125+0.03125 = 1$ exactly — the code is complete, wasting nothing."
-            },
-            {
-              "p": "**Part B — cross-entropy and KL.** True $p = (0.5, 0.3, 0.2)$; model $q = (0.4, 0.4, 0.2)$."
-            },
-            {
-              "tex": "H(p) = -[0.5\\log_20.5 + 0.3\\log_20.3 + 0.2\\log_20.2]"
-            },
-            {
-              "tex": "= 0.5(1) + 0.3(1.7370) + 0.2(2.3219) = 0.5 + 0.5211 + 0.4644 = 1.4855 \\text{ bits}."
-            },
-            {
-              "tex": "H(p,q) = -[0.5\\log_20.4 + 0.3\\log_20.4 + 0.2\\log_20.2]"
-            },
-            {
-              "tex": "= 0.5(1.3219) + 0.3(1.3219) + 0.2(2.3219) = 0.6610 + 0.3966 + 0.4644 = 1.5219 \\text{ bits}."
-            },
-            {
-              "tex": "D_{\\text{KL}}(p\\Vert q) = 1.5219 - 1.4855 = 0.0364 \\text{ bits}."
-            },
-            {
-              "p": "Direct check: $0.5\\log_2\\frac{0.5}{0.4} + 0.3\\log_2\\frac{0.3}{0.4} + 0.2\\log_2\\frac{0.2}{0.2} = 0.5(0.3219) + 0.3(-0.4150) + 0 = 0.1610 - 0.1245 = 0.0365$ ✓ (the difference is rounding)."
-            },
-            {
-              "p": "**Reverse direction:**"
-            },
-            {
-              "tex": "D_{\\text{KL}}(q\\Vert p) = 0.4\\log_2\\tfrac{0.4}{0.5} + 0.4\\log_2\\tfrac{0.4}{0.3} + 0.2\\log_2\\tfrac{0.2}{0.2} = 0.4(-0.3219)+0.4(0.4150)+0 = 0.0372 \\text{ bits}."
-            },
-            {
-              "p": "**$0.0364 \\ne 0.0372$** — small here because the distributions are close, but the asymmetry is real and grows fast when they are not."
-            },
-            {
-              "p": "**A dramatic asymmetry.** Let $p = (0.5, 0.5, 0)$ and $q = (0.4, 0.4, 0.2)$."
-            },
-            {
-              "tex": "D_{\\text{KL}}(p\\Vert q) = 0.5\\log_2\\tfrac{0.5}{0.4}\\cdot2 = 2(0.5)(0.3219) = 0.3219 \\text{ bits (finite)}."
-            },
-            {
-              "tex": "D_{\\text{KL}}(q\\Vert p) = 0.4\\log_2\\tfrac{0.4}{0.5}\\cdot2 + 0.2\\log_2\\tfrac{0.2}{0} = \\boxed{\\infty}"
-            },
-            {
-              "p": "because $q$ puts mass where $p$ has none. This is the practical failure: **the KL is infinite the moment the second argument has a zero where the first does not.** It is why label smoothing exists, why VAEs use a full-support Gaussian prior, and why estimating KL from empirical histograms without smoothing routinely returns infinity."
-            },
             {
               "p": "**Part C — mutual information from a joint table.**"
             },
@@ -21197,13 +21274,9 @@
           "blocks": [
             {
               "olist": [
-                "Prove that $H(Y\\mid X)\\le H(Y)$ with equality iff independent, and construct a case where $H(Y\\mid X=x) > H(Y)$ for a particular $x$.",
-                "Implement Huffman coding and verify $H\\le L< H+1$ across many random distributions; find the distribution that maximizes the gap.",
-                "Fit a single Gaussian to a bimodal target under forward and reverse KL numerically, and plot both.",
                 "Verify the data-processing inequality empirically by pushing data through a random channel and measuring MI at each stage.",
                 "Estimate the mutual information between an image and its label at each layer of a trained CNN, and note how sensitive the estimate is to the binning.",
-                "Compute bits per byte for a small language model on a text file, then actually compress the file with arithmetic coding and confirm the sizes match.",
-                "Show empirically that squared error on sigmoid outputs has vanishing gradients when confidently wrong, and that cross-entropy does not."
+                "Compute bits per byte for a small language model on a text file, then actually compress the file with arithmetic coding and confirm the sizes match."
               ]
             }
           ]
@@ -30272,7 +30345,7 @@
                 "[Self-Attention Fundamentals](/module/?id=transformer-fundamentals)",
                 "[Logistic Regression](/module/?id=logistic-regression)",
                 "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
-                "[Information Theory](/module/?id=information-theory-core)",
+                "Information Theory",
                 "[BERT and Masked LM](/module/?id=transformer-architectures-bert-mlm)"
               ]
             }
@@ -30809,7 +30882,7 @@
                 "[Self-Attention Fundamentals](/module/?id=transformer-fundamentals)",
                 "[Logistic Regression](/module/?id=logistic-regression)",
                 "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
-                "[Information Theory](/module/?id=information-theory-core)",
+                "Information Theory",
                 "[BERT and Masked LM](/module/?id=transformer-architectures-bert-mlm)"
               ]
             }
@@ -32448,7 +32521,7 @@
                 "[Dimensionality Reduction](/module/?id=principal-component-analysis)",
                 "[Advanced Linear Algebra](/module/?id=singular-value-decomposition)",
                 "[MLPs and Activations](/module/?id=neural-networks-perceptrons-mlps-activations)",
-                "[Information Theory](/module/?id=information-theory-core)",
+                "Information Theory",
                 "[Vision Classification](/module/?id=computer-vision-classification-augmentation)"
               ]
             }
@@ -33095,7 +33168,7 @@
               "list": [
                 "[k-Means Clustering](/module/?id=k-means-clustering)",
                 "[Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces)",
-                "[Information Theory](/module/?id=information-theory-core)",
+                "Information Theory",
                 "[GPT and Causal LM](/module/?id=transformer-architectures-gpt-autoregressive)",
                 "[Probability and Bayes](/module/?id=probability-foundations)",
                 "[Model Evaluation](/module/?id=model-evaluation)"
@@ -33647,7 +33720,7 @@
               "list": [
                 "[k-Means Clustering](/module/?id=k-means-clustering)",
                 "[Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces)",
-                "[Information Theory](/module/?id=information-theory-core)",
+                "Information Theory",
                 "[GPT and Causal LM](/module/?id=transformer-architectures-gpt-autoregressive)",
                 "[Probability and Bayes](/module/?id=probability-foundations)",
                 "[Model Evaluation](/module/?id=model-evaluation)"
@@ -34036,7 +34109,7 @@
               "list": [
                 "[Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces)",
                 "[GPT and Causal LM](/module/?id=transformer-architectures-gpt-autoregressive)",
-                "[Information Theory](/module/?id=information-theory-core)",
+                "Information Theory",
                 "[Variational Autoencoders](/module/?id=vae-encoder-decoder-generation)",
                 "[Advanced Optimization](/module/?id=convex-optimization)",
                 "[Probability and Bayes](/module/?id=probability-foundations)",
@@ -34516,7 +34589,7 @@
               "list": [
                 "[Variational Autoencoders](/module/?id=vae-encoder-decoder-generation)",
                 "[Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces)",
-                "[Information Theory](/module/?id=information-theory-core)",
+                "Information Theory",
                 "[U-Net Segmentation](/module/?id=semantic-segmentation-unet-masks)",
                 "[ResNets and Transfer Learning](/module/?id=hierarchical-vision-architectures)"
               ]
@@ -35101,7 +35174,7 @@
               "list": [
                 "[Variational Autoencoders](/module/?id=vae-encoder-decoder-generation)",
                 "[Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces)",
-                "[Information Theory](/module/?id=information-theory-core)",
+                "Information Theory",
                 "[U-Net Segmentation](/module/?id=semantic-segmentation-unet-masks)",
                 "[ResNets and Transfer Learning](/module/?id=hierarchical-vision-architectures)"
               ]
@@ -43444,7 +43517,7 @@
                 "[Convolutional Networks](/module/?id=convolutional-neural-networks)",
                 "[Regularization](/module/?id=neural-network-regularization)",
                 "[RNNs and Transfer Learning](/module/?id=recurrent-neural-networks)",
-                "[Information Theory](/module/?id=information-theory-core)"
+                "Information Theory"
               ]
             }
           ]
@@ -44227,7 +44300,7 @@
                 "[Convolutional Networks](/module/?id=convolutional-neural-networks)",
                 "[Regularization](/module/?id=neural-network-regularization)",
                 "[RNNs and Transfer Learning](/module/?id=recurrent-neural-networks)",
-                "[Information Theory](/module/?id=information-theory-core)"
+                "Information Theory"
               ]
             }
           ]
@@ -44808,7 +44881,7 @@
                 "[Convolutional Networks](/module/?id=convolutional-neural-networks)",
                 "[Regularization](/module/?id=neural-network-regularization)",
                 "[RNNs and Transfer Learning](/module/?id=recurrent-neural-networks)",
-                "[Information Theory](/module/?id=information-theory-core)"
+                "Information Theory"
               ]
             }
           ]
@@ -45278,7 +45351,7 @@
                 "[Convolutional Networks](/module/?id=convolutional-neural-networks)",
                 "[Regularization](/module/?id=neural-network-regularization)",
                 "[RNNs and Transfer Learning](/module/?id=recurrent-neural-networks)",
-                "[Information Theory](/module/?id=information-theory-core)"
+                "Information Theory"
               ]
             }
           ]
@@ -45891,7 +45964,7 @@
                 "[Convolutional Networks](/module/?id=convolutional-neural-networks)",
                 "[Regularization](/module/?id=neural-network-regularization)",
                 "[RNNs and Transfer Learning](/module/?id=recurrent-neural-networks)",
-                "[Information Theory](/module/?id=information-theory-core)"
+                "Information Theory"
               ]
             }
           ]
@@ -46410,10 +46483,6 @@
         "three-ways-to-change-the-aggregation",
         "decide-what-is-being-predicted",
         "how-far-does-the-computation-spread",
-        "a-graph-version-of-frequency",
-        "make-the-filter-local-with-a-polynomial",
-        "what-identical-messages-cannot-reveal",
-        "two-ways-distant-information-can-be-lost",
         "from-scratch",
         "using-the-library",
         "worked-example",
@@ -46441,16 +46510,10 @@
           "title": "",
           "blocks": [
             {
-              "p": "Suppose we want to predict something about an atom in a molecule. Knowing the element helps, but the atoms bonded to it also matter. We could collect their features and let the prediction use that local context."
+              "p": "A **graph neural network** computes each node's representation from its neighbours' representations, repeatedly."
             },
             {
-              "p": "On an image, a convolution collects context from a fixed grid. A molecule has no universal “pixel to the left,” and different atoms can have different numbers of neighbours. We need a rule that accepts however many neighbours are present and gives the same answer when we renumber the atoms."
-            },
-            {
-              "p": "A graph neural network supplies such a rule. Each node receives messages from its neighbours, combines them, and updates its representation. After one round it has information from nearby nodes; after another, information can arrive from neighbours of neighbours."
-            },
-            {
-              "p": "We will build this operation on a three-node path, then ask what gets preserved and what gets lost. Those questions lead to attention, spectral filtering, and the limits of ordinary message passing."
+              "p": "Often, the data has no grid and no order — a molecule, a road network, a citation graph — so neither a convolution nor a sequence model applies. Message passing is what replaces them, and the one constraint it must respect is that renumbering the nodes cannot change the answer."
             }
           ]
         },
@@ -46703,6 +46766,260 @@
                   }
                 ]
               }
+            }
+          ]
+        },
+        {
+          "id": "from-scratch",
+          "title": "From Scratch",
+          "blocks": [
+            {
+              "p": "These NumPy routines use dense matrices so the operations are visible on small graphs. Their memory cost is quadratic in node count; use sparse graph libraries for large graphs. We assume undirected simple graphs with nonnegative weights, and use binary edges for the WL comparison."
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import numpy as np",
+                  "from collections import Counter",
+                  "",
+                  "def normalize_adjacency(A):",
+                  "    A_hat = np.asarray(A, dtype=float) + np.eye(len(A))",
+                  "    inv = 1 / np.sqrt(A_hat.sum(axis=1))",
+                  "    return inv[:, None] * A_hat * inv[None, :]",
+                  "",
+                  "def gcn_layer(H, A, W):",
+                  "    return np.maximum(normalize_adjacency(A) @ H @ W, 0)",
+                  "",
+                  "def graphsage_layer(H, A, W_self, W_nbr, rng, fanout=5):",
+                  "    summaries = np.zeros_like(H, dtype=float)",
+                  "    for v in range(len(A)):",
+                  "        neighbours = np.flatnonzero(A[v])",
+                  "        if len(neighbours):",
+                  "            chosen = rng.choice(neighbours, min(fanout, len(neighbours)), replace=False)",
+                  "            summaries[v] = H[chosen].mean(axis=0)",
+                  "    return np.maximum(H @ W_self + summaries @ W_nbr, 0)",
+                  "",
+                  "def gat_layer(H, A, W, a):",
+                  "    Z = H @ W",
+                  "    d = Z.shape[1]",
+                  "    scores = (Z @ a[:d])[:, None] + (Z @ a[d:])[None, :]",
+                  "    scores = np.where(scores >= 0, scores, 0.2 * scores)",
+                  "    # Include self-messages, including for isolated nodes.",
+                  "    mask = (np.asarray(A) > 0) | np.eye(len(A), dtype=bool)",
+                  "    scores = np.where(mask, scores, -np.inf)",
+                  "    scores -= scores.max(axis=1, keepdims=True)",
+                  "    weights = np.exp(scores)",
+                  "    weights /= weights.sum(axis=1, keepdims=True)",
+                  "    return weights @ Z, weights",
+                  "",
+                  "def gin_layer(H, A, mlp, eps=0.0):",
+                  "    return mlp((1 + eps) * H + A @ H)"
+                ]
+              }
+            },
+            {
+              "p": "The WL function returns whether these refinement rounds distinguish the graphs. A `False` result is not an isomorphism certificate. Running refinement separately and comparing only colour-class sizes would lose the shared meaning of colours and miss even some easy differences."
+            }
+          ]
+        },
+        {
+          "id": "using-the-library",
+          "title": "Using the Library",
+          "blocks": [
+            {
+              "p": "PyTorch Geometric represents an edge list as a tensor with one source row and one destination row. For an undirected edge, include both directions. This example builds the same three-node path without downloading a dataset."
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import torch",
+                  "from torch import nn",
+                  "from torch_geometric.nn import GCNConv, SAGEConv, GATConv, GINConv, ChebConv",
+                  "from torch_geometric.nn import global_add_pool",
+                  "",
+                  "torch.manual_seed(0)",
+                  "x = torch.tensor([[1.0], [10.0], [100.0]])",
+                  "edge_index = torch.tensor([[0, 1, 1, 2], [1, 0, 2, 1]], dtype=torch.long)",
+                  "d_in, d_hidden = 1, 8",
+                  "",
+                  "gcn = GCNConv(d_in, d_hidden)  # Adds self-loops and normalizes by default.",
+                  "h = torch.relu(gcn(x, edge_index))",
+                  "head = nn.Linear(d_hidden, 2)",
+                  "node_logits = head(h)",
+                  "",
+                  "sage = SAGEConv(d_in, d_hidden, aggr='mean')",
+                  "sage_h = sage(x, edge_index)",
+                  "gat = GATConv(d_in, d_hidden, heads=2, concat=False)",
+                  "gat_h = gat(x, edge_index)",
+                  "gin = GINConv(nn.Sequential(nn.Linear(d_in, d_hidden), nn.ReLU(),",
+                  "                            nn.Linear(d_hidden, d_hidden)), train_eps=True)",
+                  "gin_h = gin(x, edge_index)",
+                  "",
+                  "# This API's K counts terms: K=4 includes polynomial degrees 0 through 3.",
+                  "cheb = ChebConv(d_in, d_hidden, K=4)",
+                  "cheb_h = cheb(x, edge_index)",
+                  "",
+                  "# All three nodes belong to graph 0.",
+                  "batch = torch.zeros(len(x), dtype=torch.long)",
+                  "graph_embedding = global_add_pool(h, batch)"
+                ]
+              }
+            },
+            {
+              "p": "`SAGEConv` keeps separately transformed self and neighbour contributions; see its [API definition](https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.nn.conv.SAGEConv.html). A SAGE layer does not itself construct sampled minibatches. For a large graph, a loader such as `NeighborLoader` supplies those neighbourhoods."
+            },
+            {
+              "p": "The [ChebConv API](https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.nn.conv.ChebConv.html) uses $K$ terms, so its maximum polynomial degree is $K-1$. The theory above uses $K$ for degree. Check this convention before comparing receptive fields."
+            },
+            {
+              "p": "For node classification, apply the training loss only to training targets permitted by the split. For graph classification, pool by graph index. Positional encodings, initial residuals, and virtual nodes are useful extensions to compare after a baseline works; they alter different parts of the information flow."
+            }
+          ]
+        },
+        {
+          "id": "worked-example",
+          "title": "Worked Example",
+          "blocks": [
+            {
+              "heading": "1. Calculate one GCN propagation",
+              "level": 3
+            },
+            {
+              "p": "Return to the path with features $x=(1,10,100)^\\top$. Its adjacency and self-loop degrees are"
+            },
+            {
+              "tex": "A=\\begin{bmatrix}0&1&0\\\\1&0&1\\\\0&1&0\\end{bmatrix},\\qquad \\hat d=(2,3,2)."
+            },
+            {
+              "p": "With unit feature weight and no nonlinearity, the first output is"
+            },
+            {
+              "tex": "(Sx)_0=\\frac12(1)+\\frac{1}{\\sqrt6}(10)\\approx4.5825."
+            },
+            {
+              "p": "The middle node receives three contributions:"
+            },
+            {
+              "tex": "(Sx)_1=\\frac{1}{\\sqrt6}(1)+\\frac13(10)+\\frac{1}{\\sqrt6}(100)\\approx44.5664."
+            },
+            {
+              "p": "The last output is approximately $54.0825$. Notice that these are not the ordinary neighbourhood means, which would be $5.5,37,55$. Symmetric degree normalization weights each endpoint as well as the receiver."
+            },
+            {
+              "p": "Now reverse the node order. The path's adjacency is unchanged, while its feature vector becomes $(100,10,1)^\\top$. The outputs reverse to $(54.0825,44.5664,4.5825)^\\top$. This is a direct check of equivariance."
+            },
+            {
+              "heading": "2. Watch a feature disappear",
+              "level": 3
+            },
+            {
+              "p": "On the same path, $S$ has eigenvalues $1,1/2,-1/6$. The vector $x=(1,0,-1)^\\top$ is an eigenvector with eigenvalue $1/2$: its endpoint signals cancel at the centre, and each endpoint retains half its own value."
+            },
+            {
+              "p": "Therefore"
+            },
+            {
+              "tex": "S^Lx=2^{-L}(1,0,-1)^\\top."
+            },
+            {
+              "table": {
+                "head": [
+                  "Propagation steps",
+                  "First coordinate",
+                  "Last coordinate"
+                ],
+                "rows": [
+                  [
+                    "0",
+                    "1",
+                    "$-1$"
+                  ],
+                  [
+                    "1",
+                    "$1/2$",
+                    "$-1/2$"
+                  ],
+                  [
+                    "2",
+                    "$1/4$",
+                    "$-1/4$"
+                  ],
+                  [
+                    "5",
+                    "$1/32$",
+                    "$-1/32$"
+                  ],
+                  [
+                    "10",
+                    "$1/1024$",
+                    "$-1/1024$"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "The information distinguishing the two endpoints is decaying. This example describes powers of a fixed matrix, with no trained weights or activation functions."
+            },
+            {
+              "p": "Add an initial residual with $\\alpha=0.1$. For this mode, the recurrence is $c_{\\ell+1}=0.45c_\\ell+0.1$. Its fixed point is $c=0.1/(1-0.45)=2/11$. Reintroducing the input preserves a nonzero part of this particular signal instead of letting it vanish."
+            },
+            {
+              "p": "###"
+            }
+          ]
+        },
+        {
+          "id": "practice",
+          "title": "Practice",
+          "blocks": [
+            {
+              "olist": [
+                "Permute a small graph's nodes and verify the GCN outputs reorder accordingly. Compare with an aggregator that concatenates neighbours in storage order.",
+                "Use the two multisets $\\{1,3\\}$ and $\\{2,2\\}$ to show that raw summation can collide. Find a feature map that separates this pair after summation.",
+                "On a labelled dataset, compare a feature-only MLP with a GNN under one fixed split. Estimate homophily from permitted training labels and check whether it explains the errors you actually observe.",
+                "Compare a sampled computation tree with the number of unique visited nodes. Explain the difference using repeated paths in the graph."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "spectral-graph-networks": {
+      "anchors": [
+        "prerequisites",
+        "intro",
+        "a-graph-version-of-frequency",
+        "make-the-filter-local-with-a-polynomial",
+        "what-identical-messages-cannot-reveal",
+        "two-ways-distant-information-can-be-lost",
+        "from-scratch",
+        "worked-example",
+        "practice"
+      ],
+      "sections": [
+        {
+          "id": "prerequisites",
+          "title": "Prerequisites",
+          "blocks": [
+            {
+              "list": [
+                "[Graph Neural Networks](/module/?id=graph-neural-networks)",
+                "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intro",
+          "title": "",
+          "blocks": [
+            {
+              "p": "The **graph Laplacian** gives a graph a notion of frequency, and its eigenvectors are what a graph convolution actually filters."
+            },
+            {
+              "p": "Often, the question is not how to build a GNN but why a deeper one gets worse and what it still cannot tell apart. Both answers are spectral: repeated averaging is a low-pass filter that erases everything but the slowest mode, and two different graphs can produce identical messages forever."
             }
           ]
         },
@@ -47035,42 +47352,6 @@
               "code": {
                 "language": "python",
                 "lines": [
-                  "import numpy as np",
-                  "from collections import Counter",
-                  "",
-                  "def normalize_adjacency(A):",
-                  "    A_hat = np.asarray(A, dtype=float) + np.eye(len(A))",
-                  "    inv = 1 / np.sqrt(A_hat.sum(axis=1))",
-                  "    return inv[:, None] * A_hat * inv[None, :]",
-                  "",
-                  "def gcn_layer(H, A, W):",
-                  "    return np.maximum(normalize_adjacency(A) @ H @ W, 0)",
-                  "",
-                  "def graphsage_layer(H, A, W_self, W_nbr, rng, fanout=5):",
-                  "    summaries = np.zeros_like(H, dtype=float)",
-                  "    for v in range(len(A)):",
-                  "        neighbours = np.flatnonzero(A[v])",
-                  "        if len(neighbours):",
-                  "            chosen = rng.choice(neighbours, min(fanout, len(neighbours)), replace=False)",
-                  "            summaries[v] = H[chosen].mean(axis=0)",
-                  "    return np.maximum(H @ W_self + summaries @ W_nbr, 0)",
-                  "",
-                  "def gat_layer(H, A, W, a):",
-                  "    Z = H @ W",
-                  "    d = Z.shape[1]",
-                  "    scores = (Z @ a[:d])[:, None] + (Z @ a[d:])[None, :]",
-                  "    scores = np.where(scores >= 0, scores, 0.2 * scores)",
-                  "    # Include self-messages, including for isolated nodes.",
-                  "    mask = (np.asarray(A) > 0) | np.eye(len(A), dtype=bool)",
-                  "    scores = np.where(mask, scores, -np.inf)",
-                  "    scores -= scores.max(axis=1, keepdims=True)",
-                  "    weights = np.exp(scores)",
-                  "    weights /= weights.sum(axis=1, keepdims=True)",
-                  "    return weights @ Z, weights",
-                  "",
-                  "def gin_layer(H, A, mlp, eps=0.0):",
-                  "    return mlp((1 + eps) * H + A @ H)",
-                  "",
                   "def graph_laplacian(A, normalized=False):",
                   "    A = np.asarray(A, dtype=float)",
                   "    degree = A.sum(axis=1)",
@@ -47151,150 +47432,13 @@
           ]
         },
         {
-          "id": "using-the-library",
-          "title": "Using the Library",
-          "blocks": [
-            {
-              "p": "PyTorch Geometric represents an edge list as a tensor with one source row and one destination row. For an undirected edge, include both directions. This example builds the same three-node path without downloading a dataset."
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import torch",
-                  "from torch import nn",
-                  "from torch_geometric.nn import GCNConv, SAGEConv, GATConv, GINConv, ChebConv",
-                  "from torch_geometric.nn import global_add_pool",
-                  "",
-                  "torch.manual_seed(0)",
-                  "x = torch.tensor([[1.0], [10.0], [100.0]])",
-                  "edge_index = torch.tensor([[0, 1, 1, 2], [1, 0, 2, 1]], dtype=torch.long)",
-                  "d_in, d_hidden = 1, 8",
-                  "",
-                  "gcn = GCNConv(d_in, d_hidden)  # Adds self-loops and normalizes by default.",
-                  "h = torch.relu(gcn(x, edge_index))",
-                  "head = nn.Linear(d_hidden, 2)",
-                  "node_logits = head(h)",
-                  "",
-                  "sage = SAGEConv(d_in, d_hidden, aggr='mean')",
-                  "sage_h = sage(x, edge_index)",
-                  "gat = GATConv(d_in, d_hidden, heads=2, concat=False)",
-                  "gat_h = gat(x, edge_index)",
-                  "gin = GINConv(nn.Sequential(nn.Linear(d_in, d_hidden), nn.ReLU(),",
-                  "                            nn.Linear(d_hidden, d_hidden)), train_eps=True)",
-                  "gin_h = gin(x, edge_index)",
-                  "",
-                  "# This API's K counts terms: K=4 includes polynomial degrees 0 through 3.",
-                  "cheb = ChebConv(d_in, d_hidden, K=4)",
-                  "cheb_h = cheb(x, edge_index)",
-                  "",
-                  "# All three nodes belong to graph 0.",
-                  "batch = torch.zeros(len(x), dtype=torch.long)",
-                  "graph_embedding = global_add_pool(h, batch)"
-                ]
-              }
-            },
-            {
-              "p": "`SAGEConv` keeps separately transformed self and neighbour contributions; see its [API definition](https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.nn.conv.SAGEConv.html). A SAGE layer does not itself construct sampled minibatches. For a large graph, a loader such as `NeighborLoader` supplies those neighbourhoods."
-            },
-            {
-              "p": "The [ChebConv API](https://pytorch-geometric.readthedocs.io/en/latest/generated/torch_geometric.nn.conv.ChebConv.html) uses $K$ terms, so its maximum polynomial degree is $K-1$. The theory above uses $K$ for degree. Check this convention before comparing receptive fields."
-            },
-            {
-              "p": "For node classification, apply the training loss only to training targets permitted by the split. For graph classification, pool by graph index. Positional encodings, initial residuals, and virtual nodes are useful extensions to compare after a baseline works; they alter different parts of the information flow."
-            }
-          ]
-        },
-        {
           "id": "worked-example",
           "title": "Worked Example",
           "blocks": [
             {
-              "heading": "1. Calculate one GCN propagation",
-              "level": 3
-            },
-            {
-              "p": "Return to the path with features $x=(1,10,100)^\\top$. Its adjacency and self-loop degrees are"
-            },
-            {
-              "tex": "A=\\begin{bmatrix}0&1&0\\\\1&0&1\\\\0&1&0\\end{bmatrix},\\qquad \\hat d=(2,3,2)."
-            },
-            {
-              "p": "With unit feature weight and no nonlinearity, the first output is"
-            },
-            {
-              "tex": "(Sx)_0=\\frac12(1)+\\frac{1}{\\sqrt6}(10)\\approx4.5825."
-            },
-            {
-              "p": "The middle node receives three contributions:"
-            },
-            {
-              "tex": "(Sx)_1=\\frac{1}{\\sqrt6}(1)+\\frac13(10)+\\frac{1}{\\sqrt6}(100)\\approx44.5664."
-            },
-            {
-              "p": "The last output is approximately $54.0825$. Notice that these are not the ordinary neighbourhood means, which would be $5.5,37,55$. Symmetric degree normalization weights each endpoint as well as the receiver."
-            },
-            {
-              "p": "Now reverse the node order. The path's adjacency is unchanged, while its feature vector becomes $(100,10,1)^\\top$. The outputs reverse to $(54.0825,44.5664,4.5825)^\\top$. This is a direct check of equivariance."
-            },
-            {
-              "heading": "2. Watch a feature disappear",
-              "level": 3
-            },
-            {
-              "p": "On the same path, $S$ has eigenvalues $1,1/2,-1/6$. The vector $x=(1,0,-1)^\\top$ is an eigenvector with eigenvalue $1/2$: its endpoint signals cancel at the centre, and each endpoint retains half its own value."
-            },
-            {
-              "p": "Therefore"
-            },
-            {
-              "tex": "S^Lx=2^{-L}(1,0,-1)^\\top."
-            },
-            {
-              "table": {
-                "head": [
-                  "Propagation steps",
-                  "First coordinate",
-                  "Last coordinate"
-                ],
-                "rows": [
-                  [
-                    "0",
-                    "1",
-                    "$-1$"
-                  ],
-                  [
-                    "1",
-                    "$1/2$",
-                    "$-1/2$"
-                  ],
-                  [
-                    "2",
-                    "$1/4$",
-                    "$-1/4$"
-                  ],
-                  [
-                    "5",
-                    "$1/32$",
-                    "$-1/32$"
-                  ],
-                  [
-                    "10",
-                    "$1/1024$",
-                    "$-1/1024$"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "The information distinguishing the two endpoints is decaying. This example describes powers of a fixed matrix, with no trained weights or activation functions."
-            },
-            {
-              "p": "Add an initial residual with $\\alpha=0.1$. For this mode, the recurrence is $c_{\\ell+1}=0.45c_\\ell+0.1$. Its fixed point is $c=0.1/(1-0.45)=2/11$. Reintroducing the input preserves a nonzero part of this particular signal instead of letting it vanish."
-            },
-            {
-              "heading": "3. Measure graph frequency by hand",
-              "level": 3
+              "olist": [
+                "Measure graph frequency by hand"
+              ]
             },
             {
               "p": "The combinatorial Laplacian of the path is"
@@ -47339,14 +47483,10 @@
           "blocks": [
             {
               "olist": [
-                "Permute a small graph's nodes and verify the GCN outputs reorder accordingly. Compare with an aggregator that concatenates neighbours in storage order.",
-                "Use the two multisets $\\{1,3\\}$ and $\\{2,2\\}$ to show that raw summation can collide. Find a feature map that separates this pair after summation.",
                 "Run shared-colour WL refinement on a hexagon and two triangles, then on a path and a cycle. Explain a failure to distinguish without treating it as proof of isomorphism.",
                 "Check the Laplacian energy identity and eigenvectors on the three-node path. Compare a polynomial filter evaluated directly and through its spectral response.",
                 "Repeat the over-smoothing example using a general input. Project onto the dominant mode before measuring the disappearing component.",
-                "Construct two regions joined by one bridge and a task requiring a distant feature. Compare depth, width, an added edge, and initial residuals. Measure sensitivity to the distant feature as well as accuracy.",
-                "On a labelled dataset, compare a feature-only MLP with a GNN under one fixed split. Estimate homophily from permitted training labels and check whether it explains the errors you actually observe.",
-                "Compare a sampled computation tree with the number of unique visited nodes. Explain the difference using repeated paths in the graph."
+                "Construct two regions joined by one bridge and a task requiring a distant feature. Compare depth, width, an added edge, and initial residuals. Measure sensitivity to the distant feature as well as accuracy."
               ]
             }
           ]

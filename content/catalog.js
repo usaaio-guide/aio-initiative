@@ -483,25 +483,45 @@
       ]
     },
     {
-      "id": "tree-based-models-ensembles",
-      "title": "Trees and Ensembles",
+      "id": "decision-trees",
+      "title": "Decision Trees",
       "section": "round1",
       "level": "Core",
       "time": "1 week",
-      "summary": "Build decision trees, random forests, and boosting models while controlling overfit.",
+      "summary": "Split the feature space by impurity, and control a tree that will otherwise memorise.",
       "prerequisites": [
         "linear-regression",
         "probability-foundations",
         "data-processing-features"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/1_Round_1/1.25-ML8-tree-based-models-ensembles.md",
+      "file": "content/1_Round_1/1.25-ML8-decision-trees.md",
       "code": "ML8",
       "number": "1.25",
       "prerequisiteTitles": [
         "Linear Regression",
         "Probability and Bayes",
         "Data Preprocessing"
+      ]
+    },
+    {
+      "id": "ensembles-bagging-boosting",
+      "title": "Ensembles, Bagging, and Boosting",
+      "section": "round1",
+      "level": "Core",
+      "time": "1 week",
+      "summary": "Combine many weak models by averaging or by correcting, and know which error each reduces.",
+      "prerequisites": [
+        "decision-trees",
+        "bias-variance-model-selection"
+      ],
+      "author": "AIO Initiative Team",
+      "file": "content/1_Round_1/1.26-ML9-ensembles-bagging-boosting.md",
+      "code": "ML9",
+      "number": "1.26",
+      "prerequisiteTitles": [
+        "Decision Trees",
+        "Bias, Variance, and Model Selection"
       ]
     },
     {
@@ -516,9 +536,9 @@
         "data-processing-features"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/1_Round_1/1.26-ML9-k-means-clustering.md",
-      "code": "ML9",
-      "number": "1.26",
+      "file": "content/1_Round_1/1.27-ML10-k-means-clustering.md",
+      "code": "ML10",
+      "number": "1.27",
       "prerequisiteTitles": [
         "Vectors and Matrices",
         "Data Preprocessing"
@@ -536,9 +556,9 @@
         "linear-algebra-i-vectors-matrices-systems-transformations"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/1_Round_1/1.27-ML10-hierarchical-clustering.md",
-      "code": "ML10",
-      "number": "1.27",
+      "file": "content/1_Round_1/1.28-ML11-hierarchical-clustering.md",
+      "code": "ML11",
+      "number": "1.28",
       "prerequisiteTitles": [
         "k-Means Clustering",
         "Vectors and Matrices"
@@ -557,9 +577,9 @@
         "expectations-multivariate-distributions"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/1_Round_1/1.28-ML11-gaussian-mixture-models.md",
-      "code": "ML11",
-      "number": "1.28",
+      "file": "content/1_Round_1/1.29-ML12-gaussian-mixture-models.md",
+      "code": "ML12",
+      "number": "1.29",
       "prerequisiteTitles": [
         "k-Means Clustering",
         "Probability and Bayes",
@@ -578,9 +598,9 @@
         "data-processing-features"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/1_Round_1/1.29-ML12-density-based-clustering.md",
-      "code": "ML12",
-      "number": "1.29",
+      "file": "content/1_Round_1/1.30-ML13-density-based-clustering.md",
+      "code": "ML13",
+      "number": "1.30",
       "prerequisiteTitles": [
         "k-Means Clustering",
         "Data Preprocessing"
@@ -602,9 +622,9 @@
         "k-means-clustering"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/1_Round_1/1.30-ML13-principal-component-analysis.md",
-      "code": "ML13",
-      "number": "1.30",
+      "file": "content/1_Round_1/1.31-ML14-principal-component-analysis.md",
+      "code": "ML14",
+      "number": "1.31",
       "prerequisiteTitles": [
         "SVMs and Kernels",
         "The Singular Value Decomposition",
@@ -627,9 +647,9 @@
         "linear-regression"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/1_Round_1/1.31-DL1-neural-networks-perceptrons-mlps-activations.md",
+      "file": "content/1_Round_1/1.32-DL1-neural-networks-perceptrons-mlps-activations.md",
       "code": "DL1",
-      "number": "1.31",
+      "number": "1.32",
       "prerequisiteTitles": [
         "Eigenvalues and Spectral Theory",
         "Probability and Bayes",
@@ -649,9 +669,9 @@
         "neural-networks-perceptrons-mlps-activations"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/1_Round_1/1.32-DL2-neural-network-regularization.md",
+      "file": "content/1_Round_1/1.33-DL2-neural-network-regularization.md",
       "code": "DL2",
-      "number": "1.32",
+      "number": "1.33",
       "prerequisiteTitles": [
         "Linear Regression",
         "Bias, Variance, and Model Selection",
@@ -670,9 +690,9 @@
         "neural-network-regularization"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/1_Round_1/1.33-DL3-normalization.md",
+      "file": "content/1_Round_1/1.34-DL3-normalization.md",
       "code": "DL3",
-      "number": "1.33",
+      "number": "1.34",
       "prerequisiteTitles": [
         "MLPs and Activations",
         "Regularization"
@@ -690,9 +710,9 @@
         "bias-variance-model-selection"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/1_Round_1/1.34-DL4-model-training.md",
+      "file": "content/1_Round_1/1.35-DL4-model-training.md",
       "code": "DL4",
-      "number": "1.34",
+      "number": "1.35",
       "prerequisiteTitles": [
         "MLPs and Activations",
         "Bias, Variance, and Model Selection"
@@ -711,9 +731,9 @@
         "model-training"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/1_Round_1/1.35-DL5-optimization-adam-sgd.md",
+      "file": "content/1_Round_1/1.36-DL5-optimization-adam-sgd.md",
       "code": "DL5",
-      "number": "1.35",
+      "number": "1.36",
       "prerequisiteTitles": [
         "MLPs and Activations",
         "Probability and Bayes",
@@ -734,9 +754,9 @@
         "pytorch-essentials"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/1_Round_1/1.36-CV1-convolutional-neural-networks.md",
+      "file": "content/1_Round_1/1.37-CV1-convolutional-neural-networks.md",
       "code": "CV1",
-      "number": "1.36",
+      "number": "1.37",
       "prerequisiteTitles": [
         "MLPs and Activations",
         "Optimization",
@@ -745,22 +765,42 @@
       ]
     },
     {
-      "id": "information-theory-core",
-      "title": "Information Theory",
+      "id": "entropy-kl-divergence",
+      "title": "Entropy and KL Divergence",
       "section": "round2",
       "level": "Core",
-      "time": "1-2 weeks",
-      "summary": "Connect entropy, cross-entropy, KL divergence, JS divergence, and likelihood objectives.",
+      "time": "1 week",
+      "summary": "Measure uncertainty in bits, and the cost of using the wrong distribution.",
       "prerequisites": [
         "probability-foundations",
         "expectations-multivariate-distributions"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.1-PS5-information-theory-core.md",
+      "file": "content/2_Round_2/2.1-PS5-entropy-kl-divergence.md",
       "code": "PS5",
       "number": "2.1",
       "prerequisiteTitles": [
         "Probability and Bayes",
+        "Expectation and Joint Distributions"
+      ]
+    },
+    {
+      "id": "mutual-information",
+      "title": "Mutual Information",
+      "section": "round2",
+      "level": "Core",
+      "time": "1 week",
+      "summary": "Measure how much two variables tell you about each other, and what processing can never add.",
+      "prerequisites": [
+        "entropy-kl-divergence",
+        "expectations-multivariate-distributions"
+      ],
+      "author": "AIO Initiative Team",
+      "file": "content/2_Round_2/2.2-PS6-mutual-information.md",
+      "code": "PS6",
+      "number": "2.2",
+      "prerequisiteTitles": [
+        "Entropy and KL Divergence",
         "Expectation and Joint Distributions"
       ]
     },
@@ -780,9 +820,9 @@
         "k-means-clustering"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.2-ML14-kernel-pca.md",
-      "code": "ML14",
-      "number": "2.2",
+      "file": "content/2_Round_2/2.3-ML15-kernel-pca.md",
+      "code": "ML15",
+      "number": "2.3",
       "prerequisiteTitles": [
         "SVMs and Kernels",
         "The Singular Value Decomposition",
@@ -808,9 +848,9 @@
         "k-means-clustering"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.3-ML15-manifold-learning-tsne.md",
-      "code": "ML15",
-      "number": "2.3",
+      "file": "content/2_Round_2/2.4-ML16-manifold-learning-tsne.md",
+      "code": "ML16",
+      "number": "2.4",
       "prerequisiteTitles": [
         "SVMs and Kernels",
         "The Singular Value Decomposition",
@@ -840,9 +880,9 @@
         "model-training"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.4-DL6-stochastic-nonconvex-optimization.md",
+      "file": "content/2_Round_2/2.5-DL6-stochastic-nonconvex-optimization.md",
       "code": "DL6",
-      "number": "2.4",
+      "number": "2.5",
       "prerequisiteTitles": [
         "Optimization",
         "Matrix Calculus and Backpropagation",
@@ -870,9 +910,9 @@
         "pytorch-essentials"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.5-CV2-computer-vision-classification-augmentation.md",
+      "file": "content/2_Round_2/2.6-CV2-computer-vision-classification-augmentation.md",
       "code": "CV2",
-      "number": "2.5",
+      "number": "2.6",
       "prerequisiteTitles": [
         "MLPs and Activations",
         "Optimization",
@@ -892,9 +932,9 @@
         "computer-vision-classification-augmentation"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.6-CV3-hierarchical-vision-architectures.md",
+      "file": "content/2_Round_2/2.7-CV3-hierarchical-vision-architectures.md",
       "code": "CV3",
-      "number": "2.6",
+      "number": "2.7",
       "prerequisiteTitles": [
         "Convolutional Networks",
         "Training Vision Classifiers"
@@ -912,9 +952,9 @@
         "computer-vision-classification-augmentation"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.7-CV4-transfer-learning.md",
+      "file": "content/2_Round_2/2.8-CV4-transfer-learning.md",
       "code": "CV4",
-      "number": "2.7",
+      "number": "2.8",
       "prerequisiteTitles": [
         "ResNets and Hierarchical Vision Architectures",
         "Training Vision Classifiers"
@@ -932,9 +972,9 @@
         "hierarchical-vision-architectures"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.8-CV5-semantic-segmentation-unet-masks.md",
+      "file": "content/2_Round_2/2.9-CV5-semantic-segmentation-unet-masks.md",
       "code": "CV5",
-      "number": "2.8",
+      "number": "2.9",
       "prerequisiteTitles": [
         "Convolutional Networks",
         "ResNets and Hierarchical Vision Architectures"
@@ -953,9 +993,9 @@
         "neural-network-regularization"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.9-CV6-object-detection-fpn-yolo.md",
+      "file": "content/2_Round_2/2.10-CV6-object-detection-fpn-yolo.md",
       "code": "CV6",
-      "number": "2.9",
+      "number": "2.10",
       "prerequisiteTitles": [
         "Convolutional Networks",
         "Model Evaluation",
@@ -978,9 +1018,9 @@
         "convolutional-neural-networks"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.10-TF1-transformer-fundamentals.md",
+      "file": "content/2_Round_2/2.11-TF1-transformer-fundamentals.md",
       "code": "TF1",
-      "number": "2.10",
+      "number": "2.11",
       "prerequisiteTitles": [
         "Eigenvalues and Spectral Theory",
         "Matrix Calculus and Backpropagation",
@@ -1006,9 +1046,9 @@
         "convolutional-neural-networks"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.11-TF2-transformer-block.md",
+      "file": "content/2_Round_2/2.12-TF2-transformer-block.md",
       "code": "TF2",
-      "number": "2.11",
+      "number": "2.12",
       "prerequisiteTitles": [
         "Eigenvalues and Spectral Theory",
         "Matrix Calculus and Backpropagation",
@@ -1031,9 +1071,9 @@
         "convolutional-neural-networks"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.12-TF3-transformer-architectures-bert-mlm.md",
+      "file": "content/2_Round_2/2.13-TF3-transformer-architectures-bert-mlm.md",
       "code": "TF3",
-      "number": "2.12",
+      "number": "2.13",
       "prerequisiteTitles": [
         "Attention Mechanisms",
         "Regularization",
@@ -1053,9 +1093,9 @@
         "convolutional-neural-networks"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.13-TF4-pretraining-objectives.md",
+      "file": "content/2_Round_2/2.14-TF4-pretraining-objectives.md",
       "code": "TF4",
-      "number": "2.13",
+      "number": "2.14",
       "prerequisiteTitles": [
         "Attention Mechanisms",
         "Regularization",
@@ -1077,9 +1117,9 @@
         "convolutional-neural-networks"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.14-TF5-transformer-architectures-gpt-autoregressive.md",
+      "file": "content/2_Round_2/2.15-TF5-transformer-architectures-gpt-autoregressive.md",
       "code": "TF5",
-      "number": "2.14",
+      "number": "2.15",
       "prerequisiteTitles": [
         "Attention Mechanisms",
         "Probability and Bayes",
@@ -1103,9 +1143,9 @@
         "convolutional-neural-networks"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.15-TF6-transformer-architectures-t5-encoder-decoder.md",
+      "file": "content/2_Round_2/2.16-TF6-transformer-architectures-t5-encoder-decoder.md",
       "code": "TF6",
-      "number": "2.15",
+      "number": "2.16",
       "prerequisiteTitles": [
         "Attention Mechanisms",
         "Language Modelling and Decoding",
@@ -1126,9 +1166,9 @@
         "linear-algebra-i-vectors-matrices-systems-transformations"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.16-TF7-positional-encoding-rope.md",
+      "file": "content/2_Round_2/2.17-TF7-positional-encoding-rope.md",
       "code": "TF7",
-      "number": "2.16",
+      "number": "2.17",
       "prerequisiteTitles": [
         "Attention Mechanisms",
         "Vectors and Matrices"
@@ -1146,9 +1186,9 @@
         "singular-value-decomposition"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.17-TF8-linear-attention.md",
+      "file": "content/2_Round_2/2.18-TF8-linear-attention.md",
       "code": "TF8",
-      "number": "2.17",
+      "number": "2.18",
       "prerequisiteTitles": [
         "Attention Mechanisms",
         "The Singular Value Decomposition"
@@ -1167,9 +1207,9 @@
         "convolutional-neural-networks"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.18-TF9-vision-transformers-vit-attention.md",
+      "file": "content/2_Round_2/2.19-TF9-vision-transformers-vit-attention.md",
       "code": "TF9",
-      "number": "2.18",
+      "number": "2.19",
       "prerequisiteTitles": [
         "ResNets and Hierarchical Vision Architectures",
         "Attention Mechanisms",
@@ -1188,19 +1228,17 @@
         "transformer-fundamentals",
         "logistic-regression",
         "linear-algebra-i-vectors-matrices-systems-transformations",
-        "information-theory-core",
         "transformer-architectures-bert-mlm"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.19-NL1-tokenization.md",
+      "file": "content/2_Round_2/2.20-NL1-tokenization.md",
       "code": "NL1",
-      "number": "2.19",
+      "number": "2.20",
       "prerequisiteTitles": [
         "Probability and Bayes",
         "Attention Mechanisms",
         "Logistic Regression",
         "Vectors and Matrices",
-        "Information Theory",
         "Transformer Architecture Families"
       ]
     },
@@ -1216,19 +1254,17 @@
         "transformer-fundamentals",
         "logistic-regression",
         "linear-algebra-i-vectors-matrices-systems-transformations",
-        "information-theory-core",
         "transformer-architectures-bert-mlm"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.20-NL2-word-embeddings.md",
+      "file": "content/2_Round_2/2.21-NL2-word-embeddings.md",
       "code": "NL2",
-      "number": "2.20",
+      "number": "2.21",
       "prerequisiteTitles": [
         "Probability and Bayes",
         "Attention Mechanisms",
         "Logistic Regression",
         "Vectors and Matrices",
-        "Information Theory",
         "Transformer Architecture Families"
       ]
     },
@@ -1244,9 +1280,9 @@
         "backpropagation-mechanics"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.21-NL3-recurrent-neural-networks.md",
+      "file": "content/2_Round_2/2.22-NL3-recurrent-neural-networks.md",
       "code": "NL3",
-      "number": "2.21",
+      "number": "2.22",
       "prerequisiteTitles": [
         "MLPs and Activations",
         "Matrix Calculus and Backpropagation"
@@ -1263,9 +1299,9 @@
         "recurrent-neural-networks"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.22-NL4-lstm-gru.md",
+      "file": "content/2_Round_2/2.23-NL4-lstm-gru.md",
       "code": "NL4",
-      "number": "2.22",
+      "number": "2.23",
       "prerequisiteTitles": [
         "Recurrent Neural Networks"
       ]
@@ -1282,9 +1318,9 @@
         "pretraining-objectives"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.23-NL5-fine-tuning-adaptation.md",
+      "file": "content/2_Round_2/2.24-NL5-fine-tuning-adaptation.md",
       "code": "NL5",
-      "number": "2.23",
+      "number": "2.24",
       "prerequisiteTitles": [
         "Transformer Architecture Families",
         "Pretraining Objectives"
@@ -1302,19 +1338,17 @@
         "principal-component-analysis",
         "singular-value-decomposition",
         "neural-networks-perceptrons-mlps-activations",
-        "information-theory-core",
         "computer-vision-classification-augmentation"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.24-GM1-representation-learning-autoencoders-vaes-latent-spaces.md",
+      "file": "content/2_Round_2/2.25-GM1-representation-learning-autoencoders-vaes-latent-spaces.md",
       "code": "GM1",
-      "number": "2.24",
+      "number": "2.25",
       "prerequisiteTitles": [
         "k-Means Clustering",
         "Principal Component Analysis",
         "The Singular Value Decomposition",
         "MLPs and Activations",
-        "Information Theory",
         "Training Vision Classifiers"
       ]
     },
@@ -1328,19 +1362,17 @@
       "prerequisites": [
         "k-means-clustering",
         "representation-learning-autoencoders-vaes-latent-spaces",
-        "information-theory-core",
         "transformer-architectures-gpt-autoregressive",
         "probability-foundations",
         "model-evaluation"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.25-GM2-generative-model-families.md",
+      "file": "content/2_Round_2/2.26-GM2-generative-model-families.md",
       "code": "GM2",
-      "number": "2.25",
+      "number": "2.26",
       "prerequisiteTitles": [
         "k-Means Clustering",
         "Autoencoders and Latent Spaces",
-        "Information Theory",
         "Language Modelling and Decoding",
         "Probability and Bayes",
         "Model Evaluation"
@@ -1356,19 +1388,17 @@
       "prerequisites": [
         "k-means-clustering",
         "representation-learning-autoencoders-vaes-latent-spaces",
-        "information-theory-core",
         "transformer-architectures-gpt-autoregressive",
         "probability-foundations",
         "model-evaluation"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.26-GM3-vae-encoder-decoder-generation.md",
+      "file": "content/2_Round_2/2.27-GM3-vae-encoder-decoder-generation.md",
       "code": "GM3",
-      "number": "2.26",
+      "number": "2.27",
       "prerequisiteTitles": [
         "k-Means Clustering",
         "Autoencoders and Latent Spaces",
-        "Information Theory",
         "Language Modelling and Decoding",
         "Probability and Bayes",
         "Model Evaluation"
@@ -1384,7 +1414,6 @@
       "prerequisites": [
         "representation-learning-autoencoders-vaes-latent-spaces",
         "transformer-architectures-gpt-autoregressive",
-        "information-theory-core",
         "vae-encoder-decoder-generation",
         "convex-optimization",
         "probability-foundations",
@@ -1392,13 +1421,12 @@
         "logistic-regression"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.27-GM4-generative-adversarial-networks.md",
+      "file": "content/2_Round_2/2.28-GM4-generative-adversarial-networks.md",
       "code": "GM4",
-      "number": "2.27",
+      "number": "2.28",
       "prerequisiteTitles": [
         "Autoencoders and Latent Spaces",
         "Language Modelling and Decoding",
-        "Information Theory",
         "Variational Autoencoders",
         "Convex Optimization",
         "Probability and Bayes",
@@ -1416,18 +1444,16 @@
       "prerequisites": [
         "vae-encoder-decoder-generation",
         "representation-learning-autoencoders-vaes-latent-spaces",
-        "information-theory-core",
         "semantic-segmentation-unet-masks",
         "hierarchical-vision-architectures"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.28-GM5-diffusion-models.md",
+      "file": "content/2_Round_2/2.29-GM5-diffusion-models.md",
       "code": "GM5",
-      "number": "2.28",
+      "number": "2.29",
       "prerequisiteTitles": [
         "Variational Autoencoders",
         "Autoencoders and Latent Spaces",
-        "Information Theory",
         "U-Net Segmentation",
         "ResNets and Hierarchical Vision Architectures"
       ]
@@ -1442,18 +1468,16 @@
       "prerequisites": [
         "vae-encoder-decoder-generation",
         "representation-learning-autoencoders-vaes-latent-spaces",
-        "information-theory-core",
         "semantic-segmentation-unet-masks",
         "hierarchical-vision-architectures"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.29-GM6-diffusion-sampling-guidance.md",
+      "file": "content/2_Round_2/2.30-GM6-diffusion-sampling-guidance.md",
       "code": "GM6",
-      "number": "2.29",
+      "number": "2.30",
       "prerequisiteTitles": [
         "Variational Autoencoders",
         "Autoencoders and Latent Spaces",
-        "Information Theory",
         "U-Net Segmentation",
         "ResNets and Hierarchical Vision Architectures"
       ]
@@ -1864,8 +1888,7 @@
         "linear-regression",
         "convolutional-neural-networks",
         "neural-network-regularization",
-        "recurrent-neural-networks",
-        "information-theory-core"
+        "recurrent-neural-networks"
       ],
       "author": "AIO Initiative Team",
       "file": "content/4_Advanced/4.6-RF1-markov-decision-processes.md",
@@ -1878,8 +1901,7 @@
         "Linear Regression",
         "Convolutional Networks",
         "Regularization",
-        "Recurrent Neural Networks",
-        "Information Theory"
+        "Recurrent Neural Networks"
       ]
     },
     {
@@ -1896,8 +1918,7 @@
         "linear-regression",
         "convolutional-neural-networks",
         "neural-network-regularization",
-        "recurrent-neural-networks",
-        "information-theory-core"
+        "recurrent-neural-networks"
       ],
       "author": "AIO Initiative Team",
       "file": "content/4_Advanced/4.7-RF2-temporal-difference-learning.md",
@@ -1910,8 +1931,7 @@
         "Linear Regression",
         "Convolutional Networks",
         "Regularization",
-        "Recurrent Neural Networks",
-        "Information Theory"
+        "Recurrent Neural Networks"
       ]
     },
     {
@@ -1928,8 +1948,7 @@
         "linear-regression",
         "convolutional-neural-networks",
         "neural-network-regularization",
-        "recurrent-neural-networks",
-        "information-theory-core"
+        "recurrent-neural-networks"
       ],
       "author": "AIO Initiative Team",
       "file": "content/4_Advanced/4.8-RF3-deep-q-networks.md",
@@ -1942,8 +1961,7 @@
         "Linear Regression",
         "Convolutional Networks",
         "Regularization",
-        "Recurrent Neural Networks",
-        "Information Theory"
+        "Recurrent Neural Networks"
       ]
     },
     {
@@ -1960,8 +1978,7 @@
         "linear-regression",
         "convolutional-neural-networks",
         "neural-network-regularization",
-        "recurrent-neural-networks",
-        "information-theory-core"
+        "recurrent-neural-networks"
       ],
       "author": "AIO Initiative Team",
       "file": "content/4_Advanced/4.9-RF4-policy-gradient-methods.md",
@@ -1974,8 +1991,7 @@
         "Linear Regression",
         "Convolutional Networks",
         "Regularization",
-        "Recurrent Neural Networks",
-        "Information Theory"
+        "Recurrent Neural Networks"
       ]
     },
     {
@@ -1992,8 +2008,7 @@
         "linear-regression",
         "convolutional-neural-networks",
         "neural-network-regularization",
-        "recurrent-neural-networks",
-        "information-theory-core"
+        "recurrent-neural-networks"
       ],
       "author": "AIO Initiative Team",
       "file": "content/4_Advanced/4.10-RF5-rlhf-preference-optimization.md",
@@ -2006,8 +2021,7 @@
         "Linear Regression",
         "Convolutional Networks",
         "Regularization",
-        "Recurrent Neural Networks",
-        "Information Theory"
+        "Recurrent Neural Networks"
       ]
     },
     {
@@ -2015,8 +2029,8 @@
       "title": "Graph Neural Networks",
       "section": "advanced",
       "level": "Advanced",
-      "time": "1-2 weeks",
-      "summary": "Learn on graphs with message passing, GCNs, GraphSAGE, GAT, GIN, and neighbor sampling.",
+      "time": "1 week",
+      "summary": "Pass messages between neighbours, keep the output permutation-invariant, and choose an aggregator.",
       "prerequisites": [
         "convolutional-neural-networks",
         "transformer-fundamentals",
@@ -2036,6 +2050,26 @@
         "Eigenvalues and Spectral Theory",
         "The Singular Value Decomposition",
         "MLPs and Activations"
+      ]
+    },
+    {
+      "id": "spectral-graph-networks",
+      "title": "Spectral Graph Networks and Their Limits",
+      "section": "advanced",
+      "level": "Advanced",
+      "time": "1 week",
+      "summary": "Read a graph through the Laplacian spectrum, and see what message passing can never distinguish.",
+      "prerequisites": [
+        "graph-neural-networks",
+        "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory"
+      ],
+      "author": "AIO Initiative Team",
+      "file": "content/4_Advanced/4.12-XT4-spectral-graph-networks.md",
+      "code": "XT4",
+      "number": "4.12",
+      "prerequisiteTitles": [
+        "Graph Neural Networks",
+        "Eigenvalues and Spectral Theory"
       ]
     }
   ];

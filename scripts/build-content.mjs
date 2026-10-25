@@ -108,7 +108,8 @@ const CHAPTERS = {
         "bias-variance-model-selection",
         "model-evaluation",
         "kernel-methods-svms",
-        "tree-based-models-ensembles",
+        "decision-trees",
+        "ensembles-bagging-boosting",
         "k-means-clustering",
         "hierarchical-clustering",
         "gaussian-mixture-models",
@@ -140,7 +141,8 @@ const CHAPTERS = {
       "name": "Probability and Statistics",
       "description": "Probability and Statistics modules in this stage of the guide.",
       "items": [
-        "information-theory-core"
+        "entropy-kl-divergence",
+        "mutual-information"
       ]
     },
     {
@@ -270,7 +272,8 @@ const CHAPTERS = {
       "name": "Extra Topics",
       "description": "Extra Topics modules in this stage of the guide.",
       "items": [
-        "graph-neural-networks"
+        "graph-neural-networks",
+        "spectral-graph-networks"
       ]
     }
   ]
