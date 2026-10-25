@@ -827,6 +827,39 @@
     typeset(".reader-math-inline[data-tex]", false);
   }
 
+  /**
+   * The sidebar is rebuilt from scratch on every render, and following a module
+   * link is a real navigation, so without this the nav scrolls back to the top
+   * on every click and you lose your place in a long chapter list. Remember the
+   * offset per stage, since each stage's list is a different length.
+   */
+  const NAV_SCROLL_KEY = "aio-nav-scroll";
+
+  function keepNavScroll(sectionId) {
+    const nav = els.moduleReader?.querySelector(".reader-nav-scroll");
+    if (!nav) return;
+    const key = `${NAV_SCROLL_KEY}:${sectionId}`;
+    try {
+      const saved = Number(sessionStorage.getItem(key));
+      if (saved > 0) nav.scrollTop = saved;
+    } catch (error) {
+      /* private browsing and blocked site data both throw here */
+    }
+    let queued = false;
+    nav.addEventListener("scroll", () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        try {
+          sessionStorage.setItem(key, String(nav.scrollTop));
+        } catch (error) {
+          /* nothing to do: the scroll position is a convenience, not state */
+        }
+      });
+    });
+  }
+
   function renderReader() {
     if (!els.moduleReader) return;
     const module = moduleLookup.get(state.selectedModuleId) || moduleOrder[0];
@@ -849,6 +882,7 @@
       root,
     });
     renderReaderMath();
+    keepNavScroll(module.section);
     window.AIO_GLOSSARY?.annotate(els.moduleReader.querySelector('.reader-article'));
     setPageMeta(`${module.title} | AIO Initiative`, module.summary);
   }

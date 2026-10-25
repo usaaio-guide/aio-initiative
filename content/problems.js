@@ -187,7 +187,7 @@
                   "Coding",
                   "Reference",
                   "Notebook",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "The margin width and support vectors of a hard-margin fit on six points, then C traded against margin width and the number of support vectors.",
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
@@ -203,7 +203,7 @@
                   "Coding",
                   "Reference",
                   "Notebook",
-                  "Round 2"
+                  "Camp"
             ],
             "prompt": "The RBF kernel computed from its formula and from the series expansion that shows it is infinite-dimensional, then a gamma-by-C sweep where training accuracy reaches 1.000 while cross-validation collapses.",
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
@@ -251,7 +251,7 @@
                   "Coding",
                   "Reference",
                   "Notebook",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "Lloyd's algorithm written out and converging on six points, the four data shapes the objective cannot find, and inertia against the silhouette for choosing K.",
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
@@ -267,7 +267,7 @@
                   "Coding",
                   "Reference",
                   "Notebook",
-                  "Round 2"
+                  "Camp"
             ],
             "prompt": "A merge table read row by row, the same tree cut at four heights, the four linkage criteria compared, and a bridge of 30 points chaining two blobs under single linkage.",
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
@@ -283,7 +283,7 @@
                   "Coding",
                   "Reference",
                   "Notebook",
-                  "Round 2"
+                  "Camp"
             ],
             "prompt": "A tight cluster inside a broad one that k-means cannot split, the responsibilities a mixture assigns instead, EM's log-likelihood rising every iteration, and what each covariance type costs.",
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
@@ -299,7 +299,7 @@
                   "Coding",
                   "Reference",
                   "Notebook",
-                  "Round 2"
+                  "Camp"
             ],
             "prompt": "Two crescents and twenty planted outliers, the narrow band of eps that recovers them, and reading eps off the k-distance curve without labels.",
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
@@ -315,7 +315,7 @@
                   "Coding",
                   "Reference",
                   "Notebook",
-                  "Round 1"
+                  "Camp"
             ],
             "prompt": "Ten thousand confidence intervals counted for coverage, Bessel's correction measured, p-values shown uniform under the null, twenty tests producing a false alarm 63% of the time, and a bootstrap standard error for the median.",
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
@@ -875,7 +875,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Advanced"
+                  "Round 2"
             ],
             "prompt": "Multi-head reshaping + KV-head sharing (GQA) in NumPy. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
             "answer": "Auto-graded inside the notebook. Max absolute difference from the reference must be below 1e-6."
@@ -891,7 +891,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Advanced"
+                  "Round 2"
             ],
             "prompt": "Low-rank latent compression of keys/values (DeepSeek-style MLA) in NumPy. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
             "answer": "Auto-graded inside the notebook. Max absolute difference from the reference must be below 1e-6."
@@ -907,7 +907,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Camp"
             ],
             "prompt": "Kernel feature maps (elu+1) and associativity of matrix products. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
             "answer": "Auto-graded inside the notebook. Max absolute difference from the reference (computed the slow O(n²) way, which is mathematically identical) must be below 1e-8."
@@ -955,7 +955,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "PCA via eigendecomposition of the covariance matrix (no sklearn PCA). Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
             "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
@@ -971,7 +971,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "Lloyd's algorithm + k-means++-style restarts (no sklearn KMeans). Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
             "answer": "Auto-graded inside the notebook. Adjusted Rand Index vs the hidden truth must be ≥ 0.75."
@@ -987,7 +987,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Camp"
             ],
             "prompt": "Unsupervised anomaly detection (PCA reconstruction / IsolationForest / distances). Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
             "answer": "Auto-graded inside the notebook. F1 score on the anomaly class must be ≥ 0.6."
@@ -1179,7 +1179,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Camp"
+                  "Advanced"
             ],
             "prompt": "Entropy & mutual information estimation via histogram binning. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
             "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
@@ -1671,7 +1671,7 @@
                   "Theory",
                   "Multi-part",
                   "Includes code",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "Prove both steps of Lloyd's algorithm decrease the distortion, run one iteration by hand, and explain why it still lands on the wrong clustering. 6 parts, each with its own grading instruction. Solutions revealed part by part.",
             "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
@@ -1687,7 +1687,7 @@
                   "Theory",
                   "Multi-part",
                   "Includes code",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "Derive the first principal component two ways, by maximizing variance and by minimizing reconstruction error, then prove the two agree. 6 parts, each with its own grading instruction. Solutions revealed part by part.",
             "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
@@ -1961,7 +1961,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 1"
+                  "Camp"
             ],
             "prompt": "Build a 95% bootstrap percentile interval for a median latency, and show why the interval is not symmetric around the sample median.",
             "answer": "Auto-graded inside the notebook. The median, interval endpoints, bootstrap standard error, and asymmetry must match the reference to 1e-6."
@@ -1977,7 +1977,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 1"
+                  "Camp"
             ],
             "prompt": "Simulate 4,000 A/B tests with zero true effect, peek 20 times each, and measure how far repeated significance testing inflates the false-positive rate above the nominal 5%.",
             "answer": "Auto-graded inside the notebook. Both rates and their ratio must match the reference, and the peeking rate must land well above 0.05."
@@ -2137,7 +2137,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "Train a linear SVM by subgradient descent on the hinge loss, handling the non-differentiable corner at the margin, and check the result against sklearn's solver.",
             "answer": "Auto-graded inside the notebook. Weights, bias, objective, and accuracy must match to 1e-5 and land within 3 points of LinearSVC."
@@ -2153,7 +2153,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "Fit a linear SVM, keep only the support vectors, refit, and verify the decision function is unchanged — the solution depends on a small fraction of the data.",
             "answer": "Auto-graded inside the notebook. Support counts must match exactly and the two decision functions must agree to within solver tolerance."
@@ -2169,7 +2169,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Camp"
             ],
             "prompt": "Implement kernel ridge regression from the normal equations and set the RBF bandwidth with the median heuristic, checking it against a full grid search.",
             "answer": "Auto-graded inside the notebook. The bandwidth and all RMSEs must match to 1e-6 and the heuristic must land within a factor of two of the best grid value."
@@ -2185,7 +2185,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Camp"
             ],
             "prompt": "Approximate an RBF kernel with 400 random Fourier features and measure the Gram-matrix error, getting the sqrt(2/D) normalization right.",
             "answer": "Auto-graded inside the notebook. Errors and the diagonal mean must match the reference to 1e-6, with mean error below 0.05."
@@ -2249,7 +2249,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "Run Lloyd's algorithm 40 times from random starts and 40 times from k-means++ starts, and compare the spread of final inertias.",
             "answer": "Auto-graded inside the notebook. Both inertia arrays and their summaries must match to 1e-6, with k-means++ the more stable initialization."
@@ -2265,7 +2265,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Camp"
             ],
             "prompt": "On two elongated diagonal clusters, compare k-means, a full-covariance Gaussian mixture, and a spherical one by adjusted Rand index to isolate what actually fails.",
             "answer": "Auto-graded inside the notebook. All three scores must match to 1e-6, with the full-covariance mixture well ahead of both spherical methods."
@@ -2281,7 +2281,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Camp"
             ],
             "prompt": "Two blobs joined by a 12-point bridge: measure how single linkage chains them into one cluster while complete linkage keeps them apart.",
             "answer": "Auto-graded inside the notebook. Both Rand indices and cluster sizes must match to 1e-6, with complete linkage recovering the blobs and single linkage failing."
@@ -2297,7 +2297,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Camp"
             ],
             "prompt": "Implement average-linkage agglomerative clustering from scratch, record every merge height, and cut your own dendrogram at four clusters.",
             "answer": "Auto-graded inside the notebook. Merge heights and the cut labelling must match to 1e-9 and the cut must recover the four planted groups exactly."
@@ -2313,7 +2313,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Camp"
             ],
             "prompt": "Pick DBSCAN's eps from the knee of the sorted k-distance curve using the chord method, then recover two crescents and separate the noise.",
             "answer": "Auto-graded inside the notebook. eps, cluster and noise counts, and the Rand index must match to 1e-6, with exactly two clusters found."
@@ -2585,7 +2585,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "Whiten a rank-deficient dataset three ways and measure how much of the total variance naive whitening hands to directions made of pure rounding error.",
             "answer": "Auto-graded inside the notebook. Eigenvalues and all three variance fractions must match to 1e-6, with naive whitening giving the noise most of the variance."
@@ -2857,7 +2857,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Camp"
             ],
             "prompt": "Compare a frozen linear probe against the same head with a 128x128 linear adapter beneath it, and show that 25x the parameters buys no accuracy at any training-set size.",
             "answer": "Auto-graded inside the notebook. Both accuracy curves must match to 1e-6 and stay within 3 points of each other despite a 25x parameter difference."
@@ -2953,7 +2953,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Camp"
             ],
             "prompt": "Compare gradient flow through 100 steps of a vanilla RNN against an LSTM's cell path, and see what the positive forget-gate bias is worth.",
             "answer": "Auto-graded inside the notebook. Both norm curves, the mean forget gate, and both ratios must match to 1e-6, with the LSTM retaining a million times more gradient."
@@ -3001,7 +3001,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Camp"
             ],
             "prompt": "Measure how much of a full-rank fine-tuning update survives a rank-r approximation, and convert that into LoRA's parameter saving.",
             "answer": "Auto-graded inside the notebook. The capture curve, parameter counts, and the 95% rank must match to 1e-8, with at least a 5x saving."
@@ -3017,7 +3017,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Camp"
             ],
             "prompt": "Fit a two-term scaling law to 40 training runs by grid-searching the exponents with a closed-form inner solve, then use it to allocate three compute budgets.",
             "answer": "Auto-graded inside the notebook. Exponents, constants, and the optimal allocations must match to 1e-5, recovering the true exponents and a near-constant tokens-per-parameter ratio."
@@ -3049,7 +3049,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Advanced"
+                  "Round 2"
             ],
             "prompt": "Compute the KV cache footprint of MHA, MQA, GQA, and MLA across three context lengths and convert each into the largest batch that fits on one card.",
             "answer": "Auto-graded inside the notebook. Per-token bytes, cache sizes, and maximum batches must match to 1e-9, ordered MHA > GQA > MQA with MLA smallest."
@@ -3113,7 +3113,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Camp"
             ],
             "prompt": "Fit a single Gaussian to a bimodal target under forward and reverse KL, and see mass-covering and mode-seeking behaviour fall out of the direction alone.",
             "answer": "Auto-graded inside the notebook. Both fits and the cross-entropy identity must match to 1e-6, with the forward fit at least twice as wide."
@@ -3337,7 +3337,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Camp"
+                  "Advanced"
             ],
             "prompt": "Use the contrastive embedding notebook as retrieval practice: learn an embedding space, compare nearest neighbors, and reason about retrieval quality.",
             "answer": "Auto-graded inside the notebook. Treat the embedding search portion as the RAG/retrieval bridge."
@@ -3369,7 +3369,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Camp"
+                  "Round 2"
             ],
             "prompt": "Use the optimization notebook as a PINN-adjacent residual minimization drill: write gradients carefully and reason about unstable objectives.",
             "answer": "Auto-graded inside the notebook. This is the closest existing notebook until a dedicated PINN problem set is added."

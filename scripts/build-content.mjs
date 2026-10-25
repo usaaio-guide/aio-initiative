@@ -25,7 +25,7 @@ const STAGES = [
     "route": "round1/",
     "level": "Core",
     "seoTitle": "Round 1 for USA AI Olympiad",
-    "description": "The introductory treatment of each syllabus area: Markdown in Colab, the mathematics, Python and its data libraries, core supervised and unsupervised learning, PyTorch, deep-learning foundations and the basics of convolutional networks."
+    "description": "The introductory treatment of each syllabus area: Markdown in Colab, the mathematics, Python and its data libraries, supervised learning, PyTorch, deep-learning foundations and the basics of convolutional networks."
   },
   {
     "id": "round2",
@@ -34,7 +34,7 @@ const STAGES = [
     "route": "round2/",
     "level": "Core",
     "seoTitle": "Round 2 for AIO",
-    "description": "The same areas at the depth Round 2 asks for, plus the three the full syllabus adds: transformers, natural language processing, and computer vision with generative AI."
+    "description": "Deeper linear algebra and optimization, support vector machines, k-means and PCA, then the three areas the full syllabus adds: transformers, natural language processing, and computer vision with generative AI."
   },
   {
     "id": "camp",
@@ -43,7 +43,7 @@ const STAGES = [
     "route": "camp/",
     "level": "Advanced",
     "seoTitle": "AIO Camp Preparation",
-    "description": "Past the published syllabus: representation learning, retrieval, scientific machine learning, and the heavier corners of optimization, dimensionality reduction and generative sampling."
+    "description": "Statistical inference, information theory, kernel methods and unsupervised learning at depth, plus representation learning, transfer learning, sequence models and generative sampling."
   },
   {
     "id": "advanced",
@@ -52,7 +52,7 @@ const STAGES = [
     "route": "advanced/",
     "level": "Advanced",
     "seoTitle": "Advanced AIO Topics",
-    "description": "Research-level material the syllabus never names - efficient and long-context attention, multimodal models, reinforcement learning, and graph networks."
+    "description": "Research-level material the syllabus never names - efficient and long-context attention, retrieval, multimodal models, reinforcement learning, and graph networks."
   }
 ];
 
@@ -89,7 +89,6 @@ const CHAPTERS = {
       "items": [
         "probability-foundations",
         "expectations-multivariate-distributions",
-        "statistics-hypothesis-testing",
         "generalization-bounds"
       ]
     },
@@ -103,11 +102,8 @@ const CHAPTERS = {
         "k-nearest-neighbours",
         "bias-variance-model-selection",
         "model-evaluation",
-        "support-vector-machines",
         "decision-trees",
-        "ensembles-bagging-boosting",
-        "k-means-clustering",
-        "principal-component-analysis"
+        "ensembles-bagging-boosting"
       ]
     },
     {
@@ -141,20 +137,12 @@ const CHAPTERS = {
       ]
     },
     {
-      "name": "Probability and Statistics",
-      "description": "Probability and Statistics modules in this stage of the guide.",
-      "items": [
-        "entropy-kl-divergence"
-      ]
-    },
-    {
       "name": "Classical ML",
       "description": "Classical ML modules in this stage of the guide.",
       "items": [
-        "kernel-methods-svms",
-        "hierarchical-clustering",
-        "gaussian-mixture-models",
-        "density-based-clustering"
+        "support-vector-machines",
+        "k-means-clustering",
+        "principal-component-analysis"
       ]
     },
     {
@@ -163,7 +151,6 @@ const CHAPTERS = {
       "items": [
         "computer-vision-classification-augmentation",
         "hierarchical-vision-architectures",
-        "transfer-learning",
         "semantic-segmentation-unet-masks",
         "object-detection-fpn-yolo"
       ]
@@ -179,8 +166,8 @@ const CHAPTERS = {
         "transformer-architectures-gpt-autoregressive",
         "transformer-architectures-t5-encoder-decoder",
         "positional-encoding-rope",
-        "linear-attention",
-        "vision-transformers-vit-attention"
+        "vision-transformers-vit-attention",
+        "gqa-mla-attention-complexity"
       ]
     },
     {
@@ -189,9 +176,7 @@ const CHAPTERS = {
       "items": [
         "tokenization",
         "word-embeddings",
-        "recurrent-neural-networks",
-        "lstm-gru",
-        "fine-tuning-adaptation"
+        "recurrent-neural-networks"
       ]
     },
     {
@@ -204,6 +189,13 @@ const CHAPTERS = {
         "generative-adversarial-networks",
         "diffusion-models"
       ]
+    },
+    {
+      "name": "Extra Topics",
+      "description": "Extra Topics modules in this stage of the guide.",
+      "items": [
+        "physics-informed-neural-networks"
+      ]
     }
   ],
   "camp": [
@@ -211,13 +203,24 @@ const CHAPTERS = {
       "name": "Probability and Statistics",
       "description": "Probability and Statistics modules in this stage of the guide.",
       "items": [
-        "mutual-information"
+        "statistics-hypothesis-testing",
+        "entropy-kl-divergence"
       ]
     },
     {
-      "name": "Classical ML",
-      "description": "Classical ML modules in this stage of the guide.",
+      "name": "Kernel Methods",
+      "description": "Kernel Methods modules in this stage of the guide.",
       "items": [
+        "kernel-methods-svms"
+      ]
+    },
+    {
+      "name": "Unsupervised Learning",
+      "description": "Unsupervised Learning modules in this stage of the guide.",
+      "items": [
+        "hierarchical-clustering",
+        "gaussian-mixture-models",
+        "density-based-clustering",
         "kernel-pca",
         "manifold-learning-tsne"
       ]
@@ -227,6 +230,28 @@ const CHAPTERS = {
       "description": "Deep Learning modules in this stage of the guide.",
       "items": [
         "stochastic-nonconvex-optimization"
+      ]
+    },
+    {
+      "name": "Computer Vision",
+      "description": "Computer Vision modules in this stage of the guide.",
+      "items": [
+        "transfer-learning"
+      ]
+    },
+    {
+      "name": "Transformers and Attention",
+      "description": "Transformers and Attention modules in this stage of the guide.",
+      "items": [
+        "linear-attention"
+      ]
+    },
+    {
+      "name": "Natural Language Processing",
+      "description": "Natural Language Processing modules in this stage of the guide.",
+      "items": [
+        "lstm-gru",
+        "fine-tuning-adaptation"
       ]
     },
     {
@@ -247,37 +272,30 @@ const CHAPTERS = {
       ]
     },
     {
-      "name": "Transformers and Attention",
-      "description": "Transformers and Attention modules in this stage of the guide.",
-      "items": [
-        "rag-retrieval-embeddings"
-      ]
-    },
-    {
       "name": "Multimodal",
       "description": "Multimodal modules in this stage of the guide.",
       "items": [
         "cross-attention-multimodal-attention"
       ]
-    },
-    {
-      "name": "Extra Topics",
-      "description": "Extra Topics modules in this stage of the guide.",
-      "items": [
-        "physics-informed-neural-networks"
-      ]
     }
   ],
   "advanced": [
     {
+      "name": "Probability and Statistics",
+      "description": "Probability and Statistics modules in this stage of the guide.",
+      "items": [
+        "mutual-information"
+      ]
+    },
+    {
       "name": "Transformers and Attention",
       "description": "Transformers and Attention modules in this stage of the guide.",
       "items": [
-        "gqa-mla-attention-complexity",
         "flash-attention",
         "sparse-long-context-attention",
         "low-rank-hashing-attention",
-        "state-space-models"
+        "state-space-models",
+        "rag-retrieval-embeddings"
       ]
     },
     {
