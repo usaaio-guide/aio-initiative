@@ -96,6 +96,26 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.aioinitiative.com/module/?id=backpropagation-mechanics</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.aioinitiative.com/module/?id=singular-value-decomposition</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.aioinitiative.com/module/?id=matrix-norms-conditioning</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.aioinitiative.com/module/?id=convex-optimization</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.aioinitiative.com/module/?id=probability-foundations</loc>
     <lastmod>2026-10-25</lastmod>
     <priority>0.7</priority>
@@ -107,6 +127,11 @@
   </url>
   <url>
     <loc>https://www.aioinitiative.com/module/?id=statistics-hypothesis-testing</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.aioinitiative.com/module/?id=generalization-bounds</loc>
     <lastmod>2026-10-25</lastmod>
     <priority>0.7</priority>
   </url>
@@ -132,6 +157,11 @@
   </url>
   <url>
     <loc>https://www.aioinitiative.com/module/?id=bias-variance-model-selection</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.aioinitiative.com/module/?id=model-evaluation</loc>
     <lastmod>2026-10-25</lastmod>
     <priority>0.7</priority>
   </url>
@@ -166,6 +196,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.aioinitiative.com/module/?id=principal-component-analysis</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.aioinitiative.com/module/?id=neural-networks-perceptrons-mlps-activations</loc>
     <lastmod>2026-10-25</lastmod>
     <priority>0.7</priority>
@@ -196,27 +231,22 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.aioinitiative.com/module/?id=backpropagation-mechanics</loc>
+    <loc>https://www.aioinitiative.com/module/?id=information-theory-core</loc>
     <lastmod>2026-10-25</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.aioinitiative.com/module/?id=advanced-linear-algebra-projections-svd-low-rank</loc>
+    <loc>https://www.aioinitiative.com/module/?id=kernel-pca</loc>
     <lastmod>2026-10-25</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.aioinitiative.com/module/?id=model-evaluation</loc>
+    <loc>https://www.aioinitiative.com/module/?id=manifold-learning-tsne</loc>
     <lastmod>2026-10-25</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.aioinitiative.com/module/?id=dimensionality-reduction</loc>
-    <lastmod>2026-10-25</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.aioinitiative.com/module/?id=advanced-optimization</loc>
+    <loc>https://www.aioinitiative.com/module/?id=stochastic-nonconvex-optimization</loc>
     <lastmod>2026-10-25</lastmod>
     <priority>0.7</priority>
   </url>
@@ -226,12 +256,22 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.aioinitiative.com/module/?id=hierarchical-vision-architectures</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.aioinitiative.com/module/?id=transfer-learning</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.aioinitiative.com/module/?id=semantic-segmentation-unet-masks</loc>
     <lastmod>2026-10-25</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.aioinitiative.com/module/?id=modern-vision-architectures-resnet-efficientnet-transfer</loc>
+    <loc>https://www.aioinitiative.com/module/?id=object-detection-fpn-yolo</loc>
     <lastmod>2026-10-25</lastmod>
     <priority>0.7</priority>
   </url>
@@ -241,7 +281,17 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.aioinitiative.com/module/?id=transformer-block</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.aioinitiative.com/module/?id=transformer-architectures-bert-mlm</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.aioinitiative.com/module/?id=pretraining-objectives</loc>
     <lastmod>2026-10-25</lastmod>
     <priority>0.7</priority>
   </url>
@@ -256,17 +306,12 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.aioinitiative.com/module/?id=contrastive-learning</loc>
+    <loc>https://www.aioinitiative.com/module/?id=positional-encoding-rope</loc>
     <lastmod>2026-10-25</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.aioinitiative.com/module/?id=information-theory-core</loc>
-    <lastmod>2026-10-25</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.aioinitiative.com/module/?id=object-detection-fpn-yolo</loc>
+    <loc>https://www.aioinitiative.com/module/?id=linear-attention</loc>
     <lastmod>2026-10-25</lastmod>
     <priority>0.7</priority>
   </url>
@@ -276,27 +321,37 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.aioinitiative.com/module/?id=natural-language-processing-tokenization-embeddings</loc>
+    <loc>https://www.aioinitiative.com/module/?id=tokenization</loc>
     <lastmod>2026-10-25</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.aioinitiative.com/module/?id=sequence-models-transfer-learning</loc>
+    <loc>https://www.aioinitiative.com/module/?id=word-embeddings</loc>
     <lastmod>2026-10-25</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.aioinitiative.com/module/?id=rag-retrieval-embeddings</loc>
+    <loc>https://www.aioinitiative.com/module/?id=recurrent-neural-networks</loc>
     <lastmod>2026-10-25</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.aioinitiative.com/module/?id=relative-position-rope-positional-methods</loc>
+    <loc>https://www.aioinitiative.com/module/?id=lstm-gru</loc>
     <lastmod>2026-10-25</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.aioinitiative.com/module/?id=cross-attention-multimodal-attention</loc>
+    <loc>https://www.aioinitiative.com/module/?id=fine-tuning-adaptation</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.aioinitiative.com/module/?id=representation-learning-autoencoders-vaes-latent-spaces</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.aioinitiative.com/module/?id=generative-model-families</loc>
     <lastmod>2026-10-25</lastmod>
     <priority>0.7</priority>
   </url>
@@ -316,7 +371,42 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.aioinitiative.com/module/?id=representation-learning-autoencoders-vaes-latent-spaces</loc>
+    <loc>https://www.aioinitiative.com/module/?id=diffusion-sampling-guidance</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.aioinitiative.com/module/?id=contrastive-learning</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.aioinitiative.com/module/?id=non-contrastive-methods</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.aioinitiative.com/module/?id=self-supervised-learning</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.aioinitiative.com/module/?id=self-supervised-vision</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.aioinitiative.com/module/?id=rag-retrieval-embeddings</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.aioinitiative.com/module/?id=cross-attention-multimodal-attention</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.aioinitiative.com/module/?id=vision-language-models</loc>
     <lastmod>2026-10-25</lastmod>
     <priority>0.7</priority>
   </url>
@@ -326,17 +416,57 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.aioinitiative.com/module/?id=neural-operators</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.aioinitiative.com/module/?id=gqa-mla-attention-complexity</loc>
     <lastmod>2026-10-25</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.aioinitiative.com/module/?id=efficient-attention-long-context</loc>
+    <loc>https://www.aioinitiative.com/module/?id=flash-attention</loc>
     <lastmod>2026-10-25</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.aioinitiative.com/module/?id=reinforcement-learning</loc>
+    <loc>https://www.aioinitiative.com/module/?id=sparse-long-context-attention</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.aioinitiative.com/module/?id=low-rank-hashing-attention</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.aioinitiative.com/module/?id=state-space-models</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.aioinitiative.com/module/?id=markov-decision-processes</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.aioinitiative.com/module/?id=temporal-difference-learning</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.aioinitiative.com/module/?id=deep-q-networks</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.aioinitiative.com/module/?id=policy-gradient-methods</loc>
+    <lastmod>2026-10-25</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.aioinitiative.com/module/?id=rlhf-preference-optimization</loc>
     <lastmod>2026-10-25</lastmod>
     <priority>0.7</priority>
   </url>

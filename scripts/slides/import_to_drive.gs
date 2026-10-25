@@ -203,8 +203,8 @@ const MODULES = [
       "code": "ML2",
       "title": "Supervised Learning Basics",
       "slides": 40,
-      "file": "supervised-learning-foundations.pptx",
-      "page": "https://www.aioinitiative.com/module/?id=supervised-learning-foundations"
+      "file": "linear-regression.pptx",
+      "page": "https://www.aioinitiative.com/module/?id=linear-regression"
     },
     {
       "stage": "Round 1",
@@ -323,16 +323,16 @@ const MODULES = [
       "code": "CV4",
       "title": "ResNets and Transfer Learning",
       "slides": 40,
-      "file": "modern-vision-architectures-resnet-efficientnet-transfer.pptx",
-      "page": "https://www.aioinitiative.com/module/?id=modern-vision-architectures-resnet-efficientnet-transfer"
+      "file": "hierarchical-vision-architectures.pptx",
+      "page": "https://www.aioinitiative.com/module/?id=hierarchical-vision-architectures"
     },
     {
       "stage": "Round 2",
       "code": "DL5",
       "title": "Advanced Optimization",
       "slides": 40,
-      "file": "advanced-optimization.pptx",
-      "page": "https://www.aioinitiative.com/module/?id=advanced-optimization"
+      "file": "convex-optimization.pptx",
+      "page": "https://www.aioinitiative.com/module/?id=convex-optimization"
     },
     {
       "stage": "Round 2",
@@ -347,8 +347,8 @@ const MODULES = [
       "code": "MA5",
       "title": "Advanced Linear Algebra",
       "slides": 40,
-      "file": "advanced-linear-algebra-projections-svd-low-rank.pptx",
-      "page": "https://www.aioinitiative.com/module/?id=advanced-linear-algebra-projections-svd-low-rank"
+      "file": "singular-value-decomposition.pptx",
+      "page": "https://www.aioinitiative.com/module/?id=singular-value-decomposition"
     },
     {
       "stage": "Round 2",
@@ -363,8 +363,8 @@ const MODULES = [
       "code": "ML7",
       "title": "Dimensionality Reduction",
       "slides": 40,
-      "file": "dimensionality-reduction.pptx",
-      "page": "https://www.aioinitiative.com/module/?id=dimensionality-reduction"
+      "file": "principal-component-analysis.pptx",
+      "page": "https://www.aioinitiative.com/module/?id=principal-component-analysis"
     },
     {
       "stage": "Round 2",
@@ -443,16 +443,16 @@ const MODULES = [
       "code": "NL1",
       "title": "Tokenization and Embeddings",
       "slides": 40,
-      "file": "natural-language-processing-tokenization-embeddings.pptx",
-      "page": "https://www.aioinitiative.com/module/?id=natural-language-processing-tokenization-embeddings"
+      "file": "tokenization.pptx",
+      "page": "https://www.aioinitiative.com/module/?id=tokenization"
     },
     {
       "stage": "Camp",
       "code": "NL2",
       "title": "RNNs and Transfer Learning",
       "slides": 40,
-      "file": "sequence-models-transfer-learning.pptx",
-      "page": "https://www.aioinitiative.com/module/?id=sequence-models-transfer-learning"
+      "file": "recurrent-neural-networks.pptx",
+      "page": "https://www.aioinitiative.com/module/?id=recurrent-neural-networks"
     },
     {
       "stage": "Camp",
@@ -491,8 +491,8 @@ const MODULES = [
       "code": "TF6",
       "title": "Positional Encoding",
       "slides": 24,
-      "file": "relative-position-rope-positional-methods.pptx",
-      "page": "https://www.aioinitiative.com/module/?id=relative-position-rope-positional-methods"
+      "file": "positional-encoding-rope.pptx",
+      "page": "https://www.aioinitiative.com/module/?id=positional-encoding-rope"
     },
     {
       "stage": "Camp",
@@ -515,8 +515,8 @@ const MODULES = [
       "code": "RF1",
       "title": "Reinforcement Learning",
       "slides": 40,
-      "file": "reinforcement-learning.pptx",
-      "page": "https://www.aioinitiative.com/module/?id=reinforcement-learning"
+      "file": "markov-decision-processes.pptx",
+      "page": "https://www.aioinitiative.com/module/?id=markov-decision-processes"
     },
     {
       "stage": "Advanced",
@@ -531,8 +531,8 @@ const MODULES = [
       "code": "TF9",
       "title": "Efficient Attention",
       "slides": 40,
-      "file": "efficient-attention-long-context.pptx",
-      "page": "https://www.aioinitiative.com/module/?id=efficient-attention-long-context"
+      "file": "linear-attention.pptx",
+      "page": "https://www.aioinitiative.com/module/?id=linear-attention"
     },
     {
       "stage": "Advanced",

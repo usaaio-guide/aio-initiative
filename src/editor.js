@@ -544,7 +544,7 @@
     originalNotebook = nb;
     const meta = (nb.metadata && nb.metadata.usaaio) || {};
     const problemData = window.AIO_PROBLEMS || { problems: [] };
-    const problem = problemData.problems.find((item) => item.moduleId === notebookId && item.url);
+    const problem = problemData.problems.find((item) => item.url && item.url.includes(`nb=${notebookId}`));
 
     if (els.title) els.title.textContent = meta.title || notebookId;
     if (els.subtitle && problem) {

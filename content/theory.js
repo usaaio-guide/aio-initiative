@@ -888,7 +888,7 @@
     },
     {
         "id": "theory-svd-lowrank",
-        "moduleId": "advanced-linear-algebra-projections-svd-low-rank",
+        "moduleId": "singular-value-decomposition",
         "title": "SVD, the Frobenius Norm, and Optimal Low-Rank Approximation",
         "difficulty": "Hard",
         "minutes": 55,
@@ -2374,7 +2374,7 @@
     },
     {
         "id": "theory-hoeffding-generalization",
-        "moduleId": "bias-variance-model-selection",
+        "moduleId": "generalization-bounds",
         "title": "Hoeffding's Inequality and Generalization",
         "difficulty": "Hard",
         "minutes": 50,
@@ -2626,7 +2626,7 @@
     },
     {
         "id": "theory-convexity-gradient-descent",
-        "moduleId": "advanced-optimization",
+        "moduleId": "convex-optimization",
         "title": "Convexity, Gradient Descent, and Step Sizes",
         "difficulty": "Medium",
         "minutes": 50,
@@ -4834,7 +4834,7 @@
     },
     {
         "id": "theory-pca-variance",
-        "moduleId": "dimensionality-reduction",
+        "moduleId": "principal-component-analysis",
         "title": "PCA from Variance Maximization",
         "difficulty": "Hard",
         "minutes": 50,

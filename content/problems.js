@@ -571,7 +571,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Round 1"
             ],
             "prompt": "Chain rule on matrices; verify against finite differences. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
             "answer": "Auto-graded inside the notebook. The evaluation cell runs a central-difference gradient check on every parameter. Maximum relative error must be below 1e-4."
@@ -795,14 +795,14 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Round 1"
             ],
             "prompt": "Full contest workflow: clean → validate → model → predict. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
             "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
       },
       {
             "id": "calculus-optimization-implementation-task",
-            "moduleId": "advanced-optimization",
+            "moduleId": "optimization-adam-sgd",
             "title": "Adam Optimizer From Scratch",
             "source": "Custom",
             "difficulty": "Hard",
@@ -811,7 +811,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Round 1"
             ],
             "prompt": "Momentum / Adam optimizer implemented from scratch. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
             "answer": "Auto-graded inside the notebook. The evaluation cell checks that `f(w_opt) < 0.01` (plain GD with a safe learning rate stalls far above this)."
@@ -866,7 +866,7 @@
       },
       {
             "id": "linear-attention-round2-implementation-task",
-            "moduleId": "efficient-attention-long-context",
+            "moduleId": "linear-attention",
             "title": "Linear Attention Practice",
             "source": "Custom",
             "difficulty": "Very Hard",
@@ -875,14 +875,14 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Advanced"
+                  "Round 2"
             ],
             "prompt": "Kernel feature maps (elu+1) and associativity of matrix products. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
             "answer": "Auto-graded inside the notebook. Max absolute difference from the reference (computed the slow O(n²) way, which is mathematically identical) must be below 1e-8."
       },
       {
             "id": "advanced-linear-algebra-implementation-task",
-            "moduleId": "advanced-linear-algebra-projections-svd-low-rank",
+            "moduleId": "singular-value-decomposition",
             "title": "Matrix Completion with Truncated SVD",
             "source": "Custom",
             "difficulty": "Hard",
@@ -891,7 +891,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Round 1"
             ],
             "prompt": "Iterative truncated-SVD imputation (soft-impute style). Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
             "answer": "Auto-graded inside the notebook. RMSE over the missing entries must be below 0.5 — mean-filling scores roughly 3, so the low-rank structure has to do the work."
@@ -914,7 +914,7 @@
       },
       {
             "id": "dimensionality-reduction-implementation-task",
-            "moduleId": "dimensionality-reduction",
+            "moduleId": "principal-component-analysis",
             "title": "PCA From Scratch",
             "source": "Custom",
             "difficulty": "Medium",
@@ -923,7 +923,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Round 1"
             ],
             "prompt": "PCA via eigendecomposition of the covariance matrix (no sklearn PCA). Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
             "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
@@ -994,7 +994,7 @@
       },
       {
             "id": "transformer-fundamentals-implementation-task",
-            "moduleId": "transformer-fundamentals",
+            "moduleId": "positional-encoding-rope",
             "title": "Sinusoidal Positional Encoding Practice",
             "source": "Custom",
             "difficulty": "Medium",
@@ -1019,7 +1019,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Round 1"
             ],
             "prompt": "Class imbalance handling + decision-threshold tuning for F1. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
             "answer": "Auto-graded inside the notebook. The evaluation cell reports precision, recall, and F1 on the test set; F1 must reach the target. Accuracy is shown only to make a point."
@@ -1035,7 +1035,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Camp"
+                  "Round 2"
             ],
             "prompt": "An autoencoder (PyTorch) or linear bottleneck; score = reconstruction error. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
             "answer": "Auto-graded inside the notebook. ROC-AUC of your scores against the hidden flags must be ≥ 0.85."
@@ -1099,7 +1099,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Round 1"
             ],
             "prompt": "Time-boxed workflow: majority baseline → simple model → one upgrade. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
             "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
@@ -1122,7 +1122,7 @@
       },
       {
             "id": "nlp-foundations-implementation-task",
-            "moduleId": "natural-language-processing-tokenization-embeddings",
+            "moduleId": "word-embeddings",
             "title": "TF-IDF Text Classification Practice",
             "source": "Custom",
             "difficulty": "Medium",
@@ -1131,7 +1131,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Camp"
+                  "Round 2"
             ],
             "prompt": "TF-IDF / bag-of-n-grams + linear classifier. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
             "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
@@ -1147,7 +1147,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Camp"
+                  "Round 2"
             ],
             "prompt": "Entropy & mutual information estimation via histogram binning. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
             "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
@@ -1163,14 +1163,14 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Camp"
             ],
             "prompt": "Metric/contrastive embedding + nearest-neighbor classification. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
             "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
       },
       {
             "id": "modern-cnn-architectures-implementation-task",
-            "moduleId": "modern-vision-architectures-resnet-efficientnet-transfer",
+            "moduleId": "hierarchical-vision-architectures",
             "title": "Residual CNN Practice",
             "source": "Custom",
             "difficulty": "Hard",
@@ -1202,7 +1202,7 @@
       },
       {
             "id": "transformer-architectures-implementation-task",
-            "moduleId": "transformer-architectures-bert-mlm",
+            "moduleId": "transformer-architectures-gpt-autoregressive",
             "title": "Causal Language Modeling Practice",
             "source": "Custom",
             "difficulty": "Hard",
@@ -1243,7 +1243,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Camp"
+                  "Round 2"
             ],
             "prompt": "Coordinate regression / detection on images. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
             "answer": "Auto-graded inside the notebook. Mean Euclidean error over the test set must be below 1.5 pixels."
@@ -1259,7 +1259,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Camp"
+                  "Round 2"
             ],
             "prompt": "The Expectation-Maximization algorithm with full covariances (NumPy). Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
             "answer": "Auto-graded inside the notebook. Adjusted Rand Index vs the hidden truth must be ≥ 0.70."
@@ -1298,7 +1298,7 @@
       },
       {
             "id": "efficient-attention-implementation-task",
-            "moduleId": "efficient-attention-long-context",
+            "moduleId": "sparse-long-context-attention",
             "title": "Sliding-Window Attention Practice",
             "source": "Custom",
             "difficulty": "Very Hard",
@@ -1314,7 +1314,7 @@
       },
       {
             "id": "reinforcement-learning-implementation-task",
-            "moduleId": "reinforcement-learning",
+            "moduleId": "temporal-difference-learning",
             "title": "Tabular Q-Learning Practice",
             "source": "Custom",
             "difficulty": "Very Hard",
@@ -1330,7 +1330,7 @@
       },
       {
             "id": "multimodal-learning-implementation-task",
-            "moduleId": "cross-attention-multimodal-attention",
+            "moduleId": "vision-language-models",
             "title": "Multimodal Feature Fusion Practice",
             "source": "Custom",
             "difficulty": "Very Hard",
@@ -1409,7 +1409,7 @@
       },
       {
             "id": "theory-svd-lowrank",
-            "moduleId": "advanced-linear-algebra-projections-svd-low-rank",
+            "moduleId": "singular-value-decomposition",
             "title": "SVD, the Frobenius Norm, and Optimal Low-Rank Approximation",
             "source": "USAAIO-style",
             "difficulty": "Hard",
@@ -1418,7 +1418,7 @@
                   "Theory",
                   "Multi-part",
                   "Includes code",
-                  "Round 2"
+                  "Round 1"
             ],
             "prompt": "Link the SVD of an embedding matrix to the eigenvalues of its similarity matrix, then derive the best low-rank approximation and its exact error. 8 parts, each with its own grading instruction. Solutions revealed part by part.",
             "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
@@ -1434,7 +1434,7 @@
                   "Theory",
                   "Multi-part",
                   "Includes code",
-                  "Round 2"
+                  "Round 1"
             ],
             "prompt": "Differentiate tanh and the sigmoid, derive the gradient and Hessian of the mean squared error, then implement that gradient with no loops and no np.linalg. 8 parts, each with its own grading instruction. Solutions revealed part by part.",
             "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
@@ -1488,7 +1488,7 @@
       },
       {
             "id": "theory-hoeffding-generalization",
-            "moduleId": "bias-variance-model-selection",
+            "moduleId": "generalization-bounds",
             "title": "Hoeffding's Inequality and Generalization",
             "source": "USAAIO-style",
             "difficulty": "Hard",
@@ -1504,7 +1504,7 @@
       },
       {
             "id": "theory-convexity-gradient-descent",
-            "moduleId": "advanced-optimization",
+            "moduleId": "convex-optimization",
             "title": "Convexity, Gradient Descent, and Step Sizes",
             "source": "USAAIO-style",
             "difficulty": "Medium",
@@ -1512,7 +1512,7 @@
             "tags": [
                   "Theory",
                   "Multi-part",
-                  "Round 2"
+                  "Round 1"
             ],
             "prompt": "Prove a convex function has no bad local minima, derive the exact step sizes that converge on a quadratic, and tie the speed to the condition number. 6 parts, each with its own grading instruction. Solutions revealed part by part.",
             "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
@@ -1591,7 +1591,7 @@
                   "Theory",
                   "Multi-part",
                   "Includes code",
-                  "Round 2"
+                  "Round 1"
             ],
             "prompt": "Compute accuracy, precision, recall, and F1 from one confusion matrix, and show why accuracy is the wrong metric on imbalanced data. 7 parts, each with its own grading instruction. Solutions revealed part by part.",
             "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
@@ -1646,7 +1646,7 @@
       },
       {
             "id": "theory-pca-variance",
-            "moduleId": "dimensionality-reduction",
+            "moduleId": "principal-component-analysis",
             "title": "PCA from Variance Maximization",
             "source": "USAAIO-style",
             "difficulty": "Hard",
@@ -1655,7 +1655,7 @@
                   "Theory",
                   "Multi-part",
                   "Includes code",
-                  "Round 2"
+                  "Round 1"
             ],
             "prompt": "Derive the first principal component two ways, by maximizing variance and by minimizing reconstruction error, then prove the two agree. 6 parts, each with its own grading instruction. Solutions revealed part by part.",
             "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
@@ -1865,7 +1865,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Round 1"
             ],
             "prompt": "Derive and implement every gradient of a two-layer tanh network with softmax cross-entropy, then have the notebook check each one against central differences.",
             "answer": "Auto-graded inside the notebook. All four gradients must agree with a numerical estimate to 1e-5."
@@ -1881,7 +1881,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Round 1"
             ],
             "prompt": "Implement Jacobian-vector products for tanh, a linear map, and softmax at width 2000 without ever forming the 4-million-entry Jacobian.",
             "answer": "Auto-graded inside the notebook. Each JVP must match a central-difference directional derivative to 1e-5."
@@ -2448,7 +2448,7 @@
       },
       {
             "id": "ma5-rank-storage",
-            "moduleId": "advanced-linear-algebra-projections-svd-low-rank",
+            "moduleId": "singular-value-decomposition",
             "title": "When Compression Stops Paying",
             "source": "Custom",
             "difficulty": "Medium",
@@ -2457,14 +2457,14 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Round 1"
             ],
             "prompt": "Find the rank capturing 95% of a matrix's energy and the rank where truncated-SVD storage stops beating the original, then verify Eckart-Young predicts the error without building the approximation.",
             "answer": "Auto-graded inside the notebook. The energy curve, both ranks, and the error must match to 1e-8, and the Eckart-Young identity must hold."
       },
       {
             "id": "ma5-procrustes-reflection",
-            "moduleId": "advanced-linear-algebra-projections-svd-low-rank",
+            "moduleId": "singular-value-decomposition",
             "title": "The Rotation That Turned Out To Be a Mirror",
             "source": "Custom",
             "difficulty": "Hard",
@@ -2473,14 +2473,14 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Round 1"
             ],
             "prompt": "Align two point clouds with the SVD Procrustes recipe, detect when it returns a reflection instead of a rotation, and constrain it to the proper-rotation component.",
             "answer": "Auto-graded inside the notebook. All four alignment errors and the determinant must match to 1e-6, with the unconstrained mirror fit having determinant -1."
       },
       {
             "id": "ma6-condition-number",
-            "moduleId": "advanced-linear-algebra-projections-svd-low-rank",
+            "moduleId": "matrix-norms-conditioning",
             "title": "A Tiny Residual and a Useless Answer",
             "source": "Custom",
             "difficulty": "Medium",
@@ -2489,14 +2489,14 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Round 1"
             ],
             "prompt": "Solve an ill-conditioned Hilbert system and show the residual can sit at machine precision while every digit of the answer is wrong, bounded exactly by the condition number.",
             "answer": "Auto-graded inside the notebook. Residual, forward error, condition number, and amplification must match to 1e-6, with the bound holding."
       },
       {
             "id": "ma6-gram-schmidt",
-            "moduleId": "advanced-linear-algebra-projections-svd-low-rank",
+            "moduleId": "matrix-norms-conditioning",
             "title": "Classical Gram-Schmidt Loses Orthogonality",
             "source": "Custom",
             "difficulty": "Hard",
@@ -2505,14 +2505,14 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Round 1"
             ],
             "prompt": "Implement classical and modified Gram-Schmidt on a nearly-dependent basis and measure how much orthogonality each one loses.",
             "answer": "Auto-graded inside the notebook. All three orthogonality losses and the condition number must match to 1e-6, with modified at least 100x better."
       },
       {
             "id": "dl6-convexity-certificate",
-            "moduleId": "advanced-optimization",
+            "moduleId": "convex-optimization",
             "title": "Convex Here, Not Convex There",
             "source": "Custom",
             "difficulty": "Medium",
@@ -2521,14 +2521,14 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Round 1"
             ],
             "prompt": "Test three functions for convexity with the chord inequality and numerical Hessian eigenvalues, and locate the region where the quartic stops being convex.",
             "answer": "Auto-graded inside the notebook. All violation counts and the minimum eigenvalue must match to 1e-6, with the quartic failing at every near-origin point."
       },
       {
             "id": "dl7-gradient-noise-scale",
-            "moduleId": "advanced-optimization",
+            "moduleId": "stochastic-nonconvex-optimization",
             "title": "Four Times the Batch, Half the Noise",
             "source": "Custom",
             "difficulty": "Medium",
@@ -2544,7 +2544,7 @@
       },
       {
             "id": "ml14-whitening-blowup",
-            "moduleId": "dimensionality-reduction",
+            "moduleId": "principal-component-analysis",
             "title": "Whitening Makes the Noise as Loud as the Signal",
             "source": "Custom",
             "difficulty": "Medium",
@@ -2553,14 +2553,14 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Round 1"
             ],
             "prompt": "Whiten a rank-deficient dataset three ways and measure how much of the total variance naive whitening hands to directions made of pure rounding error.",
             "answer": "Auto-graded inside the notebook. Eigenvalues and all three variance fractions must match to 1e-6, with naive whitening giving the noise most of the variance."
       },
       {
             "id": "ml15-kernel-pca-circles",
-            "moduleId": "dimensionality-reduction",
+            "moduleId": "kernel-pca",
             "title": "Two Rings PCA Cannot Separate",
             "source": "Custom",
             "difficulty": "Medium",
@@ -2576,7 +2576,7 @@
       },
       {
             "id": "ml15-kernel-centering",
-            "moduleId": "dimensionality-reduction",
+            "moduleId": "kernel-pca",
             "title": "You Cannot Subtract a Mean You Cannot See",
             "source": "Custom",
             "difficulty": "Hard",
@@ -2592,7 +2592,7 @@
       },
       {
             "id": "ml16-perplexity-search",
-            "moduleId": "dimensionality-reduction",
+            "moduleId": "manifold-learning-tsne",
             "title": "Every Point Gets Its Own Bandwidth",
             "source": "Custom",
             "difficulty": "Hard",
@@ -2608,7 +2608,7 @@
       },
       {
             "id": "ml16-trustworthiness",
-            "moduleId": "dimensionality-reduction",
+            "moduleId": "manifold-learning-tsne",
             "title": "Scoring an Embedding Without Looking at It",
             "source": "Custom",
             "difficulty": "Medium",
@@ -2633,7 +2633,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Round 1"
             ],
             "prompt": "Compute ROC-AUC and average precision from scratch at a 0.5% base rate, and quantify how many false alarms hide behind a good-looking ROC curve.",
             "answer": "Auto-graded inside the notebook. Both areas and the operating-point statistics must match to 1e-6 and agree with sklearn."
@@ -2649,7 +2649,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Round 1"
             ],
             "prompt": "Measure expected calibration error on overconfident scores, fix it with Platt scaling, and confirm AUC does not move because calibration is what ranking metrics discard.",
             "answer": "Auto-graded inside the notebook. Both ECEs and both AUCs must match to 1e-6, with calibration at least 2x better and AUC unchanged."
@@ -2665,7 +2665,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Round 1"
             ],
             "prompt": "Score two demand models with MAE, RMSE, MAPE, and sMAPE on data containing near-zero days, and find out which metric changes the ranking and why.",
             "answer": "Auto-graded inside the notebook. All eight metric values must match to 1e-6, and the metrics must not all agree on the winner."
@@ -2681,7 +2681,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Camp"
+                  "Round 2"
             ],
             "prompt": "Implement IoU with the intersection clamp and greedy non-maximum suppression, then collapse 120 detections down to one box per object.",
             "answer": "Auto-graded inside the notebook. Kept counts, scores, and the maximum surviving IoU must match to 1e-9, with no kept pair above the threshold."
@@ -2752,7 +2752,7 @@
       },
       {
             "id": "tf2-prenorm-postnorm",
-            "moduleId": "transformer-fundamentals",
+            "moduleId": "transformer-block",
             "title": "Why Every Transformer Moved the LayerNorm",
             "source": "Custom",
             "difficulty": "Hard",
@@ -2777,7 +2777,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Camp"
+                  "Round 2"
             ],
             "prompt": "Train a linear autoencoder, compare its weights to PCA's eigenvectors, and then compare the subspaces via projectors and principal angles instead.",
             "answer": "Auto-graded inside the notebook. Errors, weight distance, subspace distance, and principal angles must match to 1e-4, with matching subspaces and mismatched bases."
@@ -2793,14 +2793,14 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Camp"
+                  "Round 2"
             ],
             "prompt": "Implement the score-function and reparameterization gradient estimators for a Gaussian expectation, confirm both are unbiased, and measure the variance gap.",
             "answer": "Auto-graded inside the notebook. Both means and standard deviations must match to 1e-6, both estimators must be unbiased within three standard errors, and the reparameterized one must have at least 20x lower variance."
       },
       {
             "id": "rp3-analogy-exclusion",
-            "moduleId": "natural-language-processing-tokenization-embeddings",
+            "moduleId": "word-embeddings",
             "title": "The Analogy Task Everyone Accidentally Cheats At",
             "source": "Custom",
             "difficulty": "Medium",
@@ -2809,14 +2809,14 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Camp"
+                  "Round 2"
             ],
             "prompt": "Run vector-arithmetic word analogies with and without excluding the three query words, and measure how much of the reported accuracy depends on that one detail.",
             "answer": "Auto-graded inside the notebook. Both accuracies, the input-return fraction, and the mean rank must match to 1e-9, with exclusion worth over 30 points."
       },
       {
             "id": "rp4-probe-vs-finetune",
-            "moduleId": "modern-vision-architectures-resnet-efficientnet-transfer",
+            "moduleId": "transfer-learning",
             "title": "Sixteen Thousand Parameters That Buy Nothing",
             "source": "Custom",
             "difficulty": "Medium",
@@ -2832,7 +2832,7 @@
       },
       {
             "id": "rp5-pretext-shortcut",
-            "moduleId": "contrastive-learning",
+            "moduleId": "self-supervised-learning",
             "title": "Your Pretext Task Has a Shortcut",
             "source": "Custom",
             "difficulty": "Medium",
@@ -2841,14 +2841,14 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Camp"
             ],
             "prompt": "Show that a rotation-prediction pretext task can be solved from four border pixels alone, and confirm the centre crop carries no rotation signal at all.",
             "answer": "Auto-graded inside the notebook. All three accuracies must match to 1e-6, with the border features far above chance and the centre crop at chance."
       },
       {
             "id": "rp7-collapse-rank",
-            "moduleId": "contrastive-learning",
+            "moduleId": "non-contrastive-methods",
             "title": "Detecting Collapse Before It Ruins the Run",
             "source": "Custom",
             "difficulty": "Medium",
@@ -2857,14 +2857,14 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Camp"
             ],
             "prompt": "Compute effective rank and normalized per-dimension spread for four checkpoints, and identify three different ways a non-contrastive encoder can collapse.",
             "answer": "Auto-graded inside the notebook. Effective ranks and spread values must match to 1e-6, correctly flagging the collapsed runs."
       },
       {
             "id": "nl1-bpe-merges",
-            "moduleId": "natural-language-processing-tokenization-embeddings",
+            "moduleId": "tokenization",
             "title": "Train a Tokenizer in Forty Lines",
             "source": "Custom",
             "difficulty": "Medium",
@@ -2873,7 +2873,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Camp"
+                  "Round 2"
             ],
             "prompt": "Implement byte-pair encoding end to end — count pairs, merge the most frequent, repeat — then encode held-out words and measure what an unfamiliar spelling costs.",
             "answer": "Auto-graded inside the notebook. Merge count, vocabulary size, and per-word token counts must match to 1e-9, with the rare word costing more than twice the common ones."
@@ -2896,7 +2896,7 @@
       },
       {
             "id": "nl3-vanishing-bptt",
-            "moduleId": "sequence-models-transfer-learning",
+            "moduleId": "recurrent-neural-networks",
             "title": "How Far Back Can a Vanilla RNN See?",
             "source": "Custom",
             "difficulty": "Medium",
@@ -2905,14 +2905,14 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Camp"
+                  "Round 2"
             ],
             "prompt": "Backpropagate through 80 steps of a tanh RNN at three spectral radii and measure how far back a usable gradient survives once saturation is accounted for.",
             "answer": "Auto-graded inside the notebook. Gradient-norm curves and effective memory must match to 1e-6, with all three radii decaying and memory growing with radius."
       },
       {
             "id": "nl4-gate-gradient-highway",
-            "moduleId": "sequence-models-transfer-learning",
+            "moduleId": "lstm-gru",
             "title": "The Cell State Is a Gradient Highway",
             "source": "Custom",
             "difficulty": "Hard",
@@ -2921,7 +2921,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Camp"
+                  "Round 2"
             ],
             "prompt": "Compare gradient flow through 100 steps of a vanilla RNN against an LSTM's cell path, and see what the positive forget-gate bias is worth.",
             "answer": "Auto-graded inside the notebook. Both norm curves, the mean forget gate, and both ratios must match to 1e-6, with the LSTM retaining a million times more gradient."
@@ -2944,7 +2944,7 @@
       },
       {
             "id": "nl6-mlm-vs-clm-signal",
-            "moduleId": "transformer-architectures-bert-mlm",
+            "moduleId": "pretraining-objectives",
             "title": "Counting the Gradient Signal per Token",
             "source": "Custom",
             "difficulty": "Easy",
@@ -2960,7 +2960,7 @@
       },
       {
             "id": "nl7-lora-rank",
-            "moduleId": "sequence-models-transfer-learning",
+            "moduleId": "fine-tuning-adaptation",
             "title": "How Much Can You Say With Rank 8?",
             "source": "Custom",
             "difficulty": "Medium",
@@ -2969,14 +2969,14 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Camp"
+                  "Round 2"
             ],
             "prompt": "Measure how much of a full-rank fine-tuning update survives a rank-r approximation, and convert that into LoRA's parameter saving.",
             "answer": "Auto-graded inside the notebook. The capture curve, parameter counts, and the 95% rank must match to 1e-8, with at least a 5x saving."
       },
       {
             "id": "nl8-scaling-law-fit",
-            "moduleId": "sequence-models-transfer-learning",
+            "moduleId": "fine-tuning-adaptation",
             "title": "Fit the Power Law, Then Spend the Budget",
             "source": "Custom",
             "difficulty": "Medium",
@@ -2985,14 +2985,14 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Camp"
+                  "Round 2"
             ],
             "prompt": "Fit a two-term scaling law to 40 training runs by grid-searching the exponents with a closed-form inner solve, then use it to allocate three compute budgets.",
             "answer": "Auto-graded inside the notebook. Exponents, constants, and the optimal allocations must match to 1e-5, recovering the true exponents and a near-constant tokens-per-parameter ratio."
       },
       {
             "id": "tf4-moe-load-balance",
-            "moduleId": "transformer-architectures-bert-mlm",
+            "moduleId": "transformer-block",
             "title": "One Expert Gets All the Traffic",
             "source": "Custom",
             "difficulty": "Hard",
@@ -3024,7 +3024,7 @@
       },
       {
             "id": "tf6-online-softmax",
-            "moduleId": "efficient-attention-long-context",
+            "moduleId": "flash-attention",
             "title": "Softmax Without Ever Storing the Row",
             "source": "Custom",
             "difficulty": "Hard",
@@ -3040,7 +3040,7 @@
       },
       {
             "id": "tf7-rope-relative",
-            "moduleId": "relative-position-rope-positional-methods",
+            "moduleId": "positional-encoding-rope",
             "title": "RoPE's One Property, and Where It Stops Holding",
             "source": "Custom",
             "difficulty": "Hard",
@@ -3049,14 +3049,14 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Camp"
+                  "Round 2"
             ],
             "prompt": "Implement rotary embeddings, verify the dot product depends only on relative position to machine precision, and locate why extrapolation past the training length fails.",
             "answer": "Auto-graded inside the notebook. The relative-position error, wavelength, and coverage fraction must match to 1e-9, with the property exact and the slowest frequency under-trained."
       },
       {
             "id": "tf8-window-receptive-field",
-            "moduleId": "efficient-attention-long-context",
+            "moduleId": "sparse-long-context-attention",
             "title": "A 4096-Token Window and a 100,000-Token Document",
             "source": "Custom",
             "difficulty": "Medium",
@@ -3081,14 +3081,14 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Camp"
+                  "Round 2"
             ],
             "prompt": "Fit a single Gaussian to a bimodal target under forward and reverse KL, and see mass-covering and mode-seeking behaviour fall out of the direction alone.",
             "answer": "Auto-graded inside the notebook. Both fits and the cross-entropy identity must match to 1e-6, with the forward fit at least twice as wide."
       },
       {
             "id": "gm3-flow-change-of-variables",
-            "moduleId": "vae-encoder-decoder-generation",
+            "moduleId": "generative-model-families",
             "title": "The Jacobian Determinant Is the Whole Trick",
             "source": "Custom",
             "difficulty": "Hard",
@@ -3097,7 +3097,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Camp"
+                  "Round 2"
             ],
             "prompt": "Implement an affine coupling layer with its closed-form log-determinant, verify it against a numerically-built Jacobian, and confirm the inverse is exact.",
             "answer": "Auto-graded inside the notebook. The log-determinant, its gap against the numeric Jacobian, and the inverse error must match to 1e-5."
@@ -3113,14 +3113,14 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Camp"
+                  "Round 2"
             ],
             "prompt": "Derive and verify the closed-form diffusion forward process against a 100-step simulation, and read the signal-to-noise curve off the schedule.",
             "answer": "Auto-graded inside the notebook. Alpha-bar values, SNR, and the simulation gaps must match to 1e-5, with SNR falling monotonically."
       },
       {
             "id": "gm5-cfg-scale",
-            "moduleId": "diffusion-models",
+            "moduleId": "diffusion-sampling-guidance",
             "title": "Turning Up the Guidance Until It Breaks",
             "source": "Custom",
             "difficulty": "Medium",
@@ -3129,14 +3129,14 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Camp"
+                  "Round 2"
             ],
             "prompt": "Work classifier-free guidance out in closed form on a Gaussian toy, and measure how prompt adherence and sample diversity trade off as the scale rises.",
             "answer": "Auto-graded inside the notebook. Guided means, standard deviations, and adherence fractions must match to 1e-5, with diversity falling as guidance rises."
       },
       {
             "id": "ps4-vc-bound-slack",
-            "moduleId": "bias-variance-model-selection",
+            "moduleId": "generalization-bounds",
             "title": "The Bound Is True and Useless",
             "source": "Custom",
             "difficulty": "Medium",
@@ -3152,7 +3152,7 @@
       },
       {
             "id": "ps5-random-labels",
-            "moduleId": "bias-variance-model-selection",
+            "moduleId": "generalization-bounds",
             "title": "It Fits Random Labels Perfectly",
             "source": "Custom",
             "difficulty": "Medium",
@@ -3168,7 +3168,7 @@
       },
       {
             "id": "rf1-discount-horizon",
-            "moduleId": "reinforcement-learning",
+            "moduleId": "markov-decision-processes",
             "title": "What Gamma Actually Buys You",
             "source": "Custom",
             "difficulty": "Medium",
@@ -3184,7 +3184,7 @@
       },
       {
             "id": "rf3-target-network",
-            "moduleId": "reinforcement-learning",
+            "moduleId": "deep-q-networks",
             "title": "Seven States That Break Q-Learning",
             "source": "Custom",
             "difficulty": "Hard",
@@ -3200,7 +3200,7 @@
       },
       {
             "id": "rf4-baseline-variance",
-            "moduleId": "reinforcement-learning",
+            "moduleId": "policy-gradient-methods",
             "title": "Subtracting a Constant That Changes Everything",
             "source": "Custom",
             "difficulty": "Medium",
@@ -3216,7 +3216,7 @@
       },
       {
             "id": "rf5-bradley-terry",
-            "moduleId": "reinforcement-learning",
+            "moduleId": "rlhf-preference-optimization",
             "title": "Turning Comparisons Into a Reward Model",
             "source": "Custom",
             "difficulty": "Medium",
@@ -3232,7 +3232,7 @@
       },
       {
             "id": "tf10-attention-rank-floor",
-            "moduleId": "efficient-attention-long-context",
+            "moduleId": "low-rank-hashing-attention",
             "title": "The Error No Low-Rank Method Can Beat",
             "source": "Custom",
             "difficulty": "Medium",
@@ -3248,7 +3248,7 @@
       },
       {
             "id": "xt3-ssm-duality",
-            "moduleId": "efficient-attention-long-context",
+            "moduleId": "state-space-models",
             "title": "The Same Model, Twice",
             "source": "Custom",
             "difficulty": "Hard",
@@ -3289,7 +3289,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Camp"
+                  "Round 2"
             ],
             "prompt": "Use the transformer fundamentals notebook as the attention core behind ViT patch-token models. Focus on positional encodings and attention shapes.",
             "answer": "Auto-graded inside the notebook. This is a shared prerequisite drill for transformer-style vision modules."
@@ -3312,7 +3312,7 @@
       },
       {
             "id": "tf7-multimodal-attention-curated",
-            "moduleId": "cross-attention-multimodal-attention",
+            "moduleId": "vision-language-models",
             "title": "Multimodal Fusion Practice",
             "source": "Curated",
             "difficulty": "Medium",
