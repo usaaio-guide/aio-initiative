@@ -25,7 +25,7 @@ const STAGES = [
     "route": "round1/",
     "level": "Core",
     "seoTitle": "Round 1 for USA AI Olympiad",
-    "description": "Markdown in Colab, the mathematics, Python and its data libraries, classical machine learning, PyTorch, deep-learning foundations and the basics of convolutional networks \u2014 the seven syllabus areas Round 1 draws from."
+    "description": "The introductory treatment of each syllabus area: Markdown in Colab, the mathematics, Python and its data libraries, core supervised and unsupervised learning, PyTorch, deep-learning foundations and the basics of convolutional networks."
   },
   {
     "id": "round2",
@@ -34,7 +34,7 @@ const STAGES = [
     "route": "round2/",
     "level": "Core",
     "seoTitle": "Round 2 for AIO",
-    "description": "Everything in Round 1, plus the three areas the full syllabus adds: transformers, natural language processing, and computer vision with generative AI."
+    "description": "The same areas at the depth Round 2 asks for, plus the three the full syllabus adds: transformers, natural language processing, and computer vision with generative AI."
   },
   {
     "id": "camp",
@@ -43,7 +43,7 @@ const STAGES = [
     "route": "camp/",
     "level": "Advanced",
     "seoTitle": "AIO Camp Preparation",
-    "description": "Depth past the published syllabus: self-supervised and contrastive representation learning, retrieval, multimodal models, and scientific machine learning."
+    "description": "Past the published syllabus: representation learning, retrieval, scientific machine learning, and the heavier corners of optimization, dimensionality reduction and generative sampling."
   },
   {
     "id": "advanced",
@@ -52,7 +52,7 @@ const STAGES = [
     "route": "advanced/",
     "level": "Advanced",
     "seoTitle": "Advanced AIO Topics",
-    "description": "Research-level material the syllabus never names \u2014 efficient and long-context attention, reinforcement learning, and graph networks."
+    "description": "Research-level material the syllabus never names - efficient and long-context attention, multimodal models, reinforcement learning, and graph networks."
   }
 ];
 
@@ -80,11 +80,7 @@ const CHAPTERS = {
       "items": [
         "linear-algebra-i-vectors-matrices-systems-transformations",
         "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
-        "calculus-gradients",
-        "backpropagation-mechanics",
-        "singular-value-decomposition",
-        "matrix-norms-conditioning",
-        "convex-optimization"
+        "calculus-gradients"
       ]
     },
     {
@@ -107,13 +103,10 @@ const CHAPTERS = {
         "k-nearest-neighbours",
         "bias-variance-model-selection",
         "model-evaluation",
-        "kernel-methods-svms",
+        "support-vector-machines",
         "decision-trees",
         "ensembles-bagging-boosting",
         "k-means-clustering",
-        "hierarchical-clustering",
-        "gaussian-mixture-models",
-        "density-based-clustering",
         "principal-component-analysis"
       ]
     },
@@ -138,26 +131,30 @@ const CHAPTERS = {
   ],
   "round2": [
     {
+      "name": "Math",
+      "description": "Math modules in this stage of the guide.",
+      "items": [
+        "backpropagation-mechanics",
+        "singular-value-decomposition",
+        "matrix-norms-conditioning",
+        "convex-optimization"
+      ]
+    },
+    {
       "name": "Probability and Statistics",
       "description": "Probability and Statistics modules in this stage of the guide.",
       "items": [
-        "entropy-kl-divergence",
-        "mutual-information"
+        "entropy-kl-divergence"
       ]
     },
     {
       "name": "Classical ML",
       "description": "Classical ML modules in this stage of the guide.",
       "items": [
-        "kernel-pca",
-        "manifold-learning-tsne"
-      ]
-    },
-    {
-      "name": "Deep Learning",
-      "description": "Deep Learning modules in this stage of the guide.",
-      "items": [
-        "stochastic-nonconvex-optimization"
+        "kernel-methods-svms",
+        "hierarchical-clustering",
+        "gaussian-mixture-models",
+        "density-based-clustering"
       ]
     },
     {
@@ -205,12 +202,40 @@ const CHAPTERS = {
         "generative-model-families",
         "vae-encoder-decoder-generation",
         "generative-adversarial-networks",
-        "diffusion-models",
-        "diffusion-sampling-guidance"
+        "diffusion-models"
       ]
     }
   ],
   "camp": [
+    {
+      "name": "Probability and Statistics",
+      "description": "Probability and Statistics modules in this stage of the guide.",
+      "items": [
+        "mutual-information"
+      ]
+    },
+    {
+      "name": "Classical ML",
+      "description": "Classical ML modules in this stage of the guide.",
+      "items": [
+        "kernel-pca",
+        "manifold-learning-tsne"
+      ]
+    },
+    {
+      "name": "Deep Learning",
+      "description": "Deep Learning modules in this stage of the guide.",
+      "items": [
+        "stochastic-nonconvex-optimization"
+      ]
+    },
+    {
+      "name": "Generative Models",
+      "description": "Generative Models modules in this stage of the guide.",
+      "items": [
+        "diffusion-sampling-guidance"
+      ]
+    },
     {
       "name": "Representation Learning",
       "description": "Representation Learning modules in this stage of the guide.",
@@ -232,16 +257,14 @@ const CHAPTERS = {
       "name": "Multimodal",
       "description": "Multimodal modules in this stage of the guide.",
       "items": [
-        "cross-attention-multimodal-attention",
-        "vision-language-models"
+        "cross-attention-multimodal-attention"
       ]
     },
     {
       "name": "Extra Topics",
       "description": "Extra Topics modules in this stage of the guide.",
       "items": [
-        "physics-informed-neural-networks",
-        "neural-operators"
+        "physics-informed-neural-networks"
       ]
     }
   ],
@@ -255,6 +278,13 @@ const CHAPTERS = {
         "sparse-long-context-attention",
         "low-rank-hashing-attention",
         "state-space-models"
+      ]
+    },
+    {
+      "name": "Multimodal",
+      "description": "Multimodal modules in this stage of the guide.",
+      "items": [
+        "vision-language-models"
       ]
     },
     {
@@ -272,6 +302,7 @@ const CHAPTERS = {
       "name": "Extra Topics",
       "description": "Extra Topics modules in this stage of the guide.",
       "items": [
+        "neural-operators",
         "graph-neural-networks",
         "spectral-graph-networks"
       ]

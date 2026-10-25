@@ -5597,2041 +5597,6 @@
         }
       ]
     },
-    "backpropagation-mechanics": {
-      "anchors": [
-        "prerequisites",
-        "intro",
-        "the-core-identities",
-        "least-squares-derived-twice",
-        "logistic-regression-gradient",
-        "softmax-and-cross-entropy",
-        "backpropagation-derived",
-        "numerical-gradient-checking",
-        "from-scratch",
-        "using-the-library",
-        "worked-example",
-        "practice"
-      ],
-      "sections": [
-        {
-          "id": "prerequisites",
-          "title": "Prerequisites",
-          "blocks": [
-            {
-              "list": [
-                "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
-                "[Calculus and Gradients](/module/?id=calculus-gradients)"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "intro",
-          "title": "",
-          "blocks": [
-            {
-              "p": "**Matrix calculus** is how you differentiate an expression whose variables are whole matrices rather than single numbers."
-            },
-            {
-              "p": "Often, when you need the gradient of a loss with respect to a weight matrix, doing it entry by entry is hopeless — a single layer has thousands of entries. The rules here let you differentiate the layer in one step, and they are exactly what a framework's backward pass computes."
-            }
-          ]
-        },
-        {
-          "id": "the-core-identities",
-          "title": "The core identities",
-          "blocks": [
-            {
-              "p": "Let $a, x \\in \\mathbb{R}^n$ and $A \\in \\mathbb{R}^{n\\times n}$."
-            },
-            {
-              "tex": "\\nabla_x (a^\\top x) = a"
-            },
-            {
-              "p": "*Proof.* $a^\\top x = \\sum_k a_k x_k$, so $\\partial/\\partial x_j = a_j$. $\\blacksquare$"
-            },
-            {
-              "tex": "\\nabla_x (x^\\top A x) = (A + A^\\top)x \\;\\;\\xrightarrow{\\;A = A^\\top\\;}\\;\\; 2Ax"
-            },
-            {
-              "p": "*Proof.* $x^\\top A x = \\sum_k\\sum_\\ell A_{k\\ell}x_k x_\\ell$. Differentiating with respect to $x_j$, terms survive when $k = j$ or $\\ell = j$:"
-            },
-            {
-              "image": {
-                "alt": "The chain rule multiplies, so depth compounds the scale",
-                "src": "assets/module-media/ma4-gradient-flow.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(1)",
-                        "depth = 40",
-                        "layers = np.arange(1, depth + 1)",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.3))",
-                        "for gain, color, label in [(0.6, \"#dc2626\", \"weights too small: vanishing\"),",
-                        "                           (1.0, \"#059669\", \"well-scaled: stable\"),",
-                        "                           (1.6, \"#d97706\", \"weights too large: exploding\")]:",
-                        "    # Product of per-layer Jacobian norms as the signal walks back.",
-                        "    norms = np.cumprod(gain * np.exp(rng.normal(0, 0.05, depth)))",
-                        "    ax.semilogy(layers, norms, lw=2.4, color=color, label=label)",
-                        "ax.axhline(1.0, color=\"#9ca3af\", ls=\"--\", lw=1.2)",
-                        "ax.set_xlabel(\"layers back from the loss\")",
-                        "ax.set_ylabel(\"gradient magnitude (log)\")",
-                        "ax.set_title(\"The chain rule multiplies, so depth compounds the scale\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "tex": "\\frac{\\partial}{\\partial x_j} = \\sum_\\ell A_{j\\ell}x_\\ell + \\sum_k A_{kj}x_k = (Ax)_j + (A^\\top x)_j ."
-            },
-            {
-              "p": "(The $k=\\ell=j$ term contributes $2A_{jj}x_j$ and is counted once by each sum, so the formula is uniform.) $\\blacksquare$"
-            },
-            {
-              "tex": "\\nabla_A \\operatorname{tr}(A^\\top B) = B, \\qquad \\nabla_A \\lVert A\\rVert_F^2 = 2A ."
-            },
-            {
-              "p": "The second follows from the first with $B = A$, since $\\lVert A\\rVert_F^2 = \\operatorname{tr}(A^\\top A)$."
-            }
-          ]
-        },
-        {
-          "id": "least-squares-derived-twice",
-          "title": "Least squares, derived twice",
-          "blocks": [
-            {
-              "p": "Minimize $\\mathcal{L}(w) = \\lVert y - Xw\\rVert^2$ with $X \\in \\mathbb{R}^{n\\times d}$."
-            },
-            {
-              "p": "**Route 1 — expand and use §6.**"
-            },
-            {
-              "tex": "\\mathcal{L}(w) = (y-Xw)^\\top(y-Xw) = y^\\top y - 2y^\\top X w + w^\\top (X^\\top X) w"
-            },
-            {
-              "p": "using $y^\\top Xw = w^\\top X^\\top y$ (both scalars). Now $\\nabla_w(-2y^\\top Xw) = -2X^\\top y$ and, since $X^\\top X$ is symmetric, $\\nabla_w\\big(w^\\top X^\\top X w\\big) = 2X^\\top X w$. Hence"
-            },
-            {
-              "tex": "\\boxed{\\;\\nabla_w\\mathcal{L} = -2X^\\top y + 2X^\\top X w = -2X^\\top(y - Xw)\\;}"
-            },
-            {
-              "p": "Setting this to zero gives the **normal equations** $X^\\top X w = X^\\top y$."
-            },
-            {
-              "p": "**Route 2 — chain rule.** Let $r = y - Xw$ so $\\mathcal{L} = r^\\top r$. Then $\\nabla_r \\mathcal{L} = 2r$ and $J_{r\\to w} = -X$, so $\\nabla_w\\mathcal{L} = J^\\top \\nabla_r\\mathcal{L} = -X^\\top(2r) = -2X^\\top(y-Xw)$ ✓."
-            },
-            {
-              "p": "**Hessian.** $\\nabla^2_w \\mathcal{L} = 2X^\\top X$, which is positive semidefinite because $z^\\top X^\\top X z = \\lVert Xz\\rVert^2 \\ge 0$. So the loss is convex and any stationary point is a global minimum."
-            },
-            {
-              "p": "**Reading the gradient.** In $X^\\top r$, component $j$ is $\\sum_i x_{ij}r_i$: multiply each example's residual by its value of feature $j$, then add. This measures how changing coefficient $j$ would affect the loss. At a least-squares optimum, all these sums are zero. No small change to a single coefficient can further reduce the loss."
-            }
-          ]
-        },
-        {
-          "id": "logistic-regression-gradient",
-          "title": "Logistic regression gradient",
-          "blocks": [
-            {
-              "p": "Let $p_i = \\sigma(w^\\top x_i)$ and"
-            },
-            {
-              "tex": "\\mathcal{L}(w) = -\\sum_{i} \\big[y_i\\log p_i + (1-y_i)\\log(1-p_i)\\big]."
-            },
-            {
-              "p": "Work through one example. Write $z = w^\\top x$, $p = \\sigma(z)$. Then"
-            },
-            {
-              "tex": "\\frac{\\partial \\mathcal{L}_i}{\\partial p} = -\\frac{y}{p} + \\frac{1-y}{1-p}, \\qquad \\frac{\\partial p}{\\partial z} = p(1-p)."
-            },
-            {
-              "p": "The chain rule multiplies these derivatives. Distributing $p(1-p)$ removes each denominator:"
-            },
-            {
-              "tex": "\\frac{\\partial\\mathcal{L}_i}{\\partial z} = \\left(-\\frac{y}{p} + \\frac{1-y}{1-p}\\right)p(1-p) = -y(1-p) + (1-y)p = p - y ."
-            },
-            {
-              "p": "Then $\\partial z/\\partial w = x$, giving"
-            },
-            {
-              "tex": "\\boxed{\\;\\nabla_w \\mathcal{L} = \\sum_i (p_i - y_i)\\,x_i = X^\\top(\\sigma(Xw) - y)\\;}"
-            },
-            {
-              "p": "For one example, $(p-y)x$ tells us how each weight should change. Suppose $y=1$ but the model predicts $p=0.2$. Then $p-y=-0.8$. Gradient descent subtracts this negative multiple of $x$, increasing the logit $w^\\top x$ and hence the predicted probability. If $y=0$ and $p=0.8$, the sign reverses and the update lowers the logit."
-            },
-            {
-              "p": "Least squares also gives a prediction error multiplied by the input. Here, the sigmoid derivative $p(1-p)$ cancels with the denominators from binary cross-entropy, leaving $p-y$. In least squares the prediction is linear in the logit, so its derivative is already 1. The resulting gradients have a similar form, but their predictions and losses differ."
-            },
-            {
-              "p": "**Hessian.** $\\nabla^2_w\\mathcal{L} = X^\\top D X$ with $D = \\operatorname{diag}(p_i(1-p_i)) \\succeq 0$, so the loss is convex here too."
-            }
-          ]
-        },
-        {
-          "id": "softmax-and-cross-entropy",
-          "title": "Softmax and cross-entropy",
-          "blocks": [
-            {
-              "p": "With logits $z\\in\\mathbb{R}^C$ and $p_i = e^{z_i}/\\sum_k e^{z_k}$:"
-            },
-            {
-              "tex": "\\frac{\\partial p_i}{\\partial z_j} = p_i(\\delta_{ij} - p_j) \\qquad\\Longleftrightarrow\\qquad J = \\operatorname{diag}(p) - pp^\\top ."
-            },
-            {
-              "p": "*Proof.* Let $Z = \\sum_k e^{z_k}$. For $i=j$: $\\partial p_i/\\partial z_i = (e^{z_i}Z - e^{z_i}e^{z_i})/Z^2 = p_i - p_i^2$. For $i\\neq j$: $\\partial p_i/\\partial z_j = -e^{z_i}e^{z_j}/Z^2 = -p_ip_j$. $\\blacksquare$"
-            },
-            {
-              "p": "Now compose with cross-entropy $\\mathcal{L} = -\\sum_i y_i\\log p_i$ for one-hot $y$:"
-            },
-            {
-              "tex": "\\frac{\\partial\\mathcal{L}}{\\partial z_j} = -\\sum_i \\frac{y_i}{p_i}\\,p_i(\\delta_{ij}-p_j) = -\\sum_i y_i(\\delta_{ij}-p_j) = -y_j + p_j\\underbrace{\\textstyle\\sum_i y_i}_{=1}"
-            },
-            {
-              "tex": "\\boxed{\\;\\nabla_z\\mathcal{L} = p - y\\;}"
-            },
-            {
-              "p": "Read $p-y$ one coordinate at a time. Say the image is a cat but the model assigns “cat” probability $0.2$. That coordinate is $0.2-1=-0.8$, so gradient descent raises the cat logit. A wrong class has target zero; the more probability it stole, the harder its logit is pushed down. The components add to zero, as they must: shifting every logit by the same amount leaves the softmax unchanged."
-            },
-            {
-              "p": "The long Jacobian calculation has therefore collapsed to a subtraction. Frameworks exploit this by fusing softmax and cross-entropy, avoiding any explicit division by a probability that may be tiny."
-            }
-          ]
-        },
-        {
-          "id": "backpropagation-derived",
-          "title": "Backpropagation, derived",
-          "blocks": [
-            {
-              "p": "Take an $L$-layer network,"
-            },
-            {
-              "tex": "z^{(\\ell)} = W^{(\\ell)}a^{(\\ell-1)} + b^{(\\ell)}, \\qquad a^{(\\ell)} = \\phi\\big(z^{(\\ell)}\\big), \\qquad a^{(0)} = x,"
-            },
-            {
-              "p": "with $W^{(\\ell)} \\in \\mathbb{R}^{n_\\ell \\times n_{\\ell-1}}$. Define the **error signal**"
-            },
-            {
-              "tex": "\\delta^{(\\ell)} = \\frac{\\partial\\mathcal{L}}{\\partial z^{(\\ell)}} \\in \\mathbb{R}^{n_\\ell}."
-            },
-            {
-              "p": "**(BP1) Output layer.** For softmax + cross-entropy, §9 gives directly"
-            },
-            {
-              "tex": "\\delta^{(L)} = p - y ."
-            },
-            {
-              "p": "**(BP2) Recursion.** $\\mathcal{L}$ depends on $z^{(\\ell)}$ only through $a^{(\\ell)} = \\phi(z^{(\\ell)})$, and then through $z^{(\\ell+1)} = W^{(\\ell+1)}a^{(\\ell)} + b^{(\\ell+1)}$. Applying the chain rule in two stages:"
-            },
-            {
-              "tex": "\\frac{\\partial \\mathcal{L}}{\\partial a^{(\\ell)}} = \\big(W^{(\\ell+1)}\\big)^\\top \\delta^{(\\ell+1)},\n\\qquad\n\\delta^{(\\ell)} = \\frac{\\partial\\mathcal{L}}{\\partial a^{(\\ell)}} \\odot \\phi'\\big(z^{(\\ell)}\\big)."
-            },
-            {
-              "p": "Combining,"
-            },
-            {
-              "tex": "\\boxed{\\;\\delta^{(\\ell)} = \\Big(\\big(W^{(\\ell+1)}\\big)^\\top\\delta^{(\\ell+1)}\\Big) \\odot \\phi'\\big(z^{(\\ell)}\\big)\\;}"
-            },
-            {
-              "p": "The Hadamard product appears because $\\phi$ acts elementwise, so its Jacobian is diagonal — and multiplying by a diagonal matrix is just elementwise scaling."
-            },
-            {
-              "p": "**(BP3), (BP4) Parameter gradients.** Since $z^{(\\ell)}_i = \\sum_j W^{(\\ell)}_{ij}a^{(\\ell-1)}_j + b^{(\\ell)}_i$,"
-            },
-            {
-              "tex": "\\frac{\\partial z^{(\\ell)}_i}{\\partial W^{(\\ell)}_{ij}} = a^{(\\ell-1)}_j, \\qquad \\frac{\\partial z^{(\\ell)}_i}{\\partial b^{(\\ell)}_i} = 1,"
-            },
-            {
-              "p": "so"
-            },
-            {
-              "tex": "\\boxed{\\;\\frac{\\partial\\mathcal{L}}{\\partial W^{(\\ell)}} = \\delta^{(\\ell)}\\big(a^{(\\ell-1)}\\big)^\\top, \\qquad \\frac{\\partial\\mathcal{L}}{\\partial b^{(\\ell)}} = \\delta^{(\\ell)}\\;}"
-            },
-            {
-              "p": "**Shape check.** $\\delta^{(\\ell)}$ is $n_\\ell\\times1$ and $a^{(\\ell-1)}$ is $n_{\\ell-1}\\times1$, so the outer product is $n_\\ell \\times n_{\\ell-1}$ — exactly the shape of $W^{(\\ell)}$ ✓."
-            },
-            {
-              "p": "**Cost.** For these dense layers, a forward pass and a reverse-mode backward pass each cost $O(\\sum_\\ell n_\\ell n_{\\ell-1})$. The backward pass computes derivatives with respect to all weights by reusing intermediate derivatives. Computing the same gradient with separate forward-mode passes for each weight would repeat much of that work. Reverse mode is well suited to a scalar loss with many parameters."
-            }
-          ]
-        },
-        {
-          "id": "numerical-gradient-checking",
-          "title": "Numerical gradient checking",
-          "blocks": [
-            {
-              "p": "Central differences are second-order accurate:"
-            },
-            {
-              "tex": "\\frac{\\partial f}{\\partial \\theta_j} \\approx \\frac{f(\\theta + \\varepsilon e_j) - f(\\theta - \\varepsilon e_j)}{2\\varepsilon} + O(\\varepsilon^2),"
-            },
-            {
-              "p": "versus $O(\\varepsilon)$ for the forward difference — always worth the extra evaluation."
-            },
-            {
-              "p": "Choosing $\\varepsilon$ trades truncation error $O(\\varepsilon^2)$ against round-off $O(\\epsilon_{\\text{mach}}/\\varepsilon)$. Minimizing the sum gives $\\varepsilon^\\ast \\sim \\epsilon_{\\text{mach}}^{1/3} \\approx 6\\times10^{-6}$, so $\\varepsilon = 10^{-5}$ is the standard choice in float64. Compare with the **relative** error"
-            },
-            {
-              "tex": "\\frac{\\lVert g_{\\text{analytic}} - g_{\\text{numeric}}\\rVert}{\\lVert g_{\\text{analytic}}\\rVert + \\lVert g_{\\text{numeric}}\\rVert} < 10^{-7}."
-            }
-          ]
-        },
-        {
-          "id": "from-scratch",
-          "title": "From Scratch",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "",
-                  "# ---- the two closed-form gradients ------------------------------------------",
-                  "",
-                  "def lstsq_grad(X, y, w):",
-                  "    return -2.0 * X.T @ (y - X @ w)",
-                  "",
-                  "def logistic_grad(X, y, w):",
-                  "    p = 1.0 / (1.0 + np.exp(-(X @ w)))",
-                  "    return X.T @ (p - y)",
-                  "",
-                  "# ---- backprop for a 2-layer MLP, batched ------------------------------------",
-                  "# Rows are examples, so z = A @ W.T + b and the outer product becomes a matmul.",
-                  "",
-                  "def forward(X, W1, b1, W2, b2):",
-                  "    Z1 = X @ W1.T + b1                 # (n, h)",
-                  "    A1 = np.maximum(Z1, 0.0)           # ReLU",
-                  "    Z2 = A1 @ W2.T + b2                # (n, C)",
-                  "    Z2 = Z2 - Z2.max(1, keepdims=True) # stable softmax",
-                  "    E = np.exp(Z2)",
-                  "    P = E / E.sum(1, keepdims=True)",
-                  "    return Z1, A1, P",
-                  "",
-                  "def backward(X, Y, W2, Z1, A1, P):",
-                  "    \"\"\"Y is one-hot (n, C). Returns grads matching each parameter's shape.\"\"\"",
-                  "    n = X.shape[0]",
-                  "    dZ2 = (P - Y) / n                          # BP1, averaged over the batch",
-                  "    dW2 = dZ2.T @ A1                           # BP3: (C,n)@(n,h) -> (C,h)",
-                  "    db2 = dZ2.sum(0)                           # BP4",
-                  "    dA1 = dZ2 @ W2                             # BP2, first half: (n,C)@(C,h)",
-                  "    dZ1 = dA1 * (Z1 > 0)                       # BP2, second half: ReLU'",
-                  "    dW1 = dZ1.T @ X                            # (h,n)@(n,d) -> (h,d)",
-                  "    db1 = dZ1.sum(0)",
-                  "    return dW1, db1, dW2, db2"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "using-the-library",
-          "title": "Using the Library",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import torch",
-                  "",
-                  "x = torch.randn(5, 3, requires_grad=True)",
-                  "w = torch.randn(3, requires_grad=True)",
-                  "loss = ((x @ w - torch.randn(5)) ** 2).mean()",
-                  "loss.backward()                 # populates w.grad, x.grad",
-                  "print(w.grad)                   # same shape as w",
-                  "",
-                  "# built-in gradient check against float64 finite differences",
-                  "from torch.autograd import gradcheck",
-                  "f = lambda a: (a ** 3).sum()",
-                  "print(gradcheck(f, (torch.randn(4, dtype=torch.double, requires_grad=True),)))",
-                  "",
-                  "# Jacobians and Hessians when you actually need the full matrix",
-                  "from torch.func import jacrev, hessian",
-                  "J = jacrev(lambda v: v ** 2)(torch.arange(3.))",
-                  "H = hessian(lambda v: (v ** 3).sum())(torch.arange(3.))",
-                  "",
-                  "# always fuse softmax with the loss",
-                  "import torch.nn.functional as F",
-                  "loss = F.cross_entropy(logits, targets)     # NOT log(softmax(logits))"
-                ]
-              }
-            },
-            {
-              "p": "`gradcheck` requires `float64`; in `float32` the finite differences are too noisy to certify anything."
-            }
-          ]
-        },
-        {
-          "id": "worked-example",
-          "title": "Worked Example",
-          "blocks": [
-            {
-              "p": "A 2-layer network with $d=2$, $h=2$, $C=2$, one example, ReLU hidden, softmax output."
-            },
-            {
-              "tex": "x = \\begin{bmatrix}1\\\\2\\end{bmatrix},\\;\nW^{(1)} = \\begin{bmatrix}1 & 0\\\\ -1 & 1\\end{bmatrix},\\; b^{(1)} = \\begin{bmatrix}0\\\\0\\end{bmatrix},\\;\nW^{(2)} = \\begin{bmatrix}1 & 1\\\\ 0 & -1\\end{bmatrix},\\; b^{(2)} = \\begin{bmatrix}0\\\\0\\end{bmatrix},"
-            },
-            {
-              "p": "true class $y = 0$, so one-hot $y = (1,0)^\\top$."
-            },
-            {
-              "p": "**Forward.**"
-            },
-            {
-              "tex": "z^{(1)} = W^{(1)}x = \\begin{bmatrix}1\\cdot1 + 0\\cdot2\\\\ -1\\cdot1 + 1\\cdot2\\end{bmatrix} = \\begin{bmatrix}1\\\\1\\end{bmatrix},\n\\qquad a^{(1)} = \\operatorname{ReLU}(z^{(1)}) = \\begin{bmatrix}1\\\\1\\end{bmatrix}"
-            },
-            {
-              "tex": "z^{(2)} = W^{(2)}a^{(1)} = \\begin{bmatrix}1+1\\\\ 0-1\\end{bmatrix} = \\begin{bmatrix}2\\\\-1\\end{bmatrix}"
-            },
-            {
-              "tex": "p = \\operatorname{softmax}(2,-1) = \\frac{(e^2, e^{-1})}{e^2 + e^{-1}} = \\frac{(7.389, 0.368)}{7.757} = (0.9526,\\; 0.0474)"
-            },
-            {
-              "p": "Loss $= -\\ln p_0 = -\\ln 0.9526 = 0.0486$."
-            },
-            {
-              "p": "**Backward.**"
-            },
-            {
-              "tex": "\\delta^{(2)} = p - y = (0.9526 - 1,\\; 0.0474 - 0) = (-0.0474,\\; 0.0474)^\\top"
-            },
-            {
-              "tex": "\\frac{\\partial\\mathcal{L}}{\\partial W^{(2)}} = \\delta^{(2)}\\big(a^{(1)}\\big)^\\top\n= \\begin{bmatrix}-0.0474\\\\ 0.0474\\end{bmatrix}\\begin{bmatrix}1 & 1\\end{bmatrix}\n= \\begin{bmatrix}-0.0474 & -0.0474\\\\ 0.0474 & 0.0474\\end{bmatrix}"
-            },
-            {
-              "tex": "\\frac{\\partial\\mathcal{L}}{\\partial a^{(1)}} = \\big(W^{(2)}\\big)^\\top\\delta^{(2)}\n= \\begin{bmatrix}1 & 0\\\\ 1 & -1\\end{bmatrix}\\begin{bmatrix}-0.0474\\\\ 0.0474\\end{bmatrix}\n= \\begin{bmatrix}-0.0474\\\\ -0.0949\\end{bmatrix}"
-            },
-            {
-              "p": "Since $z^{(1)} = (1,1)^\\top > 0$, $\\phi' = (1,1)^\\top$ and $\\delta^{(1)} = (-0.0474,\\; -0.0949)^\\top$."
-            },
-            {
-              "tex": "\\frac{\\partial\\mathcal{L}}{\\partial W^{(1)}} = \\delta^{(1)}x^\\top\n= \\begin{bmatrix}-0.0474\\\\ -0.0949\\end{bmatrix}\\begin{bmatrix}1 & 2\\end{bmatrix}\n= \\begin{bmatrix}-0.0474 & -0.0949\\\\ -0.0949 & -0.1897\\end{bmatrix}"
-            },
-            {
-              "p": "**Sanity checks.** Every gradient matrix matches its parameter's shape ✓. The signs are right: $\\partial\\mathcal{L}/\\partial W^{(2)}_{00} < 0$, so *increasing* that weight raises the logit of the correct class and lowers the loss ✓. And $\\delta^{(2)}$ sums to zero, as $p - y$ always must, since both $p$ and $y$ sum to 1."
-            }
-          ]
-        },
-        {
-          "id": "practice",
-          "title": "Practice",
-          "blocks": [
-            {
-              "olist": [
-                "Derive $\\nabla_A \\log\\det A = (A^{-1})^\\top$ for invertible $A$. (Use $\\det(A + \\varepsilon E) \\approx \\det A\\,(1 + \\varepsilon\\operatorname{tr}(A^{-1}E))$.)",
-                "Derive the backprop equations for a layer with batch normalization, being careful that the batch mean and variance depend on every example in the batch.",
-                "Verify the $\\varepsilon^\\ast \\sim \\epsilon_{\\text{mach}}^{1/3}$ claim empirically: plot the relative error of a central difference against $\\varepsilon$ from $10^{-1}$ to $10^{-12}$ and find the minimum.",
-                "Derive $\\nabla_z \\mathcal{L}$ for softmax with **label smoothing**, where $y$ is $1-\\alpha$ on the true class and $\\alpha/(C-1)$ elsewhere."
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    "singular-value-decomposition": {
-      "anchors": [
-        "prerequisites",
-        "intro",
-        "the-decomposition",
-        "the-four-fundamental-subspaces",
-        "eckart-young-optimal-low-rank-approximation",
-        "pseudoinverse",
-        "computing-it-at-scale",
-        "where-the-svd-shows-up",
-        "from-scratch",
-        "using-the-library",
-        "worked-example",
-        "practice"
-      ],
-      "sections": [
-        {
-          "id": "prerequisites",
-          "title": "Prerequisites",
-          "blocks": [
-            {
-              "list": [
-                "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
-                "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "intro",
-          "title": "",
-          "blocks": [
-            {
-              "p": "The **SVD** writes any matrix at all as $U\\Sigma V^\\top$ — a rotation, a scaling along axes, and another rotation."
-            },
-            {
-              "p": "Often, when you have a large matrix of data and want to know what it is really made of, you want to know which directions carry the most of it and how much you lose by discarding the rest. The SVD answers both exactly, and it is the one decomposition that exists for every matrix, square or not."
-            }
-          ]
-        },
-        {
-          "id": "the-decomposition",
-          "title": "The decomposition",
-          "blocks": [
-            {
-              "p": "**Theorem.** Every $A\\in\\mathbb{R}^{m\\times n}$ factors as"
-            },
-            {
-              "tex": "\\boxed{\\;A = U\\Sigma V^\\top\\;}"
-            },
-            {
-              "p": "with $U\\in\\mathbb{R}^{m\\times m}$ orthogonal, $V\\in\\mathbb{R}^{n\\times n}$ orthogonal, and $\\Sigma\\in\\mathbb{R}^{m\\times n}$ diagonal with entries $\\sigma_1\\ge\\sigma_2\\ge\\cdots\\ge\\sigma_r > 0$, where $r = \\operatorname{rank}(A)$."
-            },
-            {
-              "p": "*Proof sketch.* $A^\\top A$ is symmetric positive semidefinite, so by the spectral theorem it has an orthonormal eigenbasis $v_1,\\dots,v_n$ with eigenvalues $\\lambda_i \\ge 0$ (non-negative because $\\lambda_i = \\lVert Av_i\\rVert^2/\\lVert v_i\\rVert^2$). Set $\\sigma_i = \\sqrt{\\lambda_i}$ and, for $\\sigma_i > 0$, define $u_i = Av_i/\\sigma_i$. These are orthonormal:"
-            },
-            {
-              "tex": "u_i^\\top u_j = \\frac{v_i^\\top A^\\top A v_j}{\\sigma_i\\sigma_j} = \\frac{\\lambda_j\\, v_i^\\top v_j}{\\sigma_i\\sigma_j} = \\delta_{ij}."
-            },
-            {
-              "p": "Extend to an orthonormal basis of $\\mathbb{R}^m$. Then $Av_i = \\sigma_iu_i$ for all $i$ (with $\\sigma_i = 0$ giving $Av_i = 0$), which is exactly $AV = U\\Sigma$, i.e. $A = U\\Sigma V^\\top$. $\\blacksquare$"
-            },
-            {
-              "p": "**Relation to eigendecomposition.**"
-            },
-            {
-              "tex": "A^\\top A = V\\Sigma^\\top\\Sigma V^\\top, \\qquad AA^\\top = U\\Sigma\\Sigma^\\top U^\\top ."
-            },
-            {
-              "p": "So the right singular vectors are eigenvectors of $A^\\top A$, the left ones of $AA^\\top$, and the singular values are the square roots of the shared nonzero eigenvalues."
-            },
-            {
-              "p": "**Geometric reading.** Every linear map is a rotation ($V^\\top$), an axis-aligned scaling ($\\Sigma$), and another rotation ($U$). $A$ maps the unit sphere to an ellipsoid whose semi-axes are $\\sigma_iu_i$. In particular $\\sigma_1 = \\max_{\\lVert x\\rVert=1}\\lVert Ax\\rVert$ — the largest stretch the matrix can apply."
-            },
-            {
-              "p": "**Outer-product form.**"
-            },
-            {
-              "tex": "A = \\sum_{i=1}^{r}\\sigma_i u_iv_i^\\top ,"
-            },
-            {
-              "p": "a sum of $r$ rank-one matrices in decreasing order of importance. This is the form that matters for compression."
-            },
-            {
-              "p": "**Thin SVD.** Only the first $r$ columns of $U$ and $V$ carry information, so store $U_r\\in\\mathbb{R}^{m\\times r}$, $\\Sigma_r$, $V_r\\in\\mathbb{R}^{n\\times r}$ — $r(m+n+1)$ numbers instead of $mn$."
-            },
-            {
-              "p": "**Uniqueness.** The singular *values* are unique. The singular *vectors* are unique up to sign when the values are distinct, and up to an arbitrary orthogonal rotation within any subspace of repeated values — which is why two libraries can return different-looking SVDs of the same matrix and both be correct."
-            },
-            {
-              "image": {
-                "alt": "A few singular values carry most of the matrix",
-                "src": "assets/module-media/ma5-lowrank.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(0)",
-                        "n = 64",
-                        "yy, xx = np.mgrid[0:n, 0:n]",
-                        "img = (np.sin(xx / 6.0) + np.cos(yy / 9.0) + 0.35 * rng.normal(size=(n, n)))",
-                        "",
-                        "U, S, Vt = np.linalg.svd(img, full_matrices=False)",
-                        "",
-                        "f, axes = plt.subplots(1, 4, figsize=(7.8, 2.5))",
-                        "for ax, k in zip(axes[:3], [2, 6, 20]):",
-                        "    approx = (U[:, :k] * S[:k]) @ Vt[:k]",
-                        "    ax.imshow(approx, cmap=\"Greys_r\")",
-                        "    kept = S[:k].sum() / S.sum()",
-                        "    ax.set_title(f\"rank {k}\\n{kept:.0%} of the mass\", fontsize=10)",
-                        "    ax.set_xticks([]), ax.set_yticks([])",
-                        "axes[3].semilogy(S, color=\"#2563eb\", lw=2.2)",
-                        "axes[3].set_title(\"singular values\", fontsize=10)",
-                        "axes[3].set_xlabel(\"index\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "the-four-fundamental-subspaces",
-          "title": "The four fundamental subspaces",
-          "blocks": [
-            {
-              "p": "With $r = \\operatorname{rank}(A)$:"
-            },
-            {
-              "table": {
-                "head": [
-                  "Subspace",
-                  "Basis",
-                  "Dimension"
-                ],
-                "rows": [
-                  [
-                    "Column space $\\mathcal{C}(A)$",
-                    "$u_1,\\dots,u_r$",
-                    "$r$"
-                  ],
-                  [
-                    "Left null space $\\mathcal{N}(A^\\top)$",
-                    "$u_{r+1},\\dots,u_m$",
-                    "$m-r$"
-                  ],
-                  [
-                    "Row space $\\mathcal{C}(A^\\top)$",
-                    "$v_1,\\dots,v_r$",
-                    "$r$"
-                  ],
-                  [
-                    "Null space $\\mathcal{N}(A)$",
-                    "$v_{r+1},\\dots,v_n$",
-                    "$n-r$"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "The SVD hands you orthonormal bases for all four at once, and it makes the orthogonality relations $\\mathcal{C}(A)\\perp\\mathcal{N}(A^\\top)$ and $\\mathcal{C}(A^\\top)\\perp\\mathcal{N}(A)$ obvious, since $U$ and $V$ are orthogonal. Rank–nullity, $r + (n-r) = n$, is immediate."
-            },
-            {
-              "p": "Numerically, rank is not a well-defined thing to compute — you count how many singular values exceed a tolerance, typically $\\max(m,n)\\,\\epsilon\\,\\sigma_1$. A matrix that is mathematically rank 2 will have $\\sigma_3 \\approx 10^{-16}\\sigma_1$ rather than exactly zero."
-            }
-          ]
-        },
-        {
-          "id": "eckart-young-optimal-low-rank-approximation",
-          "title": "Eckart–Young: optimal low-rank approximation",
-          "blocks": [
-            {
-              "p": "**Theorem.** Let $A_k = \\sum_{i=1}^{k}\\sigma_iu_iv_i^\\top$ be the truncated SVD. Then for every matrix $B$ of rank at most $k$,"
-            },
-            {
-              "tex": "\\lVert A - A_k\\rVert_2 = \\sigma_{k+1} \\le \\lVert A-B\\rVert_2,\n\\qquad\n\\lVert A-A_k\\rVert_F = \\sqrt{\\sum_{i>k}\\sigma_i^2} \\le \\lVert A-B\\rVert_F ."
-            },
-            {
-              "p": "*Proof of the spectral-norm case.* First, $A - A_k = \\sum_{i>k}\\sigma_iu_iv_i^\\top$ has largest singular value $\\sigma_{k+1}$, so $\\lVert A-A_k\\rVert_2 = \\sigma_{k+1}$."
-            },
-            {
-              "p": "Now let $B$ have rank $\\le k$, so $\\dim\\mathcal{N}(B) \\ge n-k$. The span $S = \\text{span}\\{v_1,\\dots,v_{k+1}\\}$ has dimension $k+1$. Since $(n-k) + (k+1) = n+1 > n$, the two subspaces intersect nontrivially: pick a unit $w\\in\\mathcal{N}(B)\\cap S$. Write $w = \\sum_{i\\le k+1}c_iv_i$ with $\\sum c_i^2 = 1$. Then"
-            },
-            {
-              "tex": "\\lVert A-B\\rVert_2^2 \\ \\ge\\ \\lVert(A-B)w\\rVert^2 = \\lVert Aw\\rVert^2 = \\sum_{i\\le k+1}c_i^2\\sigma_i^2 \\ \\ge\\ \\sigma_{k+1}^2\\sum_i c_i^2 = \\sigma_{k+1}^2 ,"
-            },
-            {
-              "p": "using $Bw = 0$ and $\\sigma_i \\ge \\sigma_{k+1}$ for $i \\le k+1$. $\\blacksquare$"
-            },
-            {
-              "p": "This is the theorem behind PCA ([Dimensionality Reduction](/module/?id=principal-component-analysis)), image compression, latent semantic analysis, and LoRA. It says the greedy choice — keep the largest singular values — is not just reasonable but provably optimal, which is unusual."
-            },
-            {
-              "p": "**Energy captured.** The fraction of Frobenius energy retained by rank $k$ is"
-            },
-            {
-              "tex": "\\frac{\\sum_{i\\le k}\\sigma_i^2}{\\sum_i \\sigma_i^2},"
-            },
-            {
-              "p": "the same quantity PCA calls explained variance."
-            },
-            {
-              "p": "**Storage break-even.** The rank-$k$ form costs $k(m+n+1)$ numbers against $mn$, so it saves nothing beyond $k^\\ast = mn/(m+n+1)$. Compression is only interesting when the spectrum decays fast enough that useful $k$ sits well below that."
-            }
-          ]
-        },
-        {
-          "id": "pseudoinverse",
-          "title": "Pseudoinverse",
-          "blocks": [
-            {
-              "tex": "A^{+} = V\\Sigma^{+}U^\\top, \\qquad \\Sigma^{+} = \\operatorname{diag}\\!\\big(\\tfrac1{\\sigma_1},\\dots,\\tfrac1{\\sigma_r},0,\\dots,0\\big)^\\top ."
-            },
-            {
-              "p": "Note the zeros stay zero — you invert only the nonzero singular values."
-            },
-            {
-              "p": "**Property.** $x^{+} = A^{+}b$ is the **minimum-norm least-squares solution**: among all $x$ minimizing $\\lVert Ax-b\\rVert$, it is the one with smallest $\\lVert x\\rVert$."
-            },
-            {
-              "p": "*Why.* Write $b = \\sum_i(u_i^\\top b)u_i$. Then $\\lVert Ax-b\\rVert^2$ is minimized by matching the components in $\\mathcal{C}(A)$, giving $v_i$-coefficients $u_i^\\top b/\\sigma_i$ for $i \\le r$; the components along $v_{r+1},\\dots,v_n$ do not affect $Ax$ at all, so setting them to zero minimizes $\\lVert x\\rVert$ without changing the residual. That is exactly $A^{+}b$. $\\blacksquare$"
-            },
-            {
-              "p": "Special cases: full column rank gives $A^{+} = (A^\\top A)^{-1}A^\\top$, recovering the normal equations; square invertible gives $A^{+} = A^{-1}$."
-            },
-            {
-              "p": "**Truncated pseudoinverse.** Dropping singular values below a tolerance before inverting is *regularization*: tiny $\\sigma_i$ produce huge $1/\\sigma_i$ that amplify noise. This is the same idea as ridge, which replaces $1/\\sigma_i$ by $\\sigma_i/(\\sigma_i^2+\\lambda)$ — a smooth cutoff instead of a hard one, and worth checking: for $\\sigma_i \\gg \\sqrt\\lambda$ the factor is $\\approx 1/\\sigma_i$, and for $\\sigma_i \\ll \\sqrt\\lambda$ it goes to 0 rather than blowing up."
-            }
-          ]
-        },
-        {
-          "id": "computing-it-at-scale",
-          "title": "Computing it at scale",
-          "blocks": [
-            {
-              "p": "A full SVD costs $O(mn\\min(m,n))$, which is prohibitive for large matrices when only the top few components are wanted."
-            },
-            {
-              "p": "**Randomized SVD.** For a rank-$k$ approximation of a huge matrix: sample a random $n\\times(k+p)$ matrix $\\Omega$, form $Y = A\\Omega$, take a QR of $Y$, and compute the SVD of the small matrix $Q^\\top A$. Cost $O(mnk)$, with accuracy close to optimal with high probability. The oversampling $p \\approx 10$ guards against unlucky draws, and a few power iterations $Y \\leftarrow A(A^\\top Y)$ sharpen the spectral gap when the singular values decay slowly. This is how PCA is done at scale."
-            },
-            {
-              "p": "**Truncated / iterative methods.** Lanczos-based routines (`scipy.sparse.linalg.svds`) compute the top $k$ singular triplets using only matrix–vector products, which is the right choice when $A$ is sparse or is available only as an operator."
-            }
-          ]
-        },
-        {
-          "id": "where-the-svd-shows-up",
-          "title": "Where the SVD shows up",
-          "blocks": [
-            {
-              "list": [
-                "**PCA** is the SVD of the centred data matrix; the right singular vectors are the principal directions.",
-                "**Image and matrix compression** is Eckart–Young applied directly.",
-                "**Latent semantic analysis** is the SVD of a term–document matrix.",
-                "**Matrix completion** (the Netflix problem) fits a low-rank factorization, with the nuclear norm as a convex surrogate for rank.",
-                "**LoRA** adapts a large weight matrix by adding a trained rank-$r$ update $BA$, on the empirical observation that the useful update is approximately low rank.",
-                "**Whitening** uses $A^{-1/2} = V\\Sigma^{-1/2}V^\\top$, computed from the SVD of the covariance."
-              ]
-            }
-          ]
-        },
-        {
-          "id": "from-scratch",
-          "title": "From Scratch",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "",
-                  "def svd_via_eig(A, tol=1e-12):",
-                  "    \"\"\"Educational only: forming A^T A squares the condition number, which is",
-                  "    exactly the mistake 2.2 warns about. Use np.linalg.svd in practice.\"\"\"",
-                  "    m, n = A.shape",
-                  "    if m >= n:",
-                  "        w, V = np.linalg.eigh(A.T @ A)          # ascending, orthonormal",
-                  "        idx = np.argsort(w)[::-1]",
-                  "        w, V = w[idx], V[:, idx]",
-                  "        s = np.sqrt(np.maximum(w, 0.0))",
-                  "        r = int((s > tol * s[0]).sum())",
-                  "        U = A @ V[:, :r] / s[:r]",
-                  "        return U, s, V.T",
-                  "    U, s, Vt = svd_via_eig(A.T, tol)",
-                  "    return Vt.T, s, U.T",
-                  "",
-                  "def low_rank(A, k):",
-                  "    \"\"\"Eckart-Young optimal: truncating the SVD IS the best rank-k matrix.\"\"\"",
-                  "    U, s, Vt = np.linalg.svd(A, full_matrices=False)",
-                  "    return (U[:, :k] * s[:k]) @ Vt[:k]",
-                  "",
-                  "def energy_curve(A):",
-                  "    s = np.linalg.svd(A, compute_uv=False)",
-                  "    return np.cumsum(s ** 2) / (s ** 2).sum()",
-                  "",
-                  "def compression_ratio(m, n, k):",
-                  "    return (k * (m + n + 1)) / (m * n)",
-                  "",
-                  "def numerical_rank(A, tol=None):",
-                  "    s = np.linalg.svd(A, compute_uv=False)",
-                  "    if tol is None:",
-                  "        tol = max(A.shape) * np.finfo(float).eps * s[0]",
-                  "    return int((s > tol).sum())",
-                  "",
-                  "def pinv(A, rcond=1e-15):",
-                  "    \"\"\"Truncating small singular values before inverting IS regularization:",
-                  "    1/sigma blows up exactly where sigma is dominated by noise.\"\"\"",
-                  "    U, s, Vt = np.linalg.svd(A, full_matrices=False)",
-                  "    cutoff = rcond * s[0]",
-                  "    sinv = np.where(s > cutoff, 1.0 / np.maximum(s, 1e-300), 0.0)",
-                  "    return (Vt.T * sinv) @ U.T",
-                  "",
-                  "def ridge_filter(s, lam):",
-                  "    \"\"\"Ridge is a SOFT truncation: sigma/(sigma^2+lam) ~ 1/sigma when sigma is",
-                  "    large, and -> 0 rather than exploding when sigma is small.\"\"\"",
-                  "    return s / (s ** 2 + lam)",
-                  "",
-                  "def randomized_svd(A, k, p=10, q=2, seed=0):",
-                  "    \"\"\"O(mnk) instead of O(mn min(m,n)). q power iterations sharpen the spectral",
-                  "    decay so the sampled range better captures the top-k subspace.\"\"\"",
-                  "    rng = np.random.default_rng(seed)",
-                  "    n = A.shape[1]",
-                  "    Omega = rng.standard_normal((n, k + p))",
-                  "    Y = A @ Omega",
-                  "    for _ in range(q):",
-                  "        Y = A @ (A.T @ Y)                        # power iteration",
-                  "    Q, _ = np.linalg.qr(Y)",
-                  "    B = Q.T @ A                                  # small: (k+p) x n",
-                  "    Ub, s, Vt = np.linalg.svd(B, full_matrices=False)",
-                  "    return (Q @ Ub)[:, :k], s[:k], Vt[:k]"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "using-the-library",
-          "title": "Using the Library",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "from scipy.sparse.linalg import svds",
-                  "from sklearn.utils.extmath import randomized_svd",
-                  "from sklearn.decomposition import TruncatedSVD",
-                  "",
-                  "U, s, Vt = np.linalg.svd(A, full_matrices=False)   # thin SVD: what you almost always want",
-                  "np.linalg.matrix_rank(A)                            # counts s > tol",
-                  "np.linalg.pinv(A, rcond=1e-15)",
-                  "",
-                  "# Rank-k reconstruction.",
-                  "k = 20",
-                  "A_k = (U[:, :k] * s[:k]) @ Vt[:k]",
-                  "",
-                  "# Top-k only, for large or sparse matrices.",
-                  "Uk, sk, Vtk = svds(sparse_matrix, k=50)             # Lanczos; note ASCENDING order",
-                  "U, s, Vt = randomized_svd(big_matrix, n_components=50, n_iter=5, random_state=0)",
-                  "",
-                  "# The sklearn transformer, which does not centre — the right choice for",
-                  "# sparse count data, where centring would destroy sparsity.",
-                  "TruncatedSVD(n_components=100).fit_transform(X_sparse)"
-                ]
-              }
-            },
-            {
-              "p": "`full_matrices=False` is almost always right: the discarded columns of $U$ span the left null space and are rarely needed, and for a tall matrix they are the difference between an $m\\times m$ and an $m\\times n$ array. Watch that `svds` returns singular values in *ascending* order while `np.linalg.svd` returns them descending."
-            }
-          ]
-        },
-        {
-          "id": "worked-example",
-          "title": "Worked Example",
-          "blocks": [
-            {
-              "p": "Compute the SVD of"
-            },
-            {
-              "tex": "A = \\begin{bmatrix}3 & 0\\\\ 4 & 5\\end{bmatrix}"
-            },
-            {
-              "p": "by hand, then use it."
-            },
-            {
-              "p": "**Step 1 — form $A^\\top A$.**"
-            },
-            {
-              "tex": "A^\\top A = \\begin{bmatrix}3&4\\\\0&5\\end{bmatrix}\\begin{bmatrix}3&0\\\\4&5\\end{bmatrix} = \\begin{bmatrix}25 & 20\\\\ 20 & 25\\end{bmatrix}."
-            },
-            {
-              "p": "**Step 2 — eigenvalues.** For $\\begin{bmatrix}a&b\\\\b&a\\end{bmatrix}$ the eigenvalues are $a\\pm b$, so"
-            },
-            {
-              "tex": "\\lambda_1 = 45, \\qquad \\lambda_2 = 5 ."
-            },
-            {
-              "p": "Check: trace $= 50 = 45+5$ ✓, determinant $= 625-400 = 225 = 45\\cdot5$ ✓."
-            },
-            {
-              "p": "**Step 3 — singular values.**"
-            },
-            {
-              "tex": "\\sigma_1 = \\sqrt{45} = 3\\sqrt5 = 6.7082, \\qquad \\sigma_2 = \\sqrt5 = 2.2361 ."
-            },
-            {
-              "p": "Check against $\\det A = 15$: $\\sigma_1\\sigma_2 = \\sqrt{45}\\sqrt5 = \\sqrt{225} = 15$ ✓ (since $|\\det A| = \\prod\\sigma_i$)."
-            },
-            {
-              "p": "**Step 4 — right singular vectors.** Eigenvectors of $\\begin{bmatrix}25&20\\\\20&25\\end{bmatrix}$ are $(1,1)/\\sqrt2$ for $\\lambda=45$ and $(1,-1)/\\sqrt2$ for $\\lambda=5$:"
-            },
-            {
-              "tex": "V = \\frac{1}{\\sqrt2}\\begin{bmatrix}1 & 1\\\\ 1 & -1\\end{bmatrix}."
-            },
-            {
-              "p": "**Step 5 — left singular vectors** via $u_i = Av_i/\\sigma_i$."
-            },
-            {
-              "tex": "Av_1 = \\frac{1}{\\sqrt2}\\begin{bmatrix}3\\\\9\\end{bmatrix}, \\qquad\nu_1 = \\frac{1}{3\\sqrt5}\\cdot\\frac{1}{\\sqrt2}\\begin{bmatrix}3\\\\9\\end{bmatrix} = \\frac{1}{\\sqrt{10}}\\begin{bmatrix}1\\\\3\\end{bmatrix} = \\begin{bmatrix}0.3162\\\\0.9487\\end{bmatrix}."
-            },
-            {
-              "tex": "Av_2 = \\frac{1}{\\sqrt2}\\begin{bmatrix}3\\\\-1\\end{bmatrix}, \\qquad\nu_2 = \\frac{1}{\\sqrt5}\\cdot\\frac{1}{\\sqrt2}\\begin{bmatrix}3\\\\-1\\end{bmatrix} = \\frac{1}{\\sqrt{10}}\\begin{bmatrix}3\\\\-1\\end{bmatrix} = \\begin{bmatrix}0.9487\\\\-0.3162\\end{bmatrix}."
-            },
-            {
-              "p": "Check $u_1^\\top u_2 = (3-3)/10 = 0$ ✓."
-            },
-            {
-              "p": "**Step 6 — verify.** $A = \\sigma_1u_1v_1^\\top + \\sigma_2u_2v_2^\\top$:"
-            },
-            {
-              "tex": "\\sigma_1u_1v_1^\\top = 3\\sqrt5\\cdot\\frac{1}{\\sqrt{10}}\\begin{bmatrix}1\\\\3\\end{bmatrix}\\cdot\\frac{1}{\\sqrt2}\\begin{bmatrix}1&1\\end{bmatrix}\n= \\frac{3\\sqrt5}{\\sqrt{20}}\\begin{bmatrix}1&1\\\\3&3\\end{bmatrix} = \\frac32\\begin{bmatrix}1&1\\\\3&3\\end{bmatrix} = \\begin{bmatrix}1.5&1.5\\\\4.5&4.5\\end{bmatrix}."
-            },
-            {
-              "tex": "\\sigma_2u_2v_2^\\top = \\sqrt5\\cdot\\frac{1}{\\sqrt{20}}\\begin{bmatrix}3\\\\-1\\end{bmatrix}\\begin{bmatrix}1&-1\\end{bmatrix} = \\frac12\\begin{bmatrix}3&-3\\\\-1&1\\end{bmatrix} = \\begin{bmatrix}1.5&-1.5\\\\-0.5&0.5\\end{bmatrix}."
-            },
-            {
-              "p": "Sum: $\\begin{bmatrix}3&0\\\\4&5\\end{bmatrix}$ ✓."
-            },
-            {
-              "p": "**Step 7 — the geometry.** The unit circle maps to an ellipse with semi-axes $6.708$ along $u_1 = (0.316, 0.949)$ and $2.236$ along $u_2 = (0.949, -0.316)$. The input direction that gets stretched most is $v_1 = (1,1)/\\sqrt2$ — the diagonal — and the ratio of the two axes is 3."
-            },
-            {
-              "p": "**Step 8 — best rank-1 approximation.** By Eckart–Young it is $\\sigma_1u_1v_1^\\top = \\begin{bmatrix}1.5&1.5\\\\4.5&4.5\\end{bmatrix}$, with error"
-            },
-            {
-              "tex": "\\lVert A-A_1\\rVert_2 = \\sigma_2 = 2.2361, \\qquad \\lVert A-A_1\\rVert_F = \\sqrt{\\sigma_2^2} = 2.2361 ."
-            },
-            {
-              "p": "(The two agree because only one singular value is discarded.) Energy retained: $45/50 = 90\\%$."
-            },
-            {
-              "p": "**Step 9 — pseudoinverse.** Since $A$ is invertible, $A^{+} = A^{-1}$:"
-            },
-            {
-              "tex": "A^{-1} = \\frac{1}{15}\\begin{bmatrix}5&0\\\\-4&3\\end{bmatrix} = \\begin{bmatrix}0.3333&0\\\\-0.2667&0.2\\end{bmatrix}."
-            },
-            {
-              "p": "Confirm via the SVD route: $A^{+} = V\\Sigma^{+}U^\\top$ with $\\Sigma^{+} = \\operatorname{diag}(1/6.7082,\\ 1/2.2361) = \\operatorname{diag}(0.14907, 0.44721)$, which multiplies out to the same matrix."
-            },
-            {
-              "p": "**Step 10 — what happens if $A$ is nearly singular.** Change the bottom-right entry to make $\\sigma_2 = 10^{-8}$. The pseudoinverse now contains a factor of $10^8$ along $v_2$, so a perturbation of $10^{-10}$ in $b$ along $u_2$ moves the solution by 0.01 — a hundred million times amplification. Truncating that singular value instead (setting $1/\\sigma_2 \\to 0$) gives a slightly worse residual and a vastly more stable answer, which is the whole argument for `rcond`."
-            }
-          ]
-        },
-        {
-          "id": "practice",
-          "title": "Practice",
-          "blocks": [
-            {
-              "olist": [
-                "Implement `svd_via_eig` and compare its accuracy against `np.linalg.svd` on a matrix with $\\kappa = 10^8$. Explain the gap.",
-                "Compress a grayscale image at ranks 5, 20, 50, 100 and plot reconstruction error against storage. Find where the curve knees.",
-                "Verify Eckart–Young numerically: generate 10,000 random rank-$k$ matrices and confirm none beats the truncated SVD.",
-                "Implement randomized SVD and measure its error against the exact top-$k$ as a function of the oversampling $p$ and power iterations $q$.",
-                "Show that ridge regression's filter factor $\\sigma^2/(\\sigma^2+\\lambda)$ interpolates between keeping and discarding each SVD direction.",
-                "Build a rank-3 matrix, add noise at $10^{-6}$, and plot the singular values. Where would you put the rank threshold, and why is the answer not obvious?"
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    "matrix-norms-conditioning": {
-      "anchors": [
-        "prerequisites",
-        "intro",
-        "matrix-norms",
-        "the-condition-number",
-        "where-ill-conditioning-comes-from",
-        "why-the-normal-equations-are-bad",
-        "qr-decomposition",
-        "choosing-a-method",
-        "other-decompositions-worth-knowing",
-        "from-scratch",
-        "using-the-library",
-        "worked-example",
-        "practice"
-      ],
-      "sections": [
-        {
-          "id": "prerequisites",
-          "title": "Prerequisites",
-          "blocks": [
-            {
-              "list": [
-                "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
-                "[The Singular Value Decomposition](/module/?id=singular-value-decomposition)"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "intro",
-          "title": "",
-          "blocks": [
-            {
-              "p": "A **matrix norm** measures how much a matrix can stretch a vector, and the **condition number** is the ratio of its largest stretch to its smallest."
-            },
-            {
-              "p": "Often, a calculation that is correct on paper returns nonsense in floating point, and the condition number is what tells you in advance. It predicts how much of your precision a linear solve will destroy, which is why it explains both why features must be scaled and why regularization helps."
-            }
-          ]
-        },
-        {
-          "id": "matrix-norms",
-          "title": "Matrix norms",
-          "blocks": [
-            {
-              "tex": "\\lVert A\\rVert_F = \\sqrt{\\sum_{i,j}a_{ij}^2} = \\sqrt{\\sum_i \\sigma_i^2}\n\\qquad\\text{(Frobenius)}"
-            },
-            {
-              "tex": "\\lVert A\\rVert_2 = \\max_{\\lVert x\\rVert=1}\\lVert Ax\\rVert = \\sigma_1\n\\qquad\\text{(spectral / operator)}"
-            },
-            {
-              "tex": "\\lVert A\\rVert_\\ast = \\sum_i \\sigma_i\n\\qquad\\text{(nuclear / trace)}"
-            },
-            {
-              "p": "**Proof that $\\lVert A\\rVert_F^2 = \\sum_i\\sigma_i^2$.** $\\lVert A\\rVert_F^2 = \\operatorname{tr}(A^\\top A) = \\operatorname{tr}(V\\Sigma^\\top\\Sigma V^\\top) = \\operatorname{tr}(\\Sigma^\\top\\Sigma V^\\top V) = \\operatorname{tr}(\\Sigma^\\top\\Sigma) = \\sum_i\\sigma_i^2$, using the cyclic property of the trace and $V^\\top V = I$. $\\blacksquare$"
-            },
-            {
-              "p": "The same argument shows all three norms are **unitarily invariant**: $\\lVert QAZ\\rVert = \\lVert A\\rVert$ for orthogonal $Q,Z$. That invariance is exactly why orthogonal transformations are the safe operations in numerical linear algebra — they move a problem around without changing its size or its conditioning."
-            },
-            {
-              "p": "The nuclear norm is the convex relaxation of rank, in the same way $\\ell_1$ relaxes $\\ell_0$ — which is why it appears as the penalty in matrix-completion problems (the Netflix-prize formulation)."
-            },
-            {
-              "p": "Ordering: $\\lVert A\\rVert_2 \\le \\lVert A\\rVert_F \\le \\sqrt{r}\\lVert A\\rVert_2$, immediately from $\\sigma_1^2 \\le \\sum\\sigma_i^2 \\le r\\sigma_1^2$."
-            },
-            {
-              "p": "**Submultiplicativity.** $\\lVert AB\\rVert \\le \\lVert A\\rVert\\lVert B\\rVert$ for both the spectral and Frobenius norms. This is the inequality behind every bound on how errors propagate through a product — including the analysis of why gradients vanish or explode through a deep stack of weight matrices."
-            }
-          ]
-        },
-        {
-          "id": "the-condition-number",
-          "title": "The condition number",
-          "blocks": [
-            {
-              "tex": "\\boxed{\\;\\kappa(A) = \\frac{\\sigma_{\\max}}{\\sigma_{\\min}} = \\lVert A\\rVert_2\\lVert A^{-1}\\rVert_2\\;}"
-            },
-            {
-              "p": "**Error amplification theorem.** For $Ax = b$ perturbed to $A(x+\\delta x) = b+\\delta b$:"
-            },
-            {
-              "tex": "\\frac{\\lVert\\delta x\\rVert}{\\lVert x\\rVert} \\le \\kappa(A)\\,\\frac{\\lVert\\delta b\\rVert}{\\lVert b\\rVert}."
-            },
-            {
-              "p": "*Proof.* $\\delta x = A^{-1}\\delta b$, so $\\lVert\\delta x\\rVert \\le \\lVert A^{-1}\\rVert\\lVert\\delta b\\rVert$. Also $\\lVert b\\rVert = \\lVert Ax\\rVert \\le \\lVert A\\rVert\\lVert x\\rVert$, so $1/\\lVert x\\rVert \\le \\lVert A\\rVert/\\lVert b\\rVert$. Multiply. $\\blacksquare$"
-            },
-            {
-              "p": "**Digit rule of thumb.** With double precision ($\\epsilon_{\\text{mach}}\\approx2.2\\times10^{-16}$, about 16 digits), a condition number of $10^k$ costs you roughly $k$ digits of accuracy. At $\\kappa = 10^{16}$ the computed solution has no correct digits at all."
-            },
-            {
-              "p": "**Conditioning is a property of the problem, not the algorithm.** A stable algorithm returns the exact answer to a nearby problem; if nearby problems have wildly different answers, that is the best anyone can do. Improving the situation means changing the problem — rescaling the columns, dropping a redundant feature, or adding a regularizer."
-            }
-          ]
-        },
-        {
-          "id": "where-ill-conditioning-comes-from",
-          "title": "Where ill-conditioning comes from",
-          "blocks": [
-            {
-              "list": [
-                "**Unscaled features.** A column in millimetres beside a column in kilometres puts $\\sigma_{\\max}/\\sigma_{\\min}$ at $10^6$ before any structure enters. Standardizing is a numerical fix as much as a statistical one.",
-                "**Collinearity.** Two nearly-identical columns make one singular value nearly zero, which is the algebraic form of \"the data cannot separate these two effects\".",
-                "**Polynomial bases.** The Vandermonde matrix of $1, x, x^2, \\dots, x^{10}$ on $[0,1]$ has $\\kappa \\approx 10^{13}$ — which is why orthogonal polynomial bases exist.",
-                "**Ridge as a cure.** Adding $\\lambda I$ shifts every $\\sigma_i^2$ up by $\\lambda$, so $\\kappa(A^\\top A + \\lambda I) = (\\sigma_1^2+\\lambda)/(\\sigma_n^2+\\lambda)$, which is bounded no matter how small $\\sigma_n$ is. Regularization buys numerical stability along with statistical stability, and the two are the same phenomenon viewed from different sides."
-              ]
-            }
-          ]
-        },
-        {
-          "id": "why-the-normal-equations-are-bad",
-          "title": "Why the normal equations are bad",
-          "blocks": [
-            {
-              "tex": "\\kappa(A^\\top A) = \\kappa(A)^2 ."
-            },
-            {
-              "p": "*Proof.* The singular values of $A^\\top A$ are $\\sigma_i^2$, so the ratio squares. $\\blacksquare$"
-            },
-            {
-              "p": "Forming $A^\\top A$ therefore **squares** the conditioning and halves the number of correct digits. A design matrix with $\\kappa(A) = 10^8$ — entirely plausible with unscaled features — yields $\\kappa(A^\\top A) = 10^{16}$ and a numerically meaningless solve. This is why every serious least-squares routine uses QR or SVD on $A$ directly and never forms $A^\\top A$. It is also why `np.linalg.lstsq` is the right call and `np.linalg.inv(X.T @ X) @ X.T @ y` is the wrong one."
-            }
-          ]
-        },
-        {
-          "id": "qr-decomposition",
-          "title": "QR decomposition",
-          "blocks": [
-            {
-              "tex": "A = QR, \\qquad Q^\\top Q = I,\\ R \\text{ upper triangular}."
-            },
-            {
-              "p": "**Least squares via QR.** With $A = QR$ ($A$ full column rank):"
-            },
-            {
-              "tex": "\\lVert Ax-b\\rVert^2 = \\lVert QRx - b\\rVert^2 = \\lVert Rx - Q^\\top b\\rVert^2 + \\lVert(I-QQ^\\top)b\\rVert^2 ,"
-            },
-            {
-              "p": "since $Q^\\top$ splits $b$ into components in and out of $\\mathcal{C}(Q) = \\mathcal{C}(A)$. The second term is fixed, so minimize by solving the triangular system"
-            },
-            {
-              "tex": "Rx = Q^\\top b"
-            },
-            {
-              "p": "by back-substitution — $O(n^2)$, and with conditioning $\\kappa(A)$ rather than $\\kappa(A)^2$."
-            },
-            {
-              "p": "**Gram–Schmidt** constructs $Q$ by orthogonalizing the columns in order:"
-            },
-            {
-              "tex": "q_k = \\frac{a_k - \\sum_{j<k}(q_j^\\top a_k)q_j}{\\lVert\\cdot\\rVert}."
-            },
-            {
-              "p": "Classical Gram–Schmidt is numerically unstable — rounding errors destroy orthogonality among the later $q_j$. **Modified Gram–Schmidt** subtracts each projection immediately rather than all at once, which is mathematically identical and much better behaved. Production libraries use **Householder reflections** instead, which are unconditionally stable: each step reflects a column onto a coordinate axis using an orthogonal transformation, and orthogonal transformations cannot amplify error."
-            }
-          ]
-        },
-        {
-          "id": "choosing-a-method",
-          "title": "Choosing a method",
-          "blocks": [
-            {
-              "table": {
-                "head": [
-                  "Method",
-                  "Cost",
-                  "Conditioning"
-                ],
-                "rows": [
-                  [
-                    "Normal equations",
-                    "$mn^2 + n^3/3$",
-                    "$\\kappa^2$"
-                  ],
-                  [
-                    "QR (Householder)",
-                    "$2mn^2 - 2n^3/3$",
-                    "$\\kappa$"
-                  ],
-                  [
-                    "SVD",
-                    "$\\sim14mn^2$",
-                    "$\\kappa$, plus rank detection"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "QR is the default; SVD when you need the rank or the minimum-norm solution. The normal equations are acceptable when $A$ is well conditioned ($\\kappa < 10^3$, which scaling usually achieves), when $m \\gg n$ so the constant factor matters, or when you need $A^\\top A$ anyway — as with ridge, where the penalty has already fixed the conditioning."
-            }
-          ]
-        },
-        {
-          "id": "other-decompositions-worth-knowing",
-          "title": "Other decompositions worth knowing",
-          "blocks": [
-            {
-              "p": "**LU with partial pivoting.** $PA = LU$; the workhorse for square solves, $O(n^3/3)$. Pivoting is what makes it stable — without it, a small pivot divides the rest of the matrix and amplifies error catastrophically."
-            },
-            {
-              "p": "**Cholesky.** $A = LL^\\top$ for symmetric positive definite $A$; twice as fast as LU and the standard way to sample from a multivariate Gaussian ($x = \\mu + Lz$ with $z\\sim\\mathcal{N}(0,I)$). It also doubles as a positive-definiteness test: the factorization fails exactly when the matrix is not positive definite, which is how libraries check covariance matrices."
-            },
-            {
-              "p": "**Eigendecomposition versus SVD.** Eigen requires square, may be complex, and has non-orthogonal eigenvectors in general. SVD always exists, is always real, and always has orthonormal factors. For symmetric positive semidefinite $A$ they coincide, with $\\sigma_i = \\lambda_i$."
-            }
-          ]
-        },
-        {
-          "id": "from-scratch",
-          "title": "From Scratch",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "",
-                  "def norms(A):",
-                  "    s = np.linalg.svd(A, compute_uv=False)",
-                  "    return {",
-                  "        \"frobenius\": np.sqrt((s ** 2).sum()),     # == sqrt(sum a_ij^2)",
-                  "        \"spectral\": s[0],",
-                  "        \"nuclear\": s.sum(),",
-                  "    }",
-                  "",
-                  "def cond2(A):",
-                  "    s = np.linalg.svd(A, compute_uv=False)",
-                  "    return s[0] / s[-1] if s[-1] > 0 else np.inf",
-                  "",
-                  "def qr_mgs(A):",
-                  "    \"\"\"Modified Gram-Schmidt: subtract each projection IMMEDIATELY, so later",
-                  "    columns are orthogonalized against the already-corrected vectors. Same",
-                  "    result in exact arithmetic as classical GS, far better in floating point.\"\"\"",
-                  "    A = A.astype(float).copy()",
-                  "    m, n = A.shape",
-                  "    Q = np.zeros((m, n))",
-                  "    R = np.zeros((n, n))",
-                  "    for k in range(n):",
-                  "        v = A[:, k].copy()",
-                  "        for j in range(k):",
-                  "            R[j, k] = Q[:, j] @ v",
-                  "            v -= R[j, k] * Q[:, j]              # immediate, not batched",
-                  "        R[k, k] = np.linalg.norm(v)",
-                  "        Q[:, k] = v / R[k, k]",
-                  "    return Q, R",
-                  "",
-                  "def qr_householder(A):",
-                  "    \"\"\"Unconditionally stable: each step reflects a column onto an axis.\"\"\"",
-                  "    A = A.astype(float).copy()",
-                  "    m, n = A.shape",
-                  "    Q = np.eye(m)",
-                  "    for k in range(min(m - 1, n)):",
-                  "        x = A[k:, k]",
-                  "        e = np.zeros_like(x)",
-                  "        e[0] = np.linalg.norm(x)",
-                  "        v = x + np.sign(x[0] or 1.0) * e        # sign choice avoids cancellation",
-                  "        nv = np.linalg.norm(v)",
-                  "        if nv < 1e-300:",
-                  "            continue",
-                  "        v = v / nv",
-                  "        A[k:, k:] -= 2.0 * np.outer(v, v @ A[k:, k:])",
-                  "        Q[:, k:] -= 2.0 * np.outer(Q[:, k:] @ v, v)",
-                  "    return Q, np.triu(A)",
-                  "",
-                  "def back_substitute(R, y):",
-                  "    n = len(y)",
-                  "    x = np.zeros(n)",
-                  "    for i in range(n - 1, -1, -1):",
-                  "        x[i] = (y[i] - R[i, i + 1:] @ x[i + 1:]) / R[i, i]",
-                  "    return x",
-                  "",
-                  "def lstsq_qr(A, b):",
-                  "    \"\"\"Solve min ||Ax - b|| with conditioning kappa(A), not kappa(A)^2.\"\"\"",
-                  "    Q, R = qr_householder(A)",
-                  "    n = A.shape[1]",
-                  "    return back_substitute(R[:n, :n], (Q.T @ b)[:n])",
-                  "",
-                  "def lstsq_normal(A, b):",
-                  "    \"\"\"The formula you should not use. Kept here to compare against.\"\"\"",
-                  "    return np.linalg.solve(A.T @ A, A.T @ b)",
-                  "",
-                  "def orthogonality_error(Q):",
-                  "    \"\"\"How far Q is from orthogonal — the number that separates CGS from MGS.\"\"\"",
-                  "    return np.linalg.norm(Q.T @ Q - np.eye(Q.shape[1]))"
-                ]
-              }
-            },
-            {
-              "p": "Compare `lstsq_qr` and `lstsq_normal` on a Hilbert matrix of size 12. This matrix is ill-conditioned, so rounding errors can strongly affect the coefficients. Report both the coefficient error against a known solution and the residual norm; a small residual alone can hide an inaccurate solution."
-            }
-          ]
-        },
-        {
-          "id": "using-the-library",
-          "title": "Using the Library",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "from scipy.linalg import qr, cholesky, lu_factor, lu_solve, solve_triangular",
-                  "",
-                  "np.linalg.norm(A, \"fro\")      # Frobenius",
-                  "np.linalg.norm(A, 2)          # spectral (largest singular value)",
-                  "np.linalg.norm(A, \"nuc\")      # nuclear",
-                  "np.linalg.cond(A)             # sigma_max / sigma_min",
-                  "",
-                  "# Least squares: use lstsq (QR/SVD internally), NEVER inv(A.T @ A) @ A.T @ b.",
-                  "x, residuals, rank, sv = np.linalg.lstsq(A, b, rcond=None)",
-                  "",
-                  "Q, R = qr(A, mode=\"economic\")",
-                  "x = solve_triangular(R, Q.T @ b)                    # the QR least-squares path",
-                  "",
-                  "# Column-pivoted QR reveals rank and orders columns by importance.",
-                  "Q, R, piv = qr(A, mode=\"economic\", pivoting=True)",
-                  "",
-                  "L = cholesky(S, lower=True)                         # S must be positive definite",
-                  "samples = mu + (L @ np.random.standard_normal((d, n))).T   # sampling a Gaussian",
-                  "",
-                  "lu, piv = lu_factor(A)                              # square solves; reuse the factors",
-                  "x = lu_solve((lu, piv), b)"
-                ]
-              }
-            },
-            {
-              "p": "Two habits worth forming. Check `np.linalg.cond(X)` on any design matrix before trusting coefficients — anything past $10^{10}$ means the individual numbers are noise even if the predictions are fine. And never call `np.linalg.inv`: every use of it has a `solve` or `lstsq` equivalent that is both faster and more accurate."
-            }
-          ]
-        },
-        {
-          "id": "worked-example",
-          "title": "Worked Example",
-          "blocks": [
-            {
-              "p": "Take"
-            },
-            {
-              "tex": "A = \\begin{bmatrix}3 & 0\\\\ 4 & 5\\end{bmatrix},"
-            },
-            {
-              "p": "whose singular values were computed in [Advanced Linear Algebra](/module/?id=singular-value-decomposition) as $\\sigma_1 = 3\\sqrt5 = 6.7082$ and $\\sigma_2 = \\sqrt5 = 2.2361$."
-            },
-            {
-              "p": "**Step 1 — the three norms.**"
-            },
-            {
-              "tex": "\\lVert A\\rVert_F = \\sqrt{9+0+16+25} = \\sqrt{50} = 7.0711, \\qquad\n\\sqrt{\\sigma_1^2+\\sigma_2^2} = \\sqrt{45+5} = \\sqrt{50}\\ \\checkmark"
-            },
-            {
-              "tex": "\\lVert A\\rVert_2 = \\sigma_1 = 6.7082, \\qquad \\lVert A\\rVert_\\ast = 6.7082+2.2361 = 8.9443 ."
-            },
-            {
-              "p": "The ordering $6.708 \\le 7.071 \\le \\sqrt2(6.708) = 9.487$ confirms $\\lVert A\\rVert_2 \\le \\lVert A\\rVert_F \\le \\sqrt r\\lVert A\\rVert_2$ ✓."
-            },
-            {
-              "p": "**Step 2 — conditioning.**"
-            },
-            {
-              "tex": "\\kappa(A) = \\frac{6.7082}{2.2361} = 3 ."
-            },
-            {
-              "p": "Well conditioned. And $\\kappa(A^\\top A) = 45/5 = 9 = 3^2$ ✓, confirming the squaring rule."
-            },
-            {
-              "p": "**Step 3 — now make it ill-conditioned.** Replace $A$ with"
-            },
-            {
-              "tex": "B = \\begin{bmatrix}1 & 1\\\\ 1 & 1+10^{-8}\\end{bmatrix},"
-            },
-            {
-              "p": "two nearly identical columns. Its singular values are approximately $\\sigma_1 = 2$ and $\\sigma_2 = 5\\times10^{-9}$, so $\\kappa(B) \\approx 4\\times10^8$."
-            },
-            {
-              "p": "Solving $Bx = (2, 2)^\\top$ gives $x = (2, 0)^\\top$ exactly. Perturb the right-hand side to $(2, 2 + 10^{-8})$ — a relative change of $5\\times10^{-9}$ — and the solution becomes $x = (1, 1)^\\top$. A relative input change of $5\\times10^{-9}$ produced a relative output change of about $0.7$: an amplification of $1.4\\times10^8$, just under the bound $\\kappa(B) = 4\\times10^8$ ✓."
-            },
-            {
-              "p": "Nothing has gone wrong with any algorithm. The two columns genuinely carry almost the same information, so the data does not determine how to split the effect between them."
-            },
-            {
-              "p": "**Step 4 — what the normal equations do to $B$.** $\\kappa(B^\\top B) = (4\\times10^8)^2 = 1.6\\times10^{17}$, past double precision. Computing $B^\\top B$ gives"
-            },
-            {
-              "tex": "B^\\top B = \\begin{bmatrix}2 & 2 + 10^{-8}\\\\ 2+10^{-8} & 2 + 2\\times10^{-8}\\end{bmatrix},"
-            },
-            {
-              "p": "whose determinant is $10^{-16}$ in exact arithmetic — right at the edge of what a double can represent, since $2 \\cdot 10^{-16} \\approx \\epsilon_{\\text{mach}}$ relative to the entries of size 2. In floating point the determinant frequently evaluates to exactly zero, and the solve fails or returns garbage. QR on $B$ directly still returns a usable answer, because it never forms the squared quantity."
-            },
-            {
-              "p": "**Step 5 — QR by hand on $A$.** Householder on the first column $(3,4)^\\top$: $\\lVert x\\rVert = 5$, so $v = (3,4)^\\top + 5(1,0)^\\top = (8,4)^\\top$, normalized $v = (0.8944, 0.4472)^\\top$. The reflection $H = I - 2vv^\\top$ is"
-            },
-            {
-              "tex": "H = \\begin{bmatrix}1-2(0.8)& -2(0.4)\\\\ -2(0.4) & 1-2(0.2)\\end{bmatrix} = \\begin{bmatrix}-0.6 & -0.8\\\\ -0.8 & 0.6\\end{bmatrix},"
-            },
-            {
-              "p": "and"
-            },
-            {
-              "tex": "HA = \\begin{bmatrix}-0.6&-0.8\\\\-0.8&0.6\\end{bmatrix}\\begin{bmatrix}3&0\\\\4&5\\end{bmatrix} = \\begin{bmatrix}-5 & -4\\\\ 0 & 3\\end{bmatrix} = R ."
-            },
-            {
-              "p": "Upper triangular after one reflection ✓, with $Q = H^\\top = H$ (a reflection is its own inverse). Check $\\det R = -15$, matching $|\\det A| = 15$ up to the reflection's sign flip."
-            },
-            {
-              "p": "**Step 6 — solve a least-squares problem with it.** For $b = (1, 7)^\\top$: $Q^\\top b = H b = (-0.6 - 5.6,\\ -0.8 + 4.2)^\\top = (-6.2,\\ 3.4)^\\top$. Back-substitute $Rx = Q^\\top b$:"
-            },
-            {
-              "tex": "3x_2 = 3.4 \\Rightarrow x_2 = 1.1333, \\qquad -5x_1 - 4(1.1333) = -6.2 \\Rightarrow x_1 = 0.3333 ."
-            },
-            {
-              "p": "Check directly: $Ax = (3(0.3333),\\ 4(0.3333)+5(1.1333)) = (1.0,\\ 7.0)$ ✓, exact because $A$ is square and invertible."
-            }
-          ]
-        },
-        {
-          "id": "practice",
-          "title": "Practice",
-          "blocks": [
-            {
-              "olist": [
-                "Compare classical and modified Gram–Schmidt on a Hilbert matrix and measure $\\lVert Q^\\top Q - I\\rVert_F$ for each.",
-                "Solve the same least-squares problem by normal equations, QR, and SVD at increasing $\\kappa$, and plot where each loses accuracy.",
-                "Fit a degree-10 polynomial by the monomial basis and by an orthogonal basis; compare condition numbers and fitted coefficients.",
-                "Take a design matrix with one column in millimetres and one in kilometres; compute $\\kappa$ before and after standardizing.",
-                "Verify the error-amplification bound empirically: perturb $b$ randomly 1000 times and plot the observed amplification against $\\kappa(A)$.",
-                "Implement Householder QR and confirm it reproduces `scipy.linalg.qr` up to column signs."
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    "convex-optimization": {
-      "anchors": [
-        "prerequisites",
-        "intro",
-        "convexity",
-        "smoothness-and-strong-convexity",
-        "gradient-descent-the-optimal-step-size",
-        "convergence-rates",
-        "acceleration",
-        "newton-s-method",
-        "constrained-optimization-and-duality",
-        "from-scratch",
-        "using-the-library",
-        "worked-example",
-        "practice"
-      ],
-      "sections": [
-        {
-          "id": "prerequisites",
-          "title": "Prerequisites",
-          "blocks": [
-            {
-              "list": [
-                "[Calculus and Gradients](/module/?id=calculus-gradients)",
-                "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "intro",
-          "title": "",
-          "blocks": [
-            {
-              "p": "A problem is **convex** when its loss surface has no valleys other than the lowest one."
-            },
-            {
-              "p": "Often, you want to know whether the answer your optimizer returned is *the* answer or just somewhere it got stuck. For a convex problem there is nowhere to get stuck, so any local minimum is global — and that single property is what makes linear and logistic regression and SVMs solvable rather than merely trainable."
-            }
-          ]
-        },
-        {
-          "id": "convexity",
-          "title": "Convexity",
-          "blocks": [
-            {
-              "p": "$f$ is **convex** if for all $x,y$ and $\\lambda\\in[0,1]$:"
-            },
-            {
-              "tex": "f(\\lambda x + (1-\\lambda)y) \\le \\lambda f(x) + (1-\\lambda)f(y)."
-            },
-            {
-              "p": "Equivalent characterizations for differentiable $f$:"
-            },
-            {
-              "tex": "\\textbf{first order:}\\quad f(y) \\ge f(x) + \\nabla f(x)^\\top(y-x) \\quad\\forall x,y"
-            },
-            {
-              "tex": "\\textbf{second order:}\\quad \\nabla^2 f(x) \\succeq 0 \\quad\\forall x"
-            },
-            {
-              "p": "The first-order form is the useful one: **the function lies above every tangent plane**, so a stationary point cannot be improved upon anywhere."
-            },
-            {
-              "p": "**Theorem.** For convex $f$, every local minimum is global."
-            },
-            {
-              "p": "*Proof.* Let $x^\\ast$ be local. For any $y$ and small $\\lambda$, $f(x^\\ast) \\le f(x^\\ast + \\lambda(y-x^\\ast)) \\le (1-\\lambda)f(x^\\ast) + \\lambda f(y)$. Rearranging, $\\lambda f(x^\\ast) \\le \\lambda f(y)$, so $f(x^\\ast)\\le f(y)$ for all $y$. $\\blacksquare$"
-            },
-            {
-              "image": {
-                "alt": "In a non-convex landscape, the basin you land in depends on where you start",
-                "src": "assets/module-media/dl5-nonconvex.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "x = np.linspace(-3.2, 3.2, 600)",
-                        "y = 0.4 * x ** 4 - 1.6 * x ** 2 + 0.4 * x + 2.0",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
-                        "ax.plot(x, y, color=\"#2563eb\", lw=2.6)",
-                        "for x0, color, label in [(-2.6, \"#dc2626\", \"starts left\"), (2.6, \"#059669\", \"starts right\")]:",
-                        "    p = x0",
-                        "    path = [p]",
-                        "    for _ in range(60):",
-                        "        p -= 0.02 * (1.6 * p ** 3 - 3.2 * p + 0.4)",
-                        "        path.append(p)",
-                        "    path = np.array(path)",
-                        "    ax.plot(path, 0.4 * path ** 4 - 1.6 * path ** 2 + 0.4 * path + 2.0,",
-                        "            \"o\", ms=3.5, color=color, label=label)",
-                        "ax.set_title(\"Non-convex: where you land depends on where you started\")",
-                        "ax.set_xlabel(\"parameter\"), ax.set_ylabel(\"loss\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "p": "Convex losses in the syllabus: squared error in $w$, logistic loss, hinge loss, $\\ell_1$ and $\\ell_2$ penalties. Non-convex: anything composed with a hidden layer."
-            },
-            {
-              "p": "**Operations preserving convexity:** non-negative combinations, pointwise maximum, composition $g(Ax+b)$ with $g$ convex, and $h(g(x))$ when $h$ is convex and non-decreasing and $g$ is convex. These rules let you certify convexity of most objectives without ever computing a Hessian."
-            }
-          ]
-        },
-        {
-          "id": "smoothness-and-strong-convexity",
-          "title": "Smoothness and strong convexity",
-          "blocks": [
-            {
-              "p": "**$L$-smooth** ($L$-Lipschitz gradient):"
-            },
-            {
-              "tex": "\\lVert\\nabla f(x)-\\nabla f(y)\\rVert \\le L\\lVert x-y\\rVert \\quad\\Longleftrightarrow\\quad \\nabla^2f \\preceq LI ."
-            },
-            {
-              "p": "**$\\mu$-strongly convex:**"
-            },
-            {
-              "tex": "f(y) \\ge f(x) + \\nabla f(x)^\\top(y-x) + \\tfrac\\mu2\\lVert y-x\\rVert^2 \\quad\\Longleftrightarrow\\quad \\nabla^2 f\\succeq \\mu I ."
-            },
-            {
-              "p": "Together: $\\mu I \\preceq \\nabla^2 f\\preceq LI$, so the function is sandwiched between two quadratics, and"
-            },
-            {
-              "tex": "\\kappa = \\frac{L}{\\mu}"
-            },
-            {
-              "p": "is the **condition number** of the optimization problem — for a quadratic $f = \\frac12x^\\top Ax$ it is exactly $\\lambda_{\\max}/\\lambda_{\\min}$, the matrix condition number of [Advanced Linear Algebra](/module/?id=singular-value-decomposition)."
-            },
-            {
-              "p": "**Descent lemma.** If $f$ is $L$-smooth then"
-            },
-            {
-              "tex": "\\boxed{\\;f(y) \\le f(x) + \\nabla f(x)^\\top(y-x) + \\tfrac{L}{2}\\lVert y-x\\rVert^2\\;}"
-            },
-            {
-              "p": "*Proof.* By the fundamental theorem of calculus along the segment,"
-            },
-            {
-              "tex": "f(y) - f(x) - \\nabla f(x)^\\top(y-x) = \\int_0^1\\big[\\nabla f(x+t(y-x)) - \\nabla f(x)\\big]^\\top(y-x)\\,dt ."
-            },
-            {
-              "p": "Bound the integrand with Cauchy–Schwarz and $L$-smoothness: it is at most $Lt\\lVert y-x\\rVert^2$. Integrating $\\int_0^1 Lt\\,dt = L/2$ gives the result. $\\blacksquare$"
-            },
-            {
-              "p": "The first two terms describe the tangent plane at $x$. The final term allows for upward bending as we move toward $y$; its size grows with both the smoothness bound $L$ and the squared step length. Because the resulting quadratic lies above $f$, lowering this upper bound below $f(x)$ guarantees a decrease in the actual objective."
-            }
-          ]
-        },
-        {
-          "id": "gradient-descent-the-optimal-step-size",
-          "title": "Gradient descent: the optimal step size",
-          "blocks": [
-            {
-              "p": "Apply the descent lemma to the update $y = x - \\eta\\nabla f(x)$:"
-            },
-            {
-              "tex": "f(x - \\eta\\nabla f(x)) \\le f(x) - \\eta\\lVert\\nabla f(x)\\rVert^2 + \\frac{L\\eta^2}{2}\\lVert\\nabla f(x)\\rVert^2\n= f(x) - \\eta\\Big(1 - \\frac{L\\eta}{2}\\Big)\\lVert\\nabla f(x)\\rVert^2 ."
-            },
-            {
-              "p": "Maximizing the guaranteed decrease over $\\eta$: differentiate $\\eta - L\\eta^2/2$ to get $1 - L\\eta = 0$, so"
-            },
-            {
-              "tex": "\\boxed{\\;\\eta^\\ast = \\frac1L\\;}, \\qquad f(x^{+}) \\le f(x) - \\frac{1}{2L}\\lVert\\nabla f(x)\\rVert^2 ."
-            },
-            {
-              "p": "**Stability threshold.** The bound guarantees a decrease whenever $1 - L\\eta/2 > 0$, i.e. $\\eta < 2/L$. On a quadratic this is exact: with $f = \\frac12\\lambda x^2$, the iteration is $x_{t+1} = (1-\\eta\\lambda)x_t$, which converges iff $|1-\\eta\\lambda| < 1$, i.e. $\\eta < 2/\\lambda$. Taking the worst eigenvalue gives $\\eta < 2/L$ — **exceed it and you diverge, no matter how small the gradient is.** This is what \"learning rate too high\" means precisely."
-            }
-          ]
-        },
-        {
-          "id": "convergence-rates",
-          "title": "Convergence rates",
-          "blocks": [
-            {
-              "p": "**Convex, $L$-smooth, $\\eta = 1/L$:**"
-            },
-            {
-              "tex": "f(x_T) - f^\\ast \\le \\frac{L\\lVert x_0-x^\\ast\\rVert^2}{2T} = O(1/T)."
-            },
-            {
-              "p": "To reach accuracy $\\varepsilon$ takes $O(1/\\varepsilon)$ iterations — **sublinear**."
-            },
-            {
-              "p": "**Strongly convex, $\\eta = 1/L$:**"
-            },
-            {
-              "tex": "f(x_T)-f^\\ast \\le \\Big(1-\\frac1\\kappa\\Big)^{T}\\big(f(x_0)-f^\\ast\\big)."
-            },
-            {
-              "p": "*Sketch for a quadratic.* With $f = \\frac12x^\\top Ax$ and $x^\\ast=0$, the iteration is $x_{t+1} = (I-\\eta A)x_t$, so along the eigenvector with eigenvalue $\\lambda_i$ the error is multiplied by $(1-\\eta\\lambda_i)$ each step. With $\\eta = 1/L$ the slowest direction is $\\lambda_{\\min}=\\mu$, contracting by $1-\\mu/L = 1-1/\\kappa$ per step. $\\blacksquare$"
-            },
-            {
-              "p": "This is **linear** (geometric) convergence: $O(\\kappa\\log(1/\\varepsilon))$ iterations. The condition number multiplies the iteration count directly."
-            },
-            {
-              "p": "**Why conditioning hurts, concretely.** With $\\kappa = 1000$, each step shrinks the error along the flattest direction by a factor of $0.999$. Reaching $10^{-6}$ needs $\\log(10^{-6})/\\log(0.999) \\approx 13{,}800$ iterations. With $\\kappa=10$ the same accuracy takes 131. Meanwhile the *steep* directions are already converged after a handful of steps and are just oscillating — this is the ravine picture of [Optimization](/module/?id=optimization-adam-sgd) §2, quantified."
-            }
-          ]
-        },
-        {
-          "id": "acceleration",
-          "title": "Acceleration",
-          "blocks": [
-            {
-              "p": "With the momentum-style iteration"
-            },
-            {
-              "tex": "y_t = x_t + \\beta(x_t - x_{t-1}), \\qquad x_{t+1} = y_t - \\eta\\nabla f(y_t), \\qquad \\beta = \\frac{\\sqrt\\kappa-1}{\\sqrt\\kappa+1},"
-            },
-            {
-              "p": "the rate improves to"
-            },
-            {
-              "tex": "f(x_T)-f^\\ast \\le \\Big(1 - \\frac{1}{\\sqrt\\kappa}\\Big)^T\\cdot\\text{const},"
-            },
-            {
-              "p": "so $O(\\sqrt\\kappa\\log(1/\\varepsilon))$ iterations. At $\\kappa = 10^4$ that is a 100× reduction."
-            },
-            {
-              "p": "**And this is optimal.** Nesterov's lower bound says **no** first-order method — any algorithm whose iterates lie in the span of the gradients seen so far — can do better than $O(\\sqrt\\kappa\\log(1/\\varepsilon))$ on this function class. Acceleration is not a heuristic; it saturates the theory."
-            },
-            {
-              "table": {
-                "head": [
-                  "Setting",
-                  "Rate",
-                  "Iterations for $\\varepsilon$"
-                ],
-                "rows": [
-                  [
-                    "Convex, GD",
-                    "$O(1/T)$",
-                    "$O(1/\\varepsilon)$"
-                  ],
-                  [
-                    "Convex, accelerated",
-                    "$O(1/T^2)$",
-                    "$O(1/\\sqrt\\varepsilon)$"
-                  ],
-                  [
-                    "Strongly convex, GD",
-                    "$O((1-1/\\kappa)^T)$",
-                    "$O(\\kappa\\log\\frac1\\varepsilon)$"
-                  ],
-                  [
-                    "Strongly convex, accelerated",
-                    "$O((1-1/\\sqrt\\kappa)^T)$",
-                    "$O(\\sqrt\\kappa\\log\\frac1\\varepsilon)$"
-                  ],
-                  [
-                    "Strongly convex, Newton",
-                    "quadratic",
-                    "$O(\\log\\log\\frac1\\varepsilon)$"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "Accelerated methods are **not monotone**: the loss can rise for a few steps while momentum carries the iterate past the minimum. A non-monotone loss curve is therefore not evidence of a bug when momentum is on."
-            }
-          ]
-        },
-        {
-          "id": "newton-s-method",
-          "title": "Newton's method",
-          "blocks": [
-            {
-              "p": "Minimize the **second-order** Taylor model exactly rather than the first-order one:"
-            },
-            {
-              "tex": "f(x+d) \\approx f(x) + \\nabla f^\\top d + \\tfrac12 d^\\top\\nabla^2f\\,d\n\\;\\Longrightarrow\\;\nd = -\\big(\\nabla^2f(x)\\big)^{-1}\\nabla f(x)."
-            },
-            {
-              "p": "**Quadratic convergence.** Near a minimum with positive-definite Hessian, $\\lVert x_{t+1}-x^\\ast\\rVert \\le C\\lVert x_t - x^\\ast\\rVert^2$ — the number of correct digits **doubles** each iteration. Reaching machine precision takes 5–6 steps from a decent start."
-            },
-            {
-              "p": "**Affine invariance.** Under $x = Ty$, Newton's iterates map exactly to the transformed iterates: the method is unaffected by any linear reparameterization, so **conditioning does not appear in its rate.** Gradient descent has no such property, which is why feature scaling matters so much for it and not at all for Newton."
-            },
-            {
-              "p": "**Why it is not used for deep learning.** The Hessian is $P\\times P$: storing it for $P=10^7$ needs $10^{14}$ floats, and inverting it costs $O(P^3)$. Worse, in a non-convex landscape the Hessian is often indefinite, and Newton's step then moves *toward* a saddle rather than away — the step $-H^{-1}g$ flips sign along negative-curvature directions."
-            },
-            {
-              "p": "**Practical descendants:**"
-            },
-            {
-              "list": [
-                "**Gauss–Newton / Levenberg–Marquardt:** approximate $H \\approx J^\\top J$ for least squares; always PSD.",
-                "**BFGS / L-BFGS:** build a low-rank inverse-Hessian estimate from gradient differences; L-BFGS stores only the last $m\\approx10$ pairs, $O(mP)$ memory. Excellent for deterministic full-batch problems, poor with minibatch noise.",
-                "**K-FAC, Shampoo:** block-diagonal or Kronecker-factored approximations, used in large-scale training.",
-                "**Adam** is a diagonal approximation to a preconditioner: $\\sqrt{\\hat v}$ is a crude per-coordinate curvature estimate, which is why it behaves like a cheap second-order method."
-              ]
-            }
-          ]
-        },
-        {
-          "id": "constrained-optimization-and-duality",
-          "title": "Constrained optimization and duality",
-          "blocks": [
-            {
-              "p": "For $\\min f(x)$ subject to $g_i(x)\\le0$, the Lagrangian is"
-            },
-            {
-              "tex": "\\mathcal{L}(x,\\alpha) = f(x) + \\sum_i\\alpha_ig_i(x), \\qquad \\alpha_i\\ge0,"
-            },
-            {
-              "p": "and the **KKT conditions** at an optimum are stationarity ($\\nabla_x\\mathcal{L}=0$), primal feasibility, dual feasibility ($\\alpha_i\\ge0$), and complementary slackness ($\\alpha_ig_i = 0$)."
-            },
-            {
-              "p": "Complementary slackness is the informative one: a constraint is either **active** ($g_i = 0$, with $\\alpha_i > 0$ measuring how much it binds) or **inactive** ($g_i<0$, forcing $\\alpha_i=0$). This is exactly the support-vector condition of [SVMs and Kernels](/module/?id=kernel-methods-svms) §3."
-            },
-            {
-              "p": "**Weak duality** always holds: the dual function $\\inf_x\\mathcal{L}(x,\\alpha)$ lower-bounds the primal optimum for every feasible $\\alpha$, which is what makes a dual solution a certificate. **Strong duality** — no gap — holds for convex problems under Slater's condition, which is why the SVM dual is solved instead of the primal, and why the kernel trick is available at all."
-            }
-          ]
-        },
-        {
-          "id": "from-scratch",
-          "title": "From Scratch",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "",
-                  "def make_quadratic(d=50, kappa=100.0, seed=0):",
-                  "    \"\"\"f(x) = 0.5 x^T A x with eigenvalues spread log-uniformly over [1, kappa],",
-                  "    so L = kappa, mu = 1, and the condition number is exactly kappa.\"\"\"",
-                  "    rng = np.random.default_rng(seed)",
-                  "    Q, _ = np.linalg.qr(rng.standard_normal((d, d)))",
-                  "    lam = np.logspace(0, np.log10(kappa), d)",
-                  "    A = Q @ np.diag(lam) @ Q.T",
-                  "    f = lambda x: 0.5 * x @ A @ x",
-                  "    grad = lambda x: A @ x",
-                  "    return f, grad, A, lam.min(), lam.max()",
-                  "",
-                  "def gd(grad, x0, L, T=1000):",
-                  "    \"\"\"eta = 1/L is the exact maximizer of the descent lemma's guaranteed drop.\"\"\"",
-                  "    x, path = x0.copy(), [x0.copy()]",
-                  "    for _ in range(T):",
-                  "        x -= (1.0 / L) * grad(x)",
-                  "        path.append(x.copy())",
-                  "    return np.array(path)",
-                  "",
-                  "def heavy_ball(grad, x0, L, mu, T=1000):",
-                  "    beta = ((np.sqrt(L) - np.sqrt(mu)) / (np.sqrt(L) + np.sqrt(mu))) ** 2",
-                  "    eta = 4.0 / (np.sqrt(L) + np.sqrt(mu)) ** 2",
-                  "    x, xp, path = x0.copy(), x0.copy(), [x0.copy()]",
-                  "    for _ in range(T):",
-                  "        x, xp = x - eta * grad(x) + beta * (x - xp), x",
-                  "        path.append(x.copy())",
-                  "    return np.array(path)",
-                  "",
-                  "def nesterov(grad, x0, L, mu, T=1000):",
-                  "    \"\"\"Rate (1 - 1/sqrt(kappa))^T -- optimal for first-order methods.\"\"\"",
-                  "    kappa = L / mu",
-                  "    beta = (np.sqrt(kappa) - 1) / (np.sqrt(kappa) + 1)",
-                  "    x, xp, path = x0.copy(), x0.copy(), [x0.copy()]",
-                  "    for _ in range(T):",
-                  "        y = x + beta * (x - xp)",
-                  "        xp, x = x, y - (1.0 / L) * grad(y)",
-                  "        path.append(x.copy())",
-                  "    return np.array(path)",
-                  "",
-                  "def newton(grad, hess, x0, T=20):",
-                  "    \"\"\"Quadratic convergence: correct digits DOUBLE each step. No kappa in the",
-                  "    rate, because the method is affine invariant.\"\"\"",
-                  "    x, path = x0.copy(), [x0.copy()]",
-                  "    for _ in range(T):",
-                  "        x -= np.linalg.solve(hess(x), grad(x))",
-                  "        path.append(x.copy())",
-                  "    return np.array(path)",
-                  "",
-                  "def lbfgs_direction(g, S, Y, gamma):",
-                  "    \"\"\"Apply an implicit inverse-Hessian estimate to g using only the last m",
-                  "    (s, y) pairs -- O(mP) memory instead of O(P^2).\"\"\"",
-                  "    q = g.copy()",
-                  "    alphas = []",
-                  "    for s, y in zip(reversed(S), reversed(Y)):",
-                  "        rho = 1.0 / (y @ s)",
-                  "        a = rho * (s @ q)",
-                  "        q -= a * y",
-                  "        alphas.append((rho, a, s, y))",
-                  "    r = gamma * q                                   # initial scaling H0 = gamma I",
-                  "    for rho, a, s, y in reversed(alphas):",
-                  "        b = rho * (y @ r)",
-                  "        r += (a - b) * s",
-                  "    return r",
-                  "",
-                  "def empirical_rate(losses):",
-                  "    \"\"\"Fit log(loss) ~ a + b*t; b < 0 with constant slope means linear",
-                  "    convergence, a curving line means sublinear.\"\"\"",
-                  "    t = np.arange(len(losses))",
-                  "    ok = losses > 0",
-                  "    return np.polyfit(t[ok], np.log(losses[ok]), 1)[0]",
-                  "",
-                  "def top_hessian_eig(grad, x, iters=50, eps=1e-5, seed=0):",
-                  "    \"\"\"Power iteration on the Hessian using finite-difference Hessian-vector",
-                  "    products -- never forms H, so it works for large models. Returns L locally.\"\"\"",
-                  "    rng = np.random.default_rng(seed)",
-                  "    v = rng.standard_normal(x.shape)",
-                  "    v /= np.linalg.norm(v)",
-                  "    n = 0.0",
-                  "    for _ in range(iters):",
-                  "        Hv = (grad(x + eps * v) - grad(x - eps * v)) / (2 * eps)",
-                  "        n = np.linalg.norm(Hv)",
-                  "        if n < 1e-300:",
-                  "            break",
-                  "        v = Hv / n",
-                  "    return n, v"
-                ]
-              }
-            },
-            {
-              "p": "`top_hessian_eig` is the practical bridge between this theory and a real model: it estimates $L$ without ever forming the Hessian, and $2/L$ is then a principled upper bound on the learning rate."
-            }
-          ]
-        },
-        {
-          "id": "using-the-library",
-          "title": "Using the Library",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "from scipy.optimize import minimize",
-                  "import torch",
-                  "",
-                  "# Deterministic problems: L-BFGS is far better than SGD.",
-                  "res = minimize(f, x0, jac=grad, method=\"L-BFGS-B\",",
-                  "               options={\"maxiter\": 500, \"ftol\": 1e-12})",
-                  "print(res.x, res.nit, res.fun)",
-                  "",
-                  "# Newton / trust region, when you can supply the Hessian.",
-                  "minimize(f, x0, jac=grad, hess=hess, method=\"trust-ncg\")",
-                  "",
-                  "# PyTorch's LBFGS needs a closure, because it evaluates f multiple times per step.",
-                  "opt = torch.optim.LBFGS(model.parameters(), lr=1.0, max_iter=20,",
-                  "                        history_size=10, line_search_fn=\"strong_wolfe\")",
-                  "",
-                  "def closure():",
-                  "    opt.zero_grad()",
-                  "    loss = criterion(model(X), y)",
-                  "    loss.backward()",
-                  "    return loss",
-                  "",
-                  "opt.step(closure)         # full-batch only: LBFGS breaks under minibatch noise",
-                  "",
-                  "# Hessian-vector products without forming the Hessian.",
-                  "from torch.autograd.functional import hvp"
-                ]
-              }
-            },
-            {
-              "p": "L-BFGS is the right tool for small deterministic problems (logistic regression, calibration, physics fits) and the wrong tool for minibatch deep learning: its curvature estimate is built from gradient *differences*, which are dominated by sampling noise when the gradients themselves are stochastic."
-            }
-          ]
-        },
-        {
-          "id": "worked-example",
-          "title": "Worked Example",
-          "blocks": [
-            {
-              "p": "Minimize $f(x) = \\frac12(x_1^2 + 25x_2^2)$, the canonical ill-conditioned quadratic."
-            },
-            {
-              "p": "**Setup.** $\\nabla f = (x_1, 25x_2)$, $H = \\operatorname{diag}(1,25)$, so $\\mu=1$, $L=25$, $\\kappa = 25$. Start at $x_0 = (1,1)$, $f(x_0) = 13$."
-            },
-            {
-              "p": "**Step size.** $\\eta^\\ast = 1/L = 0.04$; the stability limit is $2/L = 0.08$."
-            },
-            {
-              "p": "**Gradient descent with $\\eta = 0.04$.** The iteration decouples:"
-            },
-            {
-              "tex": "x_1^{(t)} = (1-0.04)^t = 0.96^t, \\qquad x_2^{(t)} = (1-0.04\\cdot25)^t = 0^t ."
-            },
-            {
-              "p": "$x_2$ is solved **in one step** (the step size is exactly $1/\\lambda_2$), and $x_1$ contracts by $0.96$ per step — the slow direction, contracting by $1-1/\\kappa = 0.96$ exactly as the theory says."
-            },
-            {
-              "table": {
-                "head": [
-                  "$t$",
-                  "$x_1$",
-                  "$x_2$",
-                  "$f$"
-                ],
-                "rows": [
-                  [
-                    "0",
-                    "1",
-                    "1",
-                    "13"
-                  ],
-                  [
-                    "1",
-                    "0.96",
-                    "0",
-                    "0.4608"
-                  ],
-                  [
-                    "5",
-                    "0.8154",
-                    "0",
-                    "0.3324"
-                  ],
-                  [
-                    "50",
-                    "0.1299",
-                    "0",
-                    "0.008435"
-                  ],
-                  [
-                    "100",
-                    "0.01687",
-                    "0",
-                    "0.0001423"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "Iterations to reach $f < 10^{-6}$: solve $0.96^{2t}/2 < 10^{-6}$, giving $t > \\frac{\\ln(2\\times10^{-6})}{2\\ln 0.96} = 160.7$, so **161 iterations** — verified numerically as 161."
-            },
-            {
-              "p": "**Now $\\eta = 0.09 > 2/L$.** The $x_2$ multiplier is $1-0.09(25) = -1.25$, so"
-            },
-            {
-              "tex": "x_2^{(t)} = (-1.25)^t,"
-            },
-            {
-              "p": "oscillating and **growing**: $f$ diverges even though the function is a perfect convex bowl and the gradient is exactly correct. After 50 steps $|x_2| = 1.25^{50} = 7.0\\times10^4$ and $f \\approx 6.14\\times10^{10}$. This is the entire content of \"the learning rate is too high\", and note that the *other* coordinate was converging fine — one bad eigenvalue destroys the run."
-            },
-            {
-              "p": "**Nesterov with $\\beta = \\frac{\\sqrt{25}-1}{\\sqrt{25}+1} = \\frac46 = 0.6667$, $\\eta = 0.04$.**"
-            },
-            {
-              "p": "Predicted rate $1 - 1/\\sqrt\\kappa = 1 - 1/5 = 0.8$ per step versus GD's $0.96$. Running it, $f$ falls below $10^{-6}$ in **40 iterations** against GD's 161 — a 4.0× speedup, in line with the $\\sqrt{25} = 5$ the theory predicts up to constants. Note the path overshoots and oscillates mildly before settling; accelerated methods are not monotone."
-            },
-            {
-              "p": "**Newton.** $H^{-1}\\nabla f = \\operatorname{diag}(1,1/25)\\cdot(x_1,25x_2) = (x_1,x_2) = x$, so"
-            },
-            {
-              "tex": "x_1 = x_0 - x_0 = 0 ."
-            },
-            {
-              "p": "**One step, exactly.** Newton solves any quadratic in one iteration regardless of $\\kappa$, because the Hessian model is not an approximation here — it is the function."
-            },
-            {
-              "p": "**Summary.**"
-            },
-            {
-              "table": {
-                "head": [
-                  "Method",
-                  "Iterations to $f<10^{-6}$"
-                ],
-                "rows": [
-                  [
-                    "GD, $\\eta=0.09$",
-                    "never (diverges)"
-                  ],
-                  [
-                    "GD, $\\eta=0.04$",
-                    "161"
-                  ],
-                  [
-                    "Nesterov",
-                    "40"
-                  ],
-                  [
-                    "Newton",
-                    "1"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "**Rescaling instead.** Substituting $u_2 = 5x_2$ gives $f = \\frac12(x_1^2+u_2^2)$ with $\\kappa=1$, and GD converges in one step. This is what feature standardization ([Data Preprocessing](/module/?id=data-processing-features)) does, and it shows how scaling changes $\\kappa$ and therefore the iteration count."
-            }
-          ]
-        },
-        {
-          "id": "practice",
-          "title": "Practice",
-          "blocks": [
-            {
-              "olist": [
-                "Verify the $O(1/T)$ and linear rates numerically on convex and strongly convex quadratics, and check the constants match the bounds.",
-                "Sweep $\\eta$ from $0$ to $3/L$ on a quadratic and plot final loss against $\\eta$, confirming the divergence at $2/L$.",
-                "Confirm Nesterov's $\\sqrt\\kappa$ improvement across $\\kappa\\in\\{10,10^2,10^3,10^4\\}$ and plot iterations against $\\sqrt\\kappa$.",
-                "Implement L-BFGS with the two-loop recursion and compare against `scipy.optimize.minimize`.",
-                "Estimate the top Hessian eigenvalue of a small trained network by power iteration on Hessian-vector products, and compare it with $2/\\eta$ at the learning rate that just diverges.",
-                "Show numerically that Newton's iterates are unchanged under a linear reparameterization while gradient descent's are not."
-              ]
-            }
-          ]
-        }
-      ]
-    },
     "probability-foundations": {
       "anchors": [
         "prerequisites",
@@ -8328,7 +6293,7 @@
               "tex": "\\operatorname{Var}\\!\\left(\\frac{X_1 + X_2}{2}\\right) = \\frac{1}{4}\\big(2\\sigma^2 + 2\\operatorname{Cov}(X_1,X_2)\\big) = \\frac{\\sigma^2}{2}\\big(1 + \\rho\\big)."
             },
             {
-              "p": "At $\\rho = 0$ averaging halves the variance. At $\\rho = 1$ — two sensors with the same miscalibration — it achieves nothing at all. This single formula is why ensembles work, and why they stop working when their members are trained on the same data in the same way ([Trees and Ensembles](/module/?id=tree-based-models-ensembles))."
+              "p": "At $\\rho = 0$ averaging halves the variance. At $\\rho = 1$ — two sensors with the same miscalibration — it achieves nothing at all. This single formula is why ensembles work, and why they stop working when their members are trained on the same data in the same way ([Ensembles, Bagging, and Boosting](/module/?id=ensembles-bagging-boosting))."
             }
           ]
         },
@@ -12378,25 +10343,19 @@
         }
       ]
     },
-    "kernel-methods-svms": {
+    "support-vector-machines": {
       "anchors": [
         "prerequisites",
         "intro",
         "linear-classifiers-and-hyperplanes",
         "the-margin",
         "finding-the-hyperplane",
-        "the-dual-problem",
         "hard-margin-svm",
         "soft-margin-svm",
         "hinge-loss",
-        "the-kernel-trick",
-        "why-the-rbf-kernel-is-infinite-dimensional",
-        "overfitting-with-rbf-svms",
-        "svm-choices-at-a-glance",
         "linear-svm-from-scratch",
         "linear-svm-code-shortcut",
-        "rbf-kernel-svm-code-shortcut",
-        "hyperparameters",
+        "the-hyperparameter",
         "final-remarks"
       ],
       "sections": [
@@ -12407,8 +10366,7 @@
             {
               "list": [
                 "[Linear Regression](/module/?id=linear-regression)",
-                "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
-                "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)"
+                "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)"
               ]
             }
           ]
@@ -12418,7 +10376,7 @@
           "title": "",
           "blocks": [
             {
-              "p": "A **support vector machine** draws the boundary that leaves the widest possible gap between the two classes, and a **kernel** lets it draw a curved one."
+              "p": "A **support vector machine** draws the boundary that leaves the widest possible gap between the two classes."
             },
             {
               "p": "Often, many different lines separate your training data perfectly and you have to pick one. The SVM picks the line furthest from the nearest points of either class, on the grounds that it is the one most likely to survive new data — and only those nearest points, the support vectors, affect where it goes."
@@ -12616,112 +10574,6 @@
           ]
         },
         {
-          "id": "the-dual-problem",
-          "title": "The Dual Problem",
-          "blocks": [
-            {
-              "p": "To solve the constrained problem, we can use Lagrange multipliers. We introduce one multiplier $\\alpha_i$ for each training point and form the Lagrangian"
-            },
-            {
-              "tex": "L(w,b,\\alpha)=\\frac{1}{2}\\|w\\|^2-\\sum_{i=1}^n \\alpha_i[y_i(w^T x_i+b)-1]."
-            },
-            {
-              "p": "After taking derivatives with respect to $w$ and $b$, we get two important conditions:"
-            },
-            {
-              "tex": "w=\\sum_{i=1}^n \\alpha_i y_i x_i"
-            },
-            {
-              "p": "and"
-            },
-            {
-              "tex": "\\sum_{i=1}^n \\alpha_i y_i=0."
-            },
-            {
-              "p": "This tells us something powerful: the final hyperplane is determined by a weighted combination of training points. Most points end up with $\\alpha_i=0$, meaning they do not directly affect the final boundary. The points with $\\alpha_i>0$ are the support vectors."
-            },
-            {
-              "image": {
-                "alt": "The dual replaces the feature dimension by the sample count",
-                "src": "assets/module-media/ml3-primal-dual.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "n_features = np.logspace(1, 5, 100)",
-                        "n_samples = 500",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
-                        "ax.loglog(n_features, n_features ** 2, color=\"#dc2626\", lw=2.4,",
-                        "          label=\"primal: solve in $d$ unknowns\")",
-                        "ax.axhline(n_samples ** 2, color=\"#2563eb\", lw=2.4,",
-                        "           label=\"dual: solve in $n$ unknowns\")",
-                        "ax.axvline(n_samples, color=\"#9ca3af\", ls=\"--\", lw=1.4)",
-                        "ax.text(n_samples * 1.25, 4e3, \"d = n\", fontsize=10, bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
-                        "ax.set_xlabel(\"feature dimension $d$\")",
-                        "ax.set_ylabel(\"work (log)\")",
-                        "ax.set_title(\"The dual replaces $d$ by $n$, so infinite-dimensional features become usable\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "p": "Substituting back gives the dual optimization problem:"
-            },
-            {
-              "tex": "\\max_\\alpha \\sum_{i=1}^n \\alpha_i-\\frac{1}{2}\\sum_{i=1}^n\\sum_{j=1}^n \\alpha_i\\alpha_j y_i y_j x_i^T x_j"
-            },
-            {
-              "p": "subject to"
-            },
-            {
-              "tex": "\\alpha_i \\geq 0 \\quad \\text{and} \\quad \\sum_{i=1}^n \\alpha_i y_i=0."
-            },
-            {
-              "p": "For soft-margin SVMs, the only major change is that the multipliers are bounded:"
-            },
-            {
-              "tex": "0 \\leq \\alpha_i \\leq C."
-            },
-            {
-              "p": "The dual form matters because the data points only appear through dot products $x_i^T x_j$. That is exactly what makes the kernel trick possible."
-            },
-            {
-              "quote": [
-                "**Interpretation.** The dual problem changes the view from “find weights directly” to “find which training points matter.” Those important points are the support vectors."
-              ]
-            }
-          ]
-        },
-        {
           "id": "hard-margin-svm",
           "title": "Hard Margin SVM",
           "blocks": [
@@ -12871,285 +10723,6 @@
           ]
         },
         {
-          "id": "the-kernel-trick",
-          "title": "The Kernel Trick",
-          "blocks": [
-            {
-              "p": "So far, the SVM is still linear. It can only draw a straight boundary in the original feature space. But many datasets are not linearly separable. For example, two concentric circles or the two moons dataset cannot be separated well by a single straight line. One solution is to transform the features. Instead of using $x$, we map the input into a new feature space: $\\phi(x).$"
-            },
-            {
-              "p": "Then a linear classifier in the transformed space becomes"
-            },
-            {
-              "p": "$f(x) = w^T\\phi(x) + b$."
-            },
-            {
-              "p": "This can produce a nonlinear boundary in the original input space."
-            },
-            {
-              "p": "A kernel is a function that computes an inner product in some transformed feature space without explicitly computing the transformation."
-            },
-            {
-              "p": "$K(x, z) = \\phi(x)^T \\phi(z).$"
-            },
-            {
-              "p": "This is powerful and works well because $\\phi(x)$ can be very high dimensional, or even infinite dimensional, but the kernel function can still be cheap to compute."
-            },
-            {
-              "p": "Some common kernels are:"
-            },
-            {
-              "p": "the Linear Kernel: $K(x,z) = x^Tz$"
-            },
-            {
-              "p": "Polynomial Kernel: $K(x,z) = (x^Tz + c)^p$"
-            },
-            {
-              "p": "The RBF Kernel: $K(x,z) = \\exp(-\\gamma \\|x-z\\|^2)$"
-            },
-            {
-              "p": "The RBF kernel measures similarity based on distance. Points close together have high similarity, while points far apart have low similarity."
-            }
-          ]
-        },
-        {
-          "id": "why-the-rbf-kernel-is-infinite-dimensional",
-          "title": "Why the RBF Kernel is Infinite-Dimensional",
-          "blocks": [
-            {
-              "p": "The RBF kernel is"
-            },
-            {
-              "tex": "K(x,z)=\\exp(-\\gamma\\|x-z\\|^2)."
-            },
-            {
-              "p": "At first, this formula does not look like a dot product. But it can be rewritten as"
-            },
-            {
-              "tex": "K(x,z)=\\exp(-\\gamma\\|x\\|^2)\\exp(-\\gamma\\|z\\|^2)\\exp(2\\gamma x^Tz)."
-            },
-            {
-              "p": "The important part is the last term. Using the Taylor series for $e^t$,"
-            },
-            {
-              "tex": "\\exp(2\\gamma x^Tz)=\\sum_{m=0}^{\\infty}\\frac{(2\\gamma x^Tz)^m}{m!}."
-            },
-            {
-              "p": "This expansion contains powers of $x^Tz$ of every degree: linear terms, quadratic terms, cubic terms, and so on forever. Because of this, the RBF kernel behaves like a dot product in an infinite-dimensional feature space."
-            },
-            {
-              "image": {
-                "alt": "The RBF kernel expands into every polynomial degree",
-                "src": "assets/module-media/ml3-rbf-expansion.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "r = np.linspace(0, 3.2, 300)",
-                        "gamma = 1.0",
-                        "exact = np.exp(-gamma * r ** 2)",
-                        "",
-                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.1))",
-                        "partial = np.zeros_like(r)",
-                        "term = np.ones_like(r)",
-                        "for k in range(6):",
-                        "    if k:",
-                        "        term = term * (-gamma * r ** 2) / k",
-                        "    partial = partial + term",
-                        "    if k in (0, 1, 3, 5):",
-                        "        axes[0].plot(r, partial, lw=1.8, label=f\"up to degree {2*k}\")",
-                        "axes[0].plot(r, exact, color=\"#111827\", lw=2.4, ls=\"--\", label=\"RBF kernel\")",
-                        "axes[0].set_ylim(-1.2, 1.4)",
-                        "axes[0].set_xlabel(\"$\\\\|x-x'\\\\|$\")",
-                        "axes[0].set_title(\"the series never terminates\", fontsize=11)",
-                        "axes[0].legend(fontsize=8)",
-                        "",
-                        "degree = np.arange(0, 9)",
-                        "from math import factorial",
-                        "weight = (gamma ** degree) / np.array([factorial(int(d)) for d in degree])",
-                        "axes[1].bar(degree, weight, color=\"#2563eb\")",
-                        "axes[1].set_xlabel(\"polynomial degree\")",
-                        "axes[1].set_ylabel(\"weight in the expansion\")",
-                        "axes[1].set_title(\"every degree is present, with decaying weight\", fontsize=11)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "p": "This does not mean we explicitly create infinitely many features. The kernel trick lets the SVM compute the effect of that feature space using only the kernel function $K(x,z)$."
-            }
-          ]
-        },
-        {
-          "id": "overfitting-with-rbf-svms",
-          "title": "Overfitting with RBF SVMs",
-          "blocks": [
-            {
-              "p": "RBF kernels are very flexible, but that flexibility can become dangerous. If $\\gamma$ is very large, each training point only influences a tiny region around itself. The decision boundary can become extremely wiggly and may start fitting noise instead of the true pattern."
-            },
-            {
-              "p": "The parameter $C$ also affects overfitting. A large $C$ heavily penalizes training mistakes, so the model tries very hard to classify every training point correctly. When large $C$ is combined with large $\\gamma$, the model can get very high training accuracy but poor test accuracy."
-            },
-            {
-              "image": {
-                "alt": "Gamma sets how far one training point's influence reaches",
-                "src": "assets/module-media/ml3-rbf-gamma.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(9)",
-                        "n = 60",
-                        "t = rng.uniform(0, 2 * np.pi, n)",
-                        "X = np.vstack([np.stack([np.cos(t), np.sin(t)], 1) * (1 + 0.16 * rng.normal(size=(n, 1))),",
-                        "               np.stack([np.cos(t), np.sin(t)], 1) * (2.4 + 0.16 * rng.normal(size=(n, 1)))])",
-                        "y = np.hstack([-np.ones(n), np.ones(n)])",
-                        "",
-                        "g = np.linspace(-3.4, 3.4, 150)",
-                        "XX, YY = np.meshgrid(g, g)",
-                        "grid = np.stack([XX.ravel(), YY.ravel()], 1)",
-                        "",
-                        "f, axes = plt.subplots(1, 3, figsize=(7.8, 2.8))",
-                        "for ax, gamma in zip(axes, [0.15, 1.2, 26.0]):",
-                        "    # kernel ridge in the dual: alpha = (K + lambda I)^-1 y",
-                        "    D = ((X[:, None] - X[None]) ** 2).sum(-1)",
-                        "    K = np.exp(-gamma * D)",
-                        "    alpha = np.linalg.solve(K + 1e-3 * np.eye(len(X)), y)",
-                        "    Dg = ((grid[:, None] - X[None]) ** 2).sum(-1)",
-                        "    Z = (np.exp(-gamma * Dg) @ alpha).reshape(XX.shape)",
-                        "    ax.contourf(XX, YY, Z > 0, levels=[-0.5, 0.5, 1.5], colors=[\"#fee2e2\", \"#dbeafe\"])",
-                        "    ax.scatter(*X[y < 0].T, s=8, color=\"#dc2626\")",
-                        "    ax.scatter(*X[y > 0].T, s=8, color=\"#2563eb\")",
-                        "    ax.set_title(f\"γ = {gamma}\", fontsize=11)",
-                        "    ax.set_xticks([]), ax.set_yticks([])",
-                        "axes[0].set_ylabel(\"too smooth → underfit\", fontsize=9)",
-                        "axes[2].set_ylabel(\"islands around points → overfit\", fontsize=9)",
-                        "f.suptitle(\"γ sets how far one training point's influence reaches\",",
-                        "           fontsize=12.5, fontweight=\"bold\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "p": "A useful rule of thumb is:"
-            },
-            {
-              "list": [
-                "small $\\gamma$: smoother boundary, possible underfitting",
-                "large $\\gamma$: more complex boundary, possible overfitting",
-                "small $C$: wider margin, more tolerance for mistakes",
-                "large $C$: narrower margin, fewer training mistakes"
-              ]
-            },
-            {
-              "p": "In practice, $C$ and $\\gamma$ should usually be chosen with validation data or cross-validation."
-            },
-            {
-              "quote": [
-                "**Rule of thumb.** Large $C$ plus large $\\gamma$ is the classic RBF overfitting danger: high training accuracy, wiggly boundary, weak generalization."
-              ]
-            }
-          ]
-        },
-        {
-          "id": "svm-choices-at-a-glance",
-          "title": "SVM Choices At A Glance",
-          "blocks": [
-            {
-              "table": {
-                "head": [
-                  "Choice",
-                  "Main Idea",
-                  "When It Helps",
-                  "Watch Out For"
-                ],
-                "rows": [
-                  [
-                    "Linear SVM",
-                    "Maximum-margin linear boundary",
-                    "High-dimensional or roughly linear data",
-                    "Cannot capture curved boundaries"
-                  ],
-                  [
-                    "Soft margin",
-                    "Allows margin violations controlled by $C$",
-                    "Noisy or non-perfectly separable data",
-                    "Large $C$ can overfit"
-                  ],
-                  [
-                    "RBF kernel",
-                    "Compares points by local similarity",
-                    "Nonlinear boundaries",
-                    "Large $\\gamma$ can create a very wiggly boundary"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "The implementation below trains a linear SVM by directly optimizing hinge loss with gradient descent. This is simpler to implement and helps show the connection between SVMs and loss minimization. Classic kernel SVMs are usually solved through the dual optimization problem, which is why kernels can be used efficiently."
-            },
-            {
-              "p": "The RBF kernel allows the SVM to create a curved decision boundary. The parameter $\\gamma$ controls how local the influence of each point is. Small $\\gamma$ gives smoother boundaries. Large $\\gamma$ gives more flexible, wiggly boundaries that can overfit."
-            }
-          ]
-        },
-        {
           "id": "linear-svm-from-scratch",
           "title": "Linear SVM From Scratch",
           "blocks": [
@@ -13221,45 +10794,44 @@
           ]
         },
         {
-          "id": "rbf-kernel-svm-code-shortcut",
-          "title": "RBF Kernel SVM Code Shortcut",
+          "id": "the-hyperparameter",
+          "title": "The $C$ Hyperparameter",
           "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "rbf_svm = Pipeline([",
-                  "    (\"scaler\", StandardScaler()),",
-                  "    (\"svm\", SVC(kernel='rbf', C=1.0, gamma=1.0))",
-                  "])",
-                  "rbf_svm.fit(X,y)",
-                  "predictions = rbf_svm.predict(X)"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "hyperparameters",
-          "title": "Hyperparameters",
-          "blocks": [
-            {
-              "p": "The two most important SVM hyperparameters are $C$ and $\\gamma$."
-            },
             {
               "p": "$C$ controls how much the model penalizes margin violations."
             },
             {
-              "p": "$C \\uparrow \\quad \\Rightarrow \\quad \\text{less tolerance for mistakes}, C \\downarrow \\quad \\Rightarrow \\quad \\text{more tolerance, usually smoother boundary}$"
+              "tex": "C \\uparrow \\quad \\Rightarrow \\quad \\text{less tolerance for mistakes}, \\qquad C \\downarrow \\quad \\Rightarrow \\quad \\text{more tolerance, usually a smoother boundary}"
             },
             {
-              "p": "For the RBF kernel, $\\gamma$ controls locality."
+              "p": "A large $C$ pushes the boundary to fit the training points closely and can overfit; a small $C$ accepts violations in exchange for a wider corridor. Scale the features first, since the margin is measured in their units."
             },
             {
-              "p": "$\\gamma \\uparrow \\quad \\Rightarrow \\quad \\text{points have very local influence}, \\gamma \\downarrow \\quad \\Rightarrow \\quad \\text{points have wider influence}$"
+              "table": {
+                "head": [
+                  "Choice",
+                  "Main Idea",
+                  "When It Helps",
+                  "Watch Out For"
+                ],
+                "rows": [
+                  [
+                    "Linear SVM",
+                    "Maximum-margin linear boundary",
+                    "High-dimensional or roughly linear data",
+                    "Cannot capture curved boundaries"
+                  ],
+                  [
+                    "Soft margin",
+                    "Allows margin violations controlled by $C$",
+                    "Noisy or non-separable data",
+                    "Large $C$ can overfit"
+                  ]
+                ]
+              }
             },
             {
-              "p": "A large $C$ and large $\\gamma$ combination will overfit"
+              "p": "Curved boundaries need a kernel, which is the next module on this subject ([Kernels and the Kernel Trick](/module/?id=kernel-methods-svms))."
             }
           ]
         },
@@ -13268,13 +10840,7 @@
           "title": "Final Remarks",
           "blocks": [
             {
-              "p": "SVMs remain a good fit for many small and medium-sized datasets, especially when the boundary is complicated but the sample count is modest. Scaling matters, and so does tuning $C$ and, for an RBF model, $\\gamma$. Kernel methods become expensive once pairwise comparisons between training examples begin to dominate the computation."
-            },
-            {
-              "p": "The picture to keep is a clear corridor between the classes. The nearest points hold that corridor in place; a soft margin permits a few violations; a kernel bends the corridor by changing how similarity is measured. With a nonlinear kernel, several support vectors may contribute to the final boundary."
-            },
-            {
-              "p": "After the notebook problems, try changing feature scaling, $C$, and $\\gamma$ on the same dataset and explain whether the model is changing its margin width, its locality, or both."
+              "p": "SVMs remain a good fit for small and medium datasets, especially when the sample count is modest and the number of features is large. The picture to keep is a clear corridor between the classes: its width is what the SVM maximises, and the handful of points touching its edges are the only ones that decide where it sits."
             }
           ]
         }
@@ -14871,7 +12437,7 @@
             {
               "list": [
                 "**Adjusted Rand Index**: agreement of pair co-assignments, corrected so random labellings score 0; 1 is perfect.",
-                "**Normalized Mutual Information**: $\\text{NMI} = \\frac{2\\,I(U;V)}{H(U)+H(V)} \\in [0,1]$ — see [Information Theory](/module/?id=information-theory-core)."
+                "**Normalized Mutual Information**: $\\text{NMI} = \\frac{2\\,I(U;V)}{H(U)+H(V)} \\in [0,1]$ — see [Mutual Information](/module/?id=mutual-information)."
               ]
             },
             {
@@ -15133,1358 +12699,12 @@
         }
       ]
     },
-    "hierarchical-clustering": {
-      "anchors": [
-        "prerequisites",
-        "intro",
-        "agglomerative-clustering",
-        "linkage-criteria",
-        "ward-s-criterion",
-        "chaining",
-        "reading-a-dendrogram",
-        "cost",
-        "from-scratch",
-        "using-the-library",
-        "worked-example",
-        "practice"
-      ],
-      "sections": [
-        {
-          "id": "prerequisites",
-          "title": "Prerequisites",
-          "blocks": [
-            {
-              "list": [
-                "[k-Means Clustering](/module/?id=k-means-clustering)",
-                "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "intro",
-          "title": "",
-          "blocks": [
-            {
-              "p": "**Hierarchical clustering** merges the two closest groups over and over, recording the whole sequence as a tree."
-            },
-            {
-              "p": "Often, when you do not know how many groups there are, fixing $K$ in advance is the problem rather than the answer. Merging everything into one tree defers that choice: you cut the tree wherever you like afterwards, and the height of each merge tells you how far apart the things being joined actually were."
-            }
-          ]
-        },
-        {
-          "id": "agglomerative-clustering",
-          "title": "Agglomerative clustering",
-          "blocks": [
-            {
-              "p": "Start with $n$ singletons and repeatedly merge the closest pair, producing a **dendrogram** whose merge heights show at what distance each fusion happened. Cutting it at any height yields a flat clustering; no $K$ needs to be fixed in advance."
-            },
-            {
-              "p": "The complementary approach, **divisive** clustering, starts from one cluster and repeatedly splits — bisecting k-means is the common version. Divisive methods look at the global structure first and are therefore better at the top of the tree, but there are $2^{n-1}-1$ ways to split a set, so every practical implementation is a heuristic. Agglomerative is the default because each merge step is an exact minimization over a manageable number of pairs."
-            }
-          ]
-        },
-        {
-          "id": "linkage-criteria",
-          "title": "Linkage criteria",
-          "blocks": [
-            {
-              "p": "The distance between clusters $A$ and $B$:"
-            },
-            {
-              "table": {
-                "head": [
-                  "Linkage",
-                  "$d(A,B)$",
-                  "Produces"
-                ],
-                "rows": [
-                  [
-                    "Single",
-                    "$\\min_{a,b}\\lVert a-b\\rVert$",
-                    "chains; follows arbitrary shapes; sensitive to noise bridges"
-                  ],
-                  [
-                    "Complete",
-                    "$\\max_{a,b}\\lVert a-b\\rVert$",
-                    "compact, similar-diameter clusters; splits elongated ones"
-                  ],
-                  [
-                    "Average",
-                    "$\\frac{1}{|A||B|}\\sum_{a,b}\\lVert a-b\\rVert$",
-                    "a compromise"
-                  ],
-                  [
-                    "Ward",
-                    "increase in within-cluster SSE from merging",
-                    "spherical, similar-sized — the k-means objective, greedily"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "Single, complete, and average work with any distance matrix, including non-Euclidean ones (edit distance between strings, correlation distance between gene profiles). Ward is defined through squared Euclidean distance and means nothing without it, which is why scikit-learn refuses `linkage=\"ward\"` with any other metric."
-            },
-            {
-              "image": {
-                "alt": "Inertia falls with every extra cluster, so the elbow is a judgement call",
-                "src": "assets/module-media/ml5-choosing-k.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(6)",
-                        "centres = np.array([[0, 0], [4, 1], [2, 4.5], [6, 4]])",
-                        "X = np.vstack([c + rng.normal(0, 0.7, (50, 2)) for c in centres])",
-                        "",
-                        "def kmeans(X, k, iters=40):",
-                        "    mu = X[rng.choice(len(X), k, replace=False)]",
-                        "    for _ in range(iters):",
-                        "        lab = ((X[:, None] - mu[None]) ** 2).sum(-1).argmin(1)",
-                        "        mu = np.array([X[lab == j].mean(0) if np.any(lab == j) else mu[j]",
-                        "                       for j in range(k)])",
-                        "    return lab, mu",
-                        "",
-                        "ks = range(2, 9)",
-                        "inertia = []",
-                        "for k in ks:",
-                        "    lab, mu = kmeans(X, k)",
-                        "    inertia.append(((X - mu[lab]) ** 2).sum())",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
-                        "ax.plot(list(ks), inertia, \"-o\", color=\"#2563eb\", lw=2.2)",
-                        "ax.axvline(4, color=\"#dc2626\", ls=\"--\", lw=1.6)",
-                        "ax.annotate(\"true K = 4\", xy=(4, inertia[2]), xytext=(4.6, inertia[1]),",
-                        "            arrowprops=dict(arrowstyle=\"->\", color=\"#dc2626\"), color=\"#dc2626\",",
-                        "        bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
-                        "ax.set_xlabel(\"K\"), ax.set_ylabel(\"inertia (within-cluster SSE)\")",
-                        "ax.set_title(\"Inertia always falls, so the elbow is a judgement call\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "ward-s-criterion",
-          "title": "Ward's criterion",
-          "blocks": [
-            {
-              "p": "Single and complete linkage merge by distance between points. Ward's merges the pair that increases the total within-cluster spread least:"
-            },
-            {
-              "tex": "\\Delta(A,B) = \\frac{|A||B|}{|A|+|B|}\\,\\lVert\\mu_A-\\mu_B\\rVert^2 ."
-            },
-            {
-              "p": "The size prefactor penalizes merging two large clusters, which is why Ward produces balanced results. Two singletons merge at cost $\\tfrac12\\lVert a - b\\rVert^2$; two clusters of 100 points whose centroids are the same distance apart merge at cost 50 times higher."
-            },
-            {
-              "p": "*Where the formula comes from:* the merged cluster's SSE minus the two separate SSEs is exactly this expression, because the mean of the union is the size-weighted average of the two means and the cross terms cancel."
-            }
-          ]
-        },
-        {
-          "id": "chaining",
-          "title": "Chaining",
-          "blocks": [
-            {
-              "p": "**Single-linkage chaining** is the classic failure: a thin bridge of noise points between two well-separated blobs lets them merge at a tiny distance, since only the single closest pair matters. Delete one noise point and the two blobs stay apart until much later, so the result is unstable in exactly the way you do not want."
-            },
-            {
-              "p": "It is also the strength — single linkage recovers non-convex shapes that Ward never will, and is the only linkage that can trace a spiral or a crescent. The same transitivity that lets noise bridge two clusters is what lets a genuine elongated cluster hold together. In fact single-linkage clustering is precisely the minimum spanning tree of the data with its longest edges cut, which is the cleanest way to remember what it does."
-            }
-          ]
-        },
-        {
-          "id": "reading-a-dendrogram",
-          "title": "Reading a dendrogram",
-          "blocks": [
-            {
-              "list": [
-                "**Merge height** is the linkage distance at which the fusion happened; the vertical axis is a distance, not a count.",
-                "**A tall vertical segment** means the two groups it joins were far apart — the natural place to cut.",
-                "**Horizontal position carries no information.** Branches can be flipped at any node, so \"adjacent leaves\" does not mean \"similar points\" unless you also check the merge structure.",
-                "**Inversions** (a merge lower than the one below it) can occur with centroid or median linkage, which are therefore rarely used; single, complete, average, and Ward are all monotone."
-              ]
-            },
-            {
-              "p": "The **cophenetic correlation** — the correlation between original pairwise distances and the merge heights at which each pair first joins — is the standard numeric check on whether the tree faithfully represents the data."
-            }
-          ]
-        },
-        {
-          "id": "cost",
-          "title": "Cost",
-          "blocks": [
-            {
-              "p": "$O(n^3)$ naively, $O(n^2\\log n)$ with a priority queue, and $O(n^2)$ memory for the distance matrix. Single linkage is the exception: it can be computed in $O(n^2)$ time via the minimum spanning tree. Past tens of thousands of points the memory alone rules the method out — at $n = 10^5$ the distance matrix is 40 GB in single precision."
-            },
-            {
-              "p": "The standard workaround is to run k-means with a large $K$ first (say 1000 micro-clusters), then cluster the centroids hierarchically. You lose the fine structure and keep the tree."
-            },
-            {
-              "p": "**Connectivity constraints** are the other practical extension: supply a neighbour graph and only permit merges between adjacent clusters. This makes the cost near-linear and is how hierarchical clustering is applied to image segmentation, where merging two non-adjacent regions is meaningless."
-            }
-          ]
-        },
-        {
-          "id": "from-scratch",
-          "title": "From Scratch",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "",
-                  "def _sqdist(A, B):",
-                  "    return np.maximum((A ** 2).sum(1)[:, None] - 2 * A @ B.T + (B ** 2).sum(1)[None, :], 0.0)",
-                  "",
-                  "def ward_agglomerative(X, K):",
-                  "    \"\"\"Naive O(n^3). Merge cost |A||B|/(|A|+|B|) * ||mu_A - mu_B||^2.\"\"\"",
-                  "    clusters = [[i] for i in range(X.shape[0])]",
-                  "    while len(clusters) > K:",
-                  "        best, pair = np.inf, None",
-                  "        for a in range(len(clusters)):",
-                  "            for b in range(a + 1, len(clusters)):",
-                  "                na, nb = len(clusters[a]), len(clusters[b])",
-                  "                ma, mb = X[clusters[a]].mean(0), X[clusters[b]].mean(0)",
-                  "                cost = na * nb / (na + nb) * ((ma - mb) ** 2).sum()",
-                  "                if cost < best:",
-                  "                    best, pair = cost, (a, b)",
-                  "        a, b = pair",
-                  "        clusters[a] = clusters[a] + clusters[b]",
-                  "        clusters.pop(b)",
-                  "    labels = np.empty(X.shape[0], int)",
-                  "    for k, c in enumerate(clusters):",
-                  "        labels[c] = k",
-                  "    return labels",
-                  "",
-                  "def linkage_matrix(X, method=\"single\"):",
-                  "    \"\"\"Returns merges as (i, j, height, size), the SciPy dendrogram format.\"\"\"",
-                  "    n = X.shape[0]",
-                  "    D = np.sqrt(_sqdist(X, X))",
-                  "    np.fill_diagonal(D, np.inf)",
-                  "    members = {i: [i] for i in range(n)}",
-                  "    active = list(range(n))",
-                  "    out, next_id = [], n",
-                  "    while len(active) > 1:",
-                  "        best, pair = np.inf, None",
-                  "        for ii, a in enumerate(active):",
-                  "            for b in active[ii + 1:]:",
-                  "                block = D[np.ix_(members[a], members[b])]",
-                  "                dist = block.min() if method == \"single\" else \\",
-                  "                       block.max() if method == \"complete\" else block.mean()",
-                  "                if dist < best:",
-                  "                    best, pair = dist, (a, b)",
-                  "        a, b = pair",
-                  "        members[next_id] = members[a] + members[b]",
-                  "        out.append((a, b, best, len(members[next_id])))",
-                  "        active = [c for c in active if c not in (a, b)] + [next_id]",
-                  "        next_id += 1",
-                  "    return np.array(out)",
-                  "",
-                  "def cut_tree(Z, n, K):",
-                  "    \"\"\"Cut a linkage matrix into K flat clusters by replaying the first n-K merges.\"\"\"",
-                  "    parent = {i: i for i in range(n + len(Z))}",
-                  "",
-                  "    def find(i):",
-                  "        while parent[i] != i:",
-                  "            parent[i] = parent[parent[i]]",
-                  "            i = parent[i]",
-                  "        return i",
-                  "",
-                  "    for m, (a, b, _, _) in enumerate(Z[: n - K]):",
-                  "        parent[find(int(a))] = n + m",
-                  "        parent[find(int(b))] = n + m",
-                  "    roots = {}",
-                  "    labels = np.empty(n, int)",
-                  "    for i in range(n):",
-                  "        r = find(i)",
-                  "        labels[i] = roots.setdefault(r, len(roots))",
-                  "    return labels"
-                ]
-              }
-            },
-            {
-              "p": "The $O(n^3)$ loop above is written for clarity. Real implementations keep a priority queue of inter-cluster distances and update it with the Lance–Williams recurrence, which expresses the distance from a merged cluster to any third cluster in terms of the three distances that already existed — no recomputation from raw points."
-            }
-          ]
-        },
-        {
-          "id": "using-the-library",
-          "title": "Using the Library",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "from sklearn.cluster import AgglomerativeClustering",
-                  "from sklearn.neighbors import kneighbors_graph",
-                  "from sklearn.preprocessing import StandardScaler",
-                  "from scipy.cluster.hierarchy import linkage, dendrogram, fcluster, cophenet",
-                  "from scipy.spatial.distance import pdist",
-                  "",
-                  "Xs = StandardScaler().fit_transform(X)",
-                  "",
-                  "AgglomerativeClustering(n_clusters=4, linkage=\"ward\").fit(Xs)",
-                  "",
-                  "# Cut by distance rather than by count — the point of the method.",
-                  "AgglomerativeClustering(n_clusters=None, distance_threshold=7.5, linkage=\"average\").fit(Xs)",
-                  "",
-                  "# A precomputed non-Euclidean distance matrix (Ward is not allowed here).",
-                  "AgglomerativeClustering(n_clusters=3, metric=\"precomputed\", linkage=\"average\").fit(D)",
-                  "",
-                  "# Connectivity constraints: only adjacent points may merge. Near-linear cost.",
-                  "conn = kneighbors_graph(Xs, n_neighbors=10, include_self=False)",
-                  "AgglomerativeClustering(n_clusters=20, connectivity=conn, linkage=\"ward\").fit(Xs)",
-                  "",
-                  "# SciPy for the picture and the diagnostics.",
-                  "Z = linkage(Xs, method=\"ward\")",
-                  "dendrogram(Z, truncate_mode=\"lastp\", p=30)",
-                  "fcluster(Z, t=4, criterion=\"maxclust\")",
-                  "cophenet(Z, pdist(Xs))[0]          # how faithfully the tree encodes the distances"
-                ]
-              }
-            },
-            {
-              "p": "scikit-learn gives you the flat labels; SciPy gives you the tree, the plot, and the cophenetic check. Use SciPy when the dendrogram itself is the deliverable."
-            }
-          ]
-        },
-        {
-          "id": "worked-example",
-          "title": "Worked Example",
-          "blocks": [
-            {
-              "p": "Six 1-D points: $x = (1, 2, 4, 9, 10, 20)$. Build the tree under single and under complete linkage and compare."
-            },
-            {
-              "p": "**Distances.**"
-            },
-            {
-              "table": {
-                "head": [
-                  "",
-                  "1",
-                  "2",
-                  "4",
-                  "9",
-                  "10",
-                  "20"
-                ],
-                "rows": [
-                  [
-                    "**1**",
-                    "–",
-                    "1",
-                    "3",
-                    "8",
-                    "9",
-                    "19"
-                  ],
-                  [
-                    "**2**",
-                    "",
-                    "–",
-                    "2",
-                    "7",
-                    "8",
-                    "18"
-                  ],
-                  [
-                    "**4**",
-                    "",
-                    "",
-                    "–",
-                    "5",
-                    "6",
-                    "16"
-                  ],
-                  [
-                    "**9**",
-                    "",
-                    "",
-                    "",
-                    "–",
-                    "1",
-                    "11"
-                  ],
-                  [
-                    "**10**",
-                    "",
-                    "",
-                    "",
-                    "",
-                    "–",
-                    "10"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "**Single linkage.**"
-            },
-            {
-              "olist": [
-                "Closest pair is a tie at distance 1: $\\{1,2\\}$ and $\\{9,10\\}$. Merge both (order does not matter here) — heights 1 and 1.",
-                "Now the candidates are $d(\\{1,2\\},\\{4\\}) = 2$, $d(\\{4\\},\\{9,10\\}) = 5$, $d(\\{9,10\\},\\{20\\}) = 10$. Merge $\\{1,2\\}$ with $\\{4\\}$ at height **2**.",
-                "$d(\\{1,2,4\\},\\{9,10\\}) = 5$ (from the pair $4,9$), $d(\\{9,10\\},\\{20\\}) = 10$. Merge at height **5**.",
-                "Finally $d(\\{1,2,4,9,10\\},\\{20\\}) = 10$ (from the pair $10,20$). Merge at height **10**."
-              ]
-            },
-            {
-              "p": "Merge heights: $1, 1, 2, 5, 10$. The biggest jump is from 5 to 10, so cutting there gives $\\{1,2,4,9,10\\}$ and $\\{20\\}$ — the outlier splits off last and alone."
-            },
-            {
-              "p": "**Complete linkage.**"
-            },
-            {
-              "olist": [
-                "Same two merges at height 1.",
-                "$d(\\{1,2\\},\\{4\\}) = \\max(3,2) = 3$; $d(\\{4\\},\\{9,10\\}) = \\max(5,6) = 6$; $d(\\{9,10\\},\\{20\\}) = \\max(11,10) = 11$. Merge $\\{1,2\\}$ with $\\{4\\}$ at height **3**.",
-                "$d(\\{1,2,4\\},\\{9,10\\}) = \\max(8,9,7,8,5,6) = 9$; $d(\\{9,10\\},\\{20\\}) = 11$. Merge at height **9**.",
-                "Last merge at $d = \\max(19,18,16,11,10) = 19$."
-              ]
-            },
-            {
-              "p": "Merge heights: $1, 1, 3, 9, 19$. The same tree shape, but the heights are stretched — and the final gap (9 to 19) is far more pronounced, which is the general pattern: complete linkage exaggerates separation, single linkage compresses it."
-            },
-            {
-              "p": "**Ward, for the third opinion.** Merging $\\{1,2\\}$ costs $\\frac{1\\cdot1}{2}(1)^2 = 0.5$; merging $\\{9,10\\}$ likewise $0.5$. Then adding $\\{4\\}$ to $\\{1,2\\}$ (centroid 1.5) costs $\\frac{2\\cdot1}{3}(4-1.5)^2 = \\frac{2}{3}(6.25) = 4.17$, while joining $\\{9,10\\}$ (centroid 9.5) to $\\{20\\}$ costs $\\frac{2\\cdot1}{3}(10.5)^2 = 73.5$. So Ward also builds $\\{1,2,4\\}$ next, at a merge cost of 4.17."
-            },
-            {
-              "p": "**Where they would disagree.** Insert bridge points at $x = 5, 6, 7$. Single linkage now merges everything from 1 to 10 in a chain of steps of size 1 or 2, producing one long cluster; complete linkage still sees a maximum distance of 9 across that span and keeps the ends apart until late. Single linkage treats a chain of nearby points as connected; complete linkage asks whether all points in the proposed cluster remain close. Choose the criterion that matches the kind of group you intend to find."
-            }
-          ]
-        },
-        {
-          "id": "practice",
-          "title": "Practice",
-          "blocks": [
-            {
-              "olist": [
-                "Build a dataset where single linkage and Ward linkage give completely different answers, and say which you would trust for each of two different downstream tasks.",
-                "Implement the Lance–Williams update rule for average linkage and verify it against recomputation from raw points.",
-                "Plot a dendrogram of a small real dataset and choose $K$ from the largest merge-height gap. Compare with the silhouette choice.",
-                "Compute the cophenetic correlation for single, complete, average, and Ward on the same data and report which tree is most faithful.",
-                "Show that single-linkage clustering is the minimum spanning tree with its longest edges removed, on a dataset of ten points."
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    "gaussian-mixture-models": {
-      "anchors": [
-        "prerequisites",
-        "intro",
-        "the-model",
-        "em",
-        "why-em-works-the-elbo",
-        "k-means-is-hard-assignment-em",
-        "the-singularity",
-        "covariance-types-and-parameter-counts",
-        "what-a-mixture-buys-you-beyond-clustering",
-        "from-scratch",
-        "using-the-library",
-        "worked-example",
-        "practice"
-      ],
-      "sections": [
-        {
-          "id": "prerequisites",
-          "title": "Prerequisites",
-          "blocks": [
-            {
-              "list": [
-                "[k-Means Clustering](/module/?id=k-means-clustering)",
-                "[Probability and Bayes](/module/?id=probability-foundations)",
-                "[Expectation and Joint Distributions](/module/?id=expectations-multivariate-distributions)"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "intro",
-          "title": "",
-          "blocks": [
-            {
-              "p": "A **Gaussian mixture** models data as drawn from several Gaussians, and fitting it means recovering which one each point came from."
-            },
-            {
-              "p": "Often, when clusters overlap or are stretched into ellipses, assigning every point to exactly one group throws away what you know. A mixture gives each point a probability of belonging to each cluster, and the algorithm that fits it — expectation-maximization — alternates between guessing those probabilities and re-fitting the Gaussians to match."
-            }
-          ]
-        },
-        {
-          "id": "the-model",
-          "title": "The model",
-          "blocks": [
-            {
-              "p": "Model the data as generated by"
-            },
-            {
-              "tex": "p(x) = \\sum_{k=1}^K \\pi_k\\,\\mathcal{N}(x\\mid\\mu_k,\\Sigma_k), \\qquad \\pi_k\\ge0,\\ \\sum_k\\pi_k = 1 ."
-            },
-            {
-              "p": "Latent $z_i \\in \\{1,\\dots,K\\}$ says which component generated $x_i$. The generative story is: draw $z_i \\sim \\text{Categorical}(\\pi)$, then draw $x_i \\sim \\mathcal{N}(\\mu_{z_i}, \\Sigma_{z_i})$. The log-likelihood"
-            },
-            {
-              "tex": "\\log p(X\\mid\\theta) = \\sum_i \\log\\sum_k \\pi_k\\,\\mathcal{N}(x_i\\mid\\mu_k,\\Sigma_k)"
-            },
-            {
-              "p": "has a sum inside the log, which blocks a closed-form maximum. If you knew each $z_i$, the sum would collapse and each component's parameters would be an ordinary Gaussian MLE — which is exactly the observation EM is built on."
-            }
-          ]
-        },
-        {
-          "id": "em",
-          "title": "EM",
-          "blocks": [
-            {
-              "p": "**E step.** Compute responsibilities — the posterior over components:"
-            },
-            {
-              "tex": "\\gamma_{ik} = p(z_i = k\\mid x_i) = \\frac{\\pi_k\\,\\mathcal{N}(x_i\\mid\\mu_k,\\Sigma_k)}{\\sum_j \\pi_j\\,\\mathcal{N}(x_i\\mid\\mu_j,\\Sigma_j)} ."
-            },
-            {
-              "p": "**M step.** With $N_k = \\sum_i\\gamma_{ik}$ (the effective count):"
-            },
-            {
-              "tex": "\\pi_k = \\frac{N_k}{n}, \\qquad\n\\mu_k = \\frac{1}{N_k}\\sum_i \\gamma_{ik}x_i, \\qquad\n\\Sigma_k = \\frac{1}{N_k}\\sum_i \\gamma_{ik}(x_i-\\mu_k)(x_i-\\mu_k)^\\top ."
-            },
-            {
-              "p": "These are exactly the sample mean and covariance, weighted by responsibility. Each iteration costs $O(nKd^2)$ for full covariances, dominated by the density evaluations."
-            }
-          ]
-        },
-        {
-          "id": "why-em-works-the-elbo",
-          "title": "Why EM works: the ELBO",
-          "blocks": [
-            {
-              "p": "For any distribution $q(z)$,"
-            },
-            {
-              "tex": "\\log p(x\\mid\\theta) = \\underbrace{\\mathbb{E}_{q}\\!\\left[\\log\\frac{p(x,z\\mid\\theta)}{q(z)}\\right]}_{\\mathcal{F}(q,\\theta)\\ =\\ \\text{ELBO}} + \\underbrace{D_{\\text{KL}}\\big(q(z)\\,\\Vert\\,p(z\\mid x,\\theta)\\big)}_{\\ge 0} ."
-            },
-            {
-              "p": "*Derivation:* insert $q(z)/q(z)$ inside $\\log p(x) = \\log\\sum_z p(x,z)$ and apply the definition of KL; the two terms recombine exactly."
-            },
-            {
-              "p": "Since KL $\\ge 0$, the ELBO is a **lower bound** on the log-likelihood, tight exactly when $q(z) = p(z\\mid x,\\theta)$."
-            },
-            {
-              "list": [
-                "The **E step** sets $q = p(z\\mid x,\\theta^{(t)})$, driving KL to 0, so $\\mathcal{F} = \\log p(x\\mid\\theta^{(t)})$ — the bound touches the curve.",
-                "The **M step** maximizes $\\mathcal{F}$ over $\\theta$, so $\\mathcal{F}(q,\\theta^{(t+1)}) \\ge \\mathcal{F}(q,\\theta^{(t)})$."
-              ]
-            },
-            {
-              "p": "Chaining:"
-            },
-            {
-              "tex": "\\log p(x\\mid\\theta^{(t+1)}) \\ \\ge\\ \\mathcal{F}(q,\\theta^{(t+1)}) \\ \\ge\\ \\mathcal{F}(q,\\theta^{(t)}) \\ =\\ \\log p(x\\mid\\theta^{(t)})."
-            },
-            {
-              "p": "The likelihood never decreases. $\\blacksquare$ (It can still converge to a local maximum.)"
-            },
-            {
-              "p": "This same decomposition, with $q$ restricted to a parametric family because the true posterior is intractable, is the variational autoencoder's objective ([Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces))."
-            }
-          ]
-        },
-        {
-          "id": "k-means-is-hard-assignment-em",
-          "title": "k-means is hard-assignment EM",
-          "blocks": [
-            {
-              "p": "Fix $\\Sigma_k = \\sigma^2 I$ with equal $\\pi_k$ and let $\\sigma^2\\to0$. The responsibility"
-            },
-            {
-              "tex": "\\gamma_{ik} = \\frac{\\exp(-\\lVert x_i-\\mu_k\\rVert^2/2\\sigma^2)}{\\sum_j\\exp(-\\lVert x_i-\\mu_j\\rVert^2/2\\sigma^2)}"
-            },
-            {
-              "p": "is a softmax over $-\\lVert x_i-\\mu_k\\rVert^2$ with temperature $\\sigma^2$. As $\\sigma^2\\to0$ it becomes a one-hot indicator on the nearest centroid — the k-means assignment step — and the M step collapses to the centroid mean."
-            },
-            {
-              "p": "Read in reverse: a GMM is k-means with two restrictions lifted. Soft responsibilities replace hard assignment, and per-component covariances replace the shared spherical one, which is what lets a cluster be a long thin ellipse at an arbitrary angle."
-            }
-          ]
-        },
-        {
-          "id": "the-singularity",
-          "title": "The singularity",
-          "blocks": [
-            {
-              "p": "If one component's mean sits exactly on a data point and $\\Sigma_k \\to 0$, the density at that point $\\to\\infty$ and so does the likelihood. The MLE is therefore unbounded; practical fixes are a covariance floor (`reg_covar`), tied or diagonal covariances, or restarting when it happens."
-            },
-            {
-              "p": "This is not a rare pathology — with $K$ large relative to $n$, EM finds these degenerate solutions routinely, and the symptom is a log-likelihood that suddenly jumps by orders of magnitude while one component's weight collapses toward $1/n$."
-            }
-          ]
-        },
-        {
-          "id": "covariance-types-and-parameter-counts",
-          "title": "Covariance types and parameter counts",
-          "blocks": [
-            {
-              "p": "Full covariances cost $K\\big(d + \\frac{d(d+1)}{2}\\big) + K - 1$ parameters, quadratic in $d$:"
-            },
-            {
-              "table": {
-                "head": [
-                  "type",
-                  "parameters per component",
-                  "cluster shape"
-                ],
-                "rows": [
-                  [
-                    "`full`",
-                    "$d + d(d+1)/2$",
-                    "any ellipse, any orientation"
-                  ],
-                  [
-                    "`tied`",
-                    "$d$ + one shared $d(d+1)/2$",
-                    "identical ellipses"
-                  ],
-                  [
-                    "`diag`",
-                    "$2d$",
-                    "axis-aligned ellipses"
-                  ],
-                  [
-                    "`spherical`",
-                    "$d + 1$",
-                    "balls (k-means-like)"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "Diagonal or spherical are standard restrictions in high dimensions, where a full covariance per component is both slow and badly estimated. Model selection uses BIC: $-2\\log\\hat L + p\\log n$, minimized over both $K$ and the covariance type — one of the few places in clustering where a principled criterion is genuinely available, because a GMM is a proper probability model."
-            }
-          ]
-        },
-        {
-          "id": "what-a-mixture-buys-you-beyond-clustering",
-          "title": "What a mixture buys you beyond clustering",
-          "blocks": [
-            {
-              "list": [
-                "**Density estimation.** $p(x)$ is a usable model of the data distribution; low $p(x)$ flags anomalies.",
-                "**Sampling.** Draw a component, draw from its Gaussian — a generative model in two lines.",
-                "**Held-out likelihood.** A number that says whether a fit is better, without labels and without a distance heuristic.",
-                "**Soft membership.** Downstream models can consume $\\gamma_{ik}$ as features rather than a hard label."
-              ]
-            }
-          ]
-        },
-        {
-          "id": "from-scratch",
-          "title": "From Scratch",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "from scipy.linalg import solve_triangular",
-                  "from k_means import kmeans                  # from the previous module",
-                  "",
-                  "def _log_gauss(X, mu, Sigma):",
-                  "    \"\"\"Log density via Cholesky: reuse the factor to compute log|Sigma|.\"\"\"",
-                  "    d = X.shape[1]",
-                  "    L = np.linalg.cholesky(Sigma)",
-                  "    diff = X - mu",
-                  "    sol = solve_triangular(L, diff.T, lower=True)",
-                  "    maha = (sol ** 2).sum(0)",
-                  "    logdet = 2.0 * np.log(np.diag(L)).sum()",
-                  "    return -0.5 * (d * np.log(2 * np.pi) + logdet + maha)",
-                  "",
-                  "def _logsumexp(A, axis):",
-                  "    m = A.max(axis, keepdims=True)",
-                  "    return (m + np.log(np.exp(A - m).sum(axis, keepdims=True))).squeeze(axis)",
-                  "",
-                  "def gmm_em(X, K, iters=200, reg=1e-6, seed=0, tol=1e-7):",
-                  "    rng = np.random.default_rng(seed)",
-                  "    n, d = X.shape",
-                  "    mu, _, _ = kmeans(X, K, n_init=3, seed=seed)          # k-means init is standard",
-                  "    Sigma = np.array([np.cov(X.T) + reg * np.eye(d) for _ in range(K)])",
-                  "    pi = np.full(K, 1.0 / K)",
-                  "    prev_ll = -np.inf",
-                  "    for _ in range(iters):",
-                  "        # --- E step ---",
-                  "        logp = np.stack([np.log(pi[k]) + _log_gauss(X, mu[k], Sigma[k]) for k in range(K)], 1)",
-                  "        ll = _logsumexp(logp, 1)                          # per-point log evidence",
-                  "        gamma = np.exp(logp - ll[:, None])",
-                  "        total_ll = ll.sum()",
-                  "        # --- M step ---",
-                  "        Nk = gamma.sum(0) + 1e-12",
-                  "        pi = Nk / n",
-                  "        mu = (gamma.T @ X) / Nk[:, None]",
-                  "        for k in range(K):",
-                  "            diff = X - mu[k]",
-                  "            Sigma[k] = (gamma[:, k, None] * diff).T @ diff / Nk[k] + reg * np.eye(d)",
-                  "        if total_ll - prev_ll < tol:                      # monotone by construction",
-                  "            break",
-                  "        prev_ll = total_ll",
-                  "    return pi, mu, Sigma, gamma, total_ll",
-                  "",
-                  "def bic(total_ll, n, d, K, covariance=\"full\"):",
-                  "    per = {\"full\": d + d * (d + 1) // 2, \"diag\": 2 * d, \"spherical\": d + 1}[covariance]",
-                  "    n_params = K * per + K - 1",
-                  "    return -2 * total_ll + n_params * np.log(n)",
-                  "",
-                  "def sample_gmm(pi, mu, Sigma, n, rng):",
-                  "    \"\"\"The generative story, run forwards.\"\"\"",
-                  "    ks = rng.choice(len(pi), size=n, p=pi)",
-                  "    return np.array([rng.multivariate_normal(mu[k], Sigma[k]) for k in ks])"
-                ]
-              }
-            },
-            {
-              "p": "Three details make this stable rather than merely correct: the Cholesky factorization (never invert $\\Sigma$), the log-sum-exp (densities underflow to zero in more than a few dimensions), and `reg` on the covariance diagonal (the singularity of §5)."
-            }
-          ]
-        },
-        {
-          "id": "using-the-library",
-          "title": "Using the Library",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "from sklearn.mixture import GaussianMixture, BayesianGaussianMixture",
-                  "from sklearn.preprocessing import StandardScaler",
-                  "",
-                  "Xs = StandardScaler().fit_transform(X)",
-                  "",
-                  "gmm = GaussianMixture(",
-                  "    n_components=4, covariance_type=\"full\",",
-                  "    reg_covar=1e-6, n_init=5, init_params=\"k-means++\", random_state=0,",
-                  ").fit(Xs)",
-                  "",
-                  "gmm.predict(Xs)             # hard labels (argmax of the responsibilities)",
-                  "gmm.predict_proba(Xs)       # soft assignments",
-                  "gmm.score_samples(Xs)       # per-point log density — an anomaly score",
-                  "gmm.sample(100)             # draw new data from the fitted model",
-                  "",
-                  "# Choosing K and the covariance type together, by BIC (lower is better).",
-                  "for k in range(1, 9):",
-                  "    for cov in (\"full\", \"diag\", \"spherical\"):",
-                  "        m = GaussianMixture(k, covariance_type=cov, n_init=3, random_state=0).fit(Xs)",
-                  "        print(k, cov, round(m.bic(Xs)))",
-                  "",
-                  "# A Dirichlet-process prior prunes unused components: set n_components high",
-                  "# and let the fit decide how many are actually occupied.",
-                  "BayesianGaussianMixture(n_components=10, weight_concentration_prior=0.01).fit(Xs)"
-                ]
-              }
-            },
-            {
-              "p": "Watch `reg_covar` when a fit reports an implausibly high likelihood or a component with almost no weight — that is the singularity, and raising the floor is the fix. `n_init` matters more than for k-means, since the likelihood surface has more local maxima than the k-means objective."
-            }
-          ]
-        },
-        {
-          "id": "worked-example",
-          "title": "Worked Example",
-          "blocks": [
-            {
-              "p": "Fit a two-component 1-D GMM to $x = (0, 1, 8, 9)$ with fixed variances $\\sigma^2 = 1$ and equal weights $\\pi = (0.5, 0.5)$, starting from $\\mu = (2, 7)$."
-            },
-            {
-              "p": "**Step 1 — E step, first component.** With $\\sigma^2 = 1$, the responsibility of component 1 is"
-            },
-            {
-              "tex": "\\gamma_{i1} = \\frac{\\exp(-\\tfrac12(x_i-2)^2)}{\\exp(-\\tfrac12(x_i-2)^2) + \\exp(-\\tfrac12(x_i-7)^2)}\n= \\sigma\\!\\big(\\tfrac12[(x_i-7)^2 - (x_i-2)^2]\\big),"
-            },
-            {
-              "p": "using $\\sigma(\\cdot)$ for the logistic function. The exponent simplifies to $\\tfrac12(45 - 10x_i) = 22.5 - 5x_i$."
-            },
-            {
-              "table": {
-                "head": [
-                  "$x_i$",
-                  "$22.5 - 5x_i$",
-                  "$\\gamma_{i1}$",
-                  "$\\gamma_{i2}$"
-                ],
-                "rows": [
-                  [
-                    "0",
-                    "22.5",
-                    "$\\approx 1$",
-                    "$\\approx 0$"
-                  ],
-                  [
-                    "1",
-                    "17.5",
-                    "$\\approx 1$",
-                    "$2.5\\times10^{-8}$"
-                  ],
-                  [
-                    "8",
-                    "$-17.5$",
-                    "$2.5\\times10^{-8}$",
-                    "$\\approx 1$"
-                  ],
-                  [
-                    "9",
-                    "$-22.5$",
-                    "$\\approx 0$",
-                    "$\\approx 1$"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "The responsibilities are already almost hard, because the components are five standard deviations apart."
-            },
-            {
-              "p": "**Step 2 — M step.** $N_1 \\approx 2$, $N_2 \\approx 2$, so"
-            },
-            {
-              "tex": "\\mu_1 = \\frac{0 + 1}{2} = 0.5, \\qquad \\mu_2 = \\frac{8+9}{2} = 8.5, \\qquad \\pi = (0.5, 0.5)."
-            },
-            {
-              "p": "**Step 3 — iterate.** With $\\mu = (0.5, 8.5)$ the exponent becomes $\\tfrac12[(x-8.5)^2 - (x-0.5)^2] = 36 - 8x$, giving responsibilities even closer to 0 and 1. The M step returns the same means: **converged** after one full iteration."
-            },
-            {
-              "p": "**Step 4 — the log-likelihood.** At the fitted parameters, $p(x_i) = 0.5\\,\\mathcal{N}(x_i\\mid 0.5, 1) + 0.5\\,\\mathcal{N}(x_i\\mid 8.5,1)$. For $x=0$ the first term dominates: $0.5 \\times \\frac{1}{\\sqrt{2\\pi}}e^{-0.125} = 0.176$, so $\\log p = -1.737$. By symmetry all four points give the same value, and the total log-likelihood is $4(-1.737) = -6.95$. Recomputing after the first E step (means $2$ and $7$) gives $-13.6$, so the likelihood rose — as EM guarantees."
-            },
-            {
-              "p": "**Step 5 — now move the clusters together.** Replace the data with $x = (0, 1, 3, 4)$ and start from $\\mu = (1.5, 2.5)$. The exponent is $\\tfrac12[(x-2.5)^2-(x-1.5)^2] = 2 - x$, giving"
-            },
-            {
-              "tex": "\\gamma_{\\cdot 1} = \\big(\\sigma(2), \\sigma(1), \\sigma(-1), \\sigma(-2)\\big) = (0.881, 0.731, 0.269, 0.119)."
-            },
-            {
-              "p": "Now the responsibilities are genuinely soft. $N_1 = 2.0$, and"
-            },
-            {
-              "tex": "\\mu_1 = \\frac{0(0.881) + 1(0.731) + 3(0.269) + 4(0.119)}{2.0} = \\frac{0 + 0.731 + 0.807 + 0.476}{2.0} = 1.007 ."
-            },
-            {
-              "p": "Every point contributed to both means, weighted by belief. k-means would have assigned $\\{0,1\\}$ and $\\{3,4\\}$ outright and computed $\\mu_1 = 0.5$; the mixture's answer is pulled toward the middle because it has not ruled out that $x=3$ came from component 1."
-            },
-            {
-              "p": "**Step 6 — the singularity, in one line.** Free the variances and set $\\mu_1 = 0$ exactly with $\\sigma_1^2 \\to 0$. Then $\\mathcal{N}(0\\mid 0,\\sigma_1^2) = 1/\\sqrt{2\\pi\\sigma_1^2} \\to \\infty$, so $\\log p(x_1) \\to \\infty$ while the other three points are still explained by component 2. The likelihood is unbounded above, and only `reg_covar` stops the optimizer from finding this."
-            }
-          ]
-        },
-        {
-          "id": "practice",
-          "title": "Practice",
-          "blocks": [
-            {
-              "olist": [
-                "Verify empirically that GMM log-likelihood is monotone across EM iterations, then break it by removing the covariance floor and watch a singularity form.",
-                "Fit a GMM to two interlocking crescents and show it fails. Explain the failure in terms of the model's shape assumption.",
-                "Sweep $\\sigma^2$ downward in a spherical equal-weight GMM and plot the maximum responsibility per point, confirming the approach to hard assignment.",
-                "Select $K$ by BIC on data generated from a known 3-component mixture, repeating over 50 datasets, and record how often BIC is right.",
-                "Use `score_samples` as an anomaly detector: fit on clean data, then measure the log density of injected outliers."
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    "density-based-clustering": {
-      "anchors": [
-        "prerequisites",
-        "intro",
-        "dbscan-s-three-kinds-of-point",
-        "the-algorithm",
-        "properties",
-        "choosing-the-parameters",
-        "failure-modes-and-the-fixes",
-        "choosing-a-clustering-method",
-        "from-scratch",
-        "using-the-library",
-        "worked-example",
-        "practice"
-      ],
-      "sections": [
-        {
-          "id": "prerequisites",
-          "title": "Prerequisites",
-          "blocks": [
-            {
-              "list": [
-                "[k-Means Clustering](/module/?id=k-means-clustering)",
-                "[Data Preprocessing](/module/?id=data-processing-features)"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "intro",
-          "title": "",
-          "blocks": [
-            {
-              "p": "**DBSCAN** grows clusters out of regions where points are packed closely together, and calls everything else noise."
-            },
-            {
-              "p": "Often, the groups in real data are not round blobs — they are curves, rings, or long filaments, and some points belong to nothing at all. Methods built on distance to a centre cannot represent either case. Defining a cluster by local density instead handles both, and it decides the number of clusters for you."
-            }
-          ]
-        },
-        {
-          "id": "dbscan-s-three-kinds-of-point",
-          "title": "DBSCAN's three kinds of point",
-          "blocks": [
-            {
-              "p": "Two parameters: radius $\\varepsilon$ and $\\texttt{minPts}$."
-            },
-            {
-              "list": [
-                "**Core point:** has at least $\\texttt{minPts}$ points within $\\varepsilon$ (including itself).",
-                "**Border point:** within $\\varepsilon$ of a core point but not core itself.",
-                "**Noise:** neither."
-              ]
-            },
-            {
-              "p": "Clusters are the connected components of core points (linked when within $\\varepsilon$ of each other), with border points attached to an adjacent cluster."
-            },
-            {
-              "p": "The key relation is **density reachability**: $q$ is reachable from core point $p$ if there is a chain $p = p_1, \\dots, p_m = q$ where each $p_{i+1}$ is within $\\varepsilon$ of the core point $p_i$. Reachability is transitive through cores but stops at borders, which is precisely why a cluster can snake around a curve but cannot leak across a sparse gap."
-            }
-          ]
-        },
-        {
-          "id": "the-algorithm",
-          "title": "The algorithm",
-          "blocks": [
-            {
-              "p": "Pick an unvisited point. If it is not core, mark it noise (provisionally — it may later be claimed as a border point). If it is core, start a new cluster and expand: add every point within $\\varepsilon$, and for each of those that is itself core, add *its* neighbourhood too, until nothing new is reachable. Repeat until every point is visited."
-            },
-            {
-              "p": "Cost is $n$ neighbourhood queries: $O(n^2)$ by brute force, $O(n\\log n)$ with a spatial index (k-d tree, ball tree) in low dimension. Memory is $O(n)$ — a real advantage over hierarchical clustering, which needs the full distance matrix."
-            }
-          ]
-        },
-        {
-          "id": "properties",
-          "title": "Properties",
-          "blocks": [
-            {
-              "list": [
-                "**Arbitrary shapes.** Density connectivity is transitive along a chain of core points, so a crescent or a spiral is one cluster.",
-                "**No $K$.** The number emerges from the data.",
-                "**Explicit noise.** Outliers are labelled $-1$ rather than forced into a cluster — often the point of running it.",
-                "**Not deterministic for border points.** A border point reachable from two clusters is assigned by processing order. Core points and noise are deterministic; only the borders wobble."
-              ]
-            },
-            {
-              "image": {
-                "alt": "Density-based clustering follows shapes k-means cannot cut",
-                "src": "assets/module-media/ml5-dbscan.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(22)",
-                        "t = rng.uniform(0, np.pi, 200)",
-                        "moon1 = np.stack([np.cos(t), np.sin(t)], 1) + rng.normal(0, 0.07, (200, 2))",
-                        "moon2 = np.stack([1 - np.cos(t), 0.5 - np.sin(t)], 1) + rng.normal(0, 0.07, (200, 2))",
-                        "X = np.vstack([moon1, moon2])",
-                        "",
-                        "def kmeans(X, k=2, iters=40):",
-                        "    mu = X[rng.choice(len(X), k, replace=False)]",
-                        "    for _ in range(iters):",
-                        "        lab = ((X[:, None] - mu[None]) ** 2).sum(-1).argmin(1)",
-                        "        mu = np.array([X[lab == j].mean(0) for j in range(k)])",
-                        "    return lab",
-                        "",
-                        "# DBSCAN by hand: grow clusters through dense neighbourhoods.",
-                        "eps, min_pts = 0.22, 5",
-                        "D = np.linalg.norm(X[:, None] - X[None], axis=-1)",
-                        "core = (D <= eps).sum(1) >= min_pts",
-                        "labels = -np.ones(len(X), int)",
-                        "cid = 0",
-                        "for i in range(len(X)):",
-                        "    if labels[i] != -1 or not core[i]:",
-                        "        continue",
-                        "    stack, labels[i] = [i], cid",
-                        "    while stack:",
-                        "        j = stack.pop()",
-                        "        for n in np.flatnonzero(D[j] <= eps):",
-                        "            if labels[n] == -1:",
-                        "                labels[n] = cid",
-                        "                if core[n]:",
-                        "                    stack.append(n)",
-                        "    cid += 1",
-                        "",
-                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.2))",
-                        "axes[0].scatter(*X.T, c=kmeans(X), cmap=\"coolwarm\", s=10)",
-                        "axes[0].set_title(\"k-means: forced to cut with a straight edge\", fontsize=11)",
-                        "axes[1].scatter(*X[labels >= 0].T, c=labels[labels >= 0], cmap=\"coolwarm\", s=10)",
-                        "axes[1].scatter(*X[labels < 0].T, color=\"#9ca3af\", s=10, marker=\"x\")",
-                        "axes[1].set_title(\"DBSCAN: follows density, and labels noise\", fontsize=11)",
-                        "for ax in axes:",
-                        "    ax.set_xticks([]), ax.set_yticks([]), ax.set_aspect(\"equal\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "choosing-the-parameters",
-          "title": "Choosing the parameters",
-          "blocks": [
-            {
-              "p": "**$\\texttt{minPts}$** sets how many neighbours count as \"crowded\". Rule of thumb: $\\texttt{minPts} \\ge d+1$, commonly $2d$. Larger values give smoother, more noise-tolerant clusters and more points labelled noise."
-            },
-            {
-              "p": "**$\\varepsilon$** is chosen from a **$k$-distance plot**: for $k = \\texttt{minPts}-1$, compute each point's distance to its $k$-th nearest neighbour, sort descending, and plot. Points inside clusters have small $k$-distances; noise points have large ones. The knee in the curve is the value that separates them, and that is your $\\varepsilon$."
-            },
-            {
-              "p": "Both parameters live in the units of the (scaled) features, so re-tune whenever the preprocessing changes."
-            }
-          ]
-        },
-        {
-          "id": "failure-modes-and-the-fixes",
-          "title": "Failure modes and the fixes",
-          "blocks": [
-            {
-              "p": "**Varying density.** A single global $\\varepsilon$ cannot handle a dense cluster next to a sparse one: raise $\\varepsilon$ to find the sparse cluster and the dense ones merge; lower it and the sparse cluster becomes noise. This is the fundamental limitation."
-            },
-            {
-              "list": [
-                "**OPTICS** does not produce a flat clustering at all. It orders points so that spatially adjacent points are adjacent in the ordering, recording a *reachability distance* for each, and the resulting reachability plot has one valley per cluster — deep narrow valleys for dense clusters, shallow wide ones for sparse ones. Extracting clusters from the plot at varying depth handles the varying-density case.",
-                "**HDBSCAN** builds DBSCAN's result for *every* $\\varepsilon$ simultaneously, as a hierarchy, then selects the clusters that persist over the widest range of $\\varepsilon$. It removes the $\\varepsilon$ parameter entirely, leaving only a minimum cluster size, and is the sensible modern default."
-              ]
-            },
-            {
-              "p": "**High dimension.** Choosing $\\varepsilon$ becomes hard for the reasons in [k-Nearest Neighbours](/module/?id=k-nearest-neighbours): distances concentrate, so the gap between \"in a cluster\" and \"noise\" narrows toward nothing. Reduce dimension first."
-            },
-            {
-              "p": "**Nested or touching clusters of similar density** are merged, because density connectivity has no notion of a boundary between two equally crowded regions."
-            }
-          ]
-        },
-        {
-          "id": "choosing-a-clustering-method",
-          "title": "Choosing a clustering method",
-          "blocks": [
-            {
-              "table": {
-                "head": [
-                  "data",
-                  "method",
-                  "why"
-                ],
-                "rows": [
-                  [
-                    "spherical groups, huge $n$",
-                    "k-means",
-                    "$O(nKd)$ and the shape assumption holds"
-                  ],
-                  [
-                    "overlapping ellipses, want probabilities",
-                    "GMM",
-                    "soft assignments, per-component covariance"
-                  ],
-                  [
-                    "multi-scale structure, small $n$",
-                    "hierarchical",
-                    "the dendrogram is the finding"
-                  ],
-                  [
-                    "arbitrary shapes, outliers present, $K$ unknown",
-                    "DBSCAN / HDBSCAN",
-                    "density connectivity, explicit noise"
-                  ],
-                  [
-                    "clusters of very different densities",
-                    "HDBSCAN / OPTICS",
-                    "no single $\\varepsilon$ to choose"
-                  ]
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "from-scratch",
-          "title": "From Scratch",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "",
-                  "def _sqdist(A, B):",
-                  "    return np.maximum((A ** 2).sum(1)[:, None] - 2 * A @ B.T + (B ** 2).sum(1)[None, :], 0.0)",
-                  "",
-                  "def dbscan(X, eps, min_pts):",
-                  "    \"\"\"Labels: -1 = noise, else a cluster id. BFS over the core-point graph.\"\"\"",
-                  "    n = X.shape[0]",
-                  "    D = np.sqrt(_sqdist(X, X))",
-                  "    neighbours = [np.flatnonzero(D[i] <= eps) for i in range(n)]",
-                  "    is_core = np.array([len(nb) >= min_pts for nb in neighbours])",
-                  "    labels = np.full(n, -1)",
-                  "    cid = 0",
-                  "    for i in range(n):",
-                  "        if labels[i] != -1 or not is_core[i]:",
-                  "            continue",
-                  "        queue, labels[i] = [i], cid",
-                  "        while queue:",
-                  "            j = queue.pop()",
-                  "            for m in neighbours[j]:",
-                  "                if labels[m] == -1:",
-                  "                    labels[m] = cid                       # border points join here",
-                  "                    if is_core[m]:",
-                  "                        queue.append(m)                   # only cores expand",
-                  "        cid += 1",
-                  "    return labels",
-                  "",
-                  "def k_distance_curve(X, k):",
-                  "    \"\"\"Sorted distance to the k-th nearest neighbour — read eps off the knee.\"\"\"",
-                  "    D = np.sqrt(_sqdist(X, X))",
-                  "    np.fill_diagonal(D, np.inf)",
-                  "    kth = np.sort(D, axis=1)[:, k - 1]",
-                  "    return np.sort(kth)[::-1]",
-                  "",
-                  "def core_distances(X, min_pts):",
-                  "    \"\"\"The distance at which a point first becomes core — the basis of HDBSCAN.\"\"\"",
-                  "    D = np.sqrt(_sqdist(X, X))",
-                  "    return np.sort(D, axis=1)[:, min_pts - 1]"
-                ]
-              }
-            },
-            {
-              "p": "Two details in `dbscan` are easy to get wrong. Noise must be assigned *provisionally*, since a point that is not core may later be reached as a border point — that is why the label is overwritten inside the expansion rather than fixed on first visit. And only core points are pushed onto the queue, which is the whole difference between DBSCAN and single-linkage clustering."
-            }
-          ]
-        },
-        {
-          "id": "using-the-library",
-          "title": "Using the Library",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "from sklearn.cluster import DBSCAN, OPTICS, HDBSCAN",
-                  "from sklearn.neighbors import NearestNeighbors",
-                  "from sklearn.preprocessing import StandardScaler",
-                  "",
-                  "Xs = StandardScaler().fit_transform(X)          # eps is in feature units",
-                  "",
-                  "# Pick eps from the k-distance knee before fitting anything.",
-                  "d, _ = NearestNeighbors(n_neighbors=5).fit(Xs).kneighbors(Xs)",
-                  "kdist = np.sort(d[:, -1])[::-1]                 # plot this; the knee is your eps",
-                  "",
-                  "db = DBSCAN(eps=0.5, min_samples=5).fit(Xs)",
-                  "db.labels_                                       # -1 means noise",
-                  "(db.labels_ == -1).mean()                        # noise fraction — sanity-check it",
-                  "db.core_sample_indices_",
-                  "",
-                  "# No eps at all: cluster stability across every density threshold.",
-                  "HDBSCAN(min_cluster_size=15).fit(Xs)",
-                  "",
-                  "# The reachability plot, for data with clusters at several densities.",
-                  "opt = OPTICS(min_samples=5, xi=0.05).fit(Xs)",
-                  "opt.reachability_[opt.ordering_]                 # plot this"
-                ]
-              }
-            },
-            {
-              "p": "DBSCAN has no `predict`: it is transductive, so classifying a new point means either refitting or approximating (assign to the cluster of the nearest core point within $\\varepsilon$). If a noise fraction of 60% comes back, $\\varepsilon$ is too small or the data has no density structure at that scale — check the $k$-distance plot rather than tuning blindly."
-            }
-          ]
-        },
-        {
-          "id": "worked-example",
-          "title": "Worked Example",
-          "blocks": [
-            {
-              "p": "Nine 1-D points: $x = (1,\\ 1.5,\\ 2,\\ 2.5,\\ 8,\\ 8.5,\\ 9,\\ 15,\\ 30)$, with $\\varepsilon = 1$ and $\\texttt{minPts} = 3$."
-            },
-            {
-              "p": "**Step 1 — count neighbours within $\\varepsilon = 1$ (including self).**"
-            },
-            {
-              "table": {
-                "head": [
-                  "$x$",
-                  "neighbours within 1",
-                  "count",
-                  "type"
-                ],
-                "rows": [
-                  [
-                    "1",
-                    "1, 1.5",
-                    "2",
-                    "not core"
-                  ],
-                  [
-                    "1.5",
-                    "1, 1.5, 2, 2.5",
-                    "4",
-                    "**core**"
-                  ],
-                  [
-                    "2",
-                    "1.5, 2, 2.5",
-                    "3",
-                    "**core**"
-                  ],
-                  [
-                    "2.5",
-                    "1.5, 2, 2.5",
-                    "3",
-                    "**core**"
-                  ],
-                  [
-                    "8",
-                    "8, 8.5",
-                    "2",
-                    "not core"
-                  ],
-                  [
-                    "8.5",
-                    "8, 8.5, 9",
-                    "3",
-                    "**core**"
-                  ],
-                  [
-                    "9",
-                    "8.5, 9",
-                    "2",
-                    "not core"
-                  ],
-                  [
-                    "15",
-                    "15",
-                    "1",
-                    "not core"
-                  ],
-                  [
-                    "30",
-                    "30",
-                    "1",
-                    "not core"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "**Step 2 — expand from the first core point, $x = 1.5$.** Its neighbourhood is $\\{1, 1.5, 2, 2.5\\}$, all joining cluster 0. Of these, $2$ and $2.5$ are core, so expand from them: $2$ contributes nothing new, $2.5$ contributes nothing new (3.5 is not present). Cluster 0 is $\\{1, 1.5, 2, 2.5\\}$, with $x=1$ a **border** point — it joined without being core, and it did not spread the cluster further."
-            },
-            {
-              "p": "**Step 3 — next unvisited core point, $x = 8.5$.** Its neighbourhood $\\{8, 8.5, 9\\}$ becomes cluster 1. Neither 8 nor 9 is core, so expansion stops immediately. Both are border points."
-            },
-            {
-              "p": "**Step 4 — the rest.** $x = 15$ and $x = 30$ are neither core nor within $\\varepsilon$ of any core point: **noise**, labelled $-1$."
-            },
-            {
-              "p": "Final labels: $(0,0,0,0,\\ 1,1,1,\\ -1,-1)$. Two clusters and two outliers, with $K$ never specified."
-            },
-            {
-              "p": "**Step 5 — what k-means would have done.** With $K=2$ it must place all nine points, so 15 and 30 are assigned somewhere; the centroid pulled toward 30 drags the whole second cluster rightward, and the fitted centres end up near $2$ and $15$ — with $8, 8.5, 9$ split awkwardly. Even $K=3$ does not fix it, since 30 alone forms a cluster and the two real groups merge. Forcing every point into a cluster is exactly what DBSCAN refuses to do."
-            },
-            {
-              "p": "**Step 6 — vary the parameters.** Raise $\\varepsilon$ to 7 with $\\texttt{minPts}=3$: now $8$'s neighbourhood is $\\{2.5, 8, 8.5, 9, 15\\}$, so the two clusters and $15$ merge into one, leaving only 30 as noise. Lower $\\varepsilon$ to 0.6: the point 1.5 has neighbours $\\{1, 1.5, 2\\}$ so it stays core, but 8.5 has only $\\{8, 8.5, 9\\}$ at distance 0.5 — still core — while cluster 0 loses $2.5$. Small changes to $\\varepsilon$ move points between border and noise; the *core* structure is much more stable, which is why the $k$-distance knee is a reliable guide."
-            },
-            {
-              "p": "**Step 7 — where a single $\\varepsilon$ fails.** Replace the second group with $(8, 8.05, 8.1)$ — much denser — and spread the first over $(1, 3, 5, 7)$. No single $\\varepsilon$ works: at $\\varepsilon = 0.2$ only the dense group is found and the sparse one is all noise; at $\\varepsilon = 2.5$ the sparse group is found and everything merges. This is precisely the case HDBSCAN was built for."
-            }
-          ]
-        },
-        {
-          "id": "practice",
-          "title": "Practice",
-          "blocks": [
-            {
-              "olist": [
-                "Fit a GMM to two interlocking crescents and show it fails; then fit DBSCAN and show it succeeds. Explain the difference in terms of the cluster definitions.",
-                "Generate a $k$-distance plot on a real dataset, read $\\varepsilon$ off the knee, and compare the resulting noise fraction with a hand-picked $\\varepsilon$.",
-                "Construct a dataset with two densities and show that no single $\\varepsilon$ recovers both clusters. Then run HDBSCAN on it.",
-                "Demonstrate border-point non-determinism: shuffle the row order and find a point whose label changes.",
-                "Compare DBSCAN's runtime with and without a spatial index at $d = 2$ and $d = 40$, and explain the difference."
-              ]
-            }
-          ]
-        }
-      ]
-    },
     "principal-component-analysis": {
       "anchors": [
         "prerequisites",
         "intro",
         "pca-as-variance-maximization",
         "pca-as-reconstruction-error-minimization",
-        "pca-via-the-svd",
         "preprocessing",
         "from-scratch",
         "using-the-library",
@@ -16498,12 +12718,9 @@
           "blocks": [
             {
               "list": [
-                "[SVMs and Kernels](/module/?id=kernel-methods-svms)",
-                "[Advanced Linear Algebra](/module/?id=singular-value-decomposition)",
-                "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)",
                 "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
-                "[Probability and Bayes](/module/?id=probability-foundations)",
-                "[k-Means Clustering](/module/?id=k-means-clustering)"
+                "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)",
+                "[Expectation and Joint Distributions](/module/?id=expectations-multivariate-distributions)"
               ]
             }
           ]
@@ -16769,36 +12986,6 @@
           ]
         },
         {
-          "id": "pca-via-the-svd",
-          "title": "PCA via the SVD",
-          "blocks": [
-            {
-              "p": "Let the centred $X = U\\Sigma V^\\top$. Then"
-            },
-            {
-              "tex": "S = \\frac{X^\\top X}{n-1} = \\frac{V\\Sigma^2V^\\top}{n-1},"
-            },
-            {
-              "p": "so the principal directions are the **right singular vectors** $V$ and the eigenvalues are $\\lambda_i = \\sigma_i^2/(n-1)$."
-            },
-            {
-              "p": "The projected coordinates (scores) are"
-            },
-            {
-              "tex": "Z = XV_k = U_k\\Sigma_k ."
-            },
-            {
-              "p": "**Always use the SVD route.** Forming $X^\\top X$ squares the condition number ([Advanced Linear Algebra](/module/?id=singular-value-decomposition) §6), so an $X$ with $\\kappa = 10^8$ produces a covariance matrix that is numerically singular. The SVD of $X$ never forms the product. Every library does it this way."
-            },
-            {
-              "p": "**Eckart–Young connection.** The rank-$k$ reconstruction $XV_kV_k^\\top = U_k\\Sigma_kV_k^\\top$ is precisely the truncated SVD of $X$, which by Eckart–Young is the *optimal* rank-$k$ approximation in both Frobenius and spectral norm. So PCA is not just a reasonable heuristic — it is provably the best possible linear compression."
-            },
-            {
-              "p": "**Cost.** $O(nd^2)$ for the covariance route, $O(nd\\min(n,d))$ for the full SVD, $O(ndk)$ for randomized SVD. When $d \\gg n$ (genomics, spectra), work with the $n\\times n$ Gram matrix $XX^\\top$ instead — its eigenvectors are the $u_i$, and $v_i = X^\\top u_i/\\sigma_i$."
-            }
-          ]
-        },
-        {
           "id": "preprocessing",
           "title": "Preprocessing",
           "blocks": [
@@ -16837,7 +13024,7 @@
                   "# ---- PCA ---------------------------------------------------------------------",
                   "",
                   "class PCA:",
-                  "    \"\"\"SVD route, never forming X^T X -- that would square the condition number.\"\"\"",
+                  "    \"\"\"Via the SVD of X, which is more accurate than forming X^T X.\"\"\"",
                   "",
                   "    def __init__(self, n_components=None, whiten=False):",
                   "        self.k, self.whiten = n_components, whiten",
@@ -16994,7 +13181,7 @@
               "tex": "\\lVert X - \\hat X\\rVert_F^2 = 0.3153 ."
             },
             {
-              "p": "And Eckart–Young predicts exactly $\\sigma_2^2 = (n-1)\\lambda_2 = 3(0.1051) = 0.3153$ ✓. The one-component approximation is provably the best possible line through this data, and the error is precisely the discarded eigenvalue scaled by $n-1$."
+              "p": "And the optimal-low-rank theorem ([The Singular Value Decomposition](/module/?id=singular-value-decomposition)) predicts exactly $\\sigma_2^2 = (n-1)\\lambda_2 = 3(0.1051) = 0.3153$ ✓. The error is precisely the discarded eigenvalue scaled by $n-1$, and that approximation is provably the best possible line through this data — a fact proved alongside the SVD."
             },
             {
               "p": "**Step 8 — what scaling would change.** Multiply the second feature by 10, so the points become $(2,10),(3,30),(4,30),(5,50)$. The new covariance is $\\begin{bmatrix}1.6667 & 20\\\\ 20 & 266.67\\end{bmatrix}$, whose top eigenvector is $(0.0748, 0.9972)$ — almost entirely the second feature. PCA now describes essentially one variable. The choice of units changes the principal direction."
@@ -20294,6 +16481,2072 @@
         }
       ]
     },
+    "backpropagation-mechanics": {
+      "anchors": [
+        "prerequisites",
+        "intro",
+        "the-core-identities",
+        "least-squares-derived-twice",
+        "logistic-regression-gradient",
+        "softmax-and-cross-entropy",
+        "backpropagation-derived",
+        "numerical-gradient-checking",
+        "from-scratch",
+        "using-the-library",
+        "worked-example",
+        "practice"
+      ],
+      "sections": [
+        {
+          "id": "prerequisites",
+          "title": "Prerequisites",
+          "blocks": [
+            {
+              "list": [
+                "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
+                "[Calculus and Gradients](/module/?id=calculus-gradients)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intro",
+          "title": "",
+          "blocks": [
+            {
+              "p": "**Matrix calculus** is how you differentiate an expression whose variables are whole matrices rather than single numbers."
+            },
+            {
+              "p": "Often, when you need the gradient of a loss with respect to a weight matrix, doing it entry by entry is hopeless — a single layer has thousands of entries. The rules here let you differentiate the layer in one step, and they are exactly what a framework's backward pass computes."
+            }
+          ]
+        },
+        {
+          "id": "the-core-identities",
+          "title": "The core identities",
+          "blocks": [
+            {
+              "p": "Let $a, x \\in \\mathbb{R}^n$ and $A \\in \\mathbb{R}^{n\\times n}$."
+            },
+            {
+              "tex": "\\nabla_x (a^\\top x) = a"
+            },
+            {
+              "p": "*Proof.* $a^\\top x = \\sum_k a_k x_k$, so $\\partial/\\partial x_j = a_j$. $\\blacksquare$"
+            },
+            {
+              "tex": "\\nabla_x (x^\\top A x) = (A + A^\\top)x \\;\\;\\xrightarrow{\\;A = A^\\top\\;}\\;\\; 2Ax"
+            },
+            {
+              "p": "*Proof.* $x^\\top A x = \\sum_k\\sum_\\ell A_{k\\ell}x_k x_\\ell$. Differentiating with respect to $x_j$, terms survive when $k = j$ or $\\ell = j$:"
+            },
+            {
+              "image": {
+                "alt": "The chain rule multiplies, so depth compounds the scale",
+                "src": "assets/module-media/ma4-gradient-flow.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "rng = np.random.default_rng(1)",
+                        "depth = 40",
+                        "layers = np.arange(1, depth + 1)",
+                        "",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.3))",
+                        "for gain, color, label in [(0.6, \"#dc2626\", \"weights too small: vanishing\"),",
+                        "                           (1.0, \"#059669\", \"well-scaled: stable\"),",
+                        "                           (1.6, \"#d97706\", \"weights too large: exploding\")]:",
+                        "    # Product of per-layer Jacobian norms as the signal walks back.",
+                        "    norms = np.cumprod(gain * np.exp(rng.normal(0, 0.05, depth)))",
+                        "    ax.semilogy(layers, norms, lw=2.4, color=color, label=label)",
+                        "ax.axhline(1.0, color=\"#9ca3af\", ls=\"--\", lw=1.2)",
+                        "ax.set_xlabel(\"layers back from the loss\")",
+                        "ax.set_ylabel(\"gradient magnitude (log)\")",
+                        "ax.set_title(\"The chain rule multiplies, so depth compounds the scale\")",
+                        "ax.legend(fontsize=9)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "tex": "\\frac{\\partial}{\\partial x_j} = \\sum_\\ell A_{j\\ell}x_\\ell + \\sum_k A_{kj}x_k = (Ax)_j + (A^\\top x)_j ."
+            },
+            {
+              "p": "(The $k=\\ell=j$ term contributes $2A_{jj}x_j$ and is counted once by each sum, so the formula is uniform.) $\\blacksquare$"
+            },
+            {
+              "tex": "\\nabla_A \\operatorname{tr}(A^\\top B) = B, \\qquad \\nabla_A \\lVert A\\rVert_F^2 = 2A ."
+            },
+            {
+              "p": "The second follows from the first with $B = A$, since $\\lVert A\\rVert_F^2 = \\operatorname{tr}(A^\\top A)$."
+            }
+          ]
+        },
+        {
+          "id": "least-squares-derived-twice",
+          "title": "Least squares, derived twice",
+          "blocks": [
+            {
+              "p": "Minimize $\\mathcal{L}(w) = \\lVert y - Xw\\rVert^2$ with $X \\in \\mathbb{R}^{n\\times d}$."
+            },
+            {
+              "p": "**Route 1 — expand and use §6.**"
+            },
+            {
+              "tex": "\\mathcal{L}(w) = (y-Xw)^\\top(y-Xw) = y^\\top y - 2y^\\top X w + w^\\top (X^\\top X) w"
+            },
+            {
+              "p": "using $y^\\top Xw = w^\\top X^\\top y$ (both scalars). Now $\\nabla_w(-2y^\\top Xw) = -2X^\\top y$ and, since $X^\\top X$ is symmetric, $\\nabla_w\\big(w^\\top X^\\top X w\\big) = 2X^\\top X w$. Hence"
+            },
+            {
+              "tex": "\\boxed{\\;\\nabla_w\\mathcal{L} = -2X^\\top y + 2X^\\top X w = -2X^\\top(y - Xw)\\;}"
+            },
+            {
+              "p": "Setting this to zero gives the **normal equations** $X^\\top X w = X^\\top y$."
+            },
+            {
+              "p": "**Route 2 — chain rule.** Let $r = y - Xw$ so $\\mathcal{L} = r^\\top r$. Then $\\nabla_r \\mathcal{L} = 2r$ and $J_{r\\to w} = -X$, so $\\nabla_w\\mathcal{L} = J^\\top \\nabla_r\\mathcal{L} = -X^\\top(2r) = -2X^\\top(y-Xw)$ ✓."
+            },
+            {
+              "p": "**Hessian.** $\\nabla^2_w \\mathcal{L} = 2X^\\top X$, which is positive semidefinite because $z^\\top X^\\top X z = \\lVert Xz\\rVert^2 \\ge 0$. So the loss is convex and any stationary point is a global minimum."
+            },
+            {
+              "p": "**Reading the gradient.** In $X^\\top r$, component $j$ is $\\sum_i x_{ij}r_i$: multiply each example's residual by its value of feature $j$, then add. This measures how changing coefficient $j$ would affect the loss. At a least-squares optimum, all these sums are zero. No small change to a single coefficient can further reduce the loss."
+            }
+          ]
+        },
+        {
+          "id": "logistic-regression-gradient",
+          "title": "Logistic regression gradient",
+          "blocks": [
+            {
+              "p": "Let $p_i = \\sigma(w^\\top x_i)$ and"
+            },
+            {
+              "tex": "\\mathcal{L}(w) = -\\sum_{i} \\big[y_i\\log p_i + (1-y_i)\\log(1-p_i)\\big]."
+            },
+            {
+              "p": "Work through one example. Write $z = w^\\top x$, $p = \\sigma(z)$. Then"
+            },
+            {
+              "tex": "\\frac{\\partial \\mathcal{L}_i}{\\partial p} = -\\frac{y}{p} + \\frac{1-y}{1-p}, \\qquad \\frac{\\partial p}{\\partial z} = p(1-p)."
+            },
+            {
+              "p": "The chain rule multiplies these derivatives. Distributing $p(1-p)$ removes each denominator:"
+            },
+            {
+              "tex": "\\frac{\\partial\\mathcal{L}_i}{\\partial z} = \\left(-\\frac{y}{p} + \\frac{1-y}{1-p}\\right)p(1-p) = -y(1-p) + (1-y)p = p - y ."
+            },
+            {
+              "p": "Then $\\partial z/\\partial w = x$, giving"
+            },
+            {
+              "tex": "\\boxed{\\;\\nabla_w \\mathcal{L} = \\sum_i (p_i - y_i)\\,x_i = X^\\top(\\sigma(Xw) - y)\\;}"
+            },
+            {
+              "p": "For one example, $(p-y)x$ tells us how each weight should change. Suppose $y=1$ but the model predicts $p=0.2$. Then $p-y=-0.8$. Gradient descent subtracts this negative multiple of $x$, increasing the logit $w^\\top x$ and hence the predicted probability. If $y=0$ and $p=0.8$, the sign reverses and the update lowers the logit."
+            },
+            {
+              "p": "Least squares also gives a prediction error multiplied by the input. Here, the sigmoid derivative $p(1-p)$ cancels with the denominators from binary cross-entropy, leaving $p-y$. In least squares the prediction is linear in the logit, so its derivative is already 1. The resulting gradients have a similar form, but their predictions and losses differ."
+            },
+            {
+              "p": "**Hessian.** $\\nabla^2_w\\mathcal{L} = X^\\top D X$ with $D = \\operatorname{diag}(p_i(1-p_i)) \\succeq 0$, so the loss is convex here too."
+            }
+          ]
+        },
+        {
+          "id": "softmax-and-cross-entropy",
+          "title": "Softmax and cross-entropy",
+          "blocks": [
+            {
+              "p": "With logits $z\\in\\mathbb{R}^C$ and $p_i = e^{z_i}/\\sum_k e^{z_k}$:"
+            },
+            {
+              "tex": "\\frac{\\partial p_i}{\\partial z_j} = p_i(\\delta_{ij} - p_j) \\qquad\\Longleftrightarrow\\qquad J = \\operatorname{diag}(p) - pp^\\top ."
+            },
+            {
+              "p": "*Proof.* Let $Z = \\sum_k e^{z_k}$. For $i=j$: $\\partial p_i/\\partial z_i = (e^{z_i}Z - e^{z_i}e^{z_i})/Z^2 = p_i - p_i^2$. For $i\\neq j$: $\\partial p_i/\\partial z_j = -e^{z_i}e^{z_j}/Z^2 = -p_ip_j$. $\\blacksquare$"
+            },
+            {
+              "p": "Now compose with cross-entropy $\\mathcal{L} = -\\sum_i y_i\\log p_i$ for one-hot $y$:"
+            },
+            {
+              "tex": "\\frac{\\partial\\mathcal{L}}{\\partial z_j} = -\\sum_i \\frac{y_i}{p_i}\\,p_i(\\delta_{ij}-p_j) = -\\sum_i y_i(\\delta_{ij}-p_j) = -y_j + p_j\\underbrace{\\textstyle\\sum_i y_i}_{=1}"
+            },
+            {
+              "tex": "\\boxed{\\;\\nabla_z\\mathcal{L} = p - y\\;}"
+            },
+            {
+              "p": "Read $p-y$ one coordinate at a time. Say the image is a cat but the model assigns “cat” probability $0.2$. That coordinate is $0.2-1=-0.8$, so gradient descent raises the cat logit. A wrong class has target zero; the more probability it stole, the harder its logit is pushed down. The components add to zero, as they must: shifting every logit by the same amount leaves the softmax unchanged."
+            },
+            {
+              "p": "The long Jacobian calculation has therefore collapsed to a subtraction. Frameworks exploit this by fusing softmax and cross-entropy, avoiding any explicit division by a probability that may be tiny."
+            }
+          ]
+        },
+        {
+          "id": "backpropagation-derived",
+          "title": "Backpropagation, derived",
+          "blocks": [
+            {
+              "p": "Take an $L$-layer network,"
+            },
+            {
+              "tex": "z^{(\\ell)} = W^{(\\ell)}a^{(\\ell-1)} + b^{(\\ell)}, \\qquad a^{(\\ell)} = \\phi\\big(z^{(\\ell)}\\big), \\qquad a^{(0)} = x,"
+            },
+            {
+              "p": "with $W^{(\\ell)} \\in \\mathbb{R}^{n_\\ell \\times n_{\\ell-1}}$. Define the **error signal**"
+            },
+            {
+              "tex": "\\delta^{(\\ell)} = \\frac{\\partial\\mathcal{L}}{\\partial z^{(\\ell)}} \\in \\mathbb{R}^{n_\\ell}."
+            },
+            {
+              "p": "**(BP1) Output layer.** For softmax + cross-entropy, §9 gives directly"
+            },
+            {
+              "tex": "\\delta^{(L)} = p - y ."
+            },
+            {
+              "p": "**(BP2) Recursion.** $\\mathcal{L}$ depends on $z^{(\\ell)}$ only through $a^{(\\ell)} = \\phi(z^{(\\ell)})$, and then through $z^{(\\ell+1)} = W^{(\\ell+1)}a^{(\\ell)} + b^{(\\ell+1)}$. Applying the chain rule in two stages:"
+            },
+            {
+              "tex": "\\frac{\\partial \\mathcal{L}}{\\partial a^{(\\ell)}} = \\big(W^{(\\ell+1)}\\big)^\\top \\delta^{(\\ell+1)},\n\\qquad\n\\delta^{(\\ell)} = \\frac{\\partial\\mathcal{L}}{\\partial a^{(\\ell)}} \\odot \\phi'\\big(z^{(\\ell)}\\big)."
+            },
+            {
+              "p": "Combining,"
+            },
+            {
+              "tex": "\\boxed{\\;\\delta^{(\\ell)} = \\Big(\\big(W^{(\\ell+1)}\\big)^\\top\\delta^{(\\ell+1)}\\Big) \\odot \\phi'\\big(z^{(\\ell)}\\big)\\;}"
+            },
+            {
+              "p": "The Hadamard product appears because $\\phi$ acts elementwise, so its Jacobian is diagonal — and multiplying by a diagonal matrix is just elementwise scaling."
+            },
+            {
+              "p": "**(BP3), (BP4) Parameter gradients.** Since $z^{(\\ell)}_i = \\sum_j W^{(\\ell)}_{ij}a^{(\\ell-1)}_j + b^{(\\ell)}_i$,"
+            },
+            {
+              "tex": "\\frac{\\partial z^{(\\ell)}_i}{\\partial W^{(\\ell)}_{ij}} = a^{(\\ell-1)}_j, \\qquad \\frac{\\partial z^{(\\ell)}_i}{\\partial b^{(\\ell)}_i} = 1,"
+            },
+            {
+              "p": "so"
+            },
+            {
+              "tex": "\\boxed{\\;\\frac{\\partial\\mathcal{L}}{\\partial W^{(\\ell)}} = \\delta^{(\\ell)}\\big(a^{(\\ell-1)}\\big)^\\top, \\qquad \\frac{\\partial\\mathcal{L}}{\\partial b^{(\\ell)}} = \\delta^{(\\ell)}\\;}"
+            },
+            {
+              "p": "**Shape check.** $\\delta^{(\\ell)}$ is $n_\\ell\\times1$ and $a^{(\\ell-1)}$ is $n_{\\ell-1}\\times1$, so the outer product is $n_\\ell \\times n_{\\ell-1}$ — exactly the shape of $W^{(\\ell)}$ ✓."
+            },
+            {
+              "p": "**Cost.** For these dense layers, a forward pass and a reverse-mode backward pass each cost $O(\\sum_\\ell n_\\ell n_{\\ell-1})$. The backward pass computes derivatives with respect to all weights by reusing intermediate derivatives. Computing the same gradient with separate forward-mode passes for each weight would repeat much of that work. Reverse mode is well suited to a scalar loss with many parameters."
+            }
+          ]
+        },
+        {
+          "id": "numerical-gradient-checking",
+          "title": "Numerical gradient checking",
+          "blocks": [
+            {
+              "p": "Central differences are second-order accurate:"
+            },
+            {
+              "tex": "\\frac{\\partial f}{\\partial \\theta_j} \\approx \\frac{f(\\theta + \\varepsilon e_j) - f(\\theta - \\varepsilon e_j)}{2\\varepsilon} + O(\\varepsilon^2),"
+            },
+            {
+              "p": "versus $O(\\varepsilon)$ for the forward difference — always worth the extra evaluation."
+            },
+            {
+              "p": "Choosing $\\varepsilon$ trades truncation error $O(\\varepsilon^2)$ against round-off $O(\\epsilon_{\\text{mach}}/\\varepsilon)$. Minimizing the sum gives $\\varepsilon^\\ast \\sim \\epsilon_{\\text{mach}}^{1/3} \\approx 6\\times10^{-6}$, so $\\varepsilon = 10^{-5}$ is the standard choice in float64. Compare with the **relative** error"
+            },
+            {
+              "tex": "\\frac{\\lVert g_{\\text{analytic}} - g_{\\text{numeric}}\\rVert}{\\lVert g_{\\text{analytic}}\\rVert + \\lVert g_{\\text{numeric}}\\rVert} < 10^{-7}."
+            }
+          ]
+        },
+        {
+          "id": "from-scratch",
+          "title": "From Scratch",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import numpy as np",
+                  "",
+                  "# ---- the two closed-form gradients ------------------------------------------",
+                  "",
+                  "def lstsq_grad(X, y, w):",
+                  "    return -2.0 * X.T @ (y - X @ w)",
+                  "",
+                  "def logistic_grad(X, y, w):",
+                  "    p = 1.0 / (1.0 + np.exp(-(X @ w)))",
+                  "    return X.T @ (p - y)",
+                  "",
+                  "# ---- backprop for a 2-layer MLP, batched ------------------------------------",
+                  "# Rows are examples, so z = A @ W.T + b and the outer product becomes a matmul.",
+                  "",
+                  "def forward(X, W1, b1, W2, b2):",
+                  "    Z1 = X @ W1.T + b1                 # (n, h)",
+                  "    A1 = np.maximum(Z1, 0.0)           # ReLU",
+                  "    Z2 = A1 @ W2.T + b2                # (n, C)",
+                  "    Z2 = Z2 - Z2.max(1, keepdims=True) # stable softmax",
+                  "    E = np.exp(Z2)",
+                  "    P = E / E.sum(1, keepdims=True)",
+                  "    return Z1, A1, P",
+                  "",
+                  "def backward(X, Y, W2, Z1, A1, P):",
+                  "    \"\"\"Y is one-hot (n, C). Returns grads matching each parameter's shape.\"\"\"",
+                  "    n = X.shape[0]",
+                  "    dZ2 = (P - Y) / n                          # BP1, averaged over the batch",
+                  "    dW2 = dZ2.T @ A1                           # BP3: (C,n)@(n,h) -> (C,h)",
+                  "    db2 = dZ2.sum(0)                           # BP4",
+                  "    dA1 = dZ2 @ W2                             # BP2, first half: (n,C)@(C,h)",
+                  "    dZ1 = dA1 * (Z1 > 0)                       # BP2, second half: ReLU'",
+                  "    dW1 = dZ1.T @ X                            # (h,n)@(n,d) -> (h,d)",
+                  "    db1 = dZ1.sum(0)",
+                  "    return dW1, db1, dW2, db2"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "using-the-library",
+          "title": "Using the Library",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import torch",
+                  "",
+                  "x = torch.randn(5, 3, requires_grad=True)",
+                  "w = torch.randn(3, requires_grad=True)",
+                  "loss = ((x @ w - torch.randn(5)) ** 2).mean()",
+                  "loss.backward()                 # populates w.grad, x.grad",
+                  "print(w.grad)                   # same shape as w",
+                  "",
+                  "# built-in gradient check against float64 finite differences",
+                  "from torch.autograd import gradcheck",
+                  "f = lambda a: (a ** 3).sum()",
+                  "print(gradcheck(f, (torch.randn(4, dtype=torch.double, requires_grad=True),)))",
+                  "",
+                  "# Jacobians and Hessians when you actually need the full matrix",
+                  "from torch.func import jacrev, hessian",
+                  "J = jacrev(lambda v: v ** 2)(torch.arange(3.))",
+                  "H = hessian(lambda v: (v ** 3).sum())(torch.arange(3.))",
+                  "",
+                  "# always fuse softmax with the loss",
+                  "import torch.nn.functional as F",
+                  "loss = F.cross_entropy(logits, targets)     # NOT log(softmax(logits))"
+                ]
+              }
+            },
+            {
+              "p": "`gradcheck` requires `float64`; in `float32` the finite differences are too noisy to certify anything."
+            }
+          ]
+        },
+        {
+          "id": "worked-example",
+          "title": "Worked Example",
+          "blocks": [
+            {
+              "p": "A 2-layer network with $d=2$, $h=2$, $C=2$, one example, ReLU hidden, softmax output."
+            },
+            {
+              "tex": "x = \\begin{bmatrix}1\\\\2\\end{bmatrix},\\;\nW^{(1)} = \\begin{bmatrix}1 & 0\\\\ -1 & 1\\end{bmatrix},\\; b^{(1)} = \\begin{bmatrix}0\\\\0\\end{bmatrix},\\;\nW^{(2)} = \\begin{bmatrix}1 & 1\\\\ 0 & -1\\end{bmatrix},\\; b^{(2)} = \\begin{bmatrix}0\\\\0\\end{bmatrix},"
+            },
+            {
+              "p": "true class $y = 0$, so one-hot $y = (1,0)^\\top$."
+            },
+            {
+              "p": "**Forward.**"
+            },
+            {
+              "tex": "z^{(1)} = W^{(1)}x = \\begin{bmatrix}1\\cdot1 + 0\\cdot2\\\\ -1\\cdot1 + 1\\cdot2\\end{bmatrix} = \\begin{bmatrix}1\\\\1\\end{bmatrix},\n\\qquad a^{(1)} = \\operatorname{ReLU}(z^{(1)}) = \\begin{bmatrix}1\\\\1\\end{bmatrix}"
+            },
+            {
+              "tex": "z^{(2)} = W^{(2)}a^{(1)} = \\begin{bmatrix}1+1\\\\ 0-1\\end{bmatrix} = \\begin{bmatrix}2\\\\-1\\end{bmatrix}"
+            },
+            {
+              "tex": "p = \\operatorname{softmax}(2,-1) = \\frac{(e^2, e^{-1})}{e^2 + e^{-1}} = \\frac{(7.389, 0.368)}{7.757} = (0.9526,\\; 0.0474)"
+            },
+            {
+              "p": "Loss $= -\\ln p_0 = -\\ln 0.9526 = 0.0486$."
+            },
+            {
+              "p": "**Backward.**"
+            },
+            {
+              "tex": "\\delta^{(2)} = p - y = (0.9526 - 1,\\; 0.0474 - 0) = (-0.0474,\\; 0.0474)^\\top"
+            },
+            {
+              "tex": "\\frac{\\partial\\mathcal{L}}{\\partial W^{(2)}} = \\delta^{(2)}\\big(a^{(1)}\\big)^\\top\n= \\begin{bmatrix}-0.0474\\\\ 0.0474\\end{bmatrix}\\begin{bmatrix}1 & 1\\end{bmatrix}\n= \\begin{bmatrix}-0.0474 & -0.0474\\\\ 0.0474 & 0.0474\\end{bmatrix}"
+            },
+            {
+              "tex": "\\frac{\\partial\\mathcal{L}}{\\partial a^{(1)}} = \\big(W^{(2)}\\big)^\\top\\delta^{(2)}\n= \\begin{bmatrix}1 & 0\\\\ 1 & -1\\end{bmatrix}\\begin{bmatrix}-0.0474\\\\ 0.0474\\end{bmatrix}\n= \\begin{bmatrix}-0.0474\\\\ -0.0949\\end{bmatrix}"
+            },
+            {
+              "p": "Since $z^{(1)} = (1,1)^\\top > 0$, $\\phi' = (1,1)^\\top$ and $\\delta^{(1)} = (-0.0474,\\; -0.0949)^\\top$."
+            },
+            {
+              "tex": "\\frac{\\partial\\mathcal{L}}{\\partial W^{(1)}} = \\delta^{(1)}x^\\top\n= \\begin{bmatrix}-0.0474\\\\ -0.0949\\end{bmatrix}\\begin{bmatrix}1 & 2\\end{bmatrix}\n= \\begin{bmatrix}-0.0474 & -0.0949\\\\ -0.0949 & -0.1897\\end{bmatrix}"
+            },
+            {
+              "p": "**Sanity checks.** Every gradient matrix matches its parameter's shape ✓. The signs are right: $\\partial\\mathcal{L}/\\partial W^{(2)}_{00} < 0$, so *increasing* that weight raises the logit of the correct class and lowers the loss ✓. And $\\delta^{(2)}$ sums to zero, as $p - y$ always must, since both $p$ and $y$ sum to 1."
+            }
+          ]
+        },
+        {
+          "id": "practice",
+          "title": "Practice",
+          "blocks": [
+            {
+              "olist": [
+                "Derive $\\nabla_A \\log\\det A = (A^{-1})^\\top$ for invertible $A$. (Use $\\det(A + \\varepsilon E) \\approx \\det A\\,(1 + \\varepsilon\\operatorname{tr}(A^{-1}E))$.)",
+                "Derive the backprop equations for a layer with batch normalization, being careful that the batch mean and variance depend on every example in the batch.",
+                "Verify the $\\varepsilon^\\ast \\sim \\epsilon_{\\text{mach}}^{1/3}$ claim empirically: plot the relative error of a central difference against $\\varepsilon$ from $10^{-1}$ to $10^{-12}$ and find the minimum.",
+                "Derive $\\nabla_z \\mathcal{L}$ for softmax with **label smoothing**, where $y$ is $1-\\alpha$ on the true class and $\\alpha/(C-1)$ elsewhere."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "singular-value-decomposition": {
+      "anchors": [
+        "prerequisites",
+        "intro",
+        "the-decomposition",
+        "the-four-fundamental-subspaces",
+        "eckart-young-optimal-low-rank-approximation",
+        "pseudoinverse",
+        "computing-it-at-scale",
+        "where-the-svd-shows-up",
+        "pca-via-the-svd",
+        "from-scratch",
+        "using-the-library",
+        "worked-example",
+        "practice"
+      ],
+      "sections": [
+        {
+          "id": "prerequisites",
+          "title": "Prerequisites",
+          "blocks": [
+            {
+              "list": [
+                "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
+                "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intro",
+          "title": "",
+          "blocks": [
+            {
+              "p": "The **SVD** writes any matrix at all as $U\\Sigma V^\\top$ — a rotation, a scaling along axes, and another rotation."
+            },
+            {
+              "p": "Often, when you have a large matrix of data and want to know what it is really made of, you want to know which directions carry the most of it and how much you lose by discarding the rest. The SVD answers both exactly, and it is the one decomposition that exists for every matrix, square or not."
+            }
+          ]
+        },
+        {
+          "id": "the-decomposition",
+          "title": "The decomposition",
+          "blocks": [
+            {
+              "p": "**Theorem.** Every $A\\in\\mathbb{R}^{m\\times n}$ factors as"
+            },
+            {
+              "tex": "\\boxed{\\;A = U\\Sigma V^\\top\\;}"
+            },
+            {
+              "p": "with $U\\in\\mathbb{R}^{m\\times m}$ orthogonal, $V\\in\\mathbb{R}^{n\\times n}$ orthogonal, and $\\Sigma\\in\\mathbb{R}^{m\\times n}$ diagonal with entries $\\sigma_1\\ge\\sigma_2\\ge\\cdots\\ge\\sigma_r > 0$, where $r = \\operatorname{rank}(A)$."
+            },
+            {
+              "p": "*Proof sketch.* $A^\\top A$ is symmetric positive semidefinite, so by the spectral theorem it has an orthonormal eigenbasis $v_1,\\dots,v_n$ with eigenvalues $\\lambda_i \\ge 0$ (non-negative because $\\lambda_i = \\lVert Av_i\\rVert^2/\\lVert v_i\\rVert^2$). Set $\\sigma_i = \\sqrt{\\lambda_i}$ and, for $\\sigma_i > 0$, define $u_i = Av_i/\\sigma_i$. These are orthonormal:"
+            },
+            {
+              "tex": "u_i^\\top u_j = \\frac{v_i^\\top A^\\top A v_j}{\\sigma_i\\sigma_j} = \\frac{\\lambda_j\\, v_i^\\top v_j}{\\sigma_i\\sigma_j} = \\delta_{ij}."
+            },
+            {
+              "p": "Extend to an orthonormal basis of $\\mathbb{R}^m$. Then $Av_i = \\sigma_iu_i$ for all $i$ (with $\\sigma_i = 0$ giving $Av_i = 0$), which is exactly $AV = U\\Sigma$, i.e. $A = U\\Sigma V^\\top$. $\\blacksquare$"
+            },
+            {
+              "p": "**Relation to eigendecomposition.**"
+            },
+            {
+              "tex": "A^\\top A = V\\Sigma^\\top\\Sigma V^\\top, \\qquad AA^\\top = U\\Sigma\\Sigma^\\top U^\\top ."
+            },
+            {
+              "p": "So the right singular vectors are eigenvectors of $A^\\top A$, the left ones of $AA^\\top$, and the singular values are the square roots of the shared nonzero eigenvalues."
+            },
+            {
+              "p": "**Geometric reading.** Every linear map is a rotation ($V^\\top$), an axis-aligned scaling ($\\Sigma$), and another rotation ($U$). $A$ maps the unit sphere to an ellipsoid whose semi-axes are $\\sigma_iu_i$. In particular $\\sigma_1 = \\max_{\\lVert x\\rVert=1}\\lVert Ax\\rVert$ — the largest stretch the matrix can apply."
+            },
+            {
+              "p": "**Outer-product form.**"
+            },
+            {
+              "tex": "A = \\sum_{i=1}^{r}\\sigma_i u_iv_i^\\top ,"
+            },
+            {
+              "p": "a sum of $r$ rank-one matrices in decreasing order of importance. This is the form that matters for compression."
+            },
+            {
+              "p": "**Thin SVD.** Only the first $r$ columns of $U$ and $V$ carry information, so store $U_r\\in\\mathbb{R}^{m\\times r}$, $\\Sigma_r$, $V_r\\in\\mathbb{R}^{n\\times r}$ — $r(m+n+1)$ numbers instead of $mn$."
+            },
+            {
+              "p": "**Uniqueness.** The singular *values* are unique. The singular *vectors* are unique up to sign when the values are distinct, and up to an arbitrary orthogonal rotation within any subspace of repeated values — which is why two libraries can return different-looking SVDs of the same matrix and both be correct."
+            },
+            {
+              "image": {
+                "alt": "A few singular values carry most of the matrix",
+                "src": "assets/module-media/ma5-lowrank.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "rng = np.random.default_rng(0)",
+                        "n = 64",
+                        "yy, xx = np.mgrid[0:n, 0:n]",
+                        "img = (np.sin(xx / 6.0) + np.cos(yy / 9.0) + 0.35 * rng.normal(size=(n, n)))",
+                        "",
+                        "U, S, Vt = np.linalg.svd(img, full_matrices=False)",
+                        "",
+                        "f, axes = plt.subplots(1, 4, figsize=(7.8, 2.5))",
+                        "for ax, k in zip(axes[:3], [2, 6, 20]):",
+                        "    approx = (U[:, :k] * S[:k]) @ Vt[:k]",
+                        "    ax.imshow(approx, cmap=\"Greys_r\")",
+                        "    kept = S[:k].sum() / S.sum()",
+                        "    ax.set_title(f\"rank {k}\\n{kept:.0%} of the mass\", fontsize=10)",
+                        "    ax.set_xticks([]), ax.set_yticks([])",
+                        "axes[3].semilogy(S, color=\"#2563eb\", lw=2.2)",
+                        "axes[3].set_title(\"singular values\", fontsize=10)",
+                        "axes[3].set_xlabel(\"index\")",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "the-four-fundamental-subspaces",
+          "title": "The four fundamental subspaces",
+          "blocks": [
+            {
+              "p": "With $r = \\operatorname{rank}(A)$:"
+            },
+            {
+              "table": {
+                "head": [
+                  "Subspace",
+                  "Basis",
+                  "Dimension"
+                ],
+                "rows": [
+                  [
+                    "Column space $\\mathcal{C}(A)$",
+                    "$u_1,\\dots,u_r$",
+                    "$r$"
+                  ],
+                  [
+                    "Left null space $\\mathcal{N}(A^\\top)$",
+                    "$u_{r+1},\\dots,u_m$",
+                    "$m-r$"
+                  ],
+                  [
+                    "Row space $\\mathcal{C}(A^\\top)$",
+                    "$v_1,\\dots,v_r$",
+                    "$r$"
+                  ],
+                  [
+                    "Null space $\\mathcal{N}(A)$",
+                    "$v_{r+1},\\dots,v_n$",
+                    "$n-r$"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "The SVD hands you orthonormal bases for all four at once, and it makes the orthogonality relations $\\mathcal{C}(A)\\perp\\mathcal{N}(A^\\top)$ and $\\mathcal{C}(A^\\top)\\perp\\mathcal{N}(A)$ obvious, since $U$ and $V$ are orthogonal. Rank–nullity, $r + (n-r) = n$, is immediate."
+            },
+            {
+              "p": "Numerically, rank is not a well-defined thing to compute — you count how many singular values exceed a tolerance, typically $\\max(m,n)\\,\\epsilon\\,\\sigma_1$. A matrix that is mathematically rank 2 will have $\\sigma_3 \\approx 10^{-16}\\sigma_1$ rather than exactly zero."
+            }
+          ]
+        },
+        {
+          "id": "eckart-young-optimal-low-rank-approximation",
+          "title": "Eckart–Young: optimal low-rank approximation",
+          "blocks": [
+            {
+              "p": "**Theorem.** Let $A_k = \\sum_{i=1}^{k}\\sigma_iu_iv_i^\\top$ be the truncated SVD. Then for every matrix $B$ of rank at most $k$,"
+            },
+            {
+              "tex": "\\lVert A - A_k\\rVert_2 = \\sigma_{k+1} \\le \\lVert A-B\\rVert_2,\n\\qquad\n\\lVert A-A_k\\rVert_F = \\sqrt{\\sum_{i>k}\\sigma_i^2} \\le \\lVert A-B\\rVert_F ."
+            },
+            {
+              "p": "*Proof of the spectral-norm case.* First, $A - A_k = \\sum_{i>k}\\sigma_iu_iv_i^\\top$ has largest singular value $\\sigma_{k+1}$, so $\\lVert A-A_k\\rVert_2 = \\sigma_{k+1}$."
+            },
+            {
+              "p": "Now let $B$ have rank $\\le k$, so $\\dim\\mathcal{N}(B) \\ge n-k$. The span $S = \\text{span}\\{v_1,\\dots,v_{k+1}\\}$ has dimension $k+1$. Since $(n-k) + (k+1) = n+1 > n$, the two subspaces intersect nontrivially: pick a unit $w\\in\\mathcal{N}(B)\\cap S$. Write $w = \\sum_{i\\le k+1}c_iv_i$ with $\\sum c_i^2 = 1$. Then"
+            },
+            {
+              "tex": "\\lVert A-B\\rVert_2^2 \\ \\ge\\ \\lVert(A-B)w\\rVert^2 = \\lVert Aw\\rVert^2 = \\sum_{i\\le k+1}c_i^2\\sigma_i^2 \\ \\ge\\ \\sigma_{k+1}^2\\sum_i c_i^2 = \\sigma_{k+1}^2 ,"
+            },
+            {
+              "p": "using $Bw = 0$ and $\\sigma_i \\ge \\sigma_{k+1}$ for $i \\le k+1$. $\\blacksquare$"
+            },
+            {
+              "p": "This is the theorem behind PCA ([Dimensionality Reduction](/module/?id=principal-component-analysis)), image compression, latent semantic analysis, and LoRA. It says the greedy choice — keep the largest singular values — is not just reasonable but provably optimal, which is unusual."
+            },
+            {
+              "p": "**Energy captured.** The fraction of Frobenius energy retained by rank $k$ is"
+            },
+            {
+              "tex": "\\frac{\\sum_{i\\le k}\\sigma_i^2}{\\sum_i \\sigma_i^2},"
+            },
+            {
+              "p": "the same quantity PCA calls explained variance."
+            },
+            {
+              "p": "**Storage break-even.** The rank-$k$ form costs $k(m+n+1)$ numbers against $mn$, so it saves nothing beyond $k^\\ast = mn/(m+n+1)$. Compression is only interesting when the spectrum decays fast enough that useful $k$ sits well below that."
+            }
+          ]
+        },
+        {
+          "id": "pseudoinverse",
+          "title": "Pseudoinverse",
+          "blocks": [
+            {
+              "tex": "A^{+} = V\\Sigma^{+}U^\\top, \\qquad \\Sigma^{+} = \\operatorname{diag}\\!\\big(\\tfrac1{\\sigma_1},\\dots,\\tfrac1{\\sigma_r},0,\\dots,0\\big)^\\top ."
+            },
+            {
+              "p": "Note the zeros stay zero — you invert only the nonzero singular values."
+            },
+            {
+              "p": "**Property.** $x^{+} = A^{+}b$ is the **minimum-norm least-squares solution**: among all $x$ minimizing $\\lVert Ax-b\\rVert$, it is the one with smallest $\\lVert x\\rVert$."
+            },
+            {
+              "p": "*Why.* Write $b = \\sum_i(u_i^\\top b)u_i$. Then $\\lVert Ax-b\\rVert^2$ is minimized by matching the components in $\\mathcal{C}(A)$, giving $v_i$-coefficients $u_i^\\top b/\\sigma_i$ for $i \\le r$; the components along $v_{r+1},\\dots,v_n$ do not affect $Ax$ at all, so setting them to zero minimizes $\\lVert x\\rVert$ without changing the residual. That is exactly $A^{+}b$. $\\blacksquare$"
+            },
+            {
+              "p": "Special cases: full column rank gives $A^{+} = (A^\\top A)^{-1}A^\\top$, recovering the normal equations; square invertible gives $A^{+} = A^{-1}$."
+            },
+            {
+              "p": "**Truncated pseudoinverse.** Dropping singular values below a tolerance before inverting is *regularization*: tiny $\\sigma_i$ produce huge $1/\\sigma_i$ that amplify noise. This is the same idea as ridge, which replaces $1/\\sigma_i$ by $\\sigma_i/(\\sigma_i^2+\\lambda)$ — a smooth cutoff instead of a hard one, and worth checking: for $\\sigma_i \\gg \\sqrt\\lambda$ the factor is $\\approx 1/\\sigma_i$, and for $\\sigma_i \\ll \\sqrt\\lambda$ it goes to 0 rather than blowing up."
+            }
+          ]
+        },
+        {
+          "id": "computing-it-at-scale",
+          "title": "Computing it at scale",
+          "blocks": [
+            {
+              "p": "A full SVD costs $O(mn\\min(m,n))$, which is prohibitive for large matrices when only the top few components are wanted."
+            },
+            {
+              "p": "**Randomized SVD.** For a rank-$k$ approximation of a huge matrix: sample a random $n\\times(k+p)$ matrix $\\Omega$, form $Y = A\\Omega$, take a QR of $Y$, and compute the SVD of the small matrix $Q^\\top A$. Cost $O(mnk)$, with accuracy close to optimal with high probability. The oversampling $p \\approx 10$ guards against unlucky draws, and a few power iterations $Y \\leftarrow A(A^\\top Y)$ sharpen the spectral gap when the singular values decay slowly. This is how PCA is done at scale."
+            },
+            {
+              "p": "**Truncated / iterative methods.** Lanczos-based routines (`scipy.sparse.linalg.svds`) compute the top $k$ singular triplets using only matrix–vector products, which is the right choice when $A$ is sparse or is available only as an operator."
+            }
+          ]
+        },
+        {
+          "id": "where-the-svd-shows-up",
+          "title": "Where the SVD shows up",
+          "blocks": [
+            {
+              "list": [
+                "**PCA** is the SVD of the centred data matrix; the right singular vectors are the principal directions.",
+                "**Image and matrix compression** is Eckart–Young applied directly.",
+                "**Latent semantic analysis** is the SVD of a term–document matrix.",
+                "**Matrix completion** (the Netflix problem) fits a low-rank factorization, with the nuclear norm as a convex surrogate for rank.",
+                "**LoRA** adapts a large weight matrix by adding a trained rank-$r$ update $BA$, on the empirical observation that the useful update is approximately low rank.",
+                "**Whitening** uses $A^{-1/2} = V\\Sigma^{-1/2}V^\\top$, computed from the SVD of the covariance."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pca-via-the-svd",
+          "title": "PCA via the SVD",
+          "blocks": [
+            {
+              "p": "Let the centred $X = U\\Sigma V^\\top$. Then"
+            },
+            {
+              "tex": "S = \\frac{X^\\top X}{n-1} = \\frac{V\\Sigma^2V^\\top}{n-1},"
+            },
+            {
+              "p": "so the principal directions are the **right singular vectors** $V$ and the eigenvalues are $\\lambda_i = \\sigma_i^2/(n-1)$."
+            },
+            {
+              "p": "The projected coordinates (scores) are"
+            },
+            {
+              "tex": "Z = XV_k = U_k\\Sigma_k ."
+            },
+            {
+              "p": "**Always use the SVD route.** Forming $X^\\top X$ squares the condition number (see Matrix Norms and Conditioning), so an $X$ with $\\kappa = 10^8$ produces a covariance matrix that is numerically singular. The SVD of $X$ never forms the product. Every library does it this way."
+            },
+            {
+              "p": "**Eckart–Young connection.** The rank-$k$ reconstruction $XV_kV_k^\\top = U_k\\Sigma_kV_k^\\top$ is precisely the truncated SVD of $X$, which by Eckart–Young is the *optimal* rank-$k$ approximation in both Frobenius and spectral norm. So PCA is not just a reasonable heuristic — it is provably the best possible linear compression."
+            },
+            {
+              "p": "**Cost.** $O(nd^2)$ for the covariance route, $O(nd\\min(n,d))$ for the full SVD, $O(ndk)$ for randomized SVD. When $d \\gg n$ (genomics, spectra), work with the $n\\times n$ Gram matrix $XX^\\top$ instead — its eigenvectors are the $u_i$, and $v_i = X^\\top u_i/\\sigma_i$."
+            }
+          ]
+        },
+        {
+          "id": "from-scratch",
+          "title": "From Scratch",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import numpy as np",
+                  "",
+                  "def svd_via_eig(A, tol=1e-12):",
+                  "    \"\"\"Educational only: forming A^T A squares the condition number, which is",
+                  "    exactly the mistake 2.2 warns about. Use np.linalg.svd in practice.\"\"\"",
+                  "    m, n = A.shape",
+                  "    if m >= n:",
+                  "        w, V = np.linalg.eigh(A.T @ A)          # ascending, orthonormal",
+                  "        idx = np.argsort(w)[::-1]",
+                  "        w, V = w[idx], V[:, idx]",
+                  "        s = np.sqrt(np.maximum(w, 0.0))",
+                  "        r = int((s > tol * s[0]).sum())",
+                  "        U = A @ V[:, :r] / s[:r]",
+                  "        return U, s, V.T",
+                  "    U, s, Vt = svd_via_eig(A.T, tol)",
+                  "    return Vt.T, s, U.T",
+                  "",
+                  "def low_rank(A, k):",
+                  "    \"\"\"Eckart-Young optimal: truncating the SVD IS the best rank-k matrix.\"\"\"",
+                  "    U, s, Vt = np.linalg.svd(A, full_matrices=False)",
+                  "    return (U[:, :k] * s[:k]) @ Vt[:k]",
+                  "",
+                  "def energy_curve(A):",
+                  "    s = np.linalg.svd(A, compute_uv=False)",
+                  "    return np.cumsum(s ** 2) / (s ** 2).sum()",
+                  "",
+                  "def compression_ratio(m, n, k):",
+                  "    return (k * (m + n + 1)) / (m * n)",
+                  "",
+                  "def numerical_rank(A, tol=None):",
+                  "    s = np.linalg.svd(A, compute_uv=False)",
+                  "    if tol is None:",
+                  "        tol = max(A.shape) * np.finfo(float).eps * s[0]",
+                  "    return int((s > tol).sum())",
+                  "",
+                  "def pinv(A, rcond=1e-15):",
+                  "    \"\"\"Truncating small singular values before inverting IS regularization:",
+                  "    1/sigma blows up exactly where sigma is dominated by noise.\"\"\"",
+                  "    U, s, Vt = np.linalg.svd(A, full_matrices=False)",
+                  "    cutoff = rcond * s[0]",
+                  "    sinv = np.where(s > cutoff, 1.0 / np.maximum(s, 1e-300), 0.0)",
+                  "    return (Vt.T * sinv) @ U.T",
+                  "",
+                  "def ridge_filter(s, lam):",
+                  "    \"\"\"Ridge is a SOFT truncation: sigma/(sigma^2+lam) ~ 1/sigma when sigma is",
+                  "    large, and -> 0 rather than exploding when sigma is small.\"\"\"",
+                  "    return s / (s ** 2 + lam)",
+                  "",
+                  "def randomized_svd(A, k, p=10, q=2, seed=0):",
+                  "    \"\"\"O(mnk) instead of O(mn min(m,n)). q power iterations sharpen the spectral",
+                  "    decay so the sampled range better captures the top-k subspace.\"\"\"",
+                  "    rng = np.random.default_rng(seed)",
+                  "    n = A.shape[1]",
+                  "    Omega = rng.standard_normal((n, k + p))",
+                  "    Y = A @ Omega",
+                  "    for _ in range(q):",
+                  "        Y = A @ (A.T @ Y)                        # power iteration",
+                  "    Q, _ = np.linalg.qr(Y)",
+                  "    B = Q.T @ A                                  # small: (k+p) x n",
+                  "    Ub, s, Vt = np.linalg.svd(B, full_matrices=False)",
+                  "    return (Q @ Ub)[:, :k], s[:k], Vt[:k]"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "using-the-library",
+          "title": "Using the Library",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import numpy as np",
+                  "from scipy.sparse.linalg import svds",
+                  "from sklearn.utils.extmath import randomized_svd",
+                  "from sklearn.decomposition import TruncatedSVD",
+                  "",
+                  "U, s, Vt = np.linalg.svd(A, full_matrices=False)   # thin SVD: what you almost always want",
+                  "np.linalg.matrix_rank(A)                            # counts s > tol",
+                  "np.linalg.pinv(A, rcond=1e-15)",
+                  "",
+                  "# Rank-k reconstruction.",
+                  "k = 20",
+                  "A_k = (U[:, :k] * s[:k]) @ Vt[:k]",
+                  "",
+                  "# Top-k only, for large or sparse matrices.",
+                  "Uk, sk, Vtk = svds(sparse_matrix, k=50)             # Lanczos; note ASCENDING order",
+                  "U, s, Vt = randomized_svd(big_matrix, n_components=50, n_iter=5, random_state=0)",
+                  "",
+                  "# The sklearn transformer, which does not centre — the right choice for",
+                  "# sparse count data, where centring would destroy sparsity.",
+                  "TruncatedSVD(n_components=100).fit_transform(X_sparse)"
+                ]
+              }
+            },
+            {
+              "p": "`full_matrices=False` is almost always right: the discarded columns of $U$ span the left null space and are rarely needed, and for a tall matrix they are the difference between an $m\\times m$ and an $m\\times n$ array. Watch that `svds` returns singular values in *ascending* order while `np.linalg.svd` returns them descending."
+            }
+          ]
+        },
+        {
+          "id": "worked-example",
+          "title": "Worked Example",
+          "blocks": [
+            {
+              "p": "Compute the SVD of"
+            },
+            {
+              "tex": "A = \\begin{bmatrix}3 & 0\\\\ 4 & 5\\end{bmatrix}"
+            },
+            {
+              "p": "by hand, then use it."
+            },
+            {
+              "p": "**Step 1 — form $A^\\top A$.**"
+            },
+            {
+              "tex": "A^\\top A = \\begin{bmatrix}3&4\\\\0&5\\end{bmatrix}\\begin{bmatrix}3&0\\\\4&5\\end{bmatrix} = \\begin{bmatrix}25 & 20\\\\ 20 & 25\\end{bmatrix}."
+            },
+            {
+              "p": "**Step 2 — eigenvalues.** For $\\begin{bmatrix}a&b\\\\b&a\\end{bmatrix}$ the eigenvalues are $a\\pm b$, so"
+            },
+            {
+              "tex": "\\lambda_1 = 45, \\qquad \\lambda_2 = 5 ."
+            },
+            {
+              "p": "Check: trace $= 50 = 45+5$ ✓, determinant $= 625-400 = 225 = 45\\cdot5$ ✓."
+            },
+            {
+              "p": "**Step 3 — singular values.**"
+            },
+            {
+              "tex": "\\sigma_1 = \\sqrt{45} = 3\\sqrt5 = 6.7082, \\qquad \\sigma_2 = \\sqrt5 = 2.2361 ."
+            },
+            {
+              "p": "Check against $\\det A = 15$: $\\sigma_1\\sigma_2 = \\sqrt{45}\\sqrt5 = \\sqrt{225} = 15$ ✓ (since $|\\det A| = \\prod\\sigma_i$)."
+            },
+            {
+              "p": "**Step 4 — right singular vectors.** Eigenvectors of $\\begin{bmatrix}25&20\\\\20&25\\end{bmatrix}$ are $(1,1)/\\sqrt2$ for $\\lambda=45$ and $(1,-1)/\\sqrt2$ for $\\lambda=5$:"
+            },
+            {
+              "tex": "V = \\frac{1}{\\sqrt2}\\begin{bmatrix}1 & 1\\\\ 1 & -1\\end{bmatrix}."
+            },
+            {
+              "p": "**Step 5 — left singular vectors** via $u_i = Av_i/\\sigma_i$."
+            },
+            {
+              "tex": "Av_1 = \\frac{1}{\\sqrt2}\\begin{bmatrix}3\\\\9\\end{bmatrix}, \\qquad\nu_1 = \\frac{1}{3\\sqrt5}\\cdot\\frac{1}{\\sqrt2}\\begin{bmatrix}3\\\\9\\end{bmatrix} = \\frac{1}{\\sqrt{10}}\\begin{bmatrix}1\\\\3\\end{bmatrix} = \\begin{bmatrix}0.3162\\\\0.9487\\end{bmatrix}."
+            },
+            {
+              "tex": "Av_2 = \\frac{1}{\\sqrt2}\\begin{bmatrix}3\\\\-1\\end{bmatrix}, \\qquad\nu_2 = \\frac{1}{\\sqrt5}\\cdot\\frac{1}{\\sqrt2}\\begin{bmatrix}3\\\\-1\\end{bmatrix} = \\frac{1}{\\sqrt{10}}\\begin{bmatrix}3\\\\-1\\end{bmatrix} = \\begin{bmatrix}0.9487\\\\-0.3162\\end{bmatrix}."
+            },
+            {
+              "p": "Check $u_1^\\top u_2 = (3-3)/10 = 0$ ✓."
+            },
+            {
+              "p": "**Step 6 — verify.** $A = \\sigma_1u_1v_1^\\top + \\sigma_2u_2v_2^\\top$:"
+            },
+            {
+              "tex": "\\sigma_1u_1v_1^\\top = 3\\sqrt5\\cdot\\frac{1}{\\sqrt{10}}\\begin{bmatrix}1\\\\3\\end{bmatrix}\\cdot\\frac{1}{\\sqrt2}\\begin{bmatrix}1&1\\end{bmatrix}\n= \\frac{3\\sqrt5}{\\sqrt{20}}\\begin{bmatrix}1&1\\\\3&3\\end{bmatrix} = \\frac32\\begin{bmatrix}1&1\\\\3&3\\end{bmatrix} = \\begin{bmatrix}1.5&1.5\\\\4.5&4.5\\end{bmatrix}."
+            },
+            {
+              "tex": "\\sigma_2u_2v_2^\\top = \\sqrt5\\cdot\\frac{1}{\\sqrt{20}}\\begin{bmatrix}3\\\\-1\\end{bmatrix}\\begin{bmatrix}1&-1\\end{bmatrix} = \\frac12\\begin{bmatrix}3&-3\\\\-1&1\\end{bmatrix} = \\begin{bmatrix}1.5&-1.5\\\\-0.5&0.5\\end{bmatrix}."
+            },
+            {
+              "p": "Sum: $\\begin{bmatrix}3&0\\\\4&5\\end{bmatrix}$ ✓."
+            },
+            {
+              "p": "**Step 7 — the geometry.** The unit circle maps to an ellipse with semi-axes $6.708$ along $u_1 = (0.316, 0.949)$ and $2.236$ along $u_2 = (0.949, -0.316)$. The input direction that gets stretched most is $v_1 = (1,1)/\\sqrt2$ — the diagonal — and the ratio of the two axes is 3."
+            },
+            {
+              "p": "**Step 8 — best rank-1 approximation.** By Eckart–Young it is $\\sigma_1u_1v_1^\\top = \\begin{bmatrix}1.5&1.5\\\\4.5&4.5\\end{bmatrix}$, with error"
+            },
+            {
+              "tex": "\\lVert A-A_1\\rVert_2 = \\sigma_2 = 2.2361, \\qquad \\lVert A-A_1\\rVert_F = \\sqrt{\\sigma_2^2} = 2.2361 ."
+            },
+            {
+              "p": "(The two agree because only one singular value is discarded.) Energy retained: $45/50 = 90\\%$."
+            },
+            {
+              "p": "**Step 9 — pseudoinverse.** Since $A$ is invertible, $A^{+} = A^{-1}$:"
+            },
+            {
+              "tex": "A^{-1} = \\frac{1}{15}\\begin{bmatrix}5&0\\\\-4&3\\end{bmatrix} = \\begin{bmatrix}0.3333&0\\\\-0.2667&0.2\\end{bmatrix}."
+            },
+            {
+              "p": "Confirm via the SVD route: $A^{+} = V\\Sigma^{+}U^\\top$ with $\\Sigma^{+} = \\operatorname{diag}(1/6.7082,\\ 1/2.2361) = \\operatorname{diag}(0.14907, 0.44721)$, which multiplies out to the same matrix."
+            },
+            {
+              "p": "**Step 10 — what happens if $A$ is nearly singular.** Change the bottom-right entry to make $\\sigma_2 = 10^{-8}$. The pseudoinverse now contains a factor of $10^8$ along $v_2$, so a perturbation of $10^{-10}$ in $b$ along $u_2$ moves the solution by 0.01 — a hundred million times amplification. Truncating that singular value instead (setting $1/\\sigma_2 \\to 0$) gives a slightly worse residual and a vastly more stable answer, which is the whole argument for `rcond`."
+            }
+          ]
+        },
+        {
+          "id": "practice",
+          "title": "Practice",
+          "blocks": [
+            {
+              "olist": [
+                "Implement `svd_via_eig` and compare its accuracy against `np.linalg.svd` on a matrix with $\\kappa = 10^8$. Explain the gap.",
+                "Compress a grayscale image at ranks 5, 20, 50, 100 and plot reconstruction error against storage. Find where the curve knees.",
+                "Verify Eckart–Young numerically: generate 10,000 random rank-$k$ matrices and confirm none beats the truncated SVD.",
+                "Implement randomized SVD and measure its error against the exact top-$k$ as a function of the oversampling $p$ and power iterations $q$.",
+                "Show that ridge regression's filter factor $\\sigma^2/(\\sigma^2+\\lambda)$ interpolates between keeping and discarding each SVD direction.",
+                "Build a rank-3 matrix, add noise at $10^{-6}$, and plot the singular values. Where would you put the rank threshold, and why is the answer not obvious?"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "matrix-norms-conditioning": {
+      "anchors": [
+        "prerequisites",
+        "intro",
+        "matrix-norms",
+        "the-condition-number",
+        "where-ill-conditioning-comes-from",
+        "why-the-normal-equations-are-bad",
+        "qr-decomposition",
+        "choosing-a-method",
+        "other-decompositions-worth-knowing",
+        "from-scratch",
+        "using-the-library",
+        "worked-example",
+        "practice"
+      ],
+      "sections": [
+        {
+          "id": "prerequisites",
+          "title": "Prerequisites",
+          "blocks": [
+            {
+              "list": [
+                "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
+                "[The Singular Value Decomposition](/module/?id=singular-value-decomposition)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intro",
+          "title": "",
+          "blocks": [
+            {
+              "p": "A **matrix norm** measures how much a matrix can stretch a vector, and the **condition number** is the ratio of its largest stretch to its smallest."
+            },
+            {
+              "p": "Often, a calculation that is correct on paper returns nonsense in floating point, and the condition number is what tells you in advance. It predicts how much of your precision a linear solve will destroy, which is why it explains both why features must be scaled and why regularization helps."
+            }
+          ]
+        },
+        {
+          "id": "matrix-norms",
+          "title": "Matrix norms",
+          "blocks": [
+            {
+              "tex": "\\lVert A\\rVert_F = \\sqrt{\\sum_{i,j}a_{ij}^2} = \\sqrt{\\sum_i \\sigma_i^2}\n\\qquad\\text{(Frobenius)}"
+            },
+            {
+              "tex": "\\lVert A\\rVert_2 = \\max_{\\lVert x\\rVert=1}\\lVert Ax\\rVert = \\sigma_1\n\\qquad\\text{(spectral / operator)}"
+            },
+            {
+              "tex": "\\lVert A\\rVert_\\ast = \\sum_i \\sigma_i\n\\qquad\\text{(nuclear / trace)}"
+            },
+            {
+              "p": "**Proof that $\\lVert A\\rVert_F^2 = \\sum_i\\sigma_i^2$.** $\\lVert A\\rVert_F^2 = \\operatorname{tr}(A^\\top A) = \\operatorname{tr}(V\\Sigma^\\top\\Sigma V^\\top) = \\operatorname{tr}(\\Sigma^\\top\\Sigma V^\\top V) = \\operatorname{tr}(\\Sigma^\\top\\Sigma) = \\sum_i\\sigma_i^2$, using the cyclic property of the trace and $V^\\top V = I$. $\\blacksquare$"
+            },
+            {
+              "p": "The same argument shows all three norms are **unitarily invariant**: $\\lVert QAZ\\rVert = \\lVert A\\rVert$ for orthogonal $Q,Z$. That invariance is exactly why orthogonal transformations are the safe operations in numerical linear algebra — they move a problem around without changing its size or its conditioning."
+            },
+            {
+              "p": "The nuclear norm is the convex relaxation of rank, in the same way $\\ell_1$ relaxes $\\ell_0$ — which is why it appears as the penalty in matrix-completion problems (the Netflix-prize formulation)."
+            },
+            {
+              "p": "Ordering: $\\lVert A\\rVert_2 \\le \\lVert A\\rVert_F \\le \\sqrt{r}\\lVert A\\rVert_2$, immediately from $\\sigma_1^2 \\le \\sum\\sigma_i^2 \\le r\\sigma_1^2$."
+            },
+            {
+              "p": "**Submultiplicativity.** $\\lVert AB\\rVert \\le \\lVert A\\rVert\\lVert B\\rVert$ for both the spectral and Frobenius norms. This is the inequality behind every bound on how errors propagate through a product — including the analysis of why gradients vanish or explode through a deep stack of weight matrices."
+            }
+          ]
+        },
+        {
+          "id": "the-condition-number",
+          "title": "The condition number",
+          "blocks": [
+            {
+              "tex": "\\boxed{\\;\\kappa(A) = \\frac{\\sigma_{\\max}}{\\sigma_{\\min}} = \\lVert A\\rVert_2\\lVert A^{-1}\\rVert_2\\;}"
+            },
+            {
+              "p": "**Error amplification theorem.** For $Ax = b$ perturbed to $A(x+\\delta x) = b+\\delta b$:"
+            },
+            {
+              "tex": "\\frac{\\lVert\\delta x\\rVert}{\\lVert x\\rVert} \\le \\kappa(A)\\,\\frac{\\lVert\\delta b\\rVert}{\\lVert b\\rVert}."
+            },
+            {
+              "p": "*Proof.* $\\delta x = A^{-1}\\delta b$, so $\\lVert\\delta x\\rVert \\le \\lVert A^{-1}\\rVert\\lVert\\delta b\\rVert$. Also $\\lVert b\\rVert = \\lVert Ax\\rVert \\le \\lVert A\\rVert\\lVert x\\rVert$, so $1/\\lVert x\\rVert \\le \\lVert A\\rVert/\\lVert b\\rVert$. Multiply. $\\blacksquare$"
+            },
+            {
+              "p": "**Digit rule of thumb.** With double precision ($\\epsilon_{\\text{mach}}\\approx2.2\\times10^{-16}$, about 16 digits), a condition number of $10^k$ costs you roughly $k$ digits of accuracy. At $\\kappa = 10^{16}$ the computed solution has no correct digits at all."
+            },
+            {
+              "p": "**Conditioning is a property of the problem, not the algorithm.** A stable algorithm returns the exact answer to a nearby problem; if nearby problems have wildly different answers, that is the best anyone can do. Improving the situation means changing the problem — rescaling the columns, dropping a redundant feature, or adding a regularizer."
+            }
+          ]
+        },
+        {
+          "id": "where-ill-conditioning-comes-from",
+          "title": "Where ill-conditioning comes from",
+          "blocks": [
+            {
+              "list": [
+                "**Unscaled features.** A column in millimetres beside a column in kilometres puts $\\sigma_{\\max}/\\sigma_{\\min}$ at $10^6$ before any structure enters. Standardizing is a numerical fix as much as a statistical one.",
+                "**Collinearity.** Two nearly-identical columns make one singular value nearly zero, which is the algebraic form of \"the data cannot separate these two effects\".",
+                "**Polynomial bases.** The Vandermonde matrix of $1, x, x^2, \\dots, x^{10}$ on $[0,1]$ has $\\kappa \\approx 10^{13}$ — which is why orthogonal polynomial bases exist.",
+                "**Ridge as a cure.** Adding $\\lambda I$ shifts every $\\sigma_i^2$ up by $\\lambda$, so $\\kappa(A^\\top A + \\lambda I) = (\\sigma_1^2+\\lambda)/(\\sigma_n^2+\\lambda)$, which is bounded no matter how small $\\sigma_n$ is. Regularization buys numerical stability along with statistical stability, and the two are the same phenomenon viewed from different sides."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "why-the-normal-equations-are-bad",
+          "title": "Why the normal equations are bad",
+          "blocks": [
+            {
+              "tex": "\\kappa(A^\\top A) = \\kappa(A)^2 ."
+            },
+            {
+              "p": "*Proof.* The singular values of $A^\\top A$ are $\\sigma_i^2$, so the ratio squares. $\\blacksquare$"
+            },
+            {
+              "p": "Forming $A^\\top A$ therefore **squares** the conditioning and halves the number of correct digits. A design matrix with $\\kappa(A) = 10^8$ — entirely plausible with unscaled features — yields $\\kappa(A^\\top A) = 10^{16}$ and a numerically meaningless solve. This is why every serious least-squares routine uses QR or SVD on $A$ directly and never forms $A^\\top A$. It is also why `np.linalg.lstsq` is the right call and `np.linalg.inv(X.T @ X) @ X.T @ y` is the wrong one."
+            }
+          ]
+        },
+        {
+          "id": "qr-decomposition",
+          "title": "QR decomposition",
+          "blocks": [
+            {
+              "tex": "A = QR, \\qquad Q^\\top Q = I,\\ R \\text{ upper triangular}."
+            },
+            {
+              "p": "**Least squares via QR.** With $A = QR$ ($A$ full column rank):"
+            },
+            {
+              "tex": "\\lVert Ax-b\\rVert^2 = \\lVert QRx - b\\rVert^2 = \\lVert Rx - Q^\\top b\\rVert^2 + \\lVert(I-QQ^\\top)b\\rVert^2 ,"
+            },
+            {
+              "p": "since $Q^\\top$ splits $b$ into components in and out of $\\mathcal{C}(Q) = \\mathcal{C}(A)$. The second term is fixed, so minimize by solving the triangular system"
+            },
+            {
+              "tex": "Rx = Q^\\top b"
+            },
+            {
+              "p": "by back-substitution — $O(n^2)$, and with conditioning $\\kappa(A)$ rather than $\\kappa(A)^2$."
+            },
+            {
+              "p": "**Gram–Schmidt** constructs $Q$ by orthogonalizing the columns in order:"
+            },
+            {
+              "tex": "q_k = \\frac{a_k - \\sum_{j<k}(q_j^\\top a_k)q_j}{\\lVert\\cdot\\rVert}."
+            },
+            {
+              "p": "Classical Gram–Schmidt is numerically unstable — rounding errors destroy orthogonality among the later $q_j$. **Modified Gram–Schmidt** subtracts each projection immediately rather than all at once, which is mathematically identical and much better behaved. Production libraries use **Householder reflections** instead, which are unconditionally stable: each step reflects a column onto a coordinate axis using an orthogonal transformation, and orthogonal transformations cannot amplify error."
+            }
+          ]
+        },
+        {
+          "id": "choosing-a-method",
+          "title": "Choosing a method",
+          "blocks": [
+            {
+              "table": {
+                "head": [
+                  "Method",
+                  "Cost",
+                  "Conditioning"
+                ],
+                "rows": [
+                  [
+                    "Normal equations",
+                    "$mn^2 + n^3/3$",
+                    "$\\kappa^2$"
+                  ],
+                  [
+                    "QR (Householder)",
+                    "$2mn^2 - 2n^3/3$",
+                    "$\\kappa$"
+                  ],
+                  [
+                    "SVD",
+                    "$\\sim14mn^2$",
+                    "$\\kappa$, plus rank detection"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "QR is the default; SVD when you need the rank or the minimum-norm solution. The normal equations are acceptable when $A$ is well conditioned ($\\kappa < 10^3$, which scaling usually achieves), when $m \\gg n$ so the constant factor matters, or when you need $A^\\top A$ anyway — as with ridge, where the penalty has already fixed the conditioning."
+            }
+          ]
+        },
+        {
+          "id": "other-decompositions-worth-knowing",
+          "title": "Other decompositions worth knowing",
+          "blocks": [
+            {
+              "p": "**LU with partial pivoting.** $PA = LU$; the workhorse for square solves, $O(n^3/3)$. Pivoting is what makes it stable — without it, a small pivot divides the rest of the matrix and amplifies error catastrophically."
+            },
+            {
+              "p": "**Cholesky.** $A = LL^\\top$ for symmetric positive definite $A$; twice as fast as LU and the standard way to sample from a multivariate Gaussian ($x = \\mu + Lz$ with $z\\sim\\mathcal{N}(0,I)$). It also doubles as a positive-definiteness test: the factorization fails exactly when the matrix is not positive definite, which is how libraries check covariance matrices."
+            },
+            {
+              "p": "**Eigendecomposition versus SVD.** Eigen requires square, may be complex, and has non-orthogonal eigenvectors in general. SVD always exists, is always real, and always has orthonormal factors. For symmetric positive semidefinite $A$ they coincide, with $\\sigma_i = \\lambda_i$."
+            }
+          ]
+        },
+        {
+          "id": "from-scratch",
+          "title": "From Scratch",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import numpy as np",
+                  "",
+                  "def norms(A):",
+                  "    s = np.linalg.svd(A, compute_uv=False)",
+                  "    return {",
+                  "        \"frobenius\": np.sqrt((s ** 2).sum()),     # == sqrt(sum a_ij^2)",
+                  "        \"spectral\": s[0],",
+                  "        \"nuclear\": s.sum(),",
+                  "    }",
+                  "",
+                  "def cond2(A):",
+                  "    s = np.linalg.svd(A, compute_uv=False)",
+                  "    return s[0] / s[-1] if s[-1] > 0 else np.inf",
+                  "",
+                  "def qr_mgs(A):",
+                  "    \"\"\"Modified Gram-Schmidt: subtract each projection IMMEDIATELY, so later",
+                  "    columns are orthogonalized against the already-corrected vectors. Same",
+                  "    result in exact arithmetic as classical GS, far better in floating point.\"\"\"",
+                  "    A = A.astype(float).copy()",
+                  "    m, n = A.shape",
+                  "    Q = np.zeros((m, n))",
+                  "    R = np.zeros((n, n))",
+                  "    for k in range(n):",
+                  "        v = A[:, k].copy()",
+                  "        for j in range(k):",
+                  "            R[j, k] = Q[:, j] @ v",
+                  "            v -= R[j, k] * Q[:, j]              # immediate, not batched",
+                  "        R[k, k] = np.linalg.norm(v)",
+                  "        Q[:, k] = v / R[k, k]",
+                  "    return Q, R",
+                  "",
+                  "def qr_householder(A):",
+                  "    \"\"\"Unconditionally stable: each step reflects a column onto an axis.\"\"\"",
+                  "    A = A.astype(float).copy()",
+                  "    m, n = A.shape",
+                  "    Q = np.eye(m)",
+                  "    for k in range(min(m - 1, n)):",
+                  "        x = A[k:, k]",
+                  "        e = np.zeros_like(x)",
+                  "        e[0] = np.linalg.norm(x)",
+                  "        v = x + np.sign(x[0] or 1.0) * e        # sign choice avoids cancellation",
+                  "        nv = np.linalg.norm(v)",
+                  "        if nv < 1e-300:",
+                  "            continue",
+                  "        v = v / nv",
+                  "        A[k:, k:] -= 2.0 * np.outer(v, v @ A[k:, k:])",
+                  "        Q[:, k:] -= 2.0 * np.outer(Q[:, k:] @ v, v)",
+                  "    return Q, np.triu(A)",
+                  "",
+                  "def back_substitute(R, y):",
+                  "    n = len(y)",
+                  "    x = np.zeros(n)",
+                  "    for i in range(n - 1, -1, -1):",
+                  "        x[i] = (y[i] - R[i, i + 1:] @ x[i + 1:]) / R[i, i]",
+                  "    return x",
+                  "",
+                  "def lstsq_qr(A, b):",
+                  "    \"\"\"Solve min ||Ax - b|| with conditioning kappa(A), not kappa(A)^2.\"\"\"",
+                  "    Q, R = qr_householder(A)",
+                  "    n = A.shape[1]",
+                  "    return back_substitute(R[:n, :n], (Q.T @ b)[:n])",
+                  "",
+                  "def lstsq_normal(A, b):",
+                  "    \"\"\"The formula you should not use. Kept here to compare against.\"\"\"",
+                  "    return np.linalg.solve(A.T @ A, A.T @ b)",
+                  "",
+                  "def orthogonality_error(Q):",
+                  "    \"\"\"How far Q is from orthogonal — the number that separates CGS from MGS.\"\"\"",
+                  "    return np.linalg.norm(Q.T @ Q - np.eye(Q.shape[1]))"
+                ]
+              }
+            },
+            {
+              "p": "Compare `lstsq_qr` and `lstsq_normal` on a Hilbert matrix of size 12. This matrix is ill-conditioned, so rounding errors can strongly affect the coefficients. Report both the coefficient error against a known solution and the residual norm; a small residual alone can hide an inaccurate solution."
+            }
+          ]
+        },
+        {
+          "id": "using-the-library",
+          "title": "Using the Library",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import numpy as np",
+                  "from scipy.linalg import qr, cholesky, lu_factor, lu_solve, solve_triangular",
+                  "",
+                  "np.linalg.norm(A, \"fro\")      # Frobenius",
+                  "np.linalg.norm(A, 2)          # spectral (largest singular value)",
+                  "np.linalg.norm(A, \"nuc\")      # nuclear",
+                  "np.linalg.cond(A)             # sigma_max / sigma_min",
+                  "",
+                  "# Least squares: use lstsq (QR/SVD internally), NEVER inv(A.T @ A) @ A.T @ b.",
+                  "x, residuals, rank, sv = np.linalg.lstsq(A, b, rcond=None)",
+                  "",
+                  "Q, R = qr(A, mode=\"economic\")",
+                  "x = solve_triangular(R, Q.T @ b)                    # the QR least-squares path",
+                  "",
+                  "# Column-pivoted QR reveals rank and orders columns by importance.",
+                  "Q, R, piv = qr(A, mode=\"economic\", pivoting=True)",
+                  "",
+                  "L = cholesky(S, lower=True)                         # S must be positive definite",
+                  "samples = mu + (L @ np.random.standard_normal((d, n))).T   # sampling a Gaussian",
+                  "",
+                  "lu, piv = lu_factor(A)                              # square solves; reuse the factors",
+                  "x = lu_solve((lu, piv), b)"
+                ]
+              }
+            },
+            {
+              "p": "Two habits worth forming. Check `np.linalg.cond(X)` on any design matrix before trusting coefficients — anything past $10^{10}$ means the individual numbers are noise even if the predictions are fine. And never call `np.linalg.inv`: every use of it has a `solve` or `lstsq` equivalent that is both faster and more accurate."
+            }
+          ]
+        },
+        {
+          "id": "worked-example",
+          "title": "Worked Example",
+          "blocks": [
+            {
+              "p": "Take"
+            },
+            {
+              "tex": "A = \\begin{bmatrix}3 & 0\\\\ 4 & 5\\end{bmatrix},"
+            },
+            {
+              "p": "whose singular values were computed in [Advanced Linear Algebra](/module/?id=singular-value-decomposition) as $\\sigma_1 = 3\\sqrt5 = 6.7082$ and $\\sigma_2 = \\sqrt5 = 2.2361$."
+            },
+            {
+              "p": "**Step 1 — the three norms.**"
+            },
+            {
+              "tex": "\\lVert A\\rVert_F = \\sqrt{9+0+16+25} = \\sqrt{50} = 7.0711, \\qquad\n\\sqrt{\\sigma_1^2+\\sigma_2^2} = \\sqrt{45+5} = \\sqrt{50}\\ \\checkmark"
+            },
+            {
+              "tex": "\\lVert A\\rVert_2 = \\sigma_1 = 6.7082, \\qquad \\lVert A\\rVert_\\ast = 6.7082+2.2361 = 8.9443 ."
+            },
+            {
+              "p": "The ordering $6.708 \\le 7.071 \\le \\sqrt2(6.708) = 9.487$ confirms $\\lVert A\\rVert_2 \\le \\lVert A\\rVert_F \\le \\sqrt r\\lVert A\\rVert_2$ ✓."
+            },
+            {
+              "p": "**Step 2 — conditioning.**"
+            },
+            {
+              "tex": "\\kappa(A) = \\frac{6.7082}{2.2361} = 3 ."
+            },
+            {
+              "p": "Well conditioned. And $\\kappa(A^\\top A) = 45/5 = 9 = 3^2$ ✓, confirming the squaring rule."
+            },
+            {
+              "p": "**Step 3 — now make it ill-conditioned.** Replace $A$ with"
+            },
+            {
+              "tex": "B = \\begin{bmatrix}1 & 1\\\\ 1 & 1+10^{-8}\\end{bmatrix},"
+            },
+            {
+              "p": "two nearly identical columns. Its singular values are approximately $\\sigma_1 = 2$ and $\\sigma_2 = 5\\times10^{-9}$, so $\\kappa(B) \\approx 4\\times10^8$."
+            },
+            {
+              "p": "Solving $Bx = (2, 2)^\\top$ gives $x = (2, 0)^\\top$ exactly. Perturb the right-hand side to $(2, 2 + 10^{-8})$ — a relative change of $5\\times10^{-9}$ — and the solution becomes $x = (1, 1)^\\top$. A relative input change of $5\\times10^{-9}$ produced a relative output change of about $0.7$: an amplification of $1.4\\times10^8$, just under the bound $\\kappa(B) = 4\\times10^8$ ✓."
+            },
+            {
+              "p": "Nothing has gone wrong with any algorithm. The two columns genuinely carry almost the same information, so the data does not determine how to split the effect between them."
+            },
+            {
+              "p": "**Step 4 — what the normal equations do to $B$.** $\\kappa(B^\\top B) = (4\\times10^8)^2 = 1.6\\times10^{17}$, past double precision. Computing $B^\\top B$ gives"
+            },
+            {
+              "tex": "B^\\top B = \\begin{bmatrix}2 & 2 + 10^{-8}\\\\ 2+10^{-8} & 2 + 2\\times10^{-8}\\end{bmatrix},"
+            },
+            {
+              "p": "whose determinant is $10^{-16}$ in exact arithmetic — right at the edge of what a double can represent, since $2 \\cdot 10^{-16} \\approx \\epsilon_{\\text{mach}}$ relative to the entries of size 2. In floating point the determinant frequently evaluates to exactly zero, and the solve fails or returns garbage. QR on $B$ directly still returns a usable answer, because it never forms the squared quantity."
+            },
+            {
+              "p": "**Step 5 — QR by hand on $A$.** Householder on the first column $(3,4)^\\top$: $\\lVert x\\rVert = 5$, so $v = (3,4)^\\top + 5(1,0)^\\top = (8,4)^\\top$, normalized $v = (0.8944, 0.4472)^\\top$. The reflection $H = I - 2vv^\\top$ is"
+            },
+            {
+              "tex": "H = \\begin{bmatrix}1-2(0.8)& -2(0.4)\\\\ -2(0.4) & 1-2(0.2)\\end{bmatrix} = \\begin{bmatrix}-0.6 & -0.8\\\\ -0.8 & 0.6\\end{bmatrix},"
+            },
+            {
+              "p": "and"
+            },
+            {
+              "tex": "HA = \\begin{bmatrix}-0.6&-0.8\\\\-0.8&0.6\\end{bmatrix}\\begin{bmatrix}3&0\\\\4&5\\end{bmatrix} = \\begin{bmatrix}-5 & -4\\\\ 0 & 3\\end{bmatrix} = R ."
+            },
+            {
+              "p": "Upper triangular after one reflection ✓, with $Q = H^\\top = H$ (a reflection is its own inverse). Check $\\det R = -15$, matching $|\\det A| = 15$ up to the reflection's sign flip."
+            },
+            {
+              "p": "**Step 6 — solve a least-squares problem with it.** For $b = (1, 7)^\\top$: $Q^\\top b = H b = (-0.6 - 5.6,\\ -0.8 + 4.2)^\\top = (-6.2,\\ 3.4)^\\top$. Back-substitute $Rx = Q^\\top b$:"
+            },
+            {
+              "tex": "3x_2 = 3.4 \\Rightarrow x_2 = 1.1333, \\qquad -5x_1 - 4(1.1333) = -6.2 \\Rightarrow x_1 = 0.3333 ."
+            },
+            {
+              "p": "Check directly: $Ax = (3(0.3333),\\ 4(0.3333)+5(1.1333)) = (1.0,\\ 7.0)$ ✓, exact because $A$ is square and invertible."
+            }
+          ]
+        },
+        {
+          "id": "practice",
+          "title": "Practice",
+          "blocks": [
+            {
+              "olist": [
+                "Compare classical and modified Gram–Schmidt on a Hilbert matrix and measure $\\lVert Q^\\top Q - I\\rVert_F$ for each.",
+                "Solve the same least-squares problem by normal equations, QR, and SVD at increasing $\\kappa$, and plot where each loses accuracy.",
+                "Fit a degree-10 polynomial by the monomial basis and by an orthogonal basis; compare condition numbers and fitted coefficients.",
+                "Take a design matrix with one column in millimetres and one in kilometres; compute $\\kappa$ before and after standardizing.",
+                "Verify the error-amplification bound empirically: perturb $b$ randomly 1000 times and plot the observed amplification against $\\kappa(A)$.",
+                "Implement Householder QR and confirm it reproduces `scipy.linalg.qr` up to column signs."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "convex-optimization": {
+      "anchors": [
+        "prerequisites",
+        "intro",
+        "convexity",
+        "smoothness-and-strong-convexity",
+        "gradient-descent-the-optimal-step-size",
+        "convergence-rates",
+        "acceleration",
+        "newton-s-method",
+        "constrained-optimization-and-duality",
+        "from-scratch",
+        "using-the-library",
+        "worked-example",
+        "practice"
+      ],
+      "sections": [
+        {
+          "id": "prerequisites",
+          "title": "Prerequisites",
+          "blocks": [
+            {
+              "list": [
+                "[Calculus and Gradients](/module/?id=calculus-gradients)",
+                "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intro",
+          "title": "",
+          "blocks": [
+            {
+              "p": "A problem is **convex** when its loss surface has no valleys other than the lowest one."
+            },
+            {
+              "p": "Often, you want to know whether the answer your optimizer returned is *the* answer or just somewhere it got stuck. For a convex problem there is nowhere to get stuck, so any local minimum is global — and that single property is what makes linear and logistic regression and SVMs solvable rather than merely trainable."
+            }
+          ]
+        },
+        {
+          "id": "convexity",
+          "title": "Convexity",
+          "blocks": [
+            {
+              "p": "$f$ is **convex** if for all $x,y$ and $\\lambda\\in[0,1]$:"
+            },
+            {
+              "tex": "f(\\lambda x + (1-\\lambda)y) \\le \\lambda f(x) + (1-\\lambda)f(y)."
+            },
+            {
+              "p": "Equivalent characterizations for differentiable $f$:"
+            },
+            {
+              "tex": "\\textbf{first order:}\\quad f(y) \\ge f(x) + \\nabla f(x)^\\top(y-x) \\quad\\forall x,y"
+            },
+            {
+              "tex": "\\textbf{second order:}\\quad \\nabla^2 f(x) \\succeq 0 \\quad\\forall x"
+            },
+            {
+              "p": "The first-order form is the useful one: **the function lies above every tangent plane**, so a stationary point cannot be improved upon anywhere."
+            },
+            {
+              "p": "**Theorem.** For convex $f$, every local minimum is global."
+            },
+            {
+              "p": "*Proof.* Let $x^\\ast$ be local. For any $y$ and small $\\lambda$, $f(x^\\ast) \\le f(x^\\ast + \\lambda(y-x^\\ast)) \\le (1-\\lambda)f(x^\\ast) + \\lambda f(y)$. Rearranging, $\\lambda f(x^\\ast) \\le \\lambda f(y)$, so $f(x^\\ast)\\le f(y)$ for all $y$. $\\blacksquare$"
+            },
+            {
+              "image": {
+                "alt": "In a non-convex landscape, the basin you land in depends on where you start",
+                "src": "assets/module-media/dl5-nonconvex.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "x = np.linspace(-3.2, 3.2, 600)",
+                        "y = 0.4 * x ** 4 - 1.6 * x ** 2 + 0.4 * x + 2.0",
+                        "",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
+                        "ax.plot(x, y, color=\"#2563eb\", lw=2.6)",
+                        "for x0, color, label in [(-2.6, \"#dc2626\", \"starts left\"), (2.6, \"#059669\", \"starts right\")]:",
+                        "    p = x0",
+                        "    path = [p]",
+                        "    for _ in range(60):",
+                        "        p -= 0.02 * (1.6 * p ** 3 - 3.2 * p + 0.4)",
+                        "        path.append(p)",
+                        "    path = np.array(path)",
+                        "    ax.plot(path, 0.4 * path ** 4 - 1.6 * path ** 2 + 0.4 * path + 2.0,",
+                        "            \"o\", ms=3.5, color=color, label=label)",
+                        "ax.set_title(\"Non-convex: where you land depends on where you started\")",
+                        "ax.set_xlabel(\"parameter\"), ax.set_ylabel(\"loss\")",
+                        "ax.legend(fontsize=9)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "p": "Convex losses in the syllabus: squared error in $w$, logistic loss, hinge loss, $\\ell_1$ and $\\ell_2$ penalties. Non-convex: anything composed with a hidden layer."
+            },
+            {
+              "p": "**Operations preserving convexity:** non-negative combinations, pointwise maximum, composition $g(Ax+b)$ with $g$ convex, and $h(g(x))$ when $h$ is convex and non-decreasing and $g$ is convex. These rules let you certify convexity of most objectives without ever computing a Hessian."
+            }
+          ]
+        },
+        {
+          "id": "smoothness-and-strong-convexity",
+          "title": "Smoothness and strong convexity",
+          "blocks": [
+            {
+              "p": "**$L$-smooth** ($L$-Lipschitz gradient):"
+            },
+            {
+              "tex": "\\lVert\\nabla f(x)-\\nabla f(y)\\rVert \\le L\\lVert x-y\\rVert \\quad\\Longleftrightarrow\\quad \\nabla^2f \\preceq LI ."
+            },
+            {
+              "p": "**$\\mu$-strongly convex:**"
+            },
+            {
+              "tex": "f(y) \\ge f(x) + \\nabla f(x)^\\top(y-x) + \\tfrac\\mu2\\lVert y-x\\rVert^2 \\quad\\Longleftrightarrow\\quad \\nabla^2 f\\succeq \\mu I ."
+            },
+            {
+              "p": "Together: $\\mu I \\preceq \\nabla^2 f\\preceq LI$, so the function is sandwiched between two quadratics, and"
+            },
+            {
+              "tex": "\\kappa = \\frac{L}{\\mu}"
+            },
+            {
+              "p": "is the **condition number** of the optimization problem — for a quadratic $f = \\frac12x^\\top Ax$ it is exactly $\\lambda_{\\max}/\\lambda_{\\min}$, the matrix condition number of [Advanced Linear Algebra](/module/?id=singular-value-decomposition)."
+            },
+            {
+              "p": "**Descent lemma.** If $f$ is $L$-smooth then"
+            },
+            {
+              "tex": "\\boxed{\\;f(y) \\le f(x) + \\nabla f(x)^\\top(y-x) + \\tfrac{L}{2}\\lVert y-x\\rVert^2\\;}"
+            },
+            {
+              "p": "*Proof.* By the fundamental theorem of calculus along the segment,"
+            },
+            {
+              "tex": "f(y) - f(x) - \\nabla f(x)^\\top(y-x) = \\int_0^1\\big[\\nabla f(x+t(y-x)) - \\nabla f(x)\\big]^\\top(y-x)\\,dt ."
+            },
+            {
+              "p": "Bound the integrand with Cauchy–Schwarz and $L$-smoothness: it is at most $Lt\\lVert y-x\\rVert^2$. Integrating $\\int_0^1 Lt\\,dt = L/2$ gives the result. $\\blacksquare$"
+            },
+            {
+              "p": "The first two terms describe the tangent plane at $x$. The final term allows for upward bending as we move toward $y$; its size grows with both the smoothness bound $L$ and the squared step length. Because the resulting quadratic lies above $f$, lowering this upper bound below $f(x)$ guarantees a decrease in the actual objective."
+            }
+          ]
+        },
+        {
+          "id": "gradient-descent-the-optimal-step-size",
+          "title": "Gradient descent: the optimal step size",
+          "blocks": [
+            {
+              "p": "Apply the descent lemma to the update $y = x - \\eta\\nabla f(x)$:"
+            },
+            {
+              "tex": "f(x - \\eta\\nabla f(x)) \\le f(x) - \\eta\\lVert\\nabla f(x)\\rVert^2 + \\frac{L\\eta^2}{2}\\lVert\\nabla f(x)\\rVert^2\n= f(x) - \\eta\\Big(1 - \\frac{L\\eta}{2}\\Big)\\lVert\\nabla f(x)\\rVert^2 ."
+            },
+            {
+              "p": "Maximizing the guaranteed decrease over $\\eta$: differentiate $\\eta - L\\eta^2/2$ to get $1 - L\\eta = 0$, so"
+            },
+            {
+              "tex": "\\boxed{\\;\\eta^\\ast = \\frac1L\\;}, \\qquad f(x^{+}) \\le f(x) - \\frac{1}{2L}\\lVert\\nabla f(x)\\rVert^2 ."
+            },
+            {
+              "p": "**Stability threshold.** The bound guarantees a decrease whenever $1 - L\\eta/2 > 0$, i.e. $\\eta < 2/L$. On a quadratic this is exact: with $f = \\frac12\\lambda x^2$, the iteration is $x_{t+1} = (1-\\eta\\lambda)x_t$, which converges iff $|1-\\eta\\lambda| < 1$, i.e. $\\eta < 2/\\lambda$. Taking the worst eigenvalue gives $\\eta < 2/L$ — **exceed it and you diverge, no matter how small the gradient is.** This is what \"learning rate too high\" means precisely."
+            }
+          ]
+        },
+        {
+          "id": "convergence-rates",
+          "title": "Convergence rates",
+          "blocks": [
+            {
+              "p": "**Convex, $L$-smooth, $\\eta = 1/L$:**"
+            },
+            {
+              "tex": "f(x_T) - f^\\ast \\le \\frac{L\\lVert x_0-x^\\ast\\rVert^2}{2T} = O(1/T)."
+            },
+            {
+              "p": "To reach accuracy $\\varepsilon$ takes $O(1/\\varepsilon)$ iterations — **sublinear**."
+            },
+            {
+              "p": "**Strongly convex, $\\eta = 1/L$:**"
+            },
+            {
+              "tex": "f(x_T)-f^\\ast \\le \\Big(1-\\frac1\\kappa\\Big)^{T}\\big(f(x_0)-f^\\ast\\big)."
+            },
+            {
+              "p": "*Sketch for a quadratic.* With $f = \\frac12x^\\top Ax$ and $x^\\ast=0$, the iteration is $x_{t+1} = (I-\\eta A)x_t$, so along the eigenvector with eigenvalue $\\lambda_i$ the error is multiplied by $(1-\\eta\\lambda_i)$ each step. With $\\eta = 1/L$ the slowest direction is $\\lambda_{\\min}=\\mu$, contracting by $1-\\mu/L = 1-1/\\kappa$ per step. $\\blacksquare$"
+            },
+            {
+              "p": "This is **linear** (geometric) convergence: $O(\\kappa\\log(1/\\varepsilon))$ iterations. The condition number multiplies the iteration count directly."
+            },
+            {
+              "p": "**Why conditioning hurts, concretely.** With $\\kappa = 1000$, each step shrinks the error along the flattest direction by a factor of $0.999$. Reaching $10^{-6}$ needs $\\log(10^{-6})/\\log(0.999) \\approx 13{,}800$ iterations. With $\\kappa=10$ the same accuracy takes 131. Meanwhile the *steep* directions are already converged after a handful of steps and are just oscillating — this is the ravine picture of [Optimization](/module/?id=optimization-adam-sgd) §2, quantified."
+            }
+          ]
+        },
+        {
+          "id": "acceleration",
+          "title": "Acceleration",
+          "blocks": [
+            {
+              "p": "With the momentum-style iteration"
+            },
+            {
+              "tex": "y_t = x_t + \\beta(x_t - x_{t-1}), \\qquad x_{t+1} = y_t - \\eta\\nabla f(y_t), \\qquad \\beta = \\frac{\\sqrt\\kappa-1}{\\sqrt\\kappa+1},"
+            },
+            {
+              "p": "the rate improves to"
+            },
+            {
+              "tex": "f(x_T)-f^\\ast \\le \\Big(1 - \\frac{1}{\\sqrt\\kappa}\\Big)^T\\cdot\\text{const},"
+            },
+            {
+              "p": "so $O(\\sqrt\\kappa\\log(1/\\varepsilon))$ iterations. At $\\kappa = 10^4$ that is a 100× reduction."
+            },
+            {
+              "p": "**And this is optimal.** Nesterov's lower bound says **no** first-order method — any algorithm whose iterates lie in the span of the gradients seen so far — can do better than $O(\\sqrt\\kappa\\log(1/\\varepsilon))$ on this function class. Acceleration is not a heuristic; it saturates the theory."
+            },
+            {
+              "table": {
+                "head": [
+                  "Setting",
+                  "Rate",
+                  "Iterations for $\\varepsilon$"
+                ],
+                "rows": [
+                  [
+                    "Convex, GD",
+                    "$O(1/T)$",
+                    "$O(1/\\varepsilon)$"
+                  ],
+                  [
+                    "Convex, accelerated",
+                    "$O(1/T^2)$",
+                    "$O(1/\\sqrt\\varepsilon)$"
+                  ],
+                  [
+                    "Strongly convex, GD",
+                    "$O((1-1/\\kappa)^T)$",
+                    "$O(\\kappa\\log\\frac1\\varepsilon)$"
+                  ],
+                  [
+                    "Strongly convex, accelerated",
+                    "$O((1-1/\\sqrt\\kappa)^T)$",
+                    "$O(\\sqrt\\kappa\\log\\frac1\\varepsilon)$"
+                  ],
+                  [
+                    "Strongly convex, Newton",
+                    "quadratic",
+                    "$O(\\log\\log\\frac1\\varepsilon)$"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "Accelerated methods are **not monotone**: the loss can rise for a few steps while momentum carries the iterate past the minimum. A non-monotone loss curve is therefore not evidence of a bug when momentum is on."
+            }
+          ]
+        },
+        {
+          "id": "newton-s-method",
+          "title": "Newton's method",
+          "blocks": [
+            {
+              "p": "Minimize the **second-order** Taylor model exactly rather than the first-order one:"
+            },
+            {
+              "tex": "f(x+d) \\approx f(x) + \\nabla f^\\top d + \\tfrac12 d^\\top\\nabla^2f\\,d\n\\;\\Longrightarrow\\;\nd = -\\big(\\nabla^2f(x)\\big)^{-1}\\nabla f(x)."
+            },
+            {
+              "p": "**Quadratic convergence.** Near a minimum with positive-definite Hessian, $\\lVert x_{t+1}-x^\\ast\\rVert \\le C\\lVert x_t - x^\\ast\\rVert^2$ — the number of correct digits **doubles** each iteration. Reaching machine precision takes 5–6 steps from a decent start."
+            },
+            {
+              "p": "**Affine invariance.** Under $x = Ty$, Newton's iterates map exactly to the transformed iterates: the method is unaffected by any linear reparameterization, so **conditioning does not appear in its rate.** Gradient descent has no such property, which is why feature scaling matters so much for it and not at all for Newton."
+            },
+            {
+              "p": "**Why it is not used for deep learning.** The Hessian is $P\\times P$: storing it for $P=10^7$ needs $10^{14}$ floats, and inverting it costs $O(P^3)$. Worse, in a non-convex landscape the Hessian is often indefinite, and Newton's step then moves *toward* a saddle rather than away — the step $-H^{-1}g$ flips sign along negative-curvature directions."
+            },
+            {
+              "p": "**Practical descendants:**"
+            },
+            {
+              "list": [
+                "**Gauss–Newton / Levenberg–Marquardt:** approximate $H \\approx J^\\top J$ for least squares; always PSD.",
+                "**BFGS / L-BFGS:** build a low-rank inverse-Hessian estimate from gradient differences; L-BFGS stores only the last $m\\approx10$ pairs, $O(mP)$ memory. Excellent for deterministic full-batch problems, poor with minibatch noise.",
+                "**K-FAC, Shampoo:** block-diagonal or Kronecker-factored approximations, used in large-scale training.",
+                "**Adam** is a diagonal approximation to a preconditioner: $\\sqrt{\\hat v}$ is a crude per-coordinate curvature estimate, which is why it behaves like a cheap second-order method."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "constrained-optimization-and-duality",
+          "title": "Constrained optimization and duality",
+          "blocks": [
+            {
+              "p": "For $\\min f(x)$ subject to $g_i(x)\\le0$, the Lagrangian is"
+            },
+            {
+              "tex": "\\mathcal{L}(x,\\alpha) = f(x) + \\sum_i\\alpha_ig_i(x), \\qquad \\alpha_i\\ge0,"
+            },
+            {
+              "p": "and the **KKT conditions** at an optimum are stationarity ($\\nabla_x\\mathcal{L}=0$), primal feasibility, dual feasibility ($\\alpha_i\\ge0$), and complementary slackness ($\\alpha_ig_i = 0$)."
+            },
+            {
+              "p": "Complementary slackness is the informative one: a constraint is either **active** ($g_i = 0$, with $\\alpha_i > 0$ measuring how much it binds) or **inactive** ($g_i<0$, forcing $\\alpha_i=0$). This is exactly the support-vector condition of [SVMs and Kernels](/module/?id=kernel-methods-svms) §3."
+            },
+            {
+              "p": "**Weak duality** always holds: the dual function $\\inf_x\\mathcal{L}(x,\\alpha)$ lower-bounds the primal optimum for every feasible $\\alpha$, which is what makes a dual solution a certificate. **Strong duality** — no gap — holds for convex problems under Slater's condition, which is why the SVM dual is solved instead of the primal, and why the kernel trick is available at all."
+            }
+          ]
+        },
+        {
+          "id": "from-scratch",
+          "title": "From Scratch",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import numpy as np",
+                  "",
+                  "def make_quadratic(d=50, kappa=100.0, seed=0):",
+                  "    \"\"\"f(x) = 0.5 x^T A x with eigenvalues spread log-uniformly over [1, kappa],",
+                  "    so L = kappa, mu = 1, and the condition number is exactly kappa.\"\"\"",
+                  "    rng = np.random.default_rng(seed)",
+                  "    Q, _ = np.linalg.qr(rng.standard_normal((d, d)))",
+                  "    lam = np.logspace(0, np.log10(kappa), d)",
+                  "    A = Q @ np.diag(lam) @ Q.T",
+                  "    f = lambda x: 0.5 * x @ A @ x",
+                  "    grad = lambda x: A @ x",
+                  "    return f, grad, A, lam.min(), lam.max()",
+                  "",
+                  "def gd(grad, x0, L, T=1000):",
+                  "    \"\"\"eta = 1/L is the exact maximizer of the descent lemma's guaranteed drop.\"\"\"",
+                  "    x, path = x0.copy(), [x0.copy()]",
+                  "    for _ in range(T):",
+                  "        x -= (1.0 / L) * grad(x)",
+                  "        path.append(x.copy())",
+                  "    return np.array(path)",
+                  "",
+                  "def heavy_ball(grad, x0, L, mu, T=1000):",
+                  "    beta = ((np.sqrt(L) - np.sqrt(mu)) / (np.sqrt(L) + np.sqrt(mu))) ** 2",
+                  "    eta = 4.0 / (np.sqrt(L) + np.sqrt(mu)) ** 2",
+                  "    x, xp, path = x0.copy(), x0.copy(), [x0.copy()]",
+                  "    for _ in range(T):",
+                  "        x, xp = x - eta * grad(x) + beta * (x - xp), x",
+                  "        path.append(x.copy())",
+                  "    return np.array(path)",
+                  "",
+                  "def nesterov(grad, x0, L, mu, T=1000):",
+                  "    \"\"\"Rate (1 - 1/sqrt(kappa))^T -- optimal for first-order methods.\"\"\"",
+                  "    kappa = L / mu",
+                  "    beta = (np.sqrt(kappa) - 1) / (np.sqrt(kappa) + 1)",
+                  "    x, xp, path = x0.copy(), x0.copy(), [x0.copy()]",
+                  "    for _ in range(T):",
+                  "        y = x + beta * (x - xp)",
+                  "        xp, x = x, y - (1.0 / L) * grad(y)",
+                  "        path.append(x.copy())",
+                  "    return np.array(path)",
+                  "",
+                  "def newton(grad, hess, x0, T=20):",
+                  "    \"\"\"Quadratic convergence: correct digits DOUBLE each step. No kappa in the",
+                  "    rate, because the method is affine invariant.\"\"\"",
+                  "    x, path = x0.copy(), [x0.copy()]",
+                  "    for _ in range(T):",
+                  "        x -= np.linalg.solve(hess(x), grad(x))",
+                  "        path.append(x.copy())",
+                  "    return np.array(path)",
+                  "",
+                  "def lbfgs_direction(g, S, Y, gamma):",
+                  "    \"\"\"Apply an implicit inverse-Hessian estimate to g using only the last m",
+                  "    (s, y) pairs -- O(mP) memory instead of O(P^2).\"\"\"",
+                  "    q = g.copy()",
+                  "    alphas = []",
+                  "    for s, y in zip(reversed(S), reversed(Y)):",
+                  "        rho = 1.0 / (y @ s)",
+                  "        a = rho * (s @ q)",
+                  "        q -= a * y",
+                  "        alphas.append((rho, a, s, y))",
+                  "    r = gamma * q                                   # initial scaling H0 = gamma I",
+                  "    for rho, a, s, y in reversed(alphas):",
+                  "        b = rho * (y @ r)",
+                  "        r += (a - b) * s",
+                  "    return r",
+                  "",
+                  "def empirical_rate(losses):",
+                  "    \"\"\"Fit log(loss) ~ a + b*t; b < 0 with constant slope means linear",
+                  "    convergence, a curving line means sublinear.\"\"\"",
+                  "    t = np.arange(len(losses))",
+                  "    ok = losses > 0",
+                  "    return np.polyfit(t[ok], np.log(losses[ok]), 1)[0]",
+                  "",
+                  "def top_hessian_eig(grad, x, iters=50, eps=1e-5, seed=0):",
+                  "    \"\"\"Power iteration on the Hessian using finite-difference Hessian-vector",
+                  "    products -- never forms H, so it works for large models. Returns L locally.\"\"\"",
+                  "    rng = np.random.default_rng(seed)",
+                  "    v = rng.standard_normal(x.shape)",
+                  "    v /= np.linalg.norm(v)",
+                  "    n = 0.0",
+                  "    for _ in range(iters):",
+                  "        Hv = (grad(x + eps * v) - grad(x - eps * v)) / (2 * eps)",
+                  "        n = np.linalg.norm(Hv)",
+                  "        if n < 1e-300:",
+                  "            break",
+                  "        v = Hv / n",
+                  "    return n, v"
+                ]
+              }
+            },
+            {
+              "p": "`top_hessian_eig` is the practical bridge between this theory and a real model: it estimates $L$ without ever forming the Hessian, and $2/L$ is then a principled upper bound on the learning rate."
+            }
+          ]
+        },
+        {
+          "id": "using-the-library",
+          "title": "Using the Library",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import numpy as np",
+                  "from scipy.optimize import minimize",
+                  "import torch",
+                  "",
+                  "# Deterministic problems: L-BFGS is far better than SGD.",
+                  "res = minimize(f, x0, jac=grad, method=\"L-BFGS-B\",",
+                  "               options={\"maxiter\": 500, \"ftol\": 1e-12})",
+                  "print(res.x, res.nit, res.fun)",
+                  "",
+                  "# Newton / trust region, when you can supply the Hessian.",
+                  "minimize(f, x0, jac=grad, hess=hess, method=\"trust-ncg\")",
+                  "",
+                  "# PyTorch's LBFGS needs a closure, because it evaluates f multiple times per step.",
+                  "opt = torch.optim.LBFGS(model.parameters(), lr=1.0, max_iter=20,",
+                  "                        history_size=10, line_search_fn=\"strong_wolfe\")",
+                  "",
+                  "def closure():",
+                  "    opt.zero_grad()",
+                  "    loss = criterion(model(X), y)",
+                  "    loss.backward()",
+                  "    return loss",
+                  "",
+                  "opt.step(closure)         # full-batch only: LBFGS breaks under minibatch noise",
+                  "",
+                  "# Hessian-vector products without forming the Hessian.",
+                  "from torch.autograd.functional import hvp"
+                ]
+              }
+            },
+            {
+              "p": "L-BFGS is the right tool for small deterministic problems (logistic regression, calibration, physics fits) and the wrong tool for minibatch deep learning: its curvature estimate is built from gradient *differences*, which are dominated by sampling noise when the gradients themselves are stochastic."
+            }
+          ]
+        },
+        {
+          "id": "worked-example",
+          "title": "Worked Example",
+          "blocks": [
+            {
+              "p": "Minimize $f(x) = \\frac12(x_1^2 + 25x_2^2)$, the canonical ill-conditioned quadratic."
+            },
+            {
+              "p": "**Setup.** $\\nabla f = (x_1, 25x_2)$, $H = \\operatorname{diag}(1,25)$, so $\\mu=1$, $L=25$, $\\kappa = 25$. Start at $x_0 = (1,1)$, $f(x_0) = 13$."
+            },
+            {
+              "p": "**Step size.** $\\eta^\\ast = 1/L = 0.04$; the stability limit is $2/L = 0.08$."
+            },
+            {
+              "p": "**Gradient descent with $\\eta = 0.04$.** The iteration decouples:"
+            },
+            {
+              "tex": "x_1^{(t)} = (1-0.04)^t = 0.96^t, \\qquad x_2^{(t)} = (1-0.04\\cdot25)^t = 0^t ."
+            },
+            {
+              "p": "$x_2$ is solved **in one step** (the step size is exactly $1/\\lambda_2$), and $x_1$ contracts by $0.96$ per step — the slow direction, contracting by $1-1/\\kappa = 0.96$ exactly as the theory says."
+            },
+            {
+              "table": {
+                "head": [
+                  "$t$",
+                  "$x_1$",
+                  "$x_2$",
+                  "$f$"
+                ],
+                "rows": [
+                  [
+                    "0",
+                    "1",
+                    "1",
+                    "13"
+                  ],
+                  [
+                    "1",
+                    "0.96",
+                    "0",
+                    "0.4608"
+                  ],
+                  [
+                    "5",
+                    "0.8154",
+                    "0",
+                    "0.3324"
+                  ],
+                  [
+                    "50",
+                    "0.1299",
+                    "0",
+                    "0.008435"
+                  ],
+                  [
+                    "100",
+                    "0.01687",
+                    "0",
+                    "0.0001423"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "Iterations to reach $f < 10^{-6}$: solve $0.96^{2t}/2 < 10^{-6}$, giving $t > \\frac{\\ln(2\\times10^{-6})}{2\\ln 0.96} = 160.7$, so **161 iterations** — verified numerically as 161."
+            },
+            {
+              "p": "**Now $\\eta = 0.09 > 2/L$.** The $x_2$ multiplier is $1-0.09(25) = -1.25$, so"
+            },
+            {
+              "tex": "x_2^{(t)} = (-1.25)^t,"
+            },
+            {
+              "p": "oscillating and **growing**: $f$ diverges even though the function is a perfect convex bowl and the gradient is exactly correct. After 50 steps $|x_2| = 1.25^{50} = 7.0\\times10^4$ and $f \\approx 6.14\\times10^{10}$. This is the entire content of \"the learning rate is too high\", and note that the *other* coordinate was converging fine — one bad eigenvalue destroys the run."
+            },
+            {
+              "p": "**Nesterov with $\\beta = \\frac{\\sqrt{25}-1}{\\sqrt{25}+1} = \\frac46 = 0.6667$, $\\eta = 0.04$.**"
+            },
+            {
+              "p": "Predicted rate $1 - 1/\\sqrt\\kappa = 1 - 1/5 = 0.8$ per step versus GD's $0.96$. Running it, $f$ falls below $10^{-6}$ in **40 iterations** against GD's 161 — a 4.0× speedup, in line with the $\\sqrt{25} = 5$ the theory predicts up to constants. Note the path overshoots and oscillates mildly before settling; accelerated methods are not monotone."
+            },
+            {
+              "p": "**Newton.** $H^{-1}\\nabla f = \\operatorname{diag}(1,1/25)\\cdot(x_1,25x_2) = (x_1,x_2) = x$, so"
+            },
+            {
+              "tex": "x_1 = x_0 - x_0 = 0 ."
+            },
+            {
+              "p": "**One step, exactly.** Newton solves any quadratic in one iteration regardless of $\\kappa$, because the Hessian model is not an approximation here — it is the function."
+            },
+            {
+              "p": "**Summary.**"
+            },
+            {
+              "table": {
+                "head": [
+                  "Method",
+                  "Iterations to $f<10^{-6}$"
+                ],
+                "rows": [
+                  [
+                    "GD, $\\eta=0.09$",
+                    "never (diverges)"
+                  ],
+                  [
+                    "GD, $\\eta=0.04$",
+                    "161"
+                  ],
+                  [
+                    "Nesterov",
+                    "40"
+                  ],
+                  [
+                    "Newton",
+                    "1"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "**Rescaling instead.** Substituting $u_2 = 5x_2$ gives $f = \\frac12(x_1^2+u_2^2)$ with $\\kappa=1$, and GD converges in one step. This is what feature standardization ([Data Preprocessing](/module/?id=data-processing-features)) does, and it shows how scaling changes $\\kappa$ and therefore the iteration count."
+            }
+          ]
+        },
+        {
+          "id": "practice",
+          "title": "Practice",
+          "blocks": [
+            {
+              "olist": [
+                "Verify the $O(1/T)$ and linear rates numerically on convex and strongly convex quadratics, and check the constants match the bounds.",
+                "Sweep $\\eta$ from $0$ to $3/L$ on a quadratic and plot final loss against $\\eta$, confirming the divergence at $2/L$.",
+                "Confirm Nesterov's $\\sqrt\\kappa$ improvement across $\\kappa\\in\\{10,10^2,10^3,10^4\\}$ and plot iterations against $\\sqrt\\kappa$.",
+                "Implement L-BFGS with the two-loop recursion and compare against `scipy.optimize.minimize`.",
+                "Estimate the top Hessian eigenvalue of a small trained network by power iteration on Hessian-vector products, and compare it with $2/\\eta$ at the learning rate that just diverges.",
+                "Show numerically that Newton's iterates are unchanged under a linear reparameterization while gradient descent's are not."
+              ]
+            }
+          ]
+        }
+      ]
+    },
     "entropy-kl-divergence": {
       "anchors": [
         "prerequisites",
@@ -20926,15 +19179,476 @@
         }
       ]
     },
-    "mutual-information": {
+    "kernel-methods-svms": {
       "anchors": [
         "prerequisites",
         "intro",
-        "mutual-information",
-        "the-data-processing-inequality",
-        "source-coding",
-        "the-information-bottleneck",
+        "the-dual-problem",
+        "the-kernel-trick",
+        "why-the-rbf-kernel-is-infinite-dimensional",
+        "overfitting-with-rbf-svms",
+        "rbf-kernel-svm-code-shortcut",
+        "svm-choices-at-a-glance",
+        "the-hyperparameter"
+      ],
+      "sections": [
+        {
+          "id": "prerequisites",
+          "title": "Prerequisites",
+          "blocks": [
+            {
+              "list": [
+                "[Support Vector Machines](/module/?id=support-vector-machines)",
+                "[Convex Optimization](/module/?id=convex-optimization)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intro",
+          "title": "",
+          "blocks": [
+            {
+              "p": "The **kernel trick** replaces every inner product in a linear method with a similarity function, which fits a curved boundary without ever building the space the boundary is straight in."
+            },
+            {
+              "p": "Often, no line separates your classes, and adding polynomial features by hand explodes in dimension. The SVM's dual form depends on the data only through inner products between pairs of points — so swapping that one operation for a kernel buys the curved boundary at no extra cost, and is why the dual is worth deriving at all."
+            }
+          ]
+        },
+        {
+          "id": "the-dual-problem",
+          "title": "The Dual Problem",
+          "blocks": [
+            {
+              "p": "To solve the constrained problem, we can use Lagrange multipliers. We introduce one multiplier $\\alpha_i$ for each training point and form the Lagrangian"
+            },
+            {
+              "tex": "L(w,b,\\alpha)=\\frac{1}{2}\\|w\\|^2-\\sum_{i=1}^n \\alpha_i[y_i(w^T x_i+b)-1]."
+            },
+            {
+              "p": "After taking derivatives with respect to $w$ and $b$, we get two important conditions:"
+            },
+            {
+              "tex": "w=\\sum_{i=1}^n \\alpha_i y_i x_i"
+            },
+            {
+              "p": "and"
+            },
+            {
+              "tex": "\\sum_{i=1}^n \\alpha_i y_i=0."
+            },
+            {
+              "p": "This tells us something powerful: the final hyperplane is determined by a weighted combination of training points. Most points end up with $\\alpha_i=0$, meaning they do not directly affect the final boundary. The points with $\\alpha_i>0$ are the support vectors."
+            },
+            {
+              "image": {
+                "alt": "The dual replaces the feature dimension by the sample count",
+                "src": "assets/module-media/ml3-primal-dual.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "n_features = np.logspace(1, 5, 100)",
+                        "n_samples = 500",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
+                        "ax.loglog(n_features, n_features ** 2, color=\"#dc2626\", lw=2.4,",
+                        "          label=\"primal: solve in $d$ unknowns\")",
+                        "ax.axhline(n_samples ** 2, color=\"#2563eb\", lw=2.4,",
+                        "           label=\"dual: solve in $n$ unknowns\")",
+                        "ax.axvline(n_samples, color=\"#9ca3af\", ls=\"--\", lw=1.4)",
+                        "ax.text(n_samples * 1.25, 4e3, \"d = n\", fontsize=10, bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
+                        "ax.set_xlabel(\"feature dimension $d$\")",
+                        "ax.set_ylabel(\"work (log)\")",
+                        "ax.set_title(\"The dual replaces $d$ by $n$, so infinite-dimensional features become usable\")",
+                        "ax.legend(fontsize=9)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "p": "Substituting back gives the dual optimization problem:"
+            },
+            {
+              "tex": "\\max_\\alpha \\sum_{i=1}^n \\alpha_i-\\frac{1}{2}\\sum_{i=1}^n\\sum_{j=1}^n \\alpha_i\\alpha_j y_i y_j x_i^T x_j"
+            },
+            {
+              "p": "subject to"
+            },
+            {
+              "tex": "\\alpha_i \\geq 0 \\quad \\text{and} \\quad \\sum_{i=1}^n \\alpha_i y_i=0."
+            },
+            {
+              "p": "For soft-margin SVMs, the only major change is that the multipliers are bounded:"
+            },
+            {
+              "tex": "0 \\leq \\alpha_i \\leq C."
+            },
+            {
+              "p": "The dual form matters because the data points only appear through dot products $x_i^T x_j$. That is exactly what makes the kernel trick possible."
+            },
+            {
+              "quote": [
+                "**Interpretation.** The dual problem changes the view from “find weights directly” to “find which training points matter.” Those important points are the support vectors."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "the-kernel-trick",
+          "title": "The Kernel Trick",
+          "blocks": [
+            {
+              "p": "So far, the SVM is still linear. It can only draw a straight boundary in the original feature space. But many datasets are not linearly separable. For example, two concentric circles or the two moons dataset cannot be separated well by a single straight line. One solution is to transform the features. Instead of using $x$, we map the input into a new feature space: $\\phi(x).$"
+            },
+            {
+              "p": "Then a linear classifier in the transformed space becomes"
+            },
+            {
+              "p": "$f(x) = w^T\\phi(x) + b$."
+            },
+            {
+              "p": "This can produce a nonlinear boundary in the original input space."
+            },
+            {
+              "p": "A kernel is a function that computes an inner product in some transformed feature space without explicitly computing the transformation."
+            },
+            {
+              "p": "$K(x, z) = \\phi(x)^T \\phi(z).$"
+            },
+            {
+              "p": "This is powerful and works well because $\\phi(x)$ can be very high dimensional, or even infinite dimensional, but the kernel function can still be cheap to compute."
+            },
+            {
+              "p": "Some common kernels are:"
+            },
+            {
+              "p": "the Linear Kernel: $K(x,z) = x^Tz$"
+            },
+            {
+              "p": "Polynomial Kernel: $K(x,z) = (x^Tz + c)^p$"
+            },
+            {
+              "p": "The RBF Kernel: $K(x,z) = \\exp(-\\gamma \\|x-z\\|^2)$"
+            },
+            {
+              "p": "The RBF kernel measures similarity based on distance. Points close together have high similarity, while points far apart have low similarity."
+            }
+          ]
+        },
+        {
+          "id": "why-the-rbf-kernel-is-infinite-dimensional",
+          "title": "Why the RBF Kernel is Infinite-Dimensional",
+          "blocks": [
+            {
+              "p": "The RBF kernel is"
+            },
+            {
+              "tex": "K(x,z)=\\exp(-\\gamma\\|x-z\\|^2)."
+            },
+            {
+              "p": "At first, this formula does not look like a dot product. But it can be rewritten as"
+            },
+            {
+              "tex": "K(x,z)=\\exp(-\\gamma\\|x\\|^2)\\exp(-\\gamma\\|z\\|^2)\\exp(2\\gamma x^Tz)."
+            },
+            {
+              "p": "The important part is the last term. Using the Taylor series for $e^t$,"
+            },
+            {
+              "tex": "\\exp(2\\gamma x^Tz)=\\sum_{m=0}^{\\infty}\\frac{(2\\gamma x^Tz)^m}{m!}."
+            },
+            {
+              "p": "This expansion contains powers of $x^Tz$ of every degree: linear terms, quadratic terms, cubic terms, and so on forever. Because of this, the RBF kernel behaves like a dot product in an infinite-dimensional feature space."
+            },
+            {
+              "image": {
+                "alt": "The RBF kernel expands into every polynomial degree",
+                "src": "assets/module-media/ml3-rbf-expansion.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "r = np.linspace(0, 3.2, 300)",
+                        "gamma = 1.0",
+                        "exact = np.exp(-gamma * r ** 2)",
+                        "",
+                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.1))",
+                        "partial = np.zeros_like(r)",
+                        "term = np.ones_like(r)",
+                        "for k in range(6):",
+                        "    if k:",
+                        "        term = term * (-gamma * r ** 2) / k",
+                        "    partial = partial + term",
+                        "    if k in (0, 1, 3, 5):",
+                        "        axes[0].plot(r, partial, lw=1.8, label=f\"up to degree {2*k}\")",
+                        "axes[0].plot(r, exact, color=\"#111827\", lw=2.4, ls=\"--\", label=\"RBF kernel\")",
+                        "axes[0].set_ylim(-1.2, 1.4)",
+                        "axes[0].set_xlabel(\"$\\\\|x-x'\\\\|$\")",
+                        "axes[0].set_title(\"the series never terminates\", fontsize=11)",
+                        "axes[0].legend(fontsize=8)",
+                        "",
+                        "degree = np.arange(0, 9)",
+                        "from math import factorial",
+                        "weight = (gamma ** degree) / np.array([factorial(int(d)) for d in degree])",
+                        "axes[1].bar(degree, weight, color=\"#2563eb\")",
+                        "axes[1].set_xlabel(\"polynomial degree\")",
+                        "axes[1].set_ylabel(\"weight in the expansion\")",
+                        "axes[1].set_title(\"every degree is present, with decaying weight\", fontsize=11)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "p": "This does not mean we explicitly create infinitely many features. The kernel trick lets the SVM compute the effect of that feature space using only the kernel function $K(x,z)$."
+            }
+          ]
+        },
+        {
+          "id": "overfitting-with-rbf-svms",
+          "title": "Overfitting with RBF SVMs",
+          "blocks": [
+            {
+              "p": "RBF kernels are very flexible, but that flexibility can become dangerous. If $\\gamma$ is very large, each training point only influences a tiny region around itself. The decision boundary can become extremely wiggly and may start fitting noise instead of the true pattern."
+            },
+            {
+              "p": "The parameter $C$ also affects overfitting. A large $C$ heavily penalizes training mistakes, so the model tries very hard to classify every training point correctly. When large $C$ is combined with large $\\gamma$, the model can get very high training accuracy but poor test accuracy."
+            },
+            {
+              "image": {
+                "alt": "Gamma sets how far one training point's influence reaches",
+                "src": "assets/module-media/ml3-rbf-gamma.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "rng = np.random.default_rng(9)",
+                        "n = 60",
+                        "t = rng.uniform(0, 2 * np.pi, n)",
+                        "X = np.vstack([np.stack([np.cos(t), np.sin(t)], 1) * (1 + 0.16 * rng.normal(size=(n, 1))),",
+                        "               np.stack([np.cos(t), np.sin(t)], 1) * (2.4 + 0.16 * rng.normal(size=(n, 1)))])",
+                        "y = np.hstack([-np.ones(n), np.ones(n)])",
+                        "",
+                        "g = np.linspace(-3.4, 3.4, 150)",
+                        "XX, YY = np.meshgrid(g, g)",
+                        "grid = np.stack([XX.ravel(), YY.ravel()], 1)",
+                        "",
+                        "f, axes = plt.subplots(1, 3, figsize=(7.8, 2.8))",
+                        "for ax, gamma in zip(axes, [0.15, 1.2, 26.0]):",
+                        "    # kernel ridge in the dual: alpha = (K + lambda I)^-1 y",
+                        "    D = ((X[:, None] - X[None]) ** 2).sum(-1)",
+                        "    K = np.exp(-gamma * D)",
+                        "    alpha = np.linalg.solve(K + 1e-3 * np.eye(len(X)), y)",
+                        "    Dg = ((grid[:, None] - X[None]) ** 2).sum(-1)",
+                        "    Z = (np.exp(-gamma * Dg) @ alpha).reshape(XX.shape)",
+                        "    ax.contourf(XX, YY, Z > 0, levels=[-0.5, 0.5, 1.5], colors=[\"#fee2e2\", \"#dbeafe\"])",
+                        "    ax.scatter(*X[y < 0].T, s=8, color=\"#dc2626\")",
+                        "    ax.scatter(*X[y > 0].T, s=8, color=\"#2563eb\")",
+                        "    ax.set_title(f\"γ = {gamma}\", fontsize=11)",
+                        "    ax.set_xticks([]), ax.set_yticks([])",
+                        "axes[0].set_ylabel(\"too smooth → underfit\", fontsize=9)",
+                        "axes[2].set_ylabel(\"islands around points → overfit\", fontsize=9)",
+                        "f.suptitle(\"γ sets how far one training point's influence reaches\",",
+                        "           fontsize=12.5, fontweight=\"bold\")",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "p": "A useful rule of thumb is:"
+            },
+            {
+              "list": [
+                "small $\\gamma$: smoother boundary, possible underfitting",
+                "large $\\gamma$: more complex boundary, possible overfitting",
+                "small $C$: wider margin, more tolerance for mistakes",
+                "large $C$: narrower margin, fewer training mistakes"
+              ]
+            },
+            {
+              "p": "In practice, $C$ and $\\gamma$ should usually be chosen with validation data or cross-validation."
+            },
+            {
+              "quote": [
+                "**Rule of thumb.** Large $C$ plus large $\\gamma$ is the classic RBF overfitting danger: high training accuracy, wiggly boundary, weak generalization."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rbf-kernel-svm-code-shortcut",
+          "title": "RBF Kernel SVM Code Shortcut",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "rbf_svm = Pipeline([",
+                  "    (\"scaler\", StandardScaler()),",
+                  "    (\"svm\", SVC(kernel='rbf', C=1.0, gamma=1.0))",
+                  "])",
+                  "rbf_svm.fit(X,y)",
+                  "predictions = rbf_svm.predict(X)"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "svm-choices-at-a-glance",
+          "title": "SVM Choices At A Glance",
+          "blocks": [
+            {
+              "table": {
+                "head": [
+                  "Choice",
+                  "Main Idea",
+                  "When It Helps",
+                  "Watch Out For"
+                ],
+                "rows": [
+                  [
+                    "Linear SVM",
+                    "Maximum-margin linear boundary",
+                    "High-dimensional or roughly linear data",
+                    "Cannot capture curved boundaries"
+                  ],
+                  [
+                    "Soft margin",
+                    "Allows margin violations controlled by $C$",
+                    "Noisy or non-perfectly separable data",
+                    "Large $C$ can overfit"
+                  ],
+                  [
+                    "RBF kernel",
+                    "Compares points by local similarity",
+                    "Nonlinear boundaries",
+                    "Large $\\gamma$ can create a very wiggly boundary"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "The implementation below trains a linear SVM by directly optimizing hinge loss with gradient descent. This is simpler to implement and helps show the connection between SVMs and loss minimization. Classic kernel SVMs are usually solved through the dual optimization problem, which is why kernels can be used efficiently."
+            },
+            {
+              "p": "The RBF kernel allows the SVM to create a curved decision boundary. The parameter $\\gamma$ controls how local the influence of each point is. Small $\\gamma$ gives smoother boundaries. Large $\\gamma$ gives more flexible, wiggly boundaries that can overfit."
+            }
+          ]
+        },
+        {
+          "id": "the-hyperparameter",
+          "title": "The $\\gamma$ Hyperparameter",
+          "blocks": [
+            {
+              "p": "For the RBF kernel, $\\gamma$ controls locality."
+            },
+            {
+              "tex": "\\gamma \\uparrow \\quad \\Rightarrow \\quad \\text{points have very local influence}, \\qquad \\gamma \\downarrow \\quad \\Rightarrow \\quad \\text{points have wider influence}"
+            },
+            {
+              "p": "A large $C$ and large $\\gamma$ together will overfit: the first refuses to tolerate mistakes and the second gives each training point its own small island. Tune the two on a grid together, never one at a time, because their effects are not independent. Kernel methods also become expensive once the pairwise comparisons between training examples dominate the computation, which is what limits them to modest sample counts."
+            }
+          ]
+        }
+      ]
+    },
+    "hierarchical-clustering": {
+      "anchors": [
+        "prerequisites",
+        "intro",
+        "agglomerative-clustering",
+        "linkage-criteria",
+        "ward-s-criterion",
+        "chaining",
+        "reading-a-dendrogram",
+        "cost",
         "from-scratch",
+        "using-the-library",
         "worked-example",
         "practice"
       ],
@@ -20945,7 +19659,480 @@
           "blocks": [
             {
               "list": [
-                "[Entropy and KL Divergence](/module/?id=entropy-kl-divergence)",
+                "[k-Means Clustering](/module/?id=k-means-clustering)",
+                "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intro",
+          "title": "",
+          "blocks": [
+            {
+              "p": "**Hierarchical clustering** merges the two closest groups over and over, recording the whole sequence as a tree."
+            },
+            {
+              "p": "Often, when you do not know how many groups there are, fixing $K$ in advance is the problem rather than the answer. Merging everything into one tree defers that choice: you cut the tree wherever you like afterwards, and the height of each merge tells you how far apart the things being joined actually were."
+            }
+          ]
+        },
+        {
+          "id": "agglomerative-clustering",
+          "title": "Agglomerative clustering",
+          "blocks": [
+            {
+              "p": "Start with $n$ singletons and repeatedly merge the closest pair, producing a **dendrogram** whose merge heights show at what distance each fusion happened. Cutting it at any height yields a flat clustering; no $K$ needs to be fixed in advance."
+            },
+            {
+              "p": "The complementary approach, **divisive** clustering, starts from one cluster and repeatedly splits — bisecting k-means is the common version. Divisive methods look at the global structure first and are therefore better at the top of the tree, but there are $2^{n-1}-1$ ways to split a set, so every practical implementation is a heuristic. Agglomerative is the default because each merge step is an exact minimization over a manageable number of pairs."
+            }
+          ]
+        },
+        {
+          "id": "linkage-criteria",
+          "title": "Linkage criteria",
+          "blocks": [
+            {
+              "p": "The distance between clusters $A$ and $B$:"
+            },
+            {
+              "table": {
+                "head": [
+                  "Linkage",
+                  "$d(A,B)$",
+                  "Produces"
+                ],
+                "rows": [
+                  [
+                    "Single",
+                    "$\\min_{a,b}\\lVert a-b\\rVert$",
+                    "chains; follows arbitrary shapes; sensitive to noise bridges"
+                  ],
+                  [
+                    "Complete",
+                    "$\\max_{a,b}\\lVert a-b\\rVert$",
+                    "compact, similar-diameter clusters; splits elongated ones"
+                  ],
+                  [
+                    "Average",
+                    "$\\frac{1}{|A||B|}\\sum_{a,b}\\lVert a-b\\rVert$",
+                    "a compromise"
+                  ],
+                  [
+                    "Ward",
+                    "increase in within-cluster SSE from merging",
+                    "spherical, similar-sized — the k-means objective, greedily"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "Single, complete, and average work with any distance matrix, including non-Euclidean ones (edit distance between strings, correlation distance between gene profiles). Ward is defined through squared Euclidean distance and means nothing without it, which is why scikit-learn refuses `linkage=\"ward\"` with any other metric."
+            },
+            {
+              "image": {
+                "alt": "Inertia falls with every extra cluster, so the elbow is a judgement call",
+                "src": "assets/module-media/ml5-choosing-k.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "rng = np.random.default_rng(6)",
+                        "centres = np.array([[0, 0], [4, 1], [2, 4.5], [6, 4]])",
+                        "X = np.vstack([c + rng.normal(0, 0.7, (50, 2)) for c in centres])",
+                        "",
+                        "def kmeans(X, k, iters=40):",
+                        "    mu = X[rng.choice(len(X), k, replace=False)]",
+                        "    for _ in range(iters):",
+                        "        lab = ((X[:, None] - mu[None]) ** 2).sum(-1).argmin(1)",
+                        "        mu = np.array([X[lab == j].mean(0) if np.any(lab == j) else mu[j]",
+                        "                       for j in range(k)])",
+                        "    return lab, mu",
+                        "",
+                        "ks = range(2, 9)",
+                        "inertia = []",
+                        "for k in ks:",
+                        "    lab, mu = kmeans(X, k)",
+                        "    inertia.append(((X - mu[lab]) ** 2).sum())",
+                        "",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
+                        "ax.plot(list(ks), inertia, \"-o\", color=\"#2563eb\", lw=2.2)",
+                        "ax.axvline(4, color=\"#dc2626\", ls=\"--\", lw=1.6)",
+                        "ax.annotate(\"true K = 4\", xy=(4, inertia[2]), xytext=(4.6, inertia[1]),",
+                        "            arrowprops=dict(arrowstyle=\"->\", color=\"#dc2626\"), color=\"#dc2626\",",
+                        "        bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
+                        "ax.set_xlabel(\"K\"), ax.set_ylabel(\"inertia (within-cluster SSE)\")",
+                        "ax.set_title(\"Inertia always falls, so the elbow is a judgement call\")",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "ward-s-criterion",
+          "title": "Ward's criterion",
+          "blocks": [
+            {
+              "p": "Single and complete linkage merge by distance between points. Ward's merges the pair that increases the total within-cluster spread least:"
+            },
+            {
+              "tex": "\\Delta(A,B) = \\frac{|A||B|}{|A|+|B|}\\,\\lVert\\mu_A-\\mu_B\\rVert^2 ."
+            },
+            {
+              "p": "The size prefactor penalizes merging two large clusters, which is why Ward produces balanced results. Two singletons merge at cost $\\tfrac12\\lVert a - b\\rVert^2$; two clusters of 100 points whose centroids are the same distance apart merge at cost 50 times higher."
+            },
+            {
+              "p": "*Where the formula comes from:* the merged cluster's SSE minus the two separate SSEs is exactly this expression, because the mean of the union is the size-weighted average of the two means and the cross terms cancel."
+            }
+          ]
+        },
+        {
+          "id": "chaining",
+          "title": "Chaining",
+          "blocks": [
+            {
+              "p": "**Single-linkage chaining** is the classic failure: a thin bridge of noise points between two well-separated blobs lets them merge at a tiny distance, since only the single closest pair matters. Delete one noise point and the two blobs stay apart until much later, so the result is unstable in exactly the way you do not want."
+            },
+            {
+              "p": "It is also the strength — single linkage recovers non-convex shapes that Ward never will, and is the only linkage that can trace a spiral or a crescent. The same transitivity that lets noise bridge two clusters is what lets a genuine elongated cluster hold together. In fact single-linkage clustering is precisely the minimum spanning tree of the data with its longest edges cut, which is the cleanest way to remember what it does."
+            }
+          ]
+        },
+        {
+          "id": "reading-a-dendrogram",
+          "title": "Reading a dendrogram",
+          "blocks": [
+            {
+              "list": [
+                "**Merge height** is the linkage distance at which the fusion happened; the vertical axis is a distance, not a count.",
+                "**A tall vertical segment** means the two groups it joins were far apart — the natural place to cut.",
+                "**Horizontal position carries no information.** Branches can be flipped at any node, so \"adjacent leaves\" does not mean \"similar points\" unless you also check the merge structure.",
+                "**Inversions** (a merge lower than the one below it) can occur with centroid or median linkage, which are therefore rarely used; single, complete, average, and Ward are all monotone."
+              ]
+            },
+            {
+              "p": "The **cophenetic correlation** — the correlation between original pairwise distances and the merge heights at which each pair first joins — is the standard numeric check on whether the tree faithfully represents the data."
+            }
+          ]
+        },
+        {
+          "id": "cost",
+          "title": "Cost",
+          "blocks": [
+            {
+              "p": "$O(n^3)$ naively, $O(n^2\\log n)$ with a priority queue, and $O(n^2)$ memory for the distance matrix. Single linkage is the exception: it can be computed in $O(n^2)$ time via the minimum spanning tree. Past tens of thousands of points the memory alone rules the method out — at $n = 10^5$ the distance matrix is 40 GB in single precision."
+            },
+            {
+              "p": "The standard workaround is to run k-means with a large $K$ first (say 1000 micro-clusters), then cluster the centroids hierarchically. You lose the fine structure and keep the tree."
+            },
+            {
+              "p": "**Connectivity constraints** are the other practical extension: supply a neighbour graph and only permit merges between adjacent clusters. This makes the cost near-linear and is how hierarchical clustering is applied to image segmentation, where merging two non-adjacent regions is meaningless."
+            }
+          ]
+        },
+        {
+          "id": "from-scratch",
+          "title": "From Scratch",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import numpy as np",
+                  "",
+                  "def _sqdist(A, B):",
+                  "    return np.maximum((A ** 2).sum(1)[:, None] - 2 * A @ B.T + (B ** 2).sum(1)[None, :], 0.0)",
+                  "",
+                  "def ward_agglomerative(X, K):",
+                  "    \"\"\"Naive O(n^3). Merge cost |A||B|/(|A|+|B|) * ||mu_A - mu_B||^2.\"\"\"",
+                  "    clusters = [[i] for i in range(X.shape[0])]",
+                  "    while len(clusters) > K:",
+                  "        best, pair = np.inf, None",
+                  "        for a in range(len(clusters)):",
+                  "            for b in range(a + 1, len(clusters)):",
+                  "                na, nb = len(clusters[a]), len(clusters[b])",
+                  "                ma, mb = X[clusters[a]].mean(0), X[clusters[b]].mean(0)",
+                  "                cost = na * nb / (na + nb) * ((ma - mb) ** 2).sum()",
+                  "                if cost < best:",
+                  "                    best, pair = cost, (a, b)",
+                  "        a, b = pair",
+                  "        clusters[a] = clusters[a] + clusters[b]",
+                  "        clusters.pop(b)",
+                  "    labels = np.empty(X.shape[0], int)",
+                  "    for k, c in enumerate(clusters):",
+                  "        labels[c] = k",
+                  "    return labels",
+                  "",
+                  "def linkage_matrix(X, method=\"single\"):",
+                  "    \"\"\"Returns merges as (i, j, height, size), the SciPy dendrogram format.\"\"\"",
+                  "    n = X.shape[0]",
+                  "    D = np.sqrt(_sqdist(X, X))",
+                  "    np.fill_diagonal(D, np.inf)",
+                  "    members = {i: [i] for i in range(n)}",
+                  "    active = list(range(n))",
+                  "    out, next_id = [], n",
+                  "    while len(active) > 1:",
+                  "        best, pair = np.inf, None",
+                  "        for ii, a in enumerate(active):",
+                  "            for b in active[ii + 1:]:",
+                  "                block = D[np.ix_(members[a], members[b])]",
+                  "                dist = block.min() if method == \"single\" else \\",
+                  "                       block.max() if method == \"complete\" else block.mean()",
+                  "                if dist < best:",
+                  "                    best, pair = dist, (a, b)",
+                  "        a, b = pair",
+                  "        members[next_id] = members[a] + members[b]",
+                  "        out.append((a, b, best, len(members[next_id])))",
+                  "        active = [c for c in active if c not in (a, b)] + [next_id]",
+                  "        next_id += 1",
+                  "    return np.array(out)",
+                  "",
+                  "def cut_tree(Z, n, K):",
+                  "    \"\"\"Cut a linkage matrix into K flat clusters by replaying the first n-K merges.\"\"\"",
+                  "    parent = {i: i for i in range(n + len(Z))}",
+                  "",
+                  "    def find(i):",
+                  "        while parent[i] != i:",
+                  "            parent[i] = parent[parent[i]]",
+                  "            i = parent[i]",
+                  "        return i",
+                  "",
+                  "    for m, (a, b, _, _) in enumerate(Z[: n - K]):",
+                  "        parent[find(int(a))] = n + m",
+                  "        parent[find(int(b))] = n + m",
+                  "    roots = {}",
+                  "    labels = np.empty(n, int)",
+                  "    for i in range(n):",
+                  "        r = find(i)",
+                  "        labels[i] = roots.setdefault(r, len(roots))",
+                  "    return labels"
+                ]
+              }
+            },
+            {
+              "p": "The $O(n^3)$ loop above is written for clarity. Real implementations keep a priority queue of inter-cluster distances and update it with the Lance–Williams recurrence, which expresses the distance from a merged cluster to any third cluster in terms of the three distances that already existed — no recomputation from raw points."
+            }
+          ]
+        },
+        {
+          "id": "using-the-library",
+          "title": "Using the Library",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "from sklearn.cluster import AgglomerativeClustering",
+                  "from sklearn.neighbors import kneighbors_graph",
+                  "from sklearn.preprocessing import StandardScaler",
+                  "from scipy.cluster.hierarchy import linkage, dendrogram, fcluster, cophenet",
+                  "from scipy.spatial.distance import pdist",
+                  "",
+                  "Xs = StandardScaler().fit_transform(X)",
+                  "",
+                  "AgglomerativeClustering(n_clusters=4, linkage=\"ward\").fit(Xs)",
+                  "",
+                  "# Cut by distance rather than by count — the point of the method.",
+                  "AgglomerativeClustering(n_clusters=None, distance_threshold=7.5, linkage=\"average\").fit(Xs)",
+                  "",
+                  "# A precomputed non-Euclidean distance matrix (Ward is not allowed here).",
+                  "AgglomerativeClustering(n_clusters=3, metric=\"precomputed\", linkage=\"average\").fit(D)",
+                  "",
+                  "# Connectivity constraints: only adjacent points may merge. Near-linear cost.",
+                  "conn = kneighbors_graph(Xs, n_neighbors=10, include_self=False)",
+                  "AgglomerativeClustering(n_clusters=20, connectivity=conn, linkage=\"ward\").fit(Xs)",
+                  "",
+                  "# SciPy for the picture and the diagnostics.",
+                  "Z = linkage(Xs, method=\"ward\")",
+                  "dendrogram(Z, truncate_mode=\"lastp\", p=30)",
+                  "fcluster(Z, t=4, criterion=\"maxclust\")",
+                  "cophenet(Z, pdist(Xs))[0]          # how faithfully the tree encodes the distances"
+                ]
+              }
+            },
+            {
+              "p": "scikit-learn gives you the flat labels; SciPy gives you the tree, the plot, and the cophenetic check. Use SciPy when the dendrogram itself is the deliverable."
+            }
+          ]
+        },
+        {
+          "id": "worked-example",
+          "title": "Worked Example",
+          "blocks": [
+            {
+              "p": "Six 1-D points: $x = (1, 2, 4, 9, 10, 20)$. Build the tree under single and under complete linkage and compare."
+            },
+            {
+              "p": "**Distances.**"
+            },
+            {
+              "table": {
+                "head": [
+                  "",
+                  "1",
+                  "2",
+                  "4",
+                  "9",
+                  "10",
+                  "20"
+                ],
+                "rows": [
+                  [
+                    "**1**",
+                    "–",
+                    "1",
+                    "3",
+                    "8",
+                    "9",
+                    "19"
+                  ],
+                  [
+                    "**2**",
+                    "",
+                    "–",
+                    "2",
+                    "7",
+                    "8",
+                    "18"
+                  ],
+                  [
+                    "**4**",
+                    "",
+                    "",
+                    "–",
+                    "5",
+                    "6",
+                    "16"
+                  ],
+                  [
+                    "**9**",
+                    "",
+                    "",
+                    "",
+                    "–",
+                    "1",
+                    "11"
+                  ],
+                  [
+                    "**10**",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "–",
+                    "10"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "**Single linkage.**"
+            },
+            {
+              "olist": [
+                "Closest pair is a tie at distance 1: $\\{1,2\\}$ and $\\{9,10\\}$. Merge both (order does not matter here) — heights 1 and 1.",
+                "Now the candidates are $d(\\{1,2\\},\\{4\\}) = 2$, $d(\\{4\\},\\{9,10\\}) = 5$, $d(\\{9,10\\},\\{20\\}) = 10$. Merge $\\{1,2\\}$ with $\\{4\\}$ at height **2**.",
+                "$d(\\{1,2,4\\},\\{9,10\\}) = 5$ (from the pair $4,9$), $d(\\{9,10\\},\\{20\\}) = 10$. Merge at height **5**.",
+                "Finally $d(\\{1,2,4,9,10\\},\\{20\\}) = 10$ (from the pair $10,20$). Merge at height **10**."
+              ]
+            },
+            {
+              "p": "Merge heights: $1, 1, 2, 5, 10$. The biggest jump is from 5 to 10, so cutting there gives $\\{1,2,4,9,10\\}$ and $\\{20\\}$ — the outlier splits off last and alone."
+            },
+            {
+              "p": "**Complete linkage.**"
+            },
+            {
+              "olist": [
+                "Same two merges at height 1.",
+                "$d(\\{1,2\\},\\{4\\}) = \\max(3,2) = 3$; $d(\\{4\\},\\{9,10\\}) = \\max(5,6) = 6$; $d(\\{9,10\\},\\{20\\}) = \\max(11,10) = 11$. Merge $\\{1,2\\}$ with $\\{4\\}$ at height **3**.",
+                "$d(\\{1,2,4\\},\\{9,10\\}) = \\max(8,9,7,8,5,6) = 9$; $d(\\{9,10\\},\\{20\\}) = 11$. Merge at height **9**.",
+                "Last merge at $d = \\max(19,18,16,11,10) = 19$."
+              ]
+            },
+            {
+              "p": "Merge heights: $1, 1, 3, 9, 19$. The same tree shape, but the heights are stretched — and the final gap (9 to 19) is far more pronounced, which is the general pattern: complete linkage exaggerates separation, single linkage compresses it."
+            },
+            {
+              "p": "**Ward, for the third opinion.** Merging $\\{1,2\\}$ costs $\\frac{1\\cdot1}{2}(1)^2 = 0.5$; merging $\\{9,10\\}$ likewise $0.5$. Then adding $\\{4\\}$ to $\\{1,2\\}$ (centroid 1.5) costs $\\frac{2\\cdot1}{3}(4-1.5)^2 = \\frac{2}{3}(6.25) = 4.17$, while joining $\\{9,10\\}$ (centroid 9.5) to $\\{20\\}$ costs $\\frac{2\\cdot1}{3}(10.5)^2 = 73.5$. So Ward also builds $\\{1,2,4\\}$ next, at a merge cost of 4.17."
+            },
+            {
+              "p": "**Where they would disagree.** Insert bridge points at $x = 5, 6, 7$. Single linkage now merges everything from 1 to 10 in a chain of steps of size 1 or 2, producing one long cluster; complete linkage still sees a maximum distance of 9 across that span and keeps the ends apart until late. Single linkage treats a chain of nearby points as connected; complete linkage asks whether all points in the proposed cluster remain close. Choose the criterion that matches the kind of group you intend to find."
+            }
+          ]
+        },
+        {
+          "id": "practice",
+          "title": "Practice",
+          "blocks": [
+            {
+              "olist": [
+                "Build a dataset where single linkage and Ward linkage give completely different answers, and say which you would trust for each of two different downstream tasks.",
+                "Implement the Lance–Williams update rule for average linkage and verify it against recomputation from raw points.",
+                "Plot a dendrogram of a small real dataset and choose $K$ from the largest merge-height gap. Compare with the silhouette choice.",
+                "Compute the cophenetic correlation for single, complete, average, and Ward on the same data and report which tree is most faithful.",
+                "Show that single-linkage clustering is the minimum spanning tree with its longest edges removed, on a dataset of ten points."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "gaussian-mixture-models": {
+      "anchors": [
+        "prerequisites",
+        "intro",
+        "the-model",
+        "em",
+        "why-em-works-the-elbo",
+        "k-means-is-hard-assignment-em",
+        "the-singularity",
+        "covariance-types-and-parameter-counts",
+        "what-a-mixture-buys-you-beyond-clustering",
+        "from-scratch",
+        "using-the-library",
+        "worked-example",
+        "practice"
+      ],
+      "sections": [
+        {
+          "id": "prerequisites",
+          "title": "Prerequisites",
+          "blocks": [
+            {
+              "list": [
+                "[k-Means Clustering](/module/?id=k-means-clustering)",
+                "[Probability and Bayes](/module/?id=probability-foundations)",
                 "[Expectation and Joint Distributions](/module/?id=expectations-multivariate-distributions)"
               ]
             }
@@ -20956,124 +20143,175 @@
           "title": "",
           "blocks": [
             {
-              "p": "**Mutual information** is how many bits knowing one variable saves you when guessing another."
+              "p": "A **Gaussian mixture** models data as drawn from several Gaussians, and fitting it means recovering which one each point came from."
             },
             {
-              "p": "Often, correlation is the tool reached for and it only detects straight-line relationships. Mutual information detects any dependence at all, which makes it the right measure for whether a feature carries signal — and it comes with a hard limit: no amount of processing can create information that was not in the input."
+              "p": "Often, when clusters overlap or are stretched into ellipses, assigning every point to exactly one group throws away what you know. A mixture gives each point a probability of belonging to each cluster, and the algorithm that fits it — expectation-maximization — alternates between guessing those probabilities and re-fitting the Gaussians to match."
             }
           ]
         },
         {
-          "id": "mutual-information",
-          "title": "Mutual information",
+          "id": "the-model",
+          "title": "The model",
           "blocks": [
             {
-              "tex": "\\boxed{\\;I(X;Y) = \\sum_{x,y}p(x,y)\\log\\frac{p(x,y)}{p(x)p(y)} = D_{\\text{KL}}\\big(p(x,y)\\,\\Vert\\,p(x)p(y)\\big)\\;}"
+              "p": "Model the data as generated by"
             },
             {
-              "p": "Three equivalent forms:"
+              "tex": "p(x) = \\sum_{k=1}^K \\pi_k\\,\\mathcal{N}(x\\mid\\mu_k,\\Sigma_k), \\qquad \\pi_k\\ge0,\\ \\sum_k\\pi_k = 1 ."
             },
             {
-              "tex": "I(X;Y) = H(X) - H(X\\mid Y) = H(Y) - H(Y\\mid X) = H(X)+H(Y)-H(X,Y)."
+              "p": "Latent $z_i \\in \\{1,\\dots,K\\}$ says which component generated $x_i$. The generative story is: draw $z_i \\sim \\text{Categorical}(\\pi)$, then draw $x_i \\sim \\mathcal{N}(\\mu_{z_i}, \\Sigma_{z_i})$. The log-likelihood"
             },
             {
-              "p": "Reading: **the reduction in uncertainty about $X$ from learning $Y$.**"
+              "tex": "\\log p(X\\mid\\theta) = \\sum_i \\log\\sum_k \\pi_k\\,\\mathcal{N}(x_i\\mid\\mu_k,\\Sigma_k)"
             },
             {
-              "p": "Properties: $I\\ge0$ (it is a KL), symmetric, and $I(X;Y)=0$ iff $X\\perp Y$. Also $I(X;X) = H(X)$ — knowing $X$ removes all uncertainty about $X$, so information about yourself is your entropy."
-            },
-            {
-              "p": "**Pointwise mutual information** measures a single pair:"
-            },
-            {
-              "tex": "\\text{PMI}(x,y) = \\log\\frac{p(x,y)}{p(x)p(y)},"
-            },
-            {
-              "p": "positive when $x$ and $y$ co-occur more than chance. This is the quantity word2vec implicitly factorizes ([Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces) §5), and the reason word-vector analogies are linear."
-            },
-            {
-              "p": "**Mutual information versus correlation.** Correlation detects *linear* dependence only. For $X\\sim\\text{Uniform}(-1,1)$ and $Y=X^2$, the correlation is exactly 0 while $I(X;Y)$ is large — $Y$ determines $|X|$ completely. Mutual information catches every kind of dependence, which is why it is the right general-purpose measure and why it is hard to estimate from samples."
-            },
-            {
-              "p": "**Estimation is the practical problem.** In high dimensions, MI estimates from finite samples are badly biased and have high variance, and the standard variational bounds (MINE, InfoNCE) are loose — InfoNCE saturates at $\\log(K+1)$ ([Contrastive Learning](/module/?id=contrastive-learning) §2). Treat any reported MI in high dimensions with suspicion."
+              "p": "has a sum inside the log, which blocks a closed-form maximum. If you knew each $z_i$, the sum would collapse and each component's parameters would be an ordinary Gaussian MLE — which is exactly the observation EM is built on."
             }
           ]
         },
         {
-          "id": "the-data-processing-inequality",
-          "title": "The data-processing inequality",
+          "id": "em",
+          "title": "EM",
           "blocks": [
             {
-              "p": "**Theorem.** If $X\\to Y\\to Z$ is a Markov chain (so $Z$ depends on $X$ only through $Y$), then"
+              "p": "**E step.** Compute responsibilities — the posterior over components:"
             },
             {
-              "tex": "I(X;Z)\\le I(X;Y)."
+              "tex": "\\gamma_{ik} = p(z_i = k\\mid x_i) = \\frac{\\pi_k\\,\\mathcal{N}(x_i\\mid\\mu_k,\\Sigma_k)}{\\sum_j \\pi_j\\,\\mathcal{N}(x_i\\mid\\mu_j,\\Sigma_j)} ."
             },
             {
-              "p": "*Proof sketch.* Expand the mutual information of $X$ with the pair $(Y,Z)$ two ways using the chain rule:"
+              "p": "**M step.** With $N_k = \\sum_i\\gamma_{ik}$ (the effective count):"
             },
             {
-              "tex": "I(X;Y,Z) = I(X;Y) + I(X;Z\\mid Y) = I(X;Z) + I(X;Y\\mid Z)."
+              "tex": "\\pi_k = \\frac{N_k}{n}, \\qquad\n\\mu_k = \\frac{1}{N_k}\\sum_i \\gamma_{ik}x_i, \\qquad\n\\Sigma_k = \\frac{1}{N_k}\\sum_i \\gamma_{ik}(x_i-\\mu_k)(x_i-\\mu_k)^\\top ."
             },
             {
-              "p": "The Markov property gives $I(X;Z\\mid Y) = 0$, so $I(X;Y) = I(X;Z)+I(X;Y\\mid Z) \\ge I(X;Z)$ since mutual information is non-negative. $\\blacksquare$"
-            },
-            {
-              "p": "**What it means: post-processing cannot create information.** Every layer of a network can only lose information about the input, never gain it. A representation $z = f(x)$ satisfies $I(z;y)\\le I(x;y)$ — the features can never be more informative about the label than the raw input was."
-            },
-            {
-              "p": "This sounds like it makes representation learning pointless, and the resolution is important: the goal is not to *preserve* information but to make it **accessible**. The raw pixels contain everything, but not in a form a linear classifier can use. A good representation discards nuisance information and reorganizes what remains so a simple model can exploit it. That is a computational statement, not an information-theoretic one — which is exactly why linear probes ([Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces) §8) are the right evaluation."
+              "p": "These are exactly the sample mean and covariance, weighted by responsibility. Each iteration costs $O(nKd^2)$ for full covariances, dominated by the density evaluations."
             }
           ]
         },
         {
-          "id": "source-coding",
-          "title": "Source coding",
+          "id": "why-em-works-the-elbo",
+          "title": "Why EM works: the ELBO",
           "blocks": [
             {
-              "p": "**Shannon's source-coding theorem.** For a source with entropy $H(X)$, the expected length $L$ of any uniquely decodable code satisfies"
+              "p": "For any distribution $q(z)$,"
             },
             {
-              "tex": "H(X)\\le L < H(X)+1"
+              "tex": "\\log p(x\\mid\\theta) = \\underbrace{\\mathbb{E}_{q}\\!\\left[\\log\\frac{p(x,z\\mid\\theta)}{q(z)}\\right]}_{\\mathcal{F}(q,\\theta)\\ =\\ \\text{ELBO}} + \\underbrace{D_{\\text{KL}}\\big(q(z)\\,\\Vert\\,p(z\\mid x,\\theta)\\big)}_{\\ge 0} ."
             },
             {
-              "p": "(in bits, with the upper bound achievable). Entropy is the hard floor on lossless compression."
+              "p": "*Derivation:* insert $q(z)/q(z)$ inside $\\log p(x) = \\log\\sum_z p(x,z)$ and apply the definition of KL; the two terms recombine exactly."
             },
             {
-              "p": "**Kraft's inequality** is why: any uniquely decodable code with lengths $\\ell_i$ satisfies $\\sum_i2^{-\\ell_i}\\le1$, and conversely any lengths satisfying it admit a prefix code. Optimizing $\\sum p_i\\ell_i$ subject to Kraft gives $\\ell_i = -\\log_2p_i$, i.e. the entropy — the same computation as maximizing entropy, run in reverse."
+              "p": "Since KL $\\ge 0$, the ELBO is a **lower bound** on the log-likelihood, tight exactly when $q(z) = p(z\\mid x,\\theta)$."
             },
             {
-              "p": "**Huffman coding** achieves the optimum among integer-length symbol codes, within 1 bit of $H$. **Arithmetic coding** encodes the whole sequence as one number and gets arbitrarily close to $H$, which is why it is used with neural language models."
+              "list": [
+                "The **E step** sets $q = p(z\\mid x,\\theta^{(t)})$, driving KL to 0, so $\\mathcal{F} = \\log p(x\\mid\\theta^{(t)})$ — the bound touches the curve.",
+                "The **M step** maximizes $\\mathcal{F}$ over $\\theta$, so $\\mathcal{F}(q,\\theta^{(t+1)}) \\ge \\mathcal{F}(q,\\theta^{(t)})$."
+              ]
             },
             {
-              "p": "**Language models are compressors.** A model with cross-entropy $\\mathcal{L}$ nats per token compresses text to $\\mathcal{L}/\\ln2$ bits per token. Converting to a tokenizer-independent figure:"
+              "p": "Chaining:"
             },
             {
-              "tex": "\\text{BPB} = \\frac{\\mathcal{L}\\cdot N_{\\text{tokens}}}{\\ln2\\cdot N_{\\text{bytes}}} ."
+              "tex": "\\log p(x\\mid\\theta^{(t+1)}) \\ \\ge\\ \\mathcal{F}(q,\\theta^{(t+1)}) \\ \\ge\\ \\mathcal{F}(q,\\theta^{(t)}) \\ =\\ \\log p(x\\mid\\theta^{(t)})."
             },
             {
-              "p": "Modern language models reach roughly 0.6–0.8 bits per byte on English text, against gzip's ~2.5 and the estimated entropy of English of about 1.0–1.3 bits per character. Better prediction *is* better compression; they are the same quantity."
+              "p": "The likelihood never decreases. $\\blacksquare$ (It can still converge to a local maximum.)"
+            },
+            {
+              "p": "This same decomposition, with $q$ restricted to a parametric family because the true posterior is intractable, is the variational autoencoder's objective ([Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces))."
             }
           ]
         },
         {
-          "id": "the-information-bottleneck",
-          "title": "The information bottleneck",
+          "id": "k-means-is-hard-assignment-em",
+          "title": "k-means is hard-assignment EM",
           "blocks": [
             {
-              "p": "Frame representation learning as: find $Z$ that is maximally informative about $Y$ while maximally compressive of $X$."
+              "p": "Fix $\\Sigma_k = \\sigma^2 I$ with equal $\\pi_k$ and let $\\sigma^2\\to0$. The responsibility"
             },
             {
-              "tex": "\\min_{p(z\\mid x)}\\ I(X;Z) - \\beta\\,I(Z;Y)."
+              "tex": "\\gamma_{ik} = \\frac{\\exp(-\\lVert x_i-\\mu_k\\rVert^2/2\\sigma^2)}{\\sum_j\\exp(-\\lVert x_i-\\mu_j\\rVert^2/2\\sigma^2)}"
             },
             {
-              "p": "$\\beta$ trades compression against prediction. At $\\beta\\to0$ the optimum is a constant $Z$; at $\\beta\\to\\infty$ it is $Z = X$."
+              "p": "is a softmax over $-\\lVert x_i-\\mu_k\\rVert^2$ with temperature $\\sigma^2$. As $\\sigma^2\\to0$ it becomes a one-hot indicator on the nearest centroid — the k-means assignment step — and the M step collapses to the centroid mean."
             },
             {
-              "p": "The **IB theory of deep learning** (Tishby) claimed that training has two phases — a fitting phase where $I(Z;Y)$ rises, then a much longer compression phase where $I(X;Z)$ falls — and that the compression phase explains generalization. It is an appealing story, and it has been substantially challenged: the observed compression depends on using saturating activations (it largely disappears with ReLU), MI in deterministic continuous networks is technically infinite so the measured quantity depends entirely on the binning used, and networks generalize fine without a visible compression phase. Know the framework and know the criticism; do not present it as settled."
+              "p": "Read in reverse: a GMM is k-means with two restrictions lifted. Soft responsibilities replace hard assignment, and per-component covariances replace the shared spherical one, which is what lets a cluster be a long thin ellipse at an arbitrary angle."
+            }
+          ]
+        },
+        {
+          "id": "the-singularity",
+          "title": "The singularity",
+          "blocks": [
+            {
+              "p": "If one component's mean sits exactly on a data point and $\\Sigma_k \\to 0$, the density at that point $\\to\\infty$ and so does the likelihood. The MLE is therefore unbounded; practical fixes are a covariance floor (`reg_covar`), tied or diagonal covariances, or restarting when it happens."
             },
             {
-              "p": "The **variational information bottleneck** is the practical descendant, and it is a $\\beta$-VAE ([Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces) §4) with a supervised term."
+              "p": "This is not a rare pathology — with $K$ large relative to $n$, EM finds these degenerate solutions routinely, and the symptom is a log-likelihood that suddenly jumps by orders of magnitude while one component's weight collapses toward $1/n$."
+            }
+          ]
+        },
+        {
+          "id": "covariance-types-and-parameter-counts",
+          "title": "Covariance types and parameter counts",
+          "blocks": [
+            {
+              "p": "Full covariances cost $K\\big(d + \\frac{d(d+1)}{2}\\big) + K - 1$ parameters, quadratic in $d$:"
+            },
+            {
+              "table": {
+                "head": [
+                  "type",
+                  "parameters per component",
+                  "cluster shape"
+                ],
+                "rows": [
+                  [
+                    "`full`",
+                    "$d + d(d+1)/2$",
+                    "any ellipse, any orientation"
+                  ],
+                  [
+                    "`tied`",
+                    "$d$ + one shared $d(d+1)/2$",
+                    "identical ellipses"
+                  ],
+                  [
+                    "`diag`",
+                    "$2d$",
+                    "axis-aligned ellipses"
+                  ],
+                  [
+                    "`spherical`",
+                    "$d + 1$",
+                    "balls (k-means-like)"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "Diagonal or spherical are standard restrictions in high dimensions, where a full covariance per component is both slow and badly estimated. Model selection uses BIC: $-2\\log\\hat L + p\\log n$, minimized over both $K$ and the covariance type — one of the few places in clustering where a principled criterion is genuinely available, because a GMM is a proper probability model."
+            }
+          ]
+        },
+        {
+          "id": "what-a-mixture-buys-you-beyond-clustering",
+          "title": "What a mixture buys you beyond clustering",
+          "blocks": [
+            {
+              "list": [
+                "**Density estimation.** $p(x)$ is a usable model of the data distribution; low $p(x)$ flags anomalies.",
+                "**Sampling.** Draw a component, draw from its Gaussian — a generative model in two lines.",
+                "**Held-out likelihood.** A number that says whether a fit is better, without labels and without a distance heuristic.",
+                "**Soft membership.** Downstream models can consume $\\gamma_{ik}$ as features rather than a hard label."
+              ]
             }
           ]
         },
@@ -21085,75 +20323,104 @@
               "code": {
                 "language": "python",
                 "lines": [
-                  "def mutual_information(P, base=2, eps=1e-12):",
-                  "    \"\"\"I(X;Y) = KL(p(x,y) || p(x)p(y)). Zero iff independent; catches ANY",
-                  "    dependence, not just linear -- unlike correlation.\"\"\"",
-                  "    P = np.asarray(P, float); P = P / P.sum()",
-                  "    px = P.sum(1, keepdims=True)",
-                  "    py = P.sum(0, keepdims=True)",
-                  "    ind = px @ py",
-                  "    m = P > eps",
-                  "    return float((P[m] * np.log(P[m] / np.maximum(ind[m], eps))).sum()) / np.log(base)",
+                  "import numpy as np",
+                  "from scipy.linalg import solve_triangular",
+                  "from k_means import kmeans                  # from the previous module",
                   "",
-                  "def mi_from_entropies(P, base=2):",
-                  "    \"\"\"Check: I = H(X) + H(Y) - H(X,Y).\"\"\"",
-                  "    P = np.asarray(P, float); P = P / P.sum()",
-                  "    return entropy(P.sum(1), base) + entropy(P.sum(0), base) - joint_entropy(P, base)",
+                  "def _log_gauss(X, mu, Sigma):",
+                  "    \"\"\"Log density via Cholesky: reuse the factor to compute log|Sigma|.\"\"\"",
+                  "    d = X.shape[1]",
+                  "    L = np.linalg.cholesky(Sigma)",
+                  "    diff = X - mu",
+                  "    sol = solve_triangular(L, diff.T, lower=True)",
+                  "    maha = (sol ** 2).sum(0)",
+                  "    logdet = 2.0 * np.log(np.diag(L)).sum()",
+                  "    return -0.5 * (d * np.log(2 * np.pi) + logdet + maha)",
                   "",
-                  "def pmi(P, i, j, eps=1e-12):",
-                  "    \"\"\"Pointwise: positive when x and y co-occur more than chance. This is what",
-                  "    word2vec implicitly factorizes.\"\"\"",
-                  "    P = np.asarray(P, float); P = P / P.sum()",
-                  "    return float(np.log(max(P[i, j], eps) / max(P[i].sum() * P[:, j].sum(), eps)))",
+                  "def _logsumexp(A, axis):",
+                  "    m = A.max(axis, keepdims=True)",
+                  "    return (m + np.log(np.exp(A - m).sum(axis, keepdims=True))).squeeze(axis)",
                   "",
-                  "def normalized_mi(P, base=2):",
-                  "    \"\"\"2 I / (H(X) + H(Y)) in [0, 1] -- the clustering metric of 1.15.\"\"\"",
-                  "    P = np.asarray(P, float); P = P / P.sum()",
-                  "    hx, hy = entropy(P.sum(1), base), entropy(P.sum(0), base)",
-                  "    return 2 * mutual_information(P, base) / max(hx + hy, 1e-12)",
+                  "def gmm_em(X, K, iters=200, reg=1e-6, seed=0, tol=1e-7):",
+                  "    rng = np.random.default_rng(seed)",
+                  "    n, d = X.shape",
+                  "    mu, _, _ = kmeans(X, K, n_init=3, seed=seed)          # k-means init is standard",
+                  "    Sigma = np.array([np.cov(X.T) + reg * np.eye(d) for _ in range(K)])",
+                  "    pi = np.full(K, 1.0 / K)",
+                  "    prev_ll = -np.inf",
+                  "    for _ in range(iters):",
+                  "        # --- E step ---",
+                  "        logp = np.stack([np.log(pi[k]) + _log_gauss(X, mu[k], Sigma[k]) for k in range(K)], 1)",
+                  "        ll = _logsumexp(logp, 1)                          # per-point log evidence",
+                  "        gamma = np.exp(logp - ll[:, None])",
+                  "        total_ll = ll.sum()",
+                  "        # --- M step ---",
+                  "        Nk = gamma.sum(0) + 1e-12",
+                  "        pi = Nk / n",
+                  "        mu = (gamma.T @ X) / Nk[:, None]",
+                  "        for k in range(K):",
+                  "            diff = X - mu[k]",
+                  "            Sigma[k] = (gamma[:, k, None] * diff).T @ diff / Nk[k] + reg * np.eye(d)",
+                  "        if total_ll - prev_ll < tol:                      # monotone by construction",
+                  "            break",
+                  "        prev_ll = total_ll",
+                  "    return pi, mu, Sigma, gamma, total_ll",
                   "",
-                  "# ---- coding ------------------------------------------------------------------",
+                  "def bic(total_ll, n, d, K, covariance=\"full\"):",
+                  "    per = {\"full\": d + d * (d + 1) // 2, \"diag\": 2 * d, \"spherical\": d + 1}[covariance]",
+                  "    n_params = K * per + K - 1",
+                  "    return -2 * total_ll + n_params * np.log(n)",
                   "",
-                  "def huffman_lengths(probs):",
-                  "    \"\"\"Optimal among integer-length symbol codes; within 1 bit of H.\"\"\"",
-                  "    import heapq",
-                  "    h = [(p, i, [i]) for i, p in enumerate(probs)]",
-                  "    heapq.heapify(h)",
-                  "    lengths = np.zeros(len(probs), int)",
-                  "    while len(h) > 1:",
-                  "        p1, _, s1 = heapq.heappop(h)",
-                  "        p2, _, s2 = heapq.heappop(h)",
-                  "        for i in s1 + s2:",
-                  "            lengths[i] += 1",
-                  "        heapq.heappush(h, (p1 + p2, min(s1 + s2), s1 + s2))",
-                  "    return lengths if len(probs) > 1 else np.array([1])",
-                  "",
-                  "def kraft_sum(lengths):",
-                  "    \"\"\"Any uniquely decodable code satisfies sum 2^-l <= 1; any lengths",
-                  "    satisfying it admit a prefix code.\"\"\"",
-                  "    return float(sum(2.0 ** -np.asarray(lengths, float)))",
-                  "",
-                  "def expected_length(probs, lengths):",
-                  "    return float(np.dot(probs, lengths))",
-                  "",
-                  "def bits_per_byte(nll_nats_total, n_bytes):",
-                  "    \"\"\"Tokenizer-independent model quality = a compression rate.\"\"\"",
-                  "    return nll_nats_total / (np.log(2) * n_bytes)",
-                  "",
-                  "def compression_ratio(bpb):",
-                  "    return 8.0 / bpb                                # against raw 8-bit bytes",
-                  "",
-                  "# ---- data-processing inequality ---------------------------------------------",
-                  "",
-                  "def check_dpi(P_xy, channel_yz, base=2):",
-                  "    \"\"\"X -> Y -> Z. Post-processing cannot create information: I(X;Z) <= I(X;Y).\"\"\"",
-                  "    P_xy = np.asarray(P_xy, float); P_xy = P_xy / P_xy.sum()",
-                  "    P_xz = P_xy @ np.asarray(channel_yz, float)     # marginalize out Y",
-                  "    return {\"I_XY\": mutual_information(P_xy, base),",
-                  "            \"I_XZ\": mutual_information(P_xz, base),",
-                  "            \"dpi_holds\": mutual_information(P_xz, base) <= mutual_information(P_xy, base) + 1e-9}"
+                  "def sample_gmm(pi, mu, Sigma, n, rng):",
+                  "    \"\"\"The generative story, run forwards.\"\"\"",
+                  "    ks = rng.choice(len(pi), size=n, p=pi)",
+                  "    return np.array([rng.multivariate_normal(mu[k], Sigma[k]) for k in ks])"
                 ]
               }
+            },
+            {
+              "p": "Three details make this stable rather than merely correct: the Cholesky factorization (never invert $\\Sigma$), the log-sum-exp (densities underflow to zero in more than a few dimensions), and `reg` on the covariance diagonal (the singularity of §5)."
+            }
+          ]
+        },
+        {
+          "id": "using-the-library",
+          "title": "Using the Library",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import numpy as np",
+                  "from sklearn.mixture import GaussianMixture, BayesianGaussianMixture",
+                  "from sklearn.preprocessing import StandardScaler",
+                  "",
+                  "Xs = StandardScaler().fit_transform(X)",
+                  "",
+                  "gmm = GaussianMixture(",
+                  "    n_components=4, covariance_type=\"full\",",
+                  "    reg_covar=1e-6, n_init=5, init_params=\"k-means++\", random_state=0,",
+                  ").fit(Xs)",
+                  "",
+                  "gmm.predict(Xs)             # hard labels (argmax of the responsibilities)",
+                  "gmm.predict_proba(Xs)       # soft assignments",
+                  "gmm.score_samples(Xs)       # per-point log density — an anomaly score",
+                  "gmm.sample(100)             # draw new data from the fitted model",
+                  "",
+                  "# Choosing K and the covariance type together, by BIC (lower is better).",
+                  "for k in range(1, 9):",
+                  "    for cov in (\"full\", \"diag\", \"spherical\"):",
+                  "        m = GaussianMixture(k, covariance_type=cov, n_init=3, random_state=0).fit(Xs)",
+                  "        print(k, cov, round(m.bic(Xs)))",
+                  "",
+                  "# A Dirichlet-process prior prunes unused components: set n_components high",
+                  "# and let the fit decide how many are actually occupied.",
+                  "BayesianGaussianMixture(n_components=10, weight_concentration_prior=0.01).fit(Xs)"
+                ]
+              }
+            },
+            {
+              "p": "Watch `reg_covar` when a fit reports an implausibly high likelihood or a component with almost no weight — that is the singularity, and raising the floor is the fix. `n_init` matters more than for k-means, since the likelihood surface has more local maxima than the k-means objective."
             }
           ]
         },
@@ -21162,109 +20429,85 @@
           "title": "Worked Example",
           "blocks": [
             {
-              "p": "**Part C — mutual information from a joint table.**"
+              "p": "Fit a two-component 1-D GMM to $x = (0, 1, 8, 9)$ with fixed variances $\\sigma^2 = 1$ and equal weights $\\pi = (0.5, 0.5)$, starting from $\\mu = (2, 7)$."
+            },
+            {
+              "p": "**Step 1 — E step, first component.** With $\\sigma^2 = 1$, the responsibility of component 1 is"
+            },
+            {
+              "tex": "\\gamma_{i1} = \\frac{\\exp(-\\tfrac12(x_i-2)^2)}{\\exp(-\\tfrac12(x_i-2)^2) + \\exp(-\\tfrac12(x_i-7)^2)}\n= \\sigma\\!\\big(\\tfrac12[(x_i-7)^2 - (x_i-2)^2]\\big),"
+            },
+            {
+              "p": "using $\\sigma(\\cdot)$ for the logistic function. The exponent simplifies to $\\tfrac12(45 - 10x_i) = 22.5 - 5x_i$."
             },
             {
               "table": {
                 "head": [
-                  "",
-                  "$Y=0$",
-                  "$Y=1$",
-                  "$p(x)$"
+                  "$x_i$",
+                  "$22.5 - 5x_i$",
+                  "$\\gamma_{i1}$",
+                  "$\\gamma_{i2}$"
                 ],
                 "rows": [
                   [
-                    "$X=0$",
-                    "0.4",
-                    "0.1",
-                    "0.5"
+                    "0",
+                    "22.5",
+                    "$\\approx 1$",
+                    "$\\approx 0$"
                   ],
                   [
-                    "$X=1$",
-                    "0.1",
-                    "0.4",
-                    "0.5"
+                    "1",
+                    "17.5",
+                    "$\\approx 1$",
+                    "$2.5\\times10^{-8}$"
                   ],
                   [
-                    "$p(y)$",
-                    "0.5",
-                    "0.5",
-                    "1.0"
+                    "8",
+                    "$-17.5$",
+                    "$2.5\\times10^{-8}$",
+                    "$\\approx 1$"
+                  ],
+                  [
+                    "9",
+                    "$-22.5$",
+                    "$\\approx 0$",
+                    "$\\approx 1$"
                   ]
                 ]
               }
             },
             {
-              "p": "**Marginals** are both uniform, so $H(X) = H(Y) = 1$ bit."
+              "p": "The responsibilities are already almost hard, because the components are five standard deviations apart."
             },
             {
-              "p": "**Joint entropy:**"
+              "p": "**Step 2 — M step.** $N_1 \\approx 2$, $N_2 \\approx 2$, so"
             },
             {
-              "tex": "H(X,Y) = -[2(0.4\\log_20.4) + 2(0.1\\log_20.1)] = 2(0.4)(1.3219) + 2(0.1)(3.3219)"
+              "tex": "\\mu_1 = \\frac{0 + 1}{2} = 0.5, \\qquad \\mu_2 = \\frac{8+9}{2} = 8.5, \\qquad \\pi = (0.5, 0.5)."
             },
             {
-              "tex": "= 1.0575 + 0.6644 = 1.7219 \\text{ bits}."
+              "p": "**Step 3 — iterate.** With $\\mu = (0.5, 8.5)$ the exponent becomes $\\tfrac12[(x-8.5)^2 - (x-0.5)^2] = 36 - 8x$, giving responsibilities even closer to 0 and 1. The M step returns the same means: **converged** after one full iteration."
             },
             {
-              "p": "**Mutual information:**"
+              "p": "**Step 4 — the log-likelihood.** At the fitted parameters, $p(x_i) = 0.5\\,\\mathcal{N}(x_i\\mid 0.5, 1) + 0.5\\,\\mathcal{N}(x_i\\mid 8.5,1)$. For $x=0$ the first term dominates: $0.5 \\times \\frac{1}{\\sqrt{2\\pi}}e^{-0.125} = 0.176$, so $\\log p = -1.737$. By symmetry all four points give the same value, and the total log-likelihood is $4(-1.737) = -6.95$. Recomputing after the first E step (means $2$ and $7$) gives $-13.6$, so the likelihood rose — as EM guarantees."
             },
             {
-              "tex": "I(X;Y) = H(X)+H(Y)-H(X,Y) = 1 + 1 - 1.7219 = 0.2781 \\text{ bits}."
+              "p": "**Step 5 — now move the clusters together.** Replace the data with $x = (0, 1, 3, 4)$ and start from $\\mu = (1.5, 2.5)$. The exponent is $\\tfrac12[(x-2.5)^2-(x-1.5)^2] = 2 - x$, giving"
             },
             {
-              "p": "**Check by the KL form:**"
+              "tex": "\\gamma_{\\cdot 1} = \\big(\\sigma(2), \\sigma(1), \\sigma(-1), \\sigma(-2)\\big) = (0.881, 0.731, 0.269, 0.119)."
             },
             {
-              "tex": "I = 2\\left[0.4\\log_2\\frac{0.4}{0.25}\\right] + 2\\left[0.1\\log_2\\frac{0.1}{0.25}\\right] = 2(0.4)(0.6781) + 2(0.1)(-1.3219)"
+              "p": "Now the responsibilities are genuinely soft. $N_1 = 2.0$, and"
             },
             {
-              "tex": "= 0.5425 - 0.2644 = 0.2781 \\text{ bits} \\ \\checkmark"
+              "tex": "\\mu_1 = \\frac{0(0.881) + 1(0.731) + 3(0.269) + 4(0.119)}{2.0} = \\frac{0 + 0.731 + 0.807 + 0.476}{2.0} = 1.007 ."
             },
             {
-              "p": "**Check via conditional entropy:** $H(Y\\mid X) = H(X,Y)-H(X) = 0.7219$, and $I = H(Y)-H(Y\\mid X) = 1 - 0.7219 = 0.2781$ ✓. All three definitions agree, as they must."
+              "p": "Every point contributed to both means, weighted by belief. k-means would have assigned $\\{0,1\\}$ and $\\{3,4\\}$ outright and computed $\\mu_1 = 0.5$; the mixture's answer is pulled toward the middle because it has not ruled out that $x=3$ came from component 1."
             },
             {
-              "p": "**Interpretation.** Knowing $X$ reduces uncertainty about $Y$ from 1 bit to 0.722 bits — a 28% reduction. This is a noisy channel that agrees 80% of the time; the residual 0.722 bits is exactly $H_b(0.2) = 0.7219$, the binary entropy of the error rate ✓. If the table were perfectly correlated ($0.5, 0, 0, 0.5$), then $H(X,Y)=1$ and $I = 1$ bit — full information. If independent ($0.25$ everywhere), $H(X,Y)=2$ and $I=0$."
-            },
-            {
-              "p": "**Part D — forward versus reverse KL on a bimodal target.** Target $p$ is an equal mixture of $\\mathcal{N}(-3,1)$ and $\\mathcal{N}(3,1)$; fit a single Gaussian $q$."
-            },
-            {
-              "p": "**Forward KL** ($D(p\\Vert q)$, mode-covering) matches moments:"
-            },
-            {
-              "tex": "\\mu = 0, \\qquad \\sigma^2 = \\mathbb{E}[x^2] = \\tfrac12(1+9)+\\tfrac12(1+9) = 10,"
-            },
-            {
-              "p": "so $q = \\mathcal{N}(0, 10)$, $\\sigma = 3.162$. It sits **exactly between the two modes**, where $p$ has almost no mass — $p(0) = \\frac{1}{\\sqrt{2\\pi}}e^{-4.5} = 0.0044$, essentially nothing. Yet the fit places its peak there, because covering both modes matters more than avoiding empty space."
-            },
-            {
-              "p": "**Reverse KL** ($D(q\\Vert p)$, mode-seeking) locks onto one mode:"
-            },
-            {
-              "tex": "q \\approx \\mathcal{N}(\\pm3, 1),"
-            },
-            {
-              "p": "whichever the optimization finds first. It is a *good* fit to half the distribution and completely ignores the other half — and pays nothing for the omission, since terms with $q\\approx0$ contribute zero."
-            },
-            {
-              "p": "**Both are correct answers to their own question.** Forward asks \"does the model cover the data?\"; reverse asks \"is everything the model claims true?\". Maximum likelihood is forward, which is why VAE samples are blurry averages. Variational inference is reverse, which is why variational posteriors are over-confident and under-dispersed. Neither is a bug."
-            },
-            {
-              "p": "**Part E — a language model as a compressor.** Cross-entropy $\\mathcal{L} = 2.1$ nats per token, average 4.2 bytes per token."
-            },
-            {
-              "tex": "\\text{bits per token} = \\frac{2.1}{\\ln2} = 3.0297 ."
-            },
-            {
-              "tex": "\\text{BPB} = \\frac{3.0297}{4.2} = 0.7213 \\text{ bits per byte}."
-            },
-            {
-              "tex": "\\text{Compression ratio} = \\frac{8}{0.7213} = 11.09\\times ."
-            },
-            {
-              "p": "For comparison: gzip achieves about 2.5 bits per byte ($3.2\\times$) on English text, and Shannon's experiments put the entropy of English at 1.0–1.3 bits per character. **The model is compressing below the classical estimate of English's entropy**, which is possible because Shannon's estimate was per-character from human prediction experiments on short contexts, while the model uses thousands of tokens of context. Better prediction is better compression, exactly and quantitatively."
+              "p": "**Step 6 — the singularity, in one line.** Free the variances and set $\\mu_1 = 0$ exactly with $\\sigma_1^2 \\to 0$. Then $\\mathcal{N}(0\\mid 0,\\sigma_1^2) = 1/\\sqrt{2\\pi\\sigma_1^2} \\to \\infty$, so $\\log p(x_1) \\to \\infty$ while the other three points are still explained by component 2. The likelihood is unbounded above, and only `reg_covar` stops the optimizer from finding this."
             }
           ]
         },
@@ -21274,25 +20517,27 @@
           "blocks": [
             {
               "olist": [
-                "Verify the data-processing inequality empirically by pushing data through a random channel and measuring MI at each stage.",
-                "Estimate the mutual information between an image and its label at each layer of a trained CNN, and note how sensitive the estimate is to the binning.",
-                "Compute bits per byte for a small language model on a text file, then actually compress the file with arithmetic coding and confirm the sizes match."
+                "Verify empirically that GMM log-likelihood is monotone across EM iterations, then break it by removing the covariance floor and watch a singularity form.",
+                "Fit a GMM to two interlocking crescents and show it fails. Explain the failure in terms of the model's shape assumption.",
+                "Sweep $\\sigma^2$ downward in a spherical equal-weight GMM and plot the maximum responsibility per point, confirming the approach to hard assignment.",
+                "Select $K$ by BIC on data generated from a known 3-component mixture, repeating over 50 datasets, and record how often BIC is right.",
+                "Use `score_samples` as an anomaly detector: fit on clean data, then measure the log density of injected outliers."
               ]
             }
           ]
         }
       ]
     },
-    "kernel-pca": {
+    "density-based-clustering": {
       "anchors": [
         "prerequisites",
         "intro",
-        "the-derivation",
-        "centring-the-kernel",
-        "the-projections",
-        "what-you-give-up",
-        "cost-and-the-alternatives",
-        "choosing-the-kernel",
+        "dbscan-s-three-kinds-of-point",
+        "the-algorithm",
+        "properties",
+        "choosing-the-parameters",
+        "failure-modes-and-the-fixes",
+        "choosing-a-clustering-method",
         "from-scratch",
         "using-the-library",
         "worked-example",
@@ -21305,12 +20550,8 @@
           "blocks": [
             {
               "list": [
-                "[SVMs and Kernels](/module/?id=kernel-methods-svms)",
-                "[Advanced Linear Algebra](/module/?id=singular-value-decomposition)",
-                "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)",
-                "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
-                "[Probability and Bayes](/module/?id=probability-foundations)",
-                "[k-Means Clustering](/module/?id=k-means-clustering)"
+                "[k-Means Clustering](/module/?id=k-means-clustering)",
+                "[Data Preprocessing](/module/?id=data-processing-features)"
               ]
             }
           ]
@@ -21320,24 +20561,63 @@
           "title": "",
           "blocks": [
             {
-              "p": "**Kernel PCA** runs principal component analysis in a high-dimensional feature space without ever constructing it."
+              "p": "**DBSCAN** grows clusters out of regions where points are packed closely together, and calls everything else noise."
             },
             {
-              "p": "Often, the structure in data is curved — points on a spiral or a ring — and no straight line through the original space describes it. Replacing every inner product with a kernel lets the same eigenvector machinery find curved components, at the cost of no longer having directions you can read off."
+              "p": "Often, the groups in real data are not round blobs — they are curves, rings, or long filaments, and some points belong to nothing at all. Methods built on distance to a centre cannot represent either case. Defining a cluster by local density instead handles both, and it decides the number of clusters for you."
             }
           ]
         },
         {
-          "id": "the-derivation",
-          "title": "The derivation",
+          "id": "dbscan-s-three-kinds-of-point",
+          "title": "DBSCAN's three kinds of point",
           "blocks": [
             {
-              "p": "Ordinary PCA diagonalizes the covariance $C = \\frac1n\\sum_i \\tilde x_i\\tilde x_i^\\top$ of the centred data. In feature space that would be $C_\\phi = \\frac1n\\sum_i \\tilde\\phi(x_i)\\tilde\\phi(x_i)^\\top$, which may be infinite-dimensional and is certainly not something to form."
+              "p": "Two parameters: radius $\\varepsilon$ and $\\texttt{minPts}$."
+            },
+            {
+              "list": [
+                "**Core point:** has at least $\\texttt{minPts}$ points within $\\varepsilon$ (including itself).",
+                "**Border point:** within $\\varepsilon$ of a core point but not core itself.",
+                "**Noise:** neither."
+              ]
+            },
+            {
+              "p": "Clusters are the connected components of core points (linked when within $\\varepsilon$ of each other), with border points attached to an adjacent cluster."
+            },
+            {
+              "p": "The key relation is **density reachability**: $q$ is reachable from core point $p$ if there is a chain $p = p_1, \\dots, p_m = q$ where each $p_{i+1}$ is within $\\varepsilon$ of the core point $p_i$. Reachability is transitive through cores but stops at borders, which is precisely why a cluster can snake around a curve but cannot leak across a sparse gap."
+            }
+          ]
+        },
+        {
+          "id": "the-algorithm",
+          "title": "The algorithm",
+          "blocks": [
+            {
+              "p": "Pick an unvisited point. If it is not core, mark it noise (provisionally — it may later be claimed as a border point). If it is core, start a new cluster and expand: add every point within $\\varepsilon$, and for each of those that is itself core, add *its* neighbourhood too, until nothing new is reachable. Repeat until every point is visited."
+            },
+            {
+              "p": "Cost is $n$ neighbourhood queries: $O(n^2)$ by brute force, $O(n\\log n)$ with a spatial index (k-d tree, ball tree) in low dimension. Memory is $O(n)$ — a real advantage over hierarchical clustering, which needs the full distance matrix."
+            }
+          ]
+        },
+        {
+          "id": "properties",
+          "title": "Properties",
+          "blocks": [
+            {
+              "list": [
+                "**Arbitrary shapes.** Density connectivity is transitive along a chain of core points, so a crescent or a spiral is one cluster.",
+                "**No $K$.** The number emerges from the data.",
+                "**Explicit noise.** Outliers are labelled $-1$ rather than forced into a cluster — often the point of running it.",
+                "**Not deterministic for border points.** A border point reachable from two clusters is assigned by processing order. Core points and noise are deterministic; only the borders wobble."
+              ]
             },
             {
               "image": {
-                "alt": "An RBF kernel unrolls two rings into something linearly separable",
-                "src": "assets/module-media/ml7-kernel-pca.png"
+                "alt": "Density-based clustering follows shapes k-means cannot cut",
+                "src": "assets/module-media/ml5-dbscan.png"
               }
             },
             {
@@ -21367,138 +20647,130 @@
                         "import matplotlib.pyplot as plt",
                         "import numpy as np",
                         "",
-                        "rng = np.random.default_rng(44)",
-                        "n = 150",
-                        "t1 = rng.uniform(0, 2 * np.pi, n)",
-                        "inner = np.stack([np.cos(t1), np.sin(t1)], 1) * (1 + 0.12 * rng.normal(size=(n, 1)))",
-                        "t2 = rng.uniform(0, 2 * np.pi, n)",
-                        "outer = np.stack([np.cos(t2), np.sin(t2)], 1) * (3 + 0.12 * rng.normal(size=(n, 1)))",
-                        "X = np.vstack([inner, outer])",
-                        "y = np.hstack([np.zeros(n), np.ones(n)])",
+                        "rng = np.random.default_rng(22)",
+                        "t = rng.uniform(0, np.pi, 200)",
+                        "moon1 = np.stack([np.cos(t), np.sin(t)], 1) + rng.normal(0, 0.07, (200, 2))",
+                        "moon2 = np.stack([1 - np.cos(t), 0.5 - np.sin(t)], 1) + rng.normal(0, 0.07, (200, 2))",
+                        "X = np.vstack([moon1, moon2])",
                         "",
-                        "D = ((X[:, None] - X[None]) ** 2).sum(-1)",
-                        "K = np.exp(-D / (2 * 0.9 ** 2))",
-                        "one = np.ones_like(K) / len(K)",
-                        "Kc = K - one @ K - K @ one + one @ K @ one",
-                        "vals, vecs = np.linalg.eigh(Kc)",
-                        "proj = vecs[:, ::-1][:, :2] * np.sqrt(np.abs(vals[::-1][:2]))",
+                        "def kmeans(X, k=2, iters=40):",
+                        "    mu = X[rng.choice(len(X), k, replace=False)]",
+                        "    for _ in range(iters):",
+                        "        lab = ((X[:, None] - mu[None]) ** 2).sum(-1).argmin(1)",
+                        "        mu = np.array([X[lab == j].mean(0) for j in range(k)])",
+                        "    return lab",
+                        "",
+                        "# DBSCAN by hand: grow clusters through dense neighbourhoods.",
+                        "eps, min_pts = 0.22, 5",
+                        "D = np.linalg.norm(X[:, None] - X[None], axis=-1)",
+                        "core = (D <= eps).sum(1) >= min_pts",
+                        "labels = -np.ones(len(X), int)",
+                        "cid = 0",
+                        "for i in range(len(X)):",
+                        "    if labels[i] != -1 or not core[i]:",
+                        "        continue",
+                        "    stack, labels[i] = [i], cid",
+                        "    while stack:",
+                        "        j = stack.pop()",
+                        "        for n in np.flatnonzero(D[j] <= eps):",
+                        "            if labels[n] == -1:",
+                        "                labels[n] = cid",
+                        "                if core[n]:",
+                        "                    stack.append(n)",
+                        "    cid += 1",
                         "",
                         "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.2))",
-                        "axes[0].scatter(*X[y == 0].T, s=12, color=\"#2563eb\")",
-                        "axes[0].scatter(*X[y == 1].T, s=12, color=\"#dc2626\")",
-                        "axes[0].set_title(\"no line separates two rings\", fontsize=11)",
-                        "axes[0].set_aspect(\"equal\")",
-                        "",
-                        "axes[1].scatter(proj[y == 0, 0], proj[y == 0, 1], s=12, color=\"#2563eb\")",
-                        "axes[1].scatter(proj[y == 1, 0], proj[y == 1, 1], s=12, color=\"#dc2626\")",
-                        "axes[1].set_title(\"RBF kernel PCA: now one does\", fontsize=11)",
-                        "axes[1].set_xlabel(\"component 1\"), axes[1].set_ylabel(\"component 2\")",
+                        "axes[0].scatter(*X.T, c=kmeans(X), cmap=\"coolwarm\", s=10)",
+                        "axes[0].set_title(\"k-means: forced to cut with a straight edge\", fontsize=11)",
+                        "axes[1].scatter(*X[labels >= 0].T, c=labels[labels >= 0], cmap=\"coolwarm\", s=10)",
+                        "axes[1].scatter(*X[labels < 0].T, color=\"#9ca3af\", s=10, marker=\"x\")",
+                        "axes[1].set_title(\"DBSCAN: follows density, and labels noise\", fontsize=11)",
+                        "for ax in axes:",
+                        "    ax.set_xticks([]), ax.set_yticks([]), ax.set_aspect(\"equal\")",
                         "plt.show()"
                       ]
                     }
                   }
                 ]
               }
-            },
-            {
-              "p": "The escape is that every eigenvector of $C_\\phi$ with a nonzero eigenvalue lies in the span of the mapped data:"
-            },
-            {
-              "tex": "C_\\phi v = \\lambda v \\;\\Longrightarrow\\; v = \\frac{1}{n\\lambda}\\sum_i \\big(\\tilde\\phi(x_i)^\\top v\\big)\\tilde\\phi(x_i) = \\sum_i a_i\\tilde\\phi(x_i)."
-            },
-            {
-              "p": "Substituting that expansion and taking inner products with each $\\tilde\\phi(x_j)$ turns the eigenproblem for the $d_\\phi\\times d_\\phi$ covariance into an eigenproblem for the $n\\times n$ **Gram matrix**:"
-            },
-            {
-              "tex": "\\tilde K a = n\\lambda\\, a, \\qquad \\tilde K_{ij} = \\langle\\tilde\\phi(x_i), \\tilde\\phi(x_j)\\rangle ."
-            },
-            {
-              "p": "So the components are read off the eigenvectors of a matrix of pairwise similarities — no feature vectors anywhere."
             }
           ]
         },
         {
-          "id": "centring-the-kernel",
-          "title": "Centring the kernel",
+          "id": "choosing-the-parameters",
+          "title": "Choosing the parameters",
           "blocks": [
             {
-              "p": "Centring in feature space cannot be done by subtracting a mean you cannot compute, so it is done to the kernel matrix directly:"
+              "p": "**$\\texttt{minPts}$** sets how many neighbours count as \"crowded\". Rule of thumb: $\\texttt{minPts} \\ge d+1$, commonly $2d$. Larger values give smoother, more noise-tolerant clusters and more points labelled noise."
             },
             {
-              "tex": "\\tilde K = K - \\mathbf{1}_nK - K\\mathbf{1}_n + \\mathbf{1}_nK\\mathbf{1}_n, \\qquad (\\mathbf{1}_n)_{ij} = \\tfrac1n ."
+              "p": "**$\\varepsilon$** is chosen from a **$k$-distance plot**: for $k = \\texttt{minPts}-1$, compute each point's distance to its $k$-th nearest neighbour, sort descending, and plot. Points inside clusters have small $k$-distances; noise points have large ones. The knee in the curve is the value that separates them, and that is your $\\varepsilon$."
             },
             {
-              "p": "This is exactly $\\tilde K_{ij} = \\langle\\phi(x_i)-\\bar\\phi,\\ \\phi(x_j)-\\bar\\phi\\rangle$ expanded out: the four terms are the raw inner product, the two \"subtract the mean from one side\" corrections, and the \"add back the mean-with-mean\" term. Skipping it is the most common kernel-PCA bug, and its symptom is a leading component that encodes nothing but the offset of the data cloud."
-            },
-            {
-              "p": "For a **new** point $x$, the same correction applies to its kernel row $k(x) = (k(x,x_1),\\dots,k(x,x_n))$:"
-            },
-            {
-              "tex": "\\tilde k(x) = k(x) - \\mathbf{1}_n^\\top k(x) - K\\mathbf{1}_n\\ \\text{row-wise} + \\mathbf{1}_nK\\mathbf{1}_n,"
-            },
-            {
-              "p": "using the *training* means throughout — the same rule as fitting a scaler on training data only."
+              "p": "Both parameters live in the units of the (scaled) features, so re-tune whenever the preprocessing changes."
             }
           ]
         },
         {
-          "id": "the-projections",
-          "title": "The projections",
+          "id": "failure-modes-and-the-fixes",
+          "title": "Failure modes and the fixes",
           "blocks": [
             {
-              "p": "Eigendecompose $\\tilde K = A\\Lambda A^\\top$ with eigenvalues in decreasing order, normalize each eigenvector so that $\\lambda_m\\lVert a^{(m)}\\rVert^2 = 1$ (which is what makes the corresponding $v$ a unit vector in feature space), and the projection of training point $i$ onto component $m$ is"
-            },
-            {
-              "tex": "z_i^{(m)} = \\sqrt{\\lambda_m}\\,a_{im}."
-            },
-            {
-              "p": "For a new point, the projection is a kernel-weighted sum over the training set:"
-            },
-            {
-              "tex": "z^{(m)}(x) = \\sum_{i=1}^n a_{im}\\,\\tilde k(x)_i ."
-            },
-            {
-              "p": "**Explained variance** is read off the eigenvalues exactly as in PCA, $\\lambda_m/\\sum_j\\lambda_j$ — but note that in an infinite-dimensional feature space the spectrum typically decays slowly, so \"95% of the variance\" may require far more components than intuition from linear PCA suggests."
-            }
-          ]
-        },
-        {
-          "id": "what-you-give-up",
-          "title": "What you give up",
-          "blocks": [
-            {
-              "p": "There is no explicit $\\phi$, so there is **no loading vector to interpret**: you cannot say \"component 1 is mostly feature 3\", because component 1 lives in a space whose coordinates have no names. Projecting a *new* point requires evaluating the kernel against all $n$ training points, so the model carries the entire training set with it — the same non-parametric cost as kNN and kernel SVMs."
-            },
-            {
-              "p": "**The pre-image problem.** Given a point in feature space — say the reconstruction of $\\phi(x)$ from its top $k$ components — recover an input $z$ with $\\phi(z)$ equal to it. In general no such $z$ exists, because the image of $\\phi$ is a curved surface in feature space and the reconstruction need not lie on it. Approximate pre-images are found by minimizing $\\lVert\\phi(z) - \\text{target}\\rVert^2$ over $z$, a non-convex problem with local minima. This is why kernel PCA is a poor denoiser compared with an autoencoder, which has a decoder by construction."
-            }
-          ]
-        },
-        {
-          "id": "cost-and-the-alternatives",
-          "title": "Cost and the alternatives",
-          "blocks": [
-            {
-              "p": "$O(n^2)$ memory and $O(n^3)$ time for the eigendecomposition, so it does not scale past tens of thousands of points."
+              "p": "**Varying density.** A single global $\\varepsilon$ cannot handle a dense cluster next to a sparse one: raise $\\varepsilon$ to find the sparse cluster and the dense ones merge; lower it and the sparse cluster becomes noise. This is the fundamental limitation."
             },
             {
               "list": [
-                "**Nyström approximation** samples $m \\ll n$ landmark points, builds the $n\\times m$ kernel block, and produces an explicit $m$-dimensional feature map whose inner products approximate the kernel. Ordinary PCA on that map is a linear-time stand-in for kernel PCA.",
-                "**Random Fourier features** do the same for shift-invariant kernels by sampling frequencies rather than points.",
-                "**Autoencoders** ([Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces)) learn the nonlinear map instead of fixing it, scale to any $n$, and come with a decoder — which is why they have largely displaced kernel PCA for representation learning."
+                "**OPTICS** does not produce a flat clustering at all. It orders points so that spatially adjacent points are adjacent in the ordering, recording a *reachability distance* for each, and the resulting reachability plot has one valley per cluster — deep narrow valleys for dense clusters, shallow wide ones for sparse ones. Extracting clusters from the plot at varying depth handles the varying-density case.",
+                "**HDBSCAN** builds DBSCAN's result for *every* $\\varepsilon$ simultaneously, as a hierarchy, then selects the clusters that persist over the widest range of $\\varepsilon$. It removes the $\\varepsilon$ parameter entirely, leaving only a minimum cluster size, and is the sensible modern default."
               ]
+            },
+            {
+              "p": "**High dimension.** Choosing $\\varepsilon$ becomes hard for the reasons in [k-Nearest Neighbours](/module/?id=k-nearest-neighbours): distances concentrate, so the gap between \"in a cluster\" and \"noise\" narrows toward nothing. Reduce dimension first."
+            },
+            {
+              "p": "**Nested or touching clusters of similar density** are merged, because density connectivity has no notion of a boundary between two equally crowded regions."
             }
           ]
         },
         {
-          "id": "choosing-the-kernel",
-          "title": "Choosing the kernel",
+          "id": "choosing-a-clustering-method",
+          "title": "Choosing a clustering method",
           "blocks": [
             {
-              "p": "The kernel is the model. RBF with $\\gamma$ chosen near $1/(d\\cdot\\operatorname{Var}(X))$ is the default; polynomial kernels are worth trying when the structure is genuinely low-degree. As with kernel SVMs, $\\gamma$ controls locality: too large and every point is its own component (the Gram matrix approaches the identity, and every eigenvalue is equal, which is exactly no structure found); too small and the kernel is nearly constant and kernel PCA reduces to linear PCA."
-            },
-            {
-              "p": "Because there is no supervised score to tune against, choose $\\gamma$ by looking at the eigenvalue spectrum — a good $\\gamma$ produces a spectrum with a visible gap — or by cross-validating whatever downstream task consumes the components."
+              "table": {
+                "head": [
+                  "data",
+                  "method",
+                  "why"
+                ],
+                "rows": [
+                  [
+                    "spherical groups, huge $n$",
+                    "k-means",
+                    "$O(nKd)$ and the shape assumption holds"
+                  ],
+                  [
+                    "overlapping ellipses, want probabilities",
+                    "GMM",
+                    "soft assignments, per-component covariance"
+                  ],
+                  [
+                    "multi-scale structure, small $n$",
+                    "hierarchical",
+                    "the dendrogram is the finding"
+                  ],
+                  [
+                    "arbitrary shapes, outliers present, $K$ unknown",
+                    "DBSCAN / HDBSCAN",
+                    "density connectivity, explicit noise"
+                  ],
+                  [
+                    "clusters of very different densities",
+                    "HDBSCAN / OPTICS",
+                    "no single $\\varepsilon$ to choose"
+                  ]
+                ]
+              }
             }
           ]
         },
@@ -21512,55 +20784,47 @@
                 "lines": [
                   "import numpy as np",
                   "",
-                  "def rbf_kernel(X, Z, gamma=1.0):",
-                  "    x2 = (X ** 2).sum(1)[:, None]",
-                  "    z2 = (Z ** 2).sum(1)[None, :]",
-                  "    d2 = np.maximum(x2 - 2 * X @ Z.T + z2, 0.0)",
-                  "    return np.exp(-gamma * d2)",
+                  "def _sqdist(A, B):",
+                  "    return np.maximum((A ** 2).sum(1)[:, None] - 2 * A @ B.T + (B ** 2).sum(1)[None, :], 0.0)",
                   "",
-                  "def center_kernel(K):",
-                  "    \"\"\"K_tilde[i,j] = <phi(x_i) - mean, phi(x_j) - mean>, expanded.",
-                  "    Skipping this is the classic kernel-PCA bug.\"\"\"",
-                  "    n = K.shape[0]",
-                  "    one = np.ones((n, n)) / n",
-                  "    return K - one @ K - K @ one + one @ K @ one",
+                  "def dbscan(X, eps, min_pts):",
+                  "    \"\"\"Labels: -1 = noise, else a cluster id. BFS over the core-point graph.\"\"\"",
+                  "    n = X.shape[0]",
+                  "    D = np.sqrt(_sqdist(X, X))",
+                  "    neighbours = [np.flatnonzero(D[i] <= eps) for i in range(n)]",
+                  "    is_core = np.array([len(nb) >= min_pts for nb in neighbours])",
+                  "    labels = np.full(n, -1)",
+                  "    cid = 0",
+                  "    for i in range(n):",
+                  "        if labels[i] != -1 or not is_core[i]:",
+                  "            continue",
+                  "        queue, labels[i] = [i], cid",
+                  "        while queue:",
+                  "            j = queue.pop()",
+                  "            for m in neighbours[j]:",
+                  "                if labels[m] == -1:",
+                  "                    labels[m] = cid                       # border points join here",
+                  "                    if is_core[m]:",
+                  "                        queue.append(m)                   # only cores expand",
+                  "        cid += 1",
+                  "    return labels",
                   "",
-                  "def kernel_pca_fit(X, k, gamma=1.0):",
-                  "    K = rbf_kernel(X, X, gamma)",
-                  "    Kt = center_kernel(K)",
-                  "    w, A = np.linalg.eigh(Kt)",
-                  "    idx = np.argsort(w)[::-1][:k]",
-                  "    w, A = np.maximum(w[idx], 0.0), A[:, idx]",
-                  "    Z = A * np.sqrt(w)                              # z_i^(m) = sqrt(lambda_m) a_im",
-                  "    return {\"X\": X, \"K\": K, \"A\": A, \"w\": w, \"gamma\": gamma, \"Z\": Z}",
+                  "def k_distance_curve(X, k):",
+                  "    \"\"\"Sorted distance to the k-th nearest neighbour — read eps off the knee.\"\"\"",
+                  "    D = np.sqrt(_sqdist(X, X))",
+                  "    np.fill_diagonal(D, np.inf)",
+                  "    kth = np.sort(D, axis=1)[:, k - 1]",
+                  "    return np.sort(kth)[::-1]",
                   "",
-                  "def kernel_pca_transform(model, X_new):",
-                  "    \"\"\"Project new points. Note the TRAINING kernel means are used to centre,",
-                  "    exactly as a scaler is fitted on training data only.\"\"\"",
-                  "    K_new = rbf_kernel(X_new, model[\"X\"], model[\"gamma\"])",
-                  "    K = model[\"K\"]",
-                  "    n = K.shape[0]",
-                  "    k_mean_rows = K.mean(0)                         # mean over training points",
-                  "    k_mean_all = K.mean()",
-                  "    Kt_new = (K_new - K_new.mean(1, keepdims=True)",
-                  "              - k_mean_rows[None, :] + k_mean_all)",
-                  "    denom = np.sqrt(np.maximum(model[\"w\"], 1e-12))",
-                  "    return (Kt_new @ model[\"A\"]) / denom * denom    # = Kt_new @ A, kept explicit",
-                  "",
-                  "def explained_variance_ratio(model):",
-                  "    return model[\"w\"] / model[\"w\"].sum()",
-                  "",
-                  "def gram_diagnostics(K):",
-                  "    \"\"\"A Gram matrix near the identity means gamma is too large: every point is",
-                  "    its own component and no structure has been found.\"\"\"",
-                  "    n = K.shape[0]",
-                  "    off = (K.sum() - np.trace(K)) / (n * n - n)",
-                  "    return {\"mean_offdiag\": off, \"min_eig\": np.linalg.eigvalsh(K).min()}"
+                  "def core_distances(X, min_pts):",
+                  "    \"\"\"The distance at which a point first becomes core — the basis of HDBSCAN.\"\"\"",
+                  "    D = np.sqrt(_sqdist(X, X))",
+                  "    return np.sort(D, axis=1)[:, min_pts - 1]"
                 ]
               }
             },
             {
-              "p": "`gram_diagnostics` is the cheapest sanity check available: if the mean off-diagonal similarity is near zero, no two points are considered related and the eigenvectors will be noise."
+              "p": "Two details in `dbscan` are easy to get wrong. Noise must be assigned *provisionally*, since a point that is not core may later be reached as a border point — that is why the label is overwritten inside the expansion rather than fixed on first visit. And only core points are pushed onto the queue, which is the whole difference between DBSCAN and single-linkage clustering."
             }
           ]
         },
@@ -21572,31 +20836,33 @@
               "code": {
                 "language": "python",
                 "lines": [
-                  "from sklearn.decomposition import KernelPCA, PCA",
-                  "from sklearn.kernel_approximation import Nystroem",
-                  "from sklearn.pipeline import make_pipeline",
+                  "import numpy as np",
+                  "from sklearn.cluster import DBSCAN, OPTICS, HDBSCAN",
+                  "from sklearn.neighbors import NearestNeighbors",
                   "from sklearn.preprocessing import StandardScaler",
                   "",
-                  "kpca = KernelPCA(",
-                  "    n_components=10, kernel=\"rbf\", gamma=0.1,",
-                  "    fit_inverse_transform=True,      # fits an approximate pre-image map",
-                  "    remove_zero_eig=True,",
-                  ")",
-                  "Z = kpca.fit_transform(StandardScaler().fit_transform(X))",
-                  "kpca.transform(X_new)                # O(n) kernel evaluations per new point",
-                  "kpca.inverse_transform(Z)            # approximate, and only with the flag above",
-                  "kpca.eigenvalues_                    # the spectrum — check for a gap",
+                  "Xs = StandardScaler().fit_transform(X)          # eps is in feature units",
                   "",
-                  "# A precomputed kernel of your own.",
-                  "KernelPCA(n_components=5, kernel=\"precomputed\").fit_transform(K)",
+                  "# Pick eps from the k-distance knee before fitting anything.",
+                  "d, _ = NearestNeighbors(n_neighbors=5).fit(Xs).kneighbors(Xs)",
+                  "kdist = np.sort(d[:, -1])[::-1]                 # plot this; the knee is your eps",
                   "",
-                  "# Large n: approximate the kernel with an explicit map, then run linear PCA.",
-                  "make_pipeline(Nystroem(gamma=0.1, n_components=500), PCA(n_components=10))"
+                  "db = DBSCAN(eps=0.5, min_samples=5).fit(Xs)",
+                  "db.labels_                                       # -1 means noise",
+                  "(db.labels_ == -1).mean()                        # noise fraction — sanity-check it",
+                  "db.core_sample_indices_",
+                  "",
+                  "# No eps at all: cluster stability across every density threshold.",
+                  "HDBSCAN(min_cluster_size=15).fit(Xs)",
+                  "",
+                  "# The reachability plot, for data with clusters at several densities.",
+                  "opt = OPTICS(min_samples=5, xi=0.05).fit(Xs)",
+                  "opt.reachability_[opt.ordering_]                 # plot this"
                 ]
               }
             },
             {
-              "p": "`KernelPCA` centres the kernel for you — but only its own; if you pass `kernel=\"precomputed\"`, it still centres, so do not centre the matrix yourself as well. And note `fit_inverse_transform=True` does not solve the pre-image problem exactly: it fits a separate kernel ridge regression from the components back to the inputs."
+              "p": "DBSCAN has no `predict`: it is transductive, so classifying a new point means either refitting or approximating (assign to the cluster of the nearest core point within $\\varepsilon$). If a noise fraction of 60% comes back, $\\varepsilon$ is too small or the data has no density structure at that scale — check the $k$-distance plot rather than tuning blindly."
             }
           ]
         },
@@ -21605,127 +20871,97 @@
           "title": "Worked Example",
           "blocks": [
             {
-              "p": "**Part A — why linear PCA fails on a curve.** Six points evenly spaced along a semicircle of radius 1, at angles $0°, 36°, 72°, 108°, 144°, 180°$:"
+              "p": "Nine 1-D points: $x = (1,\\ 1.5,\\ 2,\\ 2.5,\\ 8,\\ 8.5,\\ 9,\\ 15,\\ 30)$, with $\\varepsilon = 1$ and $\\texttt{minPts} = 3$."
+            },
+            {
+              "p": "**Step 1 — count neighbours within $\\varepsilon = 1$ (including self).**"
             },
             {
               "table": {
                 "head": [
-                  "$i$",
-                  "angle",
                   "$x$",
-                  "$y$"
+                  "neighbours within 1",
+                  "count",
+                  "type"
                 ],
                 "rows": [
                   [
                     "1",
-                    "0°",
-                    "1.000",
-                    "0.000"
+                    "1, 1.5",
+                    "2",
+                    "not core"
+                  ],
+                  [
+                    "1.5",
+                    "1, 1.5, 2, 2.5",
+                    "4",
+                    "**core**"
                   ],
                   [
                     "2",
-                    "36°",
-                    "0.809",
-                    "0.588"
-                  ],
-                  [
+                    "1.5, 2, 2.5",
                     "3",
-                    "72°",
-                    "0.309",
-                    "0.951"
+                    "**core**"
                   ],
                   [
-                    "4",
-                    "108°",
-                    "−0.309",
-                    "0.951"
+                    "2.5",
+                    "1.5, 2, 2.5",
+                    "3",
+                    "**core**"
                   ],
                   [
-                    "5",
-                    "144°",
-                    "−0.809",
-                    "0.588"
+                    "8",
+                    "8, 8.5",
+                    "2",
+                    "not core"
                   ],
                   [
-                    "6",
-                    "180°",
-                    "−1.000",
-                    "0.000"
+                    "8.5",
+                    "8, 8.5, 9",
+                    "3",
+                    "**core**"
+                  ],
+                  [
+                    "9",
+                    "8.5, 9",
+                    "2",
+                    "not core"
+                  ],
+                  [
+                    "15",
+                    "15",
+                    "1",
+                    "not core"
+                  ],
+                  [
+                    "30",
+                    "30",
+                    "1",
+                    "not core"
                   ]
                 ]
               }
             },
             {
-              "p": "The data has **one** true degree of freedom: the angle. But it is curved, so no line captures it."
+              "p": "**Step 2 — expand from the first core point, $x = 1.5$.** Its neighbourhood is $\\{1, 1.5, 2, 2.5\\}$, all joining cluster 0. Of these, $2$ and $2.5$ are core, so expand from them: $2$ contributes nothing new, $2.5$ contributes nothing new (3.5 is not present). Cluster 0 is $\\{1, 1.5, 2, 2.5\\}$, with $x=1$ a **border** point — it joined without being core, and it did not spread the cluster further."
             },
             {
-              "p": "The mean is $(0, 0.513)$ by symmetry. Centring and computing the covariance gives $\\operatorname{Var}(x) = 0.6$ and $\\operatorname{Var}(y) = 0.185$, with $\\operatorname{Cov}(x,y) = 0$ — the symmetry kills the cross term, so the axes are already principal. The first component is the $x$-axis with $0.6/0.785 = 76\\%$ of the variance."
+              "p": "**Step 3 — next unvisited core point, $x = 8.5$.** Its neighbourhood $\\{8, 8.5, 9\\}$ becomes cluster 1. Neither 8 nor 9 is core, so expansion stops immediately. Both are border points."
             },
             {
-              "p": "So PCA reports that a genuinely 1-D dataset needs two components to reconstruct fully, and its 1-D projection places points 3 and 4 at $\\pm0.309$, nearly on top of each other despite being $36°$ apart along the curve. Distance along the curve has been destroyed."
+              "p": "**Step 4 — the rest.** $x = 15$ and $x = 30$ are neither core nor within $\\varepsilon$ of any core point: **noise**, labelled $-1$."
             },
             {
-              "p": "**Part B — the kernel matrix.** Use the RBF kernel with $\\gamma = 0.5$. Squared distances between points $i$ and $j$ on the unit circle are $\\lVert x_i - x_j\\rVert^2 = 2 - 2\\cos(\\theta_i-\\theta_j)$, so the kernel depends only on the angle gap:"
+              "p": "Final labels: $(0,0,0,0,\\ 1,1,1,\\ -1,-1)$. Two clusters and two outliers, with $K$ never specified."
             },
             {
-              "table": {
-                "head": [
-                  "gap",
-                  "$36°$",
-                  "$72°$",
-                  "$108°$",
-                  "$144°$",
-                  "$180°$"
-                ],
-                "rows": [
-                  [
-                    "$d^2$",
-                    "0.382",
-                    "1.382",
-                    "2.618",
-                    "3.618",
-                    "4.000"
-                  ],
-                  [
-                    "$K = e^{-0.5d^2}$",
-                    "0.826",
-                    "0.501",
-                    "0.270",
-                    "0.164",
-                    "0.135"
-                  ]
-                ]
-              }
+              "p": "**Step 5 — what k-means would have done.** With $K=2$ it must place all nine points, so 15 and 30 are assigned somewhere; the centroid pulled toward 30 drags the whole second cluster rightward, and the fitted centres end up near $2$ and $15$ — with $8, 8.5, 9$ split awkwardly. Even $K=3$ does not fix it, since 30 alone forms a cluster and the two real groups merge. Forcing every point into a cluster is exactly what DBSCAN refuses to do."
             },
             {
-              "p": "The Gram matrix is symmetric with 1 on the diagonal and these values on successive off-diagonals — a smooth decay, which is exactly the structure that produces well-separated eigenvalues."
+              "p": "**Step 6 — vary the parameters.** Raise $\\varepsilon$ to 7 with $\\texttt{minPts}=3$: now $8$'s neighbourhood is $\\{2.5, 8, 8.5, 9, 15\\}$, so the two clusters and $15$ merge into one, leaving only 30 as noise. Lower $\\varepsilon$ to 0.6: the point 1.5 has neighbours $\\{1, 1.5, 2\\}$ so it stays core, but 8.5 has only $\\{8, 8.5, 9\\}$ at distance 0.5 — still core — while cluster 0 loses $2.5$. Small changes to $\\varepsilon$ move points between border and noise; the *core* structure is much more stable, which is why the $k$-distance knee is a reliable guide."
             },
             {
-              "p": "**Part C — the centring correction, on one entry.** The row means of $K$ are not equal: point 1 has row mean $(1 + 0.826 + 0.501 + 0.270 + 0.164 + 0.135)/6 = 0.483$, while point 3 (an interior point, with near neighbours on both sides) has row mean $(0.501 + 0.826 + 1 + 0.826 + 0.501 + 0.270)/6 = 0.654$. The grand mean is $0.556$."
-            },
-            {
-              "p": "So the centred entry for the pair $(1,3)$ is"
-            },
-            {
-              "tex": "\\tilde K_{13} = 0.501 - 0.483 - 0.654 + 0.556 = -0.080 ."
-            },
-            {
-              "p": "Negative — points 1 and 3 are *less* similar than average. Without centring, every entry of $K$ is positive and the leading eigenvector is essentially the all-ones vector, which encodes only \"these are all points\" and wastes a component. That is the bug in visible form."
-            },
-            {
-              "p": "**Part D — the components.** Eigendecomposing $\\tilde K$ gives eigenvalues approximately $\\lambda = (1.24,\\ 0.52,\\ 0.11,\\ 0.02,\\ 0.004,\\ 0)$ — a clear gap after the first, then a second component carrying real structure."
-            },
-            {
-              "p": "The leading eigenvector's entries are monotone in the angle: roughly $(-0.52, -0.38, -0.14, 0.14, 0.38, 0.52)$ scaled by $\\sqrt{\\lambda_1}$. The first kernel-PCA component **orders the points along the curve**, which is what linear PCA's first component failed to do — points 3 and 4 now sit at $\\pm0.14\\sqrt{1.24}$, distinct and correctly ordered, rather than being collapsed together relative to the endpoints."
-            },
-            {
-              "p": "**Part E — the effect of $\\gamma$.** Raise $\\gamma$ to 20. Then $K_{ij} = e^{-20 d^2}$ gives $e^{-7.6} = 5\\times10^{-4}$ even for adjacent points: the Gram matrix is essentially the identity, all six eigenvalues are equal, and no direction is preferred. The method reports six equally important components on a one-dimensional dataset."
-            },
-            {
-              "p": "Lower $\\gamma$ to $0.01$ and every entry is within 4% of 1: after centring, $\\tilde K$ is nearly the same matrix linear PCA would produce on the centred coordinates, and kernel PCA reduces to PCA. The useful range is where the kernel distinguishes near from far without saturating, which is what the eigenvalue-gap heuristic detects."
-            },
-            {
-              "p": "**Part F — the cost, stated plainly.** With $n = 6$ this is arithmetic. With $n = 50{,}000$, $\\tilde K$ is $2.5\\times10^9$ entries — 10 GB in float32 — and the eigendecomposition is $10^{14}$ operations. That is why the honest recommendation at scale is Nyström plus linear PCA, or an autoencoder."
+              "p": "**Step 7 — where a single $\\varepsilon$ fails.** Replace the second group with $(8, 8.05, 8.1)$ — much denser — and spread the first over $(1, 3, 5, 7)$. No single $\\varepsilon$ works: at $\\varepsilon = 0.2$ only the dense group is found and the sparse one is all noise; at $\\varepsilon = 2.5$ the sparse group is found and everything merges. This is precisely the case HDBSCAN was built for."
             }
           ]
         },
@@ -21735,972 +20971,11 @@
           "blocks": [
             {
               "olist": [
-                "Implement kernel PCA with and without kernel centring and compare the embeddings; identify what the leading component encodes in the uncentred case.",
-                "Reproduce the two-concentric-circles example: show linear PCA cannot separate them and RBF kernel PCA can, then find the $\\gamma$ range where it works.",
-                "Sweep $\\gamma$ over four orders of magnitude and plot the top-5 eigenvalue spectrum; identify the two degenerate regimes from §6.",
-                "Compare exact kernel PCA against `Nystroem` + `PCA` with 100, 300, and 1000 landmarks: embedding error and fit time.",
-                "Attempt a pre-image: reconstruct a denoised digit from its top-20 kernel-PCA components and compare with an autoencoder's reconstruction."
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    "manifold-learning-tsne": {
-      "anchors": [
-        "prerequisites",
-        "intro",
-        "the-manifold-hypothesis",
-        "mds-isomap-lle",
-        "t-sne",
-        "reading-a-t-sne-plot",
-        "random-projections",
-        "choosing-a-method",
-        "from-scratch",
-        "using-the-library",
-        "worked-example",
-        "practice"
-      ],
-      "sections": [
-        {
-          "id": "prerequisites",
-          "title": "Prerequisites",
-          "blocks": [
-            {
-              "list": [
-                "[SVMs and Kernels](/module/?id=kernel-methods-svms)",
-                "[Advanced Linear Algebra](/module/?id=singular-value-decomposition)",
-                "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)",
-                "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
-                "[Probability and Bayes](/module/?id=probability-foundations)",
-                "[k-Means Clustering](/module/?id=k-means-clustering)"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "intro",
-          "title": "",
-          "blocks": [
-            {
-              "p": "**Manifold learning** assumes your high-dimensional points actually lie on a low-dimensional surface, and tries to flatten it out."
-            },
-            {
-              "p": "Often, you want to look at data with hundreds of features and PCA's two best directions are not enough to show the groups. Methods like t-SNE and UMAP preserve which points are near which instead of preserving distance, which makes clusters visible — and makes the distances between them meaningless."
-            }
-          ]
-        },
-        {
-          "id": "the-manifold-hypothesis",
-          "title": "The manifold hypothesis",
-          "blocks": [
-            {
-              "p": "Real high-dimensional data concentrates near a low-dimensional manifold. A $28\\times28$ image of a digit lives in $\\mathbb{R}^{784}$, but the set of plausible digit images is far smaller — parameterized by stroke thickness, slant, and a handful of shape factors. Random points in $\\mathbb{R}^{784}$ are static, not digits."
-            },
-            {
-              "p": "If the hypothesis holds, there exist coordinates far fewer than $d$ that describe the data faithfully, and the job is to find them. If it fails — genuinely high-dimensional data, or several manifolds of different dimension tangled together — every method in this module produces an answer anyway, which is the reason for the caution running through it."
-            },
-            {
-              "image": {
-                "alt": "Perplexity sets how many neighbours each point is given",
-                "src": "assets/module-media/ml7-tsne.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(55)",
-                        "sigma = np.linspace(0.05, 3.0, 300)",
-                        "d = np.array([0.2, 0.5, 0.9, 1.4, 2.2, 3.1, 4.0])",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
-                        "for s, color in zip([0.2, 0.6, 1.6], [\"#dc2626\", \"#2563eb\", \"#059669\"]):",
-                        "    p = np.exp(-d ** 2 / (2 * s ** 2))",
-                        "    p /= p.sum()",
-                        "    H = -np.sum(p * np.log2(p + 1e-12))",
-                        "    ax.plot(d, p, \"-o\", color=color, lw=2.2,",
-                        "            label=f\"σ = {s}  →  perplexity {2 ** H:.1f}\")",
-                        "ax.set_xlabel(\"distance to neighbour\")",
-                        "ax.set_ylabel(\"P(neighbour | point)\")",
-                        "ax.set_title(\"Perplexity is how many neighbours each point really has\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "mds-isomap-lle",
-          "title": "MDS, Isomap, LLE",
-          "blocks": [
-            {
-              "p": "**MDS** finds a low-dimensional embedding preserving pairwise distances. With Euclidean distances, classical MDS is equivalent to PCA."
-            },
-            {
-              "p": "**Isomap** replaces Euclidean with **geodesic** distance: build a $k$-NN graph, compute shortest paths, then run MDS. This unrolls curved manifolds — the Swiss roll being the standard demonstration, where two points on facing sheets are close in $\\mathbb{R}^3$ but far along the surface. Fails if the graph is disconnected or if a \"short circuit\" edge bridges two sheets."
-            },
-            {
-              "p": "**LLE** reconstructs each point from its neighbours as a linear combination, then finds the low-dimensional embedding preserving those same weights. Local, and cheaper than Isomap since it needs no all-pairs shortest paths. It assumes each neighbourhood is approximately flat, which is the same manifold assumption stated locally."
-            },
-            {
-              "p": "**Laplacian eigenmaps / spectral embedding** minimize $\\sum_{ij}w_{ij}\\lVert y_i-y_j\\rVert^2$ over the neighbour graph, so strongly connected points are pulled together; the solution is the bottom eigenvectors of the graph Laplacian. This is the direct ancestor of spectral clustering and of the graph-signal view in [Graph Neural Networks](/module/?id=graph-neural-networks)."
-            },
-            {
-              "p": "All three share the same dependence on $k$: too small and the graph fragments, too large and unrelated regions get wired together. There is no way to choose it from the data alone."
-            }
-          ]
-        },
-        {
-          "id": "t-sne",
-          "title": "t-SNE",
-          "blocks": [
-            {
-              "p": "Designed for **visualization**, not for producing features."
-            },
-            {
-              "p": "**High-dimensional similarities.** For each point, a Gaussian centred on it:"
-            },
-            {
-              "tex": "p_{j|i} = \\frac{\\exp(-\\lVert x_i-x_j\\rVert^2/2\\sigma_i^2)}{\\sum_{k\\ne i}\\exp(-\\lVert x_i-x_k\\rVert^2/2\\sigma_i^2)}, \\qquad\np_{ij} = \\frac{p_{j|i}+p_{i|j}}{2n}."
-            },
-            {
-              "p": "Each $\\sigma_i$ is set by binary search so that the perplexity $2^{H(P_i)}$ matches a user-chosen value (typically 5–50) — an adaptive bandwidth, so dense and sparse regions are treated comparably."
-            },
-            {
-              "p": "**Low-dimensional similarities** use a Student-$t$ with one degree of freedom (a Cauchy):"
-            },
-            {
-              "tex": "q_{ij} = \\frac{(1+\\lVert y_i-y_j\\rVert^2)^{-1}}{\\sum_{k\\ne l}(1+\\lVert y_k-y_l\\rVert^2)^{-1}} ."
-            },
-            {
-              "p": "**Why the heavy tail.** This is the \"crowding problem\". In $d$ dimensions there is room for many points to be mutually equidistant; in 2-D there is not, so moderately-distant points must be placed *somewhere*, and with a Gaussian $q$ they would be crushed into the middle. The $t$-distribution's heavy tail assigns a non-trivial $q$ to large $\\lVert y_i-y_j\\rVert$, so moderate distances map to large 2-D distances and clusters separate cleanly."
-            },
-            {
-              "p": "**Objective.**"
-            },
-            {
-              "tex": "\\text{KL}(P\\Vert Q) = \\sum_{i\\ne j}p_{ij}\\log\\frac{p_{ij}}{q_{ij}},"
-            },
-            {
-              "p": "minimized by gradient descent. The KL is **asymmetric**, and the asymmetry is the key to reading the output. A large penalty is incurred when $p_{ij}$ is large and $q_{ij}$ is small — nearby points placed far apart. Almost no penalty is incurred when $p_{ij}$ is small and $q_{ij}$ is large — distant points placed close together. So t-SNE preserves local neighbourhoods faithfully and is under no pressure at all to preserve global structure."
-            }
-          ]
-        },
-        {
-          "id": "reading-a-t-sne-plot",
-          "title": "Reading a t-SNE plot",
-          "blocks": [
-            {
-              "table": {
-                "head": [
-                  "Feature",
-                  "Trustworthy?"
-                ],
-                "rows": [
-                  [
-                    "Points in a tight cluster are similar",
-                    "**Yes** — this is what the objective optimizes"
-                  ],
-                  [
-                    "Distance *between* two clusters",
-                    "**No** — global distances are not preserved"
-                  ],
-                  [
-                    "Relative cluster sizes",
-                    "**No** — dense clusters are expanded, sparse ones compressed"
-                  ],
-                  [
-                    "Number of clusters",
-                    "**Weakly** — varies with perplexity; check several"
-                  ],
-                  [
-                    "A cluster appearing at all",
-                    "**Check it** — t-SNE produces apparent clusters even from uniform noise"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "**Practical rules.** Run several perplexities (5, 30, 50) and only trust features stable across all of them. Run several seeds — the result is non-deterministic. PCA down to ~50 dimensions first, both for speed and to denoise. Never feed t-SNE coordinates into a downstream classifier: there is no `transform` for new points, the embedding does not generalize, and the distances are not meaningful."
-            },
-            {
-              "p": "**UMAP** optimizes a similar neighbour-graph objective with a cross-entropy loss on a fuzzy simplicial set. It is much faster, tends to preserve more global structure, and — importantly — supports `transform` on new data. It has become the default choice, though the same \"do not over-read the picture\" warnings apply."
-            }
-          ]
-        },
-        {
-          "id": "random-projections",
-          "title": "Random projections",
-          "blocks": [
-            {
-              "p": "**Johnson–Lindenstrauss lemma.** For any $n$ points in $\\mathbb{R}^d$ and any $\\varepsilon\\in(0,1)$, there is a map $f:\\mathbb{R}^d\\to\\mathbb{R}^k$ with"
-            },
-            {
-              "tex": "k = O\\!\\left(\\frac{\\log n}{\\varepsilon^2}\\right)"
-            },
-            {
-              "p": "such that for all pairs,"
-            },
-            {
-              "tex": "(1-\\varepsilon)\\lVert x_i-x_j\\rVert^2 \\le \\lVert f(x_i)-f(x_j)\\rVert^2 \\le (1+\\varepsilon)\\lVert x_i-x_j\\rVert^2 ."
-            },
-            {
-              "p": "A standard explicit bound is $k \\ge \\frac{4\\ln n}{\\varepsilon^2/2 - \\varepsilon^3/3}$."
-            },
-            {
-              "p": "Two remarkable features: **$k$ does not depend on $d$ at all**, and $f$ can simply be a random matrix with i.i.d. Gaussian (or $\\pm1$) entries scaled by $1/\\sqrt k$ — no data is examined. The proof is a concentration argument: the squared norm of a random projection concentrates sharply around its expectation, and a union bound over $\\binom n2$ pairs costs only a $\\log n$ factor."
-            },
-            {
-              "p": "The cost of that generality is that JL preserves *distances*, not *structure*: it cannot find the interesting directions the way PCA does. It is used when $d$ is enormous and you need speed, or as a preprocessing step before a distance-based method."
-            }
-          ]
-        },
-        {
-          "id": "choosing-a-method",
-          "title": "Choosing a method",
-          "blocks": [
-            {
-              "table": {
-                "head": [
-                  "Method",
-                  "Linear",
-                  "Preserves",
-                  "Out-of-sample",
-                  "Cost"
-                ],
-                "rows": [
-                  [
-                    "PCA",
-                    "yes",
-                    "global variance",
-                    "yes",
-                    "$O(ndk)$"
-                  ],
-                  [
-                    "Kernel PCA",
-                    "no",
-                    "kernel-space variance",
-                    "yes (expensive)",
-                    "$O(n^3)$"
-                  ],
-                  [
-                    "Isomap",
-                    "no",
-                    "geodesic distance",
-                    "no",
-                    "$O(n^3)$"
-                  ],
-                  [
-                    "LLE",
-                    "no",
-                    "local linearity",
-                    "no",
-                    "$O(n^2)$"
-                  ],
-                  [
-                    "t-SNE",
-                    "no",
-                    "local neighbourhoods",
-                    "**no**",
-                    "$O(n\\log n)$"
-                  ],
-                  [
-                    "UMAP",
-                    "no",
-                    "local + some global",
-                    "yes",
-                    "$O(n^{1.14})$"
-                  ],
-                  [
-                    "Random projection",
-                    "yes",
-                    "pairwise distances",
-                    "yes",
-                    "$O(ndk)$"
-                  ],
-                  [
-                    "Autoencoder",
-                    "no",
-                    "whatever the loss says",
-                    "yes",
-                    "training"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "Default recipe: PCA for features and preprocessing; UMAP or t-SNE for a picture; autoencoders ([Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces)) when you need a learned nonlinear encoder with an inverse."
-            }
-          ]
-        },
-        {
-          "id": "from-scratch",
-          "title": "From Scratch",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "",
-                  "def sqdist(X):",
-                  "    x2 = (X ** 2).sum(1)",
-                  "    return np.maximum(x2[:, None] - 2 * X @ X.T + x2[None, :], 0.0)",
-                  "",
-                  "def knn_graph(X, k):",
-                  "    \"\"\"Adjacency with edge weights = Euclidean distance. The k that fragments",
-                  "    the graph and the k that short-circuits it bracket the usable range.\"\"\"",
-                  "    D = np.sqrt(sqdist(X))",
-                  "    n = D.shape[0]",
-                  "    W = np.full((n, n), np.inf)",
-                  "    np.fill_diagonal(W, 0.0)",
-                  "    for i in range(n):",
-                  "        nn = np.argsort(D[i])[1:k + 1]",
-                  "        W[i, nn] = D[i, nn]",
-                  "        W[nn, i] = D[i, nn]                          # symmetrize",
-                  "    return W",
-                  "",
-                  "def all_pairs_shortest(W):",
-                  "    \"\"\"Floyd-Warshall: O(n^3), fine for the small n where Isomap is usable.\"\"\"",
-                  "    n = W.shape[0]",
-                  "    D = W.copy()",
-                  "    for k in range(n):",
-                  "        D = np.minimum(D, D[:, k][:, None] + D[k][None, :])",
-                  "    return D",
-                  "",
-                  "def classical_mds(D, k):",
-                  "    \"\"\"Double-centre the squared distances, then take the top eigenvectors.\"\"\"",
-                  "    n = D.shape[0]",
-                  "    H = np.eye(n) - np.ones((n, n)) / n",
-                  "    B = -0.5 * H @ (D ** 2) @ H",
-                  "    w, V = np.linalg.eigh(B)",
-                  "    idx = np.argsort(w)[::-1][:k]",
-                  "    return V[:, idx] * np.sqrt(np.maximum(w[idx], 0.0))",
-                  "",
-                  "def isomap(X, k_neighbors, k_components):",
-                  "    return classical_mds(all_pairs_shortest(knn_graph(X, k_neighbors)), k_components)",
-                  "",
-                  "def jl_min_dim(n, eps):",
-                  "    \"\"\"The standard explicit bound. Note: no dependence on the ORIGINAL d.\"\"\"",
-                  "    return int(np.ceil(4 * np.log(n) / (eps ** 2 / 2 - eps ** 3 / 3)))",
-                  "",
-                  "def random_projection(X, k, seed=0):",
-                  "    rng = np.random.default_rng(seed)",
-                  "    R = rng.standard_normal((X.shape[1], k)) / np.sqrt(k)",
-                  "    return X @ R",
-                  "",
-                  "def binary_search_sigma(d2_row, target_perp, tol=1e-5, iters=50):",
-                  "    \"\"\"Each point gets its OWN bandwidth, chosen so the entropy of its",
-                  "    neighbour distribution matches log(perplexity). This is what makes t-SNE",
-                  "    treat dense and sparse regions comparably.\"\"\"",
-                  "    lo, hi = 1e-20, 1e20",
-                  "    logU = np.log(target_perp)",
-                  "    beta = 1.0                                      # beta = 1 / (2 sigma^2)",
-                  "    P = np.exp(-d2_row * beta)",
-                  "    for _ in range(iters):",
-                  "        P = np.exp(-d2_row * beta)",
-                  "        sumP = max(P.sum(), 1e-12)",
-                  "        H = np.log(sumP) + beta * (d2_row * P).sum() / sumP",
-                  "        if abs(H - logU) < tol:",
-                  "            break",
-                  "        if H > logU:",
-                  "            lo, beta = beta, beta * 2 if hi == 1e20 else (beta + hi) / 2",
-                  "        else:",
-                  "            hi, beta = beta, beta / 2 if lo == 1e-20 else (beta + lo) / 2",
-                  "    return P / max(P.sum(), 1e-12)",
-                  "",
-                  "def tsne_P(X, perplexity=30.0):",
-                  "    n = X.shape[0]",
-                  "    D = sqdist(X)",
-                  "    P = np.zeros((n, n))",
-                  "    for i in range(n):",
-                  "        mask = np.arange(n) != i",
-                  "        P[i, mask] = binary_search_sigma(D[i, mask], perplexity)",
-                  "    P = (P + P.T) / (2 * n)                         # symmetrize",
-                  "    return np.maximum(P, 1e-12)",
-                  "",
-                  "def tsne_grad(Y, P):",
-                  "    \"\"\"q uses a Student-t (Cauchy) kernel: the heavy tail is what solves the",
-                  "    crowding problem, letting moderate distances map to large 2-D distances.\"\"\"",
-                  "    num = 1.0 / (1.0 + sqdist(Y))",
-                  "    np.fill_diagonal(num, 0.0)",
-                  "    Q = np.maximum(num / num.sum(), 1e-12)",
-                  "    PQ = (P - Q) * num",
-                  "    grad = 4.0 * ((np.diag(PQ.sum(1)) - PQ) @ Y)",
-                  "    kl = (P * np.log(P / Q)).sum()",
-                  "    return grad, kl"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "using-the-library",
-          "title": "Using the Library",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "from sklearn.decomposition import PCA",
-                  "from sklearn.manifold import TSNE, Isomap, LocallyLinearEmbedding, SpectralEmbedding",
-                  "from sklearn.random_projection import GaussianRandomProjection, johnson_lindenstrauss_min_dim",
-                  "from sklearn.preprocessing import StandardScaler",
-                  "import umap",
-                  "",
-                  "Isomap(n_neighbors=10, n_components=2)",
-                  "LocallyLinearEmbedding(n_neighbors=12, n_components=2)",
-                  "SpectralEmbedding(n_neighbors=10, n_components=2)",
-                  "",
-                  "# t-SNE: PCA first, then check several perplexities and seeds.",
-                  "Z50 = PCA(n_components=50).fit_transform(StandardScaler().fit_transform(X))",
-                  "for perp in (5, 30, 50):",
-                  "    emb = TSNE(n_components=2, perplexity=perp, init=\"pca\", random_state=0).fit_transform(Z50)",
-                  "",
-                  "# UMAP: faster, keeps more global structure, AND supports transform().",
-                  "reducer = umap.UMAP(n_neighbors=15, min_dist=0.1, random_state=0).fit(Z50)",
-                  "reducer.transform(X_new)",
-                  "",
-                  "GaussianRandomProjection(eps=0.1).fit_transform(X_huge)",
-                  "johnson_lindenstrauss_min_dim(n_samples=100_000, eps=0.1)   # 15,942 -- independent of d"
-                ]
-              }
-            },
-            {
-              "p": "Before t-SNE, reduce to roughly 50 dimensions with PCA; the run will be faster and less distracted by noise. Do not trust a single attractive plot, either. Try several perplexities and seeds, and only discuss structure that survives them. `TSNE` has no `transform` method because its embedding is not a function that can be applied to new points; use UMAP when that is a requirement."
-            }
-          ]
-        },
-        {
-          "id": "worked-example",
-          "title": "Worked Example",
-          "blocks": [
-            {
-              "p": "**Part A — the semicircle, and why PCA fails.** Six points evenly spaced along a unit semicircle at $0°, 36°, \\dots, 180°$. The data has one true degree of freedom — the angle — but it is curved, so PCA's first component (the $x$-axis, carrying 76% of the variance) places the two interior points 3 and 4 at $\\pm0.309$, nearly on top of each other despite being $36°$ apart. Distance along the curve is destroyed."
-            },
-            {
-              "p": "**Part B — geodesic distance fixes it.** Isomap replaces straight-line distance with distance *along* the neighbourhood graph. Connect each point to its two nearest neighbours; the chord between adjacent points is $2\\sin(18°) = 0.618$. Then the graph distance from point 1 to point 6 is $5 \\times 0.618 = 3.09$, against a straight-line distance of 2.0."
-            },
-            {
-              "p": "Embedding those graph distances in one dimension recovers positions proportional to $0, 0.618, 1.236, 1.854, 2.472, 3.09$ — evenly spaced, which is the correct answer: the points *are* evenly spaced in the one parameter that generated them. One component now suffices."
-            },
-            {
-              "p": "**Part C — where the neighbourhood assumption breaks.** Add a seventh point at the origin, $(0,0)$, which sits at distance 1 from every point on the circle but is not on the curve at all. With $k=2$ neighbours it joins the graph and creates a shortcut: the graph distance from point 1 to point 6 collapses from 3.09 to $1 + 1 = 2$, and the unrolling is destroyed."
-            },
-            {
-              "p": "This is the standard failure mode of every graph-based manifold method — a **short circuit**. It is why $k$ matters so much: too small and the graph fragments into disconnected components, too large and unrelated regions get wired together."
-            },
-            {
-              "p": "**Part D — how large $k$ has to be to break it.** With the seventh point removed, the chord to the second-nearest neighbour is $2\\sin(36°) = 1.176$, and the straight-line distance across the semicircle (points 1 to 6) is 2.0. So a $k$ large enough to connect points three or more steps apart begins short-circuiting: at $k=4$, point 1 connects directly to point 5 at distance $2\\sin(72°) = 1.902$, and the geodesic estimate collapses toward the chord. The safe range here is $k \\in \\{2,3\\}$ — narrow, and it narrows further as the manifold curves more sharply relative to the sampling density."
-            },
-            {
-              "p": "**Part E — the JL dimension, computed.** For $n = 100{,}000$ points and distortion $\\varepsilon = 0.1$, the bound $k \\ge \\dfrac{8\\ln n}{\\varepsilon^2}$ gives"
-            },
-            {
-              "tex": "k \\ge \\frac{8\\ln(100{,}000)}{0.01} = \\frac{8(11.513)}{0.01} = 9{,}210 ."
-            },
-            {
-              "p": "scikit-learn's slightly different constant returns 15,942. Either way the striking part is what is *absent* from the formula: the original dimension $d$. Projecting a million-dimensional dataset and a thousand-dimensional dataset to within 10% distortion costs the same target dimension. Relaxing to $\\varepsilon = 0.3$ divides by 9, giving about 1,023 — the $1/\\varepsilon^2$ dependence is what makes high accuracy expensive."
-            },
-            {
-              "p": "**Part F — what t-SNE would show, and why not to trust it.** Run t-SNE on the six semicircle points at perplexity 2. The neighbourhood probabilities $p_{j\\mid i}$ concentrate on each point's immediate neighbours, so the embedding lays the six points out in order along a line — the correct topology."
-            },
-            {
-              "p": "But the spacing carries no information. The Student-$t$ tail in the low-dimensional similarity deliberately allows dissimilar points to be placed far apart at little cost, so the gap between points 1 and 6 in the picture is whatever the optimizer settled on. Had the input been six points in general position with no structure at all, t-SNE at low perplexity would still have produced tidy, well-separated groups. The picture is a hypothesis, not a measurement."
-            }
-          ]
-        },
-        {
-          "id": "practice",
-          "title": "Practice",
-          "blocks": [
-            {
-              "olist": [
-                "Reproduce the Swiss roll: show PCA fails, Isomap unrolls it, and identify the $k$ at which a short-circuit edge breaks Isomap.",
-                "Run t-SNE on uniform random noise in $\\mathbb{R}^{50}$ and observe that it produces apparent clusters. Compare the apparent groups across random seeds before interpreting them as structure in the data.",
-                "Verify the JL lemma empirically: project 10,000 random points and measure the worst pairwise distortion against the predicted $\\varepsilon$.",
-                "Compare t-SNE and UMAP on the same data at matched neighbourhood sizes; measure how much global structure each preserves by correlating embedded distances with original ones.",
-                "Implement Isomap end to end and plot the residual variance against the embedding dimension to estimate the intrinsic dimension of a dataset."
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    "stochastic-nonconvex-optimization": {
-      "anchors": [
-        "prerequisites",
-        "intro",
-        "stochastic-gradient-descent",
-        "the-noise-floor",
-        "robbins-monro-conditions",
-        "saddle-points-dominate",
-        "flat-versus-sharp-minima",
-        "sharpness-aware-minimization",
-        "the-shape-of-the-solution-set",
-        "implicit-regularization",
-        "from-scratch",
-        "using-the-library",
-        "worked-example",
-        "practice"
-      ],
-      "sections": [
-        {
-          "id": "prerequisites",
-          "title": "Prerequisites",
-          "blocks": [
-            {
-              "list": [
-                "[Optimization](/module/?id=optimization-adam-sgd)",
-                "[Matrix Backpropagation](/module/?id=backpropagation-mechanics)",
-                "[Advanced Linear Algebra](/module/?id=singular-value-decomposition)",
-                "[Statistical Inference](/module/?id=statistics-hypothesis-testing)",
-                "[MLPs and Activations](/module/?id=neural-networks-perceptrons-mlps-activations)",
-                "[Probability and Bayes](/module/?id=probability-foundations)",
-                "[Linear Regression](/module/?id=linear-regression)",
-                "[SVMs and Kernels](/module/?id=kernel-methods-svms)",
-                "[Data Preprocessing](/module/?id=data-processing-features)",
-                "[Learning Rates and Batch Size](/module/?id=model-training)"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "intro",
-          "title": "",
-          "blocks": [
-            {
-              "p": "**Non-convex** optimization is what training a network actually is: a loss surface with many minima, reached by steps computed from random subsets of the data."
-            },
-            {
-              "p": "Often, everything the convex theory promised stops applying the moment there is a hidden layer — no unique minimum, no guarantee of reaching it. What replaces those guarantees is an account of what the gradient noise does, which minima it prefers, and why that preference is useful rather than a defect."
-            }
-          ]
-        },
-        {
-          "id": "stochastic-gradient-descent",
-          "title": "Stochastic gradient descent",
-          "blocks": [
-            {
-              "tex": "\\theta_{t+1} = \\theta_t - \\eta g_t, \\qquad \\mathbb{E}[g_t] = \\nabla f(\\theta_t), \\qquad \\operatorname{Var}(g_t) = \\frac{\\sigma^2}{B}."
-            },
-            {
-              "p": "The gradient is unbiased and noisy. Unbiasedness is what makes the method work at all; the variance is what makes its behaviour differ from the deterministic theory."
-            },
-            {
-              "image": {
-                "alt": "In a non-convex landscape, the basin you land in depends on where you start",
-                "src": "assets/module-media/dl5-nonconvex.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "x = np.linspace(-3.2, 3.2, 600)",
-                        "y = 0.4 * x ** 4 - 1.6 * x ** 2 + 0.4 * x + 2.0",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
-                        "ax.plot(x, y, color=\"#2563eb\", lw=2.6)",
-                        "for x0, color, label in [(-2.6, \"#dc2626\", \"starts left\"), (2.6, \"#059669\", \"starts right\")]:",
-                        "    p = x0",
-                        "    path = [p]",
-                        "    for _ in range(60):",
-                        "        p -= 0.02 * (1.6 * p ** 3 - 3.2 * p + 0.4)",
-                        "        path.append(p)",
-                        "    path = np.array(path)",
-                        "    ax.plot(path, 0.4 * path ** 4 - 1.6 * path ** 2 + 0.4 * path + 2.0,",
-                        "            \"o\", ms=3.5, color=color, label=label)",
-                        "ax.set_title(\"Non-convex: where you land depends on where you started\")",
-                        "ax.set_xlabel(\"parameter\"), ax.set_ylabel(\"loss\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "the-noise-floor",
-          "title": "The noise floor",
-          "blocks": [
-            {
-              "p": "For a strongly convex $f$ with constant $\\eta$, the standard analysis gives"
-            },
-            {
-              "tex": "\\mathbb{E}\\big[f(\\theta_T)\\big] - f^\\ast \\ \\le\\ \\underbrace{(1-\\eta\\mu)^T\\big(f(\\theta_0)-f^\\ast\\big)}_{\\text{bias: decays}} \\;+\\; \\underbrace{\\frac{\\eta L\\sigma^2}{2\\mu B}}_{\\text{variance: constant}} ."
-            },
-            {
-              "p": "The first term vanishes; the second does not. **SGD with a constant step size does not converge — it converges to a ball around the optimum** whose radius is proportional to $\\eta\\sigma^2/B$. That is precisely why loss curves plateau at a noise floor and why decaying the learning rate produces the characteristic step-shaped drops: halving $\\eta$ halves the floor."
-            },
-            {
-              "p": "The formula also tells you the two ways to lower the floor, and their relative cost. Halving $\\eta$ halves the floor but doubles the time constant of the bias term. Doubling $B$ halves the floor at twice the compute per step. Which is cheaper depends on where you are: early in training the bias term dominates and a large $\\eta$ is worth its noise; late in training only the floor matters."
-            }
-          ]
-        },
-        {
-          "id": "robbins-monro-conditions",
-          "title": "Robbins–Monro conditions",
-          "blocks": [
-            {
-              "p": "For SGD to converge to the exact optimum, the step sizes must satisfy"
-            },
-            {
-              "tex": "\\sum_t \\eta_t = \\infty \\quad\\text{(enough total movement to reach the optimum)}"
-            },
-            {
-              "tex": "\\sum_t \\eta_t^2 < \\infty \\quad\\text{(accumulated noise is finite)}"
-            },
-            {
-              "p": "$\\eta_t = \\eta_0/t$ satisfies both; $\\eta_t = \\eta_0/\\sqrt t$ satisfies the first but not the second, and constant $\\eta$ satisfies neither. In practice $1/t$ decays too fast — cosine and step schedules work better empirically, at the price of not converging exactly, which for a non-convex problem is not a meaningful loss anyway."
-            },
-            {
-              "p": "**Rates.** SGD converges at $O(1/\\sqrt T)$ for convex and $O(1/T)$ for strongly convex problems with decaying steps — slower than full-batch GD *per iteration*, but each iteration costs $B/n$ as much, so it wins overwhelmingly on wall-clock time."
-            },
-            {
-              "p": "**Variance reduction.** For a finite sum of $n$ terms, methods such as SVRG and SAGA keep a stale full-gradient estimate and correct it with the current sample, achieving $O((n+\\kappa)\\log\\frac1\\varepsilon)$ — the linear convergence of full-batch GD at nearly the per-step cost of SGD. They work beautifully on convex finite sums and have never been competitive for deep learning, where the model changes too fast for a stale reference gradient to help."
-            }
-          ]
-        },
-        {
-          "id": "saddle-points-dominate",
-          "title": "Saddle points dominate",
-          "blocks": [
-            {
-              "p": "At a critical point of a random function in $\\mathbb{R}^d$, each Hessian eigenvalue is positive or negative roughly independently. A local minimum requires **all $d$** to be positive, which has probability $\\sim2^{-d}$ under a naive model. For $d = 10^6$ that is negligible — almost every critical point is a saddle."
-            },
-            {
-              "p": "More precisely, random matrix theory (the semicircle law) shows that critical points at high loss have many negative eigenvalues, and the fraction of negative eigenvalues decreases as the loss decreases. The consequence, supported empirically: **local minima in deep networks are mostly of similar quality**, and the real obstacle is not getting trapped in a bad minimum but escaping saddle plateaus, where the gradient is tiny in every direction."
-            },
-            {
-              "p": "SGD escapes saddles because noise gives it a component along the negative-curvature direction; deterministic GD can stall arbitrarily long on one. Momentum helps too, by carrying velocity through the flat region."
-            }
-          ]
-        },
-        {
-          "id": "flat-versus-sharp-minima",
-          "title": "Flat versus sharp minima",
-          "blocks": [
-            {
-              "p": "Empirically, minima in wide low-curvature basins generalize better than those in narrow ones. The heuristic: a flat minimum means small perturbations of the parameters barely change the loss, so a small mismatch between the train and test loss surfaces still lands you somewhere good. Large-batch training tends to find sharper minima — one explanation for the generalization gap at large batch size — and SGD noise acts as an implicit bias toward flat regions."
-            },
-            {
-              "p": "**The caveat is real.** Sharpness is not reparameterization-invariant: rescaling one layer's weights up and the next layer's down leaves the function unchanged while changing every Hessian eigenvalue. So \"flat\" is not a property of the learned function, and the argument is suggestive rather than rigorous. Scale-invariant sharpness measures exist and are an active area."
-            }
-          ]
-        },
-        {
-          "id": "sharpness-aware-minimization",
-          "title": "Sharpness-aware minimization",
-          "blocks": [
-            {
-              "p": "SAM makes the flatness argument explicit by minimizing the worst loss in a neighbourhood:"
-            },
-            {
-              "tex": "\\min_\\theta \\max_{\\lVert\\varepsilon\\rVert\\le\\rho} \\mathcal{L}(\\theta+\\varepsilon)\n\\quad\\approx\\quad\n\\min_\\theta \\mathcal{L}\\Big(\\theta + \\rho\\frac{\\nabla\\mathcal{L}(\\theta)}{\\lVert\\nabla\\mathcal{L}(\\theta)\\rVert}\\Big),"
-            },
-            {
-              "p": "using a single ascent step to approximate the inner maximum. Costs two forward-backward passes per step and reliably improves generalization, particularly on vision models trained from scratch."
-            }
-          ]
-        },
-        {
-          "id": "the-shape-of-the-solution-set",
-          "title": "The shape of the solution set",
-          "blocks": [
-            {
-              "p": "**Mode connectivity.** Independently-trained solutions of the same network are typically connected by paths of near-constant low loss — the minima are not isolated basins but a connected low-loss manifold. This partly explains why ensembling works so well and why weight averaging does."
-            },
-            {
-              "p": "**Weight averaging (SWA, EMA).** Averaging the weights along the tail of a training run, or maintaining an exponential moving average of them, lands nearer the centre of a wide basin than any single iterate does. It costs almost nothing, needs no extra forward passes at inference, and is standard practice in modern training recipes."
-            },
-            {
-              "p": "**The lottery-ticket observation.** Within a trained overparameterized network, a small subnetwork exists that could have been trained alone to comparable accuracy — if you had known which one, and had kept its initialization. This says something about the role of overparameterization in *finding* solutions rather than in representing them."
-            }
-          ]
-        },
-        {
-          "id": "implicit-regularization",
-          "title": "Implicit regularization",
-          "blocks": [
-            {
-              "p": "The optimizer does not merely find *a* minimum of the training loss — with more parameters than data there are infinitely many, and which one you get is determined by the algorithm. Gradient descent on separable logistic regression converges in direction to the maximum-margin solution; on a linear network it prefers low-rank solutions; SGD's noise prefers flat regions. None of this appears in the loss function, and much of the generalization behaviour of deep learning has to be explained by it rather than by explicit penalties. The theoretical side of this is [Bias, Variance, and Model Selection](/module/?id=bias-variance-model-selection)."
-            }
-          ]
-        },
-        {
-          "id": "from-scratch",
-          "title": "From Scratch",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "",
-                  "def sgd_noise_floor(grad, x0, L, mu, sigma, eta, T=5000, seed=0):",
-                  "    \"\"\"Demonstrates the bias/variance split: the bias term decays geometrically,",
-                  "    the variance term settles at eta*L*sigma^2/(2*mu) and stays there.\"\"\"",
-                  "    rng = np.random.default_rng(seed)",
-                  "    x, losses = x0.copy(), []",
-                  "    for _ in range(T):",
-                  "        noisy = grad(x) + sigma * rng.standard_normal(x.shape)",
-                  "        x -= eta * noisy",
-                  "        losses.append(0.5 * x @ x)",
-                  "    return np.array(losses)",
-                  "",
-                  "def robbins_monro(t, eta0=0.1):",
-                  "    \"\"\"sum eta = inf (reaches the optimum) and sum eta^2 < inf (noise is",
-                  "    summable) -- both required for exact convergence.\"\"\"",
-                  "    return eta0 / (t + 1)",
-                  "",
-                  "def sam_step(grad, x, rho=0.05):",
-                  "    \"\"\"Two gradients per step: one to find the local worst case, one to escape",
-                  "    it. Approximates min_x max_{||e||<=rho} f(x+e) with a single ascent step.\"\"\"",
-                  "    g = grad(x)",
-                  "    n = np.linalg.norm(g)",
-                  "    if n < 1e-12:",
-                  "        return g",
-                  "    return grad(x + rho * g / n)                    # gradient AT the perturbed point",
-                  "",
-                  "def swa_update(avg, x, n_averaged):",
-                  "    \"\"\"Running mean of the weights along the tail of a run.\"\"\"",
-                  "    return avg + (x - avg) / (n_averaged + 1)",
-                  "",
-                  "def ema_update(shadow, x, decay=0.999):",
-                  "    return decay * shadow + (1 - decay) * x",
-                  "",
-                  "def escape_saddle_demo(T=2000, eta=0.01, sigma=0.0, seed=0):",
-                  "    \"\"\"f(x, y) = 0.5 x^2 - 0.5 y^2 has a saddle at the origin. Started exactly",
-                  "    on the stable manifold (y = 0), noiseless GD never leaves; any noise does.\"\"\"",
-                  "    rng = np.random.default_rng(seed)",
-                  "    z = np.array([1.0, 0.0])",
-                  "    path = [z.copy()]",
-                  "    for _ in range(T):",
-                  "        g = np.array([z[0], -z[1]]) + sigma * rng.standard_normal(2)",
-                  "        z = z - eta * g",
-                  "        path.append(z.copy())",
-                  "    return np.array(path)",
-                  "",
-                  "def sharpness(loss_fn, x, rho=0.05, samples=64, seed=0):",
-                  "    \"\"\"Empirical sharpness: the average loss increase in a rho-ball. Note this",
-                  "    is NOT reparameterization invariant -- rescaling layers changes it.\"\"\"",
-                  "    rng = np.random.default_rng(seed)",
-                  "    base = loss_fn(x)",
-                  "    worst = 0.0",
-                  "    for _ in range(samples):",
-                  "        d = rng.standard_normal(x.shape)",
-                  "        d = rho * d / np.linalg.norm(d)",
-                  "        worst = max(worst, loss_fn(x + d) - base)",
-                  "    return worst"
-                ]
-              }
-            },
-            {
-              "p": "`escape_saddle_demo` with `sigma=0` and `sigma=1e-3` is the cleanest single experiment in this module: the noiseless run sits on the saddle forever, and an imperceptible amount of noise escapes it within a few hundred steps."
-            }
-          ]
-        },
-        {
-          "id": "using-the-library",
-          "title": "Using the Library",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import torch",
-                  "from torch.optim.swa_utils import AveragedModel, SWALR, update_bn",
-                  "",
-                  "opt = torch.optim.SGD(model.parameters(), lr=0.05, momentum=0.9)",
-                  "",
-                  "# Stochastic weight averaging: average the tail of the run.",
-                  "swa_model = AveragedModel(model)",
-                  "swa_sched = SWALR(opt, swa_lr=0.01)",
-                  "",
-                  "for epoch in range(epochs):",
-                  "    train_one_epoch(model, opt)",
-                  "    if epoch >= swa_start:",
-                  "        swa_model.update_parameters(model)",
-                  "        swa_sched.step()",
-                  "",
-                  "update_bn(train_loader, swa_model)     # BN statistics must be recomputed"
-                ]
-              }
-            },
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "# SAM in ~10 lines: ascend to the local worst case, then take the real step.",
-                  "def sam_train_step(model, criterion, opt, xb, yb, rho=0.05):",
-                  "    loss = criterion(model(xb), yb)",
-                  "    loss.backward()",
-                  "    with torch.no_grad():",
-                  "        norm = torch.norm(torch.stack([p.grad.norm() for p in model.parameters()]))",
-                  "        eps = []",
-                  "        for p in model.parameters():",
-                  "            e = rho * p.grad / (norm + 1e-12)",
-                  "            p.add_(e)                       # climb to the worst nearby point",
-                  "            eps.append(e)",
-                  "    opt.zero_grad(set_to_none=True)",
-                  "    criterion(model(xb), yb).backward()     # gradient AT the perturbed weights",
-                  "    with torch.no_grad():",
-                  "        for p, e in zip(model.parameters(), eps):",
-                  "            p.sub_(e)                       # step back before updating",
-                  "    opt.step()",
-                  "    opt.zero_grad(set_to_none=True)",
-                  "    return loss"
-                ]
-              }
-            },
-            {
-              "p": "`update_bn` is the trap in SWA: averaged weights come with no valid batch-norm running statistics, so a forward pass over the training data is required before the averaged model means anything."
-            }
-          ]
-        },
-        {
-          "id": "worked-example",
-          "title": "Worked Example",
-          "blocks": [
-            {
-              "p": "Take the one-dimensional quadratic $f(x) = \\frac12\\mu x^2$ with $\\mu = L = 1$, so $\\kappa = 1$ and the deterministic theory says one step of size $\\eta=1$ solves it exactly. Now add gradient noise: $g_t = x_t + \\xi_t$ with $\\xi_t \\sim \\mathcal{N}(0, \\sigma^2)$, $\\sigma = 1$."
-            },
-            {
-              "p": "**Step 1 — the recursion.** $x_{t+1} = x_t - \\eta(x_t + \\xi_t) = (1-\\eta)x_t - \\eta\\xi_t$."
-            },
-            {
-              "p": "**Step 2 — the stationary variance.** Taking variances of both sides, with $\\xi_t$ independent of $x_t$:"
-            },
-            {
-              "tex": "v_{t+1} = (1-\\eta)^2v_t + \\eta^2\\sigma^2 ."
-            },
-            {
-              "p": "At the fixed point $v^\\ast = (1-\\eta)^2v^\\ast + \\eta^2\\sigma^2$, so"
-            },
-            {
-              "tex": "v^\\ast = \\frac{\\eta^2\\sigma^2}{1-(1-\\eta)^2} = \\frac{\\eta^2\\sigma^2}{\\eta(2-\\eta)} = \\frac{\\eta\\sigma^2}{2-\\eta}."
-            },
-            {
-              "p": "**Step 3 — read the numbers.** With $\\sigma^2 = 1$:"
-            },
-            {
-              "table": {
-                "head": [
-                  "$\\eta$",
-                  "$v^\\ast$",
-                  "$\\mathbb{E}[f] = v^\\ast/2$"
-                ],
-                "rows": [
-                  [
-                    "0.5",
-                    "0.333",
-                    "0.167"
-                  ],
-                  [
-                    "0.1",
-                    "0.0526",
-                    "0.0263"
-                  ],
-                  [
-                    "0.01",
-                    "0.00503",
-                    "0.00251"
-                  ],
-                  [
-                    "0.001",
-                    "0.0005",
-                    "0.00025"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "The floor is very nearly proportional to $\\eta$ for small $\\eta$, matching the general bound $\\eta L\\sigma^2/(2\\mu B)$ ✓. It never reaches zero at any fixed $\\eta$."
-            },
-            {
-              "p": "**Step 4 — the step-shaped drop.** Train at $\\eta = 0.1$ until the loss plateaus at $0.0263$, then drop to $\\eta = 0.01$. The bias term is already zero, so the loss falls to the new floor $0.00251$ within a few time constants — a factor-of-ten drop that looks like sudden learning and is nothing of the kind. Every step decay in a real loss curve is partly this effect."
-            },
-            {
-              "p": "**Step 5 — batch size buys the same thing.** Quadrupling $B$ divides $\\sigma^2$ by 4 and hence the floor by 4, at four times the compute per step. Halving $\\eta$ divides the floor by 2 at no extra compute per step but doubles the number of steps needed to move a given distance. Neither dominates; the practical recipe of \"large $\\eta$ early, decay late\" is exactly the statement that the bias term matters early and the variance term matters late."
-            },
-            {
-              "p": "**Step 6 — now a saddle.** Take $f(x,y) = \\frac12x^2 - \\frac12y^2$, whose only critical point is a saddle at the origin. Start at $(1, 0)$ — exactly on the stable manifold. Deterministic gradient descent gives $y_{t+1} = (1+\\eta)y_t = 0$ forever, so the run converges to the saddle and stops with a gradient of exactly zero."
-            },
-            {
-              "p": "Add noise of size $10^{-3}$. Within a few steps $|y| \\approx 10^{-3}$, and thereafter $y$ grows by the factor $(1+\\eta) = 1.01$ per step: reaching $|y| = 1$ takes $\\log(1000)/\\log(1.01) \\approx 694$ steps. The escape is exponential once started, and the only thing needed to start it is noise far below any level you would notice."
-            },
-            {
-              "p": "**Step 7 — what this says about training.** A deep network's loss surface is full of these. The noiseless analysis of the previous module predicts stalling; the observed behaviour is a plateau of a few hundred steps followed by a resumption of progress, which is exactly the exponential escape above. This is the concrete sense in which SGD's noise is not a defect to be engineered away."
-            }
-          ]
-        },
-        {
-          "id": "practice",
-          "title": "Practice",
-          "blocks": [
-            {
-              "olist": [
-                "Measure the SGD noise floor for several $\\eta$ and $B$, and check the predicted $\\eta\\sigma^2/B$ scaling.",
-                "Train the same model with constant $\\eta$, with $\\eta_0/t$, and with cosine decay; compare final loss and total steps.",
-                "Reproduce the saddle escape numerically at several noise levels and confirm the escape time scales as $\\log(1/\\sigma)$.",
-                "Implement SAM and compare test accuracy and top Hessian eigenvalue against plain SGD.",
-                "Demonstrate mode connectivity: train two models from different seeds, then interpolate their weights and plot the loss along the straight path and along a learned curved path.",
-                "Apply SWA to a training run and measure the improvement, then repeat without calling `update_bn` to see what goes wrong."
+                "Fit a GMM to two interlocking crescents and show it fails; then fit DBSCAN and show it succeeds. Explain the difference in terms of the cluster definitions.",
+                "Generate a $k$-distance plot on a real dataset, read $\\varepsilon$ off the knee, and compare the resulting noise fraction with a hand-picked $\\varepsilon$.",
+                "Construct a dataset with two densities and show that no single $\\varepsilon$ recovers both clusters. Then run HDBSCAN on it.",
+                "Demonstrate border-point non-determinism: shuffle the row order and find a point whose label changes.",
+                "Compare DBSCAN's runtime with and without a spatial index at $d = 2$ and $d = 40$, and explain the difference."
               ]
             }
           ]
@@ -33295,7 +31570,7 @@
             {
               "olist": [
                 "**The likelihood term is usually a Gaussian**, so $\\log p(x\\mid z) \\propto -\\lVert x-\\hat x\\rVert^2$. Squared error's optimum is the **conditional mean**, and averaging over all plausible images consistent with a latent gives a blur. This is the same fact as \"the constant minimizing MSE is the mean\" ([Model Evaluation](/module/?id=model-evaluation) §5).",
-                "**Forward KL is mode-covering** ([Information Theory](/module/?id=information-theory-core) §4). Maximum likelihood penalizes missing mass, so the model spreads out over everything rather than committing — including regions between modes where no data lives.",
+                "**Forward KL is mode-covering** ([Entropy and KL Divergence](/module/?id=entropy-kl-divergence)). Maximum likelihood penalizes missing mass, so the model spreads out over everything rather than committing — including regions between modes where no data lives.",
                 "**The bound is loose.** $\\log p(x) = \\text{ELBO} + D_{\\text{KL}}(q\\Vert p(z\\mid x))$, and the gap is the posterior approximation error. Optimizing a loose bound is not optimizing the likelihood."
               ]
             },
@@ -35151,6 +33426,1787 @@
         }
       ]
     },
+    "mutual-information": {
+      "anchors": [
+        "prerequisites",
+        "intro",
+        "mutual-information",
+        "the-data-processing-inequality",
+        "source-coding",
+        "the-information-bottleneck",
+        "from-scratch",
+        "worked-example",
+        "practice"
+      ],
+      "sections": [
+        {
+          "id": "prerequisites",
+          "title": "Prerequisites",
+          "blocks": [
+            {
+              "list": [
+                "[Entropy and KL Divergence](/module/?id=entropy-kl-divergence)",
+                "[Expectation and Joint Distributions](/module/?id=expectations-multivariate-distributions)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intro",
+          "title": "",
+          "blocks": [
+            {
+              "p": "**Mutual information** is how many bits knowing one variable saves you when guessing another."
+            },
+            {
+              "p": "Often, correlation is the tool reached for and it only detects straight-line relationships. Mutual information detects any dependence at all, which makes it the right measure for whether a feature carries signal — and it comes with a hard limit: no amount of processing can create information that was not in the input."
+            }
+          ]
+        },
+        {
+          "id": "mutual-information",
+          "title": "Mutual information",
+          "blocks": [
+            {
+              "tex": "\\boxed{\\;I(X;Y) = \\sum_{x,y}p(x,y)\\log\\frac{p(x,y)}{p(x)p(y)} = D_{\\text{KL}}\\big(p(x,y)\\,\\Vert\\,p(x)p(y)\\big)\\;}"
+            },
+            {
+              "p": "Three equivalent forms:"
+            },
+            {
+              "tex": "I(X;Y) = H(X) - H(X\\mid Y) = H(Y) - H(Y\\mid X) = H(X)+H(Y)-H(X,Y)."
+            },
+            {
+              "p": "Reading: **the reduction in uncertainty about $X$ from learning $Y$.**"
+            },
+            {
+              "p": "Properties: $I\\ge0$ (it is a KL), symmetric, and $I(X;Y)=0$ iff $X\\perp Y$. Also $I(X;X) = H(X)$ — knowing $X$ removes all uncertainty about $X$, so information about yourself is your entropy."
+            },
+            {
+              "p": "**Pointwise mutual information** measures a single pair:"
+            },
+            {
+              "tex": "\\text{PMI}(x,y) = \\log\\frac{p(x,y)}{p(x)p(y)},"
+            },
+            {
+              "p": "positive when $x$ and $y$ co-occur more than chance. This is the quantity word2vec implicitly factorizes ([Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces) §5), and the reason word-vector analogies are linear."
+            },
+            {
+              "p": "**Mutual information versus correlation.** Correlation detects *linear* dependence only. For $X\\sim\\text{Uniform}(-1,1)$ and $Y=X^2$, the correlation is exactly 0 while $I(X;Y)$ is large — $Y$ determines $|X|$ completely. Mutual information catches every kind of dependence, which is why it is the right general-purpose measure and why it is hard to estimate from samples."
+            },
+            {
+              "p": "**Estimation is the practical problem.** In high dimensions, MI estimates from finite samples are badly biased and have high variance, and the standard variational bounds (MINE, InfoNCE) are loose — InfoNCE saturates at $\\log(K+1)$ ([Contrastive Learning](/module/?id=contrastive-learning) §2). Treat any reported MI in high dimensions with suspicion."
+            }
+          ]
+        },
+        {
+          "id": "the-data-processing-inequality",
+          "title": "The data-processing inequality",
+          "blocks": [
+            {
+              "p": "**Theorem.** If $X\\to Y\\to Z$ is a Markov chain (so $Z$ depends on $X$ only through $Y$), then"
+            },
+            {
+              "tex": "I(X;Z)\\le I(X;Y)."
+            },
+            {
+              "p": "*Proof sketch.* Expand the mutual information of $X$ with the pair $(Y,Z)$ two ways using the chain rule:"
+            },
+            {
+              "tex": "I(X;Y,Z) = I(X;Y) + I(X;Z\\mid Y) = I(X;Z) + I(X;Y\\mid Z)."
+            },
+            {
+              "p": "The Markov property gives $I(X;Z\\mid Y) = 0$, so $I(X;Y) = I(X;Z)+I(X;Y\\mid Z) \\ge I(X;Z)$ since mutual information is non-negative. $\\blacksquare$"
+            },
+            {
+              "p": "**What it means: post-processing cannot create information.** Every layer of a network can only lose information about the input, never gain it. A representation $z = f(x)$ satisfies $I(z;y)\\le I(x;y)$ — the features can never be more informative about the label than the raw input was."
+            },
+            {
+              "p": "This sounds like it makes representation learning pointless, and the resolution is important: the goal is not to *preserve* information but to make it **accessible**. The raw pixels contain everything, but not in a form a linear classifier can use. A good representation discards nuisance information and reorganizes what remains so a simple model can exploit it. That is a computational statement, not an information-theoretic one — which is exactly why linear probes ([Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces) §8) are the right evaluation."
+            }
+          ]
+        },
+        {
+          "id": "source-coding",
+          "title": "Source coding",
+          "blocks": [
+            {
+              "p": "**Shannon's source-coding theorem.** For a source with entropy $H(X)$, the expected length $L$ of any uniquely decodable code satisfies"
+            },
+            {
+              "tex": "H(X)\\le L < H(X)+1"
+            },
+            {
+              "p": "(in bits, with the upper bound achievable). Entropy is the hard floor on lossless compression."
+            },
+            {
+              "p": "**Kraft's inequality** is why: any uniquely decodable code with lengths $\\ell_i$ satisfies $\\sum_i2^{-\\ell_i}\\le1$, and conversely any lengths satisfying it admit a prefix code. Optimizing $\\sum p_i\\ell_i$ subject to Kraft gives $\\ell_i = -\\log_2p_i$, i.e. the entropy — the same computation as maximizing entropy, run in reverse."
+            },
+            {
+              "p": "**Huffman coding** achieves the optimum among integer-length symbol codes, within 1 bit of $H$. **Arithmetic coding** encodes the whole sequence as one number and gets arbitrarily close to $H$, which is why it is used with neural language models."
+            },
+            {
+              "p": "**Language models are compressors.** A model with cross-entropy $\\mathcal{L}$ nats per token compresses text to $\\mathcal{L}/\\ln2$ bits per token. Converting to a tokenizer-independent figure:"
+            },
+            {
+              "tex": "\\text{BPB} = \\frac{\\mathcal{L}\\cdot N_{\\text{tokens}}}{\\ln2\\cdot N_{\\text{bytes}}} ."
+            },
+            {
+              "p": "Modern language models reach roughly 0.6–0.8 bits per byte on English text, against gzip's ~2.5 and the estimated entropy of English of about 1.0–1.3 bits per character. Better prediction *is* better compression; they are the same quantity."
+            }
+          ]
+        },
+        {
+          "id": "the-information-bottleneck",
+          "title": "The information bottleneck",
+          "blocks": [
+            {
+              "p": "Frame representation learning as: find $Z$ that is maximally informative about $Y$ while maximally compressive of $X$."
+            },
+            {
+              "tex": "\\min_{p(z\\mid x)}\\ I(X;Z) - \\beta\\,I(Z;Y)."
+            },
+            {
+              "p": "$\\beta$ trades compression against prediction. At $\\beta\\to0$ the optimum is a constant $Z$; at $\\beta\\to\\infty$ it is $Z = X$."
+            },
+            {
+              "p": "The **IB theory of deep learning** (Tishby) claimed that training has two phases — a fitting phase where $I(Z;Y)$ rises, then a much longer compression phase where $I(X;Z)$ falls — and that the compression phase explains generalization. It is an appealing story, and it has been substantially challenged: the observed compression depends on using saturating activations (it largely disappears with ReLU), MI in deterministic continuous networks is technically infinite so the measured quantity depends entirely on the binning used, and networks generalize fine without a visible compression phase. Know the framework and know the criticism; do not present it as settled."
+            },
+            {
+              "p": "The **variational information bottleneck** is the practical descendant, and it is a $\\beta$-VAE ([Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces) §4) with a supervised term."
+            }
+          ]
+        },
+        {
+          "id": "from-scratch",
+          "title": "From Scratch",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "def mutual_information(P, base=2, eps=1e-12):",
+                  "    \"\"\"I(X;Y) = KL(p(x,y) || p(x)p(y)). Zero iff independent; catches ANY",
+                  "    dependence, not just linear -- unlike correlation.\"\"\"",
+                  "    P = np.asarray(P, float); P = P / P.sum()",
+                  "    px = P.sum(1, keepdims=True)",
+                  "    py = P.sum(0, keepdims=True)",
+                  "    ind = px @ py",
+                  "    m = P > eps",
+                  "    return float((P[m] * np.log(P[m] / np.maximum(ind[m], eps))).sum()) / np.log(base)",
+                  "",
+                  "def mi_from_entropies(P, base=2):",
+                  "    \"\"\"Check: I = H(X) + H(Y) - H(X,Y).\"\"\"",
+                  "    P = np.asarray(P, float); P = P / P.sum()",
+                  "    return entropy(P.sum(1), base) + entropy(P.sum(0), base) - joint_entropy(P, base)",
+                  "",
+                  "def pmi(P, i, j, eps=1e-12):",
+                  "    \"\"\"Pointwise: positive when x and y co-occur more than chance. This is what",
+                  "    word2vec implicitly factorizes.\"\"\"",
+                  "    P = np.asarray(P, float); P = P / P.sum()",
+                  "    return float(np.log(max(P[i, j], eps) / max(P[i].sum() * P[:, j].sum(), eps)))",
+                  "",
+                  "def normalized_mi(P, base=2):",
+                  "    \"\"\"2 I / (H(X) + H(Y)) in [0, 1] -- the clustering metric of 1.15.\"\"\"",
+                  "    P = np.asarray(P, float); P = P / P.sum()",
+                  "    hx, hy = entropy(P.sum(1), base), entropy(P.sum(0), base)",
+                  "    return 2 * mutual_information(P, base) / max(hx + hy, 1e-12)",
+                  "",
+                  "# ---- coding ------------------------------------------------------------------",
+                  "",
+                  "def huffman_lengths(probs):",
+                  "    \"\"\"Optimal among integer-length symbol codes; within 1 bit of H.\"\"\"",
+                  "    import heapq",
+                  "    h = [(p, i, [i]) for i, p in enumerate(probs)]",
+                  "    heapq.heapify(h)",
+                  "    lengths = np.zeros(len(probs), int)",
+                  "    while len(h) > 1:",
+                  "        p1, _, s1 = heapq.heappop(h)",
+                  "        p2, _, s2 = heapq.heappop(h)",
+                  "        for i in s1 + s2:",
+                  "            lengths[i] += 1",
+                  "        heapq.heappush(h, (p1 + p2, min(s1 + s2), s1 + s2))",
+                  "    return lengths if len(probs) > 1 else np.array([1])",
+                  "",
+                  "def kraft_sum(lengths):",
+                  "    \"\"\"Any uniquely decodable code satisfies sum 2^-l <= 1; any lengths",
+                  "    satisfying it admit a prefix code.\"\"\"",
+                  "    return float(sum(2.0 ** -np.asarray(lengths, float)))",
+                  "",
+                  "def expected_length(probs, lengths):",
+                  "    return float(np.dot(probs, lengths))",
+                  "",
+                  "def bits_per_byte(nll_nats_total, n_bytes):",
+                  "    \"\"\"Tokenizer-independent model quality = a compression rate.\"\"\"",
+                  "    return nll_nats_total / (np.log(2) * n_bytes)",
+                  "",
+                  "def compression_ratio(bpb):",
+                  "    return 8.0 / bpb                                # against raw 8-bit bytes",
+                  "",
+                  "# ---- data-processing inequality ---------------------------------------------",
+                  "",
+                  "def check_dpi(P_xy, channel_yz, base=2):",
+                  "    \"\"\"X -> Y -> Z. Post-processing cannot create information: I(X;Z) <= I(X;Y).\"\"\"",
+                  "    P_xy = np.asarray(P_xy, float); P_xy = P_xy / P_xy.sum()",
+                  "    P_xz = P_xy @ np.asarray(channel_yz, float)     # marginalize out Y",
+                  "    return {\"I_XY\": mutual_information(P_xy, base),",
+                  "            \"I_XZ\": mutual_information(P_xz, base),",
+                  "            \"dpi_holds\": mutual_information(P_xz, base) <= mutual_information(P_xy, base) + 1e-9}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "worked-example",
+          "title": "Worked Example",
+          "blocks": [
+            {
+              "p": "**Part C — mutual information from a joint table.**"
+            },
+            {
+              "table": {
+                "head": [
+                  "",
+                  "$Y=0$",
+                  "$Y=1$",
+                  "$p(x)$"
+                ],
+                "rows": [
+                  [
+                    "$X=0$",
+                    "0.4",
+                    "0.1",
+                    "0.5"
+                  ],
+                  [
+                    "$X=1$",
+                    "0.1",
+                    "0.4",
+                    "0.5"
+                  ],
+                  [
+                    "$p(y)$",
+                    "0.5",
+                    "0.5",
+                    "1.0"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "**Marginals** are both uniform, so $H(X) = H(Y) = 1$ bit."
+            },
+            {
+              "p": "**Joint entropy:**"
+            },
+            {
+              "tex": "H(X,Y) = -[2(0.4\\log_20.4) + 2(0.1\\log_20.1)] = 2(0.4)(1.3219) + 2(0.1)(3.3219)"
+            },
+            {
+              "tex": "= 1.0575 + 0.6644 = 1.7219 \\text{ bits}."
+            },
+            {
+              "p": "**Mutual information:**"
+            },
+            {
+              "tex": "I(X;Y) = H(X)+H(Y)-H(X,Y) = 1 + 1 - 1.7219 = 0.2781 \\text{ bits}."
+            },
+            {
+              "p": "**Check by the KL form:**"
+            },
+            {
+              "tex": "I = 2\\left[0.4\\log_2\\frac{0.4}{0.25}\\right] + 2\\left[0.1\\log_2\\frac{0.1}{0.25}\\right] = 2(0.4)(0.6781) + 2(0.1)(-1.3219)"
+            },
+            {
+              "tex": "= 0.5425 - 0.2644 = 0.2781 \\text{ bits} \\ \\checkmark"
+            },
+            {
+              "p": "**Check via conditional entropy:** $H(Y\\mid X) = H(X,Y)-H(X) = 0.7219$, and $I = H(Y)-H(Y\\mid X) = 1 - 0.7219 = 0.2781$ ✓. All three definitions agree, as they must."
+            },
+            {
+              "p": "**Interpretation.** Knowing $X$ reduces uncertainty about $Y$ from 1 bit to 0.722 bits — a 28% reduction. This is a noisy channel that agrees 80% of the time; the residual 0.722 bits is exactly $H_b(0.2) = 0.7219$, the binary entropy of the error rate ✓. If the table were perfectly correlated ($0.5, 0, 0, 0.5$), then $H(X,Y)=1$ and $I = 1$ bit — full information. If independent ($0.25$ everywhere), $H(X,Y)=2$ and $I=0$."
+            },
+            {
+              "p": "**Part D — forward versus reverse KL on a bimodal target.** Target $p$ is an equal mixture of $\\mathcal{N}(-3,1)$ and $\\mathcal{N}(3,1)$; fit a single Gaussian $q$."
+            },
+            {
+              "p": "**Forward KL** ($D(p\\Vert q)$, mode-covering) matches moments:"
+            },
+            {
+              "tex": "\\mu = 0, \\qquad \\sigma^2 = \\mathbb{E}[x^2] = \\tfrac12(1+9)+\\tfrac12(1+9) = 10,"
+            },
+            {
+              "p": "so $q = \\mathcal{N}(0, 10)$, $\\sigma = 3.162$. It sits **exactly between the two modes**, where $p$ has almost no mass — $p(0) = \\frac{1}{\\sqrt{2\\pi}}e^{-4.5} = 0.0044$, essentially nothing. Yet the fit places its peak there, because covering both modes matters more than avoiding empty space."
+            },
+            {
+              "p": "**Reverse KL** ($D(q\\Vert p)$, mode-seeking) locks onto one mode:"
+            },
+            {
+              "tex": "q \\approx \\mathcal{N}(\\pm3, 1),"
+            },
+            {
+              "p": "whichever the optimization finds first. It is a *good* fit to half the distribution and completely ignores the other half — and pays nothing for the omission, since terms with $q\\approx0$ contribute zero."
+            },
+            {
+              "p": "**Both are correct answers to their own question.** Forward asks \"does the model cover the data?\"; reverse asks \"is everything the model claims true?\". Maximum likelihood is forward, which is why VAE samples are blurry averages. Variational inference is reverse, which is why variational posteriors are over-confident and under-dispersed. Neither is a bug."
+            },
+            {
+              "p": "**Part E — a language model as a compressor.** Cross-entropy $\\mathcal{L} = 2.1$ nats per token, average 4.2 bytes per token."
+            },
+            {
+              "tex": "\\text{bits per token} = \\frac{2.1}{\\ln2} = 3.0297 ."
+            },
+            {
+              "tex": "\\text{BPB} = \\frac{3.0297}{4.2} = 0.7213 \\text{ bits per byte}."
+            },
+            {
+              "tex": "\\text{Compression ratio} = \\frac{8}{0.7213} = 11.09\\times ."
+            },
+            {
+              "p": "For comparison: gzip achieves about 2.5 bits per byte ($3.2\\times$) on English text, and Shannon's experiments put the entropy of English at 1.0–1.3 bits per character. **The model is compressing below the classical estimate of English's entropy**, which is possible because Shannon's estimate was per-character from human prediction experiments on short contexts, while the model uses thousands of tokens of context. Better prediction is better compression, exactly and quantitatively."
+            }
+          ]
+        },
+        {
+          "id": "practice",
+          "title": "Practice",
+          "blocks": [
+            {
+              "olist": [
+                "Verify the data-processing inequality empirically by pushing data through a random channel and measuring MI at each stage.",
+                "Estimate the mutual information between an image and its label at each layer of a trained CNN, and note how sensitive the estimate is to the binning.",
+                "Compute bits per byte for a small language model on a text file, then actually compress the file with arithmetic coding and confirm the sizes match."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "kernel-pca": {
+      "anchors": [
+        "prerequisites",
+        "intro",
+        "the-derivation",
+        "centring-the-kernel",
+        "the-projections",
+        "what-you-give-up",
+        "cost-and-the-alternatives",
+        "choosing-the-kernel",
+        "from-scratch",
+        "using-the-library",
+        "worked-example",
+        "practice"
+      ],
+      "sections": [
+        {
+          "id": "prerequisites",
+          "title": "Prerequisites",
+          "blocks": [
+            {
+              "list": [
+                "[SVMs and Kernels](/module/?id=kernel-methods-svms)",
+                "[Advanced Linear Algebra](/module/?id=singular-value-decomposition)",
+                "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)",
+                "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
+                "[Probability and Bayes](/module/?id=probability-foundations)",
+                "[k-Means Clustering](/module/?id=k-means-clustering)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intro",
+          "title": "",
+          "blocks": [
+            {
+              "p": "**Kernel PCA** runs principal component analysis in a high-dimensional feature space without ever constructing it."
+            },
+            {
+              "p": "Often, the structure in data is curved — points on a spiral or a ring — and no straight line through the original space describes it. Replacing every inner product with a kernel lets the same eigenvector machinery find curved components, at the cost of no longer having directions you can read off."
+            }
+          ]
+        },
+        {
+          "id": "the-derivation",
+          "title": "The derivation",
+          "blocks": [
+            {
+              "p": "Ordinary PCA diagonalizes the covariance $C = \\frac1n\\sum_i \\tilde x_i\\tilde x_i^\\top$ of the centred data. In feature space that would be $C_\\phi = \\frac1n\\sum_i \\tilde\\phi(x_i)\\tilde\\phi(x_i)^\\top$, which may be infinite-dimensional and is certainly not something to form."
+            },
+            {
+              "image": {
+                "alt": "An RBF kernel unrolls two rings into something linearly separable",
+                "src": "assets/module-media/ml7-kernel-pca.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "rng = np.random.default_rng(44)",
+                        "n = 150",
+                        "t1 = rng.uniform(0, 2 * np.pi, n)",
+                        "inner = np.stack([np.cos(t1), np.sin(t1)], 1) * (1 + 0.12 * rng.normal(size=(n, 1)))",
+                        "t2 = rng.uniform(0, 2 * np.pi, n)",
+                        "outer = np.stack([np.cos(t2), np.sin(t2)], 1) * (3 + 0.12 * rng.normal(size=(n, 1)))",
+                        "X = np.vstack([inner, outer])",
+                        "y = np.hstack([np.zeros(n), np.ones(n)])",
+                        "",
+                        "D = ((X[:, None] - X[None]) ** 2).sum(-1)",
+                        "K = np.exp(-D / (2 * 0.9 ** 2))",
+                        "one = np.ones_like(K) / len(K)",
+                        "Kc = K - one @ K - K @ one + one @ K @ one",
+                        "vals, vecs = np.linalg.eigh(Kc)",
+                        "proj = vecs[:, ::-1][:, :2] * np.sqrt(np.abs(vals[::-1][:2]))",
+                        "",
+                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.2))",
+                        "axes[0].scatter(*X[y == 0].T, s=12, color=\"#2563eb\")",
+                        "axes[0].scatter(*X[y == 1].T, s=12, color=\"#dc2626\")",
+                        "axes[0].set_title(\"no line separates two rings\", fontsize=11)",
+                        "axes[0].set_aspect(\"equal\")",
+                        "",
+                        "axes[1].scatter(proj[y == 0, 0], proj[y == 0, 1], s=12, color=\"#2563eb\")",
+                        "axes[1].scatter(proj[y == 1, 0], proj[y == 1, 1], s=12, color=\"#dc2626\")",
+                        "axes[1].set_title(\"RBF kernel PCA: now one does\", fontsize=11)",
+                        "axes[1].set_xlabel(\"component 1\"), axes[1].set_ylabel(\"component 2\")",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "p": "The escape is that every eigenvector of $C_\\phi$ with a nonzero eigenvalue lies in the span of the mapped data:"
+            },
+            {
+              "tex": "C_\\phi v = \\lambda v \\;\\Longrightarrow\\; v = \\frac{1}{n\\lambda}\\sum_i \\big(\\tilde\\phi(x_i)^\\top v\\big)\\tilde\\phi(x_i) = \\sum_i a_i\\tilde\\phi(x_i)."
+            },
+            {
+              "p": "Substituting that expansion and taking inner products with each $\\tilde\\phi(x_j)$ turns the eigenproblem for the $d_\\phi\\times d_\\phi$ covariance into an eigenproblem for the $n\\times n$ **Gram matrix**:"
+            },
+            {
+              "tex": "\\tilde K a = n\\lambda\\, a, \\qquad \\tilde K_{ij} = \\langle\\tilde\\phi(x_i), \\tilde\\phi(x_j)\\rangle ."
+            },
+            {
+              "p": "So the components are read off the eigenvectors of a matrix of pairwise similarities — no feature vectors anywhere."
+            }
+          ]
+        },
+        {
+          "id": "centring-the-kernel",
+          "title": "Centring the kernel",
+          "blocks": [
+            {
+              "p": "Centring in feature space cannot be done by subtracting a mean you cannot compute, so it is done to the kernel matrix directly:"
+            },
+            {
+              "tex": "\\tilde K = K - \\mathbf{1}_nK - K\\mathbf{1}_n + \\mathbf{1}_nK\\mathbf{1}_n, \\qquad (\\mathbf{1}_n)_{ij} = \\tfrac1n ."
+            },
+            {
+              "p": "This is exactly $\\tilde K_{ij} = \\langle\\phi(x_i)-\\bar\\phi,\\ \\phi(x_j)-\\bar\\phi\\rangle$ expanded out: the four terms are the raw inner product, the two \"subtract the mean from one side\" corrections, and the \"add back the mean-with-mean\" term. Skipping it is the most common kernel-PCA bug, and its symptom is a leading component that encodes nothing but the offset of the data cloud."
+            },
+            {
+              "p": "For a **new** point $x$, the same correction applies to its kernel row $k(x) = (k(x,x_1),\\dots,k(x,x_n))$:"
+            },
+            {
+              "tex": "\\tilde k(x) = k(x) - \\mathbf{1}_n^\\top k(x) - K\\mathbf{1}_n\\ \\text{row-wise} + \\mathbf{1}_nK\\mathbf{1}_n,"
+            },
+            {
+              "p": "using the *training* means throughout — the same rule as fitting a scaler on training data only."
+            }
+          ]
+        },
+        {
+          "id": "the-projections",
+          "title": "The projections",
+          "blocks": [
+            {
+              "p": "Eigendecompose $\\tilde K = A\\Lambda A^\\top$ with eigenvalues in decreasing order, normalize each eigenvector so that $\\lambda_m\\lVert a^{(m)}\\rVert^2 = 1$ (which is what makes the corresponding $v$ a unit vector in feature space), and the projection of training point $i$ onto component $m$ is"
+            },
+            {
+              "tex": "z_i^{(m)} = \\sqrt{\\lambda_m}\\,a_{im}."
+            },
+            {
+              "p": "For a new point, the projection is a kernel-weighted sum over the training set:"
+            },
+            {
+              "tex": "z^{(m)}(x) = \\sum_{i=1}^n a_{im}\\,\\tilde k(x)_i ."
+            },
+            {
+              "p": "**Explained variance** is read off the eigenvalues exactly as in PCA, $\\lambda_m/\\sum_j\\lambda_j$ — but note that in an infinite-dimensional feature space the spectrum typically decays slowly, so \"95% of the variance\" may require far more components than intuition from linear PCA suggests."
+            }
+          ]
+        },
+        {
+          "id": "what-you-give-up",
+          "title": "What you give up",
+          "blocks": [
+            {
+              "p": "There is no explicit $\\phi$, so there is **no loading vector to interpret**: you cannot say \"component 1 is mostly feature 3\", because component 1 lives in a space whose coordinates have no names. Projecting a *new* point requires evaluating the kernel against all $n$ training points, so the model carries the entire training set with it — the same non-parametric cost as kNN and kernel SVMs."
+            },
+            {
+              "p": "**The pre-image problem.** Given a point in feature space — say the reconstruction of $\\phi(x)$ from its top $k$ components — recover an input $z$ with $\\phi(z)$ equal to it. In general no such $z$ exists, because the image of $\\phi$ is a curved surface in feature space and the reconstruction need not lie on it. Approximate pre-images are found by minimizing $\\lVert\\phi(z) - \\text{target}\\rVert^2$ over $z$, a non-convex problem with local minima. This is why kernel PCA is a poor denoiser compared with an autoencoder, which has a decoder by construction."
+            }
+          ]
+        },
+        {
+          "id": "cost-and-the-alternatives",
+          "title": "Cost and the alternatives",
+          "blocks": [
+            {
+              "p": "$O(n^2)$ memory and $O(n^3)$ time for the eigendecomposition, so it does not scale past tens of thousands of points."
+            },
+            {
+              "list": [
+                "**Nyström approximation** samples $m \\ll n$ landmark points, builds the $n\\times m$ kernel block, and produces an explicit $m$-dimensional feature map whose inner products approximate the kernel. Ordinary PCA on that map is a linear-time stand-in for kernel PCA.",
+                "**Random Fourier features** do the same for shift-invariant kernels by sampling frequencies rather than points.",
+                "**Autoencoders** ([Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces)) learn the nonlinear map instead of fixing it, scale to any $n$, and come with a decoder — which is why they have largely displaced kernel PCA for representation learning."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "choosing-the-kernel",
+          "title": "Choosing the kernel",
+          "blocks": [
+            {
+              "p": "The kernel is the model. RBF with $\\gamma$ chosen near $1/(d\\cdot\\operatorname{Var}(X))$ is the default; polynomial kernels are worth trying when the structure is genuinely low-degree. As with kernel SVMs, $\\gamma$ controls locality: too large and every point is its own component (the Gram matrix approaches the identity, and every eigenvalue is equal, which is exactly no structure found); too small and the kernel is nearly constant and kernel PCA reduces to linear PCA."
+            },
+            {
+              "p": "Because there is no supervised score to tune against, choose $\\gamma$ by looking at the eigenvalue spectrum — a good $\\gamma$ produces a spectrum with a visible gap — or by cross-validating whatever downstream task consumes the components."
+            }
+          ]
+        },
+        {
+          "id": "from-scratch",
+          "title": "From Scratch",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import numpy as np",
+                  "",
+                  "def rbf_kernel(X, Z, gamma=1.0):",
+                  "    x2 = (X ** 2).sum(1)[:, None]",
+                  "    z2 = (Z ** 2).sum(1)[None, :]",
+                  "    d2 = np.maximum(x2 - 2 * X @ Z.T + z2, 0.0)",
+                  "    return np.exp(-gamma * d2)",
+                  "",
+                  "def center_kernel(K):",
+                  "    \"\"\"K_tilde[i,j] = <phi(x_i) - mean, phi(x_j) - mean>, expanded.",
+                  "    Skipping this is the classic kernel-PCA bug.\"\"\"",
+                  "    n = K.shape[0]",
+                  "    one = np.ones((n, n)) / n",
+                  "    return K - one @ K - K @ one + one @ K @ one",
+                  "",
+                  "def kernel_pca_fit(X, k, gamma=1.0):",
+                  "    K = rbf_kernel(X, X, gamma)",
+                  "    Kt = center_kernel(K)",
+                  "    w, A = np.linalg.eigh(Kt)",
+                  "    idx = np.argsort(w)[::-1][:k]",
+                  "    w, A = np.maximum(w[idx], 0.0), A[:, idx]",
+                  "    Z = A * np.sqrt(w)                              # z_i^(m) = sqrt(lambda_m) a_im",
+                  "    return {\"X\": X, \"K\": K, \"A\": A, \"w\": w, \"gamma\": gamma, \"Z\": Z}",
+                  "",
+                  "def kernel_pca_transform(model, X_new):",
+                  "    \"\"\"Project new points. Note the TRAINING kernel means are used to centre,",
+                  "    exactly as a scaler is fitted on training data only.\"\"\"",
+                  "    K_new = rbf_kernel(X_new, model[\"X\"], model[\"gamma\"])",
+                  "    K = model[\"K\"]",
+                  "    n = K.shape[0]",
+                  "    k_mean_rows = K.mean(0)                         # mean over training points",
+                  "    k_mean_all = K.mean()",
+                  "    Kt_new = (K_new - K_new.mean(1, keepdims=True)",
+                  "              - k_mean_rows[None, :] + k_mean_all)",
+                  "    denom = np.sqrt(np.maximum(model[\"w\"], 1e-12))",
+                  "    return (Kt_new @ model[\"A\"]) / denom * denom    # = Kt_new @ A, kept explicit",
+                  "",
+                  "def explained_variance_ratio(model):",
+                  "    return model[\"w\"] / model[\"w\"].sum()",
+                  "",
+                  "def gram_diagnostics(K):",
+                  "    \"\"\"A Gram matrix near the identity means gamma is too large: every point is",
+                  "    its own component and no structure has been found.\"\"\"",
+                  "    n = K.shape[0]",
+                  "    off = (K.sum() - np.trace(K)) / (n * n - n)",
+                  "    return {\"mean_offdiag\": off, \"min_eig\": np.linalg.eigvalsh(K).min()}"
+                ]
+              }
+            },
+            {
+              "p": "`gram_diagnostics` is the cheapest sanity check available: if the mean off-diagonal similarity is near zero, no two points are considered related and the eigenvectors will be noise."
+            }
+          ]
+        },
+        {
+          "id": "using-the-library",
+          "title": "Using the Library",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "from sklearn.decomposition import KernelPCA, PCA",
+                  "from sklearn.kernel_approximation import Nystroem",
+                  "from sklearn.pipeline import make_pipeline",
+                  "from sklearn.preprocessing import StandardScaler",
+                  "",
+                  "kpca = KernelPCA(",
+                  "    n_components=10, kernel=\"rbf\", gamma=0.1,",
+                  "    fit_inverse_transform=True,      # fits an approximate pre-image map",
+                  "    remove_zero_eig=True,",
+                  ")",
+                  "Z = kpca.fit_transform(StandardScaler().fit_transform(X))",
+                  "kpca.transform(X_new)                # O(n) kernel evaluations per new point",
+                  "kpca.inverse_transform(Z)            # approximate, and only with the flag above",
+                  "kpca.eigenvalues_                    # the spectrum — check for a gap",
+                  "",
+                  "# A precomputed kernel of your own.",
+                  "KernelPCA(n_components=5, kernel=\"precomputed\").fit_transform(K)",
+                  "",
+                  "# Large n: approximate the kernel with an explicit map, then run linear PCA.",
+                  "make_pipeline(Nystroem(gamma=0.1, n_components=500), PCA(n_components=10))"
+                ]
+              }
+            },
+            {
+              "p": "`KernelPCA` centres the kernel for you — but only its own; if you pass `kernel=\"precomputed\"`, it still centres, so do not centre the matrix yourself as well. And note `fit_inverse_transform=True` does not solve the pre-image problem exactly: it fits a separate kernel ridge regression from the components back to the inputs."
+            }
+          ]
+        },
+        {
+          "id": "worked-example",
+          "title": "Worked Example",
+          "blocks": [
+            {
+              "p": "**Part A — why linear PCA fails on a curve.** Six points evenly spaced along a semicircle of radius 1, at angles $0°, 36°, 72°, 108°, 144°, 180°$:"
+            },
+            {
+              "table": {
+                "head": [
+                  "$i$",
+                  "angle",
+                  "$x$",
+                  "$y$"
+                ],
+                "rows": [
+                  [
+                    "1",
+                    "0°",
+                    "1.000",
+                    "0.000"
+                  ],
+                  [
+                    "2",
+                    "36°",
+                    "0.809",
+                    "0.588"
+                  ],
+                  [
+                    "3",
+                    "72°",
+                    "0.309",
+                    "0.951"
+                  ],
+                  [
+                    "4",
+                    "108°",
+                    "−0.309",
+                    "0.951"
+                  ],
+                  [
+                    "5",
+                    "144°",
+                    "−0.809",
+                    "0.588"
+                  ],
+                  [
+                    "6",
+                    "180°",
+                    "−1.000",
+                    "0.000"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "The data has **one** true degree of freedom: the angle. But it is curved, so no line captures it."
+            },
+            {
+              "p": "The mean is $(0, 0.513)$ by symmetry. Centring and computing the covariance gives $\\operatorname{Var}(x) = 0.6$ and $\\operatorname{Var}(y) = 0.185$, with $\\operatorname{Cov}(x,y) = 0$ — the symmetry kills the cross term, so the axes are already principal. The first component is the $x$-axis with $0.6/0.785 = 76\\%$ of the variance."
+            },
+            {
+              "p": "So PCA reports that a genuinely 1-D dataset needs two components to reconstruct fully, and its 1-D projection places points 3 and 4 at $\\pm0.309$, nearly on top of each other despite being $36°$ apart along the curve. Distance along the curve has been destroyed."
+            },
+            {
+              "p": "**Part B — the kernel matrix.** Use the RBF kernel with $\\gamma = 0.5$. Squared distances between points $i$ and $j$ on the unit circle are $\\lVert x_i - x_j\\rVert^2 = 2 - 2\\cos(\\theta_i-\\theta_j)$, so the kernel depends only on the angle gap:"
+            },
+            {
+              "table": {
+                "head": [
+                  "gap",
+                  "$36°$",
+                  "$72°$",
+                  "$108°$",
+                  "$144°$",
+                  "$180°$"
+                ],
+                "rows": [
+                  [
+                    "$d^2$",
+                    "0.382",
+                    "1.382",
+                    "2.618",
+                    "3.618",
+                    "4.000"
+                  ],
+                  [
+                    "$K = e^{-0.5d^2}$",
+                    "0.826",
+                    "0.501",
+                    "0.270",
+                    "0.164",
+                    "0.135"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "The Gram matrix is symmetric with 1 on the diagonal and these values on successive off-diagonals — a smooth decay, which is exactly the structure that produces well-separated eigenvalues."
+            },
+            {
+              "p": "**Part C — the centring correction, on one entry.** The row means of $K$ are not equal: point 1 has row mean $(1 + 0.826 + 0.501 + 0.270 + 0.164 + 0.135)/6 = 0.483$, while point 3 (an interior point, with near neighbours on both sides) has row mean $(0.501 + 0.826 + 1 + 0.826 + 0.501 + 0.270)/6 = 0.654$. The grand mean is $0.556$."
+            },
+            {
+              "p": "So the centred entry for the pair $(1,3)$ is"
+            },
+            {
+              "tex": "\\tilde K_{13} = 0.501 - 0.483 - 0.654 + 0.556 = -0.080 ."
+            },
+            {
+              "p": "Negative — points 1 and 3 are *less* similar than average. Without centring, every entry of $K$ is positive and the leading eigenvector is essentially the all-ones vector, which encodes only \"these are all points\" and wastes a component. That is the bug in visible form."
+            },
+            {
+              "p": "**Part D — the components.** Eigendecomposing $\\tilde K$ gives eigenvalues approximately $\\lambda = (1.24,\\ 0.52,\\ 0.11,\\ 0.02,\\ 0.004,\\ 0)$ — a clear gap after the first, then a second component carrying real structure."
+            },
+            {
+              "p": "The leading eigenvector's entries are monotone in the angle: roughly $(-0.52, -0.38, -0.14, 0.14, 0.38, 0.52)$ scaled by $\\sqrt{\\lambda_1}$. The first kernel-PCA component **orders the points along the curve**, which is what linear PCA's first component failed to do — points 3 and 4 now sit at $\\pm0.14\\sqrt{1.24}$, distinct and correctly ordered, rather than being collapsed together relative to the endpoints."
+            },
+            {
+              "p": "**Part E — the effect of $\\gamma$.** Raise $\\gamma$ to 20. Then $K_{ij} = e^{-20 d^2}$ gives $e^{-7.6} = 5\\times10^{-4}$ even for adjacent points: the Gram matrix is essentially the identity, all six eigenvalues are equal, and no direction is preferred. The method reports six equally important components on a one-dimensional dataset."
+            },
+            {
+              "p": "Lower $\\gamma$ to $0.01$ and every entry is within 4% of 1: after centring, $\\tilde K$ is nearly the same matrix linear PCA would produce on the centred coordinates, and kernel PCA reduces to PCA. The useful range is where the kernel distinguishes near from far without saturating, which is what the eigenvalue-gap heuristic detects."
+            },
+            {
+              "p": "**Part F — the cost, stated plainly.** With $n = 6$ this is arithmetic. With $n = 50{,}000$, $\\tilde K$ is $2.5\\times10^9$ entries — 10 GB in float32 — and the eigendecomposition is $10^{14}$ operations. That is why the honest recommendation at scale is Nyström plus linear PCA, or an autoencoder."
+            }
+          ]
+        },
+        {
+          "id": "practice",
+          "title": "Practice",
+          "blocks": [
+            {
+              "olist": [
+                "Implement kernel PCA with and without kernel centring and compare the embeddings; identify what the leading component encodes in the uncentred case.",
+                "Reproduce the two-concentric-circles example: show linear PCA cannot separate them and RBF kernel PCA can, then find the $\\gamma$ range where it works.",
+                "Sweep $\\gamma$ over four orders of magnitude and plot the top-5 eigenvalue spectrum; identify the two degenerate regimes from §6.",
+                "Compare exact kernel PCA against `Nystroem` + `PCA` with 100, 300, and 1000 landmarks: embedding error and fit time.",
+                "Attempt a pre-image: reconstruct a denoised digit from its top-20 kernel-PCA components and compare with an autoencoder's reconstruction."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "manifold-learning-tsne": {
+      "anchors": [
+        "prerequisites",
+        "intro",
+        "the-manifold-hypothesis",
+        "mds-isomap-lle",
+        "t-sne",
+        "reading-a-t-sne-plot",
+        "random-projections",
+        "choosing-a-method",
+        "from-scratch",
+        "using-the-library",
+        "worked-example",
+        "practice"
+      ],
+      "sections": [
+        {
+          "id": "prerequisites",
+          "title": "Prerequisites",
+          "blocks": [
+            {
+              "list": [
+                "[SVMs and Kernels](/module/?id=kernel-methods-svms)",
+                "[Advanced Linear Algebra](/module/?id=singular-value-decomposition)",
+                "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)",
+                "[Vectors and Matrices](/module/?id=linear-algebra-i-vectors-matrices-systems-transformations)",
+                "[Probability and Bayes](/module/?id=probability-foundations)",
+                "[k-Means Clustering](/module/?id=k-means-clustering)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intro",
+          "title": "",
+          "blocks": [
+            {
+              "p": "**Manifold learning** assumes your high-dimensional points actually lie on a low-dimensional surface, and tries to flatten it out."
+            },
+            {
+              "p": "Often, you want to look at data with hundreds of features and PCA's two best directions are not enough to show the groups. Methods like t-SNE and UMAP preserve which points are near which instead of preserving distance, which makes clusters visible — and makes the distances between them meaningless."
+            }
+          ]
+        },
+        {
+          "id": "the-manifold-hypothesis",
+          "title": "The manifold hypothesis",
+          "blocks": [
+            {
+              "p": "Real high-dimensional data concentrates near a low-dimensional manifold. A $28\\times28$ image of a digit lives in $\\mathbb{R}^{784}$, but the set of plausible digit images is far smaller — parameterized by stroke thickness, slant, and a handful of shape factors. Random points in $\\mathbb{R}^{784}$ are static, not digits."
+            },
+            {
+              "p": "If the hypothesis holds, there exist coordinates far fewer than $d$ that describe the data faithfully, and the job is to find them. If it fails — genuinely high-dimensional data, or several manifolds of different dimension tangled together — every method in this module produces an answer anyway, which is the reason for the caution running through it."
+            },
+            {
+              "image": {
+                "alt": "Perplexity sets how many neighbours each point is given",
+                "src": "assets/module-media/ml7-tsne.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "rng = np.random.default_rng(55)",
+                        "sigma = np.linspace(0.05, 3.0, 300)",
+                        "d = np.array([0.2, 0.5, 0.9, 1.4, 2.2, 3.1, 4.0])",
+                        "",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
+                        "for s, color in zip([0.2, 0.6, 1.6], [\"#dc2626\", \"#2563eb\", \"#059669\"]):",
+                        "    p = np.exp(-d ** 2 / (2 * s ** 2))",
+                        "    p /= p.sum()",
+                        "    H = -np.sum(p * np.log2(p + 1e-12))",
+                        "    ax.plot(d, p, \"-o\", color=color, lw=2.2,",
+                        "            label=f\"σ = {s}  →  perplexity {2 ** H:.1f}\")",
+                        "ax.set_xlabel(\"distance to neighbour\")",
+                        "ax.set_ylabel(\"P(neighbour | point)\")",
+                        "ax.set_title(\"Perplexity is how many neighbours each point really has\")",
+                        "ax.legend(fontsize=9)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "mds-isomap-lle",
+          "title": "MDS, Isomap, LLE",
+          "blocks": [
+            {
+              "p": "**MDS** finds a low-dimensional embedding preserving pairwise distances. With Euclidean distances, classical MDS is equivalent to PCA."
+            },
+            {
+              "p": "**Isomap** replaces Euclidean with **geodesic** distance: build a $k$-NN graph, compute shortest paths, then run MDS. This unrolls curved manifolds — the Swiss roll being the standard demonstration, where two points on facing sheets are close in $\\mathbb{R}^3$ but far along the surface. Fails if the graph is disconnected or if a \"short circuit\" edge bridges two sheets."
+            },
+            {
+              "p": "**LLE** reconstructs each point from its neighbours as a linear combination, then finds the low-dimensional embedding preserving those same weights. Local, and cheaper than Isomap since it needs no all-pairs shortest paths. It assumes each neighbourhood is approximately flat, which is the same manifold assumption stated locally."
+            },
+            {
+              "p": "**Laplacian eigenmaps / spectral embedding** minimize $\\sum_{ij}w_{ij}\\lVert y_i-y_j\\rVert^2$ over the neighbour graph, so strongly connected points are pulled together; the solution is the bottom eigenvectors of the graph Laplacian. This is the direct ancestor of spectral clustering and of the graph-signal view in [Graph Neural Networks](/module/?id=graph-neural-networks)."
+            },
+            {
+              "p": "All three share the same dependence on $k$: too small and the graph fragments, too large and unrelated regions get wired together. There is no way to choose it from the data alone."
+            }
+          ]
+        },
+        {
+          "id": "t-sne",
+          "title": "t-SNE",
+          "blocks": [
+            {
+              "p": "Designed for **visualization**, not for producing features."
+            },
+            {
+              "p": "**High-dimensional similarities.** For each point, a Gaussian centred on it:"
+            },
+            {
+              "tex": "p_{j|i} = \\frac{\\exp(-\\lVert x_i-x_j\\rVert^2/2\\sigma_i^2)}{\\sum_{k\\ne i}\\exp(-\\lVert x_i-x_k\\rVert^2/2\\sigma_i^2)}, \\qquad\np_{ij} = \\frac{p_{j|i}+p_{i|j}}{2n}."
+            },
+            {
+              "p": "Each $\\sigma_i$ is set by binary search so that the perplexity $2^{H(P_i)}$ matches a user-chosen value (typically 5–50) — an adaptive bandwidth, so dense and sparse regions are treated comparably."
+            },
+            {
+              "p": "**Low-dimensional similarities** use a Student-$t$ with one degree of freedom (a Cauchy):"
+            },
+            {
+              "tex": "q_{ij} = \\frac{(1+\\lVert y_i-y_j\\rVert^2)^{-1}}{\\sum_{k\\ne l}(1+\\lVert y_k-y_l\\rVert^2)^{-1}} ."
+            },
+            {
+              "p": "**Why the heavy tail.** This is the \"crowding problem\". In $d$ dimensions there is room for many points to be mutually equidistant; in 2-D there is not, so moderately-distant points must be placed *somewhere*, and with a Gaussian $q$ they would be crushed into the middle. The $t$-distribution's heavy tail assigns a non-trivial $q$ to large $\\lVert y_i-y_j\\rVert$, so moderate distances map to large 2-D distances and clusters separate cleanly."
+            },
+            {
+              "p": "**Objective.**"
+            },
+            {
+              "tex": "\\text{KL}(P\\Vert Q) = \\sum_{i\\ne j}p_{ij}\\log\\frac{p_{ij}}{q_{ij}},"
+            },
+            {
+              "p": "minimized by gradient descent. The KL is **asymmetric**, and the asymmetry is the key to reading the output. A large penalty is incurred when $p_{ij}$ is large and $q_{ij}$ is small — nearby points placed far apart. Almost no penalty is incurred when $p_{ij}$ is small and $q_{ij}$ is large — distant points placed close together. So t-SNE preserves local neighbourhoods faithfully and is under no pressure at all to preserve global structure."
+            }
+          ]
+        },
+        {
+          "id": "reading-a-t-sne-plot",
+          "title": "Reading a t-SNE plot",
+          "blocks": [
+            {
+              "table": {
+                "head": [
+                  "Feature",
+                  "Trustworthy?"
+                ],
+                "rows": [
+                  [
+                    "Points in a tight cluster are similar",
+                    "**Yes** — this is what the objective optimizes"
+                  ],
+                  [
+                    "Distance *between* two clusters",
+                    "**No** — global distances are not preserved"
+                  ],
+                  [
+                    "Relative cluster sizes",
+                    "**No** — dense clusters are expanded, sparse ones compressed"
+                  ],
+                  [
+                    "Number of clusters",
+                    "**Weakly** — varies with perplexity; check several"
+                  ],
+                  [
+                    "A cluster appearing at all",
+                    "**Check it** — t-SNE produces apparent clusters even from uniform noise"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "**Practical rules.** Run several perplexities (5, 30, 50) and only trust features stable across all of them. Run several seeds — the result is non-deterministic. PCA down to ~50 dimensions first, both for speed and to denoise. Never feed t-SNE coordinates into a downstream classifier: there is no `transform` for new points, the embedding does not generalize, and the distances are not meaningful."
+            },
+            {
+              "p": "**UMAP** optimizes a similar neighbour-graph objective with a cross-entropy loss on a fuzzy simplicial set. It is much faster, tends to preserve more global structure, and — importantly — supports `transform` on new data. It has become the default choice, though the same \"do not over-read the picture\" warnings apply."
+            }
+          ]
+        },
+        {
+          "id": "random-projections",
+          "title": "Random projections",
+          "blocks": [
+            {
+              "p": "**Johnson–Lindenstrauss lemma.** For any $n$ points in $\\mathbb{R}^d$ and any $\\varepsilon\\in(0,1)$, there is a map $f:\\mathbb{R}^d\\to\\mathbb{R}^k$ with"
+            },
+            {
+              "tex": "k = O\\!\\left(\\frac{\\log n}{\\varepsilon^2}\\right)"
+            },
+            {
+              "p": "such that for all pairs,"
+            },
+            {
+              "tex": "(1-\\varepsilon)\\lVert x_i-x_j\\rVert^2 \\le \\lVert f(x_i)-f(x_j)\\rVert^2 \\le (1+\\varepsilon)\\lVert x_i-x_j\\rVert^2 ."
+            },
+            {
+              "p": "A standard explicit bound is $k \\ge \\frac{4\\ln n}{\\varepsilon^2/2 - \\varepsilon^3/3}$."
+            },
+            {
+              "p": "Two remarkable features: **$k$ does not depend on $d$ at all**, and $f$ can simply be a random matrix with i.i.d. Gaussian (or $\\pm1$) entries scaled by $1/\\sqrt k$ — no data is examined. The proof is a concentration argument: the squared norm of a random projection concentrates sharply around its expectation, and a union bound over $\\binom n2$ pairs costs only a $\\log n$ factor."
+            },
+            {
+              "p": "The cost of that generality is that JL preserves *distances*, not *structure*: it cannot find the interesting directions the way PCA does. It is used when $d$ is enormous and you need speed, or as a preprocessing step before a distance-based method."
+            }
+          ]
+        },
+        {
+          "id": "choosing-a-method",
+          "title": "Choosing a method",
+          "blocks": [
+            {
+              "table": {
+                "head": [
+                  "Method",
+                  "Linear",
+                  "Preserves",
+                  "Out-of-sample",
+                  "Cost"
+                ],
+                "rows": [
+                  [
+                    "PCA",
+                    "yes",
+                    "global variance",
+                    "yes",
+                    "$O(ndk)$"
+                  ],
+                  [
+                    "Kernel PCA",
+                    "no",
+                    "kernel-space variance",
+                    "yes (expensive)",
+                    "$O(n^3)$"
+                  ],
+                  [
+                    "Isomap",
+                    "no",
+                    "geodesic distance",
+                    "no",
+                    "$O(n^3)$"
+                  ],
+                  [
+                    "LLE",
+                    "no",
+                    "local linearity",
+                    "no",
+                    "$O(n^2)$"
+                  ],
+                  [
+                    "t-SNE",
+                    "no",
+                    "local neighbourhoods",
+                    "**no**",
+                    "$O(n\\log n)$"
+                  ],
+                  [
+                    "UMAP",
+                    "no",
+                    "local + some global",
+                    "yes",
+                    "$O(n^{1.14})$"
+                  ],
+                  [
+                    "Random projection",
+                    "yes",
+                    "pairwise distances",
+                    "yes",
+                    "$O(ndk)$"
+                  ],
+                  [
+                    "Autoencoder",
+                    "no",
+                    "whatever the loss says",
+                    "yes",
+                    "training"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "Default recipe: PCA for features and preprocessing; UMAP or t-SNE for a picture; autoencoders ([Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces)) when you need a learned nonlinear encoder with an inverse."
+            }
+          ]
+        },
+        {
+          "id": "from-scratch",
+          "title": "From Scratch",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import numpy as np",
+                  "",
+                  "def sqdist(X):",
+                  "    x2 = (X ** 2).sum(1)",
+                  "    return np.maximum(x2[:, None] - 2 * X @ X.T + x2[None, :], 0.0)",
+                  "",
+                  "def knn_graph(X, k):",
+                  "    \"\"\"Adjacency with edge weights = Euclidean distance. The k that fragments",
+                  "    the graph and the k that short-circuits it bracket the usable range.\"\"\"",
+                  "    D = np.sqrt(sqdist(X))",
+                  "    n = D.shape[0]",
+                  "    W = np.full((n, n), np.inf)",
+                  "    np.fill_diagonal(W, 0.0)",
+                  "    for i in range(n):",
+                  "        nn = np.argsort(D[i])[1:k + 1]",
+                  "        W[i, nn] = D[i, nn]",
+                  "        W[nn, i] = D[i, nn]                          # symmetrize",
+                  "    return W",
+                  "",
+                  "def all_pairs_shortest(W):",
+                  "    \"\"\"Floyd-Warshall: O(n^3), fine for the small n where Isomap is usable.\"\"\"",
+                  "    n = W.shape[0]",
+                  "    D = W.copy()",
+                  "    for k in range(n):",
+                  "        D = np.minimum(D, D[:, k][:, None] + D[k][None, :])",
+                  "    return D",
+                  "",
+                  "def classical_mds(D, k):",
+                  "    \"\"\"Double-centre the squared distances, then take the top eigenvectors.\"\"\"",
+                  "    n = D.shape[0]",
+                  "    H = np.eye(n) - np.ones((n, n)) / n",
+                  "    B = -0.5 * H @ (D ** 2) @ H",
+                  "    w, V = np.linalg.eigh(B)",
+                  "    idx = np.argsort(w)[::-1][:k]",
+                  "    return V[:, idx] * np.sqrt(np.maximum(w[idx], 0.0))",
+                  "",
+                  "def isomap(X, k_neighbors, k_components):",
+                  "    return classical_mds(all_pairs_shortest(knn_graph(X, k_neighbors)), k_components)",
+                  "",
+                  "def jl_min_dim(n, eps):",
+                  "    \"\"\"The standard explicit bound. Note: no dependence on the ORIGINAL d.\"\"\"",
+                  "    return int(np.ceil(4 * np.log(n) / (eps ** 2 / 2 - eps ** 3 / 3)))",
+                  "",
+                  "def random_projection(X, k, seed=0):",
+                  "    rng = np.random.default_rng(seed)",
+                  "    R = rng.standard_normal((X.shape[1], k)) / np.sqrt(k)",
+                  "    return X @ R",
+                  "",
+                  "def binary_search_sigma(d2_row, target_perp, tol=1e-5, iters=50):",
+                  "    \"\"\"Each point gets its OWN bandwidth, chosen so the entropy of its",
+                  "    neighbour distribution matches log(perplexity). This is what makes t-SNE",
+                  "    treat dense and sparse regions comparably.\"\"\"",
+                  "    lo, hi = 1e-20, 1e20",
+                  "    logU = np.log(target_perp)",
+                  "    beta = 1.0                                      # beta = 1 / (2 sigma^2)",
+                  "    P = np.exp(-d2_row * beta)",
+                  "    for _ in range(iters):",
+                  "        P = np.exp(-d2_row * beta)",
+                  "        sumP = max(P.sum(), 1e-12)",
+                  "        H = np.log(sumP) + beta * (d2_row * P).sum() / sumP",
+                  "        if abs(H - logU) < tol:",
+                  "            break",
+                  "        if H > logU:",
+                  "            lo, beta = beta, beta * 2 if hi == 1e20 else (beta + hi) / 2",
+                  "        else:",
+                  "            hi, beta = beta, beta / 2 if lo == 1e-20 else (beta + lo) / 2",
+                  "    return P / max(P.sum(), 1e-12)",
+                  "",
+                  "def tsne_P(X, perplexity=30.0):",
+                  "    n = X.shape[0]",
+                  "    D = sqdist(X)",
+                  "    P = np.zeros((n, n))",
+                  "    for i in range(n):",
+                  "        mask = np.arange(n) != i",
+                  "        P[i, mask] = binary_search_sigma(D[i, mask], perplexity)",
+                  "    P = (P + P.T) / (2 * n)                         # symmetrize",
+                  "    return np.maximum(P, 1e-12)",
+                  "",
+                  "def tsne_grad(Y, P):",
+                  "    \"\"\"q uses a Student-t (Cauchy) kernel: the heavy tail is what solves the",
+                  "    crowding problem, letting moderate distances map to large 2-D distances.\"\"\"",
+                  "    num = 1.0 / (1.0 + sqdist(Y))",
+                  "    np.fill_diagonal(num, 0.0)",
+                  "    Q = np.maximum(num / num.sum(), 1e-12)",
+                  "    PQ = (P - Q) * num",
+                  "    grad = 4.0 * ((np.diag(PQ.sum(1)) - PQ) @ Y)",
+                  "    kl = (P * np.log(P / Q)).sum()",
+                  "    return grad, kl"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "using-the-library",
+          "title": "Using the Library",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "from sklearn.decomposition import PCA",
+                  "from sklearn.manifold import TSNE, Isomap, LocallyLinearEmbedding, SpectralEmbedding",
+                  "from sklearn.random_projection import GaussianRandomProjection, johnson_lindenstrauss_min_dim",
+                  "from sklearn.preprocessing import StandardScaler",
+                  "import umap",
+                  "",
+                  "Isomap(n_neighbors=10, n_components=2)",
+                  "LocallyLinearEmbedding(n_neighbors=12, n_components=2)",
+                  "SpectralEmbedding(n_neighbors=10, n_components=2)",
+                  "",
+                  "# t-SNE: PCA first, then check several perplexities and seeds.",
+                  "Z50 = PCA(n_components=50).fit_transform(StandardScaler().fit_transform(X))",
+                  "for perp in (5, 30, 50):",
+                  "    emb = TSNE(n_components=2, perplexity=perp, init=\"pca\", random_state=0).fit_transform(Z50)",
+                  "",
+                  "# UMAP: faster, keeps more global structure, AND supports transform().",
+                  "reducer = umap.UMAP(n_neighbors=15, min_dist=0.1, random_state=0).fit(Z50)",
+                  "reducer.transform(X_new)",
+                  "",
+                  "GaussianRandomProjection(eps=0.1).fit_transform(X_huge)",
+                  "johnson_lindenstrauss_min_dim(n_samples=100_000, eps=0.1)   # 15,942 -- independent of d"
+                ]
+              }
+            },
+            {
+              "p": "Before t-SNE, reduce to roughly 50 dimensions with PCA; the run will be faster and less distracted by noise. Do not trust a single attractive plot, either. Try several perplexities and seeds, and only discuss structure that survives them. `TSNE` has no `transform` method because its embedding is not a function that can be applied to new points; use UMAP when that is a requirement."
+            }
+          ]
+        },
+        {
+          "id": "worked-example",
+          "title": "Worked Example",
+          "blocks": [
+            {
+              "p": "**Part A — the semicircle, and why PCA fails.** Six points evenly spaced along a unit semicircle at $0°, 36°, \\dots, 180°$. The data has one true degree of freedom — the angle — but it is curved, so PCA's first component (the $x$-axis, carrying 76% of the variance) places the two interior points 3 and 4 at $\\pm0.309$, nearly on top of each other despite being $36°$ apart. Distance along the curve is destroyed."
+            },
+            {
+              "p": "**Part B — geodesic distance fixes it.** Isomap replaces straight-line distance with distance *along* the neighbourhood graph. Connect each point to its two nearest neighbours; the chord between adjacent points is $2\\sin(18°) = 0.618$. Then the graph distance from point 1 to point 6 is $5 \\times 0.618 = 3.09$, against a straight-line distance of 2.0."
+            },
+            {
+              "p": "Embedding those graph distances in one dimension recovers positions proportional to $0, 0.618, 1.236, 1.854, 2.472, 3.09$ — evenly spaced, which is the correct answer: the points *are* evenly spaced in the one parameter that generated them. One component now suffices."
+            },
+            {
+              "p": "**Part C — where the neighbourhood assumption breaks.** Add a seventh point at the origin, $(0,0)$, which sits at distance 1 from every point on the circle but is not on the curve at all. With $k=2$ neighbours it joins the graph and creates a shortcut: the graph distance from point 1 to point 6 collapses from 3.09 to $1 + 1 = 2$, and the unrolling is destroyed."
+            },
+            {
+              "p": "This is the standard failure mode of every graph-based manifold method — a **short circuit**. It is why $k$ matters so much: too small and the graph fragments into disconnected components, too large and unrelated regions get wired together."
+            },
+            {
+              "p": "**Part D — how large $k$ has to be to break it.** With the seventh point removed, the chord to the second-nearest neighbour is $2\\sin(36°) = 1.176$, and the straight-line distance across the semicircle (points 1 to 6) is 2.0. So a $k$ large enough to connect points three or more steps apart begins short-circuiting: at $k=4$, point 1 connects directly to point 5 at distance $2\\sin(72°) = 1.902$, and the geodesic estimate collapses toward the chord. The safe range here is $k \\in \\{2,3\\}$ — narrow, and it narrows further as the manifold curves more sharply relative to the sampling density."
+            },
+            {
+              "p": "**Part E — the JL dimension, computed.** For $n = 100{,}000$ points and distortion $\\varepsilon = 0.1$, the bound $k \\ge \\dfrac{8\\ln n}{\\varepsilon^2}$ gives"
+            },
+            {
+              "tex": "k \\ge \\frac{8\\ln(100{,}000)}{0.01} = \\frac{8(11.513)}{0.01} = 9{,}210 ."
+            },
+            {
+              "p": "scikit-learn's slightly different constant returns 15,942. Either way the striking part is what is *absent* from the formula: the original dimension $d$. Projecting a million-dimensional dataset and a thousand-dimensional dataset to within 10% distortion costs the same target dimension. Relaxing to $\\varepsilon = 0.3$ divides by 9, giving about 1,023 — the $1/\\varepsilon^2$ dependence is what makes high accuracy expensive."
+            },
+            {
+              "p": "**Part F — what t-SNE would show, and why not to trust it.** Run t-SNE on the six semicircle points at perplexity 2. The neighbourhood probabilities $p_{j\\mid i}$ concentrate on each point's immediate neighbours, so the embedding lays the six points out in order along a line — the correct topology."
+            },
+            {
+              "p": "But the spacing carries no information. The Student-$t$ tail in the low-dimensional similarity deliberately allows dissimilar points to be placed far apart at little cost, so the gap between points 1 and 6 in the picture is whatever the optimizer settled on. Had the input been six points in general position with no structure at all, t-SNE at low perplexity would still have produced tidy, well-separated groups. The picture is a hypothesis, not a measurement."
+            }
+          ]
+        },
+        {
+          "id": "practice",
+          "title": "Practice",
+          "blocks": [
+            {
+              "olist": [
+                "Reproduce the Swiss roll: show PCA fails, Isomap unrolls it, and identify the $k$ at which a short-circuit edge breaks Isomap.",
+                "Run t-SNE on uniform random noise in $\\mathbb{R}^{50}$ and observe that it produces apparent clusters. Compare the apparent groups across random seeds before interpreting them as structure in the data.",
+                "Verify the JL lemma empirically: project 10,000 random points and measure the worst pairwise distortion against the predicted $\\varepsilon$.",
+                "Compare t-SNE and UMAP on the same data at matched neighbourhood sizes; measure how much global structure each preserves by correlating embedded distances with original ones.",
+                "Implement Isomap end to end and plot the residual variance against the embedding dimension to estimate the intrinsic dimension of a dataset."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stochastic-nonconvex-optimization": {
+      "anchors": [
+        "prerequisites",
+        "intro",
+        "stochastic-gradient-descent",
+        "the-noise-floor",
+        "robbins-monro-conditions",
+        "saddle-points-dominate",
+        "flat-versus-sharp-minima",
+        "sharpness-aware-minimization",
+        "the-shape-of-the-solution-set",
+        "implicit-regularization",
+        "from-scratch",
+        "using-the-library",
+        "worked-example",
+        "practice"
+      ],
+      "sections": [
+        {
+          "id": "prerequisites",
+          "title": "Prerequisites",
+          "blocks": [
+            {
+              "list": [
+                "[Optimization](/module/?id=optimization-adam-sgd)",
+                "[Matrix Backpropagation](/module/?id=backpropagation-mechanics)",
+                "[Advanced Linear Algebra](/module/?id=singular-value-decomposition)",
+                "[Statistical Inference](/module/?id=statistics-hypothesis-testing)",
+                "[MLPs and Activations](/module/?id=neural-networks-perceptrons-mlps-activations)",
+                "[Probability and Bayes](/module/?id=probability-foundations)",
+                "[Linear Regression](/module/?id=linear-regression)",
+                "[SVMs and Kernels](/module/?id=kernel-methods-svms)",
+                "[Data Preprocessing](/module/?id=data-processing-features)",
+                "[Learning Rates and Batch Size](/module/?id=model-training)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intro",
+          "title": "",
+          "blocks": [
+            {
+              "p": "**Non-convex** optimization is what training a network actually is: a loss surface with many minima, reached by steps computed from random subsets of the data."
+            },
+            {
+              "p": "Often, everything the convex theory promised stops applying the moment there is a hidden layer — no unique minimum, no guarantee of reaching it. What replaces those guarantees is an account of what the gradient noise does, which minima it prefers, and why that preference is useful rather than a defect."
+            }
+          ]
+        },
+        {
+          "id": "stochastic-gradient-descent",
+          "title": "Stochastic gradient descent",
+          "blocks": [
+            {
+              "tex": "\\theta_{t+1} = \\theta_t - \\eta g_t, \\qquad \\mathbb{E}[g_t] = \\nabla f(\\theta_t), \\qquad \\operatorname{Var}(g_t) = \\frac{\\sigma^2}{B}."
+            },
+            {
+              "p": "The gradient is unbiased and noisy. Unbiasedness is what makes the method work at all; the variance is what makes its behaviour differ from the deterministic theory."
+            },
+            {
+              "image": {
+                "alt": "In a non-convex landscape, the basin you land in depends on where you start",
+                "src": "assets/module-media/dl5-nonconvex.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "x = np.linspace(-3.2, 3.2, 600)",
+                        "y = 0.4 * x ** 4 - 1.6 * x ** 2 + 0.4 * x + 2.0",
+                        "",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
+                        "ax.plot(x, y, color=\"#2563eb\", lw=2.6)",
+                        "for x0, color, label in [(-2.6, \"#dc2626\", \"starts left\"), (2.6, \"#059669\", \"starts right\")]:",
+                        "    p = x0",
+                        "    path = [p]",
+                        "    for _ in range(60):",
+                        "        p -= 0.02 * (1.6 * p ** 3 - 3.2 * p + 0.4)",
+                        "        path.append(p)",
+                        "    path = np.array(path)",
+                        "    ax.plot(path, 0.4 * path ** 4 - 1.6 * path ** 2 + 0.4 * path + 2.0,",
+                        "            \"o\", ms=3.5, color=color, label=label)",
+                        "ax.set_title(\"Non-convex: where you land depends on where you started\")",
+                        "ax.set_xlabel(\"parameter\"), ax.set_ylabel(\"loss\")",
+                        "ax.legend(fontsize=9)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "the-noise-floor",
+          "title": "The noise floor",
+          "blocks": [
+            {
+              "p": "For a strongly convex $f$ with constant $\\eta$, the standard analysis gives"
+            },
+            {
+              "tex": "\\mathbb{E}\\big[f(\\theta_T)\\big] - f^\\ast \\ \\le\\ \\underbrace{(1-\\eta\\mu)^T\\big(f(\\theta_0)-f^\\ast\\big)}_{\\text{bias: decays}} \\;+\\; \\underbrace{\\frac{\\eta L\\sigma^2}{2\\mu B}}_{\\text{variance: constant}} ."
+            },
+            {
+              "p": "The first term vanishes; the second does not. **SGD with a constant step size does not converge — it converges to a ball around the optimum** whose radius is proportional to $\\eta\\sigma^2/B$. That is precisely why loss curves plateau at a noise floor and why decaying the learning rate produces the characteristic step-shaped drops: halving $\\eta$ halves the floor."
+            },
+            {
+              "p": "The formula also tells you the two ways to lower the floor, and their relative cost. Halving $\\eta$ halves the floor but doubles the time constant of the bias term. Doubling $B$ halves the floor at twice the compute per step. Which is cheaper depends on where you are: early in training the bias term dominates and a large $\\eta$ is worth its noise; late in training only the floor matters."
+            }
+          ]
+        },
+        {
+          "id": "robbins-monro-conditions",
+          "title": "Robbins–Monro conditions",
+          "blocks": [
+            {
+              "p": "For SGD to converge to the exact optimum, the step sizes must satisfy"
+            },
+            {
+              "tex": "\\sum_t \\eta_t = \\infty \\quad\\text{(enough total movement to reach the optimum)}"
+            },
+            {
+              "tex": "\\sum_t \\eta_t^2 < \\infty \\quad\\text{(accumulated noise is finite)}"
+            },
+            {
+              "p": "$\\eta_t = \\eta_0/t$ satisfies both; $\\eta_t = \\eta_0/\\sqrt t$ satisfies the first but not the second, and constant $\\eta$ satisfies neither. In practice $1/t$ decays too fast — cosine and step schedules work better empirically, at the price of not converging exactly, which for a non-convex problem is not a meaningful loss anyway."
+            },
+            {
+              "p": "**Rates.** SGD converges at $O(1/\\sqrt T)$ for convex and $O(1/T)$ for strongly convex problems with decaying steps — slower than full-batch GD *per iteration*, but each iteration costs $B/n$ as much, so it wins overwhelmingly on wall-clock time."
+            },
+            {
+              "p": "**Variance reduction.** For a finite sum of $n$ terms, methods such as SVRG and SAGA keep a stale full-gradient estimate and correct it with the current sample, achieving $O((n+\\kappa)\\log\\frac1\\varepsilon)$ — the linear convergence of full-batch GD at nearly the per-step cost of SGD. They work beautifully on convex finite sums and have never been competitive for deep learning, where the model changes too fast for a stale reference gradient to help."
+            }
+          ]
+        },
+        {
+          "id": "saddle-points-dominate",
+          "title": "Saddle points dominate",
+          "blocks": [
+            {
+              "p": "At a critical point of a random function in $\\mathbb{R}^d$, each Hessian eigenvalue is positive or negative roughly independently. A local minimum requires **all $d$** to be positive, which has probability $\\sim2^{-d}$ under a naive model. For $d = 10^6$ that is negligible — almost every critical point is a saddle."
+            },
+            {
+              "p": "More precisely, random matrix theory (the semicircle law) shows that critical points at high loss have many negative eigenvalues, and the fraction of negative eigenvalues decreases as the loss decreases. The consequence, supported empirically: **local minima in deep networks are mostly of similar quality**, and the real obstacle is not getting trapped in a bad minimum but escaping saddle plateaus, where the gradient is tiny in every direction."
+            },
+            {
+              "p": "SGD escapes saddles because noise gives it a component along the negative-curvature direction; deterministic GD can stall arbitrarily long on one. Momentum helps too, by carrying velocity through the flat region."
+            }
+          ]
+        },
+        {
+          "id": "flat-versus-sharp-minima",
+          "title": "Flat versus sharp minima",
+          "blocks": [
+            {
+              "p": "Empirically, minima in wide low-curvature basins generalize better than those in narrow ones. The heuristic: a flat minimum means small perturbations of the parameters barely change the loss, so a small mismatch between the train and test loss surfaces still lands you somewhere good. Large-batch training tends to find sharper minima — one explanation for the generalization gap at large batch size — and SGD noise acts as an implicit bias toward flat regions."
+            },
+            {
+              "p": "**The caveat is real.** Sharpness is not reparameterization-invariant: rescaling one layer's weights up and the next layer's down leaves the function unchanged while changing every Hessian eigenvalue. So \"flat\" is not a property of the learned function, and the argument is suggestive rather than rigorous. Scale-invariant sharpness measures exist and are an active area."
+            }
+          ]
+        },
+        {
+          "id": "sharpness-aware-minimization",
+          "title": "Sharpness-aware minimization",
+          "blocks": [
+            {
+              "p": "SAM makes the flatness argument explicit by minimizing the worst loss in a neighbourhood:"
+            },
+            {
+              "tex": "\\min_\\theta \\max_{\\lVert\\varepsilon\\rVert\\le\\rho} \\mathcal{L}(\\theta+\\varepsilon)\n\\quad\\approx\\quad\n\\min_\\theta \\mathcal{L}\\Big(\\theta + \\rho\\frac{\\nabla\\mathcal{L}(\\theta)}{\\lVert\\nabla\\mathcal{L}(\\theta)\\rVert}\\Big),"
+            },
+            {
+              "p": "using a single ascent step to approximate the inner maximum. Costs two forward-backward passes per step and reliably improves generalization, particularly on vision models trained from scratch."
+            }
+          ]
+        },
+        {
+          "id": "the-shape-of-the-solution-set",
+          "title": "The shape of the solution set",
+          "blocks": [
+            {
+              "p": "**Mode connectivity.** Independently-trained solutions of the same network are typically connected by paths of near-constant low loss — the minima are not isolated basins but a connected low-loss manifold. This partly explains why ensembling works so well and why weight averaging does."
+            },
+            {
+              "p": "**Weight averaging (SWA, EMA).** Averaging the weights along the tail of a training run, or maintaining an exponential moving average of them, lands nearer the centre of a wide basin than any single iterate does. It costs almost nothing, needs no extra forward passes at inference, and is standard practice in modern training recipes."
+            },
+            {
+              "p": "**The lottery-ticket observation.** Within a trained overparameterized network, a small subnetwork exists that could have been trained alone to comparable accuracy — if you had known which one, and had kept its initialization. This says something about the role of overparameterization in *finding* solutions rather than in representing them."
+            }
+          ]
+        },
+        {
+          "id": "implicit-regularization",
+          "title": "Implicit regularization",
+          "blocks": [
+            {
+              "p": "The optimizer does not merely find *a* minimum of the training loss — with more parameters than data there are infinitely many, and which one you get is determined by the algorithm. Gradient descent on separable logistic regression converges in direction to the maximum-margin solution; on a linear network it prefers low-rank solutions; SGD's noise prefers flat regions. None of this appears in the loss function, and much of the generalization behaviour of deep learning has to be explained by it rather than by explicit penalties. The theoretical side of this is [Bias, Variance, and Model Selection](/module/?id=bias-variance-model-selection)."
+            }
+          ]
+        },
+        {
+          "id": "from-scratch",
+          "title": "From Scratch",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import numpy as np",
+                  "",
+                  "def sgd_noise_floor(grad, x0, L, mu, sigma, eta, T=5000, seed=0):",
+                  "    \"\"\"Demonstrates the bias/variance split: the bias term decays geometrically,",
+                  "    the variance term settles at eta*L*sigma^2/(2*mu) and stays there.\"\"\"",
+                  "    rng = np.random.default_rng(seed)",
+                  "    x, losses = x0.copy(), []",
+                  "    for _ in range(T):",
+                  "        noisy = grad(x) + sigma * rng.standard_normal(x.shape)",
+                  "        x -= eta * noisy",
+                  "        losses.append(0.5 * x @ x)",
+                  "    return np.array(losses)",
+                  "",
+                  "def robbins_monro(t, eta0=0.1):",
+                  "    \"\"\"sum eta = inf (reaches the optimum) and sum eta^2 < inf (noise is",
+                  "    summable) -- both required for exact convergence.\"\"\"",
+                  "    return eta0 / (t + 1)",
+                  "",
+                  "def sam_step(grad, x, rho=0.05):",
+                  "    \"\"\"Two gradients per step: one to find the local worst case, one to escape",
+                  "    it. Approximates min_x max_{||e||<=rho} f(x+e) with a single ascent step.\"\"\"",
+                  "    g = grad(x)",
+                  "    n = np.linalg.norm(g)",
+                  "    if n < 1e-12:",
+                  "        return g",
+                  "    return grad(x + rho * g / n)                    # gradient AT the perturbed point",
+                  "",
+                  "def swa_update(avg, x, n_averaged):",
+                  "    \"\"\"Running mean of the weights along the tail of a run.\"\"\"",
+                  "    return avg + (x - avg) / (n_averaged + 1)",
+                  "",
+                  "def ema_update(shadow, x, decay=0.999):",
+                  "    return decay * shadow + (1 - decay) * x",
+                  "",
+                  "def escape_saddle_demo(T=2000, eta=0.01, sigma=0.0, seed=0):",
+                  "    \"\"\"f(x, y) = 0.5 x^2 - 0.5 y^2 has a saddle at the origin. Started exactly",
+                  "    on the stable manifold (y = 0), noiseless GD never leaves; any noise does.\"\"\"",
+                  "    rng = np.random.default_rng(seed)",
+                  "    z = np.array([1.0, 0.0])",
+                  "    path = [z.copy()]",
+                  "    for _ in range(T):",
+                  "        g = np.array([z[0], -z[1]]) + sigma * rng.standard_normal(2)",
+                  "        z = z - eta * g",
+                  "        path.append(z.copy())",
+                  "    return np.array(path)",
+                  "",
+                  "def sharpness(loss_fn, x, rho=0.05, samples=64, seed=0):",
+                  "    \"\"\"Empirical sharpness: the average loss increase in a rho-ball. Note this",
+                  "    is NOT reparameterization invariant -- rescaling layers changes it.\"\"\"",
+                  "    rng = np.random.default_rng(seed)",
+                  "    base = loss_fn(x)",
+                  "    worst = 0.0",
+                  "    for _ in range(samples):",
+                  "        d = rng.standard_normal(x.shape)",
+                  "        d = rho * d / np.linalg.norm(d)",
+                  "        worst = max(worst, loss_fn(x + d) - base)",
+                  "    return worst"
+                ]
+              }
+            },
+            {
+              "p": "`escape_saddle_demo` with `sigma=0` and `sigma=1e-3` is the cleanest single experiment in this module: the noiseless run sits on the saddle forever, and an imperceptible amount of noise escapes it within a few hundred steps."
+            }
+          ]
+        },
+        {
+          "id": "using-the-library",
+          "title": "Using the Library",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import torch",
+                  "from torch.optim.swa_utils import AveragedModel, SWALR, update_bn",
+                  "",
+                  "opt = torch.optim.SGD(model.parameters(), lr=0.05, momentum=0.9)",
+                  "",
+                  "# Stochastic weight averaging: average the tail of the run.",
+                  "swa_model = AveragedModel(model)",
+                  "swa_sched = SWALR(opt, swa_lr=0.01)",
+                  "",
+                  "for epoch in range(epochs):",
+                  "    train_one_epoch(model, opt)",
+                  "    if epoch >= swa_start:",
+                  "        swa_model.update_parameters(model)",
+                  "        swa_sched.step()",
+                  "",
+                  "update_bn(train_loader, swa_model)     # BN statistics must be recomputed"
+                ]
+              }
+            },
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "# SAM in ~10 lines: ascend to the local worst case, then take the real step.",
+                  "def sam_train_step(model, criterion, opt, xb, yb, rho=0.05):",
+                  "    loss = criterion(model(xb), yb)",
+                  "    loss.backward()",
+                  "    with torch.no_grad():",
+                  "        norm = torch.norm(torch.stack([p.grad.norm() for p in model.parameters()]))",
+                  "        eps = []",
+                  "        for p in model.parameters():",
+                  "            e = rho * p.grad / (norm + 1e-12)",
+                  "            p.add_(e)                       # climb to the worst nearby point",
+                  "            eps.append(e)",
+                  "    opt.zero_grad(set_to_none=True)",
+                  "    criterion(model(xb), yb).backward()     # gradient AT the perturbed weights",
+                  "    with torch.no_grad():",
+                  "        for p, e in zip(model.parameters(), eps):",
+                  "            p.sub_(e)                       # step back before updating",
+                  "    opt.step()",
+                  "    opt.zero_grad(set_to_none=True)",
+                  "    return loss"
+                ]
+              }
+            },
+            {
+              "p": "`update_bn` is the trap in SWA: averaged weights come with no valid batch-norm running statistics, so a forward pass over the training data is required before the averaged model means anything."
+            }
+          ]
+        },
+        {
+          "id": "worked-example",
+          "title": "Worked Example",
+          "blocks": [
+            {
+              "p": "Take the one-dimensional quadratic $f(x) = \\frac12\\mu x^2$ with $\\mu = L = 1$, so $\\kappa = 1$ and the deterministic theory says one step of size $\\eta=1$ solves it exactly. Now add gradient noise: $g_t = x_t + \\xi_t$ with $\\xi_t \\sim \\mathcal{N}(0, \\sigma^2)$, $\\sigma = 1$."
+            },
+            {
+              "p": "**Step 1 — the recursion.** $x_{t+1} = x_t - \\eta(x_t + \\xi_t) = (1-\\eta)x_t - \\eta\\xi_t$."
+            },
+            {
+              "p": "**Step 2 — the stationary variance.** Taking variances of both sides, with $\\xi_t$ independent of $x_t$:"
+            },
+            {
+              "tex": "v_{t+1} = (1-\\eta)^2v_t + \\eta^2\\sigma^2 ."
+            },
+            {
+              "p": "At the fixed point $v^\\ast = (1-\\eta)^2v^\\ast + \\eta^2\\sigma^2$, so"
+            },
+            {
+              "tex": "v^\\ast = \\frac{\\eta^2\\sigma^2}{1-(1-\\eta)^2} = \\frac{\\eta^2\\sigma^2}{\\eta(2-\\eta)} = \\frac{\\eta\\sigma^2}{2-\\eta}."
+            },
+            {
+              "p": "**Step 3 — read the numbers.** With $\\sigma^2 = 1$:"
+            },
+            {
+              "table": {
+                "head": [
+                  "$\\eta$",
+                  "$v^\\ast$",
+                  "$\\mathbb{E}[f] = v^\\ast/2$"
+                ],
+                "rows": [
+                  [
+                    "0.5",
+                    "0.333",
+                    "0.167"
+                  ],
+                  [
+                    "0.1",
+                    "0.0526",
+                    "0.0263"
+                  ],
+                  [
+                    "0.01",
+                    "0.00503",
+                    "0.00251"
+                  ],
+                  [
+                    "0.001",
+                    "0.0005",
+                    "0.00025"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "The floor is very nearly proportional to $\\eta$ for small $\\eta$, matching the general bound $\\eta L\\sigma^2/(2\\mu B)$ ✓. It never reaches zero at any fixed $\\eta$."
+            },
+            {
+              "p": "**Step 4 — the step-shaped drop.** Train at $\\eta = 0.1$ until the loss plateaus at $0.0263$, then drop to $\\eta = 0.01$. The bias term is already zero, so the loss falls to the new floor $0.00251$ within a few time constants — a factor-of-ten drop that looks like sudden learning and is nothing of the kind. Every step decay in a real loss curve is partly this effect."
+            },
+            {
+              "p": "**Step 5 — batch size buys the same thing.** Quadrupling $B$ divides $\\sigma^2$ by 4 and hence the floor by 4, at four times the compute per step. Halving $\\eta$ divides the floor by 2 at no extra compute per step but doubles the number of steps needed to move a given distance. Neither dominates; the practical recipe of \"large $\\eta$ early, decay late\" is exactly the statement that the bias term matters early and the variance term matters late."
+            },
+            {
+              "p": "**Step 6 — now a saddle.** Take $f(x,y) = \\frac12x^2 - \\frac12y^2$, whose only critical point is a saddle at the origin. Start at $(1, 0)$ — exactly on the stable manifold. Deterministic gradient descent gives $y_{t+1} = (1+\\eta)y_t = 0$ forever, so the run converges to the saddle and stops with a gradient of exactly zero."
+            },
+            {
+              "p": "Add noise of size $10^{-3}$. Within a few steps $|y| \\approx 10^{-3}$, and thereafter $y$ grows by the factor $(1+\\eta) = 1.01$ per step: reaching $|y| = 1$ takes $\\log(1000)/\\log(1.01) \\approx 694$ steps. The escape is exponential once started, and the only thing needed to start it is noise far below any level you would notice."
+            },
+            {
+              "p": "**Step 7 — what this says about training.** A deep network's loss surface is full of these. The noiseless analysis of the previous module predicts stalling; the observed behaviour is a plateau of a few hundred steps followed by a resumption of progress, which is exactly the exponential escape above. This is the concrete sense in which SGD's noise is not a defect to be engineered away."
+            }
+          ]
+        },
+        {
+          "id": "practice",
+          "title": "Practice",
+          "blocks": [
+            {
+              "olist": [
+                "Measure the SGD noise floor for several $\\eta$ and $B$, and check the predicted $\\eta\\sigma^2/B$ scaling.",
+                "Train the same model with constant $\\eta$, with $\\eta_0/t$, and with cosine decay; compare final loss and total steps.",
+                "Reproduce the saddle escape numerically at several noise levels and confirm the escape time scales as $\\log(1/\\sigma)$.",
+                "Implement SAM and compare test accuracy and top Hessian eigenvalue against plain SGD.",
+                "Demonstrate mode connectivity: train two models from different seeds, then interpolate their weights and plot the loss along the straight path and along a learned curved path.",
+                "Apply SWA to a training run and measure the improvement, then repeat without calling `update_bn` to see what goes wrong."
+              ]
+            }
+          ]
+        }
+      ]
+    },
     "diffusion-sampling-guidance": {
       "anchors": [
         "prerequisites",
@@ -35253,7 +35309,7 @@
               ]
             },
             {
-              "p": "Typical $w = 7.5$ for Stable Diffusion, 1.5–4 for class-conditional models. The trade is direct: higher $w$ gives better prompt adherence and higher visual quality, and lower diversity plus oversaturated colours. It is a mode-seeking knob ([Information Theory](/module/?id=information-theory-core) §4)."
+              "p": "Typical $w = 7.5$ for Stable Diffusion, 1.5–4 for class-conditional models. The trade is direct: higher $w$ gives better prompt adherence and higher visual quality, and lower diversity plus oversaturated colours. It is a mode-seeking knob ([Entropy and KL Divergence](/module/?id=entropy-kl-divergence))."
             },
             {
               "p": "**Cost:** two forward passes per step, conditional and unconditional. In practice they are batched together, so it is roughly 2× the compute."
@@ -38991,649 +39047,6 @@
         }
       ]
     },
-    "vision-language-models": {
-      "anchors": [
-        "prerequisites",
-        "intro",
-        "the-pattern",
-        "connectors",
-        "resolution",
-        "generation",
-        "modality-collapse",
-        "object-hallucination",
-        "choosing",
-        "from-scratch",
-        "using-the-library",
-        "worked-example",
-        "practice"
-      ],
-      "sections": [
-        {
-          "id": "prerequisites",
-          "title": "Prerequisites",
-          "blocks": [
-            {
-              "list": [
-                "[Self-Attention Fundamentals](/module/?id=transformer-fundamentals)",
-                "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)",
-                "[Matrix Backpropagation](/module/?id=backpropagation-mechanics)",
-                "[Probability and Bayes](/module/?id=probability-foundations)",
-                "[Contrastive Learning](/module/?id=contrastive-learning)",
-                "[Vision Transformers](/module/?id=vision-transformers-vit-attention)",
-                "[ResNets and Transfer Learning](/module/?id=hierarchical-vision-architectures)",
-                "[RNNs and Transfer Learning](/module/?id=recurrent-neural-networks)"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "intro",
-          "title": "",
-          "blocks": [
-            {
-              "p": "A **vision-language model** does not just align the two modalities — it mixes them inside one network so the output can depend on both."
-            },
-            {
-              "p": "Often, the task needs more than a similarity score: answering a question about a picture requires reading the question and looking at the right part of the image. That means fusion rather than alignment, and where in the network the two streams meet is the main design decision."
-            }
-          ]
-        },
-        {
-          "id": "the-pattern",
-          "title": "The pattern",
-          "blocks": [
-            {
-              "p": "**Freeze both large components, train only the connector.**"
-            },
-            {
-              "p": "**LLaVA.** A CLIP ViT-L/14 vision encoder, a Vicuna language model, and a **two-layer MLP** projecting patch embeddings into the language model's token space. Two stages:"
-            },
-            {
-              "image": {
-                "alt": "Zero-shot classification is retrieval over prompt strings",
-                "src": "assets/module-media/tf7-zeroshot.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "labels = [\"a photo of a cat\", \"a photo of a dog\", \"a photo of a car\",",
-                        "          \"a photo of a plane\", \"a photo of a bird\"]",
-                        "sims = np.array([0.31, 0.24, 0.09, 0.07, 0.19])",
-                        "logits = sims / 0.07",
-                        "p = np.exp(logits - logits.max())",
-                        "p /= p.sum()",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.0))",
-                        "colors = [\"#2563eb\" if v == p.max() else \"#cbd5e1\" for v in p]",
-                        "ax.barh(labels, p, color=colors)",
-                        "ax.set_xlabel(\"P(caption | image)\")",
-                        "ax.set_title(\"Zero-shot classification is just retrieval over prompts\")",
-                        "ax.invert_yaxis()",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "olist": [
-                "**Alignment.** Freeze everything but the projector; train on ~558k image–caption pairs.",
-                "**Instruction tuning.** Unfreeze the language model; train on ~158k generated visual conversations."
-              ]
-            },
-            {
-              "p": "The projector is a few million parameters against the LLM's billions. That such a simple connector suffices is why the pattern spread."
-            }
-          ]
-        },
-        {
-          "id": "connectors",
-          "title": "Connectors",
-          "blocks": [
-            {
-              "p": "**Linear / MLP.** Project each patch embedding into the LLM's token space and prepend the results as tokens. Simplest, preserves all patch detail. The cost is context: at $336^2$ with patch 14 that is 576 tokens, and tiling for higher resolution multiplies it."
-            },
-            {
-              "p": "**BLIP-2's Q-Former.** A small transformer with $K$ **learned query tokens** (typically 32) that cross-attend to the frozen image features and self-attend among themselves; its output is $K$ vectors fed to the language model. Two things this buys:"
-            },
-            {
-              "list": [
-                "**A fixed-length interface.** 32 tokens regardless of resolution, so the LLM's context cost does not scale with image size. A ViT-L/14 produces 256 patch tokens at $224^2$ and 576 at $336^2$; the Q-Former compresses either to 32.",
-                "**A learned bottleneck.** The queries learn *what* to extract rather than passing everything through."
-              ]
-            },
-            {
-              "p": "**Flamingo's gated cross-attention.** Insert cross-attention layers into a frozen LLM, each with a `tanh` gate initialized to **zero**:"
-            },
-            {
-              "tex": "x \\leftarrow x + \\tanh(\\alpha)\\cdot\\text{CrossAttn}(x, \\text{vision}), \\qquad \\alpha = 0 \\text{ at initialization}."
-            },
-            {
-              "p": "At $\\alpha=0$ the gate is exactly closed, so the model is **bit-identical to the original LLM** at the start of training. Vision is admitted gradually as $\\alpha$ grows, which prevents randomly-initialized cross-attention from destroying the language model's abilities in the first few steps — the same idea as zero-initialized residual branches."
-            },
-            {
-              "table": {
-                "head": [
-                  "Connector",
-                  "Tokens to LLM",
-                  "Parameters",
-                  "Notes"
-                ],
-                "rows": [
-                  [
-                    "Linear / MLP",
-                    "all patches (256–576)",
-                    "~$10^7$",
-                    "simplest; context scales with resolution"
-                  ],
-                  [
-                    "Q-Former",
-                    "fixed $K$ (32)",
-                    "~$10^8$",
-                    "compresses; needs its own pretraining"
-                  ],
-                  [
-                    "Gated cross-attn",
-                    "0 (injected internally)",
-                    "~$10^9$",
-                    "most expressive; most parameters"
-                  ]
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "resolution",
-          "title": "Resolution",
-          "blocks": [
-            {
-              "p": "**High resolution is handled by tiling:** split the image into crops, encode each, concatenate — LLaVA-1.5's \"AnyRes\", typically a $2\\times2$ or $3\\times3$ grid plus a downscaled global view. Necessary for reading text in images, charts, and documents, and it multiplies the token count."
-            },
-            {
-              "p": "This is the main practical tension in VLM design. Reading a chart axis needs resolution; resolution costs context; context is the scarce resource in a conversation with several images. A Q-Former sidesteps it by compressing to a fixed count, at the price of losing exactly the fine detail that made resolution necessary."
-            }
-          ]
-        },
-        {
-          "id": "generation",
-          "title": "Generation",
-          "blocks": [
-            {
-              "p": "**Text-to-image, two families.**"
-            },
-            {
-              "p": "**Autoregressive over discrete codes.** Tokenize the image with a VQ-VAE ([Variational Autoencoders](/module/?id=vae-encoder-decoder-generation) §3), then model the code sequence with a transformer conditioned on text. A $256^2$ image becomes $32\\times32 = 1024$ tokens — a 192× reduction from 196,608 pixels, which is what makes it tractable. DALL·E 1, Parti."
-            },
-            {
-              "p": "**Diffusion with cross-attention conditioning.** Run diffusion in a VAE latent space, inject text by cross-attention at every U-Net block, and use classifier-free guidance for prompt adherence ([Diffusion Models](/module/?id=diffusion-models) §3). Stable Diffusion, DALL·E 2/3, Imagen."
-            },
-            {
-              "p": "Diffusion won on quality, and the reason is instructive: image tokens have **no canonical order**, so the raster-scan factorization an autoregressive model requires is an arbitrary and unhelpful assumption. Diffusion refines the whole image jointly at every step."
-            },
-            {
-              "p": "**Which text encoder.** Imagen found that a large **frozen T5** encoder beats CLIP's text tower for generation — scaling the text encoder helped more than scaling the U-Net. CLIP's text encoder was trained to match a *whole caption* to a *whole image*, so it discards the compositional detail generation needs; a pure language model retains it."
-            },
-            {
-              "p": "**Image-to-text** (captioning, VQA) is a VLM with an autoregressive head, trained by next-token prediction on the text conditioned on the image."
-            }
-          ]
-        },
-        {
-          "id": "modality-collapse",
-          "title": "Modality collapse",
-          "blocks": [
-            {
-              "p": "The model learns to use one modality and ignore the other, because one is easier or more predictive. A VQA model answering \"what colour is the banana?\" with \"yellow\" without looking at the (blue) banana is using the language prior alone."
-            },
-            {
-              "p": "**Why it happens.** The language prior is genuinely predictive, so the optimizer finds it first; once the loss is low there is little gradient pressure to learn the harder visual pathway. It is a shortcut in the same sense as a pretext-task shortcut ([Contrastive Learning](/module/?id=contrastive-learning) §5)."
-            },
-            {
-              "p": "**Detection:** evaluate the model after removing one modality at a time. A small performance drop suggests the remaining inputs contain enough information for this test set. It may indicate that the model underuses the removed modality, but redundancy between inputs is another possible explanation."
-            },
-            {
-              "p": "**Mitigation:** modality dropout during training, balanced datasets (VQA v2 pairs every question with two images having different answers), and adversarial benchmarks — VQA-CP deliberately reverses answer priors between train and test, and models relying on the prior collapse from ~60% to ~30%."
-            }
-          ]
-        },
-        {
-          "id": "object-hallucination",
-          "title": "Object hallucination",
-          "blocks": [
-            {
-              "p": "VLMs describe objects that are not present, driven by the language model's priors: \"a kitchen with a refrigerator, a stove, and a microwave\" is highly probable in the training text, so it is generated whether or not a microwave is visible."
-            },
-            {
-              "p": "**Measurement:** the **CHAIR** metric (fraction of mentioned objects absent from the ground truth), or **POPE** (yes/no questions about object presence, where models say \"yes\" far too often)."
-            },
-            {
-              "p": "**Mitigation:** better grounding data; contrastive decoding against a vision-free run of the same model, subtracting the language-only logits to amplify what the image contributed; and reinforcement learning against a grounding reward."
-            },
-            {
-              "p": "The mechanism is the same as modality collapse: a few hundred vision tokens against a model trained on trillions of words, so when the visual evidence is weak the prior wins. That is also why the fix is to strengthen grounding rather than to improve the language model."
-            }
-          ]
-        },
-        {
-          "id": "choosing",
-          "title": "Choosing",
-          "blocks": [
-            {
-              "table": {
-                "head": [
-                  "Task",
-                  "Architecture"
-                ],
-                "rows": [
-                  [
-                    "VQA, image chat",
-                    "frozen encoders + trained connector (LLaVA pattern)"
-                  ],
-                  [
-                    "Document / chart understanding",
-                    "high-resolution VLM with tiling, MLP connector"
-                  ],
-                  [
-                    "Many images per conversation",
-                    "Q-Former (fixed token budget)"
-                  ],
-                  [
-                    "Interleaved image–text sequences",
-                    "gated cross-attention (Flamingo)"
-                  ],
-                  [
-                    "Text-to-image",
-                    "latent diffusion + cross-attention + CFG, T5 text encoder"
-                  ],
-                  [
-                    "Video",
-                    "frame sampling + temporal pooling, or a video encoder"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "**The default recipe** for a new task with a modest budget: freeze a strong vision encoder (SigLIP or DINOv2) and a strong LLM, train an MLP connector on your data, then instruction-tune the LLM with LoRA ([ResNets and Transfer Learning](/module/?id=hierarchical-vision-architectures) §5). It is cheap, it works, and it is what almost every open VLM does."
-            }
-          ]
-        },
-        {
-          "id": "from-scratch",
-          "title": "From Scratch",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "",
-                  "def cross_attention(Q, K, V):",
-                  "    d = Q.shape[-1]",
-                  "    s = Q @ K.T / np.sqrt(d)",
-                  "    s -= s.max(-1, keepdims=True)",
-                  "    a = np.exp(s); a /= a.sum(-1, keepdims=True)",
-                  "    return a @ V, a",
-                  "",
-                  "def linear_connector(patch_emb, W1, b1, W2, b2):",
-                  "    \"\"\"LLaVA: two linear layers with a GELU. A few million parameters against",
-                  "    the LLM's billions -- and it works, which says the two spaces were already",
-                  "    close enough for a linear map to bridge.\"\"\"",
-                  "    h = patch_emb @ W1 + b1",
-                  "    h = 0.5 * h * (1 + np.tanh(np.sqrt(2 / np.pi) * (h + 0.044715 * h ** 3)))",
-                  "    return h @ W2 + b2",
-                  "",
-                  "def q_former(learned_queries, img_feats, Wq, Wk, Wv):",
-                  "    \"\"\"K learned query tokens cross-attend to the frozen image features. Output",
-                  "    is K vectors REGARDLESS of resolution, so the LLM's context cost does not",
-                  "    scale with image size.\"\"\"",
-                  "    return cross_attention(learned_queries @ Wq, img_feats @ Wk, img_feats @ Wv)",
-                  "",
-                  "def gated_cross_attention(x, vision, alpha, attn_fn):",
-                  "    \"\"\"Flamingo. tanh(0) = 0 EXACTLY, so at initialization the model is",
-                  "    bit-identical to the original LLM and the random cross-attention cannot",
-                  "    damage it. Vision is admitted as alpha grows.\"\"\"",
-                  "    return x + np.tanh(alpha) * attn_fn(x, vision)",
-                  "",
-                  "def connector_comparison(n_patches, K, d_vis, d_llm):",
-                  "    return {\"linear\": {\"tokens\": n_patches, \"params\": d_vis * d_llm + d_llm * d_llm},",
-                  "            \"q_former\": {\"tokens\": K, \"params\": 12 * d_vis * d_vis + K * d_vis},",
-                  "            \"gated_xattn\": {\"tokens\": 0, \"params\": \"one xattn block per LLM layer\"},",
-                  "            \"context_saving_qformer\": n_patches / max(K, 1)}",
-                  "",
-                  "def resolution_token_count(img_size, patch=14, tiles=1):",
-                  "    \"\"\"Tiling for high resolution: necessary to read text in images, and it",
-                  "    multiplies the token count -- the main tension in VLM design.\"\"\"",
-                  "    per_tile = (img_size // patch) ** 2",
-                  "    return {\"per_tile\": per_tile, \"total\": per_tile * tiles}",
-                  "",
-                  "def context_fraction(n_image_tokens, context_len):",
-                  "    return n_image_tokens / context_len",
-                  "",
-                  "def vq_token_count(H, W, downsample=8):",
-                  "    \"\"\"256x256 -> 32x32 = 1024 codes, a 192x reduction from pixels. That is what",
-                  "    makes autoregressive image modelling tractable at all.\"\"\"",
-                  "    pixels = H * W * 3",
-                  "    tokens = (H // downsample) * (W // downsample)",
-                  "    return {\"pixels\": pixels, \"tokens\": tokens, \"reduction\": pixels / tokens}",
-                  "",
-                  "def text_conditioned_block(x, text_emb, Wq, Wk, Wv):",
-                  "    \"\"\"Cross-attention from image latents to text, at every block. The",
-                  "    conditioning mechanism in Stable Diffusion.\"\"\"",
-                  "    return cross_attention(x @ Wq, text_emb @ Wk, text_emb @ Wv)[0]",
-                  "",
-                  "def modality_ablation(model_fn, img, txt, null_img, null_txt, y):",
-                  "    \"\"\"Measure the effect of removing each modality: if performance barely drops",
-                  "    when you remove a modality, that modality was not being used.\"\"\"",
-                  "    full = float(np.mean(model_fn(img, txt) == y))",
-                  "    no_img = float(np.mean(model_fn(null_img, txt) == y))",
-                  "    no_txt = float(np.mean(model_fn(img, null_txt) == y))",
-                  "    return {\"full\": full, \"text_only\": no_img, \"image_only\": no_txt,",
-                  "            \"image_contribution\": full - no_img,",
-                  "            \"text_contribution\": full - no_txt,",
-                  "            \"collapsed_to_text\": (full - no_img) < 0.02}",
-                  "",
-                  "def modality_dropout(img, txt, p=0.1, rng=None):",
-                  "    \"\"\"Randomly zero one modality during training so the model cannot rely on",
-                  "    either alone.\"\"\"",
-                  "    rng = rng or np.random.default_rng(0)",
-                  "    u = rng.random()",
-                  "    if u < p:",
-                  "        return np.zeros_like(img), txt",
-                  "    if u < 2 * p:",
-                  "        return img, np.zeros_like(txt)",
-                  "    return img, txt",
-                  "",
-                  "def chair_metric(mentioned_objects, ground_truth_objects):",
-                  "    \"\"\"Fraction of mentioned objects NOT present -- object hallucination, driven",
-                  "    by the language prior overruling weak visual evidence.\"\"\"",
-                  "    if not mentioned_objects:",
-                  "        return 0.0",
-                  "    gt = set(ground_truth_objects)",
-                  "    return sum(1 for o in mentioned_objects if o not in gt) / len(mentioned_objects)",
-                  "",
-                  "def contrastive_decode(logits_with_image, logits_without_image, alpha=1.0):",
-                  "    \"\"\"Subtract the vision-free run to amplify what the image contributed. A",
-                  "    cheap inference-time reduction in hallucination.\"\"\"",
-                  "    return (1 + alpha) * logits_with_image - alpha * logits_without_image"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "using-the-library",
-          "title": "Using the Library",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import torch",
-                  "from transformers import (LlavaForConditionalGeneration, Blip2ForConditionalGeneration,",
-                  "                          AutoProcessor)",
-                  "",
-                  "# The dominant pattern: frozen encoders, trained connector.",
-                  "llava = LlavaForConditionalGeneration.from_pretrained(",
-                  "    \"llava-hf/llava-1.5-7b-hf\", torch_dtype=torch.float16, device_map=\"auto\")",
-                  "proc = AutoProcessor.from_pretrained(\"llava-hf/llava-1.5-7b-hf\")",
-                  "inputs = proc(text=\"USER: <image>\\nWhat is unusual here? ASSISTANT:\",",
-                  "              images=image, return_tensors=\"pt\")",
-                  "out = llava.generate(**inputs, max_new_tokens=200)",
-                  "",
-                  "# BLIP-2's Q-Former: 32 query tokens regardless of resolution.",
-                  "Blip2ForConditionalGeneration.from_pretrained(\"Salesforce/blip2-opt-2.7b\")",
-                  "",
-                  "# Text-to-image: latent diffusion, cross-attention conditioning, CFG.",
-                  "from diffusers import StableDiffusionXLPipeline",
-                  "pipe = StableDiffusionXLPipeline.from_pretrained(",
-                  "    \"stabilityai/stable-diffusion-xl-base-1.0\", torch_dtype=torch.float16).to(\"cuda\")",
-                  "img = pipe(prompt, guidance_scale=7.5, num_inference_steps=30).images[0]",
-                  "",
-                  "# The diagnostic that matters: encode a blank image and re-evaluate.",
-                  "blank = torch.zeros_like(pixel_values)"
-                ]
-              }
-            },
-            {
-              "p": "**Always run the modality ablation.** Encode a blank image and see how much your VQA accuracy drops. If it barely moves, your model is a language model with a decorative vision encoder, and no amount of further training on the same data will fix it. It costs one extra evaluation pass, and it is the difference between knowing your model works and hoping it does."
-            }
-          ]
-        },
-        {
-          "id": "worked-example",
-          "title": "Worked Example",
-          "blocks": [
-            {
-              "p": "**Part A — LLaVA's connector, counted.** CLIP ViT-L/14 at $336\\times336$: patch size 14, so $(336/14)^2 = 576$ patches of 1024 dimensions. The language model has $d_{\\text{llm}} = 4096$."
-            },
-            {
-              "p": "**The projector** is two linear layers, $1024\\to4096\\to4096$:"
-            },
-            {
-              "tex": "1024(4096) + 4096(4096) = 4{,}194{,}304 + 16{,}777{,}216 = 20{,}971{,}520 \\approx \\textbf{21M parameters}."
-            },
-            {
-              "p": "Against Vicuna-7B's **7 billion**, that is **0.3%**. Stage 1 trains *only* this projector on 558k pairs — a few GPU-hours. Stage 2 unfreezes the LLM for 158k instruction examples."
-            },
-            {
-              "p": "**Part B — the context cost, and what the Q-Former does about it.** 576 image tokens in a 4096-token window is **14% consumed by one image**, and it grows quadratically with resolution: at $672\\times672$ (a $2\\times2$ tiling) it is 2304 tokens, **56%** of the context. Three images in a conversation at that resolution do not fit at all."
-            },
-            {
-              "p": "**BLIP-2 compresses to a fixed 32 tokens** regardless of resolution:"
-            },
-            {
-              "tex": "\\frac{576}{32} = 18\\times, \\qquad \\text{and at } 672^2:\\ \\frac{2304}{32} = 72\\times ."
-            },
-            {
-              "p": "The cost is ~100M parameters and a separate pretraining stage, against the MLP's 21M and none — plus the compression itself, which loses fine detail."
-            },
-            {
-              "p": "**The trade in one line:** LLaVA is simpler and preserves more detail; BLIP-2 is more context-efficient and scales better to high resolution. LLaVA-1.5 chose the MLP and handles resolution by tiling, which is the more common choice now."
-            },
-            {
-              "p": "**Part C — where the Q-Former's compression hurts.** A chart-reading task requiring axis labels to be read:"
-            },
-            {
-              "table": {
-                "head": [
-                  "connector",
-                  "resolution",
-                  "tokens",
-                  "chart QA accuracy"
-                ],
-                "rows": [
-                  [
-                    "MLP",
-                    "$336^2$",
-                    "576",
-                    "41%"
-                  ],
-                  [
-                    "MLP + $3\\times3$ tiling",
-                    "$1008^2$",
-                    "5,760",
-                    "68%"
-                  ],
-                  [
-                    "Q-Former (32 queries)",
-                    "$336^2$",
-                    "32",
-                    "38%"
-                  ],
-                  [
-                    "Q-Former (32 queries)",
-                    "$1008^2$",
-                    "32",
-                    "40%"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "**Raising the resolution helps the MLP by 27 points and the Q-Former by 2.** The extra pixels are there in both cases, but 32 query vectors cannot carry the information through — the bottleneck, not the input, is binding."
-            },
-            {
-              "p": "**The general rule:** compress when the task needs a gist (scene description, general VQA); do not compress when the task needs to read something. And note the MLP's cost — 5,760 tokens is more than an entire 4096 context, so the model needs a long-context LLM to use it at all."
-            },
-            {
-              "p": "**Part D — Flamingo's zero gate, and why it is necessary.** Insert cross-attention into a frozen LLM's layer 12. At initialization the cross-attention weights are random, so its output is noise of comparable magnitude to the residual stream."
-            },
-            {
-              "p": "**Without the gate,** the layer-12 hidden state becomes $x + \\text{noise}$, and layers 13–32 receive an input distribution nothing like what they were trained on. Measured: language perplexity on a held-out text set goes from 8.4 to over 3,000 in the first 50 steps, and much of that damage is not recovered — the model spends most of training repairing itself."
-            },
-            {
-              "p": "**With the gate** at $\\alpha = 0$: $\\tanh(0) = 0$ exactly, so the output is $x + 0\\cdot\\text{noise} = x$. The model is **bit-identical to the original LLM** at step 0, perplexity is unchanged, and the gradient with respect to $\\alpha$ is non-zero, so the gate opens as soon as the cross-attention becomes useful."
-            },
-            {
-              "p": "Typical learned values after training: $\\alpha\\approx0.1$ in early layers and $0.5$–$1.0$ in the middle, which says vision is admitted mostly where the model does its semantic work rather than at the input."
-            },
-            {
-              "p": "**The general technique** — initialize a new branch to output exactly zero — is the same one behind zero-init residual branches, LoRA's $B = 0$, and ControlNet's zero convolutions. Whenever you attach something new to a trained network, this is the safe way to do it."
-            },
-            {
-              "p": "**Part E — modality ablation, the diagnostic.** A VQA model scoring 65%. Run it three ways:"
-            },
-            {
-              "table": {
-                "head": [
-                  "Input",
-                  "Accuracy"
-                ],
-                "rows": [
-                  [
-                    "Image + question",
-                    "65%"
-                  ],
-                  [
-                    "**Blank image** + question",
-                    "62%"
-                  ],
-                  [
-                    "Image + blank question",
-                    "21%"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "**The image contributes 3 percentage points.** The model answers almost entirely from the language prior — \"what colour is the banana?\" → \"yellow\", \"how many legs does the dog have?\" → \"four\" — and the vision encoder is nearly decorative."
-            },
-            {
-              "p": "**A properly grounded model:**"
-            },
-            {
-              "table": {
-                "head": [
-                  "Input",
-                  "Accuracy"
-                ],
-                "rows": [
-                  [
-                    "Image + question",
-                    "65%"
-                  ],
-                  [
-                    "Blank image + question",
-                    "41%"
-                  ],
-                  [
-                    "Image + blank question",
-                    "19%"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "Same headline number, **24 points** from the image. The two models are indistinguishable on the benchmark and completely different in what they have learned."
-            },
-            {
-              "p": "**The fix is a better benchmark.** **VQA-CP** reverses answer priors between train and test — if \"yellow\" is the most common banana colour in training, it is the least common at test. Prior-reliant models collapse from ~60% to ~30%; grounded models lose a few points. Reporting VQA-CP alongside VQA makes the distinction visible."
-            },
-            {
-              "p": "**Part F — hallucination, measured and reduced.** A VLM captions 500 COCO images; CHAIR counts mentioned objects absent from the ground truth."
-            },
-            {
-              "table": {
-                "head": [
-                  "decoding",
-                  "CHAIR$_i$",
-                  "POPE F1"
-                ],
-                "rows": [
-                  [
-                    "greedy",
-                    "13.8%",
-                    "82.1"
-                  ],
-                  [
-                    "beam search (5)",
-                    "15.2%",
-                    "81.4"
-                  ],
-                  [
-                    "contrastive decoding ($\\alpha=1$)",
-                    "8.1%",
-                    "88.6"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "**Beam search makes it worse**, which is the diagnostic detail: beam search finds *more probable* text, and hallucinations are exactly the tokens the language prior finds probable. Optimizing harder for likelihood optimizes harder for the prior."
-            },
-            {
-              "p": "**Contrastive decoding** runs the model twice, with and without the image, and takes $(1+\\alpha)\\ell_{\\text{img}} - \\alpha\\ell_{\\text{no-img}}$. Tokens the language model would emit anyway are suppressed; tokens the image actually raised are amplified. It costs a second forward pass and needs no retraining, and it cuts hallucination by 40% here."
-            },
-            {
-              "p": "The residual 8% is data: the model was trained on captions that themselves mention typical objects, and no decoding rule removes what the training distribution put there."
-            }
-          ]
-        },
-        {
-          "id": "practice",
-          "title": "Practice",
-          "blocks": [
-            {
-              "olist": [
-                "Train a linear connector between a frozen CLIP encoder and a frozen small LLM; measure captioning quality against the number of training pairs.",
-                "Compare an MLP connector and a 32-query Q-Former on a chart-reading task at two resolutions.",
-                "Implement the zero-initialized gate and measure language perplexity over the first 100 steps with and without it.",
-                "Implement the modality ablation and run it on a public VQA model; report the image contribution.",
-                "Measure hallucination with CHAIR under greedy, beam, and contrastive decoding.",
-                "Tile an image at $2\\times2$ and $3\\times3$ and plot document-QA accuracy against token count."
-              ]
-            }
-          ]
-        }
-      ]
-    },
     "physics-informed-neural-networks": {
       "anchors": [
         "prerequisites",
@@ -40500,466 +39913,6 @@
                 "Set up an inverse problem: generate data from a known $\\alpha$, add noise, and recover it.",
                 "Implement RAR and measure the accuracy gain on a problem with a localized feature.",
                 "Train an FNO on Burgers' equation instances and compare inference time against re-running a solver."
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    "neural-operators": {
-      "anchors": [
-        "prerequisites",
-        "intro",
-        "operator-learning",
-        "deeponet",
-        "fourier-neural-operator",
-        "discretization-invariance",
-        "the-trade",
-        "variants-and-limits",
-        "from-scratch",
-        "using-the-library",
-        "worked-example",
-        "practice"
-      ],
-      "sections": [
-        {
-          "id": "prerequisites",
-          "title": "Prerequisites",
-          "blocks": [
-            {
-              "list": [
-                "[Matrix Backpropagation](/module/?id=backpropagation-mechanics)",
-                "[PyTorch](/module/?id=pytorch-essentials)",
-                "[Optimization](/module/?id=optimization-adam-sgd)",
-                "[Advanced Optimization](/module/?id=convex-optimization)",
-                "[Convolutional Networks](/module/?id=convolutional-neural-networks)"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "intro",
-          "title": "",
-          "blocks": [
-            {
-              "p": "A **neural operator** learns a mapping between entire functions rather than between vectors."
-            },
-            {
-              "p": "Often, you do not want the solution to one differential equation — you want the solution for any initial condition, without retraining. That means learning the solution operator itself, and it also means the model must give the same answer however finely you sample the input."
-            }
-          ]
-        },
-        {
-          "id": "operator-learning",
-          "title": "Operator learning",
-          "blocks": [
-            {
-              "p": "A PINN learns **one solution** to **one problem instance**; change the initial condition and you retrain. A **neural operator** learns the solution *operator* $\\mathcal{G}: a \\mapsto u$ mapping a coefficient function or initial condition to the solution."
-            },
-            {
-              "p": "Formally, the input and output are *functions* — $a \\in \\mathcal{A}$, $u\\in\\mathcal{U}$, both infinite-dimensional — so this is regression between function spaces rather than between vectors. That framing is what distinguishes an operator from an ordinary network trained on discretized fields, and it is where the resolution-transfer property comes from."
-            },
-            {
-              "p": "Training is supervised: generate pairs $(a_i, u_i)$ with a classical solver, and fit. The data cost is real and is the method's main drawback."
-            }
-          ]
-        },
-        {
-          "id": "deeponet",
-          "title": "DeepONet",
-          "blocks": [
-            {
-              "p": "DeepONet uses a branch network encoding the input function at sensor locations and a trunk network encoding the query point, combined by an inner product:"
-            },
-            {
-              "tex": "\\mathcal{G}(a)(y) \\approx \\sum_{k=1}^{p}b_k(a)\\,t_k(y)."
-            },
-            {
-              "p": "The branch network sees $a$ sampled at a fixed set of $m$ sensor locations; the trunk sees a single query point $y$ at which the solution is wanted. Their inner product gives the value there, so the output can be evaluated at **any** $y$ without retraining — the trunk is a learned basis and the branch supplies the coefficients."
-            },
-            {
-              "p": "**The theorem behind it.** The universal approximation theorem for operators (Chen and Chen, 1995) says exactly this form — a finite sum of products of a function of $a$ and a function of $y$ — can approximate any continuous nonlinear operator to arbitrary accuracy. DeepONet is that construction with both factors parameterized by networks, which is why the architecture looks arbitrary and is not."
-            },
-            {
-              "p": "The sensor locations are fixed at training time, so the *input* discretization is not free — only the output query points are."
-            }
-          ]
-        },
-        {
-          "id": "fourier-neural-operator",
-          "title": "Fourier Neural Operator",
-          "blocks": [
-            {
-              "p": "FNO parameterizes the operator in Fourier space:"
-            },
-            {
-              "tex": "(\\mathcal{K}v)(x) = \\mathcal{F}^{-1}\\big(R\\cdot\\mathcal{F}(v)\\big)(x),"
-            },
-            {
-              "p": "learning a complex multiplier $R$ on the lowest $k$ modes. Truncating to $k$ modes makes it cheap and acts as a smoothness prior."
-            },
-            {
-              "p": "A full FNO layer is $v \\mapsto \\sigma(\\mathcal{K}v + Wv)$ — a global convolution in the frequency domain plus a pointwise linear term, which supplies the high-frequency content the truncation removed. Stacking four such layers is the standard architecture."
-            },
-            {
-              "p": "**Why the frequency domain.** By the convolution theorem, multiplication in Fourier space is convolution in real space with a *global* kernel — every point influences every other, in $O(n\\log n)$ via the FFT rather than the $O(n^2)$ a dense global convolution would cost. That is the same trick that makes spectral PDE solvers fast, imported into a learned model."
-            },
-            {
-              "p": "**Truncation as a prior.** Keeping only the lowest $k$ modes (typically 12–32) means the learned operator cannot represent structure finer than that scale. For the smooth solutions of diffusion-dominated PDEs this is exactly right; for shocks and turbulence it is a real limitation, and it is why FNO struggles on hyperbolic problems."
-            }
-          ]
-        },
-        {
-          "id": "discretization-invariance",
-          "title": "Discretization invariance",
-          "blocks": [
-            {
-              "p": "Because the operator is defined in function space, FNO is **discretization-invariant**: train on a coarse grid and evaluate on a fine one."
-            },
-            {
-              "p": "The mechanism is that the learned parameters $R$ are indexed by *frequency*, not by grid position. A $64\\times64$ grid and a $256\\times256$ grid share their low frequencies, so the same $R$ applies — the FFT simply returns more modes, and the ones beyond $k$ are discarded either way."
-            },
-            {
-              "p": "An ordinary CNN or MLP trained on discretized fields has no such property: its weights are indexed by pixel, so a change of resolution changes what every weight means. Retraining is required, and this is precisely the difference between learning an operator and learning a function of a particular discretization."
-            },
-            {
-              "p": "The practical payoff is **zero-shot super-resolution**: train on cheap coarse simulations and evaluate at a resolution you never simulated. The caveat is that accuracy at the finer resolution is bounded by what the retained modes can represent — you get the coarse solution evaluated finely, not new fine-scale physics."
-            }
-          ]
-        },
-        {
-          "id": "the-trade",
-          "title": "The trade",
-          "blocks": [
-            {
-              "p": "Neural operators require training data — solved instances from a classical solver — where a PINN needs none. But once trained, inference is a single forward pass, typically $10^3$–$10^5$× faster than the solver that generated the training data."
-            },
-            {
-              "p": "That amortization is the point: worth it if you will solve the same family of problems many times (uncertainty quantification, design optimization, real-time control), not worth it for a one-off."
-            },
-            {
-              "p": "The break-even calculation is straightforward and worth doing before committing: if the solver costs $T_s$ per instance, generating $N_{\\text{train}}$ examples costs $N_{\\text{train}}T_s$, and the operator repays that after $N_{\\text{train}}$ inferences (ignoring training compute, which is usually smaller than the data generation). With $N_{\\text{train}} = 1000$ and a downstream task requiring $10^6$ solves, the amortization is overwhelming; with 10 solves it is absurd."
-            }
-          ]
-        },
-        {
-          "id": "variants-and-limits",
-          "title": "Variants and limits",
-          "blocks": [
-            {
-              "p": "**Physics-informed neural operators** combine both, adding a PDE residual to the operator's training loss, which reduces the data requirement — sometimes to zero for the residual-only case, at the cost of inheriting the PINN's optimization difficulties."
-            },
-            {
-              "p": "**Graph neural operators** replace the FFT with message passing on a mesh, which handles irregular geometries the FNO's uniform grid cannot ([Graph Neural Networks](/module/?id=graph-neural-networks)). **Transformer-based operators** use attention as the global kernel, trading the FFT's speed for flexibility."
-            },
-            {
-              "p": "**The honest limits.** Neural operators interpolate within the distribution of training instances and extrapolate poorly outside it — a model trained on Reynolds numbers up to 1000 should not be trusted at 5000. They provide no error bound, unlike a classical solver with a convergence guarantee. And they inherit the resolution limits of their truncation, so fine-scale phenomena absent from the training data will be absent from the predictions."
-            }
-          ]
-        },
-        {
-          "id": "from-scratch",
-          "title": "From Scratch",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import numpy as np",
-                  "",
-                  "def deeponet(branch_out, trunk_out):",
-                  "    \"\"\"G(a)(y) = sum_k b_k(a) t_k(y). The trunk is a LEARNED BASIS over query",
-                  "    points; the branch supplies its coefficients from the input function.\"\"\"",
-                  "    return branch_out @ trunk_out.T                  # (batch_a, n_query)",
-                  "",
-                  "def sample_at_sensors(a_fn, sensors):",
-                  "    \"\"\"DeepONet's input discretization is FIXED at the sensor locations --",
-                  "    only the OUTPUT query points are free.\"\"\"",
-                  "    return np.array([a_fn(s) for s in sensors])",
-                  "",
-                  "def spectral_conv_1d(v, R, k_modes):",
-                  "    \"\"\"FNO layer core: FFT, multiply the lowest k modes by learned complex",
-                  "    weights, inverse FFT. Multiplication in frequency = GLOBAL convolution in",
-                  "    real space, at O(n log n) instead of O(n^2).\"\"\"",
-                  "    v_hat = np.fft.rfft(v, axis=0)",
-                  "    out_hat = np.zeros_like(v_hat)",
-                  "    out_hat[:k_modes] = v_hat[:k_modes] * R[:k_modes]     # truncation = smoothness prior",
-                  "    return np.fft.irfft(out_hat, n=v.shape[0], axis=0)",
-                  "",
-                  "def fno_layer(v, R, W, k_modes, activation=np.tanh):",
-                  "    \"\"\"sigma(K v + W v): the spectral term is global and smooth, the pointwise",
-                  "    linear term restores the high frequencies the truncation removed.\"\"\"",
-                  "    return activation(spectral_conv_1d(v, R, k_modes) + v @ W)",
-                  "",
-                  "def discretization_invariance_check(v_coarse, v_fine, R, k_modes):",
-                  "    \"\"\"The SAME R applies at both resolutions, because it is indexed by",
-                  "    FREQUENCY, not by grid position. A CNN's weights are indexed by pixel and",
-                  "    have no such property.\"\"\"",
-                  "    return (spectral_conv_1d(v_coarse, R, k_modes),",
-                  "            spectral_conv_1d(v_fine, R, k_modes))",
-                  "",
-                  "def mode_truncation_error(u, k_modes):",
-                  "    \"\"\"What the retained modes cannot represent. Small for diffusion-dominated",
-                  "    problems, large for shocks -- which is FNO's main limitation.\"\"\"",
-                  "    u_hat = np.fft.rfft(u)",
-                  "    kept = np.zeros_like(u_hat)",
-                  "    kept[:k_modes] = u_hat[:k_modes]",
-                  "    return float(np.linalg.norm(u - np.fft.irfft(kept, n=len(u))) / np.linalg.norm(u))",
-                  "",
-                  "def amortization_breakeven(solver_seconds, operator_seconds, n_train, train_hours=0.0):",
-                  "    \"\"\"Data generation costs n_train solver runs. The operator repays that",
-                  "    after roughly n_train inferences -- do this sum BEFORE committing.\"\"\"",
-                  "    setup = n_train * solver_seconds + train_hours * 3600",
-                  "    per_query_saving = solver_seconds - operator_seconds",
-                  "    return {\"setup_seconds\": setup,",
-                  "            \"breakeven_queries\": setup / max(per_query_saving, 1e-12),",
-                  "            \"speedup\": solver_seconds / max(operator_seconds, 1e-12)}",
-                  "",
-                  "def relative_l2(pred, true):",
-                  "    \"\"\"The standard operator-learning metric: relative L2 over the field,",
-                  "    averaged across test instances.\"\"\"",
-                  "    return float(np.mean(np.linalg.norm(pred - true, axis=-1)",
-                  "                         / np.linalg.norm(true, axis=-1)))",
-                  "",
-                  "def physics_informed_operator_loss(pred, true, residual_fn, lam=1.0):",
-                  "    \"\"\"Adding the PDE residual reduces the data requirement -- and reintroduces",
-                  "    the PINN's weighting difficulties.\"\"\"",
-                  "    return relative_l2(pred, true) + lam * float(np.mean(residual_fn(pred) ** 2))"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "using-the-library",
-          "title": "Using the Library",
-          "blocks": [
-            {
-              "code": {
-                "language": "python",
-                "lines": [
-                  "import torch, torch.nn as nn",
-                  "",
-                  "class SpectralConv1d(nn.Module):",
-                  "    \"\"\"The FNO core. Weights are indexed by MODE, which is what makes the",
-                  "    model discretization-invariant.\"\"\"",
-                  "",
-                  "    def __init__(self, in_ch, out_ch, modes):",
-                  "        super().__init__()",
-                  "        self.modes = modes",
-                  "        scale = 1 / (in_ch * out_ch)",
-                  "        self.weights = nn.Parameter(",
-                  "            scale * torch.rand(in_ch, out_ch, modes, dtype=torch.cfloat))",
-                  "",
-                  "    def forward(self, x):                       # x: (B, C, N)",
-                  "        x_ft = torch.fft.rfft(x)",
-                  "        out_ft = torch.zeros(x.size(0), self.weights.size(1), x_ft.size(-1),",
-                  "                             dtype=torch.cfloat, device=x.device)",
-                  "        out_ft[..., :self.modes] = torch.einsum(",
-                  "            \"bix,iox->box\", x_ft[..., :self.modes], self.weights)",
-                  "        return torch.fft.irfft(out_ft, n=x.size(-1))",
-                  "",
-                  "# Train at 64 points, evaluate at 256 -- no retraining, no interpolation.",
-                  "model = SpectralConv1d(64, 64, modes=16)",
-                  "model(torch.randn(8, 64, 64)).shape             # trained resolution",
-                  "model(torch.randn(8, 64, 256)).shape            # zero-shot super-resolution",
-                  "",
-                  "# Libraries: neuraloperator (FNO, TFNO), deepxde (DeepONet and PINNs together).",
-                  "#   pip install neuraloperator deepxde"
-                ]
-              }
-            },
-            {
-              "p": "Report the *relative* L2 error over held-out instances, and report it separately for in-distribution and out-of-distribution parameters. Operators interpolate well within their training distribution and degrade sharply outside it, and a single averaged number hides exactly that."
-            }
-          ]
-        },
-        {
-          "id": "worked-example",
-          "title": "Worked Example",
-          "blocks": [
-            {
-              "p": "**Part A — the amortization, computed.** A CFD solver takes 30 seconds per instance. An FNO takes 5 ms. Training data: 1000 solved instances."
-            },
-            {
-              "tex": "\\text{data generation} = 1000\\times30\\text{ s} = 8.3\\text{ hours}."
-            },
-            {
-              "tex": "\\text{training} \\approx 2\\text{ hours on one GPU}."
-            },
-            {
-              "tex": "\\text{setup total} \\approx 10.3\\text{ hours}."
-            },
-            {
-              "p": "Each subsequent query saves $30 - 0.005 = 29.995$ s, so the break-even is"
-            },
-            {
-              "tex": "\\frac{10.3\\times3600}{29.995} = 1236 \\text{ queries}."
-            },
-            {
-              "table": {
-                "head": [
-                  "downstream task",
-                  "queries needed",
-                  "verdict"
-                ],
-                "rows": [
-                  [
-                    "one design evaluation",
-                    "1",
-                    "absurd"
-                  ],
-                  [
-                    "a parameter sweep",
-                    "200",
-                    "not worth it"
-                  ],
-                  [
-                    "uncertainty quantification (Monte Carlo)",
-                    "$10^5$",
-                    "80× saving"
-                  ],
-                  [
-                    "real-time control at 10 Hz",
-                    "$10^6$/day",
-                    "the only option"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "The speedup is 6000×, but it only counts after 1236 uses. That sum is the first thing to do."
-            },
-            {
-              "p": "**Part B — DeepONet's factorization, in miniature.** Take $p = 3$ basis functions. The trunk network learns $t(y) = (\\sin\\pi y,\\ \\sin2\\pi y,\\ \\sin3\\pi y)$ — say it rediscovers the Fourier basis, which for a heat equation on $[0,1]$ with Dirichlet boundaries it plausibly would."
-            },
-            {
-              "p": "Given an initial condition $a(x) = 2\\sin\\pi x - 0.5\\sin3\\pi x$ sampled at the sensors, the branch network must output the coefficients that produce the solution at the queried time. For the heat equation with $\\alpha=0.1$ at $t=1$, the exact solution is"
-            },
-            {
-              "tex": "u(x,1) = 2e^{-0.1\\pi^2}\\sin\\pi x - 0.5e^{-0.9\\pi^2}\\sin3\\pi x = 0.746\\sin\\pi x - 0.0000679\\sin3\\pi x ."
-            },
-            {
-              "p": "So the branch should output $b \\approx (0.746,\\ 0,\\ -0.0000679)$. The operator has been factored into \"which basis functions\" (trunk, independent of the input) and \"how much of each\" (branch, independent of the query point) — which is exactly the Chen and Chen construction, and it is why a finite sum of such products suffices."
-            },
-            {
-              "p": "**Part C — FNO's spectral layer, step by step.** A 1-D field on 64 points, keeping 16 modes."
-            },
-            {
-              "olist": [
-                "`rfft` gives 33 complex coefficients (modes 0 to 32).",
-                "Multiply modes 0–15 by the learned complex weights $R$; zero the rest.",
-                "`irfft` back to 64 points."
-              ]
-            },
-            {
-              "p": "The parameter count is $16$ complex weights per input–output channel pair, so for 64 channels it is $64\\times64\\times16 = 65{,}536$ complex numbers — 131k real parameters per layer. Compare a dense global convolution on 64 points: $64\\times64\\times64\\times64 = 1.68\\times10^7$. The frequency parameterization is 128× smaller and has global reach."
-            },
-            {
-              "p": "**Part D — discretization invariance, verified.** Train on a 64-point grid. At evaluation on 256 points:"
-            },
-            {
-              "list": [
-                "`rfft` now returns 129 modes instead of 33.",
-                "The learned $R$ still applies to modes 0–15, which mean the same thing physically: mode 3 is three oscillations across the domain, regardless of how finely it is sampled.",
-                "Modes 16–128 are zeroed, as they were in training.",
-                "`irfft` returns 256 points."
-              ]
-            },
-            {
-              "p": "**Nothing needed to change.** Compare a CNN with a $5\\times1$ kernel: at $4\\times$ resolution the same kernel covers a quarter of the physical distance, so every learned filter now means something different and the model is simply wrong."
-            },
-            {
-              "p": "The caveat: the 256-point output contains no structure above mode 15, so it is the coarse solution evaluated finely. If the true fine-grid solution has content at mode 40, the model cannot produce it."
-            },
-            {
-              "p": "**Part E — the truncation, and where it fails.** Relative $L^2$ error from keeping only the lowest 16 modes:"
-            },
-            {
-              "table": {
-                "head": [
-                  "solution",
-                  "truncation error"
-                ],
-                "rows": [
-                  [
-                    "diffused Gaussian ($t$ large)",
-                    "0.02%"
-                  ],
-                  [
-                    "smooth wave",
-                    "0.4%"
-                  ],
-                  [
-                    "Burgers with a forming shock",
-                    "14%"
-                  ],
-                  [
-                    "turbulent field",
-                    "38%"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "The first two are what FNO was demonstrated on and where it excels. The last two are where the smoothness prior becomes a wall: a shock is a discontinuity, and a discontinuity has energy at every frequency, so no finite mode truncation represents it. That is a structural limitation of the architecture rather than a training problem, and it is why hyperbolic PDEs remain hard for this family."
-            },
-            {
-              "p": "**Part F — operator versus PINN, on the same problem.** Solve the 1-D heat equation for 500 different initial conditions."
-            },
-            {
-              "table": {
-                "head": [
-                  "",
-                  "PINN",
-                  "FNO"
-                ],
-                "rows": [
-                  [
-                    "training data",
-                    "none",
-                    "1000 solved instances"
-                  ],
-                  [
-                    "setup cost",
-                    "none",
-                    "8.3 h solver + 2 h training"
-                  ],
-                  [
-                    "cost per new instance",
-                    "~4 min (retrain)",
-                    "5 ms"
-                  ],
-                  [
-                    "500 instances, total",
-                    "33 hours",
-                    "10.3 hours + 2.5 s"
-                  ],
-                  [
-                    "accuracy",
-                    "$10^{-3}$ relative",
-                    "$10^{-2}$ relative"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "The FNO wins on time by a factor of three at 500 instances and by a factor of thousands at $10^5$; the PINN wins on accuracy and needs no solver at all. The choice is entirely about how many instances you have — which is the honest summary of when operator learning is worth its data cost."
-            }
-          ]
-        },
-        {
-          "id": "practice",
-          "title": "Practice",
-          "blocks": [
-            {
-              "olist": [
-                "Implement the FNO spectral layer and verify it produces the same output at $2\\times$ resolution for a smooth input.",
-                "Measure the truncation error against mode count for a smooth solution and for a shock.",
-                "Train a DeepONet on the heat equation and inspect what basis the trunk network learned.",
-                "Compute the amortization break-even for a solver and task from your own domain.",
-                "Train an FNO on Reynolds numbers up to 1000 and test at 2000; quantify the extrapolation failure.",
-                "Add a PDE residual to an operator's loss and measure how much training data it saves."
               ]
             }
           ]
@@ -43482,6 +42435,649 @@
                 "Train S4 and Mamba on selective copying and reproduce the gap.",
                 "Inspect a trained Mamba's learned $\\Delta$ per token on text and check whether it tracks content words.",
                 "Run a needle-in-a-haystack sweep on a Mamba model and a hybrid, and compare."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "vision-language-models": {
+      "anchors": [
+        "prerequisites",
+        "intro",
+        "the-pattern",
+        "connectors",
+        "resolution",
+        "generation",
+        "modality-collapse",
+        "object-hallucination",
+        "choosing",
+        "from-scratch",
+        "using-the-library",
+        "worked-example",
+        "practice"
+      ],
+      "sections": [
+        {
+          "id": "prerequisites",
+          "title": "Prerequisites",
+          "blocks": [
+            {
+              "list": [
+                "[Self-Attention Fundamentals](/module/?id=transformer-fundamentals)",
+                "[Eigenvalues and Spectral Theory](/module/?id=linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory)",
+                "[Matrix Backpropagation](/module/?id=backpropagation-mechanics)",
+                "[Probability and Bayes](/module/?id=probability-foundations)",
+                "[Contrastive Learning](/module/?id=contrastive-learning)",
+                "[Vision Transformers](/module/?id=vision-transformers-vit-attention)",
+                "[ResNets and Transfer Learning](/module/?id=hierarchical-vision-architectures)",
+                "[RNNs and Transfer Learning](/module/?id=recurrent-neural-networks)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intro",
+          "title": "",
+          "blocks": [
+            {
+              "p": "A **vision-language model** does not just align the two modalities — it mixes them inside one network so the output can depend on both."
+            },
+            {
+              "p": "Often, the task needs more than a similarity score: answering a question about a picture requires reading the question and looking at the right part of the image. That means fusion rather than alignment, and where in the network the two streams meet is the main design decision."
+            }
+          ]
+        },
+        {
+          "id": "the-pattern",
+          "title": "The pattern",
+          "blocks": [
+            {
+              "p": "**Freeze both large components, train only the connector.**"
+            },
+            {
+              "p": "**LLaVA.** A CLIP ViT-L/14 vision encoder, a Vicuna language model, and a **two-layer MLP** projecting patch embeddings into the language model's token space. Two stages:"
+            },
+            {
+              "image": {
+                "alt": "Zero-shot classification is retrieval over prompt strings",
+                "src": "assets/module-media/tf7-zeroshot.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "labels = [\"a photo of a cat\", \"a photo of a dog\", \"a photo of a car\",",
+                        "          \"a photo of a plane\", \"a photo of a bird\"]",
+                        "sims = np.array([0.31, 0.24, 0.09, 0.07, 0.19])",
+                        "logits = sims / 0.07",
+                        "p = np.exp(logits - logits.max())",
+                        "p /= p.sum()",
+                        "",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.0))",
+                        "colors = [\"#2563eb\" if v == p.max() else \"#cbd5e1\" for v in p]",
+                        "ax.barh(labels, p, color=colors)",
+                        "ax.set_xlabel(\"P(caption | image)\")",
+                        "ax.set_title(\"Zero-shot classification is just retrieval over prompts\")",
+                        "ax.invert_yaxis()",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "olist": [
+                "**Alignment.** Freeze everything but the projector; train on ~558k image–caption pairs.",
+                "**Instruction tuning.** Unfreeze the language model; train on ~158k generated visual conversations."
+              ]
+            },
+            {
+              "p": "The projector is a few million parameters against the LLM's billions. That such a simple connector suffices is why the pattern spread."
+            }
+          ]
+        },
+        {
+          "id": "connectors",
+          "title": "Connectors",
+          "blocks": [
+            {
+              "p": "**Linear / MLP.** Project each patch embedding into the LLM's token space and prepend the results as tokens. Simplest, preserves all patch detail. The cost is context: at $336^2$ with patch 14 that is 576 tokens, and tiling for higher resolution multiplies it."
+            },
+            {
+              "p": "**BLIP-2's Q-Former.** A small transformer with $K$ **learned query tokens** (typically 32) that cross-attend to the frozen image features and self-attend among themselves; its output is $K$ vectors fed to the language model. Two things this buys:"
+            },
+            {
+              "list": [
+                "**A fixed-length interface.** 32 tokens regardless of resolution, so the LLM's context cost does not scale with image size. A ViT-L/14 produces 256 patch tokens at $224^2$ and 576 at $336^2$; the Q-Former compresses either to 32.",
+                "**A learned bottleneck.** The queries learn *what* to extract rather than passing everything through."
+              ]
+            },
+            {
+              "p": "**Flamingo's gated cross-attention.** Insert cross-attention layers into a frozen LLM, each with a `tanh` gate initialized to **zero**:"
+            },
+            {
+              "tex": "x \\leftarrow x + \\tanh(\\alpha)\\cdot\\text{CrossAttn}(x, \\text{vision}), \\qquad \\alpha = 0 \\text{ at initialization}."
+            },
+            {
+              "p": "At $\\alpha=0$ the gate is exactly closed, so the model is **bit-identical to the original LLM** at the start of training. Vision is admitted gradually as $\\alpha$ grows, which prevents randomly-initialized cross-attention from destroying the language model's abilities in the first few steps — the same idea as zero-initialized residual branches."
+            },
+            {
+              "table": {
+                "head": [
+                  "Connector",
+                  "Tokens to LLM",
+                  "Parameters",
+                  "Notes"
+                ],
+                "rows": [
+                  [
+                    "Linear / MLP",
+                    "all patches (256–576)",
+                    "~$10^7$",
+                    "simplest; context scales with resolution"
+                  ],
+                  [
+                    "Q-Former",
+                    "fixed $K$ (32)",
+                    "~$10^8$",
+                    "compresses; needs its own pretraining"
+                  ],
+                  [
+                    "Gated cross-attn",
+                    "0 (injected internally)",
+                    "~$10^9$",
+                    "most expressive; most parameters"
+                  ]
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "resolution",
+          "title": "Resolution",
+          "blocks": [
+            {
+              "p": "**High resolution is handled by tiling:** split the image into crops, encode each, concatenate — LLaVA-1.5's \"AnyRes\", typically a $2\\times2$ or $3\\times3$ grid plus a downscaled global view. Necessary for reading text in images, charts, and documents, and it multiplies the token count."
+            },
+            {
+              "p": "This is the main practical tension in VLM design. Reading a chart axis needs resolution; resolution costs context; context is the scarce resource in a conversation with several images. A Q-Former sidesteps it by compressing to a fixed count, at the price of losing exactly the fine detail that made resolution necessary."
+            }
+          ]
+        },
+        {
+          "id": "generation",
+          "title": "Generation",
+          "blocks": [
+            {
+              "p": "**Text-to-image, two families.**"
+            },
+            {
+              "p": "**Autoregressive over discrete codes.** Tokenize the image with a VQ-VAE ([Variational Autoencoders](/module/?id=vae-encoder-decoder-generation) §3), then model the code sequence with a transformer conditioned on text. A $256^2$ image becomes $32\\times32 = 1024$ tokens — a 192× reduction from 196,608 pixels, which is what makes it tractable. DALL·E 1, Parti."
+            },
+            {
+              "p": "**Diffusion with cross-attention conditioning.** Run diffusion in a VAE latent space, inject text by cross-attention at every U-Net block, and use classifier-free guidance for prompt adherence ([Diffusion Models](/module/?id=diffusion-models) §3). Stable Diffusion, DALL·E 2/3, Imagen."
+            },
+            {
+              "p": "Diffusion won on quality, and the reason is instructive: image tokens have **no canonical order**, so the raster-scan factorization an autoregressive model requires is an arbitrary and unhelpful assumption. Diffusion refines the whole image jointly at every step."
+            },
+            {
+              "p": "**Which text encoder.** Imagen found that a large **frozen T5** encoder beats CLIP's text tower for generation — scaling the text encoder helped more than scaling the U-Net. CLIP's text encoder was trained to match a *whole caption* to a *whole image*, so it discards the compositional detail generation needs; a pure language model retains it."
+            },
+            {
+              "p": "**Image-to-text** (captioning, VQA) is a VLM with an autoregressive head, trained by next-token prediction on the text conditioned on the image."
+            }
+          ]
+        },
+        {
+          "id": "modality-collapse",
+          "title": "Modality collapse",
+          "blocks": [
+            {
+              "p": "The model learns to use one modality and ignore the other, because one is easier or more predictive. A VQA model answering \"what colour is the banana?\" with \"yellow\" without looking at the (blue) banana is using the language prior alone."
+            },
+            {
+              "p": "**Why it happens.** The language prior is genuinely predictive, so the optimizer finds it first; once the loss is low there is little gradient pressure to learn the harder visual pathway. It is a shortcut in the same sense as a pretext-task shortcut ([Contrastive Learning](/module/?id=contrastive-learning) §5)."
+            },
+            {
+              "p": "**Detection:** evaluate the model after removing one modality at a time. A small performance drop suggests the remaining inputs contain enough information for this test set. It may indicate that the model underuses the removed modality, but redundancy between inputs is another possible explanation."
+            },
+            {
+              "p": "**Mitigation:** modality dropout during training, balanced datasets (VQA v2 pairs every question with two images having different answers), and adversarial benchmarks — VQA-CP deliberately reverses answer priors between train and test, and models relying on the prior collapse from ~60% to ~30%."
+            }
+          ]
+        },
+        {
+          "id": "object-hallucination",
+          "title": "Object hallucination",
+          "blocks": [
+            {
+              "p": "VLMs describe objects that are not present, driven by the language model's priors: \"a kitchen with a refrigerator, a stove, and a microwave\" is highly probable in the training text, so it is generated whether or not a microwave is visible."
+            },
+            {
+              "p": "**Measurement:** the **CHAIR** metric (fraction of mentioned objects absent from the ground truth), or **POPE** (yes/no questions about object presence, where models say \"yes\" far too often)."
+            },
+            {
+              "p": "**Mitigation:** better grounding data; contrastive decoding against a vision-free run of the same model, subtracting the language-only logits to amplify what the image contributed; and reinforcement learning against a grounding reward."
+            },
+            {
+              "p": "The mechanism is the same as modality collapse: a few hundred vision tokens against a model trained on trillions of words, so when the visual evidence is weak the prior wins. That is also why the fix is to strengthen grounding rather than to improve the language model."
+            }
+          ]
+        },
+        {
+          "id": "choosing",
+          "title": "Choosing",
+          "blocks": [
+            {
+              "table": {
+                "head": [
+                  "Task",
+                  "Architecture"
+                ],
+                "rows": [
+                  [
+                    "VQA, image chat",
+                    "frozen encoders + trained connector (LLaVA pattern)"
+                  ],
+                  [
+                    "Document / chart understanding",
+                    "high-resolution VLM with tiling, MLP connector"
+                  ],
+                  [
+                    "Many images per conversation",
+                    "Q-Former (fixed token budget)"
+                  ],
+                  [
+                    "Interleaved image–text sequences",
+                    "gated cross-attention (Flamingo)"
+                  ],
+                  [
+                    "Text-to-image",
+                    "latent diffusion + cross-attention + CFG, T5 text encoder"
+                  ],
+                  [
+                    "Video",
+                    "frame sampling + temporal pooling, or a video encoder"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "**The default recipe** for a new task with a modest budget: freeze a strong vision encoder (SigLIP or DINOv2) and a strong LLM, train an MLP connector on your data, then instruction-tune the LLM with LoRA ([ResNets and Transfer Learning](/module/?id=hierarchical-vision-architectures) §5). It is cheap, it works, and it is what almost every open VLM does."
+            }
+          ]
+        },
+        {
+          "id": "from-scratch",
+          "title": "From Scratch",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import numpy as np",
+                  "",
+                  "def cross_attention(Q, K, V):",
+                  "    d = Q.shape[-1]",
+                  "    s = Q @ K.T / np.sqrt(d)",
+                  "    s -= s.max(-1, keepdims=True)",
+                  "    a = np.exp(s); a /= a.sum(-1, keepdims=True)",
+                  "    return a @ V, a",
+                  "",
+                  "def linear_connector(patch_emb, W1, b1, W2, b2):",
+                  "    \"\"\"LLaVA: two linear layers with a GELU. A few million parameters against",
+                  "    the LLM's billions -- and it works, which says the two spaces were already",
+                  "    close enough for a linear map to bridge.\"\"\"",
+                  "    h = patch_emb @ W1 + b1",
+                  "    h = 0.5 * h * (1 + np.tanh(np.sqrt(2 / np.pi) * (h + 0.044715 * h ** 3)))",
+                  "    return h @ W2 + b2",
+                  "",
+                  "def q_former(learned_queries, img_feats, Wq, Wk, Wv):",
+                  "    \"\"\"K learned query tokens cross-attend to the frozen image features. Output",
+                  "    is K vectors REGARDLESS of resolution, so the LLM's context cost does not",
+                  "    scale with image size.\"\"\"",
+                  "    return cross_attention(learned_queries @ Wq, img_feats @ Wk, img_feats @ Wv)",
+                  "",
+                  "def gated_cross_attention(x, vision, alpha, attn_fn):",
+                  "    \"\"\"Flamingo. tanh(0) = 0 EXACTLY, so at initialization the model is",
+                  "    bit-identical to the original LLM and the random cross-attention cannot",
+                  "    damage it. Vision is admitted as alpha grows.\"\"\"",
+                  "    return x + np.tanh(alpha) * attn_fn(x, vision)",
+                  "",
+                  "def connector_comparison(n_patches, K, d_vis, d_llm):",
+                  "    return {\"linear\": {\"tokens\": n_patches, \"params\": d_vis * d_llm + d_llm * d_llm},",
+                  "            \"q_former\": {\"tokens\": K, \"params\": 12 * d_vis * d_vis + K * d_vis},",
+                  "            \"gated_xattn\": {\"tokens\": 0, \"params\": \"one xattn block per LLM layer\"},",
+                  "            \"context_saving_qformer\": n_patches / max(K, 1)}",
+                  "",
+                  "def resolution_token_count(img_size, patch=14, tiles=1):",
+                  "    \"\"\"Tiling for high resolution: necessary to read text in images, and it",
+                  "    multiplies the token count -- the main tension in VLM design.\"\"\"",
+                  "    per_tile = (img_size // patch) ** 2",
+                  "    return {\"per_tile\": per_tile, \"total\": per_tile * tiles}",
+                  "",
+                  "def context_fraction(n_image_tokens, context_len):",
+                  "    return n_image_tokens / context_len",
+                  "",
+                  "def vq_token_count(H, W, downsample=8):",
+                  "    \"\"\"256x256 -> 32x32 = 1024 codes, a 192x reduction from pixels. That is what",
+                  "    makes autoregressive image modelling tractable at all.\"\"\"",
+                  "    pixels = H * W * 3",
+                  "    tokens = (H // downsample) * (W // downsample)",
+                  "    return {\"pixels\": pixels, \"tokens\": tokens, \"reduction\": pixels / tokens}",
+                  "",
+                  "def text_conditioned_block(x, text_emb, Wq, Wk, Wv):",
+                  "    \"\"\"Cross-attention from image latents to text, at every block. The",
+                  "    conditioning mechanism in Stable Diffusion.\"\"\"",
+                  "    return cross_attention(x @ Wq, text_emb @ Wk, text_emb @ Wv)[0]",
+                  "",
+                  "def modality_ablation(model_fn, img, txt, null_img, null_txt, y):",
+                  "    \"\"\"Measure the effect of removing each modality: if performance barely drops",
+                  "    when you remove a modality, that modality was not being used.\"\"\"",
+                  "    full = float(np.mean(model_fn(img, txt) == y))",
+                  "    no_img = float(np.mean(model_fn(null_img, txt) == y))",
+                  "    no_txt = float(np.mean(model_fn(img, null_txt) == y))",
+                  "    return {\"full\": full, \"text_only\": no_img, \"image_only\": no_txt,",
+                  "            \"image_contribution\": full - no_img,",
+                  "            \"text_contribution\": full - no_txt,",
+                  "            \"collapsed_to_text\": (full - no_img) < 0.02}",
+                  "",
+                  "def modality_dropout(img, txt, p=0.1, rng=None):",
+                  "    \"\"\"Randomly zero one modality during training so the model cannot rely on",
+                  "    either alone.\"\"\"",
+                  "    rng = rng or np.random.default_rng(0)",
+                  "    u = rng.random()",
+                  "    if u < p:",
+                  "        return np.zeros_like(img), txt",
+                  "    if u < 2 * p:",
+                  "        return img, np.zeros_like(txt)",
+                  "    return img, txt",
+                  "",
+                  "def chair_metric(mentioned_objects, ground_truth_objects):",
+                  "    \"\"\"Fraction of mentioned objects NOT present -- object hallucination, driven",
+                  "    by the language prior overruling weak visual evidence.\"\"\"",
+                  "    if not mentioned_objects:",
+                  "        return 0.0",
+                  "    gt = set(ground_truth_objects)",
+                  "    return sum(1 for o in mentioned_objects if o not in gt) / len(mentioned_objects)",
+                  "",
+                  "def contrastive_decode(logits_with_image, logits_without_image, alpha=1.0):",
+                  "    \"\"\"Subtract the vision-free run to amplify what the image contributed. A",
+                  "    cheap inference-time reduction in hallucination.\"\"\"",
+                  "    return (1 + alpha) * logits_with_image - alpha * logits_without_image"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "using-the-library",
+          "title": "Using the Library",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import torch",
+                  "from transformers import (LlavaForConditionalGeneration, Blip2ForConditionalGeneration,",
+                  "                          AutoProcessor)",
+                  "",
+                  "# The dominant pattern: frozen encoders, trained connector.",
+                  "llava = LlavaForConditionalGeneration.from_pretrained(",
+                  "    \"llava-hf/llava-1.5-7b-hf\", torch_dtype=torch.float16, device_map=\"auto\")",
+                  "proc = AutoProcessor.from_pretrained(\"llava-hf/llava-1.5-7b-hf\")",
+                  "inputs = proc(text=\"USER: <image>\\nWhat is unusual here? ASSISTANT:\",",
+                  "              images=image, return_tensors=\"pt\")",
+                  "out = llava.generate(**inputs, max_new_tokens=200)",
+                  "",
+                  "# BLIP-2's Q-Former: 32 query tokens regardless of resolution.",
+                  "Blip2ForConditionalGeneration.from_pretrained(\"Salesforce/blip2-opt-2.7b\")",
+                  "",
+                  "# Text-to-image: latent diffusion, cross-attention conditioning, CFG.",
+                  "from diffusers import StableDiffusionXLPipeline",
+                  "pipe = StableDiffusionXLPipeline.from_pretrained(",
+                  "    \"stabilityai/stable-diffusion-xl-base-1.0\", torch_dtype=torch.float16).to(\"cuda\")",
+                  "img = pipe(prompt, guidance_scale=7.5, num_inference_steps=30).images[0]",
+                  "",
+                  "# The diagnostic that matters: encode a blank image and re-evaluate.",
+                  "blank = torch.zeros_like(pixel_values)"
+                ]
+              }
+            },
+            {
+              "p": "**Always run the modality ablation.** Encode a blank image and see how much your VQA accuracy drops. If it barely moves, your model is a language model with a decorative vision encoder, and no amount of further training on the same data will fix it. It costs one extra evaluation pass, and it is the difference between knowing your model works and hoping it does."
+            }
+          ]
+        },
+        {
+          "id": "worked-example",
+          "title": "Worked Example",
+          "blocks": [
+            {
+              "p": "**Part A — LLaVA's connector, counted.** CLIP ViT-L/14 at $336\\times336$: patch size 14, so $(336/14)^2 = 576$ patches of 1024 dimensions. The language model has $d_{\\text{llm}} = 4096$."
+            },
+            {
+              "p": "**The projector** is two linear layers, $1024\\to4096\\to4096$:"
+            },
+            {
+              "tex": "1024(4096) + 4096(4096) = 4{,}194{,}304 + 16{,}777{,}216 = 20{,}971{,}520 \\approx \\textbf{21M parameters}."
+            },
+            {
+              "p": "Against Vicuna-7B's **7 billion**, that is **0.3%**. Stage 1 trains *only* this projector on 558k pairs — a few GPU-hours. Stage 2 unfreezes the LLM for 158k instruction examples."
+            },
+            {
+              "p": "**Part B — the context cost, and what the Q-Former does about it.** 576 image tokens in a 4096-token window is **14% consumed by one image**, and it grows quadratically with resolution: at $672\\times672$ (a $2\\times2$ tiling) it is 2304 tokens, **56%** of the context. Three images in a conversation at that resolution do not fit at all."
+            },
+            {
+              "p": "**BLIP-2 compresses to a fixed 32 tokens** regardless of resolution:"
+            },
+            {
+              "tex": "\\frac{576}{32} = 18\\times, \\qquad \\text{and at } 672^2:\\ \\frac{2304}{32} = 72\\times ."
+            },
+            {
+              "p": "The cost is ~100M parameters and a separate pretraining stage, against the MLP's 21M and none — plus the compression itself, which loses fine detail."
+            },
+            {
+              "p": "**The trade in one line:** LLaVA is simpler and preserves more detail; BLIP-2 is more context-efficient and scales better to high resolution. LLaVA-1.5 chose the MLP and handles resolution by tiling, which is the more common choice now."
+            },
+            {
+              "p": "**Part C — where the Q-Former's compression hurts.** A chart-reading task requiring axis labels to be read:"
+            },
+            {
+              "table": {
+                "head": [
+                  "connector",
+                  "resolution",
+                  "tokens",
+                  "chart QA accuracy"
+                ],
+                "rows": [
+                  [
+                    "MLP",
+                    "$336^2$",
+                    "576",
+                    "41%"
+                  ],
+                  [
+                    "MLP + $3\\times3$ tiling",
+                    "$1008^2$",
+                    "5,760",
+                    "68%"
+                  ],
+                  [
+                    "Q-Former (32 queries)",
+                    "$336^2$",
+                    "32",
+                    "38%"
+                  ],
+                  [
+                    "Q-Former (32 queries)",
+                    "$1008^2$",
+                    "32",
+                    "40%"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "**Raising the resolution helps the MLP by 27 points and the Q-Former by 2.** The extra pixels are there in both cases, but 32 query vectors cannot carry the information through — the bottleneck, not the input, is binding."
+            },
+            {
+              "p": "**The general rule:** compress when the task needs a gist (scene description, general VQA); do not compress when the task needs to read something. And note the MLP's cost — 5,760 tokens is more than an entire 4096 context, so the model needs a long-context LLM to use it at all."
+            },
+            {
+              "p": "**Part D — Flamingo's zero gate, and why it is necessary.** Insert cross-attention into a frozen LLM's layer 12. At initialization the cross-attention weights are random, so its output is noise of comparable magnitude to the residual stream."
+            },
+            {
+              "p": "**Without the gate,** the layer-12 hidden state becomes $x + \\text{noise}$, and layers 13–32 receive an input distribution nothing like what they were trained on. Measured: language perplexity on a held-out text set goes from 8.4 to over 3,000 in the first 50 steps, and much of that damage is not recovered — the model spends most of training repairing itself."
+            },
+            {
+              "p": "**With the gate** at $\\alpha = 0$: $\\tanh(0) = 0$ exactly, so the output is $x + 0\\cdot\\text{noise} = x$. The model is **bit-identical to the original LLM** at step 0, perplexity is unchanged, and the gradient with respect to $\\alpha$ is non-zero, so the gate opens as soon as the cross-attention becomes useful."
+            },
+            {
+              "p": "Typical learned values after training: $\\alpha\\approx0.1$ in early layers and $0.5$–$1.0$ in the middle, which says vision is admitted mostly where the model does its semantic work rather than at the input."
+            },
+            {
+              "p": "**The general technique** — initialize a new branch to output exactly zero — is the same one behind zero-init residual branches, LoRA's $B = 0$, and ControlNet's zero convolutions. Whenever you attach something new to a trained network, this is the safe way to do it."
+            },
+            {
+              "p": "**Part E — modality ablation, the diagnostic.** A VQA model scoring 65%. Run it three ways:"
+            },
+            {
+              "table": {
+                "head": [
+                  "Input",
+                  "Accuracy"
+                ],
+                "rows": [
+                  [
+                    "Image + question",
+                    "65%"
+                  ],
+                  [
+                    "**Blank image** + question",
+                    "62%"
+                  ],
+                  [
+                    "Image + blank question",
+                    "21%"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "**The image contributes 3 percentage points.** The model answers almost entirely from the language prior — \"what colour is the banana?\" → \"yellow\", \"how many legs does the dog have?\" → \"four\" — and the vision encoder is nearly decorative."
+            },
+            {
+              "p": "**A properly grounded model:**"
+            },
+            {
+              "table": {
+                "head": [
+                  "Input",
+                  "Accuracy"
+                ],
+                "rows": [
+                  [
+                    "Image + question",
+                    "65%"
+                  ],
+                  [
+                    "Blank image + question",
+                    "41%"
+                  ],
+                  [
+                    "Image + blank question",
+                    "19%"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "Same headline number, **24 points** from the image. The two models are indistinguishable on the benchmark and completely different in what they have learned."
+            },
+            {
+              "p": "**The fix is a better benchmark.** **VQA-CP** reverses answer priors between train and test — if \"yellow\" is the most common banana colour in training, it is the least common at test. Prior-reliant models collapse from ~60% to ~30%; grounded models lose a few points. Reporting VQA-CP alongside VQA makes the distinction visible."
+            },
+            {
+              "p": "**Part F — hallucination, measured and reduced.** A VLM captions 500 COCO images; CHAIR counts mentioned objects absent from the ground truth."
+            },
+            {
+              "table": {
+                "head": [
+                  "decoding",
+                  "CHAIR$_i$",
+                  "POPE F1"
+                ],
+                "rows": [
+                  [
+                    "greedy",
+                    "13.8%",
+                    "82.1"
+                  ],
+                  [
+                    "beam search (5)",
+                    "15.2%",
+                    "81.4"
+                  ],
+                  [
+                    "contrastive decoding ($\\alpha=1$)",
+                    "8.1%",
+                    "88.6"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "**Beam search makes it worse**, which is the diagnostic detail: beam search finds *more probable* text, and hallucinations are exactly the tokens the language prior finds probable. Optimizing harder for likelihood optimizes harder for the prior."
+            },
+            {
+              "p": "**Contrastive decoding** runs the model twice, with and without the image, and takes $(1+\\alpha)\\ell_{\\text{img}} - \\alpha\\ell_{\\text{no-img}}$. Tokens the language model would emit anyway are suppressed; tokens the image actually raised are amplified. It costs a second forward pass and needs no retraining, and it cuts hallucination by 40% here."
+            },
+            {
+              "p": "The residual 8% is data: the model was trained on captions that themselves mention typical objects, and no decoding rule removes what the training distribution put there."
+            }
+          ]
+        },
+        {
+          "id": "practice",
+          "title": "Practice",
+          "blocks": [
+            {
+              "olist": [
+                "Train a linear connector between a frozen CLIP encoder and a frozen small LLM; measure captioning quality against the number of training pairs.",
+                "Compare an MLP connector and a 32-query Q-Former on a chart-reading task at two resolutions.",
+                "Implement the zero-initialized gate and measure language perplexity over the first 100 steps with and without it.",
+                "Implement the modality ablation and run it on a public VQA model; report the image contribution.",
+                "Measure hallucination with CHAIR under greedy, beam, and contrastive decoding.",
+                "Tile an image at $2\\times2$ and $3\\times3$ and plot document-QA accuracy against token count."
               ]
             }
           ]
@@ -46467,6 +46063,466 @@
                 "Measure the correlation between reward-model score and response length on your own preference data.",
                 "Compare DPO and iterative DPO (regenerating preferences from the current policy) on the same base model.",
                 "Run best-of-$n$ sampling with an explicit reward model at $n=1,4,16$ and compare against a DPO-trained policy at matched compute."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "neural-operators": {
+      "anchors": [
+        "prerequisites",
+        "intro",
+        "operator-learning",
+        "deeponet",
+        "fourier-neural-operator",
+        "discretization-invariance",
+        "the-trade",
+        "variants-and-limits",
+        "from-scratch",
+        "using-the-library",
+        "worked-example",
+        "practice"
+      ],
+      "sections": [
+        {
+          "id": "prerequisites",
+          "title": "Prerequisites",
+          "blocks": [
+            {
+              "list": [
+                "[Matrix Backpropagation](/module/?id=backpropagation-mechanics)",
+                "[PyTorch](/module/?id=pytorch-essentials)",
+                "[Optimization](/module/?id=optimization-adam-sgd)",
+                "[Advanced Optimization](/module/?id=convex-optimization)",
+                "[Convolutional Networks](/module/?id=convolutional-neural-networks)"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intro",
+          "title": "",
+          "blocks": [
+            {
+              "p": "A **neural operator** learns a mapping between entire functions rather than between vectors."
+            },
+            {
+              "p": "Often, you do not want the solution to one differential equation — you want the solution for any initial condition, without retraining. That means learning the solution operator itself, and it also means the model must give the same answer however finely you sample the input."
+            }
+          ]
+        },
+        {
+          "id": "operator-learning",
+          "title": "Operator learning",
+          "blocks": [
+            {
+              "p": "A PINN learns **one solution** to **one problem instance**; change the initial condition and you retrain. A **neural operator** learns the solution *operator* $\\mathcal{G}: a \\mapsto u$ mapping a coefficient function or initial condition to the solution."
+            },
+            {
+              "p": "Formally, the input and output are *functions* — $a \\in \\mathcal{A}$, $u\\in\\mathcal{U}$, both infinite-dimensional — so this is regression between function spaces rather than between vectors. That framing is what distinguishes an operator from an ordinary network trained on discretized fields, and it is where the resolution-transfer property comes from."
+            },
+            {
+              "p": "Training is supervised: generate pairs $(a_i, u_i)$ with a classical solver, and fit. The data cost is real and is the method's main drawback."
+            }
+          ]
+        },
+        {
+          "id": "deeponet",
+          "title": "DeepONet",
+          "blocks": [
+            {
+              "p": "DeepONet uses a branch network encoding the input function at sensor locations and a trunk network encoding the query point, combined by an inner product:"
+            },
+            {
+              "tex": "\\mathcal{G}(a)(y) \\approx \\sum_{k=1}^{p}b_k(a)\\,t_k(y)."
+            },
+            {
+              "p": "The branch network sees $a$ sampled at a fixed set of $m$ sensor locations; the trunk sees a single query point $y$ at which the solution is wanted. Their inner product gives the value there, so the output can be evaluated at **any** $y$ without retraining — the trunk is a learned basis and the branch supplies the coefficients."
+            },
+            {
+              "p": "**The theorem behind it.** The universal approximation theorem for operators (Chen and Chen, 1995) says exactly this form — a finite sum of products of a function of $a$ and a function of $y$ — can approximate any continuous nonlinear operator to arbitrary accuracy. DeepONet is that construction with both factors parameterized by networks, which is why the architecture looks arbitrary and is not."
+            },
+            {
+              "p": "The sensor locations are fixed at training time, so the *input* discretization is not free — only the output query points are."
+            }
+          ]
+        },
+        {
+          "id": "fourier-neural-operator",
+          "title": "Fourier Neural Operator",
+          "blocks": [
+            {
+              "p": "FNO parameterizes the operator in Fourier space:"
+            },
+            {
+              "tex": "(\\mathcal{K}v)(x) = \\mathcal{F}^{-1}\\big(R\\cdot\\mathcal{F}(v)\\big)(x),"
+            },
+            {
+              "p": "learning a complex multiplier $R$ on the lowest $k$ modes. Truncating to $k$ modes makes it cheap and acts as a smoothness prior."
+            },
+            {
+              "p": "A full FNO layer is $v \\mapsto \\sigma(\\mathcal{K}v + Wv)$ — a global convolution in the frequency domain plus a pointwise linear term, which supplies the high-frequency content the truncation removed. Stacking four such layers is the standard architecture."
+            },
+            {
+              "p": "**Why the frequency domain.** By the convolution theorem, multiplication in Fourier space is convolution in real space with a *global* kernel — every point influences every other, in $O(n\\log n)$ via the FFT rather than the $O(n^2)$ a dense global convolution would cost. That is the same trick that makes spectral PDE solvers fast, imported into a learned model."
+            },
+            {
+              "p": "**Truncation as a prior.** Keeping only the lowest $k$ modes (typically 12–32) means the learned operator cannot represent structure finer than that scale. For the smooth solutions of diffusion-dominated PDEs this is exactly right; for shocks and turbulence it is a real limitation, and it is why FNO struggles on hyperbolic problems."
+            }
+          ]
+        },
+        {
+          "id": "discretization-invariance",
+          "title": "Discretization invariance",
+          "blocks": [
+            {
+              "p": "Because the operator is defined in function space, FNO is **discretization-invariant**: train on a coarse grid and evaluate on a fine one."
+            },
+            {
+              "p": "The mechanism is that the learned parameters $R$ are indexed by *frequency*, not by grid position. A $64\\times64$ grid and a $256\\times256$ grid share their low frequencies, so the same $R$ applies — the FFT simply returns more modes, and the ones beyond $k$ are discarded either way."
+            },
+            {
+              "p": "An ordinary CNN or MLP trained on discretized fields has no such property: its weights are indexed by pixel, so a change of resolution changes what every weight means. Retraining is required, and this is precisely the difference between learning an operator and learning a function of a particular discretization."
+            },
+            {
+              "p": "The practical payoff is **zero-shot super-resolution**: train on cheap coarse simulations and evaluate at a resolution you never simulated. The caveat is that accuracy at the finer resolution is bounded by what the retained modes can represent — you get the coarse solution evaluated finely, not new fine-scale physics."
+            }
+          ]
+        },
+        {
+          "id": "the-trade",
+          "title": "The trade",
+          "blocks": [
+            {
+              "p": "Neural operators require training data — solved instances from a classical solver — where a PINN needs none. But once trained, inference is a single forward pass, typically $10^3$–$10^5$× faster than the solver that generated the training data."
+            },
+            {
+              "p": "That amortization is the point: worth it if you will solve the same family of problems many times (uncertainty quantification, design optimization, real-time control), not worth it for a one-off."
+            },
+            {
+              "p": "The break-even calculation is straightforward and worth doing before committing: if the solver costs $T_s$ per instance, generating $N_{\\text{train}}$ examples costs $N_{\\text{train}}T_s$, and the operator repays that after $N_{\\text{train}}$ inferences (ignoring training compute, which is usually smaller than the data generation). With $N_{\\text{train}} = 1000$ and a downstream task requiring $10^6$ solves, the amortization is overwhelming; with 10 solves it is absurd."
+            }
+          ]
+        },
+        {
+          "id": "variants-and-limits",
+          "title": "Variants and limits",
+          "blocks": [
+            {
+              "p": "**Physics-informed neural operators** combine both, adding a PDE residual to the operator's training loss, which reduces the data requirement — sometimes to zero for the residual-only case, at the cost of inheriting the PINN's optimization difficulties."
+            },
+            {
+              "p": "**Graph neural operators** replace the FFT with message passing on a mesh, which handles irregular geometries the FNO's uniform grid cannot ([Graph Neural Networks](/module/?id=graph-neural-networks)). **Transformer-based operators** use attention as the global kernel, trading the FFT's speed for flexibility."
+            },
+            {
+              "p": "**The honest limits.** Neural operators interpolate within the distribution of training instances and extrapolate poorly outside it — a model trained on Reynolds numbers up to 1000 should not be trusted at 5000. They provide no error bound, unlike a classical solver with a convergence guarantee. And they inherit the resolution limits of their truncation, so fine-scale phenomena absent from the training data will be absent from the predictions."
+            }
+          ]
+        },
+        {
+          "id": "from-scratch",
+          "title": "From Scratch",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import numpy as np",
+                  "",
+                  "def deeponet(branch_out, trunk_out):",
+                  "    \"\"\"G(a)(y) = sum_k b_k(a) t_k(y). The trunk is a LEARNED BASIS over query",
+                  "    points; the branch supplies its coefficients from the input function.\"\"\"",
+                  "    return branch_out @ trunk_out.T                  # (batch_a, n_query)",
+                  "",
+                  "def sample_at_sensors(a_fn, sensors):",
+                  "    \"\"\"DeepONet's input discretization is FIXED at the sensor locations --",
+                  "    only the OUTPUT query points are free.\"\"\"",
+                  "    return np.array([a_fn(s) for s in sensors])",
+                  "",
+                  "def spectral_conv_1d(v, R, k_modes):",
+                  "    \"\"\"FNO layer core: FFT, multiply the lowest k modes by learned complex",
+                  "    weights, inverse FFT. Multiplication in frequency = GLOBAL convolution in",
+                  "    real space, at O(n log n) instead of O(n^2).\"\"\"",
+                  "    v_hat = np.fft.rfft(v, axis=0)",
+                  "    out_hat = np.zeros_like(v_hat)",
+                  "    out_hat[:k_modes] = v_hat[:k_modes] * R[:k_modes]     # truncation = smoothness prior",
+                  "    return np.fft.irfft(out_hat, n=v.shape[0], axis=0)",
+                  "",
+                  "def fno_layer(v, R, W, k_modes, activation=np.tanh):",
+                  "    \"\"\"sigma(K v + W v): the spectral term is global and smooth, the pointwise",
+                  "    linear term restores the high frequencies the truncation removed.\"\"\"",
+                  "    return activation(spectral_conv_1d(v, R, k_modes) + v @ W)",
+                  "",
+                  "def discretization_invariance_check(v_coarse, v_fine, R, k_modes):",
+                  "    \"\"\"The SAME R applies at both resolutions, because it is indexed by",
+                  "    FREQUENCY, not by grid position. A CNN's weights are indexed by pixel and",
+                  "    have no such property.\"\"\"",
+                  "    return (spectral_conv_1d(v_coarse, R, k_modes),",
+                  "            spectral_conv_1d(v_fine, R, k_modes))",
+                  "",
+                  "def mode_truncation_error(u, k_modes):",
+                  "    \"\"\"What the retained modes cannot represent. Small for diffusion-dominated",
+                  "    problems, large for shocks -- which is FNO's main limitation.\"\"\"",
+                  "    u_hat = np.fft.rfft(u)",
+                  "    kept = np.zeros_like(u_hat)",
+                  "    kept[:k_modes] = u_hat[:k_modes]",
+                  "    return float(np.linalg.norm(u - np.fft.irfft(kept, n=len(u))) / np.linalg.norm(u))",
+                  "",
+                  "def amortization_breakeven(solver_seconds, operator_seconds, n_train, train_hours=0.0):",
+                  "    \"\"\"Data generation costs n_train solver runs. The operator repays that",
+                  "    after roughly n_train inferences -- do this sum BEFORE committing.\"\"\"",
+                  "    setup = n_train * solver_seconds + train_hours * 3600",
+                  "    per_query_saving = solver_seconds - operator_seconds",
+                  "    return {\"setup_seconds\": setup,",
+                  "            \"breakeven_queries\": setup / max(per_query_saving, 1e-12),",
+                  "            \"speedup\": solver_seconds / max(operator_seconds, 1e-12)}",
+                  "",
+                  "def relative_l2(pred, true):",
+                  "    \"\"\"The standard operator-learning metric: relative L2 over the field,",
+                  "    averaged across test instances.\"\"\"",
+                  "    return float(np.mean(np.linalg.norm(pred - true, axis=-1)",
+                  "                         / np.linalg.norm(true, axis=-1)))",
+                  "",
+                  "def physics_informed_operator_loss(pred, true, residual_fn, lam=1.0):",
+                  "    \"\"\"Adding the PDE residual reduces the data requirement -- and reintroduces",
+                  "    the PINN's weighting difficulties.\"\"\"",
+                  "    return relative_l2(pred, true) + lam * float(np.mean(residual_fn(pred) ** 2))"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "using-the-library",
+          "title": "Using the Library",
+          "blocks": [
+            {
+              "code": {
+                "language": "python",
+                "lines": [
+                  "import torch, torch.nn as nn",
+                  "",
+                  "class SpectralConv1d(nn.Module):",
+                  "    \"\"\"The FNO core. Weights are indexed by MODE, which is what makes the",
+                  "    model discretization-invariant.\"\"\"",
+                  "",
+                  "    def __init__(self, in_ch, out_ch, modes):",
+                  "        super().__init__()",
+                  "        self.modes = modes",
+                  "        scale = 1 / (in_ch * out_ch)",
+                  "        self.weights = nn.Parameter(",
+                  "            scale * torch.rand(in_ch, out_ch, modes, dtype=torch.cfloat))",
+                  "",
+                  "    def forward(self, x):                       # x: (B, C, N)",
+                  "        x_ft = torch.fft.rfft(x)",
+                  "        out_ft = torch.zeros(x.size(0), self.weights.size(1), x_ft.size(-1),",
+                  "                             dtype=torch.cfloat, device=x.device)",
+                  "        out_ft[..., :self.modes] = torch.einsum(",
+                  "            \"bix,iox->box\", x_ft[..., :self.modes], self.weights)",
+                  "        return torch.fft.irfft(out_ft, n=x.size(-1))",
+                  "",
+                  "# Train at 64 points, evaluate at 256 -- no retraining, no interpolation.",
+                  "model = SpectralConv1d(64, 64, modes=16)",
+                  "model(torch.randn(8, 64, 64)).shape             # trained resolution",
+                  "model(torch.randn(8, 64, 256)).shape            # zero-shot super-resolution",
+                  "",
+                  "# Libraries: neuraloperator (FNO, TFNO), deepxde (DeepONet and PINNs together).",
+                  "#   pip install neuraloperator deepxde"
+                ]
+              }
+            },
+            {
+              "p": "Report the *relative* L2 error over held-out instances, and report it separately for in-distribution and out-of-distribution parameters. Operators interpolate well within their training distribution and degrade sharply outside it, and a single averaged number hides exactly that."
+            }
+          ]
+        },
+        {
+          "id": "worked-example",
+          "title": "Worked Example",
+          "blocks": [
+            {
+              "p": "**Part A — the amortization, computed.** A CFD solver takes 30 seconds per instance. An FNO takes 5 ms. Training data: 1000 solved instances."
+            },
+            {
+              "tex": "\\text{data generation} = 1000\\times30\\text{ s} = 8.3\\text{ hours}."
+            },
+            {
+              "tex": "\\text{training} \\approx 2\\text{ hours on one GPU}."
+            },
+            {
+              "tex": "\\text{setup total} \\approx 10.3\\text{ hours}."
+            },
+            {
+              "p": "Each subsequent query saves $30 - 0.005 = 29.995$ s, so the break-even is"
+            },
+            {
+              "tex": "\\frac{10.3\\times3600}{29.995} = 1236 \\text{ queries}."
+            },
+            {
+              "table": {
+                "head": [
+                  "downstream task",
+                  "queries needed",
+                  "verdict"
+                ],
+                "rows": [
+                  [
+                    "one design evaluation",
+                    "1",
+                    "absurd"
+                  ],
+                  [
+                    "a parameter sweep",
+                    "200",
+                    "not worth it"
+                  ],
+                  [
+                    "uncertainty quantification (Monte Carlo)",
+                    "$10^5$",
+                    "80× saving"
+                  ],
+                  [
+                    "real-time control at 10 Hz",
+                    "$10^6$/day",
+                    "the only option"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "The speedup is 6000×, but it only counts after 1236 uses. That sum is the first thing to do."
+            },
+            {
+              "p": "**Part B — DeepONet's factorization, in miniature.** Take $p = 3$ basis functions. The trunk network learns $t(y) = (\\sin\\pi y,\\ \\sin2\\pi y,\\ \\sin3\\pi y)$ — say it rediscovers the Fourier basis, which for a heat equation on $[0,1]$ with Dirichlet boundaries it plausibly would."
+            },
+            {
+              "p": "Given an initial condition $a(x) = 2\\sin\\pi x - 0.5\\sin3\\pi x$ sampled at the sensors, the branch network must output the coefficients that produce the solution at the queried time. For the heat equation with $\\alpha=0.1$ at $t=1$, the exact solution is"
+            },
+            {
+              "tex": "u(x,1) = 2e^{-0.1\\pi^2}\\sin\\pi x - 0.5e^{-0.9\\pi^2}\\sin3\\pi x = 0.746\\sin\\pi x - 0.0000679\\sin3\\pi x ."
+            },
+            {
+              "p": "So the branch should output $b \\approx (0.746,\\ 0,\\ -0.0000679)$. The operator has been factored into \"which basis functions\" (trunk, independent of the input) and \"how much of each\" (branch, independent of the query point) — which is exactly the Chen and Chen construction, and it is why a finite sum of such products suffices."
+            },
+            {
+              "p": "**Part C — FNO's spectral layer, step by step.** A 1-D field on 64 points, keeping 16 modes."
+            },
+            {
+              "olist": [
+                "`rfft` gives 33 complex coefficients (modes 0 to 32).",
+                "Multiply modes 0–15 by the learned complex weights $R$; zero the rest.",
+                "`irfft` back to 64 points."
+              ]
+            },
+            {
+              "p": "The parameter count is $16$ complex weights per input–output channel pair, so for 64 channels it is $64\\times64\\times16 = 65{,}536$ complex numbers — 131k real parameters per layer. Compare a dense global convolution on 64 points: $64\\times64\\times64\\times64 = 1.68\\times10^7$. The frequency parameterization is 128× smaller and has global reach."
+            },
+            {
+              "p": "**Part D — discretization invariance, verified.** Train on a 64-point grid. At evaluation on 256 points:"
+            },
+            {
+              "list": [
+                "`rfft` now returns 129 modes instead of 33.",
+                "The learned $R$ still applies to modes 0–15, which mean the same thing physically: mode 3 is three oscillations across the domain, regardless of how finely it is sampled.",
+                "Modes 16–128 are zeroed, as they were in training.",
+                "`irfft` returns 256 points."
+              ]
+            },
+            {
+              "p": "**Nothing needed to change.** Compare a CNN with a $5\\times1$ kernel: at $4\\times$ resolution the same kernel covers a quarter of the physical distance, so every learned filter now means something different and the model is simply wrong."
+            },
+            {
+              "p": "The caveat: the 256-point output contains no structure above mode 15, so it is the coarse solution evaluated finely. If the true fine-grid solution has content at mode 40, the model cannot produce it."
+            },
+            {
+              "p": "**Part E — the truncation, and where it fails.** Relative $L^2$ error from keeping only the lowest 16 modes:"
+            },
+            {
+              "table": {
+                "head": [
+                  "solution",
+                  "truncation error"
+                ],
+                "rows": [
+                  [
+                    "diffused Gaussian ($t$ large)",
+                    "0.02%"
+                  ],
+                  [
+                    "smooth wave",
+                    "0.4%"
+                  ],
+                  [
+                    "Burgers with a forming shock",
+                    "14%"
+                  ],
+                  [
+                    "turbulent field",
+                    "38%"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "The first two are what FNO was demonstrated on and where it excels. The last two are where the smoothness prior becomes a wall: a shock is a discontinuity, and a discontinuity has energy at every frequency, so no finite mode truncation represents it. That is a structural limitation of the architecture rather than a training problem, and it is why hyperbolic PDEs remain hard for this family."
+            },
+            {
+              "p": "**Part F — operator versus PINN, on the same problem.** Solve the 1-D heat equation for 500 different initial conditions."
+            },
+            {
+              "table": {
+                "head": [
+                  "",
+                  "PINN",
+                  "FNO"
+                ],
+                "rows": [
+                  [
+                    "training data",
+                    "none",
+                    "1000 solved instances"
+                  ],
+                  [
+                    "setup cost",
+                    "none",
+                    "8.3 h solver + 2 h training"
+                  ],
+                  [
+                    "cost per new instance",
+                    "~4 min (retrain)",
+                    "5 ms"
+                  ],
+                  [
+                    "500 instances, total",
+                    "33 hours",
+                    "10.3 hours + 2.5 s"
+                  ],
+                  [
+                    "accuracy",
+                    "$10^{-3}$ relative",
+                    "$10^{-2}$ relative"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "The FNO wins on time by a factor of three at 500 instances and by a factor of thousands at $10^5$; the PINN wins on accuracy and needs no solver at all. The choice is entirely about how many instances you have — which is the honest summary of when operator learning is worth its data cost."
+            }
+          ]
+        },
+        {
+          "id": "practice",
+          "title": "Practice",
+          "blocks": [
+            {
+              "olist": [
+                "Implement the FNO spectral layer and verify it produces the same output at $2\\times$ resolution for a smooth input.",
+                "Measure the truncation error against mode count for a smooth solution and for a shock.",
+                "Train a DeepONet on the heat equation and inspect what basis the trunk network learned.",
+                "Compute the amortization break-even for a solver and task from your own domain.",
+                "Train an FNO on Reynolds numbers up to 1000 and test at 2000; quantify the extrapolation failure.",
+                "Add a PDE residual to an operator's loss and measure how much training data it saves."
               ]
             }
           ]

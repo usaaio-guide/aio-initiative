@@ -177,19 +177,35 @@
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
       },
       {
-            "id": "ml6-svm-tour",
-            "moduleId": "kernel-methods-svms",
-            "title": "SVMs and Kernels Tour",
+            "id": "ml7-svm-tour",
+            "moduleId": "support-vector-machines",
+            "title": "Support Vector Machines Tour",
             "source": "AIO Initiative",
             "difficulty": "Example",
-            "url": "/editor/?nb=ml6-svm-tour",
+            "url": "/editor/?nb=ml7-svm-tour",
             "tags": [
                   "Coding",
                   "Reference",
                   "Notebook",
                   "Round 1"
             ],
-            "prompt": "The margin and the two points holding it, moving a support vector against moving an ordinary one, what C trades away, the RBF kernel computed from its formula and from the Taylor series, and the large-gamma-large-C overfit.",
+            "prompt": "The margin width and support vectors of a hard-margin fit on six points, then C traded against margin width and the number of support vectors.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "ml12-kernels-tour",
+            "moduleId": "kernel-methods-svms",
+            "title": "Kernels and the Kernel Trick Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=ml12-kernels-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "The RBF kernel computed from its formula and from the series expansion that shows it is infinite-dimensional, then a gamma-by-C sweep where training accuracy reaches 1.000 while cross-validation collapses.",
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
       },
       {
@@ -251,7 +267,7 @@
                   "Coding",
                   "Reference",
                   "Notebook",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "A merge table read row by row, the same tree cut at four heights, the four linkage criteria compared, and a bridge of 30 points chaining two blobs under single linkage.",
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
@@ -267,7 +283,7 @@
                   "Coding",
                   "Reference",
                   "Notebook",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "A tight cluster inside a broad one that k-means cannot split, the responsibilities a mixture assigns instead, EM's log-likelihood rising every iteration, and what each covariance type costs.",
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
@@ -283,7 +299,7 @@
                   "Coding",
                   "Reference",
                   "Notebook",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "Two crescents and twenty planted outliers, the narrow band of eps that recovers them, and reading eps off the k-distance curve without labels.",
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
@@ -587,7 +603,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "Chain rule on matrices; verify against finite differences. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
             "answer": "Auto-graded inside the notebook. The evaluation cell runs a central-difference gradient check on every parameter. Maximum relative error must be below 1e-4."
@@ -907,7 +923,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "Iterative truncated-SVD imputation (soft-impute style). Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
             "answer": "Auto-graded inside the notebook. RMSE over the missing entries must be below 0.5 — mean-filling scores roughly 3, so the low-rank structure has to do the work."
@@ -971,7 +987,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "Unsupervised anomaly detection (PCA reconstruction / IsolationForest / distances). Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
             "answer": "Auto-graded inside the notebook. F1 score on the anomaly class must be ≥ 0.6."
@@ -1163,7 +1179,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Camp"
             ],
             "prompt": "Entropy & mutual information estimation via histogram binning. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
             "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
@@ -1355,7 +1371,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Camp"
+                  "Advanced"
             ],
             "prompt": "Feature fusion: combine image and tabular inputs in one model. Write your solution in the marked cell, then run the evaluation cell to grade yourself.",
             "answer": "Auto-graded inside the notebook. Test accuracy must reach the target shown in the evaluation cell."
@@ -1434,7 +1450,7 @@
                   "Theory",
                   "Multi-part",
                   "Includes code",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "Link the SVD of an embedding matrix to the eigenvalues of its similarity matrix, then derive the best low-rank approximation and its exact error. 8 parts, each with its own grading instruction. Solutions revealed part by part.",
             "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
@@ -1450,7 +1466,7 @@
                   "Theory",
                   "Multi-part",
                   "Includes code",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "Differentiate tanh and the sigmoid, derive the gradient and Hessian of the mean squared error, then implement that gradient with no loops and no np.linalg. 8 parts, each with its own grading instruction. Solutions revealed part by part.",
             "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
@@ -1528,7 +1544,7 @@
             "tags": [
                   "Theory",
                   "Multi-part",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "Prove a convex function has no bad local minima, derive the exact step sizes that converge on a quadratic, and tie the speed to the condition number. 6 parts, each with its own grading instruction. Solutions revealed part by part.",
             "answer": "Worked solutions are given part by part on the problem page — full derivations, not just final values. Attempt each part on paper before revealing it."
@@ -1881,7 +1897,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "Derive and implement every gradient of a two-layer tanh network with softmax cross-entropy, then have the notebook check each one against central differences.",
             "answer": "Auto-graded inside the notebook. All four gradients must agree with a numerical estimate to 1e-5."
@@ -1897,7 +1913,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "Implement Jacobian-vector products for tanh, a linear map, and softmax at width 2000 without ever forming the 4-million-entry Jacobian.",
             "answer": "Auto-graded inside the notebook. Each JVP must match a central-difference directional derivative to 1e-5."
@@ -2112,7 +2128,7 @@
       },
       {
             "id": "ml6-hinge-subgradient",
-            "moduleId": "kernel-methods-svms",
+            "moduleId": "support-vector-machines",
             "title": "A Loss With a Corner In It",
             "source": "Custom",
             "difficulty": "Medium",
@@ -2128,7 +2144,7 @@
       },
       {
             "id": "ml6-support-vectors",
-            "moduleId": "kernel-methods-svms",
+            "moduleId": "support-vector-machines",
             "title": "Throw Away 96% of the Data, Keep the Same Model",
             "source": "Custom",
             "difficulty": "Medium",
@@ -2153,7 +2169,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "Implement kernel ridge regression from the normal equations and set the RBF bandwidth with the median heuristic, checking it against a full grid search.",
             "answer": "Auto-graded inside the notebook. The bandwidth and all RMSEs must match to 1e-6 and the heuristic must land within a factor of two of the best grid value."
@@ -2169,7 +2185,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "Approximate an RBF kernel with 400 random Fourier features and measure the Gram-matrix error, getting the sqrt(2/D) normalization right.",
             "answer": "Auto-graded inside the notebook. Errors and the diagonal mean must match the reference to 1e-6, with mean error below 0.05."
@@ -2249,7 +2265,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "On two elongated diagonal clusters, compare k-means, a full-covariance Gaussian mixture, and a spherical one by adjusted Rand index to isolate what actually fails.",
             "answer": "Auto-graded inside the notebook. All three scores must match to 1e-6, with the full-covariance mixture well ahead of both spherical methods."
@@ -2265,7 +2281,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "Two blobs joined by a 12-point bridge: measure how single linkage chains them into one cluster while complete linkage keeps them apart.",
             "answer": "Auto-graded inside the notebook. Both Rand indices and cluster sizes must match to 1e-6, with complete linkage recovering the blobs and single linkage failing."
@@ -2281,7 +2297,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "Implement average-linkage agglomerative clustering from scratch, record every merge height, and cut your own dendrogram at four clusters.",
             "answer": "Auto-graded inside the notebook. Merge heights and the cut labelling must match to 1e-9 and the cut must recover the four planted groups exactly."
@@ -2297,7 +2313,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "Pick DBSCAN's eps from the knee of the sorted k-distance curve using the chord method, then recover two crescents and separate the noise.",
             "answer": "Auto-graded inside the notebook. eps, cluster and noise counts, and the Rand index must match to 1e-6, with exactly two clusters found."
@@ -2473,7 +2489,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "Find the rank capturing 95% of a matrix's energy and the rank where truncated-SVD storage stops beating the original, then verify Eckart-Young predicts the error without building the approximation.",
             "answer": "Auto-graded inside the notebook. The energy curve, both ranks, and the error must match to 1e-8, and the Eckart-Young identity must hold."
@@ -2489,7 +2505,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "Align two point clouds with the SVD Procrustes recipe, detect when it returns a reflection instead of a rotation, and constrain it to the proper-rotation component.",
             "answer": "Auto-graded inside the notebook. All four alignment errors and the determinant must match to 1e-6, with the unconstrained mirror fit having determinant -1."
@@ -2505,7 +2521,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "Solve an ill-conditioned Hilbert system and show the residual can sit at machine precision while every digit of the answer is wrong, bounded exactly by the condition number.",
             "answer": "Auto-graded inside the notebook. Residual, forward error, condition number, and amplification must match to 1e-6, with the bound holding."
@@ -2521,7 +2537,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "Implement classical and modified Gram-Schmidt on a nearly-dependent basis and measure how much orthogonality each one loses.",
             "answer": "Auto-graded inside the notebook. All three orthogonality losses and the condition number must match to 1e-6, with modified at least 100x better."
@@ -2537,7 +2553,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 1"
+                  "Round 2"
             ],
             "prompt": "Test three functions for convexity with the chord inequality and numerical Hessian eigenvalues, and locate the region where the quartic stops being convex.",
             "answer": "Auto-graded inside the notebook. All violation counts and the minimum eigenvalue must match to 1e-6, with the quartic failing at every near-origin point."
@@ -2553,7 +2569,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Camp"
             ],
             "prompt": "Measure how minibatch gradient noise scales with batch size across three orders of magnitude, and recover the -1/2 exponent by a log-log fit.",
             "answer": "Auto-graded inside the notebook. The noise curve, fitted slope, and bias check must match to 1e-6, with the slope near -0.5."
@@ -2585,7 +2601,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Camp"
             ],
             "prompt": "On two concentric rings, compare a linear classifier on raw coordinates, on PCA components, and on RBF kernel PCA components.",
             "answer": "Auto-graded inside the notebook. All three accuracies and the component gap must match to 1e-6, with kernel PCA above 0.95 and linear PCA near chance."
@@ -2601,7 +2617,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Camp"
             ],
             "prompt": "Centre a kernel matrix in feature space using the double-centering identity, and verify it against an explicit polynomial feature map where the mean is visible.",
             "answer": "Auto-graded inside the notebook. The agreement, row means, and traces must match to 1e-8, with the two centering routes identical."
@@ -2617,7 +2633,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Camp"
             ],
             "prompt": "Implement t-SNE's per-point bandwidth search: binary search each sigma so the neighbour distribution hits a target perplexity, on data with two very different densities.",
             "answer": "Auto-graded inside the notebook. Sigmas and achieved perplexities must match to 1e-5, hitting the target and adapting to local density."
@@ -2633,7 +2649,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Camp"
             ],
             "prompt": "Implement the trustworthiness metric and use it to score PCA, t-SNE, and a random embedding of a Swiss roll without looking at a single plot.",
             "answer": "Auto-graded inside the notebook. All three scores must match to 1e-6, lie in [0,1], and rank t-SNE above PCA above random."
@@ -3145,7 +3161,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Round 2"
+                  "Camp"
             ],
             "prompt": "Work classifier-free guidance out in closed form on a Gaussian toy, and measure how prompt adherence and sample diversity trade off as the scale rises.",
             "answer": "Auto-graded inside the notebook. Guided means, standard deviations, and adherence fractions must match to 1e-5, with diversity falling as guidance rises."
@@ -3337,7 +3353,7 @@
                   "Coding",
                   "Implementation",
                   "Notebook",
-                  "Camp"
+                  "Advanced"
             ],
             "prompt": "Use the multimodal learning notebook to practice combining visual and text-like features before studying cross-attention architectures.",
             "answer": "Auto-graded inside the notebook. The task checks whether fused features improve over single-modality baselines."

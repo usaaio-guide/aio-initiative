@@ -3,7 +3,7 @@
     "round1": {
       "label": "Round 1",
       "seoTitle": "Round 1 for USA AI Olympiad",
-      "description": "Markdown in Colab, the mathematics, Python and its data libraries, classical machine learning, PyTorch, deep-learning foundations and the basics of convolutional networks — the seven syllabus areas Round 1 draws from.",
+      "description": "The introductory treatment of each syllabus area: Markdown in Colab, the mathematics, Python and its data libraries, core supervised and unsupervised learning, PyTorch, deep-learning foundations and the basics of convolutional networks.",
       "path": "content/1_Round_1",
       "route": "round1/",
       "chapters": [
@@ -25,11 +25,7 @@
           "items": [
             "linear-algebra-i-vectors-matrices-systems-transformations",
             "linear-algebra-ii-eigenvalues-eigenvectors-spectral-theory",
-            "calculus-gradients",
-            "backpropagation-mechanics",
-            "singular-value-decomposition",
-            "matrix-norms-conditioning",
-            "convex-optimization"
+            "calculus-gradients"
           ]
         },
         {
@@ -52,13 +48,10 @@
             "k-nearest-neighbours",
             "bias-variance-model-selection",
             "model-evaluation",
-            "kernel-methods-svms",
+            "support-vector-machines",
             "decision-trees",
             "ensembles-bagging-boosting",
             "k-means-clustering",
-            "hierarchical-clustering",
-            "gaussian-mixture-models",
-            "density-based-clustering",
             "principal-component-analysis"
           ]
         },
@@ -85,31 +78,35 @@
     "round2": {
       "label": "Round 2",
       "seoTitle": "Round 2 for AIO",
-      "description": "Everything in Round 1, plus the three areas the full syllabus adds: transformers, natural language processing, and computer vision with generative AI.",
+      "description": "The same areas at the depth Round 2 asks for, plus the three the full syllabus adds: transformers, natural language processing, and computer vision with generative AI.",
       "path": "content/2_Round_2",
       "route": "round2/",
       "chapters": [
         {
+          "name": "Math",
+          "description": "",
+          "items": [
+            "backpropagation-mechanics",
+            "singular-value-decomposition",
+            "matrix-norms-conditioning",
+            "convex-optimization"
+          ]
+        },
+        {
           "name": "Probability and Statistics",
           "description": "",
           "items": [
-            "entropy-kl-divergence",
-            "mutual-information"
+            "entropy-kl-divergence"
           ]
         },
         {
           "name": "Classical ML",
           "description": "",
           "items": [
-            "kernel-pca",
-            "manifold-learning-tsne"
-          ]
-        },
-        {
-          "name": "Deep Learning",
-          "description": "",
-          "items": [
-            "stochastic-nonconvex-optimization"
+            "kernel-methods-svms",
+            "hierarchical-clustering",
+            "gaussian-mixture-models",
+            "density-based-clustering"
           ]
         },
         {
@@ -157,8 +154,7 @@
             "generative-model-families",
             "vae-encoder-decoder-generation",
             "generative-adversarial-networks",
-            "diffusion-models",
-            "diffusion-sampling-guidance"
+            "diffusion-models"
           ]
         }
       ]
@@ -166,10 +162,39 @@
     "camp": {
       "label": "Camp",
       "seoTitle": "AIO Camp Preparation",
-      "description": "Depth past the published syllabus: self-supervised and contrastive representation learning, retrieval, multimodal models, and scientific machine learning.",
+      "description": "Past the published syllabus: representation learning, retrieval, scientific machine learning, and the heavier corners of optimization, dimensionality reduction and generative sampling.",
       "path": "content/3_Camp",
       "route": "camp/",
       "chapters": [
+        {
+          "name": "Probability and Statistics",
+          "description": "",
+          "items": [
+            "mutual-information"
+          ]
+        },
+        {
+          "name": "Classical ML",
+          "description": "",
+          "items": [
+            "kernel-pca",
+            "manifold-learning-tsne"
+          ]
+        },
+        {
+          "name": "Deep Learning",
+          "description": "",
+          "items": [
+            "stochastic-nonconvex-optimization"
+          ]
+        },
+        {
+          "name": "Generative Models",
+          "description": "",
+          "items": [
+            "diffusion-sampling-guidance"
+          ]
+        },
         {
           "name": "Representation Learning",
           "description": "",
@@ -191,16 +216,14 @@
           "name": "Multimodal",
           "description": "",
           "items": [
-            "cross-attention-multimodal-attention",
-            "vision-language-models"
+            "cross-attention-multimodal-attention"
           ]
         },
         {
           "name": "Extra Topics",
           "description": "",
           "items": [
-            "physics-informed-neural-networks",
-            "neural-operators"
+            "physics-informed-neural-networks"
           ]
         }
       ]
@@ -208,7 +231,7 @@
     "advanced": {
       "label": "Advanced",
       "seoTitle": "Advanced AIO Topics",
-      "description": "Research-level material the syllabus never names — efficient and long-context attention, reinforcement learning, and graph networks.",
+      "description": "Research-level material the syllabus never names - efficient and long-context attention, multimodal models, reinforcement learning, and graph networks.",
       "path": "content/4_Advanced",
       "route": "advanced/",
       "chapters": [
@@ -221,6 +244,13 @@
             "sparse-long-context-attention",
             "low-rank-hashing-attention",
             "state-space-models"
+          ]
+        },
+        {
+          "name": "Multimodal",
+          "description": "",
+          "items": [
+            "vision-language-models"
           ]
         },
         {
@@ -238,6 +268,7 @@
           "name": "Extra Topics",
           "description": "",
           "items": [
+            "neural-operators",
             "graph-neural-networks",
             "spectral-graph-networks"
           ]
