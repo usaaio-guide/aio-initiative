@@ -1,6 +1,38 @@
 (function () {
   const problems = [
       {
+            "id": "tf10-gqa-mla-tour",
+            "moduleId": "gqa-mla-attention-complexity",
+            "title": "GQA and MLA Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=tf10-gqa-mla-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "Grouped-query attention shown to reproduce MHA exactly when groups equal heads, the cache falling 8x while the FLOPs stay identical, and MLA's absorption trick verified to 8e-15 so the reconstruction never has to happen.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "nl3-rnn-tour",
+            "moduleId": "recurrent-neural-networks",
+            "title": "Recurrent Neural Networks Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=nl3-rnn-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "One recurrence unrolled with a parameter count independent of sequence length, the gradient through 50 steps spanning 20 orders of magnitude between recurrent scales 0.3 and 3.0, and the forward pass forgetting its first input within about 21 steps at every scale.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
             "id": "tf7-rope-tour",
             "moduleId": "positional-encoding-rope",
             "title": "Positional Encoding Tour",
