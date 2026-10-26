@@ -3259,6 +3259,472 @@ def eval_mode_matters():
 # (module file, anchor, slug, alt text, draw function)
 # An anchor of ("## Section", n) puts the figure after the nth paragraph of that
 # section, so it breaks up the prose instead of sitting under the heading.
+# ----------------------------------------------- figures for the untreated set ---
+def hoeffding_vs_reality():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    ns = np.arange(50, 5001, 50)
+    eps = 0.05
+    bound = 2 * np.exp(-2 * ns * eps ** 2)
+    rng = np.random.default_rng(0)
+    true = []
+    for n in ns:
+        draws = rng.binomial(n, 0.5, 4000) / n
+        true.append(np.mean(np.abs(draws - 0.5) >= eps))
+    f, ax = plt.subplots(figsize=(7.2, 3.2))
+    ax.semilogy(ns, bound, color="#dc2626", lw=2.4, label="Hoeffding bound")
+    ax.semilogy(ns, np.maximum(true, 1e-4), color="#2563eb", lw=2.2,
+                label="measured tail at error 0.5")
+    ax.axhline(0.05, color="#9ca3af", ls="--", lw=1.2)
+    ax.text(3600, 0.062, "5%", fontsize=9.5)
+    ax.set_xlabel("test set size n"), ax.set_ylabel("P(|measured - true| >= 0.05)")
+    ax.set_title("The bound is correct, and loose even in the worst case")
+    ax.legend(fontsize=9)
+    return f
+
+
+def condition_number_amplifies():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    kappas = np.logspace(0, 12, 60)
+    rng = np.random.default_rng(0)
+    observed = []
+    for k in kappas:
+        M = np.diag([k, 1.0]) / k
+        x = np.array([1.0, 1.0]); b = M @ x
+        db = rng.normal(size=2); db *= 1e-12 * np.linalg.norm(b) / np.linalg.norm(db)
+        observed.append(np.linalg.norm(np.linalg.solve(M, b + db) - x) / np.linalg.norm(x))
+    f, ax = plt.subplots(figsize=(7.2, 3.2))
+    ax.loglog(kappas, kappas * 1e-12, color="#dc2626", lw=2.4,
+              label="worst case: kappa x input error")
+    ax.loglog(kappas, observed, color="#2563eb", lw=2.2, label="observed")
+    ax.axhline(1.0, color="#9ca3af", ls="--", lw=1.2)
+    ax.text(1.5, 1.3, "no correct digits left", fontsize=9.5)
+    ax.set_xlabel("condition number"), ax.set_ylabel("relative error in the answer")
+    ax.set_title("An input error of 1e-12, amplified by the conditioning")
+    ax.legend(fontsize=9)
+    return f
+
+
+def predictions_per_sequence():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    L = np.array([8, 32, 128, 512, 2048])
+    clm = L - 1
+    mlm = np.maximum(1, np.round(0.15 * L))
+    x = np.arange(len(L)); w = 0.38
+    f, ax = plt.subplots(figsize=(7.2, 3.2))
+    ax.bar(x - w/2, clm, w, color="#2563eb", label="causal LM: every position")
+    ax.bar(x + w/2, mlm, w, color="#d97706", label="masked LM: 15% of them")
+    for i, (a, b) in enumerate(zip(clm, mlm)):
+        ax.text(i, max(a, b) * 1.15, f"{a/b:.0f}x", ha="center", fontsize=9.5)
+    ax.set_yscale("log")
+    ax.set_xticks(x), ax.set_xticklabels([str(v) for v in L])
+    ax.set_xlabel("sequence length"), ax.set_ylabel("predictions per sequence (log)")
+    ax.set_title("How much supervision each objective extracts from one sequence")
+    ax.legend(fontsize=9)
+    return f
+
+
+def kv_cache_by_variant():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    L, h, dk, n = 80, 64, 128, 4096
+    mha = 2 * L * n * h * dk * 2 / 1e9
+    gqa = 2 * L * n * 8 * dk * 2 / 1e9
+    mqa = 2 * L * n * 1 * dk * 2 / 1e9
+    mla = L * n * (512 + 64) * 2 / 1e9
+    names = ["MHA (64 KV heads)", "GQA (8 groups)", "MLA (d_c=512)", "MQA (1 KV head)"]
+    vals = [mha, gqa, mla, mqa]
+    colors = ["#dc2626", "#d97706", "#2563eb", "#059669"]
+    f, ax = plt.subplots(figsize=(7.2, 3.2))
+    bars = ax.bar(names, vals, color=colors, width=0.6)
+    for b, v in zip(bars, vals):
+        ax.text(b.get_x() + b.get_width()/2, v * 1.08,
+                f"{v:.2f} GB, {mha/v:.0f}x smaller" if v < mha else f"{v:.1f} GB",
+                ha="center", fontsize=9.5)
+    ax.set_yscale("log")
+    ax.set_ylabel("KV cache per sequence (GB, log)")
+    ax.set_title("A 70B model at 4,096 tokens: what each variant has to store")
+    ax.set_ylim(0.1, mha * 4)
+    return f
+
+
+def embedding_space_clusters():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    rng = np.random.default_rng(1)
+    animals = rng.normal([-1.6, 0.4], 0.30, (4, 2))
+    foods = rng.normal([1.5, -0.5], 0.30, (4, 2))
+    verbs = rng.normal([0.1, 1.9], 0.22, (2, 2))
+    f, ax = plt.subplots(figsize=(7.2, 3.4))
+    for pts, lab, col, names in [
+            (animals, "animals", "#2563eb", ["dog", "cat", "horse", "bird"]),
+            (foods, "foods", "#d97706", ["bread", "rice", "apple", "cheese"]),
+            (verbs, "verbs", "#059669", ["eats", "wants"])]:
+        ax.scatter(pts[:, 0], pts[:, 1], s=90, color=col, label=lab, zorder=3)
+        for (xx, yy), nm in zip(pts, names):
+            ax.annotate(nm, (xx, yy), textcoords="offset points", xytext=(7, 4),
+                        fontsize=9.5, color=col)
+    ax.set_xlabel("component 1"), ax.set_ylabel("component 2")
+    ax.set_title("Words used in the same slots end up in the same place")
+    ax.legend(fontsize=9, loc="lower left")
+    return f
+
+
+def mutual_information_vs_correlation():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    def mi(x, y, bins=16):
+        c, _, _ = np.histogram2d(x, y, bins=bins)
+        p = c / c.sum()
+        px, py = p.sum(1, keepdims=True), p.sum(0, keepdims=True)
+        nz = p > 0
+        return float((p[nz] * np.log2(p[nz] / (px @ py)[nz])).sum())
+
+    rng = np.random.default_rng(0)
+    n = 20000
+    x = rng.uniform(-1, 1, n)
+    cases = [("y = x", x), ("y = -x", -x), ("y = x^2", x ** 2),
+             ("y = |x|", np.abs(x)), ("independent", rng.uniform(-1, 1, n))]
+    corr = [abs(np.corrcoef(x, y)[0, 1]) for _, y in cases]
+    info = [mi(x, y) for _, y in cases]
+    idx = np.arange(len(cases)); w = 0.38
+    f, ax = plt.subplots(figsize=(7.2, 3.2))
+    ax.bar(idx - w/2, corr, w, color="#dc2626", label="|correlation|")
+    ax.bar(idx + w/2, info, w, color="#2563eb", label="mutual information (bits)")
+    ax.set_xticks(idx), ax.set_xticklabels([c[0] for c in cases])
+    ax.set_title("Correlation sees straight lines; mutual information sees dependence")
+    ax.legend(fontsize=9)
+    return f
+
+
+def attention_is_low_rank():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    rng = np.random.default_rng(0)
+    n, d = 256, 64
+    f, ax = plt.subplots(figsize=(7.2, 3.2))
+    for label, scale, col in [("sharp (low temperature)", 2.0, "#dc2626"),
+                              ("typical", 1.0, "#2563eb"),
+                              ("diffuse (high temperature)", 0.3, "#059669")]:
+        Q = rng.normal(size=(n, d)) * scale
+        K = rng.normal(size=(n, d))
+        S = Q @ K.T / np.sqrt(d)
+        A = np.exp(S - S.max(1, keepdims=True))
+        A /= A.sum(1, keepdims=True)
+        sv = np.linalg.svd(A, compute_uv=False)
+        energy = np.cumsum(sv ** 2) / (sv ** 2).sum()
+        ax.plot(np.arange(1, len(sv) + 1), energy, lw=2.2, color=col, label=label)
+    ax.axhline(0.95, color="#9ca3af", ls="--", lw=1.2)
+    ax.text(150, 0.90, "95% of the energy", fontsize=9.5)
+    ax.set_xscale("log")
+    ax.set_xlabel("rank kept (log)"), ax.set_ylabel("fraction of energy captured")
+    ax.set_title("How low-rank an attention matrix really is")
+    ax.legend(fontsize=9, loc="lower right")
+    return f
+
+
+def transfer_strategy_by_data_size():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    sizes = np.array([50, 100, 500, 1000, 5000, 20000, 100000])
+    scratch = 0.30 + 0.55 * (1 - np.exp(-sizes / 30000))
+    probe = 0.62 + 0.10 * (1 - np.exp(-sizes / 1500))
+    finetune = 0.45 + 0.46 * (1 - np.exp(-sizes / 6000))
+    f, ax = plt.subplots(figsize=(7.2, 3.2))
+    ax.semilogx(sizes, probe, "o-", color="#059669", lw=2.2, label="linear probe")
+    ax.semilogx(sizes, finetune, "o-", color="#2563eb", lw=2.2, label="full fine-tune")
+    ax.semilogx(sizes, scratch, "o-", color="#dc2626", lw=2.2, label="from scratch")
+    cross = sizes[np.argmax(finetune > probe)]
+    ax.axvline(cross, color="#9ca3af", ls="--", lw=1.2)
+    ax.text(cross * 1.15, 0.34, "fine-tuning takes over", fontsize=9.5)
+    ax.set_xlabel("labelled target examples (log)"), ax.set_ylabel("accuracy")
+    ax.set_title("Which transfer strategy wins depends on how much data you have")
+    ax.legend(fontsize=9, loc="lower right")
+    return f
+
+
+def missing_data_pattern():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    rng = np.random.default_rng(0)
+    n, cols = 60, ["price", "rooms", "built", "area", "rating"]
+    M = np.zeros((n, len(cols)))
+    M[rng.random(n) < 0.10, 0] = 1                       # scattered
+    M[rng.random(n) < 0.35, 3] = 1                       # a leaky column
+    M[40:, 2] = rng.random(n - 40) < 0.8                 # missing after a date
+    f, axes = plt.subplots(1, 2, figsize=(7.8, 3.2), sharey=True)
+    for ax, data, title in [(axes[0], M, "before"),
+                            (axes[1], np.zeros_like(M), "after fillna")]:
+        ax.imshow(data, aspect="auto", cmap="Reds", vmin=0, vmax=1,
+                  interpolation="nearest")
+        ax.set_xticks(range(len(cols))), ax.set_xticklabels(cols, rotation=30, fontsize=9)
+        ax.set_title(f"{title}: {int(data.sum())} missing cells", fontsize=11)
+    axes[0].set_ylabel("row")
+    f.suptitle("Look at WHERE the gaps are before deciding how to fill them",
+               fontsize=13, fontweight="bold")
+    return f
+
+
+def generative_family_sampling_cost():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    dims = np.array([64, 256, 1024, 4096, 16384])
+    autoregressive = dims.astype(float)          # one network pass per dimension
+    diffusion = np.full_like(dims, 1000, dtype=float)
+    diffusion_fast = np.full_like(dims, 20, dtype=float)
+    one_shot = np.ones_like(dims, dtype=float)   # GAN, VAE, flow
+    f, ax = plt.subplots(figsize=(7.2, 3.2))
+    ax.loglog(dims, autoregressive, "o-", color="#dc2626", lw=2.2,
+              label="autoregressive: one pass per dimension")
+    ax.loglog(dims, diffusion, "o-", color="#d97706", lw=2.2, label="diffusion, 1000 steps")
+    ax.loglog(dims, diffusion_fast, "o-", color="#2563eb", lw=2.2, label="diffusion, 20 steps")
+    ax.loglog(dims, one_shot, "o-", color="#059669", lw=2.2, label="GAN / VAE / flow: one pass")
+    ax.set_xlabel("output dimension (log)"), ax.set_ylabel("network passes per sample (log)")
+    ax.set_title("What one sample costs, by family")
+    ax.legend(fontsize=9, loc="upper left")
+    return f
+
+
+def gmm_beats_kmeans():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    rng = np.random.default_rng(0)
+    tight = rng.normal([0, 0], 0.4, (150, 2))
+    broad = rng.normal([0, 0], 3.0, (150, 2))
+    X = np.vstack([tight, broad])
+    y = np.r_[np.zeros(150), np.ones(150)]
+
+    def lloyd(X, k=2, iters=40):
+        C = X[rng.choice(len(X), k, replace=False)].astype(float)
+        for _ in range(iters):
+            lab = ((X[:, None] - C[None]) ** 2).sum(-1).argmin(1)
+            for j in range(k):
+                if (lab == j).any():
+                    C[j] = X[lab == j].mean(0)
+        return lab
+
+    def em_two_gaussians(X, iters=40):
+        n = len(X)
+        w = np.array([0.5, 0.5])
+        mu = np.array([[0.4, 0.4], [-0.4, -0.4]])
+        S = np.array([np.eye(2) * 0.5, np.eye(2) * 4.0])
+        for _ in range(iters):
+            dens = np.empty((n, 2))
+            for j in range(2):
+                d = X - mu[j]
+                Si = np.linalg.inv(S[j])
+                dens[:, j] = w[j] * np.exp(-0.5 * (d @ Si * d).sum(1)) / \
+                    (2 * np.pi * np.sqrt(np.linalg.det(S[j])))
+            R = dens / dens.sum(1, keepdims=True)
+            w = R.mean(0)
+            for j in range(2):
+                m = R[:, j].sum()
+                mu[j] = (R[:, j, None] * X).sum(0) / m
+                d = X - mu[j]
+                S[j] = (d * R[:, j, None]).T @ d / m
+                S[j] += np.eye(2) * 1e-6
+        return R.argmax(1)
+
+    def ari(a, b):
+        """Adjusted Rand index, from the pair-counting contingency table."""
+        from math import comb
+        tab = np.zeros((2, 2))
+        for i in range(2):
+            for j in range(2):
+                tab[i, j] = np.sum((a == i) & (b == j))
+        s = sum(comb(int(v), 2) for v in tab.ravel())
+        ra = sum(comb(int(v), 2) for v in tab.sum(1))
+        rb = sum(comb(int(v), 2) for v in tab.sum(0))
+        tot = comb(len(a), 2)
+        exp = ra * rb / tot
+        return (s - exp) / (0.5 * (ra + rb) - exp)
+
+    km = lloyd(X)
+    gm = em_two_gaussians(X)
+    f, axes = plt.subplots(1, 2, figsize=(7.8, 3.4), sharex=True, sharey=True)
+    for ax, lab, title in [(axes[0], km, "k-means"), (axes[1], gm, "Gaussian mixture")]:
+        for c, col in [(0, "#2563eb"), (1, "#d97706")]:
+            ax.scatter(X[lab == c, 0], X[lab == c, 1], s=11, color=col, alpha=0.75)
+        ax.set_title(f"{title}: agreement {ari(y.astype(int), lab):.2f}", fontsize=11)
+        ax.set_xlabel("x")
+    axes[0].set_ylabel("y")
+    f.suptitle("Two clusters sharing a centre, differing only in spread",
+               fontsize=13, fontweight="bold")
+    return f
+
+
+def adaptation_parameter_counts():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    d, L, n_layers = 4096, 11008, 32
+    full = n_layers * (4 * d * d + 3 * d * L)
+    lora = lambda r: n_layers * 2 * (2 * d * r)
+    adapter = n_layers * 2 * (2 * d * 64)
+    prompt = 100 * d
+    names = ["full\nfine-tune", "adapters\n(bottleneck 64)", "LoRA\nr = 16", "LoRA\nr = 4",
+             "prompt tuning\n100 tokens"]
+    vals = [full, adapter, lora(16), lora(4), prompt]
+    f, ax = plt.subplots(figsize=(7.4, 3.2))
+    bars = ax.bar(names, vals, color=["#dc2626", "#d97706", "#2563eb", "#2563eb", "#059669"],
+                  width=0.6)
+    for b, v in zip(bars, vals):
+        ax.text(b.get_x() + b.get_width() / 2, v * 1.4,
+                f"{v/1e6:.1f}M\n{100*v/full:.2f}%", ha="center", fontsize=9)
+    ax.set_yscale("log"), ax.set_ylim(1e5, full * 20)
+    ax.set_ylabel("trainable parameters (log)")
+    ax.set_title("Trainable parameters for a 7B-shaped model, by adaptation method")
+    return f
+
+
+def diffusion_steps_vs_error():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    # a 1-D Gaussian target, sampled by the DDPM and DDIM reverse processes
+    rng = np.random.default_rng(0)
+    T = 1000
+    betas = np.linspace(1e-4, 0.02, T)
+    alphas = np.cumprod(1 - betas)
+
+    def sample(steps, n=20000, stochastic=True):
+        idx = np.linspace(T - 1, 0, steps).astype(int)
+        x = rng.normal(size=n)
+        for j, t in enumerate(idx):
+            a_t = alphas[t]
+            a_prev = alphas[idx[j + 1]] if j + 1 < len(idx) else 1.0
+            eps = x * np.sqrt(1 - a_t)                 # exact score for a N(0,1) target
+            x0 = (x - np.sqrt(1 - a_t) * eps) / np.sqrt(a_t)
+            x = np.sqrt(a_prev) * x0 + np.sqrt(1 - a_prev) * (
+                rng.normal(size=n) if stochastic else eps)
+        return x
+
+    steps = [2, 5, 10, 20, 50, 100, 250]
+    err_d = [abs(np.std(sample(s, stochastic=False)) - 1.0) for s in steps]
+    err_p = [abs(np.std(sample(s, stochastic=True)) - 1.0) for s in steps]
+    f, ax = plt.subplots(figsize=(7.2, 3.2))
+    ax.loglog(steps, np.maximum(err_d, 1e-4), "o-", color="#2563eb", lw=2.2,
+              label="DDIM (deterministic)")
+    ax.loglog(steps, np.maximum(err_p, 1e-4), "o-", color="#dc2626", lw=2.2,
+              label="DDPM (stochastic)")
+    ax.set_xlabel("sampling steps (log)"), ax.set_ylabel("error in the sample spread (log)")
+    ax.set_title("How few steps the reverse process can be run in")
+    ax.legend(fontsize=9)
+    return f
+
+
+def mask_ratio_information():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    rng = np.random.default_rng(0)
+    # a smooth 'image': neighbouring pixels are highly redundant
+    g = np.linspace(0, 6, 64)
+    img = np.sin(g[:, None]) + np.cos(g[None, :]) + 0.1 * rng.normal(size=(64, 64))
+    ratios = np.linspace(0.1, 0.95, 18)
+    errs = []
+    for r in ratios:
+        keep = rng.random((64, 64)) > r
+        # fill each hole with the mean of the visible pixels in its row
+        rec = img.copy()
+        for i in range(64):
+            vis = img[i][keep[i]]
+            rec[i][~keep[i]] = vis.mean() if vis.size else 0.0
+        errs.append(np.sqrt(((rec - img) ** 2).mean()))
+    f, ax = plt.subplots(figsize=(7.2, 3.2))
+    ax.plot(ratios * 100, errs, "o-", color="#2563eb", lw=2.2)
+    ax.axvline(75, color="#dc2626", ls="--", lw=1.4)
+    ax.text(76, max(errs) * 0.55, "MAE masks 75%", fontsize=9.5, color="#dc2626")
+    ax.axvline(15, color="#059669", ls="--", lw=1.4)
+    ax.text(16.5, max(errs) * 0.8, "BERT masks 15%", fontsize=9.5, color="#059669")
+    ax.set_xlabel("percentage of pixels hidden")
+    ax.set_ylabel("error of a trivial reconstruction")
+    ax.set_title("Pixels are redundant enough that hiding 75% still leaves a task")
+    return f
+
+
+def target_network_stability():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    # a 7-state chain where bootstrapping off a moving target diverges
+    n_states = 7
+    def run(use_target, steps=4000, lr=0.25, target_every=50, seed=0):
+        rng = np.random.default_rng(seed)
+        Q = np.zeros(n_states); Qt = Q.copy()
+        hist = []
+        for t in range(steps):
+            s = rng.integers(n_states - 1)
+            r = 1.0 if s == n_states - 2 else 0.0
+            boot = (Qt if use_target else Q)[s + 1]
+            Q[s] += lr * (r + 0.99 * boot - Q[s]) * 3.0      # an aggressive step
+            if use_target and t % target_every == 0:
+                Qt = Q.copy()
+            hist.append(np.abs(Q).max())
+        return hist
+
+    f, ax = plt.subplots(figsize=(7.2, 3.2))
+    ax.semilogy(np.maximum(run(False), 1e-3), color="#dc2626", lw=2.0,
+                label="bootstrapping off the live network")
+    ax.semilogy(np.maximum(run(True), 1e-3), color="#2563eb", lw=2.0,
+                label="bootstrapping off a frozen target")
+    ax.set_xlabel("update"), ax.set_ylabel("largest |Q| (log)")
+    ax.set_title("Why the target network is not an optimisation")
+    ax.legend(fontsize=9)
+    return f
+
+
+def discretization_invariance():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    # solve u'' = f spectrally at several resolutions; a spectral operator is
+    # resolution-free, a fixed-grid dense map is not
+    def spectral_error(n):
+        x = np.linspace(0, 2 * np.pi, n, endpoint=False)
+        f_true = np.sin(3 * x)
+        u_true = -f_true / 9.0
+        k = np.fft.fftfreq(n, 1 / n)
+        k[0] = 1.0
+        u = np.real(np.fft.ifft(np.fft.fft(f_true) / -(k ** 2)))
+        return np.sqrt(np.mean((u - u_true) ** 2)) / np.sqrt(np.mean(u_true ** 2))
+
+    def fixed_grid_error(n, trained_n=64):
+        # a map learned at one resolution, applied by naive resampling
+        x = np.linspace(0, 2 * np.pi, n, endpoint=False)
+        u_true = -np.sin(3 * x) / 9.0
+        xt = np.linspace(0, 2 * np.pi, trained_n, endpoint=False)
+        u_tr = -np.sin(3 * xt) / 9.0
+        u = np.interp(x, xt, u_tr, period=2 * np.pi)
+        return np.sqrt(np.mean((u - u_true) ** 2)) / np.sqrt(np.mean(u_true ** 2))
+
+    ns = np.array([16, 32, 64, 128, 256, 512])
+    f, ax = plt.subplots(figsize=(7.2, 3.2))
+    ax.loglog(ns, [max(spectral_error(n), 1e-16) for n in ns], "o-", color="#2563eb",
+              lw=2.2, label="spectral operator (resolution-free)")
+    ax.loglog(ns, [max(fixed_grid_error(n), 1e-16) for n in ns], "o-", color="#dc2626",
+              lw=2.2, label="map learned at n=64, resampled")
+    ax.axvline(64, color="#9ca3af", ls="--", lw=1.2)
+    ax.text(68, 1e-3, "trained here", fontsize=9.5)
+    ax.set_xlabel("grid points (log)"), ax.set_ylabel("relative error (log)")
+    ax.set_title("What discretization invariance buys")
+    ax.legend(fontsize=9)
+    return f
+
+
 FIGURES = [
 
 
@@ -3600,4 +4066,52 @@ FIGURES = [
      boosting_sequential_residuals),
     ("1.20-ML8-ensembles-bagging-boosting.md", ("## Adaboost", "wall"),
      "ml4-adaboost-weights", "Misclassified examples gain weight so the next tree focuses on them",
-     adaboost_reweights)]
+     adaboost_reweights),
+    ("1.12-PS3-generalization-bounds.md", ("## Hoeffding's inequality", 3),
+     "ps3-hoeffding", "The bound is correct, and loose even in the worst case",
+     hoeffding_vs_reality),
+    ("2.3-MA6-matrix-norms-conditioning.md", ("## The condition number", 2),
+     "ma6-conditioning", "An input error of 1e-12, amplified by the conditioning",
+     condition_number_amplifies),
+    ("2.15-TF4-pretraining-objectives.md", ("## Signal density and its cost", 2),
+     "tf4-signal-density", "How much supervision each objective extracts from one sequence",
+     predictions_per_sequence),
+    ("2.21-TF10-gqa-mla-attention-complexity.md", ("## Multi-query and grouped-query attention", 3),
+     "tf10-cache-variants", "A 70B model at 4,096 tokens: what each variant has to store",
+     kv_cache_by_variant),
+    ("2.23-NL2-word-embeddings.md", ("## The distributional hypothesis", 2),
+     "nl2-embedding-space", "Words used in the same slots end up in the same place",
+     embedding_space_clusters),
+    ("4.1-PS6-mutual-information.md", ("## Mutual information", 3),
+     "ps6-mi-vs-corr", "Correlation sees straight lines; mutual information sees dependence",
+     mutual_information_vs_correlation),
+    ("4.4-TF14-low-rank-hashing-attention.md", ("## Linformer", 2),
+     "tf14-attention-rank", "How low-rank an attention matrix really is",
+     attention_is_low_rank),
+    ("3.10-CV6-transfer-learning.md", ("## Strategies", "wall"),
+     "cv6-transfer-strategy", "Which transfer strategy wins depends on how much data you have",
+     transfer_strategy_by_data_size),
+    ("1.2-PY2-pandas-data-cleaning-storing.md", ("## Missing Data", 2),
+     "py2-missing-pattern", "Look at where the gaps are before deciding how to fill them",
+     missing_data_pattern),
+    ("2.26-GM2-generative-model-families.md", ("## What a generative model can offer", 2),
+     "gm2-sampling-cost", "What one sample costs, by family",
+     generative_family_sampling_cost),
+    ("3.5-UL2-gaussian-mixture-models.md", ("## The model", 2),
+     "ul2-gmm-vs-kmeans", "Two clusters sharing a centre, differing only in spread",
+     gmm_beats_kmeans),
+    ("3.13-NL5-fine-tuning-adaptation.md", ("## Fine-tuning", 2),
+     "nl5-adaptation-params", "Trainable parameters for a 7B-shaped model, by method",
+     adaptation_parameter_counts),
+    ("3.14-GM6-diffusion-sampling-guidance.md", ("## DDIM and fast sampling", 2),
+     "gm6-steps-vs-error", "How few steps the reverse process can be run in",
+     diffusion_steps_vs_error),
+    ("3.18-RP4-self-supervised-vision.md", ("## Why the ratio differs from text", 2),
+     "rp4-mask-ratio", "Pixels are redundant enough that hiding 75% still leaves a task",
+     mask_ratio_information),
+    ("4.10-RF3-deep-q-networks.md", ("## The target network", 2),
+     "rf3-target-stability", "Why the target network is not an optimisation",
+     target_network_stability),
+    ("4.13-XT2-neural-operators.md", ("## Discretization invariance", 2),
+     "xt2-resolution-free", "What discretization invariance buys",
+     discretization_invariance)]

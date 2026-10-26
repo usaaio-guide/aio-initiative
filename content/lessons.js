@@ -1399,6 +1399,62 @@
               "p": "**Filling.**"
             },
             {
+              "image": {
+                "alt": "Look at where the gaps are before deciding how to fill them",
+                "src": "assets/module-media/py2-missing-pattern.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "rng = np.random.default_rng(0)",
+                        "n, cols = 60, [\"price\", \"rooms\", \"built\", \"area\", \"rating\"]",
+                        "M = np.zeros((n, len(cols)))",
+                        "M[rng.random(n) < 0.10, 0] = 1                       # scattered",
+                        "M[rng.random(n) < 0.35, 3] = 1                       # a leaky column",
+                        "M[40:, 2] = rng.random(n - 40) < 0.8                 # missing after a date",
+                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.2), sharey=True)",
+                        "for ax, data, title in [(axes[0], M, \"before\"),",
+                        "                        (axes[1], np.zeros_like(M), \"after fillna\")]:",
+                        "    ax.imshow(data, aspect=\"auto\", cmap=\"Reds\", vmin=0, vmax=1,",
+                        "              interpolation=\"nearest\")",
+                        "    ax.set_xticks(range(len(cols))), ax.set_xticklabels(cols, rotation=30, fontsize=9)",
+                        "    ax.set_title(f\"{title}: {int(data.sum())} missing cells\", fontsize=11)",
+                        "axes[0].set_ylabel(\"row\")",
+                        "f.suptitle(\"Look at WHERE the gaps are before deciding how to fill them\",",
+                        "           fontsize=13, fontweight=\"bold\")",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
               "code": {
                 "language": "python",
                 "lines": [
@@ -6599,6 +6655,63 @@
             },
             {
               "p": "And it is **distribution-free**. No normality, no variance estimate, nothing about $h$. That generality is exactly why it is loose: it must hold for the worst case, including a $Z_i$ with variance $\\tfrac14$, so for an accurate classifier — where the variance is much smaller — the true tail is far thinner than the bound says."
+            },
+            {
+              "image": {
+                "alt": "The bound is correct, and loose even in the worst case",
+                "src": "assets/module-media/ps3-hoeffding.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "ns = np.arange(50, 5001, 50)",
+                        "eps = 0.05",
+                        "bound = 2 * np.exp(-2 * ns * eps ** 2)",
+                        "rng = np.random.default_rng(0)",
+                        "true = []",
+                        "for n in ns:",
+                        "    draws = rng.binomial(n, 0.5, 4000) / n",
+                        "    true.append(np.mean(np.abs(draws - 0.5) >= eps))",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
+                        "ax.semilogy(ns, bound, color=\"#dc2626\", lw=2.4, label=\"Hoeffding bound\")",
+                        "ax.semilogy(ns, np.maximum(true, 1e-4), color=\"#2563eb\", lw=2.2,",
+                        "            label=\"measured tail at error 0.5\")",
+                        "ax.axhline(0.05, color=\"#9ca3af\", ls=\"--\", lw=1.2)",
+                        "ax.text(3600, 0.062, \"5%\", fontsize=9.5)",
+                        "ax.set_xlabel(\"test set size n\"), ax.set_ylabel(\"P(|measured - true| >= 0.05)\")",
+                        "ax.set_title(\"The bound is correct, and loose even in the worst case\")",
+                        "ax.legend(fontsize=9)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
             },
             {
               "p": "**Applying it.** Evaluate a fixed classifier on $n = 1000$ held-out examples and ask how likely the measurement is off by $\\varepsilon = 0.05$:"
@@ -15403,6 +15516,63 @@
               "p": "**Error amplification theorem.** For $Ax = b$ perturbed to $A(x+\\delta x) = b+\\delta b$:"
             },
             {
+              "image": {
+                "alt": "An input error of 1e-12, amplified by the conditioning",
+                "src": "assets/module-media/ma6-conditioning.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "kappas = np.logspace(0, 12, 60)",
+                        "rng = np.random.default_rng(0)",
+                        "observed = []",
+                        "for k in kappas:",
+                        "    M = np.diag([k, 1.0]) / k",
+                        "    x = np.array([1.0, 1.0]); b = M @ x",
+                        "    db = rng.normal(size=2); db *= 1e-12 * np.linalg.norm(b) / np.linalg.norm(db)",
+                        "    observed.append(np.linalg.norm(np.linalg.solve(M, b + db) - x) / np.linalg.norm(x))",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
+                        "ax.loglog(kappas, kappas * 1e-12, color=\"#dc2626\", lw=2.4,",
+                        "          label=\"worst case: kappa x input error\")",
+                        "ax.loglog(kappas, observed, color=\"#2563eb\", lw=2.2, label=\"observed\")",
+                        "ax.axhline(1.0, color=\"#9ca3af\", ls=\"--\", lw=1.2)",
+                        "ax.text(1.5, 1.3, \"no correct digits left\", fontsize=9.5)",
+                        "ax.set_xlabel(\"condition number\"), ax.set_ylabel(\"relative error in the answer\")",
+                        "ax.set_title(\"An input error of 1e-12, amplified by the conditioning\")",
+                        "ax.legend(fontsize=9)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
               "tex": "\\frac{\\lVert\\delta x\\rVert}{\\lVert x\\rVert} \\le \\kappa(A)\\,\\frac{\\lVert\\delta b\\rVert}{\\lVert b\\rVert}."
             },
             {
@@ -22185,6 +22355,60 @@
               "p": "Raising the mask ratio does not straightforwardly fix this. At 40% masking the remaining context is thin enough that many masked tokens are genuinely unpredictable, so the extra targets carry little information — and the model learns to hedge rather than to represent. The 15% figure is an empirical optimum for text; for images, where redundancy is far higher, the optimum is 75% ([Contrastive Learning](/module/?id=contrastive-learning) §3)."
             },
             {
+              "image": {
+                "alt": "How much supervision each objective extracts from one sequence",
+                "src": "assets/module-media/tf4-signal-density.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "L = np.array([8, 32, 128, 512, 2048])",
+                        "clm = L - 1",
+                        "mlm = np.maximum(1, np.round(0.15 * L))",
+                        "x = np.arange(len(L)); w = 0.38",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
+                        "ax.bar(x - w/2, clm, w, color=\"#2563eb\", label=\"causal LM: every position\")",
+                        "ax.bar(x + w/2, mlm, w, color=\"#d97706\", label=\"masked LM: 15% of them\")",
+                        "for i, (a, b) in enumerate(zip(clm, mlm)):",
+                        "    ax.text(i, max(a, b) * 1.15, f\"{a/b:.0f}x\", ha=\"center\", fontsize=9.5)",
+                        "ax.set_yscale(\"log\")",
+                        "ax.set_xticks(x), ax.set_xticklabels([str(v) for v in L])",
+                        "ax.set_xlabel(\"sequence length\"), ax.set_ylabel(\"predictions per sequence (log)\")",
+                        "ax.set_title(\"How much supervision each objective extracts from one sequence\")",
+                        "ax.legend(fontsize=9)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
               "p": "**ELECTRA** is the interesting response: instead of predicting masked tokens, a small generator proposes replacements and the main model classifies *every* position as original or replaced. Signal density returns to 100%, and it matches BERT's quality at a quarter of the compute."
             }
           ]
@@ -24204,7 +24428,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "def patchify(img, P):",
                   "    \"\"\"Non-overlapping P x P patches, flattened. Equivalent to a Conv2d with",
                   "    kernel P and stride P -- which is how every implementation does it.\"\"\"",
@@ -24279,22 +24502,18 @@
                 "language": "python",
                 "lines": [
                   "import torch, timm",
-                  "",
                   "# Pretrained ViT: for almost any practical problem this is the answer.",
                   "model = timm.create_model(\"vit_base_patch16_224.augreg2_in21k_ft_in1k\", pretrained=True)",
                   "model.patch_embed                    # a Conv2d(3, 768, kernel_size=16, stride=16)",
                   "model.cls_token.shape                # (1, 1, 768)",
                   "model.pos_embed.shape                # (1, 197, 768)",
-                  "",
                   "# Higher-resolution fine-tuning: timm interpolates the position embedding.",
                   "model_384 = timm.create_model(\"vit_base_patch16_224\", pretrained=True, img_size=384)",
-                  "",
                   "# Attention maps, for the attention-distance analysis. Forces the slow path.",
                   "from timm.models.vision_transformer import Attention",
                   "attn_maps = []",
                   "def hook(m, i, o): attn_maps.append(o)",
                   "model.blocks[0].attn.register_forward_hook(hook)",
-                  "",
                   "# Feature extraction with the head removed.",
                   "feats = timm.create_model(\"vit_base_patch16_224\", pretrained=True, num_classes=0)(x)"
                 ]
@@ -24793,6 +25012,64 @@
             },
             {
               "p": "**Grouped-query attention (GQA):** $g$ key/value groups, with $h/g$ query heads sharing each. The cache shrinks by $h/g$. MHA is $g=h$; MQA is $g=1$."
+            },
+            {
+              "image": {
+                "alt": "A 70B model at 4,096 tokens: what each variant has to store",
+                "src": "assets/module-media/tf10-cache-variants.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "L, h, dk, n = 80, 64, 128, 4096",
+                        "mha = 2 * L * n * h * dk * 2 / 1e9",
+                        "gqa = 2 * L * n * 8 * dk * 2 / 1e9",
+                        "mqa = 2 * L * n * 1 * dk * 2 / 1e9",
+                        "mla = L * n * (512 + 64) * 2 / 1e9",
+                        "names = [\"MHA (64 KV heads)\", \"GQA (8 groups)\", \"MLA (d_c=512)\", \"MQA (1 KV head)\"]",
+                        "vals = [mha, gqa, mla, mqa]",
+                        "colors = [\"#dc2626\", \"#d97706\", \"#2563eb\", \"#059669\"]",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
+                        "bars = ax.bar(names, vals, color=colors, width=0.6)",
+                        "for b, v in zip(bars, vals):",
+                        "    ax.text(b.get_x() + b.get_width()/2, v * 1.08,",
+                        "            f\"{v:.2f} GB, {mha/v:.0f}x smaller\" if v < mha else f\"{v:.1f} GB\",",
+                        "            ha=\"center\", fontsize=9.5)",
+                        "ax.set_yscale(\"log\")",
+                        "ax.set_ylabel(\"KV cache per sequence (GB, log)\")",
+                        "ax.set_title(\"A 70B model at 4,096 tokens: what each variant has to store\")",
+                        "ax.set_ylim(0.1, mha * 4)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
             },
             {
               "p": "The trade is quality. MQA loses measurable accuracy on some tasks — all query heads must read from the same key space, so heads can no longer specialize their retrieval. GQA at $g=8$ recovers essentially all of MHA's quality at $h/g$ times the saving, which is why it is now standard (LLaMA-2 70B, Mistral, most current models)."
@@ -25631,6 +25908,62 @@
             },
             {
               "p": "The crudest implementation is a co-occurrence count matrix, one row per word type, one column per context word. It works, and it is enormous and sparse. Everything below is a way of factorizing that matrix into something small and dense, either explicitly (GloVe, SVD of PMI) or implicitly (word2vec)."
+            },
+            {
+              "image": {
+                "alt": "Words used in the same slots end up in the same place",
+                "src": "assets/module-media/nl2-embedding-space.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "rng = np.random.default_rng(1)",
+                        "animals = rng.normal([-1.6, 0.4], 0.30, (4, 2))",
+                        "foods = rng.normal([1.5, -0.5], 0.30, (4, 2))",
+                        "verbs = rng.normal([0.1, 1.9], 0.22, (2, 2))",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.4))",
+                        "for pts, lab, col, names in [",
+                        "        (animals, \"animals\", \"#2563eb\", [\"dog\", \"cat\", \"horse\", \"bird\"]),",
+                        "        (foods, \"foods\", \"#d97706\", [\"bread\", \"rice\", \"apple\", \"cheese\"]),",
+                        "        (verbs, \"verbs\", \"#059669\", [\"eats\", \"wants\"])]:",
+                        "    ax.scatter(pts[:, 0], pts[:, 1], s=90, color=col, label=lab, zorder=3)",
+                        "    for (xx, yy), nm in zip(pts, names):",
+                        "        ax.annotate(nm, (xx, yy), textcoords=\"offset points\", xytext=(7, 4),",
+                        "                    fontsize=9.5, color=col)",
+                        "ax.set_xlabel(\"component 1\"), ax.set_ylabel(\"component 2\")",
+                        "ax.set_title(\"Words used in the same slots end up in the same place\")",
+                        "ax.legend(fontsize=9, loc=\"lower left\")",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
             }
           ]
         },
@@ -26802,7 +27135,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "def linear_autoencoder_closed_form(X, k):",
                   "    mean = X.mean(axis=0)",
                   "    Xc = X - mean",
@@ -26828,11 +27160,9 @@
                   "        self.b1 = np.zeros(d_hidden)",
                   "        self.W2 = rng.normal(0, np.sqrt(2 / d_hidden), (d_hidden, d_in))",
                   "        self.b2 = np.zeros(d_in)",
-                  "",
                   "    def forward(self, x):",
                   "        h = np.maximum(x @ self.W1 + self.b1, 0)",
                   "        return h @ self.W2 + self.b2",
-                  "",
                   "    def step(self, noisy, clean, lr=1e-3):",
                   "        h = np.maximum(noisy @ self.W1 + self.b1, 0)",
                   "        recon = h @ self.W2 + self.b2",
@@ -26898,7 +27228,6 @@
                 "lines": [
                   "import torch",
                   "from torch import nn",
-                  "",
                   "class VAE(nn.Module):",
                   "    def __init__(self, d_in=8, d_hidden=32, d_z=2):",
                   "        super().__init__()",
@@ -26908,13 +27237,11 @@
                   "        self.decoder = nn.Sequential(nn.Linear(d_z, d_hidden), nn.ReLU(),",
                   "                                     nn.Linear(d_hidden, d_in))",
                   "        self.d_z = d_z",
-                  "",
                   "    def forward(self, x):",
                   "        h = self.features(x)",
                   "        mu, logvar = self.mu(h), self.logvar(h)",
                   "        z = mu + torch.exp(0.5 * logvar) * torch.randn_like(mu)",
                   "        return self.decoder(z), mu, logvar",
-                  "",
                   "torch.manual_seed(0)",
                   "model = VAE()",
                   "optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)",
@@ -26926,7 +27253,6 @@
                   "optimizer.zero_grad()",
                   "loss.backward()",
                   "optimizer.step()",
-                  "",
                   "model.eval()",
                   "with torch.no_grad():",
                   "    z = torch.randn(4, model.d_z)",
@@ -27160,6 +27486,60 @@
             },
             {
               "p": "**Explicit versus implicit.** Explicit models define $p_\\theta(x)$ and optimize it. Implicit models (GANs) define only a sampling procedure — you can draw from them but never evaluate a density, which is both their freedom and their main limitation."
+            },
+            {
+              "image": {
+                "alt": "What one sample costs, by family",
+                "src": "assets/module-media/gm2-sampling-cost.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "dims = np.array([64, 256, 1024, 4096, 16384])",
+                        "autoregressive = dims.astype(float)          # one network pass per dimension",
+                        "diffusion = np.full_like(dims, 1000, dtype=float)",
+                        "diffusion_fast = np.full_like(dims, 20, dtype=float)",
+                        "one_shot = np.ones_like(dims, dtype=float)   # GAN, VAE, flow",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
+                        "ax.loglog(dims, autoregressive, \"o-\", color=\"#dc2626\", lw=2.2,",
+                        "          label=\"autoregressive: one pass per dimension\")",
+                        "ax.loglog(dims, diffusion, \"o-\", color=\"#d97706\", lw=2.2, label=\"diffusion, 1000 steps\")",
+                        "ax.loglog(dims, diffusion_fast, \"o-\", color=\"#2563eb\", lw=2.2, label=\"diffusion, 20 steps\")",
+                        "ax.loglog(dims, one_shot, \"o-\", color=\"#059669\", lw=2.2, label=\"GAN / VAE / flow: one pass\")",
+                        "ax.set_xlabel(\"output dimension (log)\"), ax.set_ylabel(\"network passes per sample (log)\")",
+                        "ax.set_title(\"What one sample costs, by family\")",
+                        "ax.legend(fontsize=9, loc=\"upper left\")",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
             }
           ]
         },
@@ -27323,7 +27703,6 @@
                 "lines": [
                   "import numpy as np",
                   "from scipy.linalg import sqrtm",
-                  "",
                   "def autoregressive_sample(conditional_fn, d, rng):",
                   "    \"\"\"Exact by the chain rule -- and d sequential passes. That cost is the",
                   "    reason this family lost the image domain despite better likelihoods.\"\"\"",
@@ -27376,11 +27755,9 @@
                   "        d = np.sqrt(((X[:, None, :] - X[None, :, :]) ** 2).sum(-1))",
                   "        np.fill_diagonal(d, np.inf)",
                   "        return np.sort(d, axis=1)[:, k - 1]",
-                  "",
                   "    def in_manifold(A, B, radii_B):",
                   "        d = np.sqrt(((A[:, None, :] - B[None, :, :]) ** 2).sum(-1))",
                   "        return (d <= radii_B[None, :]).any(1).mean()",
-                  "",
                   "    r_real = knn_radii(real_feats, k)",
                   "    r_gen = knn_radii(gen_feats, k)",
                   "    return {\"precision\": float(in_manifold(gen_feats, real_feats, r_real)),",
@@ -27410,17 +27787,14 @@
                   "import torch",
                   "from torchmetrics.image.fid import FrechetInceptionDistance",
                   "from torchmetrics.image.inception import InceptionScore",
-                  "",
                   "fid = FrechetInceptionDistance(feature=2048)",
                   "fid.update(real_uint8_images, real=True)",
                   "fid.update(fake_uint8_images, real=False)",
                   "fid.compute()                # report the sample count alongside; 50k is standard",
-                  "",
                   "# Precision/recall, which FID conflates.",
                   "#   pip install prdc",
                   "from prdc import compute_prdc",
                   "compute_prdc(real_features, fake_features, nearest_k=5)",
-                  "",
                   "# VQ-VAE quantization with the straight-through estimator.",
                   "def quantize(z_e, codebook):",
                   "    d = (z_e.pow(2).sum(-1, keepdim=True) - 2 * z_e @ codebook.T",
@@ -27791,7 +28165,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "def reparameterize(mu, logvar, rng):",
                   "    \"\"\"z = mu + sigma * eps with eps ~ N(0, I). The randomness now sits in a",
                   "    parameter-free leaf, so d z / d mu = 1 and the gradient flows -- which is",
@@ -27859,7 +28232,6 @@
                 "language": "python",
                 "lines": [
                   "import torch, torch.nn as nn",
-                  "",
                   "class VAE(nn.Module):",
                   "    def __init__(self, d_in=784, d_hid=400, d_z=20):",
                   "        super().__init__()",
@@ -27868,7 +28240,6 @@
                   "        self.logvar = nn.Linear(d_hid, d_z)          # predict LOG variance",
                   "        self.dec = nn.Sequential(nn.Linear(d_z, d_hid), nn.ReLU(),",
                   "                                 nn.Linear(d_hid, d_in))",
-                  "",
                   "    def forward(self, x):",
                   "        h = self.enc(x)",
                   "        mu, logvar = self.mu(h), self.logvar(h)",
@@ -27880,10 +28251,8 @@
                   "    recon = nn.functional.binary_cross_entropy_with_logits(logits, x, reduction=\"sum\")",
                   "    kld = -0.5 * torch.sum(1 + logvar - mu.pow(2) - logvar.exp())",
                   "    return recon + beta * kld",
-                  "",
                   "# KL annealing: let reconstruction dominate first, or the latent collapses.",
                   "beta = min(1.0, step / warmup_steps)",
-                  "",
                   "# Generation: sample the prior and decode.",
                   "with torch.no_grad():",
                   "    samples = model.dec(torch.randn(64, d_z)).sigmoid()"
@@ -28215,7 +28584,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "def optimal_discriminator(p_data, p_g, eps=1e-12):",
                   "    \"\"\"D*(x) = p_data / (p_data + p_g). At the equilibrium p_g = p_data this is",
                   "    1/2 everywhere -- the discriminator reduced to guessing.\"\"\"",
@@ -28297,7 +28665,6 @@
                 "lines": [
                   "import torch, torch.nn as nn",
                   "import torch.nn.functional as F",
-                  "",
                   "# Non-saturating losses -- the standard formulation.",
                   "def d_loss(d_real, d_fake):",
                   "    return (F.binary_cross_entropy_with_logits(d_real, torch.ones_like(d_real))",
@@ -28306,7 +28673,6 @@
                   "def g_loss(d_fake):",
                   "    # MAXIMIZE log D(G(z)), not minimize log(1 - D(G(z))).",
                   "    return F.binary_cross_entropy_with_logits(d_fake, torch.ones_like(d_fake))",
-                  "",
                   "# WGAN-GP: no sigmoid on the critic, and the penalty on interpolates.",
                   "def wgan_gp(critic, real, fake, lam=10.0):",
                   "    t = torch.rand(real.size(0), 1, 1, 1, device=real.device)",
@@ -28314,14 +28680,12 @@
                   "    d_hat = critic(x_hat)",
                   "    g = torch.autograd.grad(d_hat.sum(), x_hat, create_graph=True)[0]",
                   "    return lam * ((g.flatten(1).norm(2, dim=1) - 1) ** 2).mean()",
-                  "",
                   "# Spectral normalization: one wrapper per layer.",
                   "critic = nn.Sequential(",
                   "    nn.utils.parametrizations.spectral_norm(nn.Conv2d(3, 64, 4, 2, 1)),",
                   "    nn.LeakyReLU(0.2),",
                   "    nn.utils.parametrizations.spectral_norm(nn.Conv2d(64, 128, 4, 2, 1)),",
                   ")",
-                  "",
                   "# Two-timescale update: the discriminator learns faster.",
                   "opt_d = torch.optim.Adam(D.parameters(), lr=4e-4, betas=(0.0, 0.9))",
                   "opt_g = torch.optim.Adam(G.parameters(), lr=1e-4, betas=(0.0, 0.9))"
@@ -28776,7 +29140,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "def linear_beta_schedule(T, beta_start=1e-4, beta_end=0.02):",
                   "    return np.linspace(beta_start, beta_end, T)",
                   "",
@@ -28860,21 +29223,17 @@
                 "lines": [
                   "import torch",
                   "from diffusers import UNet2DModel, DDPMScheduler",
-                  "",
                   "model = UNet2DModel(sample_size=64, in_channels=3, out_channels=3,",
                   "                    block_out_channels=(128, 256, 384, 512),",
                   "                    down_block_types=(\"DownBlock2D\",) * 2 + (\"AttnDownBlock2D\",) * 2)",
-                  "",
                   "sched = DDPMScheduler(num_train_timesteps=1000, beta_schedule=\"squaredcos_cap_v2\",",
                   "                      prediction_type=\"epsilon\")     # or \"v_prediction\"",
-                  "",
                   "# The training loop, in full.",
                   "noise = torch.randn_like(images)",
                   "t = torch.randint(0, sched.config.num_train_timesteps, (images.size(0),))",
                   "noisy = sched.add_noise(images, noise, t)            # the closed form",
                   "loss = torch.nn.functional.mse_loss(model(noisy, t).sample, noise)",
                   "loss.backward()",
-                  "",
                   "# The timestep must reach every block -- a sinusoidal embedding added to each",
                   "# residual block, exactly like a positional encoding."
                 ]
@@ -29457,11 +29816,9 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "# ---- finite-difference stand-in for autograd derivatives ---------------------",
                   "# In practice use torch.autograd.grad(..., create_graph=True); these show the",
                   "# structure and let the module be run without a framework.",
-                  "",
                   "def d_dx(f, x, t, h=1e-5):",
                   "    return (f(x + h, t) - f(x - h, t)) / (2 * h)",
                   "",
@@ -29470,9 +29827,7 @@
                   "",
                   "def d_dt(f, x, t, h=1e-5):",
                   "    return (f(x, t + h) - f(x, t - h)) / (2 * h)",
-                  "",
                   "# ---- PDE residuals -----------------------------------------------------------",
-                  "",
                   "def heat_residual(u, x, t, alpha=0.01):",
                   "    \"\"\"u_t - alpha u_xx = 0.\"\"\"",
                   "    return d_dt(u, x, t) - alpha * d2_dx2(u, x, t)",
@@ -29486,9 +29841,7 @@
                   "    uxx = (u(x + h, y) - 2 * u(x, y) + u(x - h, y)) / h ** 2",
                   "    uyy = (u(x, y + h) - 2 * u(x, y) + u(x, y - h)) / h ** 2",
                   "    return uxx + uyy - source(x, y)",
-                  "",
                   "# ---- hard constraints: the best fix for the weighting problem ---------------",
-                  "",
                   "def hard_constraint_dirichlet(net, x, t, u0_fn, x_lo=0.0, x_hi=1.0):",
                   "    \"\"\"u = u0(x) + t (x - lo)(hi - x) N(x, t).",
                   "    Satisfies u(x,0) = u0(x) and u(lo,t) = u(hi,t) = 0 EXACTLY, for any theta.",
@@ -29499,9 +29852,7 @@
                   "    \"\"\"Feed sin/cos of the scaled coordinate: periodicity holds by construction.\"\"\"",
                   "    w = 2 * np.pi / period",
                   "    return net(np.stack([np.cos(w * x), np.sin(w * x)], -1), t)",
-                  "",
                   "# ---- collocation sampling ----------------------------------------------------",
-                  "",
                   "def latin_hypercube(n, bounds, seed=0):",
                   "    \"\"\"Better space-filling than uniform random for the same n.\"\"\"",
                   "    rng = np.random.default_rng(seed)",
@@ -29518,9 +29869,7 @@
                   "    r = np.abs([residual_fn(*p) for p in pool])",
                   "    idx = np.argsort(r)[::-1][:n_new]",
                   "    return np.concatenate([pts, pool[idx]], axis=0)",
-                  "",
                   "# ---- loss weighting ----------------------------------------------------------",
-                  "",
                   "def gradient_balance_weights(grad_norms, alpha=0.1, prev=None):",
                   "    \"\"\"Set each lambda so the terms' gradient norms match. Without this, the",
                   "    residual gradient can be 10^2-10^4 times the boundary gradient, and the",
@@ -29540,9 +29889,7 @@
                   "",
                   "def composite_loss(terms, weights):",
                   "    return float(sum(w * t for w, t in zip(weights, terms)))",
-                  "",
                   "# ---- spectral bias mitigation ------------------------------------------------",
-                  "",
                   "def fourier_features(x, B):",
                   "    \"\"\"gamma(x) = [cos(2 pi Bx), sin(2 pi Bx)]. Flattens the NTK spectrum, so",
                   "    high frequencies are learned at a rate comparable to low ones. sigma of B",
@@ -29567,25 +29914,19 @@
                   "    Low-frequency modes have LARGE eigenvalues and converge fast; high-frequency",
                   "    modes have small ones and may never converge in practice.\"\"\"",
                   "    return (1 - lr * ntk_eigenvalue) ** steps",
-                  "",
                   "# ---- inverse problems --------------------------------------------------------",
-                  "",
                   "class InverseProblem:",
                   "    \"\"\"The PINN's genuine strength: the unknown coefficient is just another",
                   "    trainable parameter. The classical alternative needs a hand-derived adjoint",
                   "    solver per problem.\"\"\"",
-                  "",
                   "    def __init__(self, net_params, unknown_init):",
                   "        self.theta = net_params",
                   "        self.lam = np.array(unknown_init, float)     # optimized alongside theta",
-                  "",
                   "    def loss(self, u, x_r, t_r, x_d, t_d, u_obs, residual_fn, w_data=1.0):",
                   "        r = np.array([residual_fn(u, xi, ti, self.lam) for xi, ti in zip(x_r, t_r)])",
                   "        d = np.array([u(xi, ti) - ui for xi, ti, ui in zip(x_d, t_d, u_obs)])",
                   "        return float((r ** 2).mean() + w_data * (d ** 2).mean())",
-                  "",
                   "# ---- neural operators --------------------------------------------------------",
-                  "",
                   "def deeponet_forward(branch_out, trunk_out):",
                   "    \"\"\"G(a)(y) = sum_k b_k(a) t_k(y). Branch encodes the input FUNCTION at",
                   "    sensor locations; trunk encodes the query POINT.\"\"\"",
@@ -29621,7 +29962,6 @@
                 "lines": [
                   "import torch",
                   "import torch.nn as nn",
-                  "",
                   "# --- derivatives with respect to INPUTS, which is the whole trick",
                   "def grad(y, x, order=1):",
                   "    for _ in range(order):",
@@ -29633,14 +29973,12 @@
                   "    \"\"\"Small and deep, with tanh: smooth and infinitely differentiable.",
                   "    ReLU is a poor choice -- its second derivative is zero almost everywhere,",
                   "    so a second-order residual carries no information.\"\"\"",
-                  "",
                   "    def __init__(self, layers=(2, 50, 50, 50, 50, 1)):",
                   "        super().__init__()",
                   "        net = []",
                   "        for a, b in zip(layers[:-1], layers[1:]):",
                   "            net += [nn.Linear(a, b), nn.Tanh()]",
                   "        self.net = nn.Sequential(*net[:-1])",
-                  "",
                   "    def forward(self, x, t):",
                   "        return self.net(torch.cat([x, t], dim=-1))",
                   "",
@@ -29651,18 +29989,15 @@
                   "    u_x = grad(u, x_r)",
                   "    u_xx = grad(u_x, x_r)",
                   "    return ((u_t + u * u_x - nu * u_xx) ** 2).mean()",
-                  "",
                   "# Adam first, then L-BFGS. L-BFGS works unusually well here because the problem",
                   "# is FULL-BATCH and deterministic -- no minibatch noise to corrupt the curvature",
                   "# estimate, which is what normally breaks quasi-Newton methods in deep learning.",
                   "opt = torch.optim.Adam(model.parameters(), lr=1e-3)",
                   "for _ in range(5000):",
                   "    opt.zero_grad(); loss = total_loss(); loss.backward(); opt.step()",
-                  "",
                   "lbfgs = torch.optim.LBFGS(model.parameters(), max_iter=20000,",
                   "                          tolerance_grad=1e-9, line_search_fn=\"strong_wolfe\")",
                   "lbfgs.step(lambda: (lbfgs.zero_grad(), total_loss().backward(), total_loss())[-1])",
-                  "",
                   "# libraries: deepxde (PINNs), neuraloperator (FNO), modulus (NVIDIA, production)"
                 ]
               }
@@ -30625,9 +30960,6 @@
               ]
             },
             {
-              "p": "**Theorem: uniform maximizes entropy.** Maximize $-\\sum_ip_i\\log p_i$ subject to $\\sum_ip_i = 1$. Lagrangian:"
-            },
-            {
               "image": {
                 "alt": "Entropy peaks when the outcome is least predictable",
                 "src": "assets/module-media/ps4-entropy.png"
@@ -30681,6 +31013,9 @@
                   }
                 ]
               }
+            },
+            {
+              "p": "**Theorem: uniform maximizes entropy.** Maximize $-\\sum_ip_i\\log p_i$ subject to $\\sum_ip_i = 1$. Lagrangian:"
             },
             {
               "tex": "\\mathcal{L} = -\\sum_ip_i\\log p_i - \\lambda\\Big(\\sum_ip_i-1\\Big),\n\\qquad\n\\frac{\\partial\\mathcal{L}}{\\partial p_i} = -\\log p_i - 1 - \\lambda = 0,"
@@ -30975,9 +31310,7 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "# ---- entropy -----------------------------------------------------------------",
-                  "",
                   "def entropy(p, base=2, eps=1e-12):",
                   "    \"\"\"0 log 0 = 0 by convention, justified by lim p log p = 0.\"\"\"",
                   "    p = np.asarray(p, dtype=float)",
@@ -31001,9 +31334,7 @@
                   "",
                   "def nats_to_bits(x):",
                   "    return x / np.log(2)",
-                  "",
                   "# ---- cross-entropy and KL ----------------------------------------------------",
-                  "",
                   "def cross_entropy(p, q, base=2, eps=1e-12):",
                   "    \"\"\"Expected code length when the data is p but the code assumed q.",
                   "    Always >= H(p), with equality iff q == p.\"\"\"",
@@ -31028,9 +31359,7 @@
                   "def kl_gaussian(mu1, var1, mu2, var2):",
                   "    \"\"\"Closed form for two 1-D Gaussians.\"\"\"",
                   "    return 0.5 * (np.log(var2 / var1) + (var1 + (mu1 - mu2) ** 2) / var2 - 1)",
-                  "",
                   "# ---- forward vs reverse KL ---------------------------------------------------",
-                  "",
                   "def fit_gaussian_forward_kl(x_grid, p):",
                   "    \"\"\"Forward KL D(p||q): moment matching. Penalizes MISSING mass, so q spreads",
                   "    to cover every mode -- including the empty space between them.\"\"\"",
@@ -31045,7 +31374,6 @@
                   "    rng = np.random.default_rng(seed)",
                   "    p = np.asarray(p, float); p = p / p.sum()",
                   "    dx = x_grid[1] - x_grid[0]",
-                  "",
                   "    def obj(mu, logvar):",
                   "        var = np.exp(logvar)",
                   "        q = np.exp(-0.5 * (x_grid - mu) ** 2 / var) / np.sqrt(2 * np.pi * var)",
@@ -31053,7 +31381,6 @@
                   "        qn = q * dx",
                   "        m = qn > 1e-12",
                   "        return float((qn[m] * np.log(qn[m] / np.maximum(p[m], 1e-12))).sum())",
-                  "",
                   "    best = (np.inf, None)",
                   "    for _ in range(n_restarts):",
                   "        mu, lv = rng.choice(x_grid), rng.normal(0, 1)",
@@ -31069,7 +31396,6 @@
                   "        if v < best[0]:",
                   "            best = (v, (mu, np.exp(lv)))",
                   "    return best[1]",
-                  "",
                   "# ---- mutual information ------------------------------------------------------"
                 ]
               }
@@ -31089,19 +31415,15 @@
                   "from scipy.spatial.distance import jensenshannon",
                   "from sklearn.metrics import mutual_info_score, normalized_mutual_info_score",
                   "from sklearn.feature_selection import mutual_info_classif",
-                  "",
                   "scipy_entropy(p, base=2)                 # entropy",
                   "scipy_entropy(p, q, base=2)              # KL(p||q) -- note: two args means KL",
                   "jensenshannon(p, q, base=2) ** 2         # scipy returns the DISTANCE (sqrt of JSD)",
-                  "",
                   "# torch: kl_div expects LOG-probabilities as the first argument",
                   "F.kl_div(q.log(), p, reduction=\"batchmean\")          # this computes KL(p || q)",
                   "F.cross_entropy(logits, targets)                     # fused log_softmax + NLL",
                   "F.binary_cross_entropy_with_logits(logits, targets)  # stable; never feed sigmoid output",
-                  "",
                   "normalized_mutual_info_score(labels_true, labels_pred)   # clustering eval",
                   "mutual_info_classif(X, y)                                # per-feature MI, kNN-estimated",
-                  "",
                   "# a language model's bits per byte",
                   "nll = F.cross_entropy(logits.view(-1, V), targets.view(-1), reduction=\"sum\")",
                   "bpb = nll.item() / (np.log(2) * n_bytes)"
@@ -32183,6 +32505,108 @@
               "p": "Latent $z_i \\in \\{1,\\dots,K\\}$ says which component generated $x_i$. The generative story is: draw $z_i \\sim \\text{Categorical}(\\pi)$, then draw $x_i \\sim \\mathcal{N}(\\mu_{z_i}, \\Sigma_{z_i})$. The log-likelihood"
             },
             {
+              "image": {
+                "alt": "Two clusters sharing a centre, differing only in spread",
+                "src": "assets/module-media/ul2-gmm-vs-kmeans.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "rng = np.random.default_rng(0)",
+                        "tight = rng.normal([0, 0], 0.4, (150, 2))",
+                        "broad = rng.normal([0, 0], 3.0, (150, 2))",
+                        "X = np.vstack([tight, broad])",
+                        "y = np.r_[np.zeros(150), np.ones(150)]",
+                        "",
+                        "def lloyd(X, k=2, iters=40):",
+                        "    C = X[rng.choice(len(X), k, replace=False)].astype(float)",
+                        "    for _ in range(iters):",
+                        "        lab = ((X[:, None] - C[None]) ** 2).sum(-1).argmin(1)",
+                        "        for j in range(k):",
+                        "            if (lab == j).any():",
+                        "                C[j] = X[lab == j].mean(0)",
+                        "    return lab",
+                        "",
+                        "def em_two_gaussians(X, iters=40):",
+                        "    n = len(X)",
+                        "    w = np.array([0.5, 0.5])",
+                        "    mu = np.array([[0.4, 0.4], [-0.4, -0.4]])",
+                        "    S = np.array([np.eye(2) * 0.5, np.eye(2) * 4.0])",
+                        "    for _ in range(iters):",
+                        "        dens = np.empty((n, 2))",
+                        "        for j in range(2):",
+                        "            d = X - mu[j]",
+                        "            Si = np.linalg.inv(S[j])",
+                        "            dens[:, j] = w[j] * np.exp(-0.5 * (d @ Si * d).sum(1)) / \\",
+                        "                (2 * np.pi * np.sqrt(np.linalg.det(S[j])))",
+                        "        R = dens / dens.sum(1, keepdims=True)",
+                        "        w = R.mean(0)",
+                        "        for j in range(2):",
+                        "            m = R[:, j].sum()",
+                        "            mu[j] = (R[:, j, None] * X).sum(0) / m",
+                        "            d = X - mu[j]",
+                        "            S[j] = (d * R[:, j, None]).T @ d / m",
+                        "            S[j] += np.eye(2) * 1e-6",
+                        "    return R.argmax(1)",
+                        "",
+                        "def ari(a, b):",
+                        "    \"\"\"Adjusted Rand index, from the pair-counting contingency table.\"\"\"",
+                        "    from math import comb",
+                        "    tab = np.zeros((2, 2))",
+                        "    for i in range(2):",
+                        "        for j in range(2):",
+                        "            tab[i, j] = np.sum((a == i) & (b == j))",
+                        "    s = sum(comb(int(v), 2) for v in tab.ravel())",
+                        "    ra = sum(comb(int(v), 2) for v in tab.sum(1))",
+                        "    rb = sum(comb(int(v), 2) for v in tab.sum(0))",
+                        "    tot = comb(len(a), 2)",
+                        "    exp = ra * rb / tot",
+                        "    return (s - exp) / (0.5 * (ra + rb) - exp)",
+                        "",
+                        "km = lloyd(X)",
+                        "gm = em_two_gaussians(X)",
+                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.4), sharex=True, sharey=True)",
+                        "for ax, lab, title in [(axes[0], km, \"k-means\"), (axes[1], gm, \"Gaussian mixture\")]:",
+                        "    for c, col in [(0, \"#2563eb\"), (1, \"#d97706\")]:",
+                        "        ax.scatter(X[lab == c, 0], X[lab == c, 1], s=11, color=col, alpha=0.75)",
+                        "    ax.set_title(f\"{title}: agreement {ari(y.astype(int), lab):.2f}\", fontsize=11)",
+                        "    ax.set_xlabel(\"x\")",
+                        "axes[0].set_ylabel(\"y\")",
+                        "f.suptitle(\"Two clusters sharing a centre, differing only in spread\",",
+                        "           fontsize=13, fontweight=\"bold\")",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
               "tex": "\\log p(X\\mid\\theta) = \\sum_i \\log\\sum_k \\pi_k\\,\\mathcal{N}(x_i\\mid\\mu_k,\\Sigma_k)"
             },
             {
@@ -33229,7 +33653,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "def rbf_kernel(X, Z, gamma=1.0):",
                   "    x2 = (X ** 2).sum(1)[:, None]",
                   "    z2 = (Z ** 2).sum(1)[None, :]",
@@ -33294,7 +33717,6 @@
                   "from sklearn.kernel_approximation import Nystroem",
                   "from sklearn.pipeline import make_pipeline",
                   "from sklearn.preprocessing import StandardScaler",
-                  "",
                   "kpca = KernelPCA(",
                   "    n_components=10, kernel=\"rbf\", gamma=0.1,",
                   "    fit_inverse_transform=True,      # fits an approximate pre-image map",
@@ -33304,10 +33726,8 @@
                   "kpca.transform(X_new)                # O(n) kernel evaluations per new point",
                   "kpca.inverse_transform(Z)            # approximate, and only with the flag above",
                   "kpca.eigenvalues_                    # the spectrum — check for a gap",
-                  "",
                   "# A precomputed kernel of your own.",
                   "KernelPCA(n_components=5, kernel=\"precomputed\").fit_transform(K)",
-                  "",
                   "# Large n: approximate the kernel with an explicit map, then run linear PCA.",
                   "make_pipeline(Nystroem(gamma=0.1, n_components=500), PCA(n_components=10))"
                 ]
@@ -33788,7 +34208,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "def sqdist(X):",
                   "    x2 = (X ** 2).sum(1)",
                   "    return np.maximum(x2[:, None] - 2 * X @ X.T + x2[None, :], 0.0)",
@@ -33893,20 +34312,16 @@
                   "from sklearn.random_projection import GaussianRandomProjection, johnson_lindenstrauss_min_dim",
                   "from sklearn.preprocessing import StandardScaler",
                   "import umap",
-                  "",
                   "Isomap(n_neighbors=10, n_components=2)",
                   "LocallyLinearEmbedding(n_neighbors=12, n_components=2)",
                   "SpectralEmbedding(n_neighbors=10, n_components=2)",
-                  "",
                   "# t-SNE: PCA first, then check several perplexities and seeds.",
                   "Z50 = PCA(n_components=50).fit_transform(StandardScaler().fit_transform(X))",
                   "for perp in (5, 30, 50):",
                   "    emb = TSNE(n_components=2, perplexity=perp, init=\"pca\", random_state=0).fit_transform(Z50)",
-                  "",
                   "# UMAP: faster, keeps more global structure, AND supports transform().",
                   "reducer = umap.UMAP(n_neighbors=15, min_dist=0.1, random_state=0).fit(Z50)",
                   "reducer.transform(X_new)",
-                  "",
                   "GaussianRandomProjection(eps=0.1).fit_transform(X_huge)",
                   "johnson_lindenstrauss_min_dim(n_samples=100_000, eps=0.1)   # 15,942 -- independent of d"
                 ]
@@ -34212,7 +34627,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "def sgd_noise_floor(grad, x0, L, mu, sigma, eta, T=5000, seed=0):",
                   "    \"\"\"Demonstrates the bias/variance split: the bias term decays geometrically,",
                   "    the variance term settles at eta*L*sigma^2/(2*mu) and stays there.\"\"\"",
@@ -34286,19 +34700,15 @@
                 "lines": [
                   "import torch",
                   "from torch.optim.swa_utils import AveragedModel, SWALR, update_bn",
-                  "",
                   "opt = torch.optim.SGD(model.parameters(), lr=0.05, momentum=0.9)",
-                  "",
                   "# Stochastic weight averaging: average the tail of the run.",
                   "swa_model = AveragedModel(model)",
                   "swa_sched = SWALR(opt, swa_lr=0.01)",
-                  "",
                   "for epoch in range(epochs):",
                   "    train_one_epoch(model, opt)",
                   "    if epoch >= swa_start:",
                   "        swa_model.update_parameters(model)",
                   "        swa_sched.step()",
-                  "",
                   "update_bn(train_loader, swa_model)     # BN statistics must be recomputed"
                 ]
               }
@@ -34516,6 +34926,60 @@
             },
             {
               "p": "The ordering is by trainable parameters, and the choice is essentially a bias–variance decision ([Linear Regression](/module/?id=linear-regression)): more trainable parameters fit the target task better and overfit a small target set faster."
+            },
+            {
+              "image": {
+                "alt": "Which transfer strategy wins depends on how much data you have",
+                "src": "assets/module-media/cv6-transfer-strategy.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "sizes = np.array([50, 100, 500, 1000, 5000, 20000, 100000])",
+                        "scratch = 0.30 + 0.55 * (1 - np.exp(-sizes / 30000))",
+                        "probe = 0.62 + 0.10 * (1 - np.exp(-sizes / 1500))",
+                        "finetune = 0.45 + 0.46 * (1 - np.exp(-sizes / 6000))",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
+                        "ax.semilogx(sizes, probe, \"o-\", color=\"#059669\", lw=2.2, label=\"linear probe\")",
+                        "ax.semilogx(sizes, finetune, \"o-\", color=\"#2563eb\", lw=2.2, label=\"full fine-tune\")",
+                        "ax.semilogx(sizes, scratch, \"o-\", color=\"#dc2626\", lw=2.2, label=\"from scratch\")",
+                        "cross = sizes[np.argmax(finetune > probe)]",
+                        "ax.axvline(cross, color=\"#9ca3af\", ls=\"--\", lw=1.2)",
+                        "ax.text(cross * 1.15, 0.34, \"fine-tuning takes over\", fontsize=9.5)",
+                        "ax.set_xlabel(\"labelled target examples (log)\"), ax.set_ylabel(\"accuracy\")",
+                        "ax.set_title(\"Which transfer strategy wins depends on how much data you have\")",
+                        "ax.legend(fontsize=9, loc=\"lower right\")",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
             }
           ]
         },
@@ -34573,7 +35037,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "def discriminative_lrs(n_blocks, base_lr=1e-3, decay=2.5):",
                   "    \"\"\"Head gets base_lr; each block deeper gets divided by `decay`. Early",
                   "    features are already good -- a large update destroys them.\"\"\"",
@@ -34585,7 +35048,6 @@
                   "class LoRALinear:",
                   "    \"\"\"W is frozen; only A and B train. B starts at zero so the model begins",
                   "    exactly at the pretrained function, and alpha/r decouples r from the LR.\"\"\"",
-                  "",
                   "    def __init__(self, W, r=8, alpha=16, seed=0):",
                   "        rng = np.random.default_rng(seed)",
                   "        d_out, d_in = W.shape",
@@ -34593,10 +35055,8 @@
                   "        self.A = rng.normal(0, 1.0 / r, (r, d_in))",
                   "        self.B = np.zeros((d_out, r))",
                   "        self.scale = alpha / r",
-                  "",
                   "    def __call__(self, x):",
                   "        return x @ self.W.T + self.scale * (x @ self.A.T) @ self.B.T",
-                  "",
                   "    def merged(self):",
                   "        \"\"\"Fold the update into W: zero added latency at inference.\"\"\"",
                   "        return self.W + self.scale * self.B @ self.A",
@@ -34634,13 +35094,11 @@
                   "import torch, torch.nn as nn",
                   "from torchvision.models import resnet50, ResNet50_Weights",
                   "from peft import LoraConfig, get_peft_model",
-                  "",
                   "# ---- linear probe",
                   "m = resnet50(weights=ResNet50_Weights.DEFAULT)",
                   "for p in m.parameters():",
                   "    p.requires_grad = False",
                   "m.fc = nn.Linear(2048, n_classes)           # new head is trainable by default",
-                  "",
                   "# ---- discriminative learning rates",
                   "groups = [{\"params\": m.layer1.parameters(), \"lr\": 1e-5},",
                   "          {\"params\": m.layer2.parameters(), \"lr\": 3e-5},",
@@ -34648,13 +35106,11 @@
                   "          {\"params\": m.layer4.parameters(), \"lr\": 3e-4},",
                   "          {\"params\": m.fc.parameters(),     \"lr\": 1e-3}]",
                   "opt = torch.optim.AdamW(groups, weight_decay=1e-2)",
-                  "",
                   "# ---- LoRA",
                   "cfg = LoraConfig(r=8, lora_alpha=16, target_modules=[\"q_proj\", \"v_proj\"], lora_dropout=0.05)",
                   "model = get_peft_model(base_model, cfg)",
                   "model.print_trainable_parameters()          # typically well under 1%",
                   "model = model.merge_and_unload()            # fold into W for deployment",
-                  "",
                   "# ---- freezing batch norm properly",
                   "for mod in m.modules():",
                   "    if isinstance(mod, nn.BatchNorm2d):",
@@ -35243,7 +35699,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "def elu_feature_map(x):",
                   "    \"\"\"phi(x) = elu(x) + 1: simple, and POSITIVE -- needed so the denominator",
                   "    cannot vanish or change sign.\"\"\"",
@@ -35329,20 +35784,16 @@
                 "lines": [
                   "import torch",
                   "import torch.nn.functional as F",
-                  "",
                   "# The exact baseline any linear method must beat -- not the naive one.",
                   "out = F.scaled_dot_product_attention(q, k, v, is_causal=True)   # FlashAttention",
-                  "",
                   "# Linear attention, in three lines.",
                   "def linear_attn(q, k, v, eps=1e-6):",
                   "    q, k = F.elu(q) + 1, F.elu(k) + 1",
                   "    kv = torch.einsum(\"bshd,bshm->bhdm\", k, v)      # (B, H, D, M) -- fixed size",
                   "    z = 1 / (torch.einsum(\"bshd,bhd->bsh\", q, k.sum(1)) + eps)",
                   "    return torch.einsum(\"bshd,bhdm,bsh->bshm\", q, kv, z)",
-                  "",
                   "# Libraries worth knowing: fla (flash-linear-attention) implements RetNet, GLA,",
                   "# DeltaNet with fused chunked kernels; performer-pytorch for FAVOR+.",
-                  "",
                   "# The evaluation that matters for these methods:",
                   "#   - needle-in-a-haystack at several depths (tests sharp retrieval)",
                   "#   - an induction-head probe (a repeated random sequence)",
@@ -35634,7 +36085,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "def sigmoid(z):",
                   "    out = np.empty_like(z, dtype=float)",
                   "    pos, neg = z >= 0, z < 0",
@@ -35647,7 +36097,6 @@
                   "    \"\"\"Four gate matrices over [h, x]. The forget-gate bias starts at 1 so the",
                   "    cell defaults to REMEMBERING -- a closed gate cannot learn to open, because",
                   "    the gradient that would teach it travels along the path it is closing.\"\"\"",
-                  "",
                   "    def __init__(self, d_in, d_hid, seed=0, forget_bias=1.0):",
                   "        rng = np.random.default_rng(seed)",
                   "        D = d_in + d_hid",
@@ -35660,7 +36109,6 @@
                   "        self.bi = np.zeros(d_hid)",
                   "        self.bc = np.zeros(d_hid)",
                   "        self.bo = np.zeros(d_hid)",
-                  "",
                   "    def step(self, x, h, c):",
                   "        z = np.concatenate([h, x])",
                   "        f = sigmoid(z @ self.Wf + self.bf)",
@@ -35674,7 +36122,6 @@
                   "class GRUCell:",
                   "    \"\"\"Update gate couples keep and write: (1-z) old + z new. One fewer matrix",
                   "    than the LSTM, 25% fewer parameters, no separate protected memory.\"\"\"",
-                  "",
                   "    def __init__(self, d_in, d_hid, seed=0):",
                   "        rng = np.random.default_rng(seed)",
                   "        D = d_in + d_hid",
@@ -35685,7 +36132,6 @@
                   "        self.bz = np.zeros(d_hid)",
                   "        self.br = np.zeros(d_hid)",
                   "        self.b = np.zeros(d_hid)",
-                  "",
                   "    def step(self, x, h):",
                   "        z_in = np.concatenate([h, x])",
                   "        z = sigmoid(z_in @ self.Wz + self.bz)",
@@ -35722,24 +36168,19 @@
                 "language": "python",
                 "lines": [
                   "import torch, torch.nn as nn",
-                  "",
                   "lstm = nn.LSTM(input_size=300, hidden_size=512, num_layers=2,",
                   "               batch_first=True, bidirectional=True, dropout=0.2)",
                   "out, (h_n, c_n) = lstm(x)",
-                  "",
                   "gru = nn.GRU(input_size=300, hidden_size=512, num_layers=2, batch_first=True)",
                   "out, h_n = gru(x)",
-                  "",
                   "# PyTorch packs the four gates into one matrix in the order i, f, g, o,",
                   "# so the forget-gate bias is the SECOND quarter.",
                   "for name, p in lstm.named_parameters():",
                   "    if \"bias_ih\" in name or \"bias_hh\" in name:",
                   "        n = p.size(0) // 4",
                   "        p.data[n:2 * n].fill_(1.0)           # forget-gate bias -> 1",
-                  "",
                   "nn.init.orthogonal_(lstm.weight_hh_l0)",
                   "nn.utils.clip_grad_norm_(lstm.parameters(), 1.0)",
-                  "",
                   "# Variable lengths: pack, or padding corrupts the final state.",
                   "from torch.nn.utils.rnn import pack_padded_sequence",
                   "packed = pack_padded_sequence(x, lengths, batch_first=True, enforce_sorted=False)",
@@ -35929,6 +36370,63 @@
             },
             {
               "p": "For a decoder-only model the modern form is **supervised fine-tuning (SFT)**: format each example as a prompt–response pair, and train with the ordinary causal objective while masking the loss on the prompt tokens. There is no new head and no new architecture — the task is expressed entirely in the text."
+            },
+            {
+              "image": {
+                "alt": "Trainable parameters for a 7B-shaped model, by method",
+                "src": "assets/module-media/nl5-adaptation-params.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "d, L, n_layers = 4096, 11008, 32",
+                        "full = n_layers * (4 * d * d + 3 * d * L)",
+                        "lora = lambda r: n_layers * 2 * (2 * d * r)",
+                        "adapter = n_layers * 2 * (2 * d * 64)",
+                        "prompt = 100 * d",
+                        "names = [\"full\\nfine-tune\", \"adapters\\n(bottleneck 64)\", \"LoRA\\nr = 16\", \"LoRA\\nr = 4\",",
+                        "         \"prompt tuning\\n100 tokens\"]",
+                        "vals = [full, adapter, lora(16), lora(4), prompt]",
+                        "f, ax = plt.subplots(figsize=(7.4, 3.2))",
+                        "bars = ax.bar(names, vals, color=[\"#dc2626\", \"#d97706\", \"#2563eb\", \"#2563eb\", \"#059669\"],",
+                        "              width=0.6)",
+                        "for b, v in zip(bars, vals):",
+                        "    ax.text(b.get_x() + b.get_width() / 2, v * 1.4,",
+                        "            f\"{v/1e6:.1f}M\\n{100*v/full:.2f}%\", ha=\"center\", fontsize=9)",
+                        "ax.set_yscale(\"log\"), ax.set_ylim(1e5, full * 20)",
+                        "ax.set_ylabel(\"trainable parameters (log)\")",
+                        "ax.set_title(\"Trainable parameters for a 7B-shaped model, by adaptation method\")",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
             }
           ]
         },
@@ -36056,7 +36554,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "def sft_labels(prompt_ids, response_ids, ignore=-100):",
                   "    \"\"\"Supervised fine-tuning: train on the RESPONSE tokens only. Masking the",
                   "    prompt is what makes it instruction-following rather than prompt-modelling.\"\"\"",
@@ -36101,7 +36598,6 @@
                   "    reference model's log-probs as the baseline. No reward model, no RL loop.\"\"\"",
                   "    margin = beta * ((logp_chosen - ref_chosen) - (logp_rejected - ref_rejected))",
                   "    return float(np.mean(np.log1p(np.exp(-margin))))",
-                  "",
                   "ADAPTATION_TABLE = {",
                   "    \"0 examples\": \"zero-shot prompt\",",
                   "    \"1-50\": \"few-shot prompt\",",
@@ -36128,25 +36624,20 @@
                   "from transformers import AutoModelForCausalLM, AutoTokenizer",
                   "from peft import LoraConfig, get_peft_model",
                   "from trl import SFTTrainer, DPOTrainer",
-                  "",
                   "tok = AutoTokenizer.from_pretrained(\"meta-llama/Llama-3.1-8B\")",
                   "model = AutoModelForCausalLM.from_pretrained(\"meta-llama/Llama-3.1-8B\",",
                   "                                             torch_dtype=torch.bfloat16)",
-                  "",
                   "# Supervised fine-tuning with LoRA: a few megabytes of adapter per task.",
                   "cfg = LoraConfig(r=16, lora_alpha=32, target_modules=[\"q_proj\", \"v_proj\"])",
                   "model = get_peft_model(model, cfg)",
                   "SFTTrainer(model=model, train_dataset=ds, tokenizer=tok,",
                   "           dataset_text_field=\"text\", max_seq_length=2048).train()",
-                  "",
                   "# Preference optimization, no reward model and no RL loop.",
                   "DPOTrainer(model=model, ref_model=None, beta=0.1,",
                   "           train_dataset=pref_ds, tokenizer=tok).train()",
-                  "",
                   "# Prompting: no gradient step at all.",
                   "prompt = \"Translate to French.\\nsea otter -> loutre de mer\\ncheese ->\"",
                   "out = model.generate(**tok(prompt, return_tensors=\"pt\"), max_new_tokens=10)",
-                  "",
                   "# Chain-of-thought with self-consistency.",
                   "chains = [model.generate(**inputs, do_sample=True, temperature=0.7) for _ in range(8)]"
                 ]
@@ -36339,6 +36830,75 @@
               "p": "Setting $\\sigma_t = 0$ makes it fully deterministic."
             },
             {
+              "image": {
+                "alt": "How few steps the reverse process can be run in",
+                "src": "assets/module-media/gm6-steps-vs-error.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "# a 1-D Gaussian target, sampled by the DDPM and DDIM reverse processes",
+                        "rng = np.random.default_rng(0)",
+                        "T = 1000",
+                        "betas = np.linspace(1e-4, 0.02, T)",
+                        "alphas = np.cumprod(1 - betas)",
+                        "",
+                        "def sample(steps, n=20000, stochastic=True):",
+                        "    idx = np.linspace(T - 1, 0, steps).astype(int)",
+                        "    x = rng.normal(size=n)",
+                        "    for j, t in enumerate(idx):",
+                        "        a_t = alphas[t]",
+                        "        a_prev = alphas[idx[j + 1]] if j + 1 < len(idx) else 1.0",
+                        "        eps = x * np.sqrt(1 - a_t)                 # exact score for a N(0,1) target",
+                        "        x0 = (x - np.sqrt(1 - a_t) * eps) / np.sqrt(a_t)",
+                        "        x = np.sqrt(a_prev) * x0 + np.sqrt(1 - a_prev) * (",
+                        "            rng.normal(size=n) if stochastic else eps)",
+                        "    return x",
+                        "",
+                        "steps = [2, 5, 10, 20, 50, 100, 250]",
+                        "err_d = [abs(np.std(sample(s, stochastic=False)) - 1.0) for s in steps]",
+                        "err_p = [abs(np.std(sample(s, stochastic=True)) - 1.0) for s in steps]",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
+                        "ax.loglog(steps, np.maximum(err_d, 1e-4), \"o-\", color=\"#2563eb\", lw=2.2,",
+                        "          label=\"DDIM (deterministic)\")",
+                        "ax.loglog(steps, np.maximum(err_p, 1e-4), \"o-\", color=\"#dc2626\", lw=2.2,",
+                        "          label=\"DDPM (stochastic)\")",
+                        "ax.set_xlabel(\"sampling steps (log)\"), ax.set_ylabel(\"error in the sample spread (log)\")",
+                        "ax.set_title(\"How few steps the reverse process can be run in\")",
+                        "ax.legend(fontsize=9)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
               "p": "**Why fewer steps work.** Because the process is deterministic and only depends on the marginals, you can take a **subsequence** of timesteps $\\{\\tau_1,\\dots,\\tau_S\\}\\subset\\{1,\\dots,T\\}$ and jump between them. 1000 steps become 50 with modest quality loss, or 20 with more. The model is unchanged — this is a change of sampler, not of training."
             },
             {
@@ -36483,7 +37043,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "def ddim_step(x_t, eps, t, t_prev, ab, eta=0.0):",
                   "    \"\"\"eta = 0 is fully deterministic. The same trained network is used --",
                   "    this is a change of SAMPLER, not of training.\"\"\"",
@@ -36568,24 +37127,19 @@
                 "lines": [
                   "import torch",
                   "from diffusers import StableDiffusionPipeline, DPMSolverMultistepScheduler, DDIMScheduler",
-                  "",
                   "pipe = StableDiffusionPipeline.from_pretrained(",
                   "    \"stabilityai/stable-diffusion-2-1\", torch_dtype=torch.float16).to(\"cuda\")",
-                  "",
                   "# Swap the sampler without retraining: DPM-Solver reaches good samples in 20 steps.",
                   "pipe.scheduler = DPMSolverMultistepScheduler.from_config(pipe.scheduler.config)",
-                  "",
                   "image = pipe(",
                   "    prompt=\"a photograph of an astronaut riding a horse\",",
                   "    negative_prompt=\"blurry, low quality\",",
                   "    guidance_scale=7.5,            # w in the CFG formula",
                   "    num_inference_steps=20,",
                   ").images[0]",
-                  "",
                   "# DDIM inversion: deterministic sampling makes noise -> image a bijection,",
                   "# so an image can be mapped back to its latent and edited.",
                   "pipe.scheduler = DDIMScheduler.from_config(pipe.scheduler.config)",
-                  "",
                   "# Latent-space arithmetic: interpolate in noise space for smooth morphs.",
                   "z = torch.randn(1, 4, 64, 64)      # 64x64x4, not 512x512x3 -- the 48x saving"
                 ]
@@ -37245,7 +37799,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "def l2_normalize(X, eps=1e-12):",
                   "    \"\"\"Cosine similarity requires unit vectors; normalizing also removes the",
                   "    magnitude cheat and bounds the logits, which stabilizes training.\"\"\"",
@@ -37290,19 +37843,16 @@
                   "    \"\"\"Decouples K from the batch size. The queue only works because the key",
                   "    encoder moves slowly (m = 0.999 => a ~1000-step averaging window), so",
                   "    embeddings enqueued hundreds of steps ago are still roughly consistent.\"\"\"",
-                  "",
                   "    def __init__(self, dim, K=65536, seed=0):",
                   "        rng = np.random.default_rng(seed)",
                   "        self.queue = l2_normalize(rng.standard_normal((K, dim)))",
                   "        self.ptr, self.K = 0, K",
-                  "",
                   "    def enqueue(self, keys):",
                   "        keys = l2_normalize(keys)",
                   "        b = keys.shape[0]",
                   "        idx = (self.ptr + np.arange(b)) % self.K",
                   "        self.queue[idx] = keys",
                   "        self.ptr = (self.ptr + b) % self.K",
-                  "",
                   "    def negatives(self):",
                   "        return self.queue",
                   "",
@@ -37332,13 +37882,10 @@
                   "    logits = logit_scale * I @ T.T                 # (N, N), diagonal is correct",
                   "    N = logits.shape[0]",
                   "    tgt = np.arange(N)",
-                  "",
                   "    def ce(L):",
                   "        L = L - L.max(1, keepdims=True)",
                   "        return float(np.mean(np.log(np.exp(L).sum(1)) - L[tgt, tgt]))",
-                  "",
                   "    return 0.5 * (ce(logits) + ce(logits.T))",
-                  "",
                   "AUGMENTATION_NOTES = {",
                   "    \"random_resized_crop\": \"scale + translation invariance; the single strongest one\",",
                   "    \"color_jitter\": \"REQUIRED with crop -- without it the model matches views on the \"",
@@ -37363,7 +37910,6 @@
                   "import torch, torch.nn.functional as F",
                   "import torchvision.transforms as T",
                   "import open_clip",
-                  "",
                   "# SimCLR augmentation policy: crop + colour jitter is the load-bearing pair.",
                   "simclr_tf = T.Compose([",
                   "    T.RandomResizedCrop(224, scale=(0.2, 1.0)),",
@@ -37374,7 +37920,6 @@
                   "    T.ToTensor(),",
                   "    T.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),",
                   "])",
-                  "",
                   "def nt_xent(z1, z2, tau=0.5):",
                   "    N = z1.size(0)",
                   "    z = F.normalize(torch.cat([z1, z2]), dim=1)",
@@ -37382,7 +37927,6 @@
                   "    sim.fill_diagonal_(float(\"-inf\"))                    # never match yourself",
                   "    targets = torch.cat([torch.arange(N, 2 * N), torch.arange(0, N)]).to(z.device)",
                   "    return F.cross_entropy(sim, targets)",
-                  "",
                   "# CLIP zero-shot.",
                   "model, _, preprocess = open_clip.create_model_and_transforms(\"ViT-B-32\", pretrained=\"openai\")",
                   "tokenizer = open_clip.get_tokenizer(\"ViT-B-32\")",
@@ -37792,7 +38336,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "def l2_normalize(X, eps=1e-12):",
                   "    return X / (np.linalg.norm(X, axis=-1, keepdims=True) + eps)",
                   "",
@@ -37825,16 +38368,13 @@
                   "    cannot also have per-dimension standard deviation >= gamma.\"\"\"",
                   "    N, D = Z1.shape",
                   "    inv = float(np.mean(np.sum((Z1 - Z2) ** 2, axis=1)))",
-                  "",
                   "    def var_term(Z):",
                   "        s = np.sqrt(Z.var(0) + eps)",
                   "        return float(np.mean(np.maximum(0.0, gamma - s)))",
-                  "",
                   "    def cov_term(Z):",
                   "        Zc = Z - Z.mean(0)",
                   "        C = Zc.T @ Zc / (N - 1)",
                   "        return float((C ** 2).sum() - (np.diag(C) ** 2).sum()) / D",
-                  "",
                   "    return lam * inv + mu * (var_term(Z1) + var_term(Z2)) + nu * (cov_term(Z1) + cov_term(Z2))",
                   "",
                   "def sinkhorn(scores, eps=0.05, iters=3):",
@@ -37877,7 +38417,6 @@
                 "language": "python",
                 "lines": [
                   "import torch, torch.nn as nn, torch.nn.functional as F",
-                  "",
                   "# BYOL: the stop-gradient is not optional.",
                   "def byol_step(online, target, predictor, x1, x2, m=0.996):",
                   "    p1 = predictor(online(x1))",
@@ -37889,7 +38428,6 @@
                   "        for tp, op in zip(target.parameters(), online.parameters()):",
                   "            tp.mul_(m).add_(op, alpha=1 - m)              # EMA target",
                   "    return loss",
-                  "",
                   "# SimSiam: same, without the momentum encoder.",
                   "def simsiam_step(encoder, predictor, x1, x2):",
                   "    z1, z2 = encoder(x1), encoder(x2)",
@@ -37897,7 +38435,6 @@
                   "    loss = -0.5 * (F.cosine_similarity(p1, z2.detach(), dim=-1).mean()",
                   "                   + F.cosine_similarity(p2, z1.detach(), dim=-1).mean())",
                   "    return loss",
-                  "",
                   "# VICReg: the anti-collapse term written out.",
                   "def vicreg_loss(z1, z2, lam=25., mu=25., nu=1., gamma=1., eps=1e-4):",
                   "    inv = F.mse_loss(z1, z2)",
@@ -37909,7 +38446,6 @@
                   "        c = (z.T @ z) / (z.size(0) - 1)",
                   "        return (c.pow(2).sum() - c.diagonal().pow(2).sum()) / z.size(1)",
                   "    return lam * inv + mu * var + nu * (cov(z1) + cov(z2))",
-                  "",
                   "# Monitor this, not the loss.",
                   "with torch.no_grad():",
                   "    std = F.normalize(z1, dim=1).std(dim=0).mean().item()   # ~1/sqrt(d) is healthy"
@@ -38266,7 +38802,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "def mask_tokens(x, mask_ratio=0.15, mask_id=0, rng=None):",
                   "    \"\"\"BERT-style: choose positions, replace with [MASK], keep the originals",
                   "    as targets. Only the masked positions contribute to the loss.\"\"\"",
@@ -38345,18 +38880,15 @@
                 "lines": [
                   "import torch, torch.nn as nn",
                   "from transformers import AutoModelForMaskedLM, DataCollatorForLanguageModeling",
-                  "",
                   "# Masked language modelling: the collator does the masking, targets are -100",
                   "# everywhere except the masked positions.",
                   "collator = DataCollatorForLanguageModeling(tokenizer, mlm=True, mlm_probability=0.15)",
                   "model = AutoModelForMaskedLM.from_pretrained(\"bert-base-uncased\")",
                   "out = model(**batch)          # out.loss is computed on masked positions only",
-                  "",
                   "# Masked image modelling with timm's MAE-style models.",
                   "import timm",
                   "enc = timm.create_model(\"vit_base_patch16_224.mae\", pretrained=True, num_classes=0)",
                   "feats = enc(images)           # (B, 768) frozen features",
-                  "",
                   "# The evaluation protocol: FREEZE, then fit a linear head.",
                   "for p in enc.parameters():",
                   "    p.requires_grad = False",
@@ -38558,6 +39090,69 @@
               "p": "Text is information-dense: given \"the capital of France is [MASK]\", no local statistic supplies \"Paris\", so 15% already makes a hard task. Remove much more and the remaining context stops constraining the answer, and the task becomes ill-posed rather than hard."
             },
             {
+              "image": {
+                "alt": "Pixels are redundant enough that hiding 75% still leaves a task",
+                "src": "assets/module-media/rp4-mask-ratio.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "rng = np.random.default_rng(0)",
+                        "# a smooth 'image': neighbouring pixels are highly redundant",
+                        "g = np.linspace(0, 6, 64)",
+                        "img = np.sin(g[:, None]) + np.cos(g[None, :]) + 0.1 * rng.normal(size=(64, 64))",
+                        "ratios = np.linspace(0.1, 0.95, 18)",
+                        "errs = []",
+                        "for r in ratios:",
+                        "    keep = rng.random((64, 64)) > r",
+                        "    # fill each hole with the mean of the visible pixels in its row",
+                        "    rec = img.copy()",
+                        "    for i in range(64):",
+                        "        vis = img[i][keep[i]]",
+                        "        rec[i][~keep[i]] = vis.mean() if vis.size else 0.0",
+                        "    errs.append(np.sqrt(((rec - img) ** 2).mean()))",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
+                        "ax.plot(ratios * 100, errs, \"o-\", color=\"#2563eb\", lw=2.2)",
+                        "ax.axvline(75, color=\"#dc2626\", ls=\"--\", lw=1.4)",
+                        "ax.text(76, max(errs) * 0.55, \"MAE masks 75%\", fontsize=9.5, color=\"#dc2626\")",
+                        "ax.axvline(15, color=\"#059669\", ls=\"--\", lw=1.4)",
+                        "ax.text(16.5, max(errs) * 0.8, \"BERT masks 15%\", fontsize=9.5, color=\"#059669\")",
+                        "ax.set_xlabel(\"percentage of pixels hidden\")",
+                        "ax.set_ylabel(\"error of a trivial reconstruction\")",
+                        "ax.set_title(\"Pixels are redundant enough that hiding 75% still leaves a task\")",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
               "p": "Images are highly redundant: natural images are smooth almost everywhere, so a $16\\times16$ patch is well approximated by interpolating its neighbours. At 15% masking, a blur solves the problem. At 75%, the chance that all four neighbours of a masked patch survive is $0.25^4 = 0.4\\%$, so interpolation has nothing to work with and content must be inferred."
             },
             {
@@ -38664,7 +39259,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "def mae_mask(n_patches, mask_ratio=0.75, rng=None):",
                   "    \"\"\"Random per image. The ENCODER never sees the masked positions, which is",
                   "    what makes pretraining 3-4x cheaper than a dense method.\"\"\"",
@@ -38733,7 +39327,6 @@
                   "    \"\"\"DINO's emergent segmentation: the CLS token's attention over patches,",
                   "    reshaped to the image grid, outlines the foreground object.\"\"\"",
                   "    return attn[0, 1:].reshape(grid, grid)",
-                  "",
                   "METHOD_COMPARISON = {",
                   "    \"MAE\":  {\"linear_probe\": 0.68, \"knn\": 0.55, \"finetune\": 0.84, \"emergent_seg\": False},",
                   "    \"DINO\": {\"linear_probe\": 0.80, \"knn\": 0.78, \"finetune\": 0.83, \"emergent_seg\": True},",
@@ -38752,19 +39345,15 @@
                 "language": "python",
                 "lines": [
                   "import timm, torch",
-                  "",
                   "# MAE-pretrained ViT: fine-tune it, do not freeze it.",
                   "mae = timm.create_model(\"vit_base_patch16_224.mae\", pretrained=True, num_classes=0)",
-                  "",
                   "# DINOv2: designed to be used FROZEN.",
                   "dino = torch.hub.load(\"facebookresearch/dinov2\", \"dinov2_vitb14\")",
                   "with torch.no_grad():",
                   "    feats = dino(images)                 # strong enough for kNN, retrieval, linear probes",
-                  "",
                   "# The emergent segmentation, visualized.",
                   "out = dino.get_intermediate_layers(images, n=1, return_class_token=True)",
                   "# reshape the CLS token's attention over patches to the grid and plot",
-                  "",
                   "# Evaluate BOTH ways -- the two probes frequently disagree by 20 points.",
                   "from sklearn.linear_model import LogisticRegression",
                   "from sklearn.neighbors import KNeighborsClassifier",
@@ -39351,7 +39940,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "def l2_normalize(X, eps=1e-12):",
                   "    return X / (np.linalg.norm(X, axis=-1, keepdims=True) + eps)",
                   "",
@@ -39418,11 +40006,9 @@
                   "    I, T = l2_normalize(img_emb), l2_normalize(txt_emb)",
                   "    logits = logit_scale * I @ T.T",
                   "    tgt = np.arange(logits.shape[0])",
-                  "",
                   "    def ce(L):",
                   "        L = L - L.max(1, keepdims=True)",
                   "        return float(np.mean(np.log(np.exp(L).sum(1)) - L[tgt, tgt]))",
-                  "",
                   "    return 0.5 * (ce(logits) + ce(logits.T))",
                   "",
                   "def siglip_loss(img_emb, txt_emb, t=10.0, b=-10.0):",
@@ -39471,23 +40057,19 @@
                 "language": "python",
                 "lines": [
                   "import torch, open_clip",
-                  "",
                   "# SigLIP is the better default: trains well at 4k batch, no global softmax.",
                   "model, _, preprocess = open_clip.create_model_and_transforms(",
                   "    \"ViT-B-16-SigLIP\", pretrained=\"webli\")",
                   "tokenizer = open_clip.get_tokenizer(\"ViT-B-16-SigLIP\")",
-                  "",
                   "with torch.no_grad():",
                   "    img_f = torch.nn.functional.normalize(model.encode_image(images), dim=-1)",
                   "    txt_f = torch.nn.functional.normalize(model.encode_text(tokenizer(texts)), dim=-1)",
                   "    probs = (100.0 * img_f @ txt_f.T).softmax(-1)",
-                  "",
                   "# Retrieval at scale: precompute, index, search, then rerank the shortlist.",
                   "import faiss",
                   "index = faiss.IndexFlatIP(512)        # inner product == cosine ONLY if normalized",
                   "index.add(image_embeddings.numpy())",
                   "scores, ids = index.search(query_embedding.numpy(), k=100)",
-                  "",
                   "# Zero-shot with prompt ensembling: average template embeddings, RENORMALIZE.",
                   "templates = [\"a photo of a {}.\", \"a blurry photo of a {}.\", \"a photo of the {}.\"]"
                 ]
@@ -39740,6 +40322,67 @@
               "p": "Reading: **the reduction in uncertainty about $X$ from learning $Y$.**"
             },
             {
+              "image": {
+                "alt": "Correlation sees straight lines; mutual information sees dependence",
+                "src": "assets/module-media/ps6-mi-vs-corr.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "def mi(x, y, bins=16):",
+                        "    c, _, _ = np.histogram2d(x, y, bins=bins)",
+                        "    p = c / c.sum()",
+                        "    px, py = p.sum(1, keepdims=True), p.sum(0, keepdims=True)",
+                        "    nz = p > 0",
+                        "    return float((p[nz] * np.log2(p[nz] / (px @ py)[nz])).sum())",
+                        "",
+                        "rng = np.random.default_rng(0)",
+                        "n = 20000",
+                        "x = rng.uniform(-1, 1, n)",
+                        "cases = [(\"y = x\", x), (\"y = -x\", -x), (\"y = x^2\", x ** 2),",
+                        "         (\"y = |x|\", np.abs(x)), (\"independent\", rng.uniform(-1, 1, n))]",
+                        "corr = [abs(np.corrcoef(x, y)[0, 1]) for _, y in cases]",
+                        "info = [mi(x, y) for _, y in cases]",
+                        "idx = np.arange(len(cases)); w = 0.38",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
+                        "ax.bar(idx - w/2, corr, w, color=\"#dc2626\", label=\"|correlation|\")",
+                        "ax.bar(idx + w/2, info, w, color=\"#2563eb\", label=\"mutual information (bits)\")",
+                        "ax.set_xticks(idx), ax.set_xticklabels([c[0] for c in cases])",
+                        "ax.set_title(\"Correlation sees straight lines; mutual information sees dependence\")",
+                        "ax.legend(fontsize=9)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
               "p": "Properties: $I\\ge0$ (it is a KL), symmetric, and $I(X;Y)=0$ iff $X\\perp Y$. Also $I(X;X) = H(X)$ — knowing $X$ removes all uncertainty about $X$, so information about yourself is your entropy."
             },
             {
@@ -39871,9 +40514,7 @@
                   "    P = np.asarray(P, float); P = P / P.sum()",
                   "    hx, hy = entropy(P.sum(1), base), entropy(P.sum(0), base)",
                   "    return 2 * mutual_information(P, base) / max(hx + hy, 1e-12)",
-                  "",
                   "# ---- coding ------------------------------------------------------------------",
-                  "",
                   "def huffman_lengths(probs):",
                   "    \"\"\"Optimal among integer-length symbol codes; within 1 bit of H.\"\"\"",
                   "    import heapq",
@@ -39902,9 +40543,7 @@
                   "",
                   "def compression_ratio(bpb):",
                   "    return 8.0 / bpb                                # against raw 8-bit bytes",
-                  "",
                   "# ---- data-processing inequality ---------------------------------------------",
-                  "",
                   "def check_dpi(P_xy, channel_yz, base=2):",
                   "    \"\"\"X -> Y -> Z. Post-processing cannot create information: I(X;Z) <= I(X;Y).\"\"\"",
                   "    P_xy = np.asarray(P_xy, float); P_xy = P_xy / P_xy.sum()",
@@ -40290,7 +40929,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "def online_softmax_update(m, l, O, s_block, V_block):",
                   "    \"\"\"The FlashAttention core. Shift-invariance of softmax makes the rescaling",
                   "    EXACT: e^{z-m} = e^{m'-m} e^{z-m'}, so nothing is approximated.\"\"\"",
@@ -40369,21 +41007,17 @@
                 "lines": [
                   "import torch",
                   "import torch.nn.functional as F",
-                  "",
                   "# The one-liner: dispatches to FlashAttention when shapes and dtypes allow.",
                   "out = F.scaled_dot_product_attention(q, k, v, is_causal=True)",
-                  "",
                   "# Force a backend, to check what you are actually getting.",
                   "from torch.nn.attention import sdpa_kernel, SDPBackend",
                   "with sdpa_kernel(SDPBackend.FLASH_ATTENTION):",
                   "    out = F.scaled_dot_product_attention(q, k, v, is_causal=True)",
-                  "",
                   "# Conditions that silently fall back to the slow path:",
                   "#   - need_weights=True (you asked for the matrix, so it must be materialized)",
                   "#   - an arbitrary additive attn_mask (rather than is_causal)",
                   "#   - fp32 inputs on some versions",
                   "#   - head dimension above the kernel's supported maximum",
-                  "",
                   "# Measure the difference.",
                   "import time",
                   "for backend in (SDPBackend.MATH, SDPBackend.FLASH_ATTENTION):",
@@ -40788,7 +41422,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "def sliding_window_mask(n, w, causal=True):",
                   "    \"\"\"Cost O(nw). Receptive field grows LINEARLY with depth, like a CNN.\"\"\"",
                   "    i = np.arange(n)[:, None]",
@@ -40875,21 +41508,17 @@
                 "lines": [
                   "import torch",
                   "from transformers import AutoModelForCausalLM, AutoConfig, SinkCache",
-                  "",
                   "# Mistral-style sliding window: set in the config, applied in the attention mask.",
                   "cfg = AutoConfig.from_pretrained(\"mistralai/Mistral-7B-v0.1\")",
                   "cfg.sliding_window                       # 4096",
-                  "",
                   "# StreamingLLM: keep sinks plus a window, constant memory over unbounded input.",
                   "cache = SinkCache(window_length=1024, num_sink_tokens=4)",
                   "out = model(input_ids, past_key_values=cache)",
-                  "",
                   "# Inspect the sinks yourself.",
                   "out = model(input_ids, output_attentions=True)",
                   "attn = out.attentions[layer][0, head]    # (n, n)",
                   "print(\"sink mass:\", attn[:, :4].sum(-1).mean().item())",
                   "print(\"entropy:\", -(attn * attn.clamp_min(1e-12).log()).sum(-1).mean().item())",
-                  "",
                   "# Block-sparse attention kernels, when a pattern is fixed and known.",
                   "#   pip install flash-attn   # supports sliding window natively",
                   "#   F.scaled_dot_product_attention(q, k, v, attn_mask=block_mask)"
@@ -41068,6 +41697,66 @@
               "p": "**The method.** Project the keys and values along the *sequence* dimension before attending:"
             },
             {
+              "image": {
+                "alt": "How low-rank an attention matrix really is",
+                "src": "assets/module-media/tf14-attention-rank.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "rng = np.random.default_rng(0)",
+                        "n, d = 256, 64",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
+                        "for label, scale, col in [(\"sharp (low temperature)\", 2.0, \"#dc2626\"),",
+                        "                          (\"typical\", 1.0, \"#2563eb\"),",
+                        "                          (\"diffuse (high temperature)\", 0.3, \"#059669\")]:",
+                        "    Q = rng.normal(size=(n, d)) * scale",
+                        "    K = rng.normal(size=(n, d))",
+                        "    S = Q @ K.T / np.sqrt(d)",
+                        "    A = np.exp(S - S.max(1, keepdims=True))",
+                        "    A /= A.sum(1, keepdims=True)",
+                        "    sv = np.linalg.svd(A, compute_uv=False)",
+                        "    energy = np.cumsum(sv ** 2) / (sv ** 2).sum()",
+                        "    ax.plot(np.arange(1, len(sv) + 1), energy, lw=2.2, color=col, label=label)",
+                        "ax.axhline(0.95, color=\"#9ca3af\", ls=\"--\", lw=1.2)",
+                        "ax.text(150, 0.90, \"95% of the energy\", fontsize=9.5)",
+                        "ax.set_xscale(\"log\")",
+                        "ax.set_xlabel(\"rank kept (log)\"), ax.set_ylabel(\"fraction of energy captured\")",
+                        "ax.set_title(\"How low-rank an attention matrix really is\")",
+                        "ax.legend(fontsize=9, loc=\"lower right\")",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
               "tex": "\\text{out} = \\operatorname{softmax}\\!\\left(\\frac{Q(EK)^\\top}{\\sqrt d}\\right)(FV),"
             },
             {
@@ -41205,7 +41894,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "def softmax(x, axis=-1):",
                   "    x = x - x.max(axis=axis, keepdims=True)",
                   "    e = np.exp(x)",
@@ -41239,7 +41927,6 @@
                   "    seg = max(n // m, 1)",
                   "    Q_land = np.stack([Q[i * seg:(i + 1) * seg].mean(0) for i in range(m)])",
                   "    K_land = np.stack([K[i * seg:(i + 1) * seg].mean(0) for i in range(m)])",
-                  "",
                   "    F_ = softmax(Q @ K_land.T / np.sqrt(d))          # (n, m)",
                   "    A_ = softmax(Q_land @ K_land.T / np.sqrt(d))     # (m, m)",
                   "    B_ = softmax(Q_land @ K.T / np.sqrt(d))          # (m, n)",
@@ -41278,7 +41965,6 @@
                   "    low-rank scheme will help.\"\"\"",
                   "    s = np.linalg.svd(A, compute_uv=False)",
                   "    return float(np.sqrt((s[rank:] ** 2).sum()) / np.sqrt((s ** 2).sum()))",
-                  "",
                   "EVALUATION_CHECKLIST = {",
                   "    \"exact_or_approximate\": \"approximate methods need paired quality claims\",",
                   "    \"baseline\": \"FlashAttention, not naive attention\",",
@@ -41301,21 +41987,17 @@
                 "lines": [
                   "import torch",
                   "import torch.nn.functional as F",
-                  "",
                   "# The baseline. Exact, 2-4x faster than naive, O(n) memory.",
                   "out = F.scaled_dot_product_attention(q, k, v, is_causal=True)",
-                  "",
                   "# Measure the low-rank assumption on your own data before trusting it.",
                   "with torch.no_grad():",
                   "    A = (q @ k.transpose(-1, -2) / q.size(-1) ** 0.5).softmax(-1)",
                   "    s = torch.linalg.svdvals(A[0, 0])                     # one head",
                   "    print(\"energy in top 64:\", (s[:64] ** 2).sum() / (s ** 2).sum())",
                   "# Do this per head: diffuse heads are low-rank, retrieval heads are not.",
-                  "",
                   "# Reference implementations, mostly of historical interest now:",
                   "#   nystrom-attention, reformer-pytorch, linformer-pytorch",
                   "#   xformers has several as swappable attention ops",
-                  "",
                   "# What is actually used at long context today:",
                   "#   - FlashAttention (exact)",
                   "#   - sliding-window attention (Mistral)",
@@ -41774,7 +42456,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "def discretize_zoh(A, B, delta):",
                   "    \"\"\"Zero-order hold: A_bar = exp(delta A). Delta controls the TIMESCALE --",
                   "    how much the state moves per token.\"\"\"",
@@ -41882,23 +42563,18 @@
                 "language": "python",
                 "lines": [
                   "import torch",
-                  "",
                   "# Mamba: the reference implementation with the fused selective scan.",
                   "#   pip install mamba-ssm",
                   "from mamba_ssm import Mamba",
-                  "",
                   "layer = Mamba(d_model=768, d_state=16, d_conv=4, expand=2).cuda()",
                   "y = layer(x)                       # x: (B, L, d_model)",
-                  "",
                   "# Generation: constant memory, no KV cache.",
                   "from mamba_ssm.utils.generation import InferenceParams",
                   "params = InferenceParams(max_seqlen=1_000_000, max_batch_size=1)",
                   "# The state is d_state x d_model per layer -- independent of position.",
-                  "",
                   "# Hybrids, which currently perform best at scale:",
                   "#   ai21labs/Jamba-v0.1  -- Mamba layers with attention every 8th layer",
                   "#   Zyphra/Zamba2        -- shared attention block interleaved",
-                  "",
                   "# Evaluate with a retrieval probe, not perplexity: an SSM's weakness is",
                   "# precise lookup, and perplexity will not show it."
                 ]
@@ -42363,7 +43039,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "def normalize(x, eps=1e-12):",
                   "    return x / np.maximum(np.linalg.norm(x, axis=-1, keepdims=True), eps)",
                   "",
@@ -42409,14 +43084,11 @@
                   "chunks = chunk_documents(docs)",
                   "chunk_vectors = embedding_model.encode([c.text for c in chunks], normalize_embeddings=True)",
                   "index.add(chunk_vectors)",
-                  "",
                   "query_vector = embedding_model.encode([query], normalize_embeddings=True)[0]",
                   "ids, scores = index.search(query_vector, k=30)",
                   "candidates = [chunks[i] for i in ids]",
-                  "",
                   "reranked = reranker.rank(query, candidates)[:6]",
                   "context = \"\\n\\n\".join(f\"Source: {c.source}\\n{c.text}\" for c in reranked)",
-                  "",
                   "answer = llm.generate(",
                   "    system=\"Answer using only the provided context. If the context is insufficient, say so.\",",
                   "    user=f\"Question: {query}\\n\\nContext:\\n{context}\",",
@@ -42792,7 +43464,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "def cross_attention(Q, K, V):",
                   "    d = Q.shape[-1]",
                   "    s = Q @ K.T / np.sqrt(d)",
@@ -42897,7 +43568,6 @@
                   "import torch",
                   "from transformers import (LlavaForConditionalGeneration, Blip2ForConditionalGeneration,",
                   "                          AutoProcessor)",
-                  "",
                   "# The dominant pattern: frozen encoders, trained connector.",
                   "llava = LlavaForConditionalGeneration.from_pretrained(",
                   "    \"llava-hf/llava-1.5-7b-hf\", torch_dtype=torch.float16, device_map=\"auto\")",
@@ -42905,16 +43575,13 @@
                   "inputs = proc(text=\"USER: <image>\\nWhat is unusual here? ASSISTANT:\",",
                   "              images=image, return_tensors=\"pt\")",
                   "out = llava.generate(**inputs, max_new_tokens=200)",
-                  "",
                   "# BLIP-2's Q-Former: 32 query tokens regardless of resolution.",
                   "Blip2ForConditionalGeneration.from_pretrained(\"Salesforce/blip2-opt-2.7b\")",
-                  "",
                   "# Text-to-image: latent diffusion, cross-attention conditioning, CFG.",
                   "from diffusers import StableDiffusionXLPipeline",
                   "pipe = StableDiffusionXLPipeline.from_pretrained(",
                   "    \"stabilityai/stable-diffusion-xl-base-1.0\", torch_dtype=torch.float16).to(\"cuda\")",
                   "img = pipe(prompt, guidance_scale=7.5, num_inference_steps=30).images[0]",
-                  "",
                   "# The diagnostic that matters: encode a blank image and re-evaluate.",
                   "blank = torch.zeros_like(pixel_values)"
                 ]
@@ -43685,7 +44352,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "def effective_horizon(gamma):",
                   "    \"\"\"1/(1-gamma) steps. At 0.99 that is 100; at 0.999, 1000. This is what",
                   "    gamma really controls.\"\"\"",
@@ -43764,10 +44430,8 @@
                 "lines": [
                   "import numpy as np",
                   "import gymnasium as gym",
-                  "",
                   "env = gym.make(\"FrozenLake-v1\", is_slippery=True)",
                   "env.observation_space.n, env.action_space.n",
-                  "",
                   "# Tabular environments expose their dynamics, so planning is possible.",
                   "P = np.zeros((env.observation_space.n, env.action_space.n, env.observation_space.n))",
                   "R = np.zeros((env.observation_space.n, env.action_space.n))",
@@ -43776,9 +44440,7 @@
                   "        for prob, s2, r, done in env.unwrapped.P[s][a]:",
                   "            P[s, a, s2] += prob",
                   "            R[s, a] += prob * r",
-                  "",
                   "V, pi, iters = value_iteration(P, R, gamma=0.99)",
-                  "",
                   "# Most real environments do NOT expose P and R -- which is where model-free",
                   "# methods start (4.4). Check before assuming you can plan.",
                   "hasattr(env.unwrapped, \"P\")"
@@ -44281,7 +44943,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "def mc_update(V, states, returns, alpha):",
                   "    \"\"\"Unbiased: E[G] = V^pi by definition. And high variance, since G sums",
                   "    many random rewards -- and it needs the episode to END.\"\"\"",
@@ -44379,12 +45040,10 @@
                 "lines": [
                   "import numpy as np",
                   "import gymnasium as gym",
-                  "",
                   "env = gym.make(\"CliffWalking-v0\")",
                   "Q_sarsa = np.zeros((env.observation_space.n, env.action_space.n))",
                   "Q_qlearn = np.zeros_like(Q_sarsa)",
                   "rng = np.random.default_rng(0)",
-                  "",
                   "for episode in range(500):",
                   "    s, _ = env.reset()",
                   "    a = epsilon_greedy(Q_sarsa[s], eps=0.1, rng=rng)",
@@ -44395,7 +45054,6 @@
                   "        a2 = epsilon_greedy(Q_sarsa[s2], eps=0.1, rng=rng)",
                   "        sarsa_update(Q_sarsa, s, a, r, s2, a2, alpha=0.5, gamma=1.0, done=done)",
                   "        s, a = s2, a2",
-                  "",
                   "# Q-learning on the same environment learns the cliff-edge route and falls off",
                   "# during training; SARSA learns the safe route. Compare ONLINE return during",
                   "# training against GREEDY return after -- they rank the two methods oppositely."
@@ -44600,6 +45258,70 @@
               "p": "Freezing $\\theta^-$ for $C$ steps (typically 1,000–10,000) turns each interval into an ordinary supervised regression against a fixed target, which is stable."
             },
             {
+              "image": {
+                "alt": "Why the target network is not an optimisation",
+                "src": "assets/module-media/rf3-target-stability.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "# a 7-state chain where bootstrapping off a moving target diverges",
+                        "n_states = 7",
+                        "def run(use_target, steps=4000, lr=0.25, target_every=50, seed=0):",
+                        "    rng = np.random.default_rng(seed)",
+                        "    Q = np.zeros(n_states); Qt = Q.copy()",
+                        "    hist = []",
+                        "    for t in range(steps):",
+                        "        s = rng.integers(n_states - 1)",
+                        "        r = 1.0 if s == n_states - 2 else 0.0",
+                        "        boot = (Qt if use_target else Q)[s + 1]",
+                        "        Q[s] += lr * (r + 0.99 * boot - Q[s]) * 3.0      # an aggressive step",
+                        "        if use_target and t % target_every == 0:",
+                        "            Qt = Q.copy()",
+                        "        hist.append(np.abs(Q).max())",
+                        "    return hist",
+                        "",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
+                        "ax.semilogy(np.maximum(run(False), 1e-3), color=\"#dc2626\", lw=2.0,",
+                        "            label=\"bootstrapping off the live network\")",
+                        "ax.semilogy(np.maximum(run(True), 1e-3), color=\"#2563eb\", lw=2.0,",
+                        "            label=\"bootstrapping off a frozen target\")",
+                        "ax.set_xlabel(\"update\"), ax.set_ylabel(\"largest |Q| (log)\")",
+                        "ax.set_title(\"Why the target network is not an optimisation\")",
+                        "ax.legend(fontsize=9)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
               "p": "**The trade in $C$.** Small $C$ propagates value information quickly and is unstable; large $C$ is stable and slow, since the target lags the current estimate by up to $C$ steps. **Polyak averaging** — $\\theta^-\\leftarrow\\tau\\theta + (1-\\tau)\\theta^-$ with $\\tau\\approx0.005$ every step — is the smooth alternative and is standard in continuous-control algorithms."
             }
           ]
@@ -44673,17 +45395,13 @@
                 "lines": [
                   "import numpy as np",
                   "from collections import deque",
-                  "",
                   "class ReplayBuffer:",
                   "    \"\"\"Decorrelates samples AND reuses each transition many times. Valid only",
                   "    because Q-learning's target does not reference the behaviour policy.\"\"\"",
-                  "",
                   "    def __init__(self, capacity=1_000_000):",
                   "        self.buf = deque(maxlen=capacity)",
-                  "",
                   "    def push(self, s, a, r, s2, done):",
                   "        self.buf.append((s, a, r, s2, float(done)))",
-                  "",
                   "    def sample(self, batch, rng):",
                   "        idx = rng.integers(0, len(self.buf), batch)",
                   "        b = [self.buf[i] for i in idx]",
@@ -44692,14 +45410,11 @@
                   "class PrioritizedBuffer:",
                   "    \"\"\"Sample by |delta|^alpha, correct with importance weights (1/(N p))^beta.",
                   "    Roughly a 2x speedup, at the cost of two hyperparameters.\"\"\"",
-                  "",
                   "    def __init__(self, capacity=1_000_000, alpha=0.6):",
                   "        self.buf, self.prio, self.alpha = deque(maxlen=capacity), deque(maxlen=capacity), alpha",
-                  "",
                   "    def push(self, transition, td_error=1.0):",
                   "        self.buf.append(transition)",
                   "        self.prio.append(abs(td_error) + 1e-6)",
-                  "",
                   "    def sample(self, batch, beta, rng):",
                   "        p = np.array(self.prio) ** self.alpha",
                   "        p /= p.sum()",
@@ -44771,16 +45486,13 @@
                 "lines": [
                   "import torch, torch.nn as nn",
                   "import gymnasium as gym",
-                  "",
                   "q_net = nn.Sequential(nn.Linear(obs_dim, 256), nn.ReLU(),",
                   "                      nn.Linear(256, 256), nn.ReLU(),",
                   "                      nn.Linear(256, n_actions))",
                   "target_net = copy.deepcopy(q_net)",
                   "for p in target_net.parameters():",
                   "    p.requires_grad_(False)",
-                  "",
                   "opt = torch.optim.Adam(q_net.parameters(), lr=1e-4)",
-                  "",
                   "# One update, with the double-DQN target.",
                   "s, a, r, s2, done = buffer.sample(batch=32)",
                   "with torch.no_grad():",
@@ -44790,10 +45502,8 @@
                   "loss.backward()",
                   "nn.utils.clip_grad_norm_(q_net.parameters(), 10.0)",
                   "opt.step()",
-                  "",
                   "if step % 10_000 == 0:",
                   "    target_net.load_state_dict(q_net.state_dict())",
-                  "",
                   "# Libraries: stable-baselines3 (DQN, QR-DQN), CleanRL (single-file, readable)."
                 ]
               }
@@ -45266,7 +45976,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "def log_derivative_trick(grad_log_pi, weight):",
                   "    \"\"\"grad J = E[grad log pi * weight]. The dynamics cancel from",
                   "    grad log p(tau), which is why this is model-free.\"\"\"",
@@ -45352,31 +46061,25 @@
                 "language": "python",
                 "lines": [
                   "import torch, torch.nn as nn",
-                  "",
                   "# One PPO update over a collected batch.",
                   "for _ in range(n_epochs):                       # several passes over the SAME data",
                   "    for idx in minibatches:",
                   "        logp = dist(obs[idx]).log_prob(act[idx])",
                   "        ratio = (logp - logp_old[idx]).exp()",
                   "        adv = (advantages[idx] - advantages[idx].mean()) / (advantages[idx].std() + 1e-8)",
-                  "",
                   "        l1 = ratio * adv",
                   "        l2 = torch.clamp(ratio, 1 - 0.2, 1 + 0.2) * adv",
                   "        policy_loss = -torch.min(l1, l2).mean()          # the MIN, not just the clip",
-                  "",
                   "        value_loss = ((value_net(obs[idx]) - returns[idx]) ** 2).mean()",
                   "        entropy = dist(obs[idx]).entropy().mean()",
-                  "",
                   "        loss = policy_loss + 0.5 * value_loss - 0.01 * entropy",
                   "        loss.backward()",
                   "        nn.utils.clip_grad_norm_(params, 0.5)",
                   "        opt.step()",
-                  "",
                   "# Early stopping on KL: if the policy has moved too far, stop the epoch.",
                   "approx_kl = (logp_old - logp).mean()",
                   "if approx_kl > 0.015:",
                   "    break",
-                  "",
                   "# Libraries: stable-baselines3 (PPO, SAC, TD3), CleanRL (single-file), TRL (RLHF)."
                 ]
               }
@@ -45833,7 +46536,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "def sigmoid(z):",
                   "    return 1.0 / (1.0 + np.exp(-np.clip(z, -500, 500)))",
                   "",
@@ -45918,10 +46620,8 @@
                 "lines": [
                   "import torch",
                   "from trl import DPOTrainer, PPOTrainer, RewardTrainer, DPOConfig",
-                  "",
                   "# --- Reward modelling: the SFT model with a scalar head, trained on pairs.",
                   "RewardTrainer(model=reward_model, train_dataset=pref_ds, tokenizer=tok).train()",
-                  "",
                   "# --- RLHF with PPO: reward model, value head, KL controller, online sampling.",
                   "ppo = PPOTrainer(config, model, ref_model, tok)",
                   "for batch in dataloader:",
@@ -45929,7 +46629,6 @@
                   "    rewards = reward_model(batch[\"query\"], responses)",
                   "    stats = ppo.step(batch[\"query\"], responses, rewards)",
                   "    print(stats[\"objective/kl\"], stats[\"ppo/mean_scores\"])   # watch BOTH",
-                  "",
                   "# --- DPO: no reward model, no sampling, no value network.",
                   "DPOTrainer(",
                   "    model=model, ref_model=None,        # None uses the model's own frozen copy",
@@ -46232,6 +46931,77 @@
               "p": "The mechanism is that the learned parameters $R$ are indexed by *frequency*, not by grid position. A $64\\times64$ grid and a $256\\times256$ grid share their low frequencies, so the same $R$ applies — the FFT simply returns more modes, and the ones beyond $k$ are discarded either way."
             },
             {
+              "image": {
+                "alt": "What discretization invariance buys",
+                "src": "assets/module-media/xt2-resolution-free.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "# solve u'' = f spectrally at several resolutions; a spectral operator is",
+                        "# resolution-free, a fixed-grid dense map is not",
+                        "def spectral_error(n):",
+                        "    x = np.linspace(0, 2 * np.pi, n, endpoint=False)",
+                        "    f_true = np.sin(3 * x)",
+                        "    u_true = -f_true / 9.0",
+                        "    k = np.fft.fftfreq(n, 1 / n)",
+                        "    k[0] = 1.0",
+                        "    u = np.real(np.fft.ifft(np.fft.fft(f_true) / -(k ** 2)))",
+                        "    return np.sqrt(np.mean((u - u_true) ** 2)) / np.sqrt(np.mean(u_true ** 2))",
+                        "",
+                        "def fixed_grid_error(n, trained_n=64):",
+                        "    # a map learned at one resolution, applied by naive resampling",
+                        "    x = np.linspace(0, 2 * np.pi, n, endpoint=False)",
+                        "    u_true = -np.sin(3 * x) / 9.0",
+                        "    xt = np.linspace(0, 2 * np.pi, trained_n, endpoint=False)",
+                        "    u_tr = -np.sin(3 * xt) / 9.0",
+                        "    u = np.interp(x, xt, u_tr, period=2 * np.pi)",
+                        "    return np.sqrt(np.mean((u - u_true) ** 2)) / np.sqrt(np.mean(u_true ** 2))",
+                        "",
+                        "ns = np.array([16, 32, 64, 128, 256, 512])",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
+                        "ax.loglog(ns, [max(spectral_error(n), 1e-16) for n in ns], \"o-\", color=\"#2563eb\",",
+                        "          lw=2.2, label=\"spectral operator (resolution-free)\")",
+                        "ax.loglog(ns, [max(fixed_grid_error(n), 1e-16) for n in ns], \"o-\", color=\"#dc2626\",",
+                        "          lw=2.2, label=\"map learned at n=64, resampled\")",
+                        "ax.axvline(64, color=\"#9ca3af\", ls=\"--\", lw=1.2)",
+                        "ax.text(68, 1e-3, \"trained here\", fontsize=9.5)",
+                        "ax.set_xlabel(\"grid points (log)\"), ax.set_ylabel(\"relative error (log)\")",
+                        "ax.set_title(\"What discretization invariance buys\")",
+                        "ax.legend(fontsize=9)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
               "p": "An ordinary CNN or MLP trained on discretized fields has no such property: its weights are indexed by pixel, so a change of resolution changes what every weight means. Retraining is required, and this is precisely the difference between learning an operator and learning a function of a particular discretization."
             },
             {
@@ -46278,7 +47048,6 @@
                 "language": "python",
                 "lines": [
                   "import numpy as np",
-                  "",
                   "def deeponet(branch_out, trunk_out):",
                   "    \"\"\"G(a)(y) = sum_k b_k(a) t_k(y). The trunk is a LEARNED BASIS over query",
                   "    points; the branch supplies its coefficients from the input function.\"\"\"",
@@ -46351,18 +47120,15 @@
                 "language": "python",
                 "lines": [
                   "import torch, torch.nn as nn",
-                  "",
                   "class SpectralConv1d(nn.Module):",
                   "    \"\"\"The FNO core. Weights are indexed by MODE, which is what makes the",
                   "    model discretization-invariant.\"\"\"",
-                  "",
                   "    def __init__(self, in_ch, out_ch, modes):",
                   "        super().__init__()",
                   "        self.modes = modes",
                   "        scale = 1 / (in_ch * out_ch)",
                   "        self.weights = nn.Parameter(",
                   "            scale * torch.rand(in_ch, out_ch, modes, dtype=torch.cfloat))",
-                  "",
                   "    def forward(self, x):                       # x: (B, C, N)",
                   "        x_ft = torch.fft.rfft(x)",
                   "        out_ft = torch.zeros(x.size(0), self.weights.size(1), x_ft.size(-1),",
@@ -46370,12 +47136,10 @@
                   "        out_ft[..., :self.modes] = torch.einsum(",
                   "            \"bix,iox->box\", x_ft[..., :self.modes], self.weights)",
                   "        return torch.fft.irfft(out_ft, n=x.size(-1))",
-                  "",
                   "# Train at 64 points, evaluate at 256 -- no retraining, no interpolation.",
                   "model = SpectralConv1d(64, 64, modes=16)",
                   "model(torch.randn(8, 64, 64)).shape             # trained resolution",
                   "model(torch.randn(8, 64, 256)).shape            # zero-shot super-resolution",
-                  "",
                   "# Libraries: neuraloperator (FNO, TFNO), deepxde (DeepONet and PINNs together).",
                   "#   pip install neuraloperator deepxde"
                 ]
@@ -46887,7 +47651,6 @@
                 "lines": [
                   "import numpy as np",
                   "from collections import Counter",
-                  "",
                   "def normalize_adjacency(A):",
                   "    A_hat = np.asarray(A, dtype=float) + np.eye(len(A))",
                   "    inv = 1 / np.sqrt(A_hat.sum(axis=1))",
@@ -46943,17 +47706,14 @@
                   "from torch import nn",
                   "from torch_geometric.nn import GCNConv, SAGEConv, GATConv, GINConv, ChebConv",
                   "from torch_geometric.nn import global_add_pool",
-                  "",
                   "torch.manual_seed(0)",
                   "x = torch.tensor([[1.0], [10.0], [100.0]])",
                   "edge_index = torch.tensor([[0, 1, 1, 2], [1, 0, 2, 1]], dtype=torch.long)",
                   "d_in, d_hidden = 1, 8",
-                  "",
                   "gcn = GCNConv(d_in, d_hidden)  # Adds self-loops and normalizes by default.",
                   "h = torch.relu(gcn(x, edge_index))",
                   "head = nn.Linear(d_hidden, 2)",
                   "node_logits = head(h)",
-                  "",
                   "sage = SAGEConv(d_in, d_hidden, aggr='mean')",
                   "sage_h = sage(x, edge_index)",
                   "gat = GATConv(d_in, d_hidden, heads=2, concat=False)",
@@ -46961,11 +47721,9 @@
                   "gin = GINConv(nn.Sequential(nn.Linear(d_in, d_hidden), nn.ReLU(),",
                   "                            nn.Linear(d_hidden, d_hidden)), train_eps=True)",
                   "gin_h = gin(x, edge_index)",
-                  "",
                   "# This API's K counts terms: K=4 includes polynomial degrees 0 through 3.",
                   "cheb = ChebConv(d_in, d_hidden, K=4)",
                   "cheb_h = cheb(x, edge_index)",
-                  "",
                   "# All three nodes belong to graph 0.",
                   "batch = torch.zeros(len(x), dtype=torch.long)",
                   "graph_embedding = global_add_pool(h, batch)"
