@@ -1,6 +1,70 @@
 (function () {
   const problems = [
       {
+            "id": "ps5-entropy-kl-tour",
+            "moduleId": "entropy-kl-divergence",
+            "title": "Entropy and KL Divergence Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=ps5-entropy-kl-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Camp"
+            ],
+            "prompt": "Entropy checked against Huffman coding as the bound it is, cross-entropy splitting exactly into entropy plus KL in every row, and a single Gaussian fitted to a bimodal target landing between the modes under forward KL and on one of them under reverse.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "ul4-kernel-pca-tour",
+            "moduleId": "kernel-pca",
+            "title": "Kernel PCA Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=ul4-kernel-pca-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Camp"
+            ],
+            "prompt": "Two concentric rings that linear PCA separates at 0.17 and an RBF kernel at 1.82, the four-term centering that has to happen in feature space, and a gamma sweep showing the usable window is about one order of magnitude wide.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "ul5-manifold-tour",
+            "moduleId": "manifold-learning-tsne",
+            "title": "Manifold Learning and t-SNE Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=ul5-manifold-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Camp"
+            ],
+            "prompt": "A swiss roll where PCA keeps 0.36 of the true sheet neighbourhoods and t-SNE 0.87, cluster radii and between-cluster gaps shown to be distorted by factors of 17 and 1.7, and the perplexity sweep peaking at 30.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "dl6-stochastic-opt-tour",
+            "moduleId": "stochastic-nonconvex-optimization",
+            "title": "Stochastic and Non-Convex Optimization Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=dl6-stochastic-opt-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Camp"
+            ],
+            "prompt": "Minibatch gradient noise measured unbiased and falling as 1/sqrt(batch), SGD settling at a floor the learning rate sets rather than converging, and a saddle point noiseless descent sits on for ever that 1e-6 of noise escapes.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
             "id": "tf10-gqa-mla-tour",
             "moduleId": "gqa-mla-attention-complexity",
             "title": "GQA and MLA Tour",
