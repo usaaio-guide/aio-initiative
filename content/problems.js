@@ -1,6 +1,182 @@
 (function () {
   const problems = [
       {
+            "id": "ps6-mutual-information-tour",
+            "moduleId": "mutual-information",
+            "title": "Mutual Information Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=ps6-mutual-information-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Advanced"
+            ],
+            "prompt": "y = x^2 at correlation zero and mutual information of 2.7 bits, processing that can only lose information measured along a chain, the positive bias of a histogram estimate on independent data, and the information bottleneck traced by its fixed-point iteration.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "tf12-flash-attention-tour",
+            "moduleId": "flash-attention",
+            "title": "FlashAttention Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=tf12-flash-attention-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Advanced"
+            ],
+            "prompt": "Tiled attention matching the standard output to rounding while its peak memory stays flat, the online softmax stepped through by hand and surviving scores that overflow the naive form, and the traffic arithmetic.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "tf13-sparse-attention-tour",
+            "moduleId": "sparse-long-context-attention",
+            "title": "Sparse and Long-Context Attention Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=tf13-sparse-attention-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Advanced"
+            ],
+            "prompt": "A stack of windows whose reach is linear in depth while the far end gets a thousandth of the mass, global tokens working only when non-causal, renormalisation when an attention sink is evicted, and eviction policies on a planted fact.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "tf14-low-rank-tour",
+            "moduleId": "low-rank-hashing-attention",
+            "title": "Low-Rank and Hashing Attention Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=tf14-low-rank-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Advanced"
+            ],
+            "prompt": "Attention spectra for diffuse and sharp patterns, Nystrom and Linformer measured against the Eckart-Young floor, Linformer's causality violation in one matrix, and LSH bucket collisions matched against the theoretical curve.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "tf15-ssm-tour",
+            "moduleId": "state-space-models",
+            "title": "State-Space Models Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=tf15-ssm-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Advanced"
+            ],
+            "prompt": "The recurrence and its convolution matching to rounding, a random matrix forgetting exponentially while HiPPO's decay stays polynomial, an input gate doing what no fixed dynamics can, and a scan in logarithmic depth.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "tf16-rag-tour",
+            "moduleId": "rag-retrieval-embeddings",
+            "title": "RAG and Retrieval Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=tf16-rag-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Advanced"
+            ],
+            "prompt": "BM25 and dense retrieval each winning on the queries the other misses, rank fusion recovering both at a cost, a fact diluted out of a long document until it is chunked, and IVF search trading recall for distance computations.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "mm2-vlm-tour",
+            "moduleId": "vision-language-models",
+            "title": "Vision-Language Models Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=mm2-vlm-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Advanced"
+            ],
+            "prompt": "Connector sizes and the context an image eats, a query-token summary keeping the image's energy while losing a small detail, Flamingo's zero gate leaving the base model exact while still receiving a gradient, and a model that barely uses its image exposed by ablation.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "rf1-mdp-tour",
+            "moduleId": "markov-decision-processes",
+            "title": "Markov Decision Processes Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=rf1-mdp-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Advanced"
+            ],
+            "prompt": "Value iteration checked against the exact linear solve, the Bellman operator's contraction never exceeding gamma in 2000 random pairs, value iteration against policy iteration, and a chain where going for the far reward is optimal only inside a window of gamma.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "rf2-td-tour",
+            "moduleId": "temporal-difference-learning",
+            "title": "Temporal-Difference Learning Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=rf2-td-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Advanced"
+            ],
+            "prompt": "TD and Monte Carlo racing on a random walk, SARSA and Q-learning choosing different paths on the cliff, and maximization bias measured then removed by double Q-learning.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "rf4-policy-gradient-tour",
+            "moduleId": "policy-gradient-methods",
+            "title": "Policy Gradient Methods Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=rf4-policy-gradient-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Advanced"
+            ],
+            "prompt": "The score-function gradient matched against the exact one, a baseline leaving the mean alone and rescuing learning from a large constant reward, GAE's lambda dialling between biased and noisy, and the PPO clip case by case.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "rf5-rlhf-tour",
+            "moduleId": "rlhf-preference-optimization",
+            "title": "RLHF and Preference Optimization Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=rf5-rlhf-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Advanced"
+            ],
+            "prompt": "Bradley-Terry recovering hidden scores from comparisons, the KL-tilted policy matched to its closed form, a reward model correlating 0.94 with the truth still exploited as the penalty falls, and DPO reaching the same place with no reward model.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
             "id": "cv6-transfer-tour",
             "moduleId": "transfer-learning",
             "title": "Transfer Learning Tour",
