@@ -1,6 +1,54 @@
 (function () {
   const problems = [
       {
+            "id": "gm1-autoencoder-tour",
+            "moduleId": "representation-learning-autoencoders-vaes-latent-spaces",
+            "title": "Autoencoders and Latent Spaces Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=gm1-autoencoder-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "A linear autoencoder matching PCA's reconstruction exactly with latent axes that are neither ordered nor uncorrelated, a denoising autoencoder learning what an overcomplete plain one will not, and a latent space where 65% of the bounding box is empty.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "gm4-gan-tour",
+            "moduleId": "generative-adversarial-networks",
+            "title": "GANs Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=gm4-gan-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "The optimal discriminator matched numerically to five decimals, the saturating generator loss going flat exactly where the non-saturating one gives a signal, and mode collapse measured on a mixture of eight Gaussians.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "nl4-lstm-tour",
+            "moduleId": "lstm-gru",
+            "title": "LSTM and GRU Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=nl4-lstm-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Camp"
+            ],
+            "prompt": "The gated gradient decaying orders of magnitude more slowly than a plain RNN's, addition against multiplication over 100 steps, and a default-initialised LSTM failing a copy task at chance that the same LSTM with forget bias 2 solves exactly.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
             "id": "ps5-entropy-kl-tour",
             "moduleId": "entropy-kl-divergence",
             "title": "Entropy and KL Divergence Tour",
