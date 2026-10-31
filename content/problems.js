@@ -1,6 +1,134 @@
 (function () {
   const problems = [
       {
+            "id": "cv6-transfer-tour",
+            "moduleId": "transfer-learning",
+            "title": "Transfer Learning Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=cv6-transfer-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Camp"
+            ],
+            "prompt": "Download this one and open it in Colab - the in-browser runtime has no PyTorch. Scratch, frozen and fine-tuned models compared from 20 labels to 12,500, the source task forgotten as the backbone rate rises, and scratch beating everything at every budget when the two tasks share nothing.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "tf11-linear-attention-tour",
+            "moduleId": "linear-attention",
+            "title": "Linear Attention Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=tf11-linear-attention-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Camp"
+            ],
+            "prompt": "The reassociation exact to rounding and timed against the quadratic form, a recurrent state that never grows, a permutation matrix leaving 94% of its energy out of reach at rank 64, and trigonometric features going negative half the time where positive ones cannot.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "nl5-adaptation-tour",
+            "moduleId": "fine-tuning-adaptation",
+            "title": "Fine-Tuning and Adaptation Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=nl5-adaptation-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Camp"
+            ],
+            "prompt": "A LoRA update fitted against rank on a real rank-8 target, merged weights matching the adapter to rounding, fifty tasks on one base model, and reasoning chains compounding their per-step error.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "rp1-contrastive-tour",
+            "moduleId": "contrastive-learning",
+            "title": "Contrastive Learning Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=rp1-contrastive-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Camp"
+            ],
+            "prompt": "Download this one and open it in Colab - the in-browser runtime has no PyTorch. InfoNCE by hand, temperature deciding which negatives get the gradient, the collapsed loss sitting exactly at log(2N-1), and an encoder taught to discard whichever factor the augmentation randomises.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "rp2-non-contrastive-tour",
+            "moduleId": "non-contrastive-methods",
+            "title": "Non-Contrastive Methods Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=rp2-non-contrastive-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Camp"
+            ],
+            "prompt": "Download this one and open it in Colab - the in-browser runtime has no PyTorch. A real encoder collapsing without its stop-gradient or predictor while its loss looks better than the healthy run's, BYOL and SimSiam staying spread out, and VICReg and Barlow Twins keeping every dimension alive with no asymmetry at all.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "rp3-ssl-tour",
+            "moduleId": "self-supervised-learning",
+            "title": "Self-Supervised Learning Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=rp3-ssl-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Camp"
+            ],
+            "prompt": "Download this one and open it in Colab - the in-browser runtime has no PyTorch. A perfect pretext score that ranks two encoders the wrong way round once its planted cue is removed, a linear probe at 0.975 and k-NN at 0.120 on the same features until they are whitened, and accuracy against the label budget.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "rp4-ssl-vision-tour",
+            "moduleId": "self-supervised-vision",
+            "title": "Self-Supervised Vision Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=rp4-ssl-vision-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Camp"
+            ],
+            "prompt": "Neighbour survival against mask ratio on a real 14x14 grid, interpolation's error on a smooth image, MAE's encoder and decoder costs counted for ViT-Base and ViT-Large, and DINO's centring and sharpening each shown to prevent the other's collapse.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "mm1-multimodal-tour",
+            "moduleId": "cross-attention-multimodal-attention",
+            "title": "Multimodal Alignment Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=mm1-multimodal-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Camp"
+            ],
+            "prompt": "Cross-attention counted against joint attention, CCA aligning two unrelated encoders, recall collapsing as the gallery grows with the model unchanged, a caption pair no pooled score can separate, and a retrieve-then-rerank cascade measured.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
             "id": "gm2-families-tour",
             "moduleId": "generative-model-families",
             "title": "Generative Model Families Tour",

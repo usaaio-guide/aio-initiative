@@ -35847,7 +35847,7 @@
               "tex": "\\sqrt{\\sum_{i>64}\\sigma_i^2} = \\sqrt{1024-64} = 31.0"
             },
             {
-              "p": "against $\\lVert A\\rVert_F = 32$ — so **97% of the matrix's energy cannot be represented**. The model does not approximate the pattern badly; it cannot express it at all."
+              "p": "against $\\lVert A\\rVert_F = 32$ — so **94% of the matrix's energy cannot be represented**. The model does not approximate the pattern badly; it cannot express it at all."
             },
             {
               "p": "**Part D — Performer's variance, and why positivity matters.** Take $q^\\top k = -5$, so the true kernel value is $e^{-5} = 0.0067$ — a position the query should essentially ignore."
@@ -38913,7 +38913,7 @@
               "p": "In images, masking 15% of patches leaves a trivial task. A $16\\times16$ patch is highly predictable from its neighbours by simple interpolation — natural images are smooth almost everywhere — so a model can score well by learning a blur. Masking 75% removes that option: with only a quarter of the patches visible, reconstructing the rest requires knowing what object is present and what it looks like."
             },
             {
-              "p": "The numbers make the point. At 15% masking, the average masked patch has all four neighbours visible; at 75%, the probability that all four neighbours of a masked patch are visible is $(0.25)^4 = 0.4\\%$. Local interpolation has nothing to work with."
+              "p": "The numbers make the point. At 15% masking, a masked patch has all four neighbours visible about half the time, $(0.85)^4 = 52\\%$; at 75%, the probability that all four neighbours of a masked patch are visible is $(0.25)^4 = 0.4\\%$. Local interpolation has nothing to work with."
             },
             {
               "p": "**Part B — a shortcut, found.** Consider relative-patch-position prediction: sample two patches from an image and predict which of eight positions the second occupies relative to the first."
@@ -39415,7 +39415,7 @@
               "p": "Encoder cost scales with the token count for the projections and MLP and with its square for attention. At $N=49$ versus $N=196$: the MLP term is 4× cheaper and the attention term 16× cheaper, so overall roughly **4× cheaper per forward pass** (recall from [Vision Transformers](/module/?id=vision-transformers-vit-attention) that attention is only 6% of the cost at these sizes)."
             },
             {
-              "p": "The decoder does see all 196 positions, but it is small — 8 layers at $D=512$ against the encoder's 12 at $D=768$, so about a fifth of the encoder's cost — and it is thrown away afterwards. Net pretraining speedup: 3–4×, which is a large part of why MAE became the default masked method."
+              "p": "The decoder does see all 196 positions, but it is small — 8 layers at $D=512$ against the encoder's 12 at $D=768$, so about 30% of a full encoder's cost — and it is thrown away afterwards. Net pretraining speedup: about 1.8× on ViT-Base, and about 3× on ViT-Large, where the same decoder is relatively smaller, which is a large part of why MAE became the default masked method."
             },
             {
               "p": "**Part C — one MAE training step.** Take $N=196$, mask 147, keep 49."
