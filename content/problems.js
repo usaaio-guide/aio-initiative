@@ -1,6 +1,70 @@
 (function () {
   const problems = [
       {
+            "id": "rf3-dqn-tour",
+            "moduleId": "deep-q-networks",
+            "title": "Deep Q-Networks Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=rf3-dqn-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Advanced"
+            ],
+            "prompt": "Download this one and open it in Colab - the in-browser runtime has no PyTorch. A linear TD update diverging only when function approximation, bootstrapping and off-policy data all meet, overestimation against double DQN's target, and a real DQN on CartPole with its replay buffer and target network removed one at a time.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "xt2-neural-operator-tour",
+            "moduleId": "neural-operators",
+            "title": "Neural Operators Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=xt2-neural-operator-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Advanced"
+            ],
+            "prompt": "A spectral layer recovering the heat equation's multipliers from data and working on grids it never saw, DeepONet's factorization by least squares, mode truncation on smooth, steep and discontinuous fields, and a linear spectral operator's ceiling on nonlinear Burgers.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "xt3-gnn-tour",
+            "moduleId": "graph-neural-networks",
+            "title": "Graph Neural Networks Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=xt3-gnn-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Advanced"
+            ],
+            "prompt": "Renumbering the nodes shown to renumber a GCN's output and nothing else, why GCN normalises, sum, mean and max told apart on neighbour sets each cannot distinguish, and node classification rising then collapsing with depth as features over-smooth.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "xt4-spectral-tour",
+            "moduleId": "spectral-graph-networks",
+            "title": "Spectral Graph Networks Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=xt4-spectral-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Advanced"
+            ],
+            "prompt": "Laplacian eigenvectors reading as graph frequency, a Chebyshev polynomial matching a full spectral filter while staying local, two graphs message passing cannot separate though their spectra differ, and over-squashing measured at equal distance.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
             "id": "ps6-mutual-information-tour",
             "moduleId": "mutual-information",
             "title": "Mutual Information Tour",
@@ -413,7 +477,7 @@
                   "Notebook",
                   "Round 2"
             ],
-            "prompt": "A linear autoencoder matching PCA's reconstruction exactly with latent axes that are neither ordered nor uncorrelated, a denoising autoencoder learning what an overcomplete plain one will not, and a latent space where 65% of the bounding box is empty.",
+            "prompt": "Download this one and open it in Colab - the in-browser runtime has no PyTorch. A linear autoencoder matching PCA's reconstruction exactly with latent axes that are neither ordered nor uncorrelated, a denoising autoencoder learning what an overcomplete plain one will not, and a latent space where 65% of the bounding box is empty.",
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
       },
       {
@@ -429,7 +493,7 @@
                   "Notebook",
                   "Round 2"
             ],
-            "prompt": "The optimal discriminator matched numerically to five decimals, the saturating generator loss going flat exactly where the non-saturating one gives a signal, and mode collapse measured on a mixture of eight Gaussians.",
+            "prompt": "Download this one and open it in Colab - the in-browser runtime has no PyTorch. The optimal discriminator matched numerically to five decimals, the saturating generator loss going flat exactly where the non-saturating one gives a signal, and mode collapse measured on a mixture of eight Gaussians.",
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
       },
       {
@@ -445,7 +509,7 @@
                   "Notebook",
                   "Camp"
             ],
-            "prompt": "The gated gradient decaying orders of magnitude more slowly than a plain RNN's, addition against multiplication over 100 steps, and a default-initialised LSTM failing a copy task at chance that the same LSTM with forget bias 2 solves exactly.",
+            "prompt": "Download this one and open it in Colab - the in-browser runtime has no PyTorch. The gated gradient decaying orders of magnitude more slowly than a plain RNN's, addition against multiplication over 100 steps, and a default-initialised LSTM failing a copy task at chance that the same LSTM with forget bias 2 solves exactly.",
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
       },
       {
@@ -573,7 +637,7 @@
                   "Notebook",
                   "Round 2"
             ],
-            "prompt": "The cache formula checked byte-for-byte against a real cache, 10.7 GB per sequence for a 70B model at 4096 tokens, and caching timed against recomputing from break-even at d=64 to 12x at d=512.",
+            "prompt": "Download this one and open it in Colab - the in-browser runtime has no PyTorch. The cache formula checked byte-for-byte against a real cache, 10.7 GB per sequence for a 70B model at 4096 tokens, and caching timed against recomputing from break-even at d=64 to 12x at d=512.",
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
       },
       {
@@ -669,7 +733,7 @@
                   "Notebook",
                   "Round 2"
             ],
-            "prompt": "An encoder-decoder trained to reverse a sequence, the cross-attention it learns turning out to be exactly the anti-diagonal alignment, and the same model without attention reaching 0.32 where it reached 1.00.",
+            "prompt": "Download this one and open it in Colab - the in-browser runtime has no PyTorch. An encoder-decoder trained to reverse a sequence, the cross-attention it learns turning out to be exactly the anti-diagonal alignment, and the same model without attention reaching 0.32 where it reached 1.00.",
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
       },
       {
@@ -685,7 +749,7 @@
                   "Notebook",
                   "Round 2"
             ],
-            "prompt": "Normalization statistics from the training split and the leak from using the test split's, augmentation turning a memorised 40-image set from 0.53 test accuracy to 0.69, and resolution costing 4x in convolution against 16x in attention.",
+            "prompt": "Download this one and open it in Colab - the in-browser runtime has no PyTorch. Normalization statistics from the training split and the leak from using the test split's, augmentation turning a memorised 40-image set from 0.53 test accuracy to 0.69, and resolution costing 4x in convolution against 16x in attention.",
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
       },
       {
@@ -701,7 +765,7 @@
                   "Notebook",
                   "Round 2"
             ],
-            "prompt": "A plain stack's gradient underflowing to zero by depth 40 where a residual stack's holds steady, the residual block shown to start as the identity, plain training loss getting worse with depth, and the channels-double-resolution-halves pattern costing identical FLOPs at every stage.",
+            "prompt": "Download this one and open it in Colab - the in-browser runtime has no PyTorch. A plain stack's gradient underflowing to zero by depth 40 where a residual stack's holds steady, the residual block shown to start as the identity, plain training loss getting worse with depth, and the channels-double-resolution-halves pattern costing identical FLOPs at every stage.",
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
       },
       {
@@ -733,7 +797,7 @@
                   "Notebook",
                   "Round 2"
             ],
-            "prompt": "The four parts with the feed-forward holding two thirds of them, a one-token perturbation spreading through attention but not the feed-forward, attention shown permutation-equivariant, and the pre-norm gradient 31x the post-norm one at depth 40.",
+            "prompt": "Download this one and open it in Colab - the in-browser runtime has no PyTorch. The four parts with the feed-forward holding two thirds of them, a one-token perturbation spreading through attention but not the feed-forward, attention shown permutation-equivariant, and the pre-norm gradient 31x the post-norm one at depth 40.",
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
       },
       {
@@ -749,7 +813,7 @@
                   "Notebook",
                   "Round 2"
             ],
-            "prompt": "Encoder shapes down to a 4x4 bottleneck, a diagonal edge losing a sixth of its pixels through it and recovered exactly from a skip, Dice and IoU shown to determine each other, and 99% of cross-entropy's gradient coming from background on a 1% foreground.",
+            "prompt": "Download this one and open it in Colab - the in-browser runtime has no PyTorch. Encoder shapes down to a 4x4 bottleneck, a diagonal edge losing a sixth of its pixels through it and recovered exactly from a skip, Dice and IoU shown to determine each other, and 99% of cross-entropy's gradient coming from background on a 1% foreground.",
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
       },
       {
@@ -813,7 +877,7 @@
                   "Notebook",
                   "Round 2"
             ],
-            "prompt": "Three Jacobian identities checked against central differences, a two-layer backward pass written by hand and matching autograd to 1e-16, and the backward pass timed against finite differences as the parameter count grows - 20x, then 100x, then 637x.",
+            "prompt": "Download this one and open it in Colab - the in-browser runtime has no PyTorch. Three Jacobian identities checked against central differences, a two-layer backward pass written by hand and matching autograd to 1e-16, and the backward pass timed against finite differences as the parameter count grows - 20x, then 100x, then 637x.",
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
       },
       {
