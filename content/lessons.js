@@ -24471,7 +24471,7 @@
                   "    d_ff = d_ff or 4 * D",
                   "    proj = 8 * N * D * D",
                   "    attn = 4 * N * N * D",
-                  "    mlp = 2 * N * D * d_ff",
+                  "    mlp = 4 * N * D * d_ff",
                   "    return {\"per_layer\": proj + attn + mlp, \"total\": L * (proj + attn + mlp),",
                   "            \"attention_fraction\": attn / (proj + attn + mlp),",
                   "            \"crossover_N\": 6 * D}",
@@ -24556,10 +24556,10 @@
               "tex": "\\text{attention: } 4N^2D = 4(197^2)(768) = 1.19\\times10^8,"
             },
             {
-              "tex": "\\text{MLP: } 2ND d_{\\text{ff}} = 2(197)(768)(3072) = 9.30\\times10^8 ."
+              "tex": "\\text{MLP: } 4ND d_{\\text{ff}} = 4(197)(768)(3072) = 1.86\\times10^9 ."
             },
             {
-              "p": "Attention is **6%** of the layer's cost. The crossover where attention would dominate is $N = 6D = 4608$ patches, corresponding to an image of $16\\sqrt{4608} = 1086$ pixels a side. At standard resolution, ViT is an MLP-bound model, which surprises people who assume the quadratic term is always the problem."
+              "p": "Attention is **4%** of the layer's cost. The crossover where attention would dominate is $N = 6D = 4608$ patches, corresponding to an image of $16\\sqrt{4608} = 1086$ pixels a side. At standard resolution, ViT is an MLP-bound model, which surprises people who assume the quadratic term is always the problem."
             },
             {
               "p": "**Part C — the quartic scaling, tabulated.**"
@@ -29273,34 +29273,34 @@
                   [
                     "100",
                     "0.0021",
-                    "0.907",
-                    "0.952",
-                    "0.305",
-                    "9.75"
+                    "0.895",
+                    "0.946",
+                    "0.324",
+                    "8.54"
                   ],
                   [
                     "300",
                     "0.0061",
-                    "0.510",
-                    "0.714",
-                    "0.700",
-                    "1.04"
+                    "0.394",
+                    "0.628",
+                    "0.778",
+                    "0.650"
                   ],
                   [
                     "500",
-                    "0.0100",
-                    "0.157",
-                    "0.396",
-                    "0.918",
-                    "0.186"
+                    "0.0101",
+                    "0.0778",
+                    "0.279",
+                    "0.960",
+                    "0.0844"
                   ],
                   [
                     "800",
-                    "0.0161",
-                    "0.0064",
-                    "0.080",
-                    "0.997",
-                    "0.0064"
+                    "0.0160",
+                    "0.0015",
+                    "0.039",
+                    "0.999",
+                    "0.0015"
                   ],
                   [
                     "999",
@@ -29314,37 +29314,37 @@
               }
             },
             {
-              "p": "At $t = 300$ the signal and noise amplitudes are almost equal — the SNR crosses 1 — and that is where most of the perceptually important learning happens. By $t=800$ the image is essentially gone."
+              "p": "The SNR crosses 1 at about $t = 259$, so at $t = 300$ the noise has just overtaken the signal — and that is where most of the perceptually important learning happens. By $t=800$ the image is essentially gone."
             },
             {
               "p": "**Part B — one training example, end to end.** Take a single pixel value $x_0 = 0.6$ and draw $t = 300$, $\\varepsilon = -1.2$."
             },
             {
-              "tex": "x_{300} = \\sqrt{0.510}(0.6) + \\sqrt{0.490}(-1.2) = 0.714(0.6) + 0.700(-1.2) = 0.4284 - 0.840 = -0.412 ."
+              "tex": "x_{300} = \\sqrt{0.394}(0.6) + \\sqrt{0.606}(-1.2) = 0.628(0.6) + 0.778(-1.2) = 0.377 - 0.934 = -0.557 ."
             },
             {
-              "p": "The network sees $-0.412$ and $t=300$ and must output $-1.2$. If it predicts $\\hat\\varepsilon = -1.05$, the loss contribution is $(-1.2+1.05)^2 = 0.0225$."
+              "p": "The network sees $-0.557$ and $t=300$ and must output $-1.2$. If it predicts $\\hat\\varepsilon = -1.05$, the loss contribution is $(-1.2+1.05)^2 = 0.0225$."
             },
             {
-              "p": "Note what the network has to do: from a value of $-0.412$, infer that the underlying pixel was positive and the noise strongly negative. It can only do that using the *rest of the image* — which is why the U-Net's spatial context matters and why a per-pixel model would fail entirely."
+              "p": "Note what the network has to do: from a value of $-0.557$, infer that the underlying pixel was positive and the noise strongly negative. It can only do that using the *rest of the image* — which is why the U-Net's spatial context matters and why a per-pixel model would fail entirely."
             },
             {
               "p": "**Part C — recovering $x_0$ from the prediction.**"
             },
             {
-              "tex": "\\hat x_0 = \\frac{x_t - \\sqrt{1-\\bar\\alpha_t}\\,\\hat\\varepsilon}{\\sqrt{\\bar\\alpha_t}} = \\frac{-0.412 - 0.700(-1.05)}{0.714} = \\frac{-0.412+0.735}{0.714} = 0.452 ."
+              "tex": "\\hat x_0 = \\frac{x_t - \\sqrt{1-\\bar\\alpha_t}\\,\\hat\\varepsilon}{\\sqrt{\\bar\\alpha_t}} = \\frac{-0.557 - 0.778(-1.05)}{0.628} = \\frac{-0.557+0.817}{0.628} = 0.414 ."
             },
             {
-              "p": "The true value was 0.6, so a 12.5% error in the noise estimate produced a 25% error in the reconstructed pixel — amplified by $\\sqrt{1-\\bar\\alpha}/\\sqrt{\\bar\\alpha} = 0.98$ at this timestep, and much more at high $t$. At $t=800$ the amplification factor is $0.997/0.080 = 12.5$, which is why $\\hat x_0$ predictions at high noise are wild and why clipping them to the valid pixel range measurably improves samples."
+              "p": "The true value was 0.6, so a 12.5% error in the noise estimate produced a 31% error in the reconstructed pixel — amplified by $\\sqrt{1-\\bar\\alpha}/\\sqrt{\\bar\\alpha} = 1.24$ at this timestep, and much more at high $t$. At $t=800$ the amplification factor is $0.999/0.039 = 25.7$, which is why $\\hat x_0$ predictions at high noise are wild and why clipping them to the valid pixel range measurably improves samples."
             },
             {
               "p": "**Part D — the reverse mean.** With $a_{300} = 1-0.0061 = 0.9939$ and $\\beta_{300} = 0.0061$:"
             },
             {
-              "tex": "\\tilde\\mu = \\frac{1}{\\sqrt{0.9939}}\\left(-0.412 - \\frac{0.0061}{0.700}(-1.05)\\right) = 1.00306(-0.412 + 0.00915) = -0.4037 ."
+              "tex": "\\tilde\\mu = \\frac{1}{\\sqrt{0.9939}}\\left(-0.557 - \\frac{0.0061}{0.778}(-1.05)\\right) = 1.00306(-0.557 + 0.0082) = -0.551 ."
             },
             {
-              "p": "A small step — the reverse process moves the value from $-0.412$ toward $-0.404$, removing about 2% of the remaining noise. That is what \"many small steps\" means quantitatively, and it is why 1000 steps are needed to get from noise to an image."
+              "p": "A small step — the reverse process moves the value from $-0.557$ toward $-0.551$, removing under 1% of the noise in this pixel. That is what \"many small steps\" means quantitatively, and it is why 1000 steps are needed to get from noise to an image."
             },
             {
               "p": "**Part E — the score.** From Tweedie,"

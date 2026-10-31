@@ -1,6 +1,102 @@
 (function () {
   const problems = [
       {
+            "id": "gm2-families-tour",
+            "moduleId": "generative-model-families",
+            "title": "Generative Model Families Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=gm2-families-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "An autoregressive model's exact likelihood matched against its samples, the squared-error optimum on a two-mode target landing where no data exists, and FID, precision and recall told apart on collapse, noise and memorisation.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "gm3-vae-tour",
+            "moduleId": "vae-encoder-decoder-generation",
+            "title": "Variational Autoencoders Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=gm3-vae-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "The closed-form KL matched by Monte Carlo, reparameterization at 12x lower variance than the score-function estimator, the ELBO's gap equal to the KL from the true posterior in every row, and importance weights closing that gap.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "gm5-diffusion-tour",
+            "moduleId": "diffusion-models",
+            "title": "Diffusion Models Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=gm5-diffusion-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "The one-shot forward formula matching a thousand simulated steps, noise prediction shown to be the score by binning four million samples, and a full DDPM sampler recovering a two-mode distribution with the exact denoiser in place of a network.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "gm6-sampling-guidance-tour",
+            "moduleId": "diffusion-sampling-guidance",
+            "title": "Diffusion Sampling and Guidance Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=gm6-sampling-guidance-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Camp"
+            ],
+            "prompt": "DDIM and stochastic sampling measured against the true distribution from 1000 steps down to 5, deterministic sampling inverted back to its starting noise, guidance pushing the mean past the conditional it extrapolates from, and the steps a linear schedule wastes.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "tf8-vit-tour",
+            "moduleId": "vision-transformers-vit-attention",
+            "title": "Vision Transformers Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=tf8-vit-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "Patch embedding shown identical to a stride-16 convolution, tokens that move exactly under a whole-patch shift and change under a one-pixel one, attention at 4% of a layer at 224 and 81% at 2240, and the position grid resized.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
+            "id": "xt1-pinn-tour",
+            "moduleId": "physics-informed-neural-networks",
+            "title": "Physics-Informed Neural Networks Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=xt1-pinn-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Round 2"
+            ],
+            "prompt": "Download this one and open it in Colab - the in-browser runtime has no PyTorch. Autograd's second derivative matched to machine precision, a PINN solving a boundary-value problem with no solution data, soft boundary weights against a hard constraint, and spectral bias on a two-frequency target that Fourier features repair at the right scale.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
             "id": "gm1-autoencoder-tour",
             "moduleId": "representation-learning-autoencoders-vaes-latent-spaces",
             "title": "Autoencoders and Latent Spaces Tour",
