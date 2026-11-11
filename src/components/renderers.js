@@ -309,6 +309,7 @@
     "stochastic-nonconvex-optimization": "/assets/module-illustrations/round2/advanced-optimization.svg",
     "convex-optimization": "/assets/module-illustrations/round2/advanced-optimization.svg",
     "transfer-learning": "/assets/module-illustrations/round2/modern-vision-architectures-resnet-efficientnet-transfer.svg",
+    "residual-networks": "/assets/module-illustrations/round2/modern-vision-architectures-resnet-efficientnet-transfer.svg",
     "hierarchical-vision-architectures": "/assets/module-illustrations/round2/modern-vision-architectures-resnet-efficientnet-transfer.svg",
     "lstm-gru": "/assets/module-illustrations/camp/sequence-models-transfer-learning.svg",
     "linear-attention": "/assets/module-illustrations/advanced/efficient-attention-long-context.svg",

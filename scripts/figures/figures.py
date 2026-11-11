@@ -3825,7 +3825,1756 @@ def discretization_invariance():
     return f
 
 
+
+# ------------------------------------------------------ Swin windows (CV3) ----
+def swin_window_partition():
+    import matplotlib.pyplot as plt
+    import numpy as np
+    from matplotlib.patches import Rectangle
+
+    n, M, q = 8, 4, (5, 2)          # 8x8 patches, 4x4 windows, query patch (row, col)
+    f, axes = plt.subplots(1, 2, figsize=(7.6, 3.9))
+    for ax, windowed in zip(axes, (False, True)):
+        for r in range(n):
+            for c in range(n):
+                same = (r // M, c // M) == (q[0] // M, q[1] // M)
+                seen = same if windowed else True
+                color = "#bfdbfe" if seen else "#f3f4f6"
+                if (r, c) == q:
+                    color = "#2563eb"
+                ax.add_patch(Rectangle((c, n - 1 - r), 1, 1, facecolor=color,
+                                       edgecolor="white", lw=1.5))
+        if windowed:
+            for k in range(0, n + 1, M):
+                ax.plot([k, k], [0, n], color="#111827", lw=2.4)
+                ax.plot([0, n], [k, k], color="#111827", lw=2.4)
+        ax.set_xlim(-0.1, n + 0.1), ax.set_ylim(-0.1, n + 0.1)
+        ax.set_aspect("equal"), ax.axis("off")
+        seen = M * M if windowed else n * n
+        name = "window attention" if windowed else "global attention"
+        ax.set_title(f"{name}\n{seen} comparisons", fontsize=11)
+    f.suptitle("The dark patch only attends to the shaded patches", fontsize=12,
+               fontweight="bold")
+    return f
+
+
+def swin_shifted_windows():
+    import matplotlib.pyplot as plt
+    import numpy as np
+    from matplotlib.patches import Rectangle
+
+    n, M, s = 8, 4, 2
+    pal = ["#bfdbfe", "#fde68a", "#bbf7d0", "#fecaca", "#ddd6fe",
+           "#fed7aa", "#a5f3fc", "#fbcfe8", "#e5e7eb"]
+
+    def band(i, cuts):
+        return sum(i >= c for c in cuts)
+
+    regular = lambda r, c: band(r, [M]) * 2 + band(c, [M])
+    shifted = lambda r, c: band(r, [s, s + M]) * 3 + band(c, [s, s + M])
+    pair = [(3, 3), (4, 4)]          # neighbours across an old window corner
+
+    f, axes = plt.subplots(1, 3, figsize=(9.6, 3.7))
+    panels = [
+        ("layer ℓ: regular windows", regular, [M], None),
+        ("layer ℓ+1: shifted by 2", shifted, [s, s + M], None),
+        ("rolled: 4 full windows", None, [M], shifted),
+    ]
+    for ax, (title, region, cuts, original) in zip(axes, panels):
+        for r in range(n):
+            for c in range(n):
+                if original is None:
+                    k = region(r, c)
+                else:                       # cell shows the patch rolled into it
+                    k = original((r + s) % n, (c + s) % n)
+                ax.add_patch(Rectangle((c, n - 1 - r), 1, 1, facecolor=pal[k],
+                                       edgecolor="white", lw=1.2))
+        for k in [0, *cuts, n]:
+            ax.plot([k, k], [0, n], color="#111827", lw=2.2)
+            ax.plot([0, n], [n - k, n - k], color="#111827", lw=2.2)
+        if original is None:
+            for r, c in pair:
+                ax.plot(c + 0.5, n - 1 - r + 0.5, "o", color="#dc2626", ms=8)
+        ax.set_xlim(-0.1, n + 0.1), ax.set_ylim(-0.1, n + 0.1)
+        ax.set_aspect("equal"), ax.axis("off")
+        ax.set_title(title, fontsize=11)
+    axes[0].text(4, -0.7, "red patches in different windows", ha="center", fontsize=9.5,
+                 color="#4b5563")
+    axes[1].text(4, -0.7, "now in the same window", ha="center", fontsize=9.5,
+                 color="#4b5563")
+    axes[2].text(4, -0.7, "colours that differ are masked", ha="center", fontsize=9.5,
+                 color="#4b5563")
+    return f
+
+
+def swin_patch_merging():
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle, FancyArrowPatch
+
+    pal = ["#bfdbfe", "#fde68a", "#bbf7d0", "#fecaca"]
+    f, ax = plt.subplots(figsize=(8.2, 3.5))
+    # left: 4x4 patches, each 2x2 group one colour
+    for r in range(4):
+        for c in range(4):
+            g = (r // 2) * 2 + c // 2
+            ax.add_patch(Rectangle((c, 3 - r), 1, 1, facecolor=pal[g],
+                                   edgecolor="white", lw=2))
+            ax.text(c + 0.5, 3 - r + 0.5, "C", ha="center", va="center", fontsize=10,
+                    color="#111827")
+    ax.text(2, -0.6, "4×4 patches, C channels each", ha="center", fontsize=10,
+            color="#4b5563")
+    # middle: one group stacked into a 4C vector
+    x0 = 6.0
+    for i in range(4):
+        ax.add_patch(Rectangle((x0, 0.4 + i * 0.8), 0.9, 0.8, facecolor=pal[0],
+                               edgecolor="white", lw=2))
+        ax.text(x0 + 0.45, 0.8 + i * 0.8, "C", ha="center", va="center", fontsize=10)
+    ax.text(x0 + 0.45, -0.6, "stack 2×2 → 4C", ha="center", fontsize=10, color="#4b5563")
+    # right: 2x2 merged patches with 2C channels
+    x1 = 9.3
+    for r in range(2):
+        for c in range(2):
+            g = r * 2 + c
+            ax.add_patch(Rectangle((x1 + c * 2, 2 - r * 2), 2, 2, facecolor=pal[g],
+                                   edgecolor="white", lw=2))
+            ax.text(x1 + c * 2 + 1, 3 - r * 2, "2C", ha="center", va="center",
+                    fontsize=11)
+    ax.text(x1 + 2, -0.6, "2×2 patches, 2C channels each", ha="center", fontsize=10,
+            color="#4b5563")
+    for a, b, label in (((4.3, 2), (5.8, 2), ""), ((7.1, 2), (9.1, 2), "linear\n4C → 2C")):
+        ax.add_patch(FancyArrowPatch(a, b, arrowstyle="-|>", mutation_scale=16,
+                                     color="#4b5563", lw=1.6))
+        if label:
+            ax.text((a[0] + b[0]) / 2, 2.35, label, ha="center", fontsize=9.5,
+                    color="#4b5563")
+    ax.set_xlim(-0.2, 13.6), ax.set_ylim(-1.0, 4.2)
+    ax.set_aspect("equal"), ax.axis("off")
+    ax.set_title("Patch merging: half the resolution, twice the channels", fontsize=12)
+    return f
+
+
+
+# ---------------------------------------------------------- NumPy (PY1) ----
+def numpy_reshape_order():
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle
+
+    pal = ["#bfdbfe", "#bfdbfe", "#bfdbfe", "#fde68a", "#fde68a", "#fde68a"]
+    f, ax = plt.subplots(figsize=(8.0, 2.9))
+
+    def grid(x0, y0, rows, cols, title, colors):
+        for k in range(rows * cols):
+            r, c = divmod(k, cols)
+            ax.add_patch(Rectangle((x0 + c, y0 - r), 1, 1, facecolor=colors[k],
+                                   edgecolor="white", lw=2))
+            ax.text(x0 + c + 0.5, y0 - r + 0.5, str(k), ha="center", va="center",
+                    fontsize=12, color="#111827")
+        ax.text(x0 + cols / 2, y0 + 1.35, title, ha="center", fontsize=10.5,
+                color="#111827", family="monospace")
+
+    grid(0, 1, 1, 6, "np.arange(6)   shape (6,)", pal)
+    grid(7.6, 1.5, 2, 3, ".reshape(2, 3)", pal)
+    # reshape(3, 2): same order, rows of two
+    pal32 = ["#bfdbfe", "#bfdbfe", "#bbf7d0", "#bbf7d0", "#fde68a", "#fde68a"]
+    grid(12.2, 2.0, 3, 2, ".reshape(3, 2)", pal32)
+    ax.set_xlim(-0.3, 14.5), ax.set_ylim(-1.2, 3.6)
+    ax.set_aspect("equal"), ax.axis("off")
+    ax.set_title("Reading order never changes: row by row, left to right", fontsize=12)
+    return f
+
+
+def numpy_axis_reduction():
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle, FancyArrowPatch
+
+    a = [[1, 2, 3], [4, 5, 6]]
+    f, axes = plt.subplots(1, 2, figsize=(8.0, 3.3))
+    for ax, axis in zip(axes, (0, 1)):
+        for r in range(2):
+            for c in range(3):
+                ax.add_patch(Rectangle((c, 1 - r), 1, 1, facecolor="#bfdbfe",
+                                       edgecolor="white", lw=2))
+                ax.text(c + 0.5, 1 - r + 0.5, str(a[r][c]), ha="center",
+                        va="center", fontsize=13)
+        if axis == 0:
+            for c in range(3):
+                ax.add_patch(FancyArrowPatch((c + 0.5, 1.85), (c + 0.5, -0.25),
+                                             arrowstyle="-|>", mutation_scale=13,
+                                             color="#dc2626", lw=1.4))
+                ax.add_patch(Rectangle((c, -1.3), 1, 1, facecolor="#fecaca",
+                                       edgecolor="white", lw=2))
+                ax.text(c + 0.5, -0.8, str(a[0][c] + a[1][c]), ha="center",
+                        va="center", fontsize=13, fontweight="bold")
+            ax.set_title("a.sum(axis=0) → [5 7 9]\nshape (2, 3) → (3,)", fontsize=11)
+            ax.set_xlim(-0.6, 3.6), ax.set_ylim(-1.5, 2.2)
+        else:
+            for r in range(2):
+                ax.add_patch(FancyArrowPatch((-0.15, 1 - r + 0.5), (3.25, 1 - r + 0.5),
+                                             arrowstyle="-|>", mutation_scale=13,
+                                             color="#dc2626", lw=1.4))
+                ax.add_patch(Rectangle((3.5, 1 - r), 1, 1, facecolor="#fecaca",
+                                       edgecolor="white", lw=2))
+                ax.text(4.0, 1 - r + 0.5, str(sum(a[r])), ha="center", va="center",
+                        fontsize=13, fontweight="bold")
+            ax.set_title("a.sum(axis=1) → [6 15]\nshape (2, 3) → (2,)", fontsize=11)
+            ax.set_xlim(-0.6, 4.8), ax.set_ylim(-1.5, 2.2)
+        ax.set_aspect("equal"), ax.axis("off")
+    return f
+
+
+
+# --------------------------------------------------------- pandas (PY2) ----
+def pandas_dataframe_anatomy():
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle
+
+    cols = ["name", "age", "city"]
+    rows = [["Ann", "34", "Austin"], ["Ben", "28", "Boston"], ["Cy", "41", "Denver"]]
+    f, ax = plt.subplots(figsize=(7.4, 3.3))
+    w, h = 1.6, 0.6
+    for j, c in enumerate(cols):          # header
+        ax.add_patch(Rectangle((1 + j * w, 3 * h), w, h, facecolor="#111827",
+                               edgecolor="white", lw=2))
+        ax.text(1 + j * w + w / 2, 3.5 * h, c, ha="center", va="center",
+                color="white", fontsize=11, fontweight="bold")
+    for i, r in enumerate(rows):
+        y = (2 - i) * h
+        ax.add_patch(Rectangle((0, y), 1, h, facecolor="#e5e7eb",
+                               edgecolor="white", lw=2))
+        ax.text(0.5, y + h / 2, str(i), ha="center", va="center", fontsize=11,
+                color="#4b5563")
+        for j, v in enumerate(r):
+            color = "#bfdbfe" if j == 1 else "#f9fafb"
+            ax.add_patch(Rectangle((1 + j * w, y), w, h, facecolor=color,
+                                   edgecolor="white", lw=2))
+            ax.text(1 + j * w + w / 2, y + h / 2, v, ha="center", va="center",
+                    fontsize=11)
+    ax.annotate("index: a label\nfor every row", (0.0, 0.3), (-2.2, 0.3), fontsize=10,
+                color="#4b5563", arrowprops=dict(arrowstyle="-|>", color="#4b5563"))
+    ax.annotate("column names", (5.8, 3.5 * h), (6.4, 3.5 * h), fontsize=10,
+                color="#4b5563", va="center",
+                arrowprops=dict(arrowstyle="-|>", color="#4b5563"))
+    ax.annotate('df["age"] is a Series: one column + the index', (3.4, 0.0), (3.4, -0.75),
+                fontsize=10, color="#2563eb", ha="center",
+                arrowprops=dict(arrowstyle="-|>", color="#2563eb"))
+    ax.set_xlim(-2.4, 8.6), ax.set_ylim(-1.0, 2.7)
+    ax.set_aspect("equal"), ax.axis("off")
+    ax.set_title("A DataFrame is labelled columns sharing one row index", fontsize=12)
+    return f
+
+
+def pandas_groupby_split_apply_combine():
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle
+
+    pal = {"N": "#bfdbfe", "S": "#fde68a", "E": "#bbf7d0"}
+    data = [("N", 10), ("S", 4), ("N", 6), ("E", 7), ("S", 8)]
+    f, ax = plt.subplots(figsize=(8.6, 3.6))
+    w, h = 1.0, 0.5
+
+    def row(x, y, cells, color, bold=False):
+        for j, v in enumerate(cells):
+            ax.add_patch(Rectangle((x + j * w, y), w, h, facecolor=color,
+                                   edgecolor="white", lw=2))
+            ax.text(x + j * w + w / 2, y + h / 2, str(v), ha="center", va="center",
+                    fontsize=10.5, fontweight="bold" if bold else "normal")
+
+    row(0, 3.0, ["region", "sales"], "#111827")
+    for t in ax.texts[-2:]:
+        t.set_color("white")
+    for i, (g, v) in enumerate(data):
+        row(0, 2.5 - i * h, [g, v], pal[g])
+    ax.text(1.0, -0.35, "1. the table", ha="center", fontsize=10, color="#4b5563")
+
+    y = 3.0
+    for g in ("N", "S", "E"):
+        members = [v for k, v in data if k == g]
+        for v in members:
+            row(3.4, y, [g, v], pal[g])
+            y -= h
+        y -= 0.25
+    ax.text(4.4, -0.35, "2. split by region", ha="center", fontsize=10, color="#4b5563")
+
+    row(7.0, 3.0, ["region", "mean"], "#111827")
+    for t in ax.texts[-2:]:
+        t.set_color("white")
+    for i, g in enumerate(("E", "N", "S")):
+        members = [v for k, v in data if k == g]
+        row(7.0, 2.5 - i * h, [g, sum(members) / len(members)], pal[g], bold=True)
+    ax.text(8.0, -0.35, "3. apply mean, combine", ha="center", fontsize=10,
+            color="#4b5563")
+    for x0, x1 in ((2.15, 3.25), (5.55, 6.85)):
+        ax.annotate("", (x1, 1.75), (x0, 1.75),
+                    arrowprops=dict(arrowstyle="-|>", color="#4b5563", lw=1.5))
+    ax.set_xlim(-0.2, 9.2), ax.set_ylim(-0.6, 3.7)
+    ax.set_aspect("equal"), ax.axis("off")
+    ax.set_title('df.groupby("region")["sales"].mean()', fontsize=12,
+                 family="monospace")
+    return f
+
+
+def pandas_join_types():
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle
+
+    left = {1: "Ann", 2: "Ben", 3: "Cy"}
+    right = {2: 88, 3: 75, 4: 92}
+    f, axes = plt.subplots(1, 5, figsize=(10.4, 3.0),
+                           gridspec_kw={"width_ratios": [2, 2, 3, 3, 3]})
+    w, h = 1.0, 0.5
+    blue, amber, grey = "#bfdbfe", "#fde68a", "#f3f4f6"
+
+    def table(ax, header, rows, title):
+        for j, c in enumerate(header):
+            ax.add_patch(Rectangle((j * w, 0), w, h, facecolor="#111827",
+                                   edgecolor="white", lw=2))
+            ax.text(j * w + w / 2, h / 2, c, ha="center", va="center", color="white",
+                    fontsize=9.5, fontweight="bold")
+        for i, cells in enumerate(rows):
+            for j, (v, color) in enumerate(cells):
+                ax.add_patch(Rectangle((j * w, -(i + 1) * h), w, h, facecolor=color,
+                                       edgecolor="white", lw=2))
+                ax.text(j * w + w / 2, -(i + 1) * h + h / 2, v, ha="center",
+                        va="center", fontsize=9.5,
+                        color="#9ca3af" if v == "NaN" else "#111827")
+        ax.set_xlim(-0.1, len(header) * w + 0.1), ax.set_ylim(-2.3, 0.9)
+        ax.set_aspect("equal"), ax.axis("off")
+        ax.set_title(title, fontsize=10.5)
+
+    table(axes[0], ["key", "name"], [[(str(k), grey), (v, blue)] for k, v in left.items()],
+          "left")
+    table(axes[1], ["key", "score"], [[(str(k), grey), (str(v), amber)]
+                                       for k, v in right.items()], "right")
+
+    def joined(keys):
+        out = []
+        for k in keys:
+            out.append([(str(k), grey), (left.get(k, "NaN"), blue),
+                        (str(right[k]) if k in right else "NaN", amber)])
+        return out
+
+    hdr = ["key", "name", "score"]
+    table(axes[2], hdr, joined([2, 3]), 'how="inner"')
+    table(axes[3], hdr, joined([1, 2, 3]), 'how="left"')
+    table(axes[4], hdr, joined([1, 2, 3, 4]), 'how="outer"')
+    f.suptitle("Which keys survive a merge", fontsize=12, fontweight="bold")
+    return f
+
+
+def pandas_melt_pivot():
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle
+
+    f, axes = plt.subplots(1, 2, figsize=(8.0, 3.2), gridspec_kw={"width_ratios": [3, 3]})
+    w, h = 1.0, 0.5
+    pal = {"m1": "#bfdbfe", "m2": "#fde68a"}
+
+    def table(ax, header, rows, colors, title):
+        for j, c in enumerate(header):
+            ax.add_patch(Rectangle((j * w, 0), w, h, facecolor="#111827",
+                                   edgecolor="white", lw=2))
+            ax.text(j * w + w / 2, h / 2, c, ha="center", va="center", color="white",
+                    fontsize=10, fontweight="bold")
+        for i, cells in enumerate(rows):
+            for j, v in enumerate(cells):
+                ax.add_patch(Rectangle((j * w, -(i + 1) * h), w, h,
+                                       facecolor=colors[i][j], edgecolor="white", lw=2))
+                ax.text(j * w + w / 2, -(i + 1) * h + h / 2, str(v), ha="center",
+                        va="center", fontsize=10)
+        ax.set_xlim(-0.1, 3.1), ax.set_ylim(-2.4, 0.9)
+        ax.set_aspect("equal"), ax.axis("off")
+        ax.set_title(title, fontsize=10.5)
+
+    g = "#f3f4f6"
+    table(axes[0], ["id", "m1", "m2"], [[1, 5, 7], [2, 3, 9]],
+          [[g, pal["m1"], pal["m2"]]] * 2, "wide: one row per id")
+    long_rows = [[1, "m1", 5], [2, "m1", 3], [1, "m2", 7], [2, "m2", 9]]
+    table(axes[1], ["id", "metric", "value"], long_rows,
+          [[g, pal[r[1]], pal[r[1]]] for r in long_rows], "long: one row per measurement")
+    f.suptitle("melt goes wide → long; pivot goes long → wide", fontsize=12,
+               fontweight="bold")
+    return f
+
+
+
+# ------------------------------------------------------- plotting (PY3) ----
+def figure_and_axes_anatomy():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    x = np.linspace(0, 10, 50)
+    f, axes = plt.subplots(1, 2, figsize=(7.6, 3.4))
+    f.patch.set_edgecolor("#2563eb"), f.patch.set_linewidth(3)
+    axes[0].plot(x, np.sin(x), color="#2563eb", lw=2)
+    axes[0].set_title("axes[0].set_title(...)")
+    axes[0].set_xlabel("set_xlabel"), axes[0].set_ylabel("set_ylabel")
+    axes[1].bar(["a", "b", "c"], [3, 5, 2], color="#d97706")
+    axes[1].set_title("axes[1]: a second panel")
+    for ax in axes:
+        for side in ax.spines.values():
+            side.set_edgecolor("#dc2626"), side.set_linewidth(2)
+    f.suptitle("Figure (blue border) holding two Axes (red borders)", fontsize=12,
+               fontweight="bold")
+    return f
+
+
+def histogram_bin_choice():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    rng = np.random.default_rng(8)
+    x = np.concatenate([rng.normal(-1.1, 0.55, 300), rng.normal(1.1, 0.55, 300)])
+    f, axes = plt.subplots(1, 3, figsize=(8.4, 2.8), sharey=False)
+    for ax, bins in zip(axes, (4, 30, 120)):
+        ax.hist(x, bins=bins, color="#2563eb", edgecolor="white", lw=0.4)
+        ax.set_title(f"bins={bins}", fontsize=11)
+        ax.set_yticks([])
+    axes[0].set_xlabel("one hump?"), axes[1].set_xlabel("two humps")
+    axes[2].set_xlabel("mostly noise")
+    f.suptitle("The same 600 values, three bin counts", fontsize=12, fontweight="bold")
+    return f
+
+
+def residual_plot_shapes():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    rng = np.random.default_rng(2)
+    pred = rng.uniform(1, 10, 300)
+    panels = {
+        "healthy: no pattern": rng.normal(0, 1, 300),
+        "curve: missed a nonlinearity": 0.25 * (pred - 5.5) ** 2 - 1.6 + rng.normal(0, 0.6, 300),
+        "funnel: error grows with size": rng.normal(0, 0.18 * pred, 300),
+    }
+    f, axes = plt.subplots(1, 3, figsize=(8.8, 2.9), sharey=True)
+    for ax, (name, r) in zip(axes, panels.items()):
+        ax.scatter(pred, r, s=8, alpha=0.5, color="#2563eb")
+        ax.axhline(0, color="#111827", lw=1.3)
+        ax.set_title(name, fontsize=10.5)
+        ax.set_xlabel("prediction")
+    axes[0].set_ylabel("residual")
+    return f
+
+
+
+# ------------------------------------------------------ CV splits (PY5) ----
+def cross_validation_splits():
+    import matplotlib.pyplot as plt
+    import numpy as np
+    from matplotlib.patches import Rectangle
+
+    n, k = 20, 5
+    groups = np.repeat(np.arange(5), 4)          # 5 students, 4 rows each
+    rng = np.random.default_rng(0)
+    order = rng.permutation(n)
+    f, axes = plt.subplots(1, 3, figsize=(10.0, 3.0))
+    TR, VA, UN = "#bfdbfe", "#f59e0b", "#f3f4f6"
+
+    def draw(ax, rows, title):
+        for i, cells in enumerate(rows):
+            for j, c in enumerate(cells):
+                ax.add_patch(Rectangle((j, -i), 1, 0.8, facecolor=c,
+                                       edgecolor="white", lw=0.8))
+            ax.text(-0.6, -i + 0.4, f"fold {i + 1}", ha="right", va="center",
+                    fontsize=9, color="#4b5563")
+        ax.set_xlim(-4.2, n + 0.2), ax.set_ylim(-k + 0.6, 1.4)
+        ax.axis("off")
+        ax.set_title(title, fontsize=10.5)
+
+    # KFold: shuffle the rows, then 5 equal chunks
+    kf = []
+    for i in range(k):
+        val = set(order[i * 4:(i + 1) * 4])
+        kf.append([VA if r in val else TR for r in range(n)])
+    draw(axes[0], kf, "KFold (shuffled)")
+
+    gk = [[VA if groups[r] == i else TR for r in range(n)] for i in range(k)]
+    draw(axes[1], gk, "GroupKFold: a student's rows stay together")
+    for g in range(1, 5):
+        axes[1].plot([g * 4, g * 4], [-k + 1.0, 0.95], color="#111827", lw=1.2)
+    axes[1].text(10, 1.15, "rows grouped by student →", ha="center", fontsize=8.5,
+                 color="#4b5563")
+
+    ts = []
+    for i in range(k):
+        end = 5 + 3 * i
+        ts.append([TR if r < end else VA if r < end + 3 else UN for r in range(n)])
+    draw(axes[2], ts, "TimeSeriesSplit: train on the past")
+    axes[2].text(10, 1.15, "time →", ha="center", fontsize=8.5, color="#4b5563")
+
+    handles = [Rectangle((0, 0), 1, 1, facecolor=c) for c in (TR, VA, UN)]
+    f.legend(handles, ["train", "validate", "unused"], loc="lower center", ncol=3,
+             fontsize=9, frameon=False)
+    return f
+
+
+
+# ------------------------------------------------------- PyTorch (PY6) ----
+def dataloader_batches():
+    import matplotlib.pyplot as plt
+    import numpy as np
+    from matplotlib.patches import Rectangle
+
+    n, b = 10, 4
+    rng = np.random.default_rng(1)
+    pal = ["#bfdbfe", "#fde68a", "#bbf7d0"]
+    f, ax = plt.subplots(figsize=(8.6, 3.0))
+    for i in range(n):                      # the dataset, in order
+        ax.add_patch(Rectangle((i, 2.2), 1, 0.8, facecolor="#f3f4f6",
+                               edgecolor="white", lw=2))
+        ax.text(i + 0.5, 2.6, str(i), ha="center", va="center", fontsize=11)
+    ax.text(-0.3, 2.6, "dataset", ha="right", va="center", fontsize=10, color="#4b5563")
+    for epoch, y in ((1, 0.9), (2, -0.4)):
+        order = rng.permutation(n)
+        for k, idx in enumerate(order):
+            ax.add_patch(Rectangle((k + (k // b) * 0.4, y), 1, 0.8,
+                                   facecolor=pal[k // b], edgecolor="white", lw=2))
+            ax.text(k + (k // b) * 0.4 + 0.5, y + 0.4, str(idx), ha="center",
+                    va="center", fontsize=11)
+        ax.text(-0.3, y + 0.4, f"epoch {epoch}", ha="right", va="center", fontsize=10,
+                color="#4b5563")
+    for k, label in enumerate(["batch 1", "batch 2", "batch 3 (smaller)"]):
+        x0 = k * (b + 0.4)
+        ax.text(x0 + min(b, n - k * b) / 2, -0.75, label, ha="center", va="top",
+                fontsize=9.5, color="#4b5563")
+    ax.set_xlim(-1.8, 11.2), ax.set_ylim(-1.3, 3.3)
+    ax.set_aspect("equal"), ax.axis("off")
+    ax.set_title("DataLoader(ds, batch_size=4, shuffle=True)", fontsize=12,
+                 family="monospace")
+    return f
+
+
+
+# -------------------------------------------------------- calculus (MA3) ----
+def tangent_line_approximation():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    x = np.linspace(0.5, 5, 200)
+    f, axes = plt.subplots(1, 2, figsize=(8.2, 3.3))
+    for ax, (lo, hi), title in ((axes[0], (0.5, 5), "f(x) = x² and its tangent at x = 3"),
+                                (axes[1], (2.8, 3.2), "zoomed in: almost the same line")):
+        xs = np.linspace(lo, hi, 200)
+        ax.plot(xs, xs ** 2, color="#2563eb", lw=2.4, label="f(x) = x²")
+        ax.plot(xs, 9 + 6 * (xs - 3), color="#dc2626", lw=1.8, ls="--",
+                label="tangent: 9 + 6(x − 3)")
+        ax.plot([3], [9], "o", color="#111827", ms=6)
+        ax.set_xlim(lo, hi)
+        ax.set_title(title, fontsize=11)
+        ax.set_xlabel("x")
+    axes[0].set_ylim(-1, 26)
+    axes[0].legend(fontsize=9, loc="upper left")
+    axes[0].annotate("slope 6", (3.6, 12.6), (4.0, 7.0), fontsize=10, color="#dc2626",
+                     arrowprops=dict(arrowstyle="-|>", color="#dc2626"))
+    return f
+
+
+
+# ------------------------------------------------------ probability (PS1) ----
+def die_events():
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle
+
+    A, B = {2, 4, 6}, {4, 5, 6}
+    panels = [("A: even", A), ("B: more than 3", B),
+              ("A ∩ B: both", A & B), ("A ∪ B: either", A | B)]
+    f, axes = plt.subplots(1, 4, figsize=(9.6, 1.9))
+    for ax, (title, ev) in zip(axes, panels):
+        for k in range(1, 7):
+            ax.add_patch(Rectangle((k - 1, 0), 0.92, 0.92,
+                                   facecolor="#2563eb" if k in ev else "#f3f4f6",
+                                   edgecolor="white"))
+            ax.text(k - 0.54, 0.46, str(k), ha="center", va="center", fontsize=12,
+                    color="white" if k in ev else "#4b5563", fontweight="bold")
+        ax.set_xlim(-0.1, 6), ax.set_ylim(-0.1, 1.0)
+        ax.set_aspect("equal"), ax.axis("off")
+        ax.set_title(f"{title}   P = {len(ev)}/6", fontsize=10.5)
+    return f
+
+
+
+# -------------------------------------------------- covariance (PS2) ----
+def covariance_signs():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    rng = np.random.default_rng(5)
+    n = 250
+    x = rng.normal(0, 1, n)
+    panels = [
+        ("positive (ρ ≈ 0.8)", 0.8 * x + 0.6 * rng.normal(0, 1, n), x),
+        ("zero (ρ ≈ 0)", rng.normal(0, 1, n), x),
+        ("negative (ρ ≈ −0.8)", -0.8 * x + 0.6 * rng.normal(0, 1, n), x),
+    ]
+    u = rng.uniform(-1, 1, n)
+    panels.append(("Y = X²: related, yet ρ ≈ 0", u ** 2, u))
+    f, axes = plt.subplots(1, 4, figsize=(9.8, 2.7))
+    for ax, (title, y, xx) in zip(axes, panels):
+        ax.scatter(xx, y, s=7, alpha=0.55, color="#2563eb")
+        r = np.corrcoef(xx, y)[0, 1]
+        ax.set_title(title, fontsize=10)
+        ax.set_xticks([]), ax.set_yticks([])
+        ax.text(0.04, 0.92, f"sample ρ = {r:.2f}", transform=ax.transAxes, fontsize=8.5,
+                color="#4b5563", bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
+    return f
+
+
+def mvn_ellipse():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    S = np.array([[4.0, 1.5], [1.5, 1.0]])
+    rng = np.random.default_rng(3)
+    X = rng.multivariate_normal([0, 0], S, 600)
+    vals, vecs = np.linalg.eigh(S)
+    t = np.linspace(0, 2 * np.pi, 200)
+    f, ax = plt.subplots(figsize=(6.4, 3.6))
+    ax.scatter(*X.T, s=6, alpha=0.35, color="#9ca3af")
+    for k in (1, 2):
+        pts = vecs @ (np.sqrt(vals)[:, None] * k * np.stack([np.cos(t), np.sin(t)]))
+        ax.plot(*pts, color="#2563eb", lw=1.8)
+    for lam, v, c in zip(vals, vecs.T, ("#dc2626", "#059669")):
+        v = v if v[0] > 0 else -v            # an eigenvector's sign is arbitrary
+        ax.annotate("", 2 * np.sqrt(lam) * v, (0, 0),
+                    arrowprops=dict(arrowstyle="-|>", color=c, lw=2))
+        ax.text(*(2 * np.sqrt(lam) * v + np.array([0.25, -0.35])), f"λ = {lam:.2f}",
+                color=c, fontsize=10,
+                bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
+    ax.set_aspect("equal")
+    ax.set_title("N(0, Σ) with Σ = [[4, 1.5], [1.5, 1]]", fontsize=11)
+    return f
+
+
+
+# ------------------------------------------------- VC shattering (PS3) ----
+def vc_shattering():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    P3 = np.array([[0.0, 0.0], [1.0, 0.0], [0.4, 0.9]])
+    labelings = [(1, 1, 1), (1, 0, 0), (0, 1, 0), (1, 1, 0)]
+    # a separating line w.x + b = 0 for each labelling, chosen by hand
+    lines = [None, ((1.0, 1.0), -0.35), ((-1.0, 0.0), 0.7), ((0.0, 1.0), -0.45)]
+    f, axes = plt.subplots(1, 5, figsize=(10.4, 2.4))
+    xs = np.linspace(-0.4, 1.4, 50)
+    for ax, lab, ln in zip(axes[:4], labelings, lines):
+        for (x, y), l in zip(P3, lab):
+            ax.plot(x, y, "o", ms=11, color="#2563eb" if l else "#dc2626")
+        if ln is not None:
+            (a, b), c = ln
+            if abs(b) > 1e-9:
+                ax.plot(xs, -(a * xs + c) / b, color="#111827", lw=1.6)
+            else:
+                ax.axvline(-c / a, color="#111827", lw=1.6)
+        ax.set_xlim(-0.4, 1.4), ax.set_ylim(-0.4, 1.3)
+        ax.set_aspect("equal"), ax.set_xticks([]), ax.set_yticks([])
+    axes[0].set_title("3 points: every labelling\nhas a separating line", fontsize=9.5,
+                      loc="left")
+    sq = np.array([[0, 0], [1, 1], [1, 0], [0, 1]])
+    for (x, y), l in zip(sq, (1, 1, 0, 0)):
+        axes[4].plot(x, y, "o", ms=11, color="#2563eb" if l else "#dc2626")
+    axes[4].set_xlim(-0.4, 1.4), axes[4].set_ylim(-0.4, 1.3)
+    axes[4].set_aspect("equal"), axes[4].set_xticks([]), axes[4].set_yticks([])
+    axes[4].set_title("4 points: no line\nseparates the diagonals", fontsize=9.5)
+    for side in axes[4].spines.values():
+        side.set_edgecolor("#dc2626"), side.set_linewidth(1.6)
+    return f
+
+
+
+# ------------------------------------------------ cyclic hours (ML1) ----
+def cyclic_hour_encoding():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    h = np.arange(24)
+    f, axes = plt.subplots(1, 2, figsize=(8.2, 3.4), gridspec_kw={"width_ratios": [1.6, 1]})
+    axes[0].scatter(h, np.zeros_like(h), c=h, cmap="viridis", s=40)
+    for k in (0, 6, 12, 18, 23):
+        axes[0].text(k, 0.12, str(k), ha="center", fontsize=9)
+    axes[0].annotate("", (23, -0.15), (0, -0.15),
+                     arrowprops=dict(arrowstyle="<->", color="#dc2626"))
+    axes[0].text(11.5, -0.32, "23 and 0 look far apart", ha="center", color="#dc2626",
+                 fontsize=10)
+    axes[0].set_ylim(-0.5, 0.4), axes[0].set_yticks([])
+    axes[0].set_title("hour as a plain number", fontsize=11)
+    ang = 2 * np.pi * h / 24
+    axes[1].scatter(np.sin(ang), np.cos(ang), c=h, cmap="viridis", s=40)
+    for k in (0, 6, 12, 18, 23):
+        axes[1].text(1.2 * np.sin(2 * np.pi * k / 24), 1.2 * np.cos(2 * np.pi * k / 24),
+                     str(k), ha="center", va="center", fontsize=9)
+    axes[1].set_aspect("equal"), axes[1].set_xlim(-1.45, 1.45), axes[1].set_ylim(-1.45, 1.45)
+    axes[1].set_xlabel("sin(2πt/24)"), axes[1].set_ylabel("cos(2πt/24)")
+    axes[1].set_title("(sin, cos): 23 sits next to 0", fontsize=11)
+    return f
+
+
+
+# -------------------------------------------------------- k-d tree (ML4) ----
+def kd_tree_partition():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    rng = np.random.default_rng(4)
+    P = rng.uniform(0, 1, (24, 2))
+    f, ax = plt.subplots(figsize=(5.6, 4.6))
+    colors = ["#111827", "#2563eb", "#059669", "#d97706"]
+
+    def split(pts, box, depth):
+        if len(pts) <= 3 or depth > 3:
+            return
+        axis = depth % 2
+        m = np.median(pts[:, axis])
+        (x0, x1), (y0, y1) = box
+        if axis == 0:
+            ax.plot([m, m], [y0, y1], color=colors[depth], lw=2.6 - 0.5 * depth)
+            split(pts[pts[:, 0] <= m], ((x0, m), (y0, y1)), depth + 1)
+            split(pts[pts[:, 0] > m], ((m, x1), (y0, y1)), depth + 1)
+        else:
+            ax.plot([x0, x1], [m, m], color=colors[depth], lw=2.6 - 0.5 * depth)
+            split(pts[pts[:, 1] <= m], ((x0, x1), (y0, m)), depth + 1)
+            split(pts[pts[:, 1] > m], ((x0, x1), (m, y1)), depth + 1)
+
+    split(P, ((0, 1), (0, 1)), 0)
+    ax.scatter(*P.T, s=26, color="#9ca3af", zorder=3)
+    ax.set_xlim(0, 1), ax.set_ylim(0, 1), ax.set_aspect("equal")
+    ax.set_xlabel("x₁"), ax.set_ylabel("x₂")
+    ax.set_title("split 1: x₁ (black) · split 2: x₂ (blue) · then x₁, x₂", fontsize=10)
+    ax.grid(False)
+    return f
+
+
+
+# ------------------------------------------------------ dartboard (ML5) ----
+def bias_variance_dartboard():
+    import matplotlib.pyplot as plt
+    import numpy as np
+    from matplotlib.patches import Circle
+
+    rng = np.random.default_rng(6)
+    f, axes = plt.subplots(1, 4, figsize=(9.6, 2.9))
+    cases = [("low bias, low variance", (0, 0), 0.12),
+             ("low bias, high variance", (0, 0), 0.42),
+             ("high bias, low variance", (0.55, 0.35), 0.12),
+             ("high bias, high variance", (0.55, 0.35), 0.42)]
+    for ax, (title, centre, spread) in zip(axes, cases):
+        for r, c in zip((1.0, 0.66, 0.33), ("#f3f4f6", "#e5e7eb", "#d1d5db")):
+            ax.add_patch(Circle((0, 0), r, facecolor=c, edgecolor="white", lw=1.5))
+        ax.plot(0, 0, "+", color="#111827", ms=10, mew=2)
+        pts = np.array(centre) + spread * rng.normal(size=(14, 2))
+        ax.scatter(*pts.T, s=18, color="#2563eb", zorder=3)
+        ax.set_xlim(-1.1, 1.1), ax.set_ylim(-1.1, 1.1)
+        ax.set_aspect("equal"), ax.axis("off")
+        ax.set_title(title, fontsize=10)
+    return f
+
+
+
+# ------------------------------------------------------- bootstrap (ML8) ----
+def bootstrap_samples():
+    import matplotlib.pyplot as plt
+    import numpy as np
+    from matplotlib.patches import Rectangle
+
+    n, B = 10, 3
+    rng = np.random.default_rng(11)
+    f, ax = plt.subplots(figsize=(8.4, 2.9))
+    for j in range(n):
+        ax.text(j + 0.5, B + 0.25, f"row {j}", ha="center", fontsize=8.5, color="#4b5563")
+    for b in range(B):
+        counts = np.bincount(rng.integers(0, n, n), minlength=n)
+        y = B - 1 - b
+        for j, c in enumerate(counts):
+            color = "#f3f4f6" if c == 0 else ["#bfdbfe", "#60a5fa", "#2563eb", "#1d4ed8"][min(c, 4) - 1]
+            ax.add_patch(Rectangle((j, y), 0.94, 0.86, facecolor=color, edgecolor="white"))
+            ax.text(j + 0.47, y + 0.43, "out" if c == 0 else f"×{c}", ha="center",
+                    va="center", fontsize=9.5, color="#9ca3af" if c == 0 else
+                    ("white" if c >= 2 else "#111827"))
+        ax.text(-0.25, y + 0.43, f"tree {b + 1}", ha="right", va="center", fontsize=10,
+                color="#4b5563")
+        ax.text(n + 0.2, y + 0.43, f"{(counts == 0).sum()} out of bag", va="center",
+                fontsize=9, color="#4b5563")
+    ax.set_xlim(-1.6, n + 2.2), ax.set_ylim(-0.2, B + 0.6)
+    ax.set_aspect("equal"), ax.axis("off")
+    ax.set_title("Three bootstrap samples of 10 rows (×k = drawn k times)", fontsize=11)
+    return f
+
+
+
+# --------------------------------------------------------- dropout (DL2) ----
+def dropout_masks():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    sizes = [3, 5, 5, 2]
+    rng = np.random.default_rng(3)
+    f, axes = plt.subplots(1, 3, figsize=(9.6, 3.0))
+    titles = ["full network (test time)", "training step 1", "training step 2"]
+    for k, (ax, title) in enumerate(zip(axes, titles)):
+        keep = [np.ones(n, bool) for n in sizes]
+        if k:
+            for l in (1, 2):
+                keep[l] = rng.random(sizes[l]) > 0.5
+        pos = [[(l, (n - 1) / 2 - i) for i in range(n)] for l, n in enumerate(sizes)]
+        for l in range(len(sizes) - 1):
+            for i, (x0, y0) in enumerate(pos[l]):
+                for j, (x1, y1) in enumerate(pos[l + 1]):
+                    on = keep[l][i] and keep[l + 1][j]
+                    ax.plot([x0, x1], [y0, y1], color="#93c5fd" if on else "#f3f4f6",
+                            lw=1.0 if on else 0.6, zorder=1)
+        for l, layer in enumerate(pos):
+            for i, (x, y) in enumerate(layer):
+                on = keep[l][i]
+                ax.scatter(x, y, s=170, zorder=2, color="#2563eb" if on else "white",
+                           edgecolors="#2563eb" if on else "#d1d5db", linewidths=1.5)
+                if not on:
+                    ax.text(x, y, "×", ha="center", va="center", color="#9ca3af",
+                            fontsize=11, zorder=3)
+        ax.set_xlim(-0.4, 3.4), ax.set_ylim(-2.6, 2.6), ax.axis("off")
+        ax.set_title(title, fontsize=10.5)
+    return f
+
+
+
+# ------------------------------------------------ computation graph (MA4) ----
+def backprop_computation_graph():
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import FancyBboxPatch
+
+    nodes = {  # name: (x, y, label, forward value, gradient)
+        "x": (0.0, 3.4, "x", "2", "4"),
+        "y": (0.0, 1.7, "y", "−3", "8"),
+        "z": (0.0, 0.0, "z", "4", "−2"),
+        "sq": (2.2, 4.0, "x²", "4", "4"),
+        "mul1": (2.2, 2.2, "x · y", "−6", "4"),
+        "add": (4.4, 3.1, "+", "−2", "4"),
+        "f": (6.6, 1.5, "× z  = f", "−8", "1"),
+    }
+    edges = [("x", "sq"), ("x", "mul1"), ("y", "mul1"), ("sq", "add"), ("mul1", "add"),
+             ("add", "f"), ("z", "f")]
+    f, ax = plt.subplots(figsize=(8.6, 4.6))
+    for a, b in edges:
+        (x0, y0), (x1, y1) = nodes[a][:2], nodes[b][:2]
+        ax.annotate("", (x1 - 0.55, y1), (x0 + 0.45, y0),
+                    arrowprops=dict(arrowstyle="-|>", color="#9ca3af", lw=1.3))
+    for name, (x, y, lab, fwd, grad) in nodes.items():
+        w = 1.1 if name == "f" else 0.9
+        ax.add_patch(FancyBboxPatch((x - w / 2, y - 0.28), w, 0.56,
+                                    boxstyle="round,pad=0.05", facecolor="#eff6ff",
+                                    edgecolor="#2563eb", lw=1.5))
+        ax.text(x, y, lab, ha="center", va="center", fontsize=11, color="#111827")
+        ax.text(x, y + 0.46, fwd, ha="center", fontsize=10.5, color="#2563eb",
+                fontweight="bold")
+        ax.text(x, y - 0.62, f"∂f = {grad}", ha="center", fontsize=9.5, color="#dc2626")
+    ax.text(-0.6, -1.0, "blue: forward value     red: gradient ∂f/∂(node), from the backward pass",
+            fontsize=9.5, color="#4b5563")
+    ax.set_xlim(-0.9, 7.6), ax.set_ylim(-1.2, 4.7), ax.axis("off")
+    ax.set_title("f = (xy + x²) z  at  x = 2, y = −3, z = 4", fontsize=12)
+    return f
+
+
+
+# --------------------------------------------------- SVD geometry (MA5) ----
+def svd_geometry():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    A = np.array([[3.0, 0.0], [4.0, 5.0]])
+    U, S, Vt = np.linalg.svd(A)
+    t = np.linspace(0, 2 * np.pi, 200)
+    C = np.stack([np.cos(t), np.sin(t)])
+    e = np.eye(2)
+    stages = [("unit circle", np.eye(2)), ("1. rotate by Vᵀ", Vt),
+              ("2. stretch by Σ", np.diag(S) @ Vt), ("3. rotate by U = A", U @ np.diag(S) @ Vt)]
+    f, axes = plt.subplots(1, 4, figsize=(10.0, 2.9))
+    for k, (ax, (title, M)) in enumerate(zip(axes, stages)):
+        lim = 1.6 if k < 2 else 7.2
+        P = M @ C
+        ax.fill(*P, color="#bfdbfe", alpha=0.6)
+        ax.plot(*P, color="#2563eb", lw=1.8)
+        for v, c in zip(Vt, ("#dc2626", "#059669")):   # the right singular vectors
+            w = M @ v
+            ax.annotate("", w, (0, 0), arrowprops=dict(arrowstyle="-|>", color=c, lw=2))
+        ax.set_xlim(-lim, lim), ax.set_ylim(-lim, lim), ax.set_aspect("equal")
+        ax.set_xticks([]), ax.set_yticks([])
+        ax.set_title(title, fontsize=10.5)
+    axes[0].text(0, -1.45, "(zoomed in 4.5×)", ha="center", fontsize=8.5, color="#9ca3af")
+    axes[1].text(0, -1.45, "(zoomed in 4.5×)", ha="center", fontsize=8.5, color="#9ca3af")
+    axes[2].text(0, -6.6, f"σ₁ = {S[0]:.2f}, σ₂ = {S[1]:.2f}", ha="center", fontsize=9.5,
+                 color="#4b5563")
+    return f
+
+
+
+# -------------------------------------------------- convex chord (MA7) ----
+def convex_chord():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    x = np.linspace(-2.2, 2.2, 300)
+    f, axes = plt.subplots(1, 2, figsize=(8.4, 3.0))
+    funcs = [("convex: every chord above the graph", lambda t: 0.6 * t ** 2, (-1.6, 1.3)),
+             ("not convex: the graph rises above this chord", lambda t: 0.25 * t ** 4 - t ** 2 + 1.4,
+              (-1.45, 1.45))]
+    for ax, (title, g, (a, b)) in zip(axes, funcs):
+        ax.plot(x, g(x), color="#2563eb", lw=2.4)
+        ax.plot([a, b], [g(a), g(b)], color="#dc2626", lw=2, marker="o")
+        ax.set_title(title, fontsize=10.5)
+        ax.set_xticks([]), ax.set_yticks([])
+    xs = np.linspace(-1.45, 1.45, 100)
+    g = funcs[1][1]
+    axes[1].fill_between(xs, g(xs), g(-1.45), where=g(xs) > g(-1.45), color="#fecaca",
+                         alpha=0.8)
+    return f
+
+
+
+# -------------------------------------------------- PCA directions (ML11) ----
+def pca_directions():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    rng = np.random.default_rng(2)
+    X = rng.multivariate_normal([0, 0], [[3.0, 1.9], [1.9, 1.6]], 60)
+    X -= X.mean(0)
+    vals, vecs = np.linalg.eigh(np.cov(X.T))
+    order = np.argsort(vals)[::-1]
+    vals, vecs = vals[order], vecs[:, order]
+    pc1 = vecs[:, 0] if vecs[0, 0] > 0 else -vecs[:, 0]
+    pc2 = vecs[:, 1] if vecs[1, 1] > 0 else -vecs[:, 1]
+    f, axes = plt.subplots(1, 2, figsize=(8.6, 3.6))
+    ax = axes[0]
+    ax.scatter(*X.T, s=14, color="#2563eb", alpha=0.7)
+    for v, lam, c, name in ((pc1, vals[0], "#dc2626", "PC1"), (pc2, vals[1], "#059669", "PC2")):
+        tip = 2 * np.sqrt(lam) * v
+        ax.annotate("", tip, (0, 0), arrowprops=dict(arrowstyle="-|>", color=c, lw=2.4))
+        ax.text(*(tip * 1.12), name, color=c, fontsize=10.5, fontweight="bold")
+    ax.set_aspect("equal"), ax.set_title("the data and its two principal directions",
+                                         fontsize=10.5)
+    ax = axes[1]
+    z = X @ pc1
+    proj = np.outer(z, pc1)
+    for p, q in zip(X, proj):
+        ax.plot([p[0], q[0]], [p[1], q[1]], color="#d1d5db", lw=0.8)
+    ax.scatter(*X.T, s=12, color="#93c5fd")
+    ax.scatter(*proj.T, s=14, color="#dc2626")
+    ax.plot(*(np.outer([-5, 5], pc1).T), color="#dc2626", lw=1.2)
+    ax.set_aspect("equal")
+    share = vals[0] / vals.sum()
+    ax.set_title(f"projected onto PC1: {share:.0%} of the variance kept", fontsize=10.5)
+    for a in axes:
+        a.set_xlim(-4.6, 4.6), a.set_ylim(-3.6, 3.6)
+    return f
+
+
+
+# ---------------------------------------------------------- U-Net (CV4) ----
+def unet_diagram():
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle
+
+    f, ax = plt.subplots(figsize=(8.8, 4.4))
+    levels = [(128, 64, 4.2), (64, 128, 3.0), (32, 256, 1.9), (16, 512, 0.9)]
+    enc_x = [0.8, 2.0, 3.2, 4.2]
+    dec_x = [9.2, 8.0, 6.8, 5.8]
+    boxes = {}
+
+    def block(name, x, y, res, ch, color):
+        h, w = 0.25 + res / 128 * 0.75, 0.3 + ch / 1024 * 0.5
+        ax.add_patch(Rectangle((x - w / 2, y - h / 2), w, h, facecolor=color,
+                               edgecolor="white", lw=1.5))
+        ax.text(x, y - h / 2 - 0.08, f"{res}²×{ch}", ha="center", va="top", fontsize=8,
+                color="#4b5563")
+        boxes[name] = (x - w / 2, x + w / 2, y - h / 2, y + h / 2)
+
+    for k, (res, ch, y) in enumerate(levels):
+        block(f"e{k}", enc_x[k], y, res, ch, "#bfdbfe")
+        block(f"d{k}", dec_x[k], y, res, ch, "#fde68a")
+    block("b", 5.0, -0.05, 8, 1024, "#e5e7eb")
+
+    def arrow(p, q, color, ls="-"):
+        ax.annotate("", q, p, arrowprops=dict(arrowstyle="-|>", color=color, lw=1.5,
+                                              linestyle=ls))
+
+    for k in range(4):
+        e, d = boxes[f"e{k}"], boxes[f"d{k}"]
+        y = (e[2] + e[3]) / 2
+        arrow((e[1] + 0.05, y), (d[0] - 0.05, y), "#059669", "--")
+    chain_e = [f"e{k}" for k in range(4)] + ["b"]
+    for u, v in zip(chain_e, chain_e[1:]):
+        bu, bv = boxes[u], boxes[v]
+        arrow((bu[1], bu[2] + 0.05), (bv[0], bv[3] - 0.05), "#dc2626")
+    chain_d = ["b"] + [f"d{k}" for k in range(3, -1, -1)]
+    for u, v in zip(chain_d, chain_d[1:]):
+        bu, bv = boxes[u], boxes[v]
+        arrow((bu[1], bu[3] - 0.05), (bv[0], bv[2] + 0.05), "#7c3aed")
+    ax.text(0.8, 5.0, "encoder: context", ha="center", fontsize=10, color="#2563eb",
+            fontweight="bold")
+    ax.text(9.2, 5.0, "decoder: resolution", ha="center", fontsize=10, color="#b45309",
+            fontweight="bold")
+    ax.text(5.0, 4.35, "skip connections (copy and concatenate)", ha="center",
+            fontsize=9.5, color="#059669")
+    ax.text(2.4, -0.25, "downsample", ha="center", fontsize=9, color="#dc2626")
+    ax.text(7.6, -0.25, "upsample", ha="center", fontsize=9, color="#7c3aed")
+    ax.set_xlim(-0.2, 10.2), ax.set_ylim(-0.8, 5.3), ax.axis("off")
+    ax.set_title("U-Net: resolution² × channels at each level", fontsize=11.5)
+    return f
+
+
+
+# -------------------------------------------------------- anchors (CV5) ----
+def detection_anchors():
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle
+
+    f, axes = plt.subplots(1, 2, figsize=(8.4, 3.9))
+    for ax in axes:
+        for k in range(5):
+            ax.plot([k, k], [0, 4], color="#e5e7eb", lw=1)
+            ax.plot([0, 4], [k, k], color="#e5e7eb", lw=1)
+        ax.set_xlim(-0.1, 4.1), ax.set_ylim(-0.1, 4.1)
+        ax.set_aspect("equal"), ax.axis("off")
+    ax = axes[0]
+    cx, cy = 1.5, 2.5
+    for w, h, c in ((0.9, 0.9, "#2563eb"), (0.6, 1.5, "#d97706"), (1.5, 0.6, "#059669"),
+                    (1.8, 1.8, "#7c3aed")):
+        ax.add_patch(Rectangle((cx - w / 2, cy - h / 2), w, h, fill=False, edgecolor=c,
+                               lw=2))
+    ax.plot(cx, cy, "o", color="#111827", ms=5)
+    for x in range(4):
+        for y in range(4):
+            if (x + 0.5, y + 0.5) != (cx, cy):
+                ax.plot(x + 0.5, y + 0.5, "o", color="#9ca3af", ms=3)
+    ax.set_title("anchors of several shapes at every cell centre", fontsize=10.5)
+    ax = axes[1]
+    ax.add_patch(Rectangle((2.15, 0.7), 0.7, 1.9, facecolor="#fecaca", edgecolor="#dc2626",
+                           lw=2, alpha=0.7))
+    ax.text(2.5, 0.45, "object", ha="center", fontsize=9.5, color="#dc2626")
+    ax.add_patch(Rectangle((2.2, 0.75), 0.6, 1.5, fill=False, edgecolor="#d97706", lw=2,
+                           ls="--"))
+    ax.annotate("", (2.5, 2.6), (2.5, 2.3), arrowprops=dict(arrowstyle="-|>",
+                                                            color="#111827"))
+    ax.text(3.0, 2.9, "best anchor (tall),\nnudged by 4 offsets", fontsize=9.5,
+            color="#4b5563")
+    ax.set_title("the best-matching anchor is refined", fontsize=10.5)
+    return f
+
+
+
+# ------------------------------------------------- attention flow (TF1) ----
+def attention_flow():
+    import matplotlib.pyplot as plt
+    import numpy as np
+    from matplotlib.patches import Rectangle
+
+    toks = ["the", "cat", "it"]
+    W = np.array([[0.7, 0.2, 0.1], [0.2, 0.7, 0.1], [0.05, 0.80, 0.15]])
+    f, ax = plt.subplots(figsize=(9.6, 3.4))
+
+    def grid(x0, y0, rows, cols, color, vals=None, label=None):
+        for r in range(rows):
+            for c in range(cols):
+                fc = color if vals is None else plt.cm.Blues(0.15 + 0.8 * vals[r, c])
+                ax.add_patch(Rectangle((x0 + c * 0.32, y0 - r * 0.32), 0.3, 0.3,
+                                       facecolor=fc, edgecolor="white"))
+                if vals is not None:
+                    ax.text(x0 + c * 0.32 + 0.15, y0 - r * 0.32 + 0.15, f"{vals[r, c]:.2f}",
+                            ha="center", va="center", fontsize=6.5,
+                            color="white" if vals[r, c] > 0.5 else "#111827")
+        if label:
+            ax.text(x0 + cols * 0.16, y0 + 0.45, label, ha="center", fontsize=10,
+                    color="#111827")
+
+    for r, t in enumerate(toks):
+        ax.text(-0.15, 1.15 - r * 0.32 + 0.15, t, ha="right", va="center", fontsize=9.5)
+    grid(0.0, 1.15, 3, 4, "#e5e7eb", label="tokens X")
+    for k, (name, col) in enumerate((("Q", "#fecaca"), ("K", "#bbf7d0"), ("V", "#fde68a"))):
+        grid(2.0 + k * 0.9, 1.15, 3, 2, col, label=name)
+    grid(5.4, 1.15, 3, 3, None, vals=W, label="softmax(QKᵀ/√d)")
+    grid(7.4, 1.15, 3, 2, "#c7d2fe", label="output = A·V")
+    for x0, x1 in ((1.35, 1.9), (4.7, 5.3), (6.45, 7.3)):
+        ax.annotate("", (x1, 0.7), (x0, 0.7), arrowprops=dict(arrowstyle="-|>",
+                                                              color="#4b5563", lw=1.4))
+    ax.text(1.62, 0.42, "three\nprojections", ha="center", va="top", fontsize=8,
+            color="#4b5563")
+    ax.text(5.9, 0.05, "row \"it\": 0.80 of its attention goes to \"cat\"", ha="center",
+            fontsize=9, color="#2563eb")
+    ax.set_xlim(-0.8, 8.3), ax.set_ylim(-0.15, 1.85), ax.set_aspect("equal"), ax.axis("off")
+    return f
+
+
+
+# --------------------------------------------- sinusoidal encoding (TF2) ----
+def sinusoidal_encoding():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    n, d = 64, 64
+    pos = np.arange(n)[:, None]
+    i = np.arange(d // 2)[None, :]
+    ang = pos / 10000 ** (2 * i / d)
+    PE = np.zeros((n, d))
+    PE[:, 0::2], PE[:, 1::2] = np.sin(ang), np.cos(ang)
+    f, axes = plt.subplots(1, 2, figsize=(9.0, 3.3), gridspec_kw={"width_ratios": [1.2, 1]})
+    im = axes[0].imshow(PE, aspect="auto", cmap="RdBu_r", vmin=-1, vmax=1)
+    axes[0].set_xlabel("dimension"), axes[0].set_ylabel("position")
+    axes[0].set_title("PE[pos, dim] for 64 positions", fontsize=10.5)
+    axes[0].grid(False)
+    f.colorbar(im, ax=axes[0], fraction=0.046)
+    for k, c in ((0, "#dc2626"), (10, "#d97706"), (30, "#2563eb")):
+        axes[1].plot(np.arange(n), PE[:, k], color=c, lw=2, label=f"dimension {k}")
+    axes[1].set_xlabel("position")
+    axes[1].set_title("three columns of the left panel", fontsize=10.5)
+    axes[1].legend(fontsize=8.5, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=3, frameon=False)
+    return f
+
+
+
+# ----------------------------------------------- pretraining objectives (TF4) ----
+def pretraining_objectives():
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle
+
+    toks = ["the", "cat", "sat", "on", "the", "mat"]
+    SEEN, HIDE, PRED = "#e5e7eb", "#fecaca", "#2563eb"
+    rows = [
+        ("causal LM: predict each next token", ["seen", "pred", "pred", "pred", "pred", "pred"],
+         toks),
+        ("masked LM: fill in the masks", ["seen", "mask", "seen", "seen", "mask", "seen"],
+         ["the", "[M]", "sat", "on", "[M]", "mat"]),
+        ("span corruption: regenerate the span", ["seen", "seen", "mask", "skip", "seen", "seen"],
+         ["the", "cat", "<X>  = \"sat on\"", "", "the", "mat"]),
+        ("prefix LM: read 3 freely, predict the rest", ["pre", "pre", "pre", "pred", "pred", "pred"],
+         toks),
+    ]
+    f, ax = plt.subplots(figsize=(9.4, 3.4))
+    for r, (title, kinds, words) in enumerate(rows):
+        y = 3 - r
+        ax.text(-0.2, y + 0.35, title, ha="right", va="center", fontsize=9.5)
+        for c, (k, w) in enumerate(zip(kinds, words)):
+            if k == "skip":
+                continue
+            wide = c + 1 < len(kinds) and kinds[c + 1] == "skip"
+            width = 1.92 if wide else 0.92
+            fc = {"seen": SEEN, "mask": HIDE, "pred": "white", "pre": "#bbf7d0"}[k]
+            ec = PRED if k in ("pred", "mask") else "white"
+            ax.add_patch(Rectangle((c, y), width, 0.7, facecolor=fc, edgecolor=ec,
+                                   lw=2 if ec == PRED else 1))
+            ax.text(c + width / 2, y + 0.35, w, ha="center", va="center", fontsize=9.5,
+                    color="#111827")
+    handles = [Rectangle((0, 0), 1, 1, facecolor=SEEN),
+               Rectangle((0, 0), 1, 1, facecolor="#bbf7d0"),
+               Rectangle((0, 0), 1, 1, facecolor=HIDE, edgecolor=PRED, lw=2),
+               Rectangle((0, 0), 1, 1, facecolor="white", edgecolor=PRED, lw=2)]
+    ax.legend(handles, ["input", "bidirectional prefix", "hidden, predicted",
+                        "predicted from the left"], loc="upper center",
+              bbox_to_anchor=(0.5, -0.02), ncol=4, fontsize=8.5, frameon=False)
+    ax.set_xlim(-6.2, 6.1), ax.set_ylim(-0.3, 3.9), ax.axis("off")
+    return f
+
+
+
+# ------------------------------------------------------- top-k / top-p (TF5) ----
+def topk_topp():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    dists = {
+        'confident: "the capital of France is"': np.array([0.86, 0.04, 0.03, 0.02, 0.015, 0.01, 0.008, 0.007, 0.005, 0.005]),
+        'uncertain: "I went to the"': np.array([0.16, 0.14, 0.13, 0.12, 0.11, 0.1, 0.08, 0.07, 0.05, 0.04]),
+    }
+    f, axes = plt.subplots(1, 2, figsize=(9.2, 3.1), sharey=True)
+    for ax, (title, p) in zip(axes, dists.items()):
+        p = p / p.sum()
+        k = 5
+        n_p = int(np.searchsorted(np.cumsum(p), 0.9) + 1)
+        x = np.arange(len(p))
+        ax.bar(x, p, color=["#2563eb" if i < n_p else "#d1d5db" for i in x])
+        ax.axvline(k - 0.5, color="#dc2626", ls="--", lw=1.6)
+        ax.text(k - 0.45, 0.8, "top-k = 5 cut", color="#dc2626", fontsize=9)
+        ax.set_title(title, fontsize=10)
+        ax.set_xticks(x), ax.set_xlabel("tokens, most likely first")
+        ax.text(9.3, 0.62, f"top-p = 0.9\nkeeps {n_p} (blue)", ha="right", fontsize=9,
+                color="#2563eb")
+    axes[0].set_ylabel("probability")
+    return f
+
+
+
+# ------------------------------------------------------- RoPE rotation (TF7) ----
+def rope_rotation():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    theta = 0.5
+    f, axes = plt.subplots(1, 2, figsize=(8.2, 3.7))
+    for ax, (m, n) in zip(axes, ((1, 3), (5, 7))):
+        t = np.linspace(0, 2 * np.pi, 200)
+        ax.plot(np.cos(t), np.sin(t), color="#e5e7eb", lw=1)
+        for pos, c, name in ((m, "#dc2626", "query"), (n, "#2563eb", "key")):
+            a = pos * theta
+            ax.annotate("", (np.cos(a), np.sin(a)), (0, 0),
+                        arrowprops=dict(arrowstyle="-|>", color=c, lw=2.4))
+            ax.text(1.18 * np.cos(a), 1.18 * np.sin(a), f"{name} at {pos}", color=c,
+                    ha="center", va="center", fontsize=9.5)
+        arc = np.linspace(m * theta, n * theta, 40)
+        ax.plot(0.35 * np.cos(arc), 0.35 * np.sin(arc), color="#111827", lw=1.4)
+        mid = (m + n) / 2 * theta
+        ax.text(0.55 * np.cos(mid), 0.55 * np.sin(mid), f"{(n - m) * theta:.0f} rad",
+                ha="center", va="center", fontsize=9.5)
+        ax.set_xlim(-1.6, 1.6), ax.set_ylim(-1.5, 1.5), ax.set_aspect("equal")
+        ax.axis("off")
+        ax.set_title(f"positions {m} and {n}: gap {n - m}", fontsize=10.5)
+    f.suptitle("Same gap, same angle between query and key, same score", fontsize=11.5,
+               fontweight="bold")
+    return f
+
+
+
+# ------------------------------------------------------ ViT patches (TF8) ----
+def vit_patches():
+    import matplotlib.pyplot as plt
+    import numpy as np
+    from matplotlib.patches import Rectangle
+
+    n, g = 64, 4                      # 64x64 image, 4x4 grid of 16x16 patches
+    yy, xx = np.mgrid[0:n, 0:n] / n
+    img = np.stack([0.55 + 0.35 * xx, 0.65 + 0.25 * yy, 0.9 - 0.3 * xx], -1)
+    sun = (xx - 0.72) ** 2 + (yy - 0.28) ** 2 < 0.02
+    hill = yy > 0.62 + 0.12 * np.sin(6 * xx)
+    img[sun] = [0.98, 0.78, 0.25]
+    img[hill] = [0.35, 0.62, 0.35]
+    f = plt.figure(figsize=(9.6, 3.6))
+    ax = f.add_axes([0.02, 0.08, 0.3, 0.84])
+    ax.imshow(img, extent=(0, g, g, 0))
+    for k in range(g + 1):
+        ax.plot([k, k], [0, g], color="white", lw=2.5)
+        ax.plot([0, g], [k, k], color="white", lw=2.5)
+    for r in range(g):
+        for c in range(g):
+            ax.text(c + 0.5, r + 0.5, str(r * g + c + 1), ha="center", va="center",
+                    fontsize=10, color="#111827", fontweight="bold")
+    ax.axis("off"), ax.set_title("16 patches of 16×16 pixels", fontsize=10.5)
+    ax2 = f.add_axes([0.36, 0.3, 0.62, 0.4])
+    ax2.add_patch(Rectangle((-1.2, 0), 1.0, 1.0, facecolor="#c7d2fe", edgecolor="white"))
+    ax2.text(-0.7, 0.5, "CLS", ha="center", va="center", fontsize=8.5)
+    for k in range(g * g):
+        r, c = divmod(k, g)
+        patch = img[r * 16:(r + 1) * 16, c * 16:(c + 1) * 16]
+        ax2.imshow(patch, extent=(k * 1.05, k * 1.05 + 1, 0, 1))
+        ax2.text(k * 1.05 + 0.5, -0.35, str(k + 1), ha="center", fontsize=8,
+                 color="#4b5563")
+    ax2.set_xlim(-1.4, g * g * 1.05), ax2.set_ylim(-0.7, 1.4), ax2.axis("off")
+    ax2.set_title("the sequence of 1 + 16 tokens the transformer reads", fontsize=10.5)
+    return f
+
+
+
+# -------------------------------------------------------- KV cache growth (TF9) ----
+def kv_cache_growth():
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle
+
+    toks = ["The", "cat", "sat", "on"]
+    f, axes = plt.subplots(1, 3, figsize=(9.6, 3.0))
+    for ax, step in zip(axes, (2, 3, 4)):
+        for r in range(step):
+            new = r == step - 1
+            for c, col in enumerate(("#bbf7d0", "#fde68a")):
+                ax.add_patch(Rectangle((c * 1.1, -r), 1.0, 0.85,
+                                       facecolor=col if not new else "white",
+                                       edgecolor="#2563eb" if new else "white",
+                                       lw=2 if new else 1))
+                ax.text(c * 1.1 + 0.5, -r + 0.42, ("k" if c == 0 else "v") + str(r + 1),
+                        ha="center", va="center", fontsize=9.5)
+            ax.text(-0.25, -r + 0.42, toks[r], ha="right", va="center", fontsize=9.5,
+                    color="#2563eb" if new else "#4b5563")
+        ax.add_patch(Rectangle((3.0, -(step - 1)), 1.0, 0.85, facecolor="#fecaca",
+                               edgecolor="#2563eb", lw=2))
+        ax.text(3.5, -(step - 1) + 0.42, f"q{step}", ha="center", va="center", fontsize=9.5)
+        ax.annotate("", (2.3, -(step - 1) / 2 + 0.4), (2.95, -(step - 1) + 0.42),
+                    arrowprops=dict(arrowstyle="-|>", color="#4b5563", lw=1.2))
+        ax.set_xlim(-1.6, 4.2), ax.set_ylim(-3.4, 1.4), ax.set_aspect("equal")
+        ax.axis("off")
+        ax.set_title(f"step {step}: cache holds {step} keys and values", fontsize=10)
+        ax.text(1.05, 1.05, "cache", ha="center", fontsize=9, color="#4b5563")
+    f.text(0.5, 0.02, "blue outline: computed this step; everything else is reused",
+           ha="center", fontsize=9, color="#4b5563")
+    return f
+
+
+
+# ------------------------------------------------------- head sharing (TF10) ----
+def kv_head_sharing():
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle
+
+    h = 8
+    f, axes = plt.subplots(1, 3, figsize=(9.8, 2.9))
+    for ax, (title, g) in zip(axes, (("MHA: 8 key/value heads", 8),
+                                    ("GQA: 2 key/value heads", 2),
+                                    ("MQA: 1 key/value head", 1))):
+        for i in range(h):
+            ax.add_patch(Rectangle((i, 2), 0.8, 0.6, facecolor="#fecaca", edgecolor="white"))
+            ax.text(i + 0.4, 2.3, "q", ha="center", va="center", fontsize=9)
+        width = h / g
+        for j in range(g):
+            x = j * width + width / 2 - 0.4
+            ax.add_patch(Rectangle((x, 0), 0.8, 0.6, facecolor="#bbf7d0", edgecolor="white"))
+            ax.text(x + 0.4, 0.3, "kv", ha="center", va="center", fontsize=9)
+            for i in range(int(j * width), int((j + 1) * width)):
+                ax.plot([i + 0.4, x + 0.4], [2.0, 0.6], color="#9ca3af", lw=1)
+        ax.set_xlim(-0.3, 8.1), ax.set_ylim(-0.6, 2.9), ax.axis("off")
+        ax.set_title(title, fontsize=10.5)
+        ax.text(3.9, -0.4, f"cache: {g}/8 of MHA", ha="center", fontsize=9, color="#4b5563")
+    return f
+
+
+
+# -------------------------------------------------------- unrolled RNN (NL3) ----
+def rnn_unrolled():
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import FancyBboxPatch
+
+    f, ax = plt.subplots(figsize=(8.8, 3.0))
+    T = 4
+    for t in range(T):
+        x = 1.6 + t * 1.9
+        ax.add_patch(FancyBboxPatch((x - 0.45, 0.75), 0.9, 0.7, boxstyle="round,pad=0.04",
+                                    facecolor="#eff6ff", edgecolor="#2563eb", lw=1.6))
+        ax.text(x, 1.1, "cell", ha="center", va="center", fontsize=10)
+        ax.text(x, -0.05, f"x{t + 1}", ha="center", fontsize=10, color="#059669")
+        ax.annotate("", (x, 0.73), (x, 0.2), arrowprops=dict(arrowstyle="-|>", color="#059669"))
+        ax.text(x, 2.3, f"y{t + 1}", ha="center", fontsize=10, color="#dc2626")
+        ax.annotate("", (x, 2.2), (x, 1.47), arrowprops=dict(arrowstyle="-|>", color="#dc2626"))
+        ax.annotate("", (x - 0.47, 1.1), (x - 1.43, 1.1),
+                    arrowprops=dict(arrowstyle="-|>", color="#111827", lw=1.6))
+        ax.text(x - 0.95, 1.25, f"h{t}", ha="center", fontsize=9.5)
+    ax.annotate("", (1.6 + T * 1.9 - 0.5, 1.1), (1.6 + (T - 1) * 1.9 + 0.47, 1.1),
+                arrowprops=dict(arrowstyle="-|>", color="#111827", lw=1.6))
+    ax.text(1.6 + T * 1.9 - 0.95, 1.25, f"h{T}", ha="center", fontsize=9.5)
+    ax.text(5.3, -0.55, "every cell uses the same weights W_xh, W_hh, W_hy", ha="center",
+            fontsize=9.5, color="#4b5563")
+    ax.set_xlim(0.2, 9.4), ax.set_ylim(-0.8, 2.6), ax.axis("off")
+    return f
+
+
+
+# ------------------------------------------------------- kernel lifting (KM1) ----
+def kernel_lifting():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    A = np.array([-1.2, -0.6, 0.5, 1.1])
+    B = np.array([-3.1, -2.5, 2.6, 3.2])
+    f, axes = plt.subplots(1, 2, figsize=(8.6, 3.2))
+    axes[0].scatter(A, np.zeros_like(A), s=70, color="#2563eb", label="class A", zorder=3)
+    axes[0].scatter(B, np.zeros_like(B), s=70, color="#dc2626", marker="s", label="class B",
+                    zorder=3)
+    axes[0].axhline(0, color="#9ca3af", lw=1)
+    axes[0].set_yticks([]), axes[0].set_ylim(-1, 1), axes[0].set_xlabel("x")
+    axes[0].set_title("on the line: no single threshold works", fontsize=10.5)
+    axes[0].legend(fontsize=9, loc="upper center")
+    xs = np.linspace(-3.6, 3.6, 200)
+    axes[1].plot(xs, xs ** 2, color="#e5e7eb", lw=1.5)
+    axes[1].scatter(A, A ** 2, s=70, color="#2563eb", zorder=3)
+    axes[1].scatter(B, B ** 2, s=70, color="#dc2626", marker="s", zorder=3)
+    axes[1].axhline(5, color="#111827", ls="--", lw=1.6)
+    axes[1].text(0, 3.4, "a straight line now separates them", fontsize=9, ha="center")
+    axes[1].set_xlabel("x"), axes[1].set_ylabel("x²")
+    axes[1].set_title("after mapping x → (x, x²)", fontsize=10.5)
+    return f
+
+
+
+# ------------------------------------------------------- dendrogram (UL1) ----
+def single_complete_dendrograms():
+    import matplotlib.pyplot as plt
+    import numpy as np
+    from scipy.cluster.hierarchy import dendrogram, linkage
+
+    x = np.array([1, 2, 4, 9, 10, 20.0])[:, None]
+    f, axes = plt.subplots(1, 2, figsize=(8.4, 3.3), sharey=True)
+    for ax, method in zip(axes, ("single", "complete")):
+        dendrogram(linkage(x, method), labels=[str(int(v)) for v in x[:, 0]], ax=ax,
+                   color_threshold=0, above_threshold_color="#2563eb")
+        ax.set_title(f"{method} linkage", fontsize=10.5)
+        ax.axhline(6, color="#dc2626", ls="--", lw=1.2)
+        ax.grid(axis="x")
+    axes[0].set_ylabel("merge height (distance)")
+    axes[0].text(5.5, 6.4, "cut at 6", color="#dc2626", fontsize=9)
+    return f
+
+
+
+# ------------------------------------------------------- DBSCAN types (UL3) ----
+def dbscan_point_types():
+    import matplotlib.pyplot as plt
+    import numpy as np
+    from matplotlib.patches import Circle
+
+    P = np.array([[0, 0], [0.6, 0.2], [0.3, 0.7], [1.0, 0.8], [0.9, -0.2], [1.6, 1.0],
+                  [3.2, 0.4], [0.2, -0.6]])
+    eps, min_pts = 0.75, 4
+    D = np.linalg.norm(P[:, None] - P[None], axis=-1)
+    counts = (D <= eps).sum(1)
+    core = counts >= min_pts
+    border = ~core & ((D <= eps) & core[None, :]).any(1)
+    f, ax = plt.subplots(figsize=(6.4, 3.6))
+    for i, (x, y) in enumerate(P):
+        if core[i]:
+            ax.add_patch(Circle((x, y), eps, facecolor="#2563eb", alpha=0.06,
+                                edgecolor="#93c5fd", lw=1))
+    for i, (x, y) in enumerate(P):
+        kind = "core" if core[i] else "border" if border[i] else "noise"
+        c = {"core": "#2563eb", "border": "#d97706", "noise": "#9ca3af"}[kind]
+        ax.plot(x, y, "o", ms=11, color=c, zorder=3)
+    for name, c in (("core", "#2563eb"), ("border", "#d97706"), ("noise", "#9ca3af")):
+        ax.plot([], [], "o", ms=9, color=c, label=name)
+    ax.legend(fontsize=9, loc="upper right")
+    ax.set_aspect("equal"), ax.set_xlim(-0.9, 4.0), ax.set_ylim(-1.5, 1.9)
+    ax.set_xticks([]), ax.set_yticks([])
+    ax.set_title(f"ε = {eps}, minPts = {min_pts}: circles drawn around core points", fontsize=10.5)
+    return f
+
+
+
+# ------------------------------------------------------ SGD noise floor (DL6) ----
+def sgd_noise_floor():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    rng = np.random.default_rng(0)
+    T, runs = 600, 400
+    f, ax = plt.subplots(figsize=(7.2, 3.3))
+    schedules = {
+        "constant η = 0.2": lambda t: 0.2,
+        "constant η = 0.05": lambda t: 0.05,
+        "decaying η = 0.2 / (1 + t/20)": lambda t: 0.2 / (1 + t / 20),
+    }
+    for (name, eta), c in zip(schedules.items(), ("#dc2626", "#d97706", "#2563eb")):
+        x = np.full(runs, 3.0)
+        loss = []
+        for t in range(T):
+            g = x + rng.normal(0, 1.0, runs)          # f = x²/2, noisy gradient
+            x = x - eta(t) * g
+            loss.append(np.mean(0.5 * x ** 2))
+        ax.semilogy(loss, color=c, lw=2, label=name)
+    ax.set_xlabel("step"), ax.set_ylabel("mean loss (log scale)")
+    ax.set_title("SGD on f(x) = x²/2 with noisy gradients", fontsize=11)
+    ax.legend(fontsize=9)
+    return f
+
+
+
+# ------------------------------------------------------------ LoRA (CV6) ----
+def lora_diagram():
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle
+
+    f, ax = plt.subplots(figsize=(8.4, 3.2))
+    d, r = 2.4, 0.3
+    ax.add_patch(Rectangle((0, 0), d, d, facecolor="#e5e7eb", edgecolor="#9ca3af"))
+    ax.text(d / 2, d / 2, "W\nd × d\nfrozen", ha="center", va="center", fontsize=11)
+    ax.text(d + 0.35, d / 2, "+", fontsize=18, ha="center", va="center")
+    x0 = d + 0.7
+    ax.add_patch(Rectangle((x0, 0), r, d, facecolor="#bfdbfe", edgecolor="#2563eb"))
+    ax.text(x0 + r / 2, -0.25, "B: d × r", ha="center", fontsize=9.5)
+    ax.text(x0 + r + 0.2, d / 2, "×", fontsize=15, ha="center", va="center")
+    x1 = x0 + r + 0.4
+    ax.add_patch(Rectangle((x1, d / 2 - r / 2), d, r, facecolor="#bfdbfe", edgecolor="#2563eb"))
+    ax.text(x1 + d / 2, d / 2 + r / 2 + 0.15, "A: r × d", ha="center", fontsize=9.5)
+    ax.text(x1 + d / 2, d / 2 - 0.65, "trainable", ha="center", fontsize=10, color="#2563eb")
+    ax.text(x1 + d + 0.25, d / 2, "= W + ΔW", fontsize=12, va="center")
+    ax.text(3.8, -0.75, "d = 4096, r = 8:  W has 16.8M weights;  B and A together have 65K",
+            ha="center", fontsize=9.5, color="#4b5563")
+    ax.set_xlim(-0.2, 7.9), ax.set_ylim(-1.0, 2.7), ax.set_aspect("equal"), ax.axis("off")
+    return f
+
+
+
+# ------------------------------------------------- CFG extrapolation (GM6) ----
+def cfg_extrapolation():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    u = np.array([0.0, 0.0])
+    c = np.array([1.0, 0.5])
+    f, ax = plt.subplots(figsize=(6.6, 2.9))
+    for w, col in ((5, "#dc2626"), (3, "#d97706"), (1, "#2563eb")):
+        g = u + w * (c - u)
+        ax.annotate("", g, u, arrowprops=dict(arrowstyle="-|>", color=col, lw=2.6))
+        ax.plot(*g, "o", color=col, ms=7, zorder=4)
+        ax.text(g[0] + 0.1, g[1] - 0.45, f"w = {w}" + (" (conditional)" if w == 1 else ""),
+                color=col, fontsize=10)
+    ax.plot(*u, "o", color="#111827", ms=7)
+    ax.text(-0.1, -0.25, "unconditional\nprediction", fontsize=9, ha="center", va="top")
+    ax.set_xlim(-0.6, 6.6), ax.set_ylim(-0.9, 3.0), ax.set_aspect("equal"), ax.axis("off")
+    ax.set_title("ε̃ = ε(∅) + w · [ε(c) − ε(∅)]", fontsize=11)
+    return f
+
+
+
+# ------------------------------------------------------- MAE masking (RP4) ----
+def mae_masking():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    n, g = 128, 8
+    yy, xx = np.mgrid[0:n, 0:n] / n
+    img = np.stack([0.55 + 0.35 * xx, 0.65 + 0.25 * yy, 0.9 - 0.3 * xx], -1)
+    img[(xx - 0.7) ** 2 + (yy - 0.3) ** 2 < 0.02] = [0.98, 0.78, 0.25]
+    img[yy > 0.6 + 0.12 * np.sin(6 * xx)] = [0.35, 0.62, 0.35]
+    rng = np.random.default_rng(3)
+    keep = np.zeros(g * g, bool)
+    keep[rng.choice(g * g, g * g // 4, replace=False)] = True
+    masked = img.copy()
+    p = n // g
+    for k in range(g * g):
+        if not keep[k]:
+            r, c = divmod(k, g)
+            masked[r * p:(r + 1) * p, c * p:(c + 1) * p] = 0.85
+    f, axes = plt.subplots(1, 2, figsize=(7.6, 3.6))
+    for ax, im, title in ((axes[0], img, "original image, 64 patches"),
+                          (axes[1], masked, "16 visible patches: all the encoder sees")):
+        ax.imshow(im)
+        for k in range(g + 1):
+            ax.axhline(k * p - 0.5, color="white", lw=1)
+            ax.axvline(k * p - 0.5, color="white", lw=1)
+        ax.set_xticks([]), ax.set_yticks([]), ax.set_title(title, fontsize=10.5)
+        ax.grid(False)
+    return f
+
+
+
+# ------------------------------------------------- FlashAttention tiles (TF12) ----
+def flash_tiles():
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle
+
+    g = 4
+    f, ax = plt.subplots(figsize=(7.6, 3.9))
+    for r in range(g):
+        for c in range(g):
+            done = r < 1 or (r == 1 and c < 2)
+            cur = (r, c) == (1, 2)
+            fc = "#2563eb" if cur else "#bfdbfe" if done else "#f3f4f6"
+            ax.add_patch(Rectangle((c, g - 1 - r), 0.94, 0.94, facecolor=fc,
+                                   edgecolor="white"))
+    ax.text(2.47, g - 1 - 1 + 0.47, "in SRAM\nnow", ha="center", va="center", fontsize=9,
+            color="white", fontweight="bold")
+    for k in range(g):
+        ax.text(-0.25, g - 1 - k + 0.47, f"Q block {k + 1}", ha="right", va="center",
+                fontsize=9, color="#4b5563")
+        ax.text(k + 0.47, g + 0.15, f"K,V {k + 1}", ha="center", fontsize=9, color="#4b5563")
+    ax.annotate("", (3.9, 2.12), (0.1, 2.12), arrowprops=dict(arrowstyle="-|>",
+                                                           color="#dc2626", lw=1.4))
+    ax.text(4.3, 2.4, "sweep across one row of tiles,\nupdating the running max,\nsum and output for those queries",
+            fontsize=9, va="center", color="#dc2626")
+    ax.text(4.3, 0.7, "light blue: already folded in\ngrey: not yet computed\nno tile is ever stored in HBM",
+            fontsize=9, va="center", color="#4b5563")
+    ax.set_xlim(-1.8, 8.4), ax.set_ylim(-0.2, 4.6), ax.set_aspect("equal"), ax.axis("off")
+    ax.set_title("The n × n score matrix, cut into tiles", fontsize=11)
+    return f
+
+
+
+# ------------------------------------------------------ Fourier modes (XT2) ----
+def fourier_modes():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    n = 256
+    x = np.linspace(0, 1, n, endpoint=False)
+    u = np.exp(-60 * (x - 0.3) ** 2) + 0.6 * np.exp(-200 * (x - 0.7) ** 2) + 0.15 * np.sin(2 * np.pi * x)
+    U = np.fft.rfft(u)
+    f, axes = plt.subplots(1, 2, figsize=(8.8, 3.1), gridspec_kw={"width_ratios": [1.6, 1]})
+    axes[0].plot(x, u, color="#111827", lw=2.4, label="function")
+    for k, c in ((3, "#dc2626"), (12, "#2563eb")):
+        V = np.zeros_like(U)
+        V[:k] = U[:k]
+        axes[0].plot(x, np.fft.irfft(V, n), color=c, lw=1.6, ls="--", label=f"first {k} modes")
+    axes[0].legend(fontsize=8.5), axes[0].set_xlabel("position")
+    axes[0].set_title("rebuilding from the slowest waves", fontsize=10.5)
+    axes[1].bar(np.arange(30), np.abs(U[:30]), color=["#2563eb"] * 12 + ["#d1d5db"] * 18)
+    axes[1].set_xlabel("mode (frequency)"), axes[1].set_yticks([])
+    axes[1].set_title("size of each mode; FNO keeps the blue", fontsize=10.5)
+    return f
+
+
+
+# ----------------------------------------------------- message passing (XT3) ----
+def message_passing():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    pos = {0: (0, 0), 1: (-1.4, 0.9), 2: (1.4, 1.0), 3: (1.3, -1.0), 4: (-1.2, -1.1),
+           5: (2.8, 0.1)}
+    edges = [(0, 1), (0, 2), (0, 3), (0, 4), (2, 5), (3, 5)]
+    feat = {0: 1, 1: 2, 2: 3, 3: 5, 4: 4, 5: 7}
+    f, axes = plt.subplots(1, 2, figsize=(9.0, 3.5))
+    for ax, after in zip(axes, (False, True)):
+        for a, b in edges:
+            (x0, y0), (x1, y1) = pos[a], pos[b]
+            if not after and 0 in (a, b):
+                u = b if a == 0 else a
+                ax.annotate("", (0.18 * x0 + 0.82 * x1 if u == a else 0.82 * x0 + 0.18 * x1,
+                                 0.18 * y0 + 0.82 * y1 if u == a else 0.82 * y0 + 0.18 * y1),
+                            pos[u], arrowprops=dict(arrowstyle="-|>", color="#dc2626", lw=1.8))
+            else:
+                ax.plot([x0, x1], [y0, y1], color="#d1d5db", lw=1.6, zorder=1)
+        for v, (x, y) in pos.items():
+            val = feat[v] + sum(feat[u] for a, b in edges for u in (a, b)
+                                if v in (a, b) and u != v) if after and v == 0 else feat[v]
+            c = "#2563eb" if v == 0 else "#e5e7eb"
+            ax.scatter(x, y, s=700, color=c, zorder=2, edgecolors="white", linewidths=2)
+            ax.text(x, y, str(val), ha="center", va="center", fontsize=11, zorder=3,
+                    color="white" if v == 0 else "#111827", fontweight="bold")
+        ax.set_xlim(-2.0, 3.4), ax.set_ylim(-1.7, 1.6), ax.set_aspect("equal"), ax.axis("off")
+    axes[0].set_title("neighbours send their features to the blue node", fontsize=10.5)
+    axes[1].set_title("blue node: own value + sum of messages = 1+2+3+5+4", fontsize=10.5)
+    return f
+
+
 FIGURES = [
+    ("4.14-XT3-graph-neural-networks.md", "The endpoints now agree even though",
+     "xt3-message-passing", "One round of message passing: each neighbour sends a message, the messages are summed, and the node updates",
+     message_passing),
+    ("4.13-XT2-neural-operators.md", "Any reasonable function on an interval",
+     "xt2-fourier-modes", "A function rebuilt from its first few Fourier modes: the slow waves carry the shape",
+     fourier_modes),
+    ("4.2-TF12-flash-attention.md", "FlashAttention applies this in a tiled loop",
+     "tf12-tiles", "The score matrix is processed one tile at a time; only the current tile ever exists, in fast memory",
+     flash_tiles),
+    ("3.18-RP4-self-supervised-vision.md", "**MAE.** Mask **75%** of patches",
+     "rp4-mae-mask", "MAE hides three quarters of the patches; the encoder sees only the rest, and the decoder must fill in the gaps",
+     mae_masking),
+    ("3.14-GM6-diffusion-sampling-guidance.md", "In words: start from the unconditional prediction",
+     "gm6-cfg-extrapolation", "Guidance takes the step from the unconditional to the conditional prediction and continues w times as far",
+     cfg_extrapolation),
+    ("3.10-CV6-transfer-learning.md", "**LoRA** freezes $W$",
+     "cv6-lora", "LoRA keeps the big pretrained matrix frozen and trains two thin matrices whose product is the update",
+     lora_diagram),
+    ("3.9-DL6-stochastic-nonconvex-optimization.md", "In words: the error has two parts.",
+     "dl6-noise-floor", "With a constant step, SGD stalls at a noise floor whose height scales with the step; decaying the step keeps lowering it",
+     sgd_noise_floor),
+    ("3.6-UL3-density-based-clustering.md", "Clusters are the connected components of core points",
+     "ul3-point-types", "Core points have enough neighbours inside their ε-circle; border points sit inside a core point's circle; noise is neither",
+     dbscan_point_types),
+    ("3.4-UL1-hierarchical-clustering.md", "**A trace by hand.** Cluster the six",
+     "ul1-dendrogram", "The same six points under single and complete linkage: same merges, different heights",
+     single_complete_dendrograms),
+    ("3.3-KM1-kernel-methods-svms.md", "A one-dimensional example makes the idea concrete.",
+     "km1-lifting", "Points no threshold can separate on a line become separable after mapping x to (x, x²)",
+     kernel_lifting),
+    ("2.24-NL3-recurrent-neural-networks.md", ("## The recurrence", 2),
+     "nl3-unrolled", "An RNN unrolled through time: the same cell, with the same weights, applied at every step",
+     rnn_unrolled),
+    ("2.21-TF10-gqa-mla-attention-complexity.md", "**Grouped-query attention (GQA):**",
+     "tf10-head-sharing", "MHA gives every query head its own keys and values; GQA shares them within groups; MQA shares one set among all",
+     kv_head_sharing),
+    ("2.20-TF9-kv-caching.md", ("## The KV cache", 1),
+     "tf9-cache-growth", "Each step computes one new key and value, appends them to the cache, and attends over everything stored",
+     kv_cache_growth),
+    ("2.19-TF8-vision-transformers-vit-attention.md", ("## The architecture", 1),
+     "tf8-patches", "An image cut into a grid of patches, read in order into a sequence of tokens",
+     vit_patches),
+    ("2.18-TF7-positional-encoding-rope.md", ("## RoPE", 1),
+     "tf7-rope-rotation", "Rotating by position: pairs with the same gap end up at the same angle apart, so they get the same score",
+     rope_rotation),
+    ("2.16-TF5-transformer-architectures-gpt-autoregressive.md", "**Top-$p$ (nucleus).**",
+     "tf5-topk-topp", "Top-k keeps a fixed number of tokens; top-p keeps however many it takes to reach 90% of the probability",
+     topk_topp),
+    ("2.15-TF4-pretraining-objectives.md", "| Prefix LM | decoder",
+     "tf4-objectives", "The same sentence under four objectives: what the model sees and what it must predict",
+     pretraining_objectives),
+    ("2.13-TF2-transformer-block.md", ("## Positional encodings", 2),
+     "tf2-sinusoidal", "Each row is a position's encoding; early dimensions oscillate fast, later ones slowly",
+     sinusoidal_encoding),
+    ("2.12-TF1-transformer-fundamentals.md", ("## The idea", 4),
+     "tf1-attention-flow", "Each token's query is scored against every key; the softmax weights then average the values",
+     attention_flow),
+    ("2.11-CV5-object-detection-fpn-yolo.md", ("## Anchor boxes", 1),
+     "cv5-anchors", "Every grid cell carries a few anchor boxes of different shapes; the best-matching one is refined into the object's box",
+     detection_anchors),
+    ("2.10-CV4-semantic-segmentation-unet-masks.md", "- **Skip connections** concatenating",
+     "cv4-unet", "The encoder shrinks the image, the decoder grows it back, and skips carry fine detail across",
+     unet_diagram),
+    ("2.7-ML11-principal-component-analysis.md", ("## The idea in two dimensions", 1),
+     "ml11-pca-directions", "PC1 points along the cloud's longest spread; projecting onto it keeps most of the variation",
+     pca_directions),
+    ("2.4-MA7-convex-optimization.md", ("## Convexity", 1),
+     "ma7-convex-chord", "A convex function lies below every chord; a non-convex one rises above some chord",
+     convex_chord),
+    ("2.2-MA5-singular-value-decomposition.md", "3. **Rotate** again",
+     "ma5-svd-geometry", "The SVD as rotate, stretch along the axes, rotate again",
+     svd_geometry),
+    ("2.1-MA4-backpropagation-mechanics.md", ("## Backpropagation, derived", 2),
+     "ma4-computation-graph", "Forward values flow up the graph; gradients flow back down, adding where a variable is reused",
+     backprop_computation_graph),
+    ("1.22-DL2-neural-network-regularization.md", ("## Dropout", 1),
+     "dl2-dropout", "Each training step drops a different random set of units",
+     dropout_masks),
+    ("1.20-ML8-ensembles-bagging-boosting.md", ("## Bagging", 1),
+     "ml8-bootstrap", "Each bootstrap sample repeats some rows and leaves others out",
+     bootstrap_samples),
+    ("1.17-ML5-bias-variance-model-selection.md", "- **Variance**: the darts are scattered",
+     "ml5-dartboard", "Bias moves the cluster away from the bullseye; variance spreads it out",
+     bias_variance_dartboard),
+    ("1.16-ML4-k-nearest-neighbours.md", ("## Cost", 3),
+     "ml4-kd-tree", "A k-d tree splits the plane at medians, alternating axes, until each box holds a few points",
+     kd_tree_partition),
+    ("1.13-ML1-data-processing-features.md", "- **Cyclic encoding.**",
+     "ml1-cyclic-hours", "Placing hours on a circle makes 23 and 0 neighbours",
+     cyclic_hour_encoding),
+    ("1.12-PS3-generalization-bounds.md", ("## Where the classical picture stops", 2),
+     "ps3-shattering", "A line can realise every labelling of three points, but not the diagonal labelling of four",
+     vc_shattering),
+    ("1.11-PS2-expectations-multivariate-distributions.md", ("## Covariance and correlation", 3),
+     "ps2-covariance-signs", "Positive, zero and negative covariance, and a strong relationship with zero covariance",
+     covariance_signs),
+    ("1.11-PS2-expectations-multivariate-distributions.md", ("## The multivariate normal", 4),
+     "ps2-mvn-ellipse", "Samples from the 2-D Gaussian, with its density ellipses and eigenvector axes",
+     mvn_ellipse),
+    ("1.10-PS1-probability-foundations.md", ("## Outcomes, events and probabilities", 1),
+     "ps1-die-events", "Events are sets of outcomes; \"and\" is the overlap, \"or\" is everything shaded",
+     die_events),
+    ("1.9-MA3-calculus-gradients.md", ("## What a Derivative Measures", 3),
+     "ma3-tangent-line", "Near the point, the tangent line predicts the function almost exactly",
+     tangent_line_approximation),
+    ("1.6-PY6-pytorch-essentials.md", ("## Datasets and DataLoaders", 1),
+     "py6-dataloader-batches", "Each epoch the loader shuffles the examples and cuts them into batches",
+     dataloader_batches),
+    ("1.5-PY5-scikit-learn-api-ml-pipelines.md", ("## Splitting", 2),
+     "py5-cv-splits", "Each row of the grid is one fold: which rows train and which validate",
+     cross_validation_splits),
+    ("1.3-PY3-plotting-matplotlib-seaborn.md", ("## Figure and Axes", 1),
+     "py3-figure-anatomy", "A Figure is the whole canvas; each Axes is one panel on it",
+     figure_and_axes_anatomy),
+    ("1.3-PY3-plotting-matplotlib-seaborn.md", ("## One Numeric Column", 2),
+     "py3-bin-choice", "Too few bins hide the two groups; too many turn the shape into noise",
+     histogram_bin_choice),
+    ("1.3-PY3-plotting-matplotlib-seaborn.md", ("## Model Diagnostics", 1),
+     "py3-residual-shapes", "A healthy residual plot is a shapeless band around zero",
+     residual_plot_shapes),
+    ("1.2-PY2-pandas-data-cleaning-storing.md", ("## Overview", 1),
+     "py2-dataframe-anatomy", "A DataFrame is labelled columns sharing one row index",
+     pandas_dataframe_anatomy),
+    ("1.2-PY2-pandas-data-cleaning-storing.md", ("## Grouping: agg, transform, filter", 1),
+     "py2-groupby", "groupby splits the rows by key, applies a statistic to each group, and combines the results",
+     pandas_groupby_split_apply_combine),
+    ("1.2-PY2-pandas-data-cleaning-storing.md", ("## Joining Tables", 1),
+     "py2-joins", "Inner keeps keys in both tables, left keeps every left row, outer keeps every key",
+     pandas_join_types),
+    ("1.2-PY2-pandas-data-cleaning-storing.md", ("## Reshaping", 1),
+     "py2-melt", "melt turns columns into rows; pivot turns them back",
+     pandas_melt_pivot),
+    ("1.1-PY1-programming-essentials.md", ("## Reshaping and Rearranging", 1),
+     "py1-reshape-order", "Reshape pours the same numbers, in order, into a new shape",
+     numpy_reshape_order),
+    ("1.1-PY1-programming-essentials.md", ("## Reductions and the axis Argument", 2),
+     "py1-axis-reduction", "axis=0 collapses the rows; axis=1 collapses the columns",
+     numpy_axis_reduction),
 
 
 
@@ -3845,7 +5594,7 @@ FIGURES = [
 
 
 
-    ("1.10-PS1-probability-foundations.md", ("## Axioms and immediate consequences", 4),
+    ("1.10-PS1-probability-foundations.md", ("## Bayes' theorem", 7),
      "ps1-bayes-update", "Each batch of evidence concentrates the posterior",
      bayes_posterior_update),
 
@@ -3853,15 +5602,15 @@ FIGURES = [
      "ps2-lln-clt", "The running mean settles, and the distribution of means turns Gaussian",
      law_of_large_numbers),
 
-    ("3.1-PS4-statistics-hypothesis-testing.md", ("## Populations, samples, estimators", 4),
+    ("3.1-PS4-statistics-hypothesis-testing.md", "**Example.** The overview's model scored",
      "ps3-sampling-ci", "About 95% of the intervals contain the true mean",
      sampling_distribution_and_ci),
 
-    ("1.13-ML1-data-processing-features.md", ("## Missing data", 4),
+    ("1.13-ML1-data-processing-features.md", ("## Scaling", 8),
      "ml1-scaling", "Without scaling, the feature with the largest units dominates distance",
      scaling_changes_distance),
 
-    ("1.14-ML2-linear-regression.md", ("## The framework", 3),
+    ("1.14-ML2-linear-regression.md", ("## The general recipe", 3),
      "ml2-bias-variance", "Too simple misses the signal; too flexible fits the noise",
      bias_variance_tradeoff),
     ("1.15-ML3-logistic-regression.md", ("## The model", 2),
@@ -3872,18 +5621,15 @@ FIGURES = [
      "ml3-margin-c", "C sets how much margin the model trades for fewer violations",
      svm_margin_and_c),
 
-    ("1.19-ML7-decision-trees.md", ("## Overfitting + Regularization", 3),
+    ("1.19-ML7-decision-trees.md", ("## Overfitting + Regularization", 2),
      "ml4-depth", "Deeper trees reach perfect training accuracy and stop generalising",
      tree_depth_overfits),
 
     ("2.6-ML10-k-means-clustering.md", ("## Lloyd's algorithm", 2),
      "ml5-kmeans-iterations", "Assign, move, repeat until the assignment stops changing",
      kmeans_iterations),
-    ("3.4-UL1-hierarchical-clustering.md", ("## Linkage criteria", 2),
-     "ml5-choosing-k", "Inertia falls with every extra cluster, so the elbow is a judgement call",
-     choosing_k_silhouette),
 
-    ("1.21-DL1-neural-networks-perceptrons-mlps-activations.md", ("## The forward pass", 4),
+    ("1.21-DL1-neural-networks-perceptrons-mlps-activations.md", ("## Activation functions", 1),
      "dl1-activations", "Each activation and the gradient it passes back",
      activation_functions),
     ("1.21-DL1-neural-networks-perceptrons-mlps-activations.md", ("## Why nonlinearity is required", 2),
@@ -3906,7 +5652,7 @@ FIGURES = [
      "cv1-convolution", "One kernel, slid everywhere, finds the same feature anywhere",
      convolution_operation),
 
-    ("2.1-MA4-backpropagation-mechanics.md", ("## The core identities", "wall"),
+    ("2.1-MA4-backpropagation-mechanics.md", "**Shape check.**",
      "ma4-gradient-flow", "The chain rule multiplies, so depth compounds the scale",
      gradient_flow_by_depth),
 
@@ -3922,22 +5668,22 @@ FIGURES = [
      "ml6-calibration", "A reliability diagram compares the predicted probability to reality",
      calibration_reliability),
 
-    ("2.7-ML11-principal-component-analysis.md", ("## PCA as variance maximization", "wall"),
+    ("2.7-ML11-principal-component-analysis.md", "- **Fraction explained**",
      "ml7-pca", "A handful of components carry nearly all the variance",
      pca_variance_explained),
 
 
     ("2.8-CV2-computer-vision-classification-augmentation.md",
-     ("## The convolution operation", "wall"),
+     ("## Data augmentation", 2),
      "cv2-augmentation", "Augmentation asserts that the label survives each transform",
      augmentation_transforms),
 
-    ("2.10-CV4-semantic-segmentation-unet-masks.md", ("## The task family", 3),
+    ("2.10-CV4-semantic-segmentation-unet-masks.md", ("## Dice and IoU are the same information", 1),
      "cv3-iou-dice", "IoU and Dice on the same predicted mask",
      segmentation_metrics),
 
 
-    ("2.12-TF1-transformer-fundamentals.md", ("## Attention as soft lookup", 3),
+    ("2.12-TF1-transformer-fundamentals.md", ("## What the attention matrix costs", 1),
      "tf1-cost", "Full attention costs O(n squared) in the sequence length",
      attention_cost_scaling),
     ("2.12-TF1-transformer-fundamentals.md", ("## Attention as soft lookup", "wall"),
@@ -3950,7 +5696,7 @@ FIGURES = [
      causal_versus_bidirectional_mask),
 
     ("2.16-TF5-transformer-architectures-gpt-autoregressive.md",
-     ("## What a language model is", "wall"),
+     "$T\\to0$ approaches greedy",
      "tf3-temperature", "Temperature reshapes the same logits before sampling",
      sampling_temperature),
 
@@ -3999,14 +5745,14 @@ FIGURES = [
      "tf6-rope", "RoPE makes the attention score depend only on the distance between tokens",
      rope_relative_decay),
 
-    ("3.19-MM1-cross-attention-multimodal-attention.md", ("## Three problems, not one", "wall"),
+    ("3.19-MM1-cross-attention-multimodal-attention.md", "Take a batch of $N$ images",
      "tf7-alignment", "Contrastive training trains the diagonal to win each row and column",
      multimodal_alignment_matrix),
 
 
 
     ("2.28-GM4-generative-adversarial-networks.md",
-     ("## Generative Adversarial Networks", 4),
+     "The related pathology is **oscillation**",
      "gm1-dynamics", "Neither loss falls: the two networks chase each other",
      gan_training_dynamics),
 
@@ -4056,23 +5802,35 @@ FIGURES = [
     ("1.26-CV1-convolutional-neural-networks.md", ("## Pooling, channel mixing, and the classifier", 2),
      "cv1-receptive-field", "Downsampling is what buys a global receptive field cheaply",
      receptive_field_growth),
-    ("3.7-UL4-kernel-pca.md", ("## The derivation", "wall"),
+    ("3.7-UL4-kernel-pca.md", ("## The idea", 2),
      "ml7-kernel-pca", "An RBF kernel unrolls two rings into something linearly separable",
      kernel_pca_unrolls),
-    ("3.8-UL5-manifold-learning-tsne.md", ("## The manifold hypothesis", "wall"),
+    ("3.8-UL5-manifold-learning-tsne.md", "Each $\\sigma_i$ is set by binary search",
      "ml7-tsne", "Perplexity sets how many neighbours each point is given",
      tsne_perplexity_effect),
     ("3.9-DL6-stochastic-nonconvex-optimization.md", ("## Stochastic gradient descent", "wall"),
      "dl5-nonconvex", "In a non-convex landscape, the basin you land in depends on where you start",
      nonconvex_landscape),
     ("2.8-CV2-computer-vision-classification-augmentation.md",
-     ("## The two inductive biases", "wall"),
+     ("## Receptive field", 2),
      "cv2-receptive-field", "Stacking convolutions grows the receptive field slowly; pooling grows it fast",
      receptive_field_growth),
-    ("2.9-CV3-hierarchical-vision-architectures.md",
-     ("## Window attention", "wall"),
+    ("2.9-CV3-residual-networks.md",
+     ("## ResNet-50, stage by stage", 2),
      "cv4-receptive-field", "How quickly each design reaches a global view",
      receptive_field_growth),
+    ("4.16-CV7-hierarchical-vision-architectures.md", ("## Window attention", 1),
+     "cv3-window-partition",
+     "Global attention compares a patch with all 64 patches; window attention only with the 16 in its window",
+     swin_window_partition),
+    ("4.16-CV7-hierarchical-vision-architectures.md", ("## Shifted windows", 2),
+     "cv3-shifted-windows",
+     "Shifting the windows by half a window lets patches on either side of an old boundary attend to each other",
+     swin_shifted_windows),
+    ("4.16-CV7-hierarchical-vision-architectures.md", ("## Building a pyramid: patch merging", 1),
+     "cv3-patch-merging",
+     "Patch merging turns each 2×2 group of patches into one patch with twice the channels",
+     swin_patch_merging),
     ("2.17-TF6-transformer-architectures-t5-encoder-decoder.md",
      ("## The bottleneck", "wall"),
      "tf4-bottleneck", "One fixed-length vector cannot hold a long sentence",
@@ -4161,7 +5919,7 @@ FIGURES = [
     ("1.12-PS3-generalization-bounds.md", ("## Hoeffding's inequality", 3),
      "ps3-hoeffding", "The bound is correct, and loose even in the worst case",
      hoeffding_vs_reality),
-    ("2.3-MA6-matrix-norms-conditioning.md", ("## The condition number", 2),
+    ("2.3-MA6-matrix-norms-conditioning.md", "*Proof.* $\\delta x = A^{-1}",
      "ma6-conditioning", "An input error of 1e-12, amplified by the conditioning",
      condition_number_amplifies),
     ("2.15-TF4-pretraining-objectives.md", ("## Signal density and its cost", 2),
@@ -4176,7 +5934,7 @@ FIGURES = [
     ("4.1-PS6-mutual-information.md", ("## Mutual information", 3),
      "ps6-mi-vs-corr", "Correlation sees straight lines; mutual information sees dependence",
      mutual_information_vs_correlation),
-    ("4.4-TF14-low-rank-hashing-attention.md", ("## Linformer", 2),
+    ("4.4-TF14-low-rank-hashing-attention.md", ("## Linformer", 1),
      "tf14-attention-rank", "How low-rank an attention matrix really is",
      attention_is_low_rank),
     ("3.10-CV6-transfer-learning.md", ("## Strategies", "wall"),
@@ -4188,7 +5946,7 @@ FIGURES = [
     ("2.26-GM2-generative-model-families.md", ("## What a generative model can offer", 2),
      "gm2-sampling-cost", "What one sample costs, by family",
      generative_family_sampling_cost),
-    ("3.5-UL2-gaussian-mixture-models.md", ("## The model", 2),
+    ("3.5-UL2-gaussian-mixture-models.md", "has a sum inside the log, which blocks",
      "ul2-gmm-vs-kmeans", "Two clusters sharing a centre, differing only in spread",
      gmm_beats_kmeans),
     ("3.13-NL5-fine-tuning-adaptation.md", ("## Fine-tuning", 2),

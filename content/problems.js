@@ -49,6 +49,22 @@
             "answer": "There is no answer to check. Every cell already carries the output its code produces."
       },
       {
+            "id": "cv7-hierarchical-vision-tour",
+            "moduleId": "hierarchical-vision-architectures",
+            "title": "Hierarchical Vision Architectures Tour",
+            "source": "AIO Initiative",
+            "difficulty": "Example",
+            "url": "/editor/?nb=cv7-hierarchical-vision-tour",
+            "tags": [
+                  "Coding",
+                  "Reference",
+                  "Notebook",
+                  "Advanced"
+            ],
+            "prompt": "Window attention cutting stage-1 cost from 2.0 to 0.15 billion multiply-adds and the saving vanishing by stage 4, the shift mask checked against the true shifted partition, patch merging rebuilding the 56-to-7 pyramid, and the ConvNeXt training recipe outweighing the final architecture gap.",
+            "answer": "There is no answer to check. Every cell already carries the output its code produces."
+      },
+      {
             "id": "xt4-spectral-tour",
             "moduleId": "spectral-graph-networks",
             "title": "Spectral Graph Networks Tour",
@@ -754,8 +770,8 @@
       },
       {
             "id": "cv3-resnets-tour",
-            "moduleId": "hierarchical-vision-architectures",
-            "title": "ResNets and Hierarchical Vision Architectures Tour",
+            "moduleId": "residual-networks",
+            "title": "ResNets and Compound Scaling Tour",
             "source": "AIO Initiative",
             "difficulty": "Example",
             "url": "/editor/?nb=cv3-resnets-tour",
@@ -2146,7 +2162,7 @@
       },
       {
             "id": "modern-cnn-architectures-implementation-task",
-            "moduleId": "hierarchical-vision-architectures",
+            "moduleId": "residual-networks",
             "title": "Residual CNN Practice",
             "source": "Custom",
             "difficulty": "Hard",

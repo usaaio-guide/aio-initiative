@@ -697,18 +697,18 @@
       ]
     },
     {
-      "id": "hierarchical-vision-architectures",
-      "title": "ResNets and Hierarchical Vision Architectures",
+      "id": "residual-networks",
+      "title": "ResNets and Compound Scaling",
       "section": "round2",
       "level": "Core",
       "time": "1 week",
-      "summary": "Read the architectures that made depth trainable, and why skip connections work.",
+      "summary": "Understand how residual connections made very deep CNNs trainable, how ResNet's stages build a feature pyramid, and how to scale a CNN up in a balanced way.",
       "prerequisites": [
         "convolutional-neural-networks",
         "computer-vision-classification-augmentation"
       ],
       "author": "AIO Initiative Team",
-      "file": "content/2_Round_2/2.9-CV3-hierarchical-vision-architectures.md",
+      "file": "content/2_Round_2/2.9-CV3-residual-networks.md",
       "code": "CV3",
       "number": "2.9",
       "prerequisiteTitles": [
@@ -725,7 +725,7 @@
       "summary": "Label pixels with U-Net-style models, masks, upsampling, Dice/IoU losses, and class imbalance.",
       "prerequisites": [
         "convolutional-neural-networks",
-        "hierarchical-vision-architectures"
+        "residual-networks"
       ],
       "author": "AIO Initiative Team",
       "file": "content/2_Round_2/2.10-CV4-semantic-segmentation-unet-masks.md",
@@ -733,7 +733,7 @@
       "number": "2.10",
       "prerequisiteTitles": [
         "Convolutional Networks",
-        "ResNets and Hierarchical Vision Architectures"
+        "ResNets and Compound Scaling"
       ]
     },
     {
@@ -938,7 +938,7 @@
       "time": "1 week",
       "summary": "Apply transformers to image patches and compare ViTs with convolutional inductive bias.",
       "prerequisites": [
-        "hierarchical-vision-architectures",
+        "residual-networks",
         "transformer-fundamentals",
         "convolutional-neural-networks"
       ],
@@ -947,7 +947,7 @@
       "code": "TF8",
       "number": "2.19",
       "prerequisiteTitles": [
-        "ResNets and Hierarchical Vision Architectures",
+        "ResNets and Compound Scaling",
         "Attention Mechanisms",
         "Convolutional Networks"
       ]
@@ -1183,7 +1183,7 @@
         "vae-encoder-decoder-generation",
         "representation-learning-autoencoders-vaes-latent-spaces",
         "semantic-segmentation-unet-masks",
-        "hierarchical-vision-architectures"
+        "residual-networks"
       ],
       "author": "AIO Initiative Team",
       "file": "content/2_Round_2/2.29-GM5-diffusion-models.md",
@@ -1193,7 +1193,7 @@
         "Variational Autoencoders",
         "Autoencoders and Latent Spaces",
         "U-Net Segmentation",
-        "ResNets and Hierarchical Vision Architectures"
+        "ResNets and Compound Scaling"
       ]
     },
     {
@@ -1446,7 +1446,7 @@
       "time": "1 week",
       "summary": "Reuse a pretrained backbone: freeze, fine-tune, and choose between them.",
       "prerequisites": [
-        "hierarchical-vision-architectures",
+        "residual-networks",
         "computer-vision-classification-augmentation"
       ],
       "author": "AIO Initiative Team",
@@ -1454,7 +1454,7 @@
       "code": "CV6",
       "number": "3.10",
       "prerequisiteTitles": [
-        "ResNets and Hierarchical Vision Architectures",
+        "ResNets and Compound Scaling",
         "Training Vision Classifiers"
       ]
     },
@@ -1527,7 +1527,7 @@
         "vae-encoder-decoder-generation",
         "representation-learning-autoencoders-vaes-latent-spaces",
         "semantic-segmentation-unet-masks",
-        "hierarchical-vision-architectures"
+        "residual-networks"
       ],
       "author": "AIO Initiative Team",
       "file": "content/3_Camp/3.14-GM6-diffusion-sampling-guidance.md",
@@ -1537,7 +1537,7 @@
         "Variational Autoencoders",
         "Autoencoders and Latent Spaces",
         "U-Net Segmentation",
-        "ResNets and Hierarchical Vision Architectures"
+        "ResNets and Compound Scaling"
       ]
     },
     {
@@ -1552,7 +1552,7 @@
         "convolutional-neural-networks",
         "k-means-clustering",
         "neural-network-regularization",
-        "hierarchical-vision-architectures",
+        "residual-networks",
         "transformer-architectures-bert-mlm"
       ],
       "author": "AIO Initiative Team",
@@ -1564,7 +1564,7 @@
         "Convolutional Networks",
         "k-Means Clustering",
         "Regularization",
-        "ResNets and Hierarchical Vision Architectures",
+        "ResNets and Compound Scaling",
         "Transformer Architecture Families"
       ]
     },
@@ -1580,7 +1580,7 @@
         "convolutional-neural-networks",
         "k-means-clustering",
         "neural-network-regularization",
-        "hierarchical-vision-architectures",
+        "residual-networks",
         "transformer-architectures-bert-mlm"
       ],
       "author": "AIO Initiative Team",
@@ -1592,7 +1592,7 @@
         "Convolutional Networks",
         "k-Means Clustering",
         "Regularization",
-        "ResNets and Hierarchical Vision Architectures",
+        "ResNets and Compound Scaling",
         "Transformer Architecture Families"
       ]
     },
@@ -1608,7 +1608,7 @@
         "convolutional-neural-networks",
         "k-means-clustering",
         "neural-network-regularization",
-        "hierarchical-vision-architectures",
+        "residual-networks",
         "transformer-architectures-bert-mlm"
       ],
       "author": "AIO Initiative Team",
@@ -1620,7 +1620,7 @@
         "Convolutional Networks",
         "k-Means Clustering",
         "Regularization",
-        "ResNets and Hierarchical Vision Architectures",
+        "ResNets and Compound Scaling",
         "Transformer Architecture Families"
       ]
     },
@@ -1662,7 +1662,7 @@
         "probability-foundations",
         "contrastive-learning",
         "vision-transformers-vit-attention",
-        "hierarchical-vision-architectures",
+        "residual-networks",
         "recurrent-neural-networks"
       ],
       "author": "AIO Initiative Team",
@@ -1676,7 +1676,7 @@
         "Probability and Bayes",
         "Contrastive Learning",
         "Vision Transformers",
-        "ResNets and Hierarchical Vision Architectures",
+        "ResNets and Compound Scaling",
         "Recurrent Neural Networks"
       ]
     },
@@ -1858,7 +1858,7 @@
         "probability-foundations",
         "contrastive-learning",
         "vision-transformers-vit-attention",
-        "hierarchical-vision-architectures",
+        "residual-networks",
         "recurrent-neural-networks"
       ],
       "author": "AIO Initiative Team",
@@ -1872,7 +1872,7 @@
         "Probability and Bayes",
         "Contrastive Learning",
         "Vision Transformers",
-        "ResNets and Hierarchical Vision Architectures",
+        "ResNets and Compound Scaling",
         "Recurrent Neural Networks"
       ]
     },
@@ -2098,6 +2098,28 @@
       "prerequisiteTitles": [
         "Graph Neural Networks",
         "Eigenvalues and Spectral Theory"
+      ]
+    },
+    {
+      "id": "hierarchical-vision-architectures",
+      "title": "Hierarchical Vision Architectures: Swin and ConvNeXt",
+      "section": "advanced",
+      "level": "Advanced",
+      "time": "1 week",
+      "summary": "See why a plain Vision Transformer cannot replace a ResNet backbone, how Swin rebuilds the ResNet pyramid with windowed attention, and what ConvNeXt's ablation says about attention versus convolution.",
+      "prerequisites": [
+        "residual-networks",
+        "transformer-fundamentals",
+        "vision-transformers-vit-attention"
+      ],
+      "author": "AIO Initiative Team",
+      "file": "content/4_Advanced/4.16-CV7-hierarchical-vision-architectures.md",
+      "code": "CV7",
+      "number": "4.16",
+      "prerequisiteTitles": [
+        "ResNets and Compound Scaling",
+        "Attention Mechanisms",
+        "Vision Transformers"
       ]
     }
   ];

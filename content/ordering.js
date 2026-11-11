@@ -102,7 +102,7 @@
           "description": "",
           "items": [
             "computer-vision-classification-augmentation",
-            "hierarchical-vision-architectures",
+            "residual-networks",
             "semantic-segmentation-unet-masks",
             "object-detection-fpn-yolo"
           ]
@@ -290,6 +290,13 @@
             "neural-operators",
             "graph-neural-networks",
             "spectral-graph-networks"
+          ]
+        },
+        {
+          "name": "Computer Vision",
+          "description": "",
+          "items": [
+            "hierarchical-vision-architectures"
           ]
         }
       ]

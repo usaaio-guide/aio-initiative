@@ -150,7 +150,7 @@ const CHAPTERS = {
       "description": "Computer Vision modules in this stage of the guide.",
       "items": [
         "computer-vision-classification-augmentation",
-        "hierarchical-vision-architectures",
+        "residual-networks",
         "semantic-segmentation-unet-masks",
         "object-detection-fpn-yolo"
       ]
@@ -324,6 +324,13 @@ const CHAPTERS = {
         "neural-operators",
         "graph-neural-networks",
         "spectral-graph-networks"
+      ]
+    },
+    {
+      "name": "Computer Vision",
+      "description": "Computer Vision modules in this stage of the guide.",
+      "items": [
+        "hierarchical-vision-architectures"
       ]
     }
   ]

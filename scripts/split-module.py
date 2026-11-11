@@ -1,7 +1,7 @@
 """Split a module whose ## sections are really separate modules.
 
 A module built as "## Topic" with "### " subsections underneath - each topic
-carrying its own From Scratch, Using the Library, Worked Example and Practice -
+carrying its own Implementation, Libraries, Example and Practice -
 is several modules in one file. This cuts it at the topic boundaries, promotes
 the subsections to sections, and writes one file per topic.
 
@@ -16,7 +16,7 @@ import re
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "content" / "1_Round_1"
 
-TAIL = ("From Scratch", "Using the Library", "Worked Example", "Practice")
+TAIL = ("Implementation", "Libraries", "Example", "Practice")
 
 
 def topics(text):
