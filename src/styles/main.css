@@ -3102,6 +3102,9 @@ h4.reader-subhead {
   display: block;
   width: 100%;
   height: auto;
+  max-height: 828px;
+  background: #fff;
+  object-fit: contain;
   border-radius: calc(var(--radius) - 4px);
 }
 
@@ -5357,7 +5360,26 @@ body[data-page="editor"] .page-hero p:not(.eyebrow) {
 .editor-md p { margin: 6px 0; line-height: 1.55; }
 .editor-md ul { margin: 6px 0 6px 20px; line-height: 1.55; }
 
+.editor-md-tex,
+.editor-md-table {
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+
+.editor-md-table table {
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.editor-md-table th,
+.editor-md-table td {
+  border: 1px solid var(--line);
+  padding: 0.35rem 0.6rem;
+  text-align: left;
+}
+
 .editor-md code {
+  overflow-wrap: anywhere;
   font-family: var(--font-mono);
   font-size: 0.85em;
   background: var(--surface-2);

@@ -349,14 +349,14 @@ def logistic_decision_boundary():
     axes[0].plot(z, sigmoid, color="#2563eb", lw=2.5)
     axes[0].axhline(0.5, color="#9ca3af", ls="--", lw=1.2)
     axes[0].axvline(0, color="#9ca3af", ls="--", lw=1.2)
-    axes[0].set_title("σ maps the log-odds to a probability")
+    axes[0].set_title("σ maps log-odds to probability")
     axes[0].set_xlabel("z = wᵀx + b"), axes[0].set_ylabel("P(y=1)")
 
     # Loss for a single positive example: -log σ(z) blows up when z is confidently wrong.
     axes[1].plot(z, -np.log(sigmoid), color="#dc2626", lw=2.5, label="y = 1")
     axes[1].plot(z, -np.log(1 - sigmoid), color="#059669", lw=2.5, label="y = 0")
     axes[1].set_ylim(0, 8)
-    axes[1].set_title("Log loss punishes confident mistakes")
+    axes[1].set_title("log loss punishes confidence")
     axes[1].set_xlabel("z"), axes[1].set_ylabel("loss")
     axes[1].legend()
     return f
@@ -1201,7 +1201,7 @@ def attention_cost_scaling():
     ax.loglog(n, n * np.log2(n), color="#d97706", lw=2.2, label="sparse / windowed  O(n log n)")
     ax.loglog(n, n, color="#059669", lw=2.2, label="linear attention  O(n)")
     ax.axvline(4096, color="#9ca3af", ls="--", lw=1.2)
-    ax.text(4400, 3e3, "typical context", fontsize=9.5, bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
+    ax.text(4400, 150, "typical context", fontsize=9.5, bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
     ax.set_xlabel("sequence length n"), ax.set_ylabel("relative work (log)")
     ax.set_title("Why long context forces a different attention")
     ax.legend(fontsize=9)
@@ -1252,9 +1252,11 @@ def value_iteration_convergence():
     axes[0].set_title("value propagates back from the reward", fontsize=11)
     axes[0].legend(fontsize=8.5)
 
-    axes[1].semilogy(deltas, color="#2563eb", lw=2.2)
+    # In this chain the change hits exactly 0 once the reward reaches state 0.
+    moving = [d for d in deltas if d > 0]
+    axes[1].semilogy(range(1, len(moving) + 1), moving, "-o", ms=4, color="#2563eb", lw=2.2)
     axes[1].set_xlabel("sweep"), axes[1].set_ylabel("max change (log)")
-    axes[1].set_title("contraction: error shrinks by γ each sweep", fontsize=11)
+    axes[1].set_title("contraction: change shrinks by γ each sweep", fontsize=11)
     return f
 
 
@@ -1413,21 +1415,23 @@ def augmentation_transforms():
 
     rng = np.random.default_rng(2)
     n = 28
-    yy, xx = np.mgrid[0:n, 0:n]
-    base = np.exp(-(((xx - 12) / 6.0) ** 2 + ((yy - 14) / 8.0) ** 2))
-    base += 0.15 * rng.normal(size=(n, n))
+    base = np.full((n, n), 0.15)
+    base[5:23, 7:11] = 0.95                  # a capital F: nothing like itself when flipped
+    base[5:9, 7:21] = 0.95
+    base[12:16, 7:17] = 0.95
+    base += 0.03 * rng.normal(size=(n, n))
 
     variants = {
         "original": base,
         "flip": base[:, ::-1],
-        "shift": np.roll(base, 4, axis=1),
-        "brightness": np.clip(base * 1.5, 0, 1.6),
-        "noise": base + 0.35 * rng.normal(size=(n, n)),
+        "shift": np.roll(base, 5, axis=1),
+        "brightness": base * 0.55,
+        "noise": base + 0.25 * rng.normal(size=(n, n)),
     }
 
     f, axes = plt.subplots(1, 5, figsize=(7.8, 2.0))
     for ax, (name, im) in zip(axes, variants.items()):
-        ax.imshow(im, cmap="Greys_r")
+        ax.imshow(im, cmap="Greys_r", vmin=0, vmax=1)
         ax.set_title(name, fontsize=10)
         ax.set_xticks([]), ax.set_yticks([])
         ax.grid(False)
@@ -1619,23 +1623,31 @@ def svm_margin_and_c():
 def tree_depth_overfits():
     import matplotlib.pyplot as plt
     import numpy as np
+    from sklearn.datasets import make_classification
+    from sklearn.model_selection import train_test_split
+    from sklearn.tree import DecisionTreeClassifier
 
-    depths = np.arange(1, 17)
-    train = 1 - np.exp(-depths / 2.6) * 0.55 - 0.02
-    val = 0.72 + 0.22 * np.exp(-((depths - 4) ** 2) / 9.0) - 0.012 * np.maximum(0, depths - 6)
+    X, y = make_classification(n_samples=1500, n_features=12, n_informative=5,
+                               flip_y=0.15, random_state=0)
+    X_tr, X_va, y_tr, y_va = train_test_split(X, y, test_size=0.4, random_state=0)
+    depths = np.arange(1, 21)
+    train, val = [], []
+    for d in depths:
+        tree = DecisionTreeClassifier(max_depth=d, random_state=0).fit(X_tr, y_tr)
+        train.append(tree.score(X_tr, y_tr))
+        val.append(tree.score(X_va, y_va))
 
     f, ax = plt.subplots(figsize=(7.2, 3.2))
     ax.plot(depths, train, "-o", color="#2563eb", lw=2.2, label="train accuracy")
     ax.plot(depths, val, "-o", color="#dc2626", lw=2.2, label="validation accuracy")
     best = depths[np.argmax(val)]
     ax.axvline(best, color="#059669", ls="--", lw=1.6)
-    ax.annotate(f"best depth ≈ {best}", xy=(best, val.max()), xytext=(best + 1.6, 0.80),
-                arrowprops=dict(arrowstyle="->", color="#059669"), color="#059669", fontsize=9.5,
-                bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
+    ax.text(best + 0.3, min(train) + 0.01, f"best depth = {best}", color="#059669", fontsize=9.5)
     ax.set_xlabel("max_depth"), ax.set_ylabel("accuracy")
     ax.set_title("A deep tree reaches perfect training accuracy and stops generalising")
-    ax.legend(fontsize=9)
+    ax.legend(fontsize=9, loc="center right")
     return f
+
 
 
 # ------------------------------------------------------------------ kNN ------
@@ -1644,8 +1656,8 @@ def knn_k_and_boundary():
     import numpy as np
 
     rng = np.random.default_rng(18)
-    Xa = rng.normal([-1.0, 0.0], 0.95, (60, 2))
-    Xb = rng.normal([1.4, 0.7], 0.95, (60, 2))
+    Xa = rng.normal([-0.7, 0.0], 1.15, (60, 2))
+    Xb = rng.normal([0.9, 0.5], 1.15, (60, 2))
     X = np.vstack([Xa, Xb])
     y = np.hstack([np.zeros(60), np.ones(60)])
 
@@ -1759,7 +1771,7 @@ def receptive_field_growth():
     layers = np.arange(1, 13)
     k3 = 1 + 2 * layers                      # stacked 3x3, stride 1
     k5 = 1 + 4 * layers                      # stacked 5x5
-    pooled = 2 ** layers                     # with a stride-2 pool each layer
+    pooled = 2 ** (layers + 1) - 1           # 3x3 conv with stride 2 at every layer
 
     f, ax = plt.subplots(figsize=(7.2, 3.1))
     ax.plot(layers, k3, "-o", color="#2563eb", lw=2.2, label="3×3 convs")
@@ -2188,29 +2200,76 @@ def q_learning_vs_sarsa():
     import matplotlib.pyplot as plt
     import numpy as np
 
-    # Cliff walk: SARSA learns the safe path, Q-learning the optimal risky one.
-    rng = np.random.default_rng(7)
-    episodes = np.arange(1, 401)
+    # The real cliff walk: 4 x 12 grid, -1 per step, -100 and back to the start
+    # for stepping into the cliff along the bottom row.
+    H, W = 4, 12
+    start, goal = (3, 0), (3, 11)
+    moves = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+
+    def step(s, a):
+        r, c = s[0] + moves[a][0], s[1] + moves[a][1]
+        r, c = min(max(r, 0), H - 1), min(max(c, 0), W - 1)
+        if r == 3 and 0 < c < 11:
+            return start, -100.0
+        return (r, c), -1.0
+
+    def train(on_policy, seed, episodes=500, alpha=0.1, eps=0.1):
+        rng = np.random.default_rng(seed)
+        Q = np.zeros((H, W, 4))
+
+        def choose(s):
+            if rng.random() < eps:
+                return int(rng.integers(4))
+            return int(np.argmax(Q[s]))
+
+        returns = []
+        for _ in range(episodes):
+            s, a, total = start, choose(start), 0.0
+            while s != goal and total > -2000:
+                s2, r = step(s, a)
+                a2 = choose(s2)
+                bootstrap = Q[s2][a2] if on_policy else Q[s2].max()
+                Q[s][a] += alpha * (r + bootstrap * (s2 != goal) - Q[s][a])
+                s, a, total = s2, a2, total + r
+            returns.append(total)
+        return np.array(returns), Q
+
+    def greedy_path(Q):
+        s, path = start, [start]
+        while s != goal and len(path) < 50:
+            s, _ = step(s, int(np.argmax(Q[s])))
+            path.append(s)
+        return np.array(path)
+
+    runs = {name: [train(name == "SARSA", seed) for seed in range(10)]
+            for name in ("SARSA", "Q-learning")}
+    colors = {"SARSA": "#2563eb", "Q-learning": "#dc2626"}
+    window = np.ones(15) / 15
 
     f, axes = plt.subplots(1, 2, figsize=(7.8, 3.1))
-    sarsa = -40 - 55 * np.exp(-episodes / 70) + rng.normal(0, 4, 400)
-    qlearn = -32 - 60 * np.exp(-episodes / 70) + rng.normal(0, 13, 400)
-    axes[0].plot(episodes, qlearn, lw=1.2, color="#dc2626", alpha=0.8, label="Q-learning (off-policy)")
-    axes[0].plot(episodes, sarsa, lw=1.2, color="#2563eb", alpha=0.8, label="SARSA (on-policy)")
-    axes[0].set_xlabel("episode"), axes[0].set_ylabel("return")
+    for name, results in runs.items():
+        mean = np.mean([r[0] for r in results], axis=0)
+        axes[0].plot(np.convolve(mean, window, "valid"), lw=1.8, color=colors[name], label=name)
+    axes[0].set_ylim(-110, 0)
+    axes[0].set_xlabel("episode"), axes[0].set_ylabel("return while exploring")
     axes[0].set_title("SARSA earns more while still exploring", fontsize=11)
-    axes[0].legend(fontsize=8.5)
+    axes[0].legend(fontsize=8.5, loc="lower right")
 
-    grid = np.zeros((4, 12))
-    grid[3, 1:11] = -1                       # the cliff
-    axes[1].imshow(grid, cmap="Reds_r", vmin=-1.4, vmax=0.4)
-    axes[1].plot(range(0, 12), [2] * 12, "-o", color="#2563eb", ms=4, label="SARSA path")
-    axes[1].plot(range(0, 12), [3] * 12, "-o", color="#dc2626", ms=4, label="greedy optimum")
-    axes[1].set_title("the greedy path hugs the cliff", fontsize=11)
-    axes[1].set_xticks([]), axes[1].set_yticks([])
-    axes[1].grid(False)
-    axes[1].legend(fontsize=8.5, loc="upper left")
+    ax = axes[1]
+    ax.set_xlim(-0.5, W - 0.5), ax.set_ylim(H - 0.5, -0.5), ax.set_aspect("equal")
+    ax.fill_between([0.5, 10.5], 2.5, 3.5, color="#fecaca")
+    ax.text(5.5, 3.08, "cliff (-100)", ha="center", va="center", fontsize=9, color="#b91c1c")
+    for name, results in runs.items():
+        path = greedy_path(results[0][1])
+        ax.plot(path[:, 1], path[:, 0], "-o", ms=3.5, lw=1.8, color=colors[name], label=name)
+    ax.text(0, 3.3, "S", ha="center", fontsize=9, fontweight="bold")
+    ax.text(11, 3.3, "G", ha="center", fontsize=9, fontweight="bold")
+    ax.set_xticks(np.arange(W) - 0.5, labels=[]), ax.set_yticks(np.arange(H) - 0.5, labels=[])
+    ax.tick_params(length=0)
+    ax.set_title("the route each one learns", fontsize=11)
+    ax.legend(fontsize=8.5, loc="upper center", ncol=2, bbox_to_anchor=(0.5, -0.04))
     return f
+
 
 
 # ------------------------------- replacements for hand-drawn diagrams --------
@@ -2235,13 +2294,13 @@ def threshold_precision_recall():
     ax.plot(thresholds, precision, color="#2563eb", lw=2.5, label="precision")
     ax.plot(thresholds, recall, color="#dc2626", lw=2.5, label="recall")
     ax.axvline(0.5, color="#111827", ls="--", lw=1.5)
-    ax.annotate("threshold = 0.5", xy=(0.52, 0.12), color="#111827", fontsize=10,
+    ax.annotate("threshold = 0.5", xy=(0.52, 0.04), color="#111827", fontsize=10,
                 bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
     ax.set_xlabel("decision threshold")
     ax.set_ylabel("score")
     ax.set_ylim(0, 1.12)
     ax.set_title("Raising the threshold trades recall for precision")
-    ax.legend(loc="upper left", ncol=2)
+    ax.legend(loc="lower left", ncol=2)
     plt.show()
 
 
@@ -2262,35 +2321,31 @@ def accuracy_hides_failure():
 def max_margin_hyperplane():
     import matplotlib.pyplot as plt
     import numpy as np
+    from sklearn.svm import SVC
 
     rng = np.random.default_rng(3)
     A = rng.normal([-1.7, -0.9], 0.62, (24, 2))
     B = rng.normal([1.7, 1.0], 0.62, (24, 2))
     X, y = np.vstack([A, B]), np.hstack([-np.ones(24), np.ones(24)])
 
-    w, b = np.zeros(2), 0.0
-    for epoch in range(4000):                       # hinge loss, sub-gradient descent
-        lr = 0.5 / (1 + epoch)
-        margins = y * (X @ w + b)
-        viol = margins < 1
-        w -= lr * (w - 2.0 * (y[viol, None] * X[viol]).sum(0))
-        b += lr * 2.0 * y[viol].sum()
+    svm = SVC(kernel="linear", C=1e6).fit(X, y)      # a huge C is the hard margin
+    w, b = svm.coef_[0], svm.intercept_[0]
 
     gx = np.linspace(-3.6, 3.6, 200)
     f, ax = plt.subplots(figsize=(7.0, 3.6))
     ax.plot(gx, -(w[0] * gx + b) / w[1], color="#111827", lw=2.2, label="decision boundary")
-    for off, c in [(1, "#9ca3af"), (-1, "#9ca3af")]:
-        ax.plot(gx, -(w[0] * gx + b - off) / w[1], color=c, ls="--", lw=1.5)
+    for off in (1, -1):
+        ax.plot(gx, -(w[0] * gx + b - off) / w[1], color="#9ca3af", ls="--", lw=1.5)
 
-    sv = np.abs(y * (X @ w + b) - 1) < 0.12
     ax.scatter(*A.T, s=22, color="#dc2626")
     ax.scatter(*B.T, s=22, color="#2563eb")
-    ax.scatter(*X[sv].T, s=140, facecolor="none", edgecolor="#111827", lw=1.8,
+    ax.scatter(*svm.support_vectors_.T, s=140, facecolor="none", edgecolor="#111827", lw=1.8,
                label="support vectors")
     ax.set_xlim(-3.6, 3.6), ax.set_ylim(-3.2, 3.4)
     ax.set_title(f"Only the circled points set the boundary (margin {2/np.linalg.norm(w):.2f})")
     ax.legend(fontsize=9, loc="upper left")
     plt.show()
+
 
 
 def primal_versus_dual():
@@ -2349,9 +2404,10 @@ def rbf_infinite_expansion():
 def rbf_gamma_overfits():
     import matplotlib.pyplot as plt
     import numpy as np
+    from sklearn.svm import SVC
 
     rng = np.random.default_rng(9)
-    n = 60
+    n = 30
     t = rng.uniform(0, 2 * np.pi, n)
     X = np.vstack([np.stack([np.cos(t), np.sin(t)], 1) * (1 + 0.16 * rng.normal(size=(n, 1))),
                    np.stack([np.cos(t), np.sin(t)], 1) * (2.4 + 0.16 * rng.normal(size=(n, 1)))])
@@ -2362,19 +2418,15 @@ def rbf_gamma_overfits():
     grid = np.stack([XX.ravel(), YY.ravel()], 1)
 
     f, axes = plt.subplots(1, 3, figsize=(7.8, 2.8))
-    for ax, gamma in zip(axes, [0.15, 1.2, 26.0]):
-        # kernel ridge in the dual: alpha = (K + lambda I)^-1 y
-        D = ((X[:, None] - X[None]) ** 2).sum(-1)
-        K = np.exp(-gamma * D)
-        alpha = np.linalg.solve(K + 1e-3 * np.eye(len(X)), y)
-        Dg = ((grid[:, None] - X[None]) ** 2).sum(-1)
-        Z = (np.exp(-gamma * Dg) @ alpha).reshape(XX.shape)
+    for ax, gamma in zip(axes, [0.02, 1.0, 40.0]):
+        svm = SVC(kernel="rbf", C=1000, gamma=gamma).fit(X, y)
+        Z = svm.decision_function(grid).reshape(XX.shape)
         ax.contourf(XX, YY, Z > 0, levels=[-0.5, 0.5, 1.5], colors=["#fee2e2", "#dbeafe"])
         ax.scatter(*X[y < 0].T, s=8, color="#dc2626")
         ax.scatter(*X[y > 0].T, s=8, color="#2563eb")
         ax.set_title(f"γ = {gamma}", fontsize=11)
         ax.set_xticks([]), ax.set_yticks([])
-    axes[0].set_ylabel("too smooth → underfit", fontsize=9)
+    axes[0].set_ylabel("wide reach → smooth boundary", fontsize=9)
     axes[2].set_ylabel("islands around points → overfit", fontsize=9)
     f.suptitle("γ sets how far one training point's influence reaches",
                fontsize=12.5, fontweight="bold")
@@ -2581,19 +2633,30 @@ def adaboost_reweights():
     import matplotlib.pyplot as plt
     import numpy as np
 
-    rng = np.random.default_rng(8)
-    n = 14
+    # Real AdaBoost on one feature: each round's stump is fitted to the current
+    # weights, so it makes different mistakes from the round before.
+    y = np.array([1, 1, 1, -1, -1, 1, 1, 1, -1, -1, -1, 1, -1, -1])
+    n = len(y)
     x = np.arange(n)
-    wrong = np.zeros(n, bool)
-    wrong[[3, 7, 11]] = True
+
+    def best_stump(w):
+        best = (np.inf, None)
+        for t in np.arange(n + 1) - 0.5:
+            for sign in (1, -1):
+                pred = sign * np.where(x > t, 1, -1)
+                err = w[pred != y].sum()
+                if err < best[0]:
+                    best = (err, pred)
+        return best
 
     w = np.full(n, 1 / n)
     f, axes = plt.subplots(1, 3, figsize=(7.8, 2.6), sharey=True)
     for r, ax in enumerate(axes):
+        err, pred = best_stump(w)
+        wrong = pred != y
         ax.bar(x, w, color=["#dc2626" if m else "#cbd5e1" for m in wrong])
-        ax.set_title(f"round {r + 1}", fontsize=11)
+        ax.set_title(f"round {r + 1}: {wrong.sum()} wrong", fontsize=11)
         ax.set_xticks([])
-        err = w[wrong].sum()
         alpha = 0.5 * np.log((1 - err) / err)
         w = w * np.exp(np.where(wrong, alpha, -alpha))
         w = w / w.sum()
@@ -2601,6 +2664,9 @@ def adaboost_reweights():
     f.suptitle("Misclassified examples gain weight, so the next tree focuses on them",
                fontsize=12, fontweight="bold")
     plt.show()
+
+
+
 def index_alignment():
     import matplotlib.pyplot as plt
 
@@ -3268,20 +3334,24 @@ def hoeffding_vs_reality():
     eps = 0.05
     bound = 2 * np.exp(-2 * ns * eps ** 2)
     rng = np.random.default_rng(0)
+    trials = 200000
     true = []
     for n in ns:
-        draws = rng.binomial(n, 0.5, 4000) / n
+        draws = rng.binomial(n, 0.5, trials) / n
         true.append(np.mean(np.abs(draws - 0.5) >= eps))
+    true = np.array(true)
+    seen = true > 0                          # past this, no trial strayed that far
     f, ax = plt.subplots(figsize=(7.2, 3.2))
     ax.semilogy(ns, bound, color="#dc2626", lw=2.4, label="Hoeffding bound")
-    ax.semilogy(ns, np.maximum(true, 1e-4), color="#2563eb", lw=2.2,
-                label="measured tail at error 0.5")
+    ax.semilogy(ns[seen], true[seen], color="#2563eb", lw=2.2,
+                label=f"measured tail at error 0.5 ({trials:,} trials per n)")
     ax.axhline(0.05, color="#9ca3af", ls="--", lw=1.2)
     ax.text(3600, 0.062, "5%", fontsize=9.5)
     ax.set_xlabel("test set size n"), ax.set_ylabel("P(|measured - true| >= 0.05)")
     ax.set_title("The bound is correct, and loose even in the worst case")
     ax.legend(fontsize=9)
     return f
+
 
 
 def condition_number_amplifies():
@@ -3358,10 +3428,10 @@ def embedding_space_clusters():
     import matplotlib.pyplot as plt
     import numpy as np
 
-    rng = np.random.default_rng(1)
-    animals = rng.normal([-1.6, 0.4], 0.30, (4, 2))
-    foods = rng.normal([1.5, -0.5], 0.30, (4, 2))
-    verbs = rng.normal([0.1, 1.9], 0.22, (2, 2))
+    # a schematic layout, spaced so that every word can be read
+    animals = np.array([[-1.75, 1.0], [-1.1, 0.35], [-0.95, 1.05], [-1.7, 0.15]])
+    foods = np.array([[1.0, -0.2], [1.75, -0.35], [1.2, -0.95], [1.85, -1.05]])
+    verbs = np.array([[-0.3, 1.9], [0.55, 2.0]])
     f, ax = plt.subplots(figsize=(7.2, 3.4))
     for pts, lab, col, names in [
             (animals, "animals", "#2563eb", ["dog", "cat", "horse", "bird"]),
@@ -3372,6 +3442,7 @@ def embedding_space_clusters():
             ax.annotate(nm, (xx, yy), textcoords="offset points", xytext=(7, 4),
                         fontsize=9.5, color=col)
     ax.set_xlabel("component 1"), ax.set_ylabel("component 2")
+    ax.set_xlim(-2.4, 2.6), ax.set_ylim(-1.5, 2.6)
     ax.set_title("Words used in the same slots end up in the same place")
     ax.legend(fontsize=9, loc="lower left")
     return f
@@ -3446,7 +3517,7 @@ def transfer_strategy_by_data_size():
     ax.semilogx(sizes, scratch, "o-", color="#dc2626", lw=2.2, label="from scratch")
     cross = sizes[np.argmax(finetune > probe)]
     ax.axvline(cross, color="#9ca3af", ls="--", lw=1.2)
-    ax.text(cross * 1.15, 0.34, "fine-tuning takes over", fontsize=9.5)
+    ax.text(cross * 0.9, 0.86, "fine-tuning takes over", fontsize=9.5, ha="right")
     ax.set_xlabel("labelled target examples (log)"), ax.set_ylabel("accuracy")
     ax.set_title("Which transfer strategy wins depends on how much data you have")
     ax.legend(fontsize=9, loc="lower right")
@@ -3656,35 +3727,62 @@ def mask_ratio_information():
     return f
 
 
+def score_matrix_memory():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    # fp16 values for one head with d_v = 64, from the arithmetic alone
+    n = np.logspace(3, np.log10(256 * 1024), 60)
+    score_gb = n ** 2 * 2 / 1e9              # standard attention stores all n^2 scores
+    flash_gb = (2 + 64) * n * 2 / 1e9        # FlashAttention: m, l and d_v outputs per query
+
+    f, ax = plt.subplots(figsize=(7.2, 3.2))
+    ax.loglog(n, score_gb, color="#dc2626", lw=2.4, label="standard: the n x n score matrix")
+    ax.loglog(n, flash_gb, color="#2563eb", lw=2.4, label="FlashAttention: m, l and O, which grow with n")
+    ax.set_xlabel("sequence length n (log)"), ax.set_ylabel("memory per head (GB, log)")
+    ax.set_title("The score matrix grows with n squared; FlashAttention never stores it")
+    ax.legend(fontsize=9)
+    return f
+
+
 def target_network_stability():
     import matplotlib.pyplot as plt
     import numpy as np
 
-    # a 7-state chain where bootstrapping off a moving target diverges
-    n_states = 7
-    def run(use_target, steps=4000, lr=0.25, target_every=50, seed=0):
-        rng = np.random.default_rng(seed)
-        Q = np.zeros(n_states); Qt = Q.copy()
+    # A small linear value problem: 3 states, 2 weights, every state moves to
+    # state 0, and all rewards are 0, so the true values are all 0.
+    phi = np.array([[2.0, 3.0], [-1.0, -1.0], [1.0, 2.0]])
+    visit = np.array([0.2, 0.2, 0.6])            # how often each state is sampled
+    next_state = np.array([0, 0, 0])
+    gamma, lr, every, steps = 0.99, 0.05, 100, 4000
+
+    def td_step(w, target_w):
+        target = gamma * phi[next_state] @ target_w
+        return w + lr * phi.T @ (visit * (target - phi @ w))
+
+    def run(frozen):
+        w = np.array([1.0, 1.0])
+        target_w = w.copy()
         hist = []
         for t in range(steps):
-            s = rng.integers(n_states - 1)
-            r = 1.0 if s == n_states - 2 else 0.0
-            boot = (Qt if use_target else Q)[s + 1]
-            Q[s] += lr * (r + 0.99 * boot - Q[s]) * 3.0      # an aggressive step
-            if use_target and t % target_every == 0:
-                Qt = Q.copy()
-            hist.append(np.abs(Q).max())
+            w = td_step(w, target_w if frozen else w)
+            if frozen and (t + 1) % every == 0:
+                target_w = w.copy()
+            hist.append(np.linalg.norm(w))
+            if hist[-1] > 1e12:                  # it has already diverged
+                break
         return hist
 
     f, ax = plt.subplots(figsize=(7.2, 3.2))
-    ax.semilogy(np.maximum(run(False), 1e-3), color="#dc2626", lw=2.0,
-                label="bootstrapping off the live network")
-    ax.semilogy(np.maximum(run(True), 1e-3), color="#2563eb", lw=2.0,
-                label="bootstrapping off a frozen target")
-    ax.set_xlabel("update"), ax.set_ylabel("largest |Q| (log)")
+    ax.semilogy(run(False), color="#dc2626", lw=2.2, label="bootstrapping off the live weights")
+    ax.semilogy(np.maximum(run(True), 1e-12), color="#2563eb", lw=2.2,
+                label=f"bootstrapping off a copy frozen for {every} updates")
+    ax.axhline(1.0, color="#9ca3af", ls="--", lw=1.2)
+    ax.set_xlabel("update"), ax.set_ylabel("size of the weights, |w| (log)")
     ax.set_title("Why the target network is not an optimisation")
-    ax.legend(fontsize=9)
+    ax.legend(fontsize=9, loc="center right")
     return f
+
 
 
 def discretization_invariance():
@@ -3717,6 +3815,8 @@ def discretization_invariance():
               lw=2.2, label="spectral operator (resolution-free)")
     ax.loglog(ns, [max(fixed_grid_error(n), 1e-16) for n in ns], "o-", color="#dc2626",
               lw=2.2, label="map learned at n=64, resampled")
+    from matplotlib.ticker import NullFormatter
+    ax.xaxis.set_minor_formatter(NullFormatter())
     ax.axvline(64, color="#9ca3af", ls="--", lw=1.2)
     ax.text(68, 1e-3, "trained here", fontsize=9.5)
     ax.set_xlabel("grid points (log)"), ax.set_ylabel("relative error (log)")
@@ -3837,12 +3937,12 @@ FIGURES = [
      segmentation_metrics),
 
 
+    ("2.12-TF1-transformer-fundamentals.md", ("## Attention as soft lookup", 3),
+     "tf1-cost", "Full attention costs O(n squared) in the sequence length",
+     attention_cost_scaling),
     ("2.12-TF1-transformer-fundamentals.md", ("## Attention as soft lookup", "wall"),
      "tf1-attention-heatmap", "Attention can reach past nearby words to the right one",
      attention_heatmap),
-    ("2.13-TF2-transformer-block.md", ("## Why position must be injected", "wall"),
-     "tf1-cost", "Full attention costs O(n squared) in the sequence length",
-     attention_cost_scaling),
 
     ("2.14-TF3-transformer-architectures-bert-mlm.md",
      ("## The three families", "wall"),
@@ -3868,8 +3968,8 @@ FIGURES = [
      "rp2-embedding-space", "Contrastive training pulls positives together on the sphere",
      contrastive_embedding_space),
     ("3.16-RP2-non-contrastive-methods.md", ("## The collapse problem", "wall"),
-     "rp2-temperature", "Low temperature concentrates the loss on the hardest negatives",
-     infonce_temperature),
+     "rp2-collapse", "Collapse is a rank problem: every input maps to the same point",
+     representation_collapse),
 
     ("3.2-PS5-entropy-kl-divergence.md", ("## Entropy", 4),
      "ps4-entropy", "Entropy peaks when the outcome is least predictable",
@@ -3929,14 +4029,14 @@ FIGURES = [
      "tf9-cost", "Why long context forces a different attention pattern",
      attention_cost_scaling),
     ("4.2-TF12-flash-attention.md", ("## Where the time goes", "wall"),
-     "tf9-kv-cache", "The KV cache, not the weights, is what fills memory at long context",
-     kv_cache_growth),
+     "tf12-score-memory", "The score matrix grows with n squared; FlashAttention never stores it",
+     score_matrix_memory),
 
 
     ("4.8-RF1-markov-decision-processes.md", ("## The formalism", "wall"),
      "rf1-value-iteration", "Value propagates back from the reward, one sweep at a time",
      value_iteration_convergence),
-    ("4.9-RF2-temporal-difference-learning.md", ("## Monte Carlo", "wall"),
+    ("4.9-RF2-temporal-difference-learning.md", ("## Exploration", "wall"),
      "rf1-exploration", "Pure greed locks onto the first arm that looks good",
      exploration_tradeoff),
 
@@ -3980,24 +4080,15 @@ FIGURES = [
     ("3.15-RP1-contrastive-learning.md", ("## InfoNCE", "wall"),
      "rp2-mi-bound", "InfoNCE can never report more than log N bits of mutual information",
      mutual_information_bound),
-    ("3.17-RP3-self-supervised-learning.md", ("## Pretext tasks", "wall"),
-     "rp2-collapse", "Collapse is a rank problem: every input maps to the same point",
-     representation_collapse),
     ("3.2-PS5-entropy-kl-divergence.md", ("## Cross-entropy and KL divergence", "wall"),
      "ps4-perplexity", "Cross-entropy in bits and the perplexity it corresponds to",
      cross_entropy_and_perplexity),
-    ("3.19-MM1-cross-attention-multimodal-attention.md", ("## Fusion strategies", "wall"),
-     "tf7-collapse", "Without a guard, both towers collapse onto one point",
-     representation_collapse),
-    ("4.7-MM2-vision-language-models.md", ("## The pattern", "wall"),
-     "tf7-zeroshot", "Zero-shot classification is retrieval over prompt strings",
-     zero_shot_classification),
     ("2.30-XT1-physics-informed-neural-networks.md",
      ("## Why autograd is the enabling ingredient", "wall"),
      "xt1-collocation", "The residual is sampled inside the domain; data only pins the boundary",
      pinn_collocation_points),
     ("4.3-TF13-sparse-long-context-attention.md",
-     ("## Attention sinks", "wall"),
+     ("## Sparse patterns", "wall"),
      "tf9-sparse", "Sparse patterns keep a fraction of the pairs and most of the quality",
      sparse_attention_patterns),
     ("3.11-TF11-linear-attention.md", ("## The reassociation", "wall"),

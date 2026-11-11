@@ -109,8 +109,13 @@
     return html;
   }
 
+  function renderTex(tex, displayMode) {
+    if (!window.katex) return `<code>${escapeHtml(tex)}</code>`;
+    return window.katex.renderToString(tex, { displayMode, throwOnError: false });
+  }
+
   /* Small markdown renderer: enough for the problem statements
-     (headings, bold/italic/code, fenced code blocks, lists, paragraphs). */
+     (headings, bold/italic/code, fenced code blocks, lists, tables, math, paragraphs). */
   function renderMarkdown(md) {
     const lines = md.split("\n");
     const out = [];
@@ -121,13 +126,23 @@
     let orderedBuf = [];
     let paraBuf = [];
 
+    // Code and math are held back behind placeholders so emphasis cannot reach
+    // inside them, and `$` inside a code span is never read as a delimiter.
     function inline(text) {
-      let s = escapeHtml(text);
-      s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+      const held = [];
+      const hold = (html) => `\u241f${held.push(html) - 1}\u241f`;
+      let s = String(text)
+        .replace(/`([^`]+)`/g, (match, code) => hold(`<code>${escapeHtml(code)}</code>`))
+        .replace(/(^|[^\\])\$([^$]+?)(?<!\\)\$/g, (match, lead, tex) => lead + hold(renderTex(tex, false)));
+      s = escapeHtml(s).replaceAll("\\$", "$");
       s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
       s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
       s = s.replace(/&amp;nbsp;/g, "&nbsp;");
-      return s;
+      return s.replace(/\u241f(\d+)\u241f/g, (match, index) => held[Number(index)]);
+    }
+    function tableRow(line, tag) {
+      const cells = line.trim().replace(/^\||\|$/g, "").split("|");
+      return `<tr>${cells.map((cell) => `<${tag}>${inline(cell.trim())}</${tag}>`).join("")}</tr>`;
     }
     function flushPara() {
       if (paraBuf.length) {
@@ -146,7 +161,8 @@
       }
     }
 
-    for (const line of lines) {
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i];
       if (line.trim().startsWith("```")) {
         if (inCode) {
           const body = codeBuf.join("\n");
@@ -164,6 +180,29 @@
       }
       if (inCode) {
         codeBuf.push(line);
+        continue;
+      }
+      const display = line.trim().match(/^\$\$(.*?)(\$\$)?$/);
+      if (display) {
+        flushPara();
+        flushList();
+        const tex = [display[1]];
+        if (!display[2]) {
+          i += 1;
+          while (i < lines.length && !lines[i].trim().endsWith("$$")) tex.push(lines[i++]);
+          if (i < lines.length) tex.push(lines[i].trim().slice(0, -2));
+        }
+        out.push(`<div class="editor-md-tex">${renderTex(tex.join("\n"), true)}</div>`);
+        continue;
+      }
+      if (/^\s*\|.*\|\s*$/.test(line) && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1] || "")) {
+        flushPara();
+        flushList();
+        const rows = [`<thead>${tableRow(line, "th")}</thead>`];
+        i += 2;
+        while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) rows.push(tableRow(lines[i++], "td"));
+        i -= 1;
+        out.push(`<div class="editor-md-table"><table>${rows.join("")}</table></div>`);
         continue;
       }
       const heading = line.match(/^(#{1,4})\s+(.*)$/);
@@ -382,6 +421,27 @@
     }
   }
 
+  // Two gaps in the Pyodide distribution that notebooks run straight into:
+  // seaborn is not bundled but installs from PyPI, and plt.close() raises for a
+  // figure never shown and deletes one that was, so it is made a no-op here.
+  let seabornReady = false;
+  let closePatched = false;
+  async function prepareForCell(instance, source) {
+    if (!seabornReady && /^\s*(?:import|from)\b.*\bseaborn\b/m.test(source)) {
+      await instance.loadPackage("micropip");
+      await instance.pyimport("micropip").install("seaborn");
+      seabornReady = true;
+    }
+    if (!closePatched && /\b(matplotlib|seaborn|plt)\b/.test(source)) {
+      await instance.loadPackage("matplotlib");
+      instance.runPython(`
+from matplotlib_pyodide.browser_backend import FigureCanvasWasm
+FigureCanvasWasm.destroy = lambda self, *args, **kwargs: None
+`, { globals: instance.toPy({}) });
+      closePatched = true;
+    }
+  }
+
   function ensurePyodide() {
     if (pyodide) return Promise.resolve(pyodide);
     if (pyodideLoading) return pyodideLoading;
@@ -446,6 +506,7 @@
 
     try {
       await instance.loadPackagesFromImports(cell.source);
+      await prepareForCell(instance, cell.source);
       const result = await instance.runPythonAsync(cell.source);
       if (result !== undefined && result !== null) {
         appendOutput(out, String(result), "text");

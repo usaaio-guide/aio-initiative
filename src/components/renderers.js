@@ -132,16 +132,16 @@
     `;
   }
 
-  function renderTable(table) {
+  function renderTable(table, root) {
     const head = Array.isArray(table.head) ? table.head : [];
     const rows = Array.isArray(table.rows) ? table.rows : [];
     return `
       <div class="reader-table-wrap">
         <table class="reader-table">
-          ${head.length ? `<thead><tr>${head.map((cell) => `<th>${inline(cell)}</th>`).join("")}</tr></thead>` : ""}
+          ${head.length ? `<thead><tr>${head.map((cell) => `<th>${inline(cell, root)}</th>`).join("")}</tr></thead>` : ""}
           <tbody>
             ${rows
-              .map((row) => `<tr>${row.map((cell) => `<td>${inline(cell)}</td>`).join("")}</tr>`)
+              .map((row) => `<tr>${row.map((cell) => `<td>${inline(cell, root)}</td>`).join("")}</tr>`)
               .join("")}
           </tbody>
         </table>
@@ -171,7 +171,7 @@
         if (Array.isArray(block.olist)) {
           return `<ol class="reader-block-list">${block.olist.map((item) => `<li>${inline(item, root)}</li>`).join("")}</ol>`;
         }
-        if (block.table) return renderTable(block.table);
+        if (block.table) return renderTable(block.table, root);
         if (block.image) return renderImageBlock(block.image, root);
         if (Array.isArray(block.quote)) {
           return `<blockquote class="reader-quote">${block.quote.map((line) => `<p>${inline(line, root)}</p>`).join("")}</blockquote>`;
@@ -293,6 +293,45 @@
     "colab-markdown-notebooks": "/assets/module-illustrations/round1/py4-colab.svg",
     "scikit-learn-api-ml-pipelines": "/assets/module-illustrations/round1/py5-sklearn.svg",
     "pytorch-essentials": "/assets/module-illustrations/round1/py6-pytorch.svg",
+    // Modules that moved stage or split out of a larger one keep the sketch they
+    // were drawn with.
+    "generalization-bounds": "/assets/module-illustrations/round1/statistics-hypothesis-testing.svg",
+    "statistics-hypothesis-testing": "/assets/module-illustrations/round1/statistics-hypothesis-testing.svg",
+    "entropy-kl-divergence": "/assets/module-illustrations/camp/information-theory-core.svg",
+    "kernel-methods-svms": "/assets/module-illustrations/round1/kernel-methods-svms.svg",
+    "gaussian-mixture-models": "/assets/module-illustrations/round1/clustering.svg",
+    "density-based-clustering": "/assets/module-illustrations/round1/clustering.svg",
+    "hierarchical-clustering": "/assets/module-illustrations/round1/clustering.svg",
+    "k-means-clustering": "/assets/module-illustrations/round1/clustering.svg",
+    "manifold-learning-tsne": "/assets/module-illustrations/round2/dimensionality-reduction.svg",
+    "kernel-pca": "/assets/module-illustrations/round2/dimensionality-reduction.svg",
+    "principal-component-analysis": "/assets/module-illustrations/round2/dimensionality-reduction.svg",
+    "stochastic-nonconvex-optimization": "/assets/module-illustrations/round2/advanced-optimization.svg",
+    "convex-optimization": "/assets/module-illustrations/round2/advanced-optimization.svg",
+    "transfer-learning": "/assets/module-illustrations/round2/modern-vision-architectures-resnet-efficientnet-transfer.svg",
+    "hierarchical-vision-architectures": "/assets/module-illustrations/round2/modern-vision-architectures-resnet-efficientnet-transfer.svg",
+    "lstm-gru": "/assets/module-illustrations/camp/sequence-models-transfer-learning.svg",
+    "linear-attention": "/assets/module-illustrations/advanced/efficient-attention-long-context.svg",
+    "flash-attention": "/assets/module-illustrations/advanced/efficient-attention-long-context.svg",
+    "sparse-long-context-attention": "/assets/module-illustrations/advanced/efficient-attention-long-context.svg",
+    "low-rank-hashing-attention": "/assets/module-illustrations/advanced/efficient-attention-long-context.svg",
+    "mutual-information": "/assets/module-illustrations/advanced/applied-information-theory.svg",
+    "state-space-models": "/assets/module-illustrations/camp/sequence-models-transfer-learning.svg",
+    "rag-retrieval-embeddings": "/assets/module-illustrations/camp/rag-retrieval-embeddings.svg",
+    "vision-language-models": "/assets/module-illustrations/advanced/multimodal-learning.svg",
+    "markov-decision-processes": "/assets/module-illustrations/advanced/reinforcement-learning.svg",
+    "temporal-difference-learning": "/assets/module-illustrations/advanced/reinforcement-learning.svg",
+    "deep-q-networks": "/assets/module-illustrations/advanced/reinforcement-learning.svg",
+    "policy-gradient-methods": "/assets/module-illustrations/advanced/reinforcement-learning.svg",
+    "rlhf-preference-optimization": "/assets/module-illustrations/advanced/reinforcement-learning.svg",
+    "neural-operators": "/assets/module-illustrations/camp/physics-informed-neural-networks.svg",
+    "spectral-graph-networks": "/assets/module-illustrations/advanced/graph-neural-networks.svg",
+    "singular-value-decomposition": "/assets/module-illustrations/round2/advanced-linear-algebra-projections-svd-low-rank.svg",
+    "matrix-norms-conditioning": "/assets/module-illustrations/round2/advanced-linear-algebra-projections-svd-low-rank.svg",
+    "support-vector-machines": "/assets/module-illustrations/round1/kernel-methods-svms.svg",
+    "object-detection-fpn-yolo": "/assets/module-illustrations/camp/object-detection-fpn-yolo.svg",
+    "transformer-block": "/assets/module-illustrations/round2/transformer-fundamentals.svg",
+    "pretraining-objectives": "/assets/module-illustrations/round2/transformer-architectures-bert-mlm.svg",
   };
 
   const MODULE_ILLUSTRATION_STAGES = new Set(["round1", "round2", "camp", "advanced"]);
@@ -450,11 +489,11 @@
     return `
       <section class="dash-hero">
         <div>
-          <h1>Welcome back</h1>
-          <p>Your last opened module is "${escapeHtml(continueModule.title)}".</p>
+          <h1>${lastModule ? "Welcome back" : "Start here"}</h1>
+          <p>${lastModule ? `Your last opened module is "${escapeHtml(continueModule.title)}".` : `The guide begins with "${escapeHtml(continueModule.title)}".`}</p>
         </div>
         <button class="dashboard-continue" type="button" data-open-module="${escapeHtml(continueModule.id)}">
-          Continue learning
+          ${lastModule ? "Continue learning" : "Start learning"}
         </button>
       </section>
       <div class="kpi-grid">
@@ -757,7 +796,7 @@
     // The lead-in carries no title: its prose runs straight under the module
     // heading rather than under a heading of its own.
     const label = section.title
-      ? `<h2 class="reader-section-label">${escapeHtml(section.title)}<a class="reader-anchor" href="#${anchor}" aria-label="Link to ${escapeHtml(section.title)}">#</a></h2>`
+      ? `<h2 class="reader-section-label">${inline(section.title, root)}<a class="reader-anchor" href="#${anchor}" aria-label="Link to ${escapeHtml(section.title.replace(/[$\\]/g, ""))}">#</a></h2>`
       : "";
     return `
       <section class="reader-section reader-notebook-cell" id="${anchor}">
@@ -1189,15 +1228,15 @@
       .join("");
   }
 
-  function renderSearchResults(results) {
+  function renderSearchResults(results, root) {
     return results
       .map(
         (result) => `
           <article class="search-result-card" data-search-type="${escapeHtml(result.type)}">
             <div>
               <span class="card-kicker">${escapeHtml(result.type)} - ${escapeHtml(result.meta)}</span>
-              <h3>${escapeHtml(result.title)}</h3>
-              <p>${escapeHtml(result.body)}</p>
+              <h3>${inline(result.title, root)}</h3>
+              <p>${inline(result.body, root)}</p>
             </div>
             <a class="button-lite" href="${escapeHtml(result.href)}" ${result.external ? 'target="_blank" rel="noreferrer"' : ""}>
               Open

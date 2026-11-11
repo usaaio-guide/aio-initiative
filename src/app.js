@@ -573,7 +573,7 @@
 
   function lessonSectionExcerpt(section) {
     const firstParagraph = (section.blocks || []).find((block) => block && block.p);
-    if (firstParagraph) return plainText(firstParagraph.p);
+    if (firstParagraph) return firstParagraph.p;
     return Array.isArray(section.body) ? section.body[0] || "" : section.body || "";
   }
 
@@ -813,10 +813,10 @@
     }
   }
 
-  function renderReaderMath() {
-    if (!window.katex || !els.moduleReader) return;
+  function typesetMath(container) {
+    if (!window.katex || !container) return;
     const typeset = (selector, displayMode) => {
-      els.moduleReader.querySelectorAll(selector).forEach((element) => {
+      container.querySelectorAll(selector).forEach((element) => {
         window.katex.render(element.getAttribute("data-tex"), element, {
           displayMode,
           throwOnError: false,
@@ -825,6 +825,10 @@
     };
     typeset(".reader-math-display[data-tex]", true);
     typeset(".reader-math-inline[data-tex]", false);
+  }
+
+  function renderReaderMath() {
+    typesetMath(els.moduleReader);
   }
 
   /**
@@ -1030,7 +1034,8 @@
   function renderSearch() {
     if (!els.searchResults) return;
     const results = buildSearchResults();
-    els.searchResults.innerHTML = renderers.renderSearchResults(results);
+    els.searchResults.innerHTML = renderers.renderSearchResults(results, root);
+    typesetMath(els.searchResults);
     if (els.searchEmptyState) els.searchEmptyState.hidden = results.length > 0;
   }
 

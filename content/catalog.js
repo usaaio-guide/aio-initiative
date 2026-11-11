@@ -428,7 +428,7 @@
       "section": "round1",
       "level": "Core",
       "time": "1 week",
-      "summary": "Control overfitting with weight decay, $\\ell_1$, dropout, and early stopping.",
+      "summary": "Control overfitting with weight decay, L1, dropout, and early stopping.",
       "prerequisites": [
         "linear-regression",
         "bias-variance-model-selection",

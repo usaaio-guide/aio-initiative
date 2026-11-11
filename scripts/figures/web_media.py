@@ -37,13 +37,6 @@ MEDIA_SET = [
          lic="CC BY-SA 4.0", lic_url="https://creativecommons.org/licenses/by-sa/4.0",
          src=f"{U}/b/b3/ResNet_block.svg", page=f"{C}ResNet_block.svg", width=1200),
 
-    dict(slug="tf2-families", module="TF2", heading="## Transformer Architecture Families",
-         alt="In an encoder, self-attention lets every token attend to every other token",
-         title="Encoder self-attention, block diagram.png", author="dvgodoy",
-         lic="CC BY 4.0", lic_url="https://creativecommons.org/licenses/by/4.0",
-         src=f"{U}/5/58/Encoder_self-attention%2C_block_diagram.png",
-         page=f"{C}Encoder_self-attention,_block_diagram.png", width=1400),
-
     dict(slug="tf3-families", module="TF3", heading="## Transformer Architecture Families",
          alt="Causal masking stops a decoder token from attending to anything after it",
          title="Decoder self-attention with causal masking, detailed diagram.png", author="dvgodoy",

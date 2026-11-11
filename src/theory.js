@@ -68,8 +68,12 @@
 
   // Splits on $...$ so the text halves get HTML-escaped and the math halves go
   // to KaTeX untouched (escaping first would break \begin{bmatrix} and friends).
+  // Emphasis runs over the assembled line with the formulas held back behind
+  // placeholders, so "**given $y$**" pairs up and KaTeX output is never touched.
   function inline(text) {
     const source = String(text ?? "");
+    const formulas = [];
+    const hold = (tex) => `\u241f${formulas.push(katexInline(tex)) - 1}\u241f`;
     let html = "";
     let cursor = 0;
     while (cursor < source.length) {
@@ -80,10 +84,13 @@
         break;
       }
       html += escapeHtml(source.slice(cursor, open)).replaceAll("\\$", "$");
-      html += katexInline(source.slice(open + 1, close));
+      html += hold(source.slice(open + 1, close));
       cursor = close + 1;
     }
-    return html;
+    return html
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/\u241f(\d+)\u241f/g, (match, index) => formulas[Number(index)]);
   }
 
   function renderCode(code) {

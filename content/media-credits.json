@@ -7,14 +7,6 @@
     "page": "https://commons.wikimedia.org/wiki/File:ResNet_block.svg",
     "module": "CV4"
   },
-  "tf2-families": {
-    "title": "Encoder self-attention, block diagram.png",
-    "author": "dvgodoy",
-    "lic": "CC BY 4.0",
-    "lic_url": "https://creativecommons.org/licenses/by/4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:Encoder_self-attention,_block_diagram.png",
-    "module": "TF2"
-  },
   "tf3-families": {
     "title": "Decoder self-attention with causal masking, detailed diagram.png",
     "author": "dvgodoy",

@@ -878,9 +878,10 @@
                 "language": "python",
                 "lines": [
                   "# yield shuffled mini-batches of row indices",
-                  "idx = rng.permutation(n)",
-                  "for s in range(0, n, batch):",
-                  "    yield idx[s : s + batch]"
+                  "def minibatches(rng, n, batch):",
+                  "    idx = rng.permutation(n)",
+                  "    for s in range(0, n, batch):",
+                  "        yield idx[s : s + batch]"
                 ]
               }
             },
@@ -1878,10 +1879,10 @@
                   "fig, ax = plt.subplots(figsize=(7, 4))",
                   "# a grid of panels; axes is a (2, 3) array of Axes",
                   "fig, axes = plt.subplots(2, 3, figsize=(12, 6))",
-                  "# share the scales so panels can be compared",
-                  "fig, axes = plt.subplots(1, 3, sharey=True)",
                   "# reach a panel in the grid",
                   "axes[0, 1].plot(x, y)",
+                  "# share the scales so panels can be compared",
+                  "fig, axes = plt.subplots(1, 3, sharey=True)",
                   "# flatten the grid when you just want to iterate",
                   "for ax in axes.ravel():",
                   "    ax.set_xticks([])",
@@ -3249,8 +3250,6 @@
                   "from sklearn.model_selection import cross_val_score, cross_validate",
                   "from sklearn.model_selection import cross_val_predict",
                   "",
-                  "![fit runs on the training rows only; test rows are transformed by the fitted objects](assets/module-media/preprocessing-flow.svg)",
-                  "",
                   "# WRONG: the scaler saw every fold's validation rows before splitting",
                   "X_scaled = StandardScaler().fit_transform(X)",
                   "cross_val_score(LogisticRegression(), X_scaled, y, cv=5)",
@@ -3266,6 +3265,12 @@
                   "# pass the groups through when the splitter needs them",
                   "cross_val_score(pipe, X, y, groups=df[\"student_id\"], cv=GroupKFold(5))"
                 ]
+              }
+            },
+            {
+              "image": {
+                "alt": "fit runs on the training rows only; test rows are transformed by the fitted objects",
+                "src": "assets/module-media/preprocessing-flow.svg"
               }
             },
             {
@@ -3999,14 +4004,19 @@
                   "        loss.backward()                          # 5. reverse sweep",
                   "        opt.step()                               # 6. update the parameters",
                   "",
-                  "![The same six steps for every batch of every epoch](assets/module-media/training-loop-flow.svg)",
-                  "",
                   "    model.eval()",
+                  "    val_loss = 0.0",
                   "    with torch.no_grad():",
                   "        for xb, yb in val_loader:",
                   "            xb, yb = xb.to(device), yb.to(device)",
                   "            val_loss += criterion(model(xb), yb).item() * yb.size(0)"
                 ]
+              }
+            },
+            {
+              "image": {
+                "alt": "The same six steps for every batch of every epoch",
+                "src": "assets/module-media/training-loop-flow.svg"
               }
             },
             {
@@ -5345,7 +5355,7 @@
               "tex": "f(x') \\approx f(x) - \\eta\\lVert\\nabla f\\rVert^2 < f(x)"
             },
             {
-              "p": "for small enough $\\eta$ — a guaranteed decrease whenever $\\nabla f \\neq 0$. \"Small enough\" is made precise in [Advanced Optimization](/module/?id=convex-optimization)."
+              "p": "for small enough $\\eta$ — a guaranteed decrease whenever $\\nabla f \\neq 0$. \"Small enough\" is made precise in [Convex Optimization](/module/?id=convex-optimization)."
             }
           ]
         },
@@ -5819,7 +5829,7 @@
               "tex": "P(A_1,\\dots,A_n) = \\prod_{i=1}^n P(A_i \\mid A_1,\\dots,A_{i-1})."
             },
             {
-              "p": "That factorization is exactly what autoregressive language models compute ([BERT and Masked LM](/module/?id=transformer-architectures-bert-mlm))."
+              "p": "That factorization is exactly what autoregressive language models compute ([Transformer Architecture Families](/module/?id=transformer-architectures-bert-mlm))."
             },
             {
               "p": "**Law of total probability.** If $\\{B_i\\}$ partitions $\\Omega$,"
@@ -6370,7 +6380,7 @@
               "tex": "a^\\top \\Sigma a = \\mathbb{E}\\big[(a^\\top(X-\\mu))^2\\big] = \\operatorname{Var}(a^\\top X) \\ge 0 ."
             },
             {
-              "p": "That identity is worth reading twice: $a^\\top \\Sigma a$ is the variance of the data projected onto the direction $a$, so $\\Sigma$ answers \"how spread out is this cloud, that way?\" for every direction at once. Its eigenvectors are the directions of greatest and least spread and its eigenvalues are those spreads — which is all principal component analysis is ([Dimensionality Reduction](/module/?id=principal-component-analysis))."
+              "p": "That identity is worth reading twice: $a^\\top \\Sigma a$ is the variance of the data projected onto the direction $a$, so $\\Sigma$ answers \"how spread out is this cloud, that way?\" for every direction at once. Its eigenvectors are the directions of greatest and least spread and its eigenvalues are those spreads — which is all principal component analysis is ([Principal Component Analysis](/module/?id=principal-component-analysis))."
             },
             {
               "p": "Under a linear map, covariance transforms as"
@@ -6693,14 +6703,17 @@
                         "eps = 0.05",
                         "bound = 2 * np.exp(-2 * ns * eps ** 2)",
                         "rng = np.random.default_rng(0)",
+                        "trials = 200000",
                         "true = []",
                         "for n in ns:",
-                        "    draws = rng.binomial(n, 0.5, 4000) / n",
+                        "    draws = rng.binomial(n, 0.5, trials) / n",
                         "    true.append(np.mean(np.abs(draws - 0.5) >= eps))",
+                        "true = np.array(true)",
+                        "seen = true > 0                          # past this, no trial strayed that far",
                         "f, ax = plt.subplots(figsize=(7.2, 3.2))",
                         "ax.semilogy(ns, bound, color=\"#dc2626\", lw=2.4, label=\"Hoeffding bound\")",
-                        "ax.semilogy(ns, np.maximum(true, 1e-4), color=\"#2563eb\", lw=2.2,",
-                        "            label=\"measured tail at error 0.5\")",
+                        "ax.semilogy(ns[seen], true[seen], color=\"#2563eb\", lw=2.2,",
+                        "            label=f\"measured tail at error 0.5 ({trials:,} trials per n)\")",
                         "ax.axhline(0.05, color=\"#9ca3af\", ls=\"--\", lw=1.2)",
                         "ax.text(3600, 0.062, \"5%\", fontsize=9.5)",
                         "ax.set_xlabel(\"test set size n\"), ax.set_ylabel(\"P(|measured - true| >= 0.05)\")",
@@ -7060,7 +7073,7 @@
               "p": "If income ranges over $10^5$ and years-of-education over $10^1$, then a \\$10,000 income gap contributes $10^8$ while the entire education range contributes at most $10^2$. Education is invisible; the model is doing one-dimensional nearest-neighbour on income. Worse, changing income's units changes every prediction, which means the model is responding to a measurement convention rather than to the data."
             },
             {
-              "p": "**Why scaling matters — the optimization argument.** For a quadratic loss with Hessian $H$, gradient descent converges at a rate governed by the condition number $\\kappa = \\lambda_{\\max}/\\lambda_{\\min}$ ([Advanced Optimization](/module/?id=convex-optimization)). Features on wildly different scales produce a badly conditioned $H$ — an elongated valley — and the learning rate is capped by the steepest direction while progress is limited by the shallowest. Standardizing brings the axes to comparable curvature and can cut $\\kappa$ by orders of magnitude."
+              "p": "**Why scaling matters — the optimization argument.** For a quadratic loss with Hessian $H$, gradient descent converges at a rate governed by the condition number $\\kappa = \\lambda_{\\max}/\\lambda_{\\min}$ ([Convex Optimization](/module/?id=convex-optimization)). Features on wildly different scales produce a badly conditioned $H$ — an elongated valley — and the learning rate is capped by the steepest direction while progress is limited by the shallowest. Standardizing brings the axes to comparable curvature and can cut $\\kappa$ by orders of magnitude."
             },
             {
               "p": "**Why trees do not care.** A tree splits on $x_j \\le t$. Any strictly monotone transform $g$ maps the threshold along with the data, so the induced partition — and therefore every prediction — is unchanged. Scaling is a no-op for trees."
@@ -7181,7 +7194,7 @@
               }
             },
             {
-              "p": "**Why stratify.** With a 1% positive class and a 100-row fold, the expected positive count is 1 and may well be 0, making the fold's metric undefined or meaningless. Stratification also reduces variance, by the decomposition in [Statistical Inference](/module/?id=statistics-hypothesis-testing) §9."
+              "p": "**Why stratify.** With a 1% positive class and a 100-row fold, the expected positive count is 1 and may well be 0, making the fold's metric undefined or meaningless. Stratification also reduces variance, by the decomposition in [Statistical Inference](/module/?id=statistics-hypothesis-testing)."
             }
           ]
         },
@@ -7664,7 +7677,7 @@
               "tex": "\\mathcal{L}(w) = \\lVert y - Xw\\rVert^2 ."
             },
             {
-              "p": "Expanding and differentiating (see [Matrix Backpropagation](/module/?id=backpropagation-mechanics) §7):"
+              "p": "Expanding and differentiating (see [Matrix Calculus and Backpropagation](/module/?id=backpropagation-mechanics)):"
             },
             {
               "tex": "\\nabla_w\\mathcal{L} = -2X^\\top(y - Xw) = 0 \\;\\Longrightarrow\\; \\boxed{\\,X^\\top X\\,\\hat w = X^\\top y\\,}"
@@ -8022,14 +8035,14 @@
                         "axes[0].plot(z, sigmoid, color=\"#2563eb\", lw=2.5)",
                         "axes[0].axhline(0.5, color=\"#9ca3af\", ls=\"--\", lw=1.2)",
                         "axes[0].axvline(0, color=\"#9ca3af\", ls=\"--\", lw=1.2)",
-                        "axes[0].set_title(\"σ maps the log-odds to a probability\")",
+                        "axes[0].set_title(\"σ maps log-odds to probability\")",
                         "axes[0].set_xlabel(\"z = wᵀx + b\"), axes[0].set_ylabel(\"P(y=1)\")",
                         "",
                         "# Loss for a single positive example: -log σ(z) blows up when z is confidently wrong.",
                         "axes[1].plot(z, -np.log(sigmoid), color=\"#dc2626\", lw=2.5, label=\"y = 1\")",
                         "axes[1].plot(z, -np.log(1 - sigmoid), color=\"#059669\", lw=2.5, label=\"y = 0\")",
                         "axes[1].set_ylim(0, 8)",
-                        "axes[1].set_title(\"Log loss punishes confident mistakes\")",
+                        "axes[1].set_title(\"log loss punishes confidence\")",
                         "axes[1].set_xlabel(\"z\"), axes[1].set_ylabel(\"loss\")",
                         "axes[1].legend()",
                         "plt.show()"
@@ -8073,7 +8086,7 @@
               "tex": "\\mathcal{L}(w) = -\\sum_i \\big[y_i\\log p_i + (1-y_i)\\log(1-p_i)\\big],\n\\qquad\n\\nabla_w\\mathcal{L} = X^\\top(\\sigma(Xw) - y)."
             },
             {
-              "p": "The derivation is in [Matrix Backpropagation](/module/?id=backpropagation-mechanics) §8. Its nicest step is the cancellation: the sigmoid contributes $p(1-p)$ while the logarithm contributes reciprocal probabilities, and what survives is again “error times input,” the shape we saw in least squares."
+              "p": "The derivation is in [Matrix Calculus and Backpropagation](/module/?id=backpropagation-mechanics). Its nicest step is the cancellation: the sigmoid contributes $p(1-p)$ while the logarithm contributes reciprocal probabilities, and what survives is again “error times input,” the shape we saw in least squares."
             },
             {
               "p": "With binary cross-entropy, the logit gradient is $p-y$, so a confidently wrong prediction still produces a substantial correction. With squared error applied to the sigmoid output, the gradient also contains $p(1-p)$. That factor becomes small near 0 or 1, weakening the update even when the prediction is wrong."
@@ -8118,7 +8131,7 @@
           "title": "Separability",
           "blocks": [
             {
-              "p": "If some $w_0$ perfectly separates the classes, then scaling $w = cw_0$ drives every $p_i$ to the correct extreme and $\\mathcal{L}(cw_0)\\to0$ as $c\\to\\infty$. Since $\\mathcal{L} > 0$ strictly for finite $w$, the infimum is never attained: **no MLE exists** and $\\lVert w\\rVert$ diverges. Adding $\\lambda\\lVert w\\rVert^2$ makes the objective coercive and restores a unique finite solution — which, among all separating hyperplanes, is close to the maximum-margin one that [SVMs and Kernels](/module/?id=kernel-methods-svms) constructs directly."
+              "p": "If some $w_0$ perfectly separates the classes, then scaling $w = cw_0$ drives every $p_i$ to the correct extreme and $\\mathcal{L}(cw_0)\\to0$ as $c\\to\\infty$. Since $\\mathcal{L} > 0$ strictly for finite $w$, the infimum is never attained: **no MLE exists** and $\\lVert w\\rVert$ diverges. Adding $\\lambda\\lVert w\\rVert^2$ makes the objective coercive and restores a unique finite solution — which, among all separating hyperplanes, is close to the maximum-margin one that [Kernels and the Kernel Trick](/module/?id=kernel-methods-svms) constructs directly."
             },
             {
               "p": "Separability is common whenever $d \\ge n$, so this is a normal case, not an exotic one. In practice the symptoms are coefficients in the hundreds, an optimizer that never converges, and probabilities that are all 0 or 1."
@@ -8136,7 +8149,7 @@
               "tex": "p_c(x) = \\frac{e^{w_c^\\top x}}{\\sum_{c'} e^{w_{c'}^\\top x}},\n\\qquad\n\\nabla_{z}\\mathcal{L} = p - y,"
             },
             {
-              "p": "with $y$ the one-hot target ([Matrix Backpropagation](/module/?id=backpropagation-mechanics) §9). The same cancellation happens, which is why every classification network in this guide ends in softmax plus cross-entropy. Note the parameterization is redundant — adding a constant vector to every $w_c$ leaves $p$ unchanged — so the solution is unique only once a penalty is added or one class is fixed as the reference."
+              "p": "with $y$ the one-hot target ([Matrix Calculus and Backpropagation](/module/?id=backpropagation-mechanics)). The same cancellation happens, which is why every classification network in this guide ends in softmax plus cross-entropy. Note the parameterization is redundant — adding a constant vector to every $w_c$ leaves $p$ unchanged — so the solution is unique only once a penalty is added or one class is fixed as the reference."
             },
             {
               "p": "The alternative for multiclass is one-vs-rest: $C$ independent binary models, whose scores need not be comparable and whose probabilities do not sum to one. Softmax is the principled choice when the classes are genuinely exclusive."
@@ -8441,8 +8454,8 @@
                         "import numpy as np",
                         "",
                         "rng = np.random.default_rng(18)",
-                        "Xa = rng.normal([-1.0, 0.0], 0.95, (60, 2))",
-                        "Xb = rng.normal([1.4, 0.7], 0.95, (60, 2))",
+                        "Xa = rng.normal([-0.7, 0.0], 1.15, (60, 2))",
+                        "Xb = rng.normal([0.9, 0.5], 1.15, (60, 2))",
                         "X = np.vstack([Xa, Xb])",
                         "y = np.hstack([np.zeros(60), np.ones(60)])",
                         "",
@@ -8485,7 +8498,7 @@
               "p": "For $r = 0.01$: $e = 0.1$ in $d=2$, but $e = 0.63$ in $d=10$ and $e = 0.955$ in $d=100$. \"Local\" neighbourhoods span almost the entire range of every axis, so nearest neighbours are not near. Relatedly, the ratio of the farthest to the nearest distance tends to 1 as $d$ grows, so the ranking kNN depends on becomes noise."
             },
             {
-              "p": "The rescue is that real data rarely fills the cube: it concentrates near a much lower-dimensional manifold, which is why reducing dimension first ([Dimensionality Reduction](/module/?id=principal-component-analysis)) restores meaningful distances."
+              "p": "The rescue is that real data rarely fills the cube: it concentrates near a much lower-dimensional manifold, which is why reducing dimension first ([Principal Component Analysis](/module/?id=principal-component-analysis)) restores meaningful distances."
             }
           ]
         },
@@ -8497,7 +8510,7 @@
               "p": "The Cover–Hart result says that as $n \\to \\infty$, the error rate of 1-NN is at most twice the Bayes error — the best any classifier could achieve on that distribution. It is a striking guarantee for a method that does no work at all, and it explains why kNN is a fair baseline: beating it by a wide margin is evidence that a model has found real structure. The catch is that \"as $n \\to \\infty$\" is doing heavy lifting, and the sample size needed grows exponentially in $d$ — the curse again, in a different costume."
             },
             {
-              "p": "**Scaling is mandatory** — see [Data Preprocessing](/module/?id=data-processing-features) §3."
+              "p": "**Scaling is mandatory** — see [Data Preprocessing](/module/?id=data-processing-features)."
             }
           ]
         },
@@ -9384,13 +9397,13 @@
                         "ax.plot(thresholds, precision, color=\"#2563eb\", lw=2.5, label=\"precision\")",
                         "ax.plot(thresholds, recall, color=\"#dc2626\", lw=2.5, label=\"recall\")",
                         "ax.axvline(0.5, color=\"#111827\", ls=\"--\", lw=1.5)",
-                        "ax.annotate(\"threshold = 0.5\", xy=(0.52, 0.12), color=\"#111827\", fontsize=10,",
+                        "ax.annotate(\"threshold = 0.5\", xy=(0.52, 0.04), color=\"#111827\", fontsize=10,",
                         "            bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
                         "ax.set_xlabel(\"decision threshold\")",
                         "ax.set_ylabel(\"score\")",
                         "ax.set_ylim(0, 1.12)",
                         "ax.set_title(\"Raising the threshold trades recall for precision\")",
-                        "ax.legend(loc=\"upper left\", ncol=2)",
+                        "ax.legend(loc=\"lower left\", ncol=2)",
                         "plt.show()"
                       ]
                     }
@@ -10243,22 +10256,29 @@
                         "",
                         "import matplotlib.pyplot as plt",
                         "import numpy as np",
+                        "from sklearn.datasets import make_classification",
+                        "from sklearn.model_selection import train_test_split",
+                        "from sklearn.tree import DecisionTreeClassifier",
                         "",
-                        "depths = np.arange(1, 17)",
-                        "train = 1 - np.exp(-depths / 2.6) * 0.55 - 0.02",
-                        "val = 0.72 + 0.22 * np.exp(-((depths - 4) ** 2) / 9.0) - 0.012 * np.maximum(0, depths - 6)",
+                        "X, y = make_classification(n_samples=1500, n_features=12, n_informative=5,",
+                        "                           flip_y=0.15, random_state=0)",
+                        "X_tr, X_va, y_tr, y_va = train_test_split(X, y, test_size=0.4, random_state=0)",
+                        "depths = np.arange(1, 21)",
+                        "train, val = [], []",
+                        "for d in depths:",
+                        "    tree = DecisionTreeClassifier(max_depth=d, random_state=0).fit(X_tr, y_tr)",
+                        "    train.append(tree.score(X_tr, y_tr))",
+                        "    val.append(tree.score(X_va, y_va))",
                         "",
                         "f, ax = plt.subplots(figsize=(7.2, 3.2))",
                         "ax.plot(depths, train, \"-o\", color=\"#2563eb\", lw=2.2, label=\"train accuracy\")",
                         "ax.plot(depths, val, \"-o\", color=\"#dc2626\", lw=2.2, label=\"validation accuracy\")",
                         "best = depths[np.argmax(val)]",
                         "ax.axvline(best, color=\"#059669\", ls=\"--\", lw=1.6)",
-                        "ax.annotate(f\"best depth ≈ {best}\", xy=(best, val.max()), xytext=(best + 1.6, 0.80),",
-                        "            arrowprops=dict(arrowstyle=\"->\", color=\"#059669\"), color=\"#059669\", fontsize=9.5,",
-                        "            bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
+                        "ax.text(best + 0.3, min(train) + 0.01, f\"best depth = {best}\", color=\"#059669\", fontsize=9.5)",
                         "ax.set_xlabel(\"max_depth\"), ax.set_ylabel(\"accuracy\")",
                         "ax.set_title(\"A deep tree reaches perfect training accuracy and stops generalising\")",
-                        "ax.legend(fontsize=9)",
+                        "ax.legend(fontsize=9, loc=\"center right\")",
                         "plt.show()"
                       ]
                     }
@@ -10869,19 +10889,30 @@
                         "import matplotlib.pyplot as plt",
                         "import numpy as np",
                         "",
-                        "rng = np.random.default_rng(8)",
-                        "n = 14",
+                        "# Real AdaBoost on one feature: each round's stump is fitted to the current",
+                        "# weights, so it makes different mistakes from the round before.",
+                        "y = np.array([1, 1, 1, -1, -1, 1, 1, 1, -1, -1, -1, 1, -1, -1])",
+                        "n = len(y)",
                         "x = np.arange(n)",
-                        "wrong = np.zeros(n, bool)",
-                        "wrong[[3, 7, 11]] = True",
+                        "",
+                        "def best_stump(w):",
+                        "    best = (np.inf, None)",
+                        "    for t in np.arange(n + 1) - 0.5:",
+                        "        for sign in (1, -1):",
+                        "            pred = sign * np.where(x > t, 1, -1)",
+                        "            err = w[pred != y].sum()",
+                        "            if err < best[0]:",
+                        "                best = (err, pred)",
+                        "    return best",
                         "",
                         "w = np.full(n, 1 / n)",
                         "f, axes = plt.subplots(1, 3, figsize=(7.8, 2.6), sharey=True)",
                         "for r, ax in enumerate(axes):",
+                        "    err, pred = best_stump(w)",
+                        "    wrong = pred != y",
                         "    ax.bar(x, w, color=[\"#dc2626\" if m else \"#cbd5e1\" for m in wrong])",
-                        "    ax.set_title(f\"round {r + 1}\", fontsize=11)",
+                        "    ax.set_title(f\"round {r + 1}: {wrong.sum()} wrong\", fontsize=11)",
                         "    ax.set_xticks([])",
-                        "    err = w[wrong].sum()",
                         "    alpha = 0.5 * np.log((1 - err) / err)",
                         "    w = w * np.exp(np.where(wrong, alpha, -alpha))",
                         "    w = w / w.sum()",
@@ -11539,7 +11570,7 @@
               ]
             },
             {
-              "p": "Optimizers, schedules, and regularization are [Optimization](/module/?id=optimization-adam-sgd) and [Advanced Optimization](/module/?id=convex-optimization)."
+              "p": "Optimizers, schedules, and regularization are [Optimization](/module/?id=optimization-adam-sgd) and [Convex Optimization](/module/?id=convex-optimization)."
             }
           ]
         },
@@ -12451,7 +12482,7 @@
           "title": "Where the norm goes",
           "blocks": [
             {
-              "p": "In a residual network the placement matters. **Post-norm** applies normalization after the residual addition, $x \\leftarrow \\text{Norm}(x + F(x))$; **pre-norm** applies it inside the branch, $x \\leftarrow x + F(\\text{Norm}(x))$. Pre-norm leaves a clean identity path from input to output, so gradients reach the early layers undiminished and deep stacks train without warmup tricks; post-norm often reaches slightly better final quality but is much harder to train deep. The trade-off is taken up in [BERT and Masked LM](/module/?id=transformer-architectures-bert-mlm)."
+              "p": "In a residual network the placement matters. **Post-norm** applies normalization after the residual addition, $x \\leftarrow \\text{Norm}(x + F(x))$; **pre-norm** applies it inside the branch, $x \\leftarrow x + F(\\text{Norm}(x))$. Pre-norm leaves a clean identity path from input to output, so gradients reach the early layers undiminished and deep stacks train without warmup tricks; post-norm often reaches slightly better final quality but is much harder to train deep. The trade-off is taken up in [Transformer Architecture Families](/module/?id=transformer-architectures-bert-mlm)."
             }
           ]
         },
@@ -13955,7 +13986,7 @@
                         "layers = np.arange(1, 13)",
                         "k3 = 1 + 2 * layers                      # stacked 3x3, stride 1",
                         "k5 = 1 + 4 * layers                      # stacked 5x5",
-                        "pooled = 2 ** layers                     # with a stride-2 pool each layer",
+                        "pooled = 2 ** (layers + 1) - 1           # 3x3 conv with stride 2 at every layer",
                         "",
                         "f, ax = plt.subplots(figsize=(7.2, 3.1))",
                         "ax.plot(layers, k3, \"-o\", color=\"#2563eb\", lw=2.2, label=\"3×3 convs\")",
@@ -14562,7 +14593,7 @@
               "p": "Minimize $\\mathcal{L}(w) = \\lVert y - Xw\\rVert^2$ with $X \\in \\mathbb{R}^{n\\times d}$."
             },
             {
-              "p": "**Route 1 — expand and use §6.**"
+              "p": "**Route 1 — expand and use the core identities.**"
             },
             {
               "tex": "\\mathcal{L}(w) = (y-Xw)^\\top(y-Xw) = y^\\top y - 2y^\\top X w + w^\\top (X^\\top X) w"
@@ -14673,7 +14704,7 @@
               "tex": "\\delta^{(\\ell)} = \\frac{\\partial\\mathcal{L}}{\\partial z^{(\\ell)}} \\in \\mathbb{R}^{n_\\ell}."
             },
             {
-              "p": "**(BP1) Output layer.** For softmax + cross-entropy, §9 gives directly"
+              "p": "**(BP1) Output layer.** For softmax + cross-entropy, the softmax section above gives directly"
             },
             {
               "tex": "\\delta^{(L)} = p - y ."
@@ -15103,7 +15134,7 @@
               "p": "using $Bw = 0$ and $\\sigma_i \\ge \\sigma_{k+1}$ for $i \\le k+1$. $\\blacksquare$"
             },
             {
-              "p": "This is the theorem behind PCA ([Dimensionality Reduction](/module/?id=principal-component-analysis)), image compression, latent semantic analysis, and LoRA. It says the greedy choice — keep the largest singular values — is not just reasonable but provably optimal, which is unusual."
+              "p": "This is the theorem behind PCA ([Principal Component Analysis](/module/?id=principal-component-analysis)), image compression, latent semantic analysis, and LoRA. It says the greedy choice — keep the largest singular values — is not just reasonable but provably optimal, which is unusual."
             },
             {
               "p": "**Energy captured.** The fraction of Frobenius energy retained by rank $k$ is"
@@ -15838,7 +15869,7 @@
               "tex": "A = \\begin{bmatrix}3 & 0\\\\ 4 & 5\\end{bmatrix},"
             },
             {
-              "p": "whose singular values were computed in [Advanced Linear Algebra](/module/?id=singular-value-decomposition) as $\\sigma_1 = 3\\sqrt5 = 6.7082$ and $\\sigma_2 = \\sqrt5 = 2.2361$."
+              "p": "whose singular values were computed in [The Singular Value Decomposition](/module/?id=singular-value-decomposition) as $\\sigma_1 = 3\\sqrt5 = 6.7082$ and $\\sigma_2 = \\sqrt5 = 2.2361$."
             },
             {
               "p": "**Step 1 — the three norms.**"
@@ -16086,7 +16117,7 @@
               "tex": "\\kappa = \\frac{L}{\\mu}"
             },
             {
-              "p": "is the **condition number** of the optimization problem — for a quadratic $f = \\frac12x^\\top Ax$ it is exactly $\\lambda_{\\max}/\\lambda_{\\min}$, the matrix condition number of [Advanced Linear Algebra](/module/?id=singular-value-decomposition)."
+              "p": "is the **condition number** of the optimization problem — for a quadratic $f = \\frac12x^\\top Ax$ it is exactly $\\lambda_{\\max}/\\lambda_{\\min}$, the matrix condition number of [The Singular Value Decomposition](/module/?id=singular-value-decomposition)."
             },
             {
               "p": "**Descent lemma.** If $f$ is $L$-smooth then"
@@ -16155,7 +16186,7 @@
               "p": "This is **linear** (geometric) convergence: $O(\\kappa\\log(1/\\varepsilon))$ iterations. The condition number multiplies the iteration count directly."
             },
             {
-              "p": "**Why conditioning hurts, concretely.** With $\\kappa = 1000$, each step shrinks the error along the flattest direction by a factor of $0.999$. Reaching $10^{-6}$ needs $\\log(10^{-6})/\\log(0.999) \\approx 13{,}800$ iterations. With $\\kappa=10$ the same accuracy takes 131. Meanwhile the *steep* directions are already converged after a handful of steps and are just oscillating — this is the ravine picture of [Optimization](/module/?id=optimization-adam-sgd) §2, quantified."
+              "p": "**Why conditioning hurts, concretely.** With $\\kappa = 1000$, each step shrinks the error along the flattest direction by a factor of $0.999$. Reaching $10^{-6}$ needs $\\log(10^{-6})/\\log(0.999) \\approx 13{,}800$ iterations. With $\\kappa=10$ the same accuracy takes 131. Meanwhile the *steep* directions are already converged after a handful of steps and are just oscillating — this is the ravine picture of [Optimization](/module/?id=optimization-adam-sgd), quantified."
             }
           ]
         },
@@ -16268,7 +16299,7 @@
               "p": "and the **KKT conditions** at an optimum are stationarity ($\\nabla_x\\mathcal{L}=0$), primal feasibility, dual feasibility ($\\alpha_i\\ge0$), and complementary slackness ($\\alpha_ig_i = 0$)."
             },
             {
-              "p": "Complementary slackness is the informative one: a constraint is either **active** ($g_i = 0$, with $\\alpha_i > 0$ measuring how much it binds) or **inactive** ($g_i<0$, forcing $\\alpha_i=0$). This is exactly the support-vector condition of [SVMs and Kernels](/module/?id=kernel-methods-svms) §3."
+              "p": "Complementary slackness is the informative one: a constraint is either **active** ($g_i = 0$, with $\\alpha_i > 0$ measuring how much it binds) or **inactive** ($g_i<0$, forcing $\\alpha_i=0$). This is exactly the support-vector condition of [Kernels and the Kernel Trick](/module/?id=kernel-methods-svms)."
             },
             {
               "p": "**Weak duality** always holds: the dual function $\\inf_x\\mathcal{L}(x,\\alpha)$ lower-bounds the primal optimum for every feasible $\\alpha$, which is what makes a dual solution a certificate. **Strong duality** — no gap — holds for convex problems under Slater's condition, which is why the SVM dual is solved instead of the primal, and why the kernel trick is available at all."
@@ -16681,30 +16712,25 @@
                         "",
                         "import matplotlib.pyplot as plt",
                         "import numpy as np",
+                        "from sklearn.svm import SVC",
                         "",
                         "rng = np.random.default_rng(3)",
                         "A = rng.normal([-1.7, -0.9], 0.62, (24, 2))",
                         "B = rng.normal([1.7, 1.0], 0.62, (24, 2))",
                         "X, y = np.vstack([A, B]), np.hstack([-np.ones(24), np.ones(24)])",
                         "",
-                        "w, b = np.zeros(2), 0.0",
-                        "for epoch in range(4000):                       # hinge loss, sub-gradient descent",
-                        "    lr = 0.5 / (1 + epoch)",
-                        "    margins = y * (X @ w + b)",
-                        "    viol = margins < 1",
-                        "    w -= lr * (w - 2.0 * (y[viol, None] * X[viol]).sum(0))",
-                        "    b += lr * 2.0 * y[viol].sum()",
+                        "svm = SVC(kernel=\"linear\", C=1e6).fit(X, y)      # a huge C is the hard margin",
+                        "w, b = svm.coef_[0], svm.intercept_[0]",
                         "",
                         "gx = np.linspace(-3.6, 3.6, 200)",
                         "f, ax = plt.subplots(figsize=(7.0, 3.6))",
                         "ax.plot(gx, -(w[0] * gx + b) / w[1], color=\"#111827\", lw=2.2, label=\"decision boundary\")",
-                        "for off, c in [(1, \"#9ca3af\"), (-1, \"#9ca3af\")]:",
-                        "    ax.plot(gx, -(w[0] * gx + b - off) / w[1], color=c, ls=\"--\", lw=1.5)",
+                        "for off in (1, -1):",
+                        "    ax.plot(gx, -(w[0] * gx + b - off) / w[1], color=\"#9ca3af\", ls=\"--\", lw=1.5)",
                         "",
-                        "sv = np.abs(y * (X @ w + b) - 1) < 0.12",
                         "ax.scatter(*A.T, s=22, color=\"#dc2626\")",
                         "ax.scatter(*B.T, s=22, color=\"#2563eb\")",
-                        "ax.scatter(*X[sv].T, s=140, facecolor=\"none\", edgecolor=\"#111827\", lw=1.8,",
+                        "ax.scatter(*svm.support_vectors_.T, s=140, facecolor=\"none\", edgecolor=\"#111827\", lw=1.8,",
                         "           label=\"support vectors\")",
                         "ax.set_xlim(-3.6, 3.6), ax.set_ylim(-3.2, 3.4)",
                         "ax.set_title(f\"Only the circled points set the boundary (margin {2/np.linalg.norm(w):.2f})\")",
@@ -18206,21 +18232,23 @@
                         "",
                         "rng = np.random.default_rng(2)",
                         "n = 28",
-                        "yy, xx = np.mgrid[0:n, 0:n]",
-                        "base = np.exp(-(((xx - 12) / 6.0) ** 2 + ((yy - 14) / 8.0) ** 2))",
-                        "base += 0.15 * rng.normal(size=(n, n))",
+                        "base = np.full((n, n), 0.15)",
+                        "base[5:23, 7:11] = 0.95                  # a capital F: nothing like itself when flipped",
+                        "base[5:9, 7:21] = 0.95",
+                        "base[12:16, 7:17] = 0.95",
+                        "base += 0.03 * rng.normal(size=(n, n))",
                         "",
                         "variants = {",
                         "    \"original\": base,",
                         "    \"flip\": base[:, ::-1],",
-                        "    \"shift\": np.roll(base, 4, axis=1),",
-                        "    \"brightness\": np.clip(base * 1.5, 0, 1.6),",
-                        "    \"noise\": base + 0.35 * rng.normal(size=(n, n)),",
+                        "    \"shift\": np.roll(base, 5, axis=1),",
+                        "    \"brightness\": base * 0.55,",
+                        "    \"noise\": base + 0.25 * rng.normal(size=(n, n)),",
                         "}",
                         "",
                         "f, axes = plt.subplots(1, 5, figsize=(7.8, 2.0))",
                         "for ax, (name, im) in zip(axes, variants.items()):",
-                        "    ax.imshow(im, cmap=\"Greys_r\")",
+                        "    ax.imshow(im, cmap=\"Greys_r\", vmin=0, vmax=1)",
                         "    ax.set_title(name, fontsize=10)",
                         "    ax.set_xticks([]), ax.set_yticks([])",
                         "    ax.grid(False)",
@@ -18305,7 +18333,7 @@
                         "layers = np.arange(1, 13)",
                         "k3 = 1 + 2 * layers                      # stacked 3x3, stride 1",
                         "k5 = 1 + 4 * layers                      # stacked 5x5",
-                        "pooled = 2 ** layers                     # with a stride-2 pool each layer",
+                        "pooled = 2 ** (layers + 1) - 1           # 3x3 conv with stride 2 at every layer",
                         "",
                         "f, ax = plt.subplots(figsize=(7.2, 3.1))",
                         "ax.plot(layers, k3, \"-o\", color=\"#2563eb\", lw=2.2, label=\"3×3 convs\")",
@@ -18464,7 +18492,7 @@
               "tex": "\\frac{\\partial y}{\\partial x} = \\frac{\\partial F}{\\partial x} + I ."
             },
             {
-              "p": "The identity term guarantees a path along which the gradient passes **undiminished**, no matter how small $\\partial F/\\partial x$ becomes. Across $L$ blocks the gradient contains a term $\\prod_\\ell(I + \\partial F_\\ell/\\partial x)$, which expands into a sum over subsets of blocks — including the empty subset, which is the identity. So there is always a short path from the loss to every layer, and the vanishing-gradient product of [MLPs and Activations](/module/?id=neural-networks-perceptrons-mlps-activations) §3 no longer applies."
+              "p": "The identity term guarantees a path along which the gradient passes **undiminished**, no matter how small $\\partial F/\\partial x$ becomes. Across $L$ blocks the gradient contains a term $\\prod_\\ell(I + \\partial F_\\ell/\\partial x)$, which expands into a sum over subsets of blocks — including the empty subset, which is the identity. So there is always a short path from the loss to every layer, and the vanishing-gradient product of [MLPs and Activations](/module/?id=neural-networks-perceptrons-mlps-activations) no longer applies."
             },
             {
               "p": "The other framing: the block only has to learn the *residual* $F(x) = y - x$. If the optimal map for a layer is close to the identity — which it often is, deep in a network — then driving $F$ to zero is far easier than driving a stack of weight layers to the identity. Before ResNets, a 56-layer plain CNN had *higher training error* than a 20-layer one, which is an optimization failure, not overfitting."
@@ -18993,7 +19021,7 @@
                         "layers = np.arange(1, 13)",
                         "k3 = 1 + 2 * layers                      # stacked 3x3, stride 1",
                         "k5 = 1 + 4 * layers                      # stacked 5x5",
-                        "pooled = 2 ** layers                     # with a stride-2 pool each layer",
+                        "pooled = 2 ** (layers + 1) - 1           # 3x3 conv with stride 2 at every layer",
                         "",
                         "f, ax = plt.subplots(figsize=(7.2, 3.1))",
                         "ax.plot(layers, k3, \"-o\", color=\"#2563eb\", lw=2.2, label=\"3×3 convs\")",
@@ -19022,7 +19050,7 @@
               "p": "The shift creates ragged windows at the edges. Swin handles them by **cyclic shifting** the feature map (a `torch.roll`) so all windows are full size, then masking the attention to prevent patches that are now adjacent but were originally on opposite edges from attending to each other. This keeps the batched computation regular, which is worth more than the alternative of padding."
             },
             {
-              "p": "The receptive-field arithmetic is the same as for stacked convolutions ([Efficient Attention](/module/?id=linear-attention) §1): each pair of layers extends the reach by about one window, so a deep stack sees the whole image."
+              "p": "The receptive-field arithmetic is the same as for stacked convolutions ([Sparse and Long-Context Attention](/module/?id=sparse-long-context-attention)): each pair of layers extends the reach by about one window, so a deep stack sees the whole image."
             }
           ]
         },
@@ -20748,43 +20776,6 @@
               "p": "Shapes, with $n$ query positions, $m$ key positions:"
             },
             {
-              "table": {
-                "head": [
-                  "Object",
-                  "Shape"
-                ],
-                "rows": [
-                  [
-                    "$Q$",
-                    "$n\\times d_k$"
-                  ],
-                  [
-                    "$K$",
-                    "$m\\times d_k$"
-                  ],
-                  [
-                    "$V$",
-                    "$m\\times d_v$"
-                  ],
-                  [
-                    "$QK^\\top$",
-                    "$n\\times m$"
-                  ],
-                  [
-                    "$A = \\operatorname{softmax}(\\cdot)$",
-                    "$n\\times m$, rows sum to 1"
-                  ],
-                  [
-                    "output",
-                    "$n\\times d_v$"
-                  ]
-                ]
-              }
-            },
-            {
-              "p": "For a single head before its output projection, the weighted average lies in the convex hull of the value vectors. Later projections, residual additions, and feed-forward layers transform this result further. The convex-hull statement applies to the averaging operation, rather than to the full transformer block."
-            },
-            {
               "image": {
                 "alt": "Full attention costs O(n squared) in the sequence length",
                 "src": "assets/module-media/tf1-cost.png"
@@ -20823,7 +20814,7 @@
                         "ax.loglog(n, n * np.log2(n), color=\"#d97706\", lw=2.2, label=\"sparse / windowed  O(n log n)\")",
                         "ax.loglog(n, n, color=\"#059669\", lw=2.2, label=\"linear attention  O(n)\")",
                         "ax.axvline(4096, color=\"#9ca3af\", ls=\"--\", lw=1.2)",
-                        "ax.text(4400, 3e3, \"typical context\", fontsize=9.5, bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
+                        "ax.text(4400, 150, \"typical context\", fontsize=9.5, bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
                         "ax.set_xlabel(\"sequence length n\"), ax.set_ylabel(\"relative work (log)\")",
                         "ax.set_title(\"Why long context forces a different attention\")",
                         "ax.legend(fontsize=9)",
@@ -20833,6 +20824,43 @@
                   }
                 ]
               }
+            },
+            {
+              "table": {
+                "head": [
+                  "Object",
+                  "Shape"
+                ],
+                "rows": [
+                  [
+                    "$Q$",
+                    "$n\\times d_k$"
+                  ],
+                  [
+                    "$K$",
+                    "$m\\times d_k$"
+                  ],
+                  [
+                    "$V$",
+                    "$m\\times d_v$"
+                  ],
+                  [
+                    "$QK^\\top$",
+                    "$n\\times m$"
+                  ],
+                  [
+                    "$A = \\operatorname{softmax}(\\cdot)$",
+                    "$n\\times m$, rows sum to 1"
+                  ],
+                  [
+                    "output",
+                    "$n\\times d_v$"
+                  ]
+                ]
+              }
+            },
+            {
+              "p": "For a single head before its output projection, the weighted average lies in the convex hull of the value vectors. Later projections, residual additions, and feed-forward layers transform this result further. The convex-hull statement applies to the averaging operation, rather than to the full transformer block."
             },
             {
               "p": "**Self-attention** takes $Q$, $K$, $V$ all from the same sequence $X\\in\\mathbb{R}^{n\\times d}$:"
@@ -20940,7 +20968,7 @@
           "title": "What the attention matrix costs",
           "blocks": [
             {
-              "p": "The matrix $A$ is $n\\times m$ per head per layer. Computing it costs $2n^2d$ FLOPs and storing it for the backward pass costs $O(n^2)$ per head — which is the quadratic bottleneck that dominates long-context transformers, and the reason FlashAttention and the approximations of [Efficient Attention](/module/?id=linear-attention) exist. The full accounting is in [Self-Attention Fundamentals](/module/?id=transformer-fundamentals) §5."
+              "p": "The matrix $A$ is $n\\times m$ per head per layer. Computing it costs $2n^2d$ FLOPs and storing it for the backward pass costs $O(n^2)$ per head — which is the quadratic bottleneck that dominates long-context transformers, and the reason FlashAttention and the approximations of [Low-Rank and Hashing Attention](/module/?id=low-rank-hashing-attention) exist. The full accounting is in [Attention Mechanisms](/module/?id=transformer-fundamentals)."
             }
           ]
         },
@@ -21017,7 +21045,7 @@
               }
             },
             {
-              "p": "`softmax_jacobian_scale` is the experiment behind §3: feed it logits scaled by 1, 5, and 20 and watch the value fall from $0.25$ to $10^{-31}$."
+              "p": "`softmax_jacobian_scale` is the experiment behind the $\\sqrt{d_k}$ argument: feed it logits scaled by 1, 5, and 20 and watch the value fall from $0.25$ to $10^{-31}$."
             }
           ]
         },
@@ -21208,56 +21236,6 @@
           "blocks": [
             {
               "p": "Attention is **permutation equivariant**: shuffling the input rows shuffles the output rows identically, and nothing in $\\operatorname{softmax}(QK^\\top/\\sqrt{d_k})V$ depends on position. Formally, for a permutation matrix $P$, $\\text{Attn}(PX) = P\\,\\text{Attn}(X)$. So the representation of each token is a function of the *multiset* of tokens, not the sequence — which is a strange way to model language."
-            },
-            {
-              "image": {
-                "alt": "Full attention costs O(n squared) in the sequence length",
-                "src": "assets/module-media/tf1-cost.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "n = np.logspace(2, 5.3, 200)",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
-                        "ax.loglog(n, n ** 2, color=\"#dc2626\", lw=2.4, label=\"full attention  O(n²)\")",
-                        "ax.loglog(n, n * np.log2(n), color=\"#d97706\", lw=2.2, label=\"sparse / windowed  O(n log n)\")",
-                        "ax.loglog(n, n, color=\"#059669\", lw=2.2, label=\"linear attention  O(n)\")",
-                        "ax.axvline(4096, color=\"#9ca3af\", ls=\"--\", lw=1.2)",
-                        "ax.text(4400, 3e3, \"typical context\", fontsize=9.5, bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
-                        "ax.set_xlabel(\"sequence length n\"), ax.set_ylabel(\"relative work (log)\")",
-                        "ax.set_title(\"Why long context forces a different attention\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
             }
           ]
         },
@@ -21338,7 +21316,13 @@
               "p": "The original paper used **post-norm**, $x + \\text{Sublayer}(x)$ then LayerNorm. Modern models use **pre-norm**, normalizing the input to the sublayer as written above."
             },
             {
-              "p": "The reason is gradient flow. With pre-norm, the residual stream is a clean sum $x + f_1(x) + f_2(\\cdot) + \\cdots$ with no normalization on the identity path, so the gradient reaches every layer undiminished, exactly as in [Convolutional Networks](/module/?id=convolutional-neural-networks) §6. With post-norm, LayerNorm sits *on* the residual path and rescales the gradient at every layer, which compounds — deep post-norm transformers require careful warmup and often diverge without it. Pre-norm trains stably at 100+ layers with much less tuning. The cost is a slight quality loss, usually recovered by a final LayerNorm before the output head."
+              "image": {
+                "alt": "The same block in both forms: post-norm normalizes after each residual sum, pre-norm before each sublayer",
+                "src": "assets/module-media/tf2-block.svg"
+              }
+            },
+            {
+              "p": "The reason is gradient flow. With pre-norm, the residual stream is a clean sum $x + f_1(x) + f_2(\\cdot) + \\cdots$ with no normalization on the identity path, so the gradient reaches every layer undiminished, exactly as in [Convolutional Networks](/module/?id=convolutional-neural-networks). With post-norm, LayerNorm sits *on* the residual path and rescales the gradient at every layer, which compounds — deep post-norm transformers require careful warmup and often diverge without it. Pre-norm trains stably at 100+ layers with much less tuning. The cost is a slight quality loss, usually recovered by a final LayerNorm before the output head."
             },
             {
               "p": "**LayerNorm, not BatchNorm.** LayerNorm normalizes across features within each token, so it is independent of batch size and of other sequence elements. BatchNorm would couple tokens across the batch and break at inference on a single sequence, and its running statistics do not make sense for variable-length input. **RMSNorm** drops the mean subtraction, keeping $x/\\text{RMS}(x)\\cdot\\gamma$ — cheaper and equally good, now standard."
@@ -21404,7 +21388,7 @@
               "tex": "8192^2\\times32\\times32\\times2\\text{ bytes} = 137\\text{ GB}."
             },
             {
-              "p": "FlashAttention avoids ever materializing it by tiling the computation and recomputing in the backward pass, reducing memory to $O(n)$ with no change to the result ([Efficient Attention](/module/?id=linear-attention)). Approximate methods that *do* change the result are [Efficient Attention](/module/?id=linear-attention)."
+              "p": "FlashAttention avoids ever materializing it by tiling the computation and recomputing in the backward pass, reducing memory to $O(n)$ with no change to the result ([FlashAttention](/module/?id=flash-attention)). Approximate methods that *do* change the result are [Low-Rank and Hashing Attention](/module/?id=low-rank-hashing-attention)."
             },
             {
               "p": "**KV cache.** At autoregressive inference, keys and values for earlier tokens are reused, so cache them: generation cost per token drops from $O(n^2)$ to $O(n)$, at a memory cost of $2Lnhd_k$ elements. This cache, not the weights, is usually what limits serving batch size — the subject of [GQA and MLA](/module/?id=gqa-mla-attention-complexity)."
@@ -21416,7 +21400,7 @@
           "title": "Encoder, decoder, or both",
           "blocks": [
             {
-              "p": "The same block appears in three arrangements: encoder-only with bidirectional attention (BERT), decoder-only with a causal mask (GPT), and encoder–decoder with cross-attention between them (T5, the original translation model). The block is identical; only the masking and the wiring change. The families and their trade-offs are [BERT and Masked LM](/module/?id=transformer-architectures-bert-mlm)."
+              "p": "The same block appears in three arrangements: encoder-only with bidirectional attention (BERT), decoder-only with a causal mask (GPT), and encoder–decoder with cross-attention between them (T5, the original translation model). The block is identical; only the masking and the wiring change. The families and their trade-offs are [Transformer Architecture Families](/module/?id=transformer-architectures-bert-mlm)."
             }
           ]
         },
@@ -21708,12 +21692,12 @@
             },
             {
               "image": {
-                "alt": "In an encoder, self-attention lets every token attend to every other token",
-                "src": "assets/module-media/web/tf2-families.png"
+                "alt": "The standard Transformer diagram: keep only the left stack and you have BERT, keep only the right stack without its cross-attention and you have GPT, keep both and you have T5",
+                "src": "assets/module-media/transformer-architecture.svg"
               }
             },
             {
-              "p": "*Diagram: [Encoder self-attention, block diagram](https://commons.wikimedia.org/wiki/File:Encoder_self-attention,_block_diagram.png) by dvgodoy, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0).*"
+              "p": "*Diagram: redrawn after Figure 1 of [Attention Is All You Need](https://arxiv.org/abs/1706.03762) (Vaswani et al., 2017).*"
             }
           ]
         },
@@ -21847,7 +21831,7 @@
               "tex": "x_L = x_0 + \\sum_{\\ell=1}^{L}f_\\ell\\big(\\text{LN}(x_{\\ell-1})\\big),\n\\qquad\n\\frac{\\partial x_L}{\\partial x_0} = I + \\sum_\\ell\\frac{\\partial f_\\ell}{\\partial x_0},"
             },
             {
-              "p": "so there is an identity path from the loss to every layer, exactly as in [Convolutional Networks](/module/?id=convolutional-neural-networks) §6."
+              "p": "so there is an identity path from the loss to every layer, exactly as in [Convolutional Networks](/module/?id=convolutional-neural-networks)."
             },
             {
               "p": "With post-norm, the LayerNorm sits **on** the residual path:"
@@ -21856,7 +21840,7 @@
               "tex": "\\frac{\\partial x_\\ell}{\\partial x_{\\ell-1}} = \\frac{\\partial\\text{LN}}{\\partial u}\\Big(I + \\frac{\\partial f_\\ell}{\\partial x_{\\ell-1}}\\Big),"
             },
             {
-              "p": "and $\\partial\\text{LN}/\\partial u$ has a factor $1/\\sigma$. Composing $L$ of these multiplies $L$ Jacobians, and the product drifts from 1 — which is the vanishing/exploding problem of [RNNs and Transfer Learning](/module/?id=recurrent-neural-networks) §3 all over again."
+              "p": "and $\\partial\\text{LN}/\\partial u$ has a factor $1/\\sigma$. Composing $L$ of these multiplies $L$ Jacobians, and the product drifts from 1 — which is the vanishing/exploding problem of [Recurrent Neural Networks](/module/?id=recurrent-neural-networks) all over again."
             },
             {
               "p": "**Why post-norm needs warmup.** At initialization the gradient at the deepest layers is disproportionately large. Adam's per-coordinate normalization then makes a full-size step in a direction that is not yet informative, and the model is pushed somewhere the LayerNorm statistics are wrong, from which it may not recover. Warmup keeps the early steps small until the gradients are meaningful. Pre-norm removes the need — it trains without warmup at 100+ layers, though warmup still helps."
@@ -21913,7 +21897,7 @@
               "p": "With $\\phi = \\text{Swish}(z) = z\\sigma(\\beta z)$ this is **SwiGLU**, used by PaLM, LLaMA, and most current models."
             },
             {
-              "p": "**Why gating helps.** The multiplicative interaction lets one path *control* the other — a data-dependent gate, in the same spirit as the LSTM's gates ([RNNs and Transfer Learning](/module/?id=recurrent-neural-networks) §1). A plain FFN can only apply a fixed nonlinearity; a gated one can suppress or pass features conditionally. Shazeer's ablation found consistent gains across tasks, with the honest caveat in the paper that the reason is not well understood."
+              "p": "**Why gating helps.** The multiplicative interaction lets one path *control* the other — a data-dependent gate, in the same spirit as the LSTM's gates ([LSTM and GRU](/module/?id=lstm-gru)). A plain FFN can only apply a fixed nonlinearity; a gated one can suppress or pass features conditionally. Shazeer's ablation found consistent gains across tasks, with the honest caveat in the paper that the reason is not well understood."
             },
             {
               "p": "**The $2/3$ rule.** A gated FFN needs **three** matrices ($W_1$, $W_3$ up; $W_2$ down) where a plain one needs two. To keep the parameter count fixed, scale the hidden width:"
@@ -22157,7 +22141,7 @@
               "tex": "\\frac{7.9\\times10^{22}}{4\\times10^{14}} = 1.98\\times10^{8}\\text{ seconds} = 2290 \\text{ GPU-days},"
             },
             {
-              "p": "so about 3 days on 768 GPUs. The Chinchilla-optimal size for that budget would have been $\\sqrt{C/120} = 2.6\\times10^{10}$ — a 26B model on 520B tokens. The 7B/2T choice is deliberately over-trained for cheaper inference ([RNNs and Transfer Learning](/module/?id=recurrent-neural-networks) §4)."
+              "p": "so about 3 days on 768 GPUs. The Chinchilla-optimal size for that budget would have been $\\sqrt{C/120} = 2.6\\times10^{10}$ — a 26B model on 520B tokens. The 7B/2T choice is deliberately over-trained for cheaper inference."
             },
             {
               "p": "**Part D — post-norm's gradient, and why warmup.** Take a 24-layer post-norm model where each LayerNorm's Jacobian contributes a factor with expected magnitude $0.9$ (a typical value early in training, when activations are not yet well scaled)."
@@ -22352,7 +22336,7 @@
               "p": "Only 15% of positions produce a loss under MLM, so it needs roughly 4–8× more compute than causal LM for the same amount of learning signal. Every forward pass costs the same either way; the difference is entirely in how many predictions that pass yields."
             },
             {
-              "p": "Raising the mask ratio does not straightforwardly fix this. At 40% masking the remaining context is thin enough that many masked tokens are genuinely unpredictable, so the extra targets carry little information — and the model learns to hedge rather than to represent. The 15% figure is an empirical optimum for text; for images, where redundancy is far higher, the optimum is 75% ([Contrastive Learning](/module/?id=contrastive-learning) §3)."
+              "p": "Raising the mask ratio does not straightforwardly fix this. At 40% masking the remaining context is thin enough that many masked tokens are genuinely unpredictable, so the extra targets carry little information — and the model learns to hedge rather than to represent. The 15% figure is an empirical optimum for text; for images, where redundancy is far higher, the optimum is 75% ([Contrastive Learning](/module/?id=contrastive-learning))."
             },
             {
               "image": {
@@ -23387,7 +23371,7 @@
               "p": "The original seq2seq compresses the entire source sentence into one fixed vector $c = h_T^{\\text{enc}}$ and decodes from it. For a 50-word sentence into a 512-dimensional vector, information is necessarily lost, and BLEU degraded sharply with source length — the empirical signature of the bottleneck."
             },
             {
-              "p": "The failure has a second aspect worth naming: the *first* source word must survive the entire encoder pass to influence the last output word, so the bottleneck compounds the vanishing-gradient problem of [RNNs and Transfer Learning](/module/?id=recurrent-neural-networks). Reversing the source sentence was an early hack that helped precisely because it moved the words that get translated first closer to the decoder."
+              "p": "The failure has a second aspect worth naming: the *first* source word must survive the entire encoder pass to influence the last output word, so the bottleneck compounds the vanishing-gradient problem of [Recurrent Neural Networks](/module/?id=recurrent-neural-networks). Reversing the source sentence was an early hack that helped precisely because it moved the words that get translated first closer to the decoder."
             },
             {
               "image": {
@@ -23460,7 +23444,7 @@
               "p": "The decoder can now look at any source position at any output step. No fixed-size summary is required, because the encoder's entire output sequence remains available — the \"state\" the decoder reads from grows with the source rather than being compressed into it."
             },
             {
-              "p": "This was the original attention mechanism and the direct ancestor of [Self-Attention Fundamentals](/module/?id=transformer-fundamentals); the transformer's contribution was to drop the recurrence and keep only the attention. Mapping the notation: $s_{t-1}$ is the query, $h_j$ are the keys *and* the values (Bahdanau does not separate them), and $\\alpha_{tj}$ is the attention matrix."
+              "p": "This was the original attention mechanism and the direct ancestor of [Attention Mechanisms](/module/?id=transformer-fundamentals); the transformer's contribution was to drop the recurrence and keep only the attention. Mapping the notation: $s_{t-1}$ is the query, $h_j$ are the keys *and* the values (Bahdanau does not separate them), and $\\alpha_{tj}$ is the attention matrix."
             }
           ]
         },
@@ -23472,7 +23456,7 @@
               "p": "Bahdanau scores with a small MLP, $v^\\top\\tanh(W_1s + W_2h)$; Luong uses $s^\\top W h$ (general) or a plain $s^\\top h$ (dot). The two perform comparably in accuracy."
             },
             {
-              "p": "Dot-product wins on hardware. Additive scoring requires a separate small MLP evaluation per (query, key) pair — a loop over pairs that does not batch into a single matmul. Dot-product scoring for all pairs is exactly one matrix multiplication $QK^\\top$, which is the single operation GPUs are built to do. That is why transformers use it, with the $\\sqrt{d_k}$ scaling that the variance argument of [Self-Attention Fundamentals](/module/?id=transformer-fundamentals) §3 requires."
+              "p": "Dot-product wins on hardware. Additive scoring requires a separate small MLP evaluation per (query, key) pair — a loop over pairs that does not batch into a single matmul. Dot-product scoring for all pairs is exactly one matrix multiplication $QK^\\top$, which is the single operation GPUs are built to do. That is why transformers use it, with the $\\sqrt{d_k}$ scaling that the variance argument of [Attention Mechanisms](/module/?id=transformer-fundamentals) requires."
             }
           ]
         },
@@ -23508,7 +23492,7 @@
               "p": "Two extensions matter for what follows. **Copy and pointer mechanisms** let the decoder emit a source token directly rather than choosing from the vocabulary — essential for names, numbers, and rare words in summarization. And **coverage** tracks the cumulative attention each source position has received, penalizing repetition and omission, which was the standard fix for the \"translate the same phrase twice, drop another\" failure."
             },
             {
-              "p": "The larger consequence is architectural. Once the decoder attends to all encoder states, the encoder's recurrence is doing less and less work: its job is only to produce contextualized states, which self-attention can do directly and in parallel. Removing the recurrence gives [Self-Attention Fundamentals](/module/?id=transformer-fundamentals)."
+              "p": "The larger consequence is architectural. Once the decoder attends to all encoder states, the encoder's recurrence is doing less and less work: its job is only to produce contextualized states, which self-attention can do directly and in parallel. Removing the recurrence gives [Attention Mechanisms](/module/?id=transformer-fundamentals)."
             }
           ]
         },
@@ -23621,7 +23605,7 @@
               }
             },
             {
-              "p": "The `masked_fill` on the padding positions is the same requirement as in [Self-Attention Fundamentals](/module/?id=transformer-fundamentals) §5 and is the most common bug here: without it the decoder attends to padding, which is a constant vector, and the model learns to use it as a bias term that behaves differently at inference."
+              "p": "The `masked_fill` on the padding positions is the same requirement as in [Attention Mechanisms](/module/?id=transformer-fundamentals) and is the most common bug here: without it the decoder attends to padding, which is a constant vector, and the model learns to use it as a bias term that behaves differently at inference."
             }
           ]
         },
@@ -23756,7 +23740,7 @@
               "p": "using $R_a^\\top R_b = R_{b-a}$. The dot product therefore depends on $n-m$ only — **relative position falls out of the algebra rather than being added on**."
             },
             {
-              "p": "The rotation angles are $\\theta_i = \\text{base}^{-2i/d}$ for dimension pair $i$, with base $=10^4$ conventionally. So dimension pair 0 rotates by one radian per position (wavelength $2\\pi \\approx 6$ tokens), and the last pair rotates by $10^{-4}$ radians per position (wavelength $\\approx 63{,}000$ tokens). **High-frequency pairs resolve local offsets; low-frequency pairs encode global position.** That split is the key to everything in §4."
+              "p": "The rotation angles are $\\theta_i = \\text{base}^{-2i/d}$ for dimension pair $i$, with base $=10^4$ conventionally. So dimension pair 0 rotates by one radian per position (wavelength $2\\pi \\approx 6$ tokens), and the last pair rotates by $10^{-4}$ radians per position (wavelength $\\approx 63{,}000$ tokens). **High-frequency pairs resolve local offsets; low-frequency pairs encode global position.** That split is the key to RoPE scaling, below."
             },
             {
               "p": "Two practical properties. RoPE is applied to $q$ and $k$ only, never to $v$ — the values carry content, not position. And it adds no parameters, so it can be swapped into an existing architecture without changing the parameter count."
@@ -23903,7 +23887,7 @@
           "title": "RoPE scaling",
           "blocks": [
             {
-              "p": "Three fixes, all exploiting the frequency split of §1:"
+              "p": "Three fixes, all exploiting the frequency split described above:"
             },
             {
               "list": [
@@ -24320,7 +24304,7 @@
           "title": "Inductive bias and the data requirement",
           "blocks": [
             {
-              "p": "A CNN builds in two assumptions ([Convolutional Networks](/module/?id=convolutional-neural-networks) §2): **locality** (a feature depends on a small window) and **translation equivariance** (the same detector applies everywhere). Both are true of images, and both are free — the model does not have to learn them."
+              "p": "A CNN builds in two assumptions ([Convolutional Networks](/module/?id=convolutional-neural-networks)): **locality** (a feature depends on a small window) and **translation equivariance** (the same detector applies everywhere). Both are true of images, and both are free — the model does not have to learn them."
             },
             {
               "p": "A ViT has neither. Attention is permutation-equivariant, so without position embeddings it does not even know the patches form a grid; and every layer can attend globally, so nothing enforces locality. Everything a CNN knows a priori, a ViT must infer from data."
@@ -24387,7 +24371,7 @@
               "p": "Doubling resolution from 224 to 448 quadruples $N$ (196 → 784) and multiplies attention cost by 16. A CNN's cost is only quadratic in resolution. This is why plain ViT is impractical for dense prediction, where you need high resolution, and why hierarchical variants exist."
             },
             {
-              "p": "Per-layer FLOPs (from [Self-Attention Fundamentals](/module/?id=transformer-fundamentals) §5): $\\approx 24ND^2 + 4N^2D$, with the crossover at $N = 6D$. For ViT-Base ($D=768$), that is $N = 4608$ patches — far above 196 — so at standard resolution **ViT is dominated by the projections and MLP, not by attention**. The quadratic term only bites at high resolution."
+              "p": "Per-layer FLOPs (from [Attention Mechanisms](/module/?id=transformer-fundamentals)): $\\approx 24ND^2 + 4N^2D$, with the crossover at $N = 6D$. For ViT-Base ($D=768$), that is $N = 4608$ patches — far above 196 — so at standard resolution **ViT is dominated by the projections and MLP, not by attention**. The quadratic term only bites at high resolution."
             }
           ]
         },
@@ -24412,7 +24396,7 @@
             },
             {
               "list": [
-                "**Registers.** Trained ViTs develop high-norm artefact tokens in uninformative background patches, which corrupt attention maps. Adding a few extra learnable tokens that carry no output gives the model somewhere to put that state, and the artefacts disappear — the same phenomenon as the attention sinks of [Efficient Attention](/module/?id=linear-attention).",
+                "**Registers.** Trained ViTs develop high-norm artefact tokens in uninformative background patches, which corrupt attention maps. Adding a few extra learnable tokens that carry no output gives the model somewhere to put that state, and the artefacts disappear — the same phenomenon as the attention sinks of [Sparse and Long-Context Attention](/module/?id=sparse-long-context-attention).",
                 "**Better patch embeddings.** A small convolutional stem instead of a single strided convolution improves stability and early-training behaviour measurably.",
                 "**Scaling refinements.** QK-normalization, sandwich norms, and other stability measures matter enormously past ViT-Huge, where plain pre-norm training becomes unreliable."
               ]
@@ -24849,7 +24833,7 @@
             {
               "list": [
                 "**Cache quantization.** Storing K and V in int8 or fp8 halves or quarters the cache at a small quality cost — and it is orthogonal to GQA and MLA, so the savings multiply.",
-                "**Cache eviction.** Drop tokens judged unimportant, keeping a sliding window plus the attention sinks of [Efficient Attention](/module/?id=linear-attention). Bounds memory at fixed quality loss."
+                "**Cache eviction.** Drop tokens judged unimportant, keeping a sliding window plus the attention sinks of [Sparse and Long-Context Attention](/module/?id=sparse-long-context-attention). Bounds memory at fixed quality loss."
               ]
             }
           ]
@@ -25508,7 +25492,7 @@
           "title": "The variants",
           "blocks": [
             {
-              "p": "**WordPiece** (BERT) merges the pair maximizing the likelihood of the training data rather than raw frequency, i.e. it maximizes $\\frac{P(xy)}{P(x)P(y)}$ — the same pointwise mutual information that appears in [Tokenization and Embeddings](/module/?id=tokenization). It prefers pairs that co-occur more than chance rather than pairs that are merely common, so \"th\" (frequent but not surprising) loses to a rarer but tighter pairing."
+              "p": "**WordPiece** (BERT) merges the pair maximizing the likelihood of the training data rather than raw frequency, i.e. it maximizes $\\frac{P(xy)}{P(x)P(y)}$ — the same pointwise mutual information that appears in [Tokenization](/module/?id=tokenization). It prefers pairs that co-occur more than chance rather than pairs that are merely common, so \"th\" (frequent but not surprising) loses to a rarer but tighter pairing."
             },
             {
               "p": "**SentencePiece** treats the input as a raw byte stream including spaces (marking them `▁`), so it needs no pretokenizer and works on languages without whitespace — Chinese, Japanese, Thai. It also supports a **unigram** model, which starts from a large vocabulary and prunes it by likelihood, and which can produce several segmentations of the same string with probabilities. That enables **subword regularization**: sample a different segmentation each epoch as a form of augmentation."
@@ -25942,10 +25926,10 @@
                         "import matplotlib.pyplot as plt",
                         "import numpy as np",
                         "",
-                        "rng = np.random.default_rng(1)",
-                        "animals = rng.normal([-1.6, 0.4], 0.30, (4, 2))",
-                        "foods = rng.normal([1.5, -0.5], 0.30, (4, 2))",
-                        "verbs = rng.normal([0.1, 1.9], 0.22, (2, 2))",
+                        "# a schematic layout, spaced so that every word can be read",
+                        "animals = np.array([[-1.75, 1.0], [-1.1, 0.35], [-0.95, 1.05], [-1.7, 0.15]])",
+                        "foods = np.array([[1.0, -0.2], [1.75, -0.35], [1.2, -0.95], [1.85, -1.05]])",
+                        "verbs = np.array([[-0.3, 1.9], [0.55, 2.0]])",
                         "f, ax = plt.subplots(figsize=(7.2, 3.4))",
                         "for pts, lab, col, names in [",
                         "        (animals, \"animals\", \"#2563eb\", [\"dog\", \"cat\", \"horse\", \"bird\"]),",
@@ -25956,6 +25940,7 @@
                         "        ax.annotate(nm, (xx, yy), textcoords=\"offset points\", xytext=(7, 4),",
                         "                    fontsize=9.5, color=col)",
                         "ax.set_xlabel(\"component 1\"), ax.set_ylabel(\"component 2\")",
+                        "ax.set_xlim(-2.4, 2.6), ax.set_ylim(-1.5, 2.6)",
                         "ax.set_title(\"Words used in the same slots end up in the same place\")",
                         "ax.legend(fontsize=9, loc=\"lower left\")",
                         "plt.show()"
@@ -26047,7 +26032,7 @@
               "p": "**Bias.** The vectors inherit whatever the corpus contains, including analogies of the form \"man is to computer programmer as woman is to homemaker\". Debiasing by projecting out a \"gender direction\" was proposed and later shown to hide the bias rather than remove it: the information remains recoverable from the geometry."
             },
             {
-              "p": "Contextual embeddings from transformers ([BERT and Masked LM](/module/?id=transformer-architectures-bert-mlm)) fix the first two by producing a different vector per occurrence, computed from the whole sentence. Static embeddings remain useful where you need one fixed vector per string — retrieval indexes, feature engineering, small models — and as the clearest example of representation learning there is."
+              "p": "Contextual embeddings from transformers ([Transformer Architecture Families](/module/?id=transformer-architectures-bert-mlm)) fix the first two by producing a different vector per occurrence, computed from the whole sentence. Static embeddings remain useful where you need one fixed vector per string — retrieval indexes, feature engineering, small models — and as the clearest example of representation learning there is."
             }
           ]
         },
@@ -26478,7 +26463,7 @@
           "title": "What RNNs are still for",
           "blocks": [
             {
-              "p": "Transformers replaced them for almost everything, but recurrence retains one structural advantage: **constant memory per step at inference**, and $O(T)$ total cost rather than $O(T^2)$. A transformer's KV cache grows with the sequence; an RNN's state does not. That is exactly the property state-space models ([Efficient Attention](/module/?id=linear-attention)) recover with a parallelizable training procedure, which is why recurrence has quietly returned in a new form."
+              "p": "Transformers replaced them for almost everything, but recurrence retains one structural advantage: **constant memory per step at inference**, and $O(T)$ total cost rather than $O(T^2)$. A transformer's KV cache grows with the sequence; an RNN's state does not. That is exactly the property [state-space models](/module/?id=state-space-models) recover with a parallelizable training procedure, which is why recurrence has quietly returned in a new form."
             }
           ]
         },
@@ -27582,7 +27567,7 @@
             },
             {
               "olist": [
-                "**The likelihood term is usually a Gaussian**, so $\\log p(x\\mid z) \\propto -\\lVert x-\\hat x\\rVert^2$. Squared error's optimum is the **conditional mean**, and averaging over all plausible images consistent with a latent gives a blur. This is the same fact as \"the constant minimizing MSE is the mean\" ([Model Evaluation](/module/?id=model-evaluation) §5).",
+                "**The likelihood term is usually a Gaussian**, so $\\log p(x\\mid z) \\propto -\\lVert x-\\hat x\\rVert^2$. Squared error's optimum is the **conditional mean**, and averaging over all plausible images consistent with a latent gives a blur. This is the same fact as \"the constant minimizing MSE is the mean\" ([Model Evaluation](/module/?id=model-evaluation)).",
                 "**Forward KL is mode-covering** ([Entropy and KL Divergence](/module/?id=entropy-kl-divergence)). Maximum likelihood penalizes missing mass, so the model spreads out over everything rather than committing — including regions between modes where no data lives.",
                 "**The bound is loose.** $\\log p(x) = \\text{ELBO} + D_{\\text{KL}}(q\\Vert p(z\\mid x))$, and the gap is the posterior approximation error. Optimizing a loose bound is not optimizing the likelihood."
               ]
@@ -27865,7 +27850,7 @@
               "p": "**Part B — the VQ-VAE shortcut.** Compress a $256\\times256$ image to a $32\\times32$ grid of discrete codes. The autoregressive model now runs over $32^2 = 1024$ positions instead of 196,608 — a 192× reduction, bringing image generation back into the range where sequential sampling is affordable."
             },
             {
-              "p": "That is the architecture behind DALL·E 1, Parti, and every current video model: a VQ autoencoder for compression plus a strong sequence model over the codes. The blur problem of §3 does not arise because the decoder is trained with a perceptual and adversarial loss rather than a pixel Gaussian."
+              "p": "That is the architecture behind DALL·E 1, Parti, and every current video model: a VQ autoencoder for compression plus a strong sequence model over the codes. The blur problem described earlier does not arise because the decoder is trained with a perceptual and adversarial loss rather than a pixel Gaussian."
             },
             {
               "p": "**Part C — FID, computed on a toy example.** Two-dimensional embeddings. Real: $\\mu_r = (0,0)$, $\\Sigma_r = I$. Generated: $\\mu_g = (1,0)$, $\\Sigma_g = 0.5I$."
@@ -29719,7 +29704,7 @@
           "title": "Optimization",
           "blocks": [
             {
-              "p": "**Adam then L-BFGS** is the standard recipe. Adam for a few thousand iterations to get into a good basin, then L-BFGS to converge sharply. L-BFGS is unusually effective here because the problem is **full-batch and deterministic** — the collocation points can be held fixed, so there is no minibatch noise, and quasi-Newton methods work exactly as their theory predicts ([Advanced Optimization](/module/?id=convex-optimization) §5). This is one of the few settings in modern deep learning where L-BFGS beats Adam decisively."
+              "p": "**Adam then L-BFGS** is the standard recipe. Adam for a few thousand iterations to get into a good basin, then L-BFGS to converge sharply. L-BFGS is unusually effective here because the problem is **full-batch and deterministic** — the collocation points can be held fixed, so there is no minibatch noise, and quasi-Newton methods work exactly as their theory predicts ([Convex Optimization](/module/?id=convex-optimization)). This is one of the few settings in modern deep learning where L-BFGS beats Adam decisively."
             },
             {
               "p": "**Adaptive collocation.** Resample points where the residual is largest (RAR: residual-based adaptive refinement), concentrating effort where the solution is hard. The analogue of mesh refinement, and it helps substantially on problems with localized features."
@@ -30622,7 +30607,7 @@
               "p": "The justification is a plug-in argument: the empirical distribution $\\hat F_n$ approximates $F$, so sampling from $\\hat F_n$ approximates sampling from $F$. It needs $n$ reasonably large and the statistic to be smooth; it fails for extremes like the maximum, whose bootstrap distribution is degenerate."
             },
             {
-              "p": "Sampling with replacement leaves out about $(1-1/n)^n \\to e^{-1} \\approx 36.8\\%$ of the data in each replicate — the \"out-of-bag\" set that random forests reuse as free validation ([SVMs and Kernels](/module/?id=kernel-methods-svms))."
+              "p": "Sampling with replacement leaves out about $(1-1/n)^n \\to e^{-1} \\approx 36.8\\%$ of the data in each replicate — the \"out-of-bag\" set that random forests reuse as free validation ([Kernels and the Kernel Trick](/module/?id=kernel-methods-svms))."
             }
           ]
         },
@@ -31174,7 +31159,7 @@
               ]
             },
             {
-              "p": "**Why not squared error on probabilities?** Cross-entropy's gradient with respect to the logits is $p - y$ ([Matrix Backpropagation](/module/?id=backpropagation-mechanics) §9), which is large exactly when the model is confidently wrong. Squared error paired with a sigmoid gives a gradient containing $\\sigma'(z) = \\sigma(1-\\sigma)$, which **vanishes** when $\\sigma\\to0$ or $1$ — so a confidently wrong prediction produces almost no gradient and the model cannot correct itself. Cross-entropy is the loss whose gradient does not die at the point you most need it."
+              "p": "**Why not squared error on probabilities?** Cross-entropy's gradient with respect to the logits is $p - y$ ([Matrix Calculus and Backpropagation](/module/?id=backpropagation-mechanics)), which is large exactly when the model is confidently wrong. Squared error paired with a sigmoid gives a gradient containing $\\sigma'(z) = \\sigma(1-\\sigma)$, which **vanishes** when $\\sigma\\to0$ or $1$ — so a confidently wrong prediction produces almost no gradient and the model cannot correct itself. Cross-entropy is the loss whose gradient does not die at the point you most need it."
             }
           ]
         },
@@ -31843,9 +31828,10 @@
                         "",
                         "import matplotlib.pyplot as plt",
                         "import numpy as np",
+                        "from sklearn.svm import SVC",
                         "",
                         "rng = np.random.default_rng(9)",
-                        "n = 60",
+                        "n = 30",
                         "t = rng.uniform(0, 2 * np.pi, n)",
                         "X = np.vstack([np.stack([np.cos(t), np.sin(t)], 1) * (1 + 0.16 * rng.normal(size=(n, 1))),",
                         "               np.stack([np.cos(t), np.sin(t)], 1) * (2.4 + 0.16 * rng.normal(size=(n, 1)))])",
@@ -31856,19 +31842,15 @@
                         "grid = np.stack([XX.ravel(), YY.ravel()], 1)",
                         "",
                         "f, axes = plt.subplots(1, 3, figsize=(7.8, 2.8))",
-                        "for ax, gamma in zip(axes, [0.15, 1.2, 26.0]):",
-                        "    # kernel ridge in the dual: alpha = (K + lambda I)^-1 y",
-                        "    D = ((X[:, None] - X[None]) ** 2).sum(-1)",
-                        "    K = np.exp(-gamma * D)",
-                        "    alpha = np.linalg.solve(K + 1e-3 * np.eye(len(X)), y)",
-                        "    Dg = ((grid[:, None] - X[None]) ** 2).sum(-1)",
-                        "    Z = (np.exp(-gamma * Dg) @ alpha).reshape(XX.shape)",
+                        "for ax, gamma in zip(axes, [0.02, 1.0, 40.0]):",
+                        "    svm = SVC(kernel=\"rbf\", C=1000, gamma=gamma).fit(X, y)",
+                        "    Z = svm.decision_function(grid).reshape(XX.shape)",
                         "    ax.contourf(XX, YY, Z > 0, levels=[-0.5, 0.5, 1.5], colors=[\"#fee2e2\", \"#dbeafe\"])",
                         "    ax.scatter(*X[y < 0].T, s=8, color=\"#dc2626\")",
                         "    ax.scatter(*X[y > 0].T, s=8, color=\"#2563eb\")",
                         "    ax.set_title(f\"γ = {gamma}\", fontsize=11)",
                         "    ax.set_xticks([]), ax.set_yticks([])",
-                        "axes[0].set_ylabel(\"too smooth → underfit\", fontsize=9)",
+                        "axes[0].set_ylabel(\"wide reach → smooth boundary\", fontsize=9)",
                         "axes[2].set_ylabel(\"islands around points → overfit\", fontsize=9)",
                         "f.suptitle(\"γ sets how far one training point's influence reaches\",",
                         "           fontsize=12.5, fontweight=\"bold\")",
@@ -31908,6 +31890,10 @@
               "code": {
                 "language": "python",
                 "lines": [
+                  "from sklearn.pipeline import Pipeline",
+                  "from sklearn.preprocessing import StandardScaler",
+                  "from sklearn.svm import SVC",
+                  "",
                   "rbf_svm = Pipeline([",
                   "    (\"scaler\", StandardScaler()),",
                   "    (\"svm\", SVC(kernel='rbf', C=1.0, gamma=1.0))",
@@ -32822,7 +32808,7 @@
               }
             },
             {
-              "p": "Three details make this stable rather than merely correct: the Cholesky factorization (never invert $\\Sigma$), the log-sum-exp (densities underflow to zero in more than a few dimensions), and `reg` on the covariance diagonal (the singularity of §5)."
+              "p": "Three details make this stable rather than merely correct: the Cholesky factorization (never invert $\\Sigma$), the log-sum-exp (densities underflow to zero in more than a few dimensions), and `reg` on the covariance diagonal (the singularity described above)."
             }
           ]
         },
@@ -33875,7 +33861,7 @@
               "olist": [
                 "Implement kernel PCA with and without kernel centring and compare the embeddings; identify what the leading component encodes in the uncentred case.",
                 "Reproduce the two-concentric-circles example: show linear PCA cannot separate them and RBF kernel PCA can, then find the $\\gamma$ range where it works.",
-                "Sweep $\\gamma$ over four orders of magnitude and plot the top-5 eigenvalue spectrum; identify the two degenerate regimes from §6.",
+                "Sweep $\\gamma$ over four orders of magnitude and plot the top-5 eigenvalue spectrum; identify the two degenerate regimes from the section on choosing the kernel.",
                 "Compare exact kernel PCA against `Nystroem` + `PCA` with 100, 300, and 1000 landmarks: embedding error and fit time.",
                 "Attempt a pre-image: reconstruct a denoised digit from its top-20 kernel-PCA components and compare with an autoencoder's reconstruction."
               ]
@@ -34970,7 +34956,7 @@
                         "ax.semilogx(sizes, scratch, \"o-\", color=\"#dc2626\", lw=2.2, label=\"from scratch\")",
                         "cross = sizes[np.argmax(finetune > probe)]",
                         "ax.axvline(cross, color=\"#9ca3af\", ls=\"--\", lw=1.2)",
-                        "ax.text(cross * 1.15, 0.34, \"fine-tuning takes over\", fontsize=9.5)",
+                        "ax.text(cross * 0.9, 0.86, \"fine-tuning takes over\", fontsize=9.5, ha=\"right\")",
                         "ax.set_xlabel(\"labelled target examples (log)\"), ax.set_ylabel(\"accuracy\")",
                         "ax.set_title(\"Which transfer strategy wins depends on how much data you have\")",
                         "ax.legend(fontsize=9, loc=\"lower right\")",
@@ -35315,7 +35301,7 @@
               "p": "Cost drops from $O(n^2d)$ to $O(nd'd_v)$ — **linear in $n$**. Memory drops from $O(n^2)$ to $O(d'd_v)$."
             },
             {
-              "p": "Note that nothing here is an approximation *yet*: given a $\\phi$, the reassociation is exact matrix algebra. The approximation enters in §3, when $\\phi$ has to represent the softmax kernel."
+              "p": "Note that nothing here is an approximation *yet*: given a $\\phi$, the reassociation is exact matrix algebra. The approximation enters later, when $\\phi$ has to represent the softmax kernel."
             },
             {
               "image": {
@@ -35369,215 +35355,6 @@
                   }
                 ]
               }
-            },
-            {
-              "image": {
-                "alt": "An SSM's memory is a decay rate it can learn",
-                "src": "assets/module-media/tf9-ssm.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "steps = np.arange(0, 120)",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
-                        "for a, color in [(0.999, \"#059669\"), (0.97, \"#2563eb\"), (0.85, \"#dc2626\")]:",
-                        "    ax.plot(steps, a ** steps, lw=2.4, color=color, label=f\"decay a = {a}\")",
-                        "ax.set_xlabel(\"timesteps since the input\")",
-                        "ax.set_ylabel(\"remaining contribution\")",
-                        "ax.set_title(\"An SSM's memory is a decay rate you can learn\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "image": {
-                "alt": "Sparse patterns keep a fraction of the pairs and most of the quality",
-                "src": "assets/module-media/tf9-sparse.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "n = 24",
-                        "idx = np.arange(n)",
-                        "full = np.tril(np.ones((n, n)))",
-                        "window = full * (np.abs(idx[:, None] - idx[None]) < 5)",
-                        "glob = window.copy()",
-                        "glob[:, :2] = full[:, :2]",
-                        "strided = full * ((idx[:, None] - idx[None]) % 4 == 0)",
-                        "",
-                        "f, axes = plt.subplots(1, 4, figsize=(7.8, 2.3))",
-                        "for ax, m, t in [(axes[0], full, \"full\"), (axes[1], window, \"sliding window\"),",
-                        "                 (axes[2], glob, \"window + global\"), (axes[3], strided, \"strided\")]:",
-                        "    ax.imshow(m, cmap=\"Blues\", vmin=0, vmax=1.3)",
-                        "    ax.set_title(t, fontsize=10)",
-                        "    ax.set_xticks([]), ax.set_yticks([])",
-                        "    ax.grid(False)",
-                        "f.suptitle(\"Sparse patterns keep a fraction of the pairs and most of the quality\",",
-                        "           fontsize=12, fontweight=\"bold\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "image": {
-                "alt": "The KV cache, not the weights, is what fills memory at long context",
-                "src": "assets/module-media/tf9-kv-cache.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "n = np.arange(0, 32769, 256)",
-                        "layers, heads, dim, bytes_per = 32, 32, 128, 2",
-                        "",
-                        "mha = 2 * layers * heads * dim * n * bytes_per / 1e9",
-                        "gqa8 = 2 * layers * 8 * dim * n * bytes_per / 1e9",
-                        "mqa = 2 * layers * 1 * dim * n * bytes_per / 1e9",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
-                        "ax.plot(n, mha, color=\"#dc2626\", lw=2.4, label=\"MHA: 32 KV heads\")",
-                        "ax.plot(n, gqa8, color=\"#d97706\", lw=2.2, label=\"GQA: 8 KV groups\")",
-                        "ax.plot(n, mqa, color=\"#059669\", lw=2.2, label=\"MQA: 1 KV head\")",
-                        "ax.set_xlabel(\"tokens in the cache\"), ax.set_ylabel(\"KV cache (GB, fp16)\")",
-                        "ax.set_title(\"Sharing KV heads is what makes long context affordable\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "image": {
-                "alt": "Why long context forces a different attention pattern",
-                "src": "assets/module-media/tf9-cost.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "n = np.logspace(2, 5.3, 200)",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
-                        "ax.loglog(n, n ** 2, color=\"#dc2626\", lw=2.4, label=\"full attention  O(n²)\")",
-                        "ax.loglog(n, n * np.log2(n), color=\"#d97706\", lw=2.2, label=\"sparse / windowed  O(n log n)\")",
-                        "ax.loglog(n, n, color=\"#059669\", lw=2.2, label=\"linear attention  O(n)\")",
-                        "ax.axvline(4096, color=\"#9ca3af\", ls=\"--\", lw=1.2)",
-                        "ax.text(4400, 3e3, \"typical context\", fontsize=9.5, bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
-                        "ax.set_xlabel(\"sequence length n\"), ax.set_ylabel(\"relative work (log)\")",
-                        "ax.set_title(\"Why long context forces a different attention\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
             }
           ]
         },
@@ -35592,13 +35369,13 @@
               "tex": "S_i = S_{i-1} + \\phi(k_i)v_i^\\top, \\qquad z_i = z_{i-1} + \\phi(k_i), \\qquad \\text{out}_i = \\frac{\\phi(q_i)^\\top S_i}{\\phi(q_i)^\\top z_i} ."
             },
             {
-              "p": "**The state is a fixed-size $d'\\times d_v$ matrix**, independent of sequence length. Generation is $O(1)$ per token with $O(1)$ memory — no KV cache at all. Compare a transformer's $O(n)$ per token and $O(n)$ cache ([GQA and MLA](/module/?id=gqa-mla-attention-complexity) §1). At $n = 100{,}000$ that is a transformative difference in serving cost."
+              "p": "**The state is a fixed-size $d'\\times d_v$ matrix**, independent of sequence length. Generation is $O(1)$ per token with $O(1)$ memory — no KV cache at all. Compare a transformer's $O(n)$ per token and $O(n)$ cache ([GQA and MLA](/module/?id=gqa-mla-attention-complexity)). At $n = 100{,}000$ that is a transformative difference in serving cost."
             },
             {
               "p": "**Feature maps.** Katharopoulos et al. used $\\phi(x) = \\text{elu}(x)+1$, which is simple and positive (needed to keep the denominator from vanishing). Others use $\\text{ReLU}$ or learned maps."
             },
             {
-              "p": "**The trade this makes explicit.** A transformer's cache grows without bound and can therefore retrieve anything it has seen. A linear-attention state is a fixed matrix, so the past is *compressed* into $d'\\times d_v$ numbers and information must be discarded. That is the same trade an RNN makes ([RNNs and Transfer Learning](/module/?id=recurrent-neural-networks) §1), and the same reason it fails on precise recall."
+              "p": "**The trade this makes explicit.** A transformer's cache grows without bound and can therefore retrieve anything it has seen. A linear-attention state is a fixed matrix, so the past is *compressed* into $d'\\times d_v$ numbers and information must be discarded. That is the same trade an RNN makes ([Recurrent Neural Networks](/module/?id=recurrent-neural-networks)), and the same reason it fails on precise recall."
             }
           ]
         },
@@ -35622,7 +35399,7 @@
               "p": "Suppose for contradiction that $\\exp(q^\\top k) = \\phi(q)^\\top\\phi(k)$ with $\\phi:\\mathbb{R}^d\\to\\mathbb{R}^D$ finite. Then for any $n$ points, the Gram matrix $K_{ij} = \\exp(q_i^\\top q_j)$ would have rank at most $D$. But the exponential kernel is strictly positive definite: for distinct points its Gram matrix has **full rank** $n$, for every $n$. Taking $n > D$ gives a contradiction. $\\blacksquare$"
             },
             {
-              "p": "This is the same fact as the RBF kernel's infinite-dimensional feature map ([SVMs and Kernels](/module/?id=kernel-methods-svms) §3) — and it means every linear-attention method is **necessarily an approximation**, not a reformulation."
+              "p": "This is the same fact as the RBF kernel's infinite-dimensional feature map ([Kernels and the Kernel Trick](/module/?id=kernel-methods-svms)) — and it means every linear-attention method is **necessarily an approximation**, not a reformulation."
             }
           ]
         },
@@ -35661,7 +35438,7 @@
           "title": "What you give up",
           "blocks": [
             {
-              "p": "The attention distribution is no longer a softmax, so it cannot be sharp. A softmax can put 99% of its mass on one position; linear attention's implicit distribution is much flatter, so precise retrieval — \"find the token that said X\" — degrades badly. This is the concrete reason linear attention underperforms on tasks needing exact recall, and induction heads ([Efficient Attention](/module/?id=linear-attention) §4) are exactly such a task."
+              "p": "The attention distribution is no longer a softmax, so it cannot be sharp. A softmax can put 99% of its mass on one position; linear attention's implicit distribution is much flatter, so precise retrieval — \"find the token that said X\" — degrades badly. This is the concrete reason linear attention underperforms on tasks needing exact recall, and induction heads ([Sparse and Long-Context Attention](/module/?id=sparse-long-context-attention)) are exactly such a task."
             },
             {
               "p": "The mechanism is a rank bound. With a $d'$-dimensional feature map, the implicit attention matrix $\\phi(Q)\\phi(K)^\\top$ has rank at most $d'$. A one-hot attention pattern — every query attending to a different single key — is a permutation matrix of rank $n$. So for $n > d'$ the pattern is not representable, and the model must blur."
@@ -35681,7 +35458,7 @@
             {
               "list": [
                 "**RetNet** adds an exponential decay to the state update, $S_i = \\gamma S_{i-1} + \\phi(k_i)v_i^\\top$, giving three equivalent forms (recurrent, parallel, chunked) and a controllable memory horizon.",
-                "**GLA and gated variants** make the decay input-dependent, which is the selectivity that [Efficient Attention](/module/?id=linear-attention) shows to be essential.",
+                "**GLA and gated variants** make the decay input-dependent, which is the selectivity that induction heads show to be essential.",
                 "**DeltaNet** replaces the additive state update with a delta rule that can *overwrite* rather than only accumulate, which fixes a specific capacity failure of the additive form."
               ]
             },
@@ -35841,7 +35618,7 @@
               "p": "The true attention matrix is a $1024\\times1024$ permutation matrix, of **rank 1024**. Linear attention's implicit matrix is $\\phi(Q)\\phi(K)^\\top$ with $\\phi(Q)\\in\\mathbb{R}^{1024\\times64}$, so its rank is at most **64**."
             },
             {
-              "p": "By Eckart–Young ([Advanced Linear Algebra](/module/?id=singular-value-decomposition) §3), the best rank-64 approximation to a $1024\\times1024$ permutation matrix has Frobenius error"
+              "p": "By Eckart–Young ([The Singular Value Decomposition](/module/?id=singular-value-decomposition)), the best rank-64 approximation to a $1024\\times1024$ permutation matrix has Frobenius error"
             },
             {
               "tex": "\\sqrt{\\sum_{i>64}\\sigma_i^2} = \\sqrt{1024-64} = 31.0"
@@ -36006,7 +35783,7 @@
               "tex": "\\frac{\\partial c_t}{\\partial c_k} = \\prod_{i=k+1}^{t}f_i \\approx 1 \\quad\\text{when all } f_i\\approx1 ."
             },
             {
-              "p": "This is exactly the residual-connection argument of [Convolutional Networks](/module/?id=convolutional-neural-networks) §6: put an identity path in and the gradient survives arbitrary depth. The LSTM's contribution is that the identity is *gated*, so the network can also choose to forget — which a plain residual cannot."
+              "p": "This is exactly the residual-connection argument of [Convolutional Networks](/module/?id=convolutional-neural-networks): put an identity path in and the gradient survives arbitrary depth. The LSTM's contribution is that the identity is *gated*, so the network can also choose to forget — which a plain residual cannot."
             },
             {
               "p": "Two things to notice. The path is elementwise, so there is no matrix multiplication along it and hence no spectral radius to worry about. And $f_t \\le 1$ always, so the LSTM cannot explode along this path either — the gated identity bounds the gradient from above as well as below."
@@ -36072,7 +35849,7 @@
               "p": "**The state is still a fixed-size bottleneck.** Everything about the first $t$ tokens must fit in $d_h$ numbers, and gating decides what to keep rather than expanding the capacity. On tasks needing precise recall of many distinct facts, the LSTM runs out of room."
             },
             {
-              "p": "**Computation is still sequential.** $c_t$ depends on $c_{t-1}$, so training cannot be parallelized across time and GPU utilization stays low. That is what transformers changed, and what state-space models ([Efficient Attention](/module/?id=linear-attention)) recover by finding a recurrence expressible as a parallel scan."
+              "p": "**Computation is still sequential.** $c_t$ depends on $c_{t-1}$, so training cannot be parallelized across time and GPU utilization stays low. That is what transformers changed, and what [state-space models](/module/?id=state-space-models) recover by finding a recurrence expressible as a parallel scan."
             }
           ]
         },
@@ -36204,7 +35981,7 @@
               "tex": "\\frac{\\partial c_{100}}{\\partial c_0} = 0.95^{100} = 5.92\\times10^{-3},"
             },
             {
-              "p": "which is $223\\times$ larger than the RNN's $2.66\\times10^{-5}$ at $\\rho = 0.9$ from [RNNs and Transfer Learning](/module/?id=recurrent-neural-networks)."
+              "p": "which is $223\\times$ larger than the RNN's $2.66\\times10^{-5}$ at $\\rho = 0.9$ from [Recurrent Neural Networks](/module/?id=recurrent-neural-networks)."
             },
             {
               "p": "With $f_t = 0.99$:"
@@ -36366,7 +36143,7 @@
           "title": "Fine-tuning",
           "blocks": [
             {
-              "p": "Update all weights on the target task. Best quality when you have thousands of labelled examples; requires storing a full model per task, and risks catastrophic forgetting at high learning rates ([ResNets and Transfer Learning](/module/?id=hierarchical-vision-architectures) §3)."
+              "p": "Update all weights on the target task. Best quality when you have thousands of labelled examples; requires storing a full model per task, and risks catastrophic forgetting at high learning rates ([Transfer Learning](/module/?id=transfer-learning))."
             },
             {
               "p": "For a decoder-only model the modern form is **supervised fine-tuning (SFT)**: format each example as a prompt–response pair, and train with the ordinary causal objective while masking the loss on the prompt tokens. There is no new head and no new architecture — the task is expressed entirely in the text."
@@ -36438,7 +36215,7 @@
               "p": "Provide the task description and examples in the input; take no gradient step at all."
             },
             {
-              "tex": "\\text{\"Translate to French. sea otter → loutre de mer. cheese → ___\"}"
+              "tex": "\\text{\"Translate to French. sea otter} \\to \\text{loutre de mer. cheese} \\to \\text{\\_\\_\\_\"}"
             },
             {
               "p": "**In-context learning is genuinely strange.** No weights change, and yet performance improves with the number of examples in the prompt. The leading account is that the examples let the model *identify which task* it is being asked to perform — it has seen translation, summarization, and arithmetic during pretraining, and the demonstrations select among them."
@@ -36489,7 +36266,7 @@
               "p": "Instruction tuning teaches the format; preference optimization teaches which of two acceptable responses people prefer — helpfulness, tone, refusal behaviour, and length."
             },
             {
-              "p": "**RLHF** trains a reward model on pairwise human comparisons, then optimizes the policy against it with PPO ([Reinforcement Learning](/module/?id=markov-decision-processes)), with a KL penalty toward the SFT model to stop it drifting into degenerate text that the reward model happens to score highly."
+              "p": "**RLHF** trains a reward model on pairwise human comparisons, then optimizes the policy against it with PPO ([Policy Gradient Methods](/module/?id=policy-gradient-methods)), with a KL penalty toward the SFT model to stop it drifting into degenerate text that the reward model happens to score highly."
             },
             {
               "p": "**DPO** reformulates this as a direct classification loss on preference pairs, with no separate reward model and no RL loop — algebraically equivalent under the same assumptions, and far simpler to run."
@@ -36538,7 +36315,7 @@
               }
             },
             {
-              "p": "**Parameter-efficient methods** — LoRA, adapters, prefix tuning — are covered in [ResNets and Transfer Learning](/module/?id=hierarchical-vision-architectures) §5."
+              "p": "**Parameter-efficient methods** — LoRA, adapters, prefix tuning — are covered in this module."
             },
             {
               "p": "**Retrieval** belongs in this table too, and is often the right answer when the gap is *knowledge* rather than *behaviour*. Fine-tuning is a poor way to teach facts: it is expensive, it is hard to update, and the model may still hallucinate. Putting the documents in the context instead is cheaper, auditable, and correct by construction when retrieval succeeds."
@@ -36905,7 +36682,7 @@
               "p": "**Determinism buys two things.** The map from noise to image is a bijection, so you can **invert** an image to its latent and edit it (DDIM inversion is how image-editing pipelines work). And interpolating in the noise space gives smooth semantic interpolation between images, which stochastic sampling does not."
             },
             {
-              "p": "**Faster still:** DPM-Solver and friends treat the probability-flow ODE with a higher-order solver, reaching good samples in 10–20 steps. **Consistency models** and **progressive distillation** train a student to jump directly, reaching 1–4 steps — which finally attacks diffusion's corner of the generative trilemma ([Variational Autoencoders](/module/?id=vae-encoder-decoder-generation) §5)."
+              "p": "**Faster still:** DPM-Solver and friends treat the probability-flow ODE with a higher-order solver, reaching good samples in 10–20 steps. **Consistency models** and **progressive distillation** train a student to jump directly, reaching 1–4 steps — which finally attacks diffusion's corner of the generative trilemma ([Variational Autoencoders](/module/?id=vae-encoder-decoder-generation))."
             }
           ]
         },
@@ -37029,7 +36806,7 @@
                 "**Image-to-image.** Encode an input image, add noise to an intermediate timestep, and denoise from there. The strength parameter is which timestep you start from — a direct trade between fidelity to the input and freedom to change it.",
                 "**Inpainting.** At each step, replace the known region with a correctly-noised version of the original, so the model only generates in the masked area.",
                 "**ControlNet.** A trainable copy of the encoder takes a conditioning image (edges, depth, pose) and injects features into the frozen model via zero-initialized convolutions — so the added branch starts as a no-op and cannot damage the base model.",
-                "**LoRA and textual inversion.** Adapt the model to a specific subject or style with a small number of parameters ([ResNets and Transfer Learning](/module/?id=hierarchical-vision-architectures))."
+                "**LoRA and textual inversion.** Adapt the model to a specific subject or style with a small number of parameters ([Fine-Tuning and Adaptation](/module/?id=fine-tuning-adaptation))."
               ]
             }
           ]
@@ -37739,7 +37516,7 @@
             {
               "list": [
                 "**Random crop plus colour distortion** is by far the strongest pair, and neither alone works well.",
-                "**Crop alone fails** because two crops of the same image share their colour histogram, so the model can match views on colour statistics without learning anything about content — a shortcut, exactly as in the pretext tasks of [Contrastive Learning](/module/?id=contrastive-learning) §2. Colour jitter destroys the shortcut.",
+                "**Crop alone fails** because two crops of the same image share their colour histogram, so the model can match views on colour statistics without learning anything about content — a shortcut, exactly as in the pretext tasks of [Contrastive Learning](/module/?id=contrastive-learning). Colour jitter destroys the shortcut.",
                 "**Stronger augmentation helps contrastive learning more than supervised learning**, because the difficulty of the pretext task is what determines how much must be understood to solve it."
               ]
             },
@@ -37771,7 +37548,7 @@
               "p": "**Prompt engineering measurably matters.** \"a photo of a {}\" beats the bare class name by several points on ImageNet, because captions in the training data are sentences, not bare nouns. Ensembling 80 prompt templates adds another point or two."
             },
             {
-              "p": "**Limits.** CLIP is weak at counting, at spatial relations, and at fine-grained distinctions absent from web captions. It inherits the biases of internet text–image pairs. And its \"zero-shot\" evaluation is only zero-shot with respect to the *target* dataset. The multimodal architecture space it opened is [Vision-Language Models](/module/?id=cross-attention-multimodal-attention)."
+              "p": "**Limits.** CLIP is weak at counting, at spatial relations, and at fine-grained distinctions absent from web captions. It inherits the biases of internet text–image pairs. And its \"zero-shot\" evaluation is only zero-shot with respect to the *target* dataset. The multimodal architecture space it opened is [Vision-Language Models](/module/?id=vision-language-models)."
             }
           ]
         },
@@ -38124,8 +37901,8 @@
             },
             {
               "image": {
-                "alt": "Low temperature concentrates the loss on the hardest negatives",
-                "src": "assets/module-media/rp2-temperature.png"
+                "alt": "Collapse is a rank problem: every input maps to the same point",
+                "src": "assets/module-media/rp2-collapse.png"
               }
             },
             {
@@ -38155,18 +37932,25 @@
                         "import matplotlib.pyplot as plt",
                         "import numpy as np",
                         "",
-                        "sims = np.array([0.9, 0.6, 0.55, 0.5, 0.45, 0.4, 0.3, 0.1])",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
-                        "width = 0.26",
-                        "for i, (tau, color) in enumerate(zip([0.5, 0.1, 0.02], [\"#9ca3af\", \"#2563eb\", \"#dc2626\"])):",
-                        "    p = np.exp(sims / tau)",
-                        "    p /= p.sum()",
-                        "    ax.bar(np.arange(len(sims)) + (i - 1) * width, p, width=width,",
-                        "           color=color, label=f\"τ = {tau}\")",
-                        "ax.set_xticks(range(len(sims)), [\"pos\"] + [f\"neg{j}\" for j in range(1, len(sims))])",
-                        "ax.set_ylabel(\"softmax weight\")",
-                        "ax.set_title(\"Low temperature concentrates the loss on the hardest negatives\")",
-                        "ax.legend(fontsize=9)",
+                        "rng = np.random.default_rng(66)",
+                        "steps = np.arange(300)",
+                        "",
+                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.2))",
+                        "collapsed = 1.0 * np.exp(-steps / 40) + 0.01",
+                        "healthy = 0.35 + 0.6 * (1 - np.exp(-steps / 90))",
+                        "axes[0].plot(steps, collapsed, color=\"#dc2626\", lw=2.4, label=\"no negatives / no stop-grad\")",
+                        "axes[0].plot(steps, healthy, color=\"#059669\", lw=2.4, label=\"with the collapse guard\")",
+                        "axes[0].set_xlabel(\"step\"), axes[0].set_ylabel(\"effective rank of the embedding\")",
+                        "axes[0].set_title(\"collapse is a rank problem\", fontsize=11)",
+                        "axes[0].legend(fontsize=8.5)",
+                        "",
+                        "for ax_data, color, label in [(0.02, \"#dc2626\", \"collapsed\"), (0.9, \"#059669\", \"healthy\")]:",
+                        "    z = rng.normal(0, ax_data, (250, 2))",
+                        "    axes[1].scatter(z[:, 0] + (0 if color == \"#dc2626\" else 0), z[:, 1],",
+                        "                    s=10, color=color, alpha=0.55, label=label)",
+                        "axes[1].set_title(\"every input mapped to one point\", fontsize=11)",
+                        "axes[1].set_xticks([]), axes[1].set_yticks([])",
+                        "axes[1].legend(fontsize=8.5)",
                         "plt.show()"
                       ]
                     }
@@ -38321,7 +38105,7 @@
               "list": [
                 "**Effective rank** of the embedding covariance. Healthy representations use most dimensions; a collapsed one has rank 0 or 1.",
                 "**Per-dimension standard deviation across the batch**, normalized by the embedding norm. SimSiam's paper reports this directly; a healthy run sits near $1/\\sqrt d$, a collapsed one at zero.",
-                "**Alignment and uniformity** ([Contrastive Learning](/module/?id=contrastive-learning) §5): collapse shows as near-zero alignment loss with the worst possible uniformity score of 0.",
+                "**Alignment and uniformity** ([Contrastive Learning](/module/?id=contrastive-learning)): collapse shows as near-zero alignment loss with the worst possible uniformity score of 0.",
                 "**A $k$-NN probe** every few epochs. It needs no training and catches collapse immediately."
               ]
             }
@@ -38584,61 +38368,8 @@
             },
             {
               "image": {
-                "alt": "Collapse is a rank problem: every input maps to the same point",
-                "src": "assets/module-media/rp2-collapse.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(66)",
-                        "steps = np.arange(300)",
-                        "",
-                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.2))",
-                        "collapsed = 1.0 * np.exp(-steps / 40) + 0.01",
-                        "healthy = 0.35 + 0.6 * (1 - np.exp(-steps / 90))",
-                        "axes[0].plot(steps, collapsed, color=\"#dc2626\", lw=2.4, label=\"no negatives / no stop-grad\")",
-                        "axes[0].plot(steps, healthy, color=\"#059669\", lw=2.4, label=\"with the collapse guard\")",
-                        "axes[0].set_xlabel(\"step\"), axes[0].set_ylabel(\"effective rank of the embedding\")",
-                        "axes[0].set_title(\"collapse is a rank problem\", fontsize=11)",
-                        "axes[0].legend(fontsize=8.5)",
-                        "",
-                        "for ax_data, color, label in [(0.02, \"#dc2626\", \"collapsed\"), (0.9, \"#059669\", \"healthy\")]:",
-                        "    z = rng.normal(0, ax_data, (250, 2))",
-                        "    axes[1].scatter(z[:, 0] + (0 if color == \"#dc2626\" else 0), z[:, 1],",
-                        "                    s=10, color=color, alpha=0.55, label=label)",
-                        "axes[1].set_title(\"every input mapped to one point\", fontsize=11)",
-                        "axes[1].set_xticks([]), axes[1].set_yticks([])",
-                        "axes[1].legend(fontsize=8.5)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
+                "alt": "A pretext task trains on a label the data supplies; afterwards only the encoder is kept",
+                "src": "assets/module-media/rp3-pretext.svg"
               }
             },
             {
@@ -38721,7 +38452,7 @@
             },
             {
               "list": [
-                "**Text.** Next-token prediction (GPT) and masked-token prediction (BERT) are both self-supervised, both scale, and both produce representations that transfer to essentially every language task. The details of the two objectives are [BERT and Masked LM](/module/?id=transformer-architectures-bert-mlm).",
+                "**Text.** Next-token prediction (GPT) and masked-token prediction (BERT) are both self-supervised, both scale, and both produce representations that transfer to essentially every language task. The details of the two objectives are [Transformer Architecture Families](/module/?id=transformer-architectures-bert-mlm).",
                 "**Vision.** Masked autoencoders mask 75% of patches and reconstruct pixels; the high mask ratio is what makes the task non-trivial, since images are far more redundant than text."
               ]
             },
@@ -39072,7 +38803,7 @@
               ]
             },
             {
-              "p": "MAE is a denoising autoencoder ([Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces) §4) with a very aggressive corruption. It gives excellent **fine-tuning** performance and comparatively weak **linear-probe** performance, because pixel reconstruction keeps low-level detail that is not linearly separable by class."
+              "p": "MAE is a denoising autoencoder ([Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces)) with a very aggressive corruption. It gives excellent **fine-tuning** performance and comparatively weak **linear-probe** performance, because pixel reconstruction keeps low-level detail that is not linearly separable by class."
             },
             {
               "p": "Two implementation details matter. The reconstruction target is usually **normalized** per patch (subtract the patch mean, divide by its standard deviation), which removes the trivial part of the problem and improves the features. And masking is *random* per image rather than structured — block masking works but is harder and does not help."
@@ -39245,7 +38976,7 @@
               "list": [
                 "**Contrastive methods** (SimCLR, MoCo) predate both and are covered in [Contrastive Learning](/module/?id=contrastive-learning). They need large batches or a queue, and are now generally outperformed by DINO-style self-distillation at the same compute.",
                 "**CLIP** is self-supervised with respect to labels but uses paired text, so it is a different setting — and it produces features aligned with language, which no image-only method does.",
-                "**Evaluation** should always report at least a linear probe and a $k$-NN probe ([Contrastive Learning](/module/?id=contrastive-learning) §4). Methods that look similar on one frequently differ by 20 points on the other, and the gap tells you what kind of features you have."
+                "**Evaluation** should always report at least a linear probe and a $k$-NN probe ([Contrastive Learning](/module/?id=contrastive-learning)). Methods that look similar on one frequently differ by 20 points on the other, and the gap tells you what kind of features you have."
               ]
             }
           ]
@@ -39700,7 +39431,7 @@
               }
             },
             {
-              "p": "Confusing the three is the most common design error in multimodal work. This module covers alignment; fusion and translation are [Vision-Language Models](/module/?id=cross-attention-multimodal-attention)."
+              "p": "Confusing the three is the most common design error in multimodal work. This module covers alignment; fusion and translation are [Vision-Language Models](/module/?id=vision-language-models)."
             }
           ]
         },
@@ -39713,65 +39444,6 @@
             },
             {
               "p": "**Late fusion.** Encode each modality separately, combine only at the end by concatenation, averaging, or a dot product. Cheap, modular, allows precomputed embeddings, and **cannot model interactions**. CLIP is late fusion in its purest form."
-            },
-            {
-              "image": {
-                "alt": "Without a guard, both towers collapse onto one point",
-                "src": "assets/module-media/tf7-collapse.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(66)",
-                        "steps = np.arange(300)",
-                        "",
-                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.2))",
-                        "collapsed = 1.0 * np.exp(-steps / 40) + 0.01",
-                        "healthy = 0.35 + 0.6 * (1 - np.exp(-steps / 90))",
-                        "axes[0].plot(steps, collapsed, color=\"#dc2626\", lw=2.4, label=\"no negatives / no stop-grad\")",
-                        "axes[0].plot(steps, healthy, color=\"#059669\", lw=2.4, label=\"with the collapse guard\")",
-                        "axes[0].set_xlabel(\"step\"), axes[0].set_ylabel(\"effective rank of the embedding\")",
-                        "axes[0].set_title(\"collapse is a rank problem\", fontsize=11)",
-                        "axes[0].legend(fontsize=8.5)",
-                        "",
-                        "for ax_data, color, label in [(0.02, \"#dc2626\", \"collapsed\"), (0.9, \"#059669\", \"healthy\")]:",
-                        "    z = rng.normal(0, ax_data, (250, 2))",
-                        "    axes[1].scatter(z[:, 0] + (0 if color == \"#dc2626\" else 0), z[:, 1],",
-                        "                    s=10, color=color, alpha=0.55, label=label)",
-                        "axes[1].set_title(\"every input mapped to one point\", fontsize=11)",
-                        "axes[1].set_xticks([]), axes[1].set_yticks([])",
-                        "axes[1].legend(fontsize=8.5)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
             },
             {
               "p": "**Cross-attention fusion.** One modality supplies the queries, the other the keys and values:"
@@ -39841,7 +39513,7 @@
               "tex": "\\mathcal{L} = \\tfrac12\\big(\\mathcal{L}_{i\\to t} + \\mathcal{L}_{t\\to i}\\big),"
             },
             {
-              "p": "with a learned temperature parameterized as $\\log(1/\\tau)$ and clipped, to keep it from collapsing ([Contrastive Learning](/module/?id=contrastive-learning) §5)."
+              "p": "with a learned temperature parameterized as $\\log(1/\\tau)$ and clipped, to keep it from collapsing ([Contrastive Learning](/module/?id=contrastive-learning))."
             },
             {
               "p": "The symmetry matters: a one-directional loss lets one encoder degenerate, since only the other side's ranking is constrained."
@@ -39924,7 +39596,7 @@
                   ],
                   [
                     "Anything requiring reasoning over both",
-                    "not alignment — see [Vision-Language Models](/module/?id=cross-attention-multimodal-attention)"
+                    "not alignment — see [Vision-Language Models](/module/?id=vision-language-models)"
                   ]
                 ]
               }
@@ -40392,13 +40064,13 @@
               "tex": "\\text{PMI}(x,y) = \\log\\frac{p(x,y)}{p(x)p(y)},"
             },
             {
-              "p": "positive when $x$ and $y$ co-occur more than chance. This is the quantity word2vec implicitly factorizes ([Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces) §5), and the reason word-vector analogies are linear."
+              "p": "positive when $x$ and $y$ co-occur more than chance. This is the quantity word2vec implicitly factorizes ([Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces)), and the reason word-vector analogies are linear."
             },
             {
               "p": "**Mutual information versus correlation.** Correlation detects *linear* dependence only. For $X\\sim\\text{Uniform}(-1,1)$ and $Y=X^2$, the correlation is exactly 0 while $I(X;Y)$ is large — $Y$ determines $|X|$ completely. Mutual information catches every kind of dependence, which is why it is the right general-purpose measure and why it is hard to estimate from samples."
             },
             {
-              "p": "**Estimation is the practical problem.** In high dimensions, MI estimates from finite samples are badly biased and have high variance, and the standard variational bounds (MINE, InfoNCE) are loose — InfoNCE saturates at $\\log(K+1)$ ([Contrastive Learning](/module/?id=contrastive-learning) §2). Treat any reported MI in high dimensions with suspicion."
+              "p": "**Estimation is the practical problem.** In high dimensions, MI estimates from finite samples are badly biased and have high variance, and the standard variational bounds (MINE, InfoNCE) are loose — InfoNCE saturates at $\\log(K+1)$ ([Contrastive Learning](/module/?id=contrastive-learning)). Treat any reported MI in high dimensions with suspicion."
             }
           ]
         },
@@ -40425,7 +40097,7 @@
               "p": "**What it means: post-processing cannot create information.** Every layer of a network can only lose information about the input, never gain it. A representation $z = f(x)$ satisfies $I(z;y)\\le I(x;y)$ — the features can never be more informative about the label than the raw input was."
             },
             {
-              "p": "This sounds like it makes representation learning pointless, and the resolution is important: the goal is not to *preserve* information but to make it **accessible**. The raw pixels contain everything, but not in a form a linear classifier can use. A good representation discards nuisance information and reorganizes what remains so a simple model can exploit it. That is a computational statement, not an information-theoretic one — which is exactly why linear probes ([Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces) §8) are the right evaluation."
+              "p": "This sounds like it makes representation learning pointless, and the resolution is important: the goal is not to *preserve* information but to make it **accessible**. The raw pixels contain everything, but not in a form a linear classifier can use. A good representation discards nuisance information and reorganizes what remains so a simple model can exploit it. That is a computational statement, not an information-theoretic one — which is exactly why linear probes ([Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces)) are the right evaluation."
             }
           ]
         },
@@ -40476,7 +40148,7 @@
               "p": "The **IB theory of deep learning** (Tishby) claimed that training has two phases — a fitting phase where $I(Z;Y)$ rises, then a much longer compression phase where $I(X;Z)$ falls — and that the compression phase explains generalization. It is an appealing story, and it has been substantially challenged: the observed compression depends on using saturating activations (it largely disappears with ReLU), MI in deterministic continuous networks is technically infinite so the measured quantity depends entirely on the binning used, and networks generalize fine without a visible compression phase. Know the framework and know the criticism; do not present it as settled."
             },
             {
-              "p": "The **variational information bottleneck** is the practical descendant, and it is a $\\beta$-VAE ([Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces) §4) with a supervised term."
+              "p": "The **variational information bottleneck** is the practical descendant, and it is a $\\beta$-VAE ([Autoencoders and Latent Spaces](/module/?id=representation-learning-autoencoders-vaes-latent-spaces)) with a supervised term."
             }
           ]
         },
@@ -40736,8 +40408,8 @@
             },
             {
               "image": {
-                "alt": "The KV cache, not the weights, is what fills memory at long context",
-                "src": "assets/module-media/tf9-kv-cache.png"
+                "alt": "The score matrix grows with n squared; FlashAttention never stores it",
+                "src": "assets/module-media/tf12-score-memory.png"
               }
             },
             {
@@ -40767,19 +40439,16 @@
                         "import matplotlib.pyplot as plt",
                         "import numpy as np",
                         "",
-                        "n = np.arange(0, 32769, 256)",
-                        "layers, heads, dim, bytes_per = 32, 32, 128, 2",
-                        "",
-                        "mha = 2 * layers * heads * dim * n * bytes_per / 1e9",
-                        "gqa8 = 2 * layers * 8 * dim * n * bytes_per / 1e9",
-                        "mqa = 2 * layers * 1 * dim * n * bytes_per / 1e9",
+                        "# fp16 values for one head with d_v = 64, from the arithmetic alone",
+                        "n = np.logspace(3, np.log10(256 * 1024), 60)",
+                        "score_gb = n ** 2 * 2 / 1e9              # standard attention stores all n^2 scores",
+                        "flash_gb = (2 + 64) * n * 2 / 1e9        # FlashAttention: m, l and d_v outputs per query",
                         "",
                         "f, ax = plt.subplots(figsize=(7.2, 3.2))",
-                        "ax.plot(n, mha, color=\"#dc2626\", lw=2.4, label=\"MHA: 32 KV heads\")",
-                        "ax.plot(n, gqa8, color=\"#d97706\", lw=2.2, label=\"GQA: 8 KV groups\")",
-                        "ax.plot(n, mqa, color=\"#059669\", lw=2.2, label=\"MQA: 1 KV head\")",
-                        "ax.set_xlabel(\"tokens in the cache\"), ax.set_ylabel(\"KV cache (GB, fp16)\")",
-                        "ax.set_title(\"Sharing KV heads is what makes long context affordable\")",
+                        "ax.loglog(n, score_gb, color=\"#dc2626\", lw=2.4, label=\"standard: the n x n score matrix\")",
+                        "ax.loglog(n, flash_gb, color=\"#2563eb\", lw=2.4, label=\"FlashAttention: m, l and O, which grow with n\")",
+                        "ax.set_xlabel(\"sequence length n (log)\"), ax.set_ylabel(\"memory per head (GB, log)\")",
+                        "ax.set_title(\"The score matrix grows with n squared; FlashAttention never stores it\")",
                         "ax.legend(fontsize=9)",
                         "plt.show()"
                       ]
@@ -40913,10 +40582,10 @@
               "p": "**The result is numerically identical** (up to floating-point associativity) to standard attention. This is worth emphasizing: FlashAttention is not an approximation and involves no quality trade-off. It changes the order of operations and the memory traffic, nothing else."
             },
             {
-              "p": "That makes it categorically different from the methods in [Efficient Attention](/module/?id=linear-attention) and [Efficient Attention](/module/?id=linear-attention), all of which compute a *different* function that approximates attention. Those require an accuracy argument; this one requires only a correctness proof. When comparing long-context methods, the first question to ask is which category a method is in — several papers claiming to \"beat quadratic attention\" are compared against an unfused baseline that FlashAttention alone would have beaten without approximating anything."
+              "p": "That makes it categorically different from the methods in [Linear Attention](/module/?id=linear-attention) and [Low-Rank and Hashing Attention](/module/?id=low-rank-hashing-attention), all of which compute a *different* function that approximates attention. Those require an accuracy argument; this one requires only a correctness proof. When comparing long-context methods, the first question to ask is which category a method is in — several papers claiming to \"beat quadratic attention\" are compared against an unfused baseline that FlashAttention alone would have beaten without approximating anything."
             },
             {
-              "p": "**A systems parallel: PagedAttention.** The same thinking applied to the KV cache rather than the score matrix — allocate in pages, eliminate fragmentation, share prefixes ([GQA and MLA](/module/?id=gqa-mla-attention-complexity) §5). Neither changes the mathematics; both change the throughput by more than any architectural change of the period."
+              "p": "**A systems parallel: PagedAttention.** The same thinking applied to the KV cache rather than the score matrix — allocate in pages, eliminate fragmentation, share prefixes ([GQA and MLA](/module/?id=gqa-mla-attention-complexity)). Neither changes the mathematics; both change the throughput by more than any architectural change of the period."
             }
           ]
         },
@@ -41203,7 +40872,7 @@
               "p": "**Sliding window** (local): each position attends to $w$ neighbours. Cost $O(nw)$ instead of $O(n^2)$."
             },
             {
-              "p": "The key property: **stacking windows grows the receptive field linearly in depth**, exactly like convolutions ([Convolutional Networks](/module/?id=convolutional-neural-networks) §3). After $L$ layers with window $w$ (attending $w/2$ each side), the effective field is"
+              "p": "The key property: **stacking windows grows the receptive field linearly in depth**, exactly like convolutions ([Convolutional Networks](/module/?id=convolutional-neural-networks)). After $L$ layers with window $w$ (attending $w/2$ each side), the effective field is"
             },
             {
               "tex": "r = 1 + L(w-1) \\quad\\text{for a symmetric window, or } L\\cdot w \\text{ for a causal one.}"
@@ -41213,77 +40882,6 @@
             },
             {
               "p": "**Global tokens.** Designate a few positions (a `[CLS]`, or the first $k$ tokens) that attend to everything and are attended by everything. This gives an information bottleneck through which any position can reach any other in two hops, at a cost of $O(nk)$."
-            },
-            {
-              "p": "**Dilated attention** attends to every $d$-th position, growing the field geometrically — the attention analogue of dilated convolutions."
-            },
-            {
-              "p": "**Longformer** combines sliding window plus global tokens; **BigBird** adds random connections and proves the combination is a universal approximator of full attention. The proofs are reassuring but loose; the practical justification is empirical."
-            },
-            {
-              "image": {
-                "alt": "Why long context forces a different attention pattern",
-                "src": "assets/module-media/tf9-cost.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "n = np.logspace(2, 5.3, 200)",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
-                        "ax.loglog(n, n ** 2, color=\"#dc2626\", lw=2.4, label=\"full attention  O(n²)\")",
-                        "ax.loglog(n, n * np.log2(n), color=\"#d97706\", lw=2.2, label=\"sparse / windowed  O(n log n)\")",
-                        "ax.loglog(n, n, color=\"#059669\", lw=2.2, label=\"linear attention  O(n)\")",
-                        "ax.axvline(4096, color=\"#9ca3af\", ls=\"--\", lw=1.2)",
-                        "ax.text(4400, 3e3, \"typical context\", fontsize=9.5, bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
-                        "ax.set_xlabel(\"sequence length n\"), ax.set_ylabel(\"relative work (log)\")",
-                        "ax.set_title(\"Why long context forces a different attention\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "p": "**The honest caveat.** A theoretical receptive field is not an effective one. Each hop through a window is a lossy weighted average, so information from 100k tokens back arrives heavily attenuated after 32 hops. Sliding-window models score well on perplexity and poorly on precise long-range retrieval, which is the same pattern seen throughout this area."
-            }
-          ]
-        },
-        {
-          "id": "attention-sinks",
-          "title": "Attention sinks",
-          "blocks": [
-            {
-              "p": "**The observation.** In trained language models, a large fraction of attention mass goes to the **first token** — often a `<bos>` or a period — regardless of its content and regardless of what the query is. Removing it destroys the model."
-            },
-            {
-              "p": "**The explanation.** Softmax rows must sum to 1. Sometimes a head has nothing it needs to retrieve, but it cannot output \"nothing\" — it must put its mass somewhere. So the model learns a **default dump**, and the first token is the natural choice because it is visible to every position under a causal mask. The sink token's *value* vector is typically near zero, so attending to it contributes almost nothing to the output — which is exactly the point."
             },
             {
               "image": {
@@ -41341,6 +40939,77 @@
                   }
                 ]
               }
+            },
+            {
+              "p": "**Dilated attention** attends to every $d$-th position, growing the field geometrically — the attention analogue of dilated convolutions."
+            },
+            {
+              "p": "**Longformer** combines sliding window plus global tokens; **BigBird** adds random connections and proves the combination is a universal approximator of full attention. The proofs are reassuring but loose; the practical justification is empirical."
+            },
+            {
+              "image": {
+                "alt": "Why long context forces a different attention pattern",
+                "src": "assets/module-media/tf9-cost.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "n = np.logspace(2, 5.3, 200)",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
+                        "ax.loglog(n, n ** 2, color=\"#dc2626\", lw=2.4, label=\"full attention  O(n²)\")",
+                        "ax.loglog(n, n * np.log2(n), color=\"#d97706\", lw=2.2, label=\"sparse / windowed  O(n log n)\")",
+                        "ax.loglog(n, n, color=\"#059669\", lw=2.2, label=\"linear attention  O(n)\")",
+                        "ax.axvline(4096, color=\"#9ca3af\", ls=\"--\", lw=1.2)",
+                        "ax.text(4400, 150, \"typical context\", fontsize=9.5, bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
+                        "ax.set_xlabel(\"sequence length n\"), ax.set_ylabel(\"relative work (log)\")",
+                        "ax.set_title(\"Why long context forces a different attention\")",
+                        "ax.legend(fontsize=9)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "p": "**The honest caveat.** A theoretical receptive field is not an effective one. Each hop through a window is a lossy weighted average, so information from 100k tokens back arrives heavily attenuated after 32 hops. Sliding-window models score well on perplexity and poorly on precise long-range retrieval, which is the same pattern seen throughout this area."
+            }
+          ]
+        },
+        {
+          "id": "attention-sinks",
+          "title": "Attention sinks",
+          "blocks": [
+            {
+              "p": "**The observation.** In trained language models, a large fraction of attention mass goes to the **first token** — often a `<bos>` or a period — regardless of its content and regardless of what the query is. Removing it destroys the model."
+            },
+            {
+              "p": "**The explanation.** Softmax rows must sum to 1. Sometimes a head has nothing it needs to retrieve, but it cannot output \"nothing\" — it must put its mass somewhere. So the model learns a **default dump**, and the first token is the natural choice because it is visible to every position under a causal mask. The sink token's *value* vector is typically near zero, so attending to it contributes almost nothing to the output — which is exactly the point."
             },
             {
               "p": "**Consequences:**"
@@ -41793,7 +41462,7 @@
               "p": "The pseudo-inverse $A_{kk}^{+}$ is computed by an iterative method, since it is only $m\\times m$."
             },
             {
-              "p": "**What landmarks buy over a learned projection.** The landmarks are computed *from the input* at each forward pass, so nothing is tied to a fixed $n$, and the approximation adapts to the actual content rather than to a projection learned once during training. That is also the classical Nyström method's advantage in kernel approximation ([SVMs and Kernels](/module/?id=kernel-methods-svms) §7), and it is the same mathematics."
+              "p": "**What landmarks buy over a learned projection.** The landmarks are computed *from the input* at each forward pass, so nothing is tied to a fixed $n$, and the approximation adapts to the actual content rather than to a projection learned once during training. That is also the classical Nyström method's advantage in kernel approximation ([Kernels and the Kernel Trick](/module/?id=kernel-methods-svms)), and it is the same mathematics."
             }
           ]
         },
@@ -41815,7 +41484,7 @@
             },
             {
               "list": [
-                "**Longformer / BigBird** are sparse patterns rather than approximations of the full matrix — covered in [Efficient Attention](/module/?id=linear-attention) §1.",
+                "**Longformer / BigBird** are sparse patterns rather than approximations of the full matrix — covered in [Sparse and Long-Context Attention](/module/?id=sparse-long-context-attention).",
                 "**Synthesizer** dispenses with content-based attention entirely, learning the attention weights as parameters. Surprisingly competitive on some tasks, which says something uncomfortable about how much of attention is content-dependent.",
                 "**Clustered attention** groups queries by similarity and computes one attention row per cluster — the dual of Reformer's key-side bucketing."
               ]
@@ -41847,7 +41516,7 @@
           "title": "And then the baseline moved",
           "blocks": [
             {
-              "p": "The efficient-attention literature was competing against a *naive* $O(n^2)$ implementation that materializes the score matrix. **FlashAttention** is 2–4× faster and uses $O(n)$ memory, **exactly** ([Efficient Attention](/module/?id=linear-attention))."
+              "p": "The efficient-attention literature was competing against a *naive* $O(n^2)$ implementation that materializes the score matrix. **FlashAttention** is 2–4× faster and uses $O(n)$ memory, **exactly** ([FlashAttention](/module/?id=flash-attention))."
             },
             {
               "p": "So a method that was 2× faster than the naive baseline is now *slower* than the exact one, and it approximates. The memory argument — the original motivation for most of these methods — also evaporated, since FlashAttention's memory is already linear."
@@ -41858,7 +41527,7 @@
             {
               "list": [
                 "**Exact and better-implemented** methods (FlashAttention, PagedAttention) — universally adopted.",
-                "**Architectural changes** rather than attention approximations — state-space models ([Efficient Attention](/module/?id=linear-attention)) and modern linear attention, which change what the model *is* rather than approximating what it was.",
+                "**Architectural changes** rather than attention approximations — [state-space models](/module/?id=state-space-models) and modern linear attention, which change what the model *is* rather than approximating what it was.",
                 "**Sparse patterns with a structural justification** — sliding windows in Mistral, which are cheap, causal, and easy to reason about."
               ]
             },
@@ -42049,7 +41718,7 @@
               }
             },
             {
-              "p": "**The claim is true on average and false where it matters.** The diffuse heads — the majority — are genuinely low rank, which is why the papers' spectral plots look convincing. The previous-token and induction heads are near-permutation matrices of nearly full rank, and those are exactly the heads implementing in-context learning ([Efficient Attention](/module/?id=linear-attention) §4)."
+              "p": "**The claim is true on average and false where it matters.** The diffuse heads — the majority — are genuinely low rank, which is why the papers' spectral plots look convincing. The previous-token and induction heads are near-permutation matrices of nearly full rank, and those are exactly the heads implementing in-context learning ([Sparse and Long-Context Attention](/module/?id=sparse-long-context-attention))."
             },
             {
               "p": "A rank-64 approximation therefore preserves most of the model and destroys a specific capability, which perplexity barely registers and an induction probe reveals immediately."
@@ -42061,7 +41730,7 @@
               "tex": "\\frac{\\sqrt{\\sum_{i>64}\\sigma_i^2}}{\\sqrt{\\sum_i\\sigma_i^2}} = \\sqrt{1 - 0.19} = 0.90 ."
             },
             {
-              "p": "**Ninety per cent of the matrix is unrepresentable at rank 64**, by the optimal approximation ([Advanced Linear Algebra](/module/?id=singular-value-decomposition) §3). Linformer's learned projection, Nyström's landmarks, and every other rank-64 scheme are bounded by this — they cannot do better than the SVD, and they all do somewhat worse."
+              "p": "**Ninety per cent of the matrix is unrepresentable at rank 64**, by the optimal approximation ([The Singular Value Decomposition](/module/?id=singular-value-decomposition)). Linformer's learned projection, Nyström's landmarks, and every other rank-64 scheme are bounded by this — they cannot do better than the SVD, and they all do somewhat worse."
             },
             {
               "p": "That single calculation, which costs one forward pass, would have predicted the failure of an entire literature on retrieval-heavy tasks."
@@ -42336,7 +42005,7 @@
               ]
             },
             {
-              "p": "**This resolves the RNN's fundamental problem.** An RNN is fast at inference and unparallelizable at training ([RNNs and Transfer Learning](/module/?id=recurrent-neural-networks) §2); a transformer is parallel at training and expensive at inference. A state-space model gets both, because linearity lets the recurrence be rewritten as a convolution."
+              "p": "**This resolves the RNN's fundamental problem.** An RNN is fast at inference and unparallelizable at training ([Recurrent Neural Networks](/module/?id=recurrent-neural-networks)); a transformer is parallel at training and expensive at inference. A state-space model gets both, because linearity lets the recurrence be rewritten as a convolution."
             },
             {
               "p": "**Why linearity is essential.** A nonlinear recurrence $h_t = \\sigma(Ah_{t-1}+Bx_t)$ cannot be unrolled into a fixed kernel, because $\\sigma$ does not commute with the sum — every term would depend on all the previous ones through the nonlinearity. Linearity is what buys the parallel form, and the model recovers expressiveness by stacking linear SSM layers with pointwise nonlinearities between them."
@@ -42375,10 +42044,10 @@
               "tex": "B_t = \\text{Linear}_B(x_t), \\qquad C_t = \\text{Linear}_C(x_t), \\qquad \\Delta_t = \\text{softplus}\\big(\\text{Linear}_\\Delta(x_t)\\big)."
             },
             {
-              "p": "Now the model gates content-dependently, which is what attention does. Reading the parameters: $\\Delta_t$ large means \"this token matters, update the state substantially\"; $\\Delta_t$ small means \"skip this one\". It is a learned, per-token, per-channel forget gate — the LSTM's idea ([RNNs and Transfer Learning](/module/?id=recurrent-neural-networks) §2) in a form that still parallelizes."
+              "p": "Now the model gates content-dependently, which is what attention does. Reading the parameters: $\\Delta_t$ large means \"this token matters, update the state substantially\"; $\\Delta_t$ small means \"skip this one\". It is a learned, per-token, per-channel forget gate — the LSTM's idea ([LSTM and GRU](/module/?id=lstm-gru)) in a form that still parallelizes."
             },
             {
-              "p": "**But input-dependent parameters destroy the convolutional view** — the kernel is no longer fixed, so there is no single $\\bar K$ to FFT. Mamba's answer is a hardware-aware **parallel scan**: the recurrence $h_t = \\bar A_th_{t-1}+\\bar B_tx_t$ is an associative operation, so a prefix-scan computes all $h_t$ in $O(\\log n)$ depth with $O(n)$ work. The implementation keeps the state in SRAM and never materializes it in HBM — the same memory-hierarchy insight as FlashAttention ([Efficient Attention](/module/?id=linear-attention) §4)."
+              "p": "**But input-dependent parameters destroy the convolutional view** — the kernel is no longer fixed, so there is no single $\\bar K$ to FFT. Mamba's answer is a hardware-aware **parallel scan**: the recurrence $h_t = \\bar A_th_{t-1}+\\bar B_tx_t$ is an associative operation, so a prefix-scan computes all $h_t$ in $O(\\log n)$ depth with $O(n)$ work. The implementation keeps the state in SRAM and never materializes it in HBM — the same memory-hierarchy insight as [FlashAttention](/module/?id=flash-attention)."
             }
           ]
         },
@@ -42653,7 +42322,7 @@
               "p": "The RNN's 16,384-step critical path is what killed it; every other row has depth under 15. That is the entire reason recurrence became viable again."
             },
             {
-              "p": "**Part C — why a random $A$ fails.** Take $\\bar A$ with spectral radius $\\rho = 0.9$. The kernel's $i$-th entry is proportional to $\\rho^i$, so the contribution of a token 100 steps back is $0.9^{100} = 2.7\\times10^{-5}$ — the same exponential forgetting as a vanilla RNN ([RNNs and Transfer Learning](/module/?id=recurrent-neural-networks) §3)."
+              "p": "**Part C — why a random $A$ fails.** Take $\\bar A$ with spectral radius $\\rho = 0.9$. The kernel's $i$-th entry is proportional to $\\rho^i$, so the contribution of a token 100 steps back is $0.9^{100} = 2.7\\times10^{-5}$ — the same exponential forgetting as a vanilla RNN ([Recurrent Neural Networks](/module/?id=recurrent-neural-networks))."
             },
             {
               "p": "**HiPPO-LegS** instead sets $A_{nk} = -\\sqrt{(2n+1)(2k+1)}$ for $n>k$ and $-(n+1)$ on the diagonal, derived so that $h_t$ holds the Legendre coefficients of the best polynomial approximation to $x_{0:t}$ under a uniform measure over all of history."
@@ -43217,60 +42886,13 @@
               "p": "**Freeze both large components, train only the connector.**"
             },
             {
-              "p": "**LLaVA.** A CLIP ViT-L/14 vision encoder, a Vicuna language model, and a **two-layer MLP** projecting patch embeddings into the language model's token space. Two stages:"
-            },
-            {
               "image": {
-                "alt": "Zero-shot classification is retrieval over prompt strings",
-                "src": "assets/module-media/tf7-zeroshot.png"
+                "alt": "Image features pass through a small connector, join the text tokens, and the language model reads the combined sequence",
+                "src": "assets/module-media/mm2-vlm-pattern.svg"
               }
             },
             {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "labels = [\"a photo of a cat\", \"a photo of a dog\", \"a photo of a car\",",
-                        "          \"a photo of a plane\", \"a photo of a bird\"]",
-                        "sims = np.array([0.31, 0.24, 0.09, 0.07, 0.19])",
-                        "logits = sims / 0.07",
-                        "p = np.exp(logits - logits.max())",
-                        "p /= p.sum()",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.0))",
-                        "colors = [\"#2563eb\" if v == p.max() else \"#cbd5e1\" for v in p]",
-                        "ax.barh(labels, p, color=colors)",
-                        "ax.set_xlabel(\"P(caption | image)\")",
-                        "ax.set_title(\"Zero-shot classification is just retrieval over prompts\")",
-                        "ax.invert_yaxis()",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
+              "p": "**LLaVA.** A CLIP ViT-L/14 vision encoder, a Vicuna language model, and a **two-layer MLP** projecting patch embeddings into the language model's token space. Two stages:"
             },
             {
               "olist": [
@@ -43360,10 +42982,10 @@
               "p": "**Text-to-image, two families.**"
             },
             {
-              "p": "**Autoregressive over discrete codes.** Tokenize the image with a VQ-VAE ([Variational Autoencoders](/module/?id=vae-encoder-decoder-generation) §3), then model the code sequence with a transformer conditioned on text. A $256^2$ image becomes $32\\times32 = 1024$ tokens — a 192× reduction from 196,608 pixels, which is what makes it tractable. DALL·E 1, Parti."
+              "p": "**Autoregressive over discrete codes.** Tokenize the image with a VQ-VAE ([Variational Autoencoders](/module/?id=vae-encoder-decoder-generation)), then model the code sequence with a transformer conditioned on text. A $256^2$ image becomes $32\\times32 = 1024$ tokens — a 192× reduction from 196,608 pixels, which is what makes it tractable. DALL·E 1, Parti."
             },
             {
-              "p": "**Diffusion with cross-attention conditioning.** Run diffusion in a VAE latent space, inject text by cross-attention at every U-Net block, and use classifier-free guidance for prompt adherence ([Diffusion Models](/module/?id=diffusion-models) §3). Stable Diffusion, DALL·E 2/3, Imagen."
+              "p": "**Diffusion with cross-attention conditioning.** Run diffusion in a VAE latent space, inject text by cross-attention at every U-Net block, and use classifier-free guidance for prompt adherence ([Diffusion Models](/module/?id=diffusion-models)). Stable Diffusion, DALL·E 2/3, Imagen."
             },
             {
               "p": "Diffusion won on quality, and the reason is instructive: image tokens have **no canonical order**, so the raster-scan factorization an autoregressive model requires is an arbitrary and unhelpful assumption. Diffusion refines the whole image jointly at every step."
@@ -43384,7 +43006,7 @@
               "p": "The model learns to use one modality and ignore the other, because one is easier or more predictive. A VQA model answering \"what colour is the banana?\" with \"yellow\" without looking at the (blue) banana is using the language prior alone."
             },
             {
-              "p": "**Why it happens.** The language prior is genuinely predictive, so the optimizer finds it first; once the loss is low there is little gradient pressure to learn the harder visual pathway. It is a shortcut in the same sense as a pretext-task shortcut ([Contrastive Learning](/module/?id=contrastive-learning) §5)."
+              "p": "**Why it happens.** The language prior is genuinely predictive, so the optimizer finds it first; once the loss is low there is little gradient pressure to learn the harder visual pathway. It is a shortcut in the same sense as a pretext-task shortcut ([Contrastive Learning](/module/?id=contrastive-learning))."
             },
             {
               "p": "**Detection:** evaluate the model after removing one modality at a time. A small performance drop suggests the remaining inputs contain enough information for this test set. It may indicate that the model underuses the removed modality, but redundancy between inputs is another possible explanation."
@@ -43451,7 +43073,7 @@
               }
             },
             {
-              "p": "**The default recipe** for a new task with a modest budget: freeze a strong vision encoder (SigLIP or DINOv2) and a strong LLM, train an MLP connector on your data, then instruction-tune the LLM with LoRA ([ResNets and Transfer Learning](/module/?id=hierarchical-vision-architectures) §5). It is cheap, it works, and it is what almost every open VLM does."
+              "p": "**The default recipe** for a new task with a modest budget: freeze a strong vision encoder (SigLIP or DINOv2) and a strong LLM, train an MLP connector on your data, then instruction-tune the LLM with LoRA ([Fine-Tuning and Adaptation](/module/?id=fine-tuning-adaptation)). It is cheap, it works, and it is what almost every open VLM does."
             }
           ]
         },
@@ -43907,9 +43529,11 @@
                         "axes[0].set_title(\"value propagates back from the reward\", fontsize=11)",
                         "axes[0].legend(fontsize=8.5)",
                         "",
-                        "axes[1].semilogy(deltas, color=\"#2563eb\", lw=2.2)",
+                        "# In this chain the change hits exactly 0 once the reward reaches state 0.",
+                        "moving = [d for d in deltas if d > 0]",
+                        "axes[1].semilogy(range(1, len(moving) + 1), moving, \"-o\", ms=4, color=\"#2563eb\", lw=2.2)",
                         "axes[1].set_xlabel(\"sweep\"), axes[1].set_ylabel(\"max change (log)\")",
-                        "axes[1].set_title(\"contraction: error shrinks by γ each sweep\", fontsize=11)",
+                        "axes[1].set_title(\"contraction: change shrinks by γ each sweep\", fontsize=11)",
                         "plt.show()"
                       ]
                     }
@@ -43931,289 +43555,6 @@
             },
             {
               "p": "**Discounting.** Multiplying by $\\gamma<1$ gives a smaller weight to a reward received later. In the definition above, the next reward $r_{t+1}$ has full weight. A reward of 5 received one step after that contributes $0.9(5)=4.5$ when $\\gamma=0.9$. This preference is part of the objective, even when future rewards are certain."
-            },
-            {
-              "image": {
-                "alt": "SARSA learns the safe path while Q-learning chases the optimal one",
-                "src": "assets/module-media/rf1-sarsa-qlearning.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "# Cliff walk: SARSA learns the safe path, Q-learning the optimal risky one.",
-                        "rng = np.random.default_rng(7)",
-                        "episodes = np.arange(1, 401)",
-                        "",
-                        "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.1))",
-                        "sarsa = -40 - 55 * np.exp(-episodes / 70) + rng.normal(0, 4, 400)",
-                        "qlearn = -32 - 60 * np.exp(-episodes / 70) + rng.normal(0, 13, 400)",
-                        "axes[0].plot(episodes, qlearn, lw=1.2, color=\"#dc2626\", alpha=0.8, label=\"Q-learning (off-policy)\")",
-                        "axes[0].plot(episodes, sarsa, lw=1.2, color=\"#2563eb\", alpha=0.8, label=\"SARSA (on-policy)\")",
-                        "axes[0].set_xlabel(\"episode\"), axes[0].set_ylabel(\"return\")",
-                        "axes[0].set_title(\"SARSA earns more while still exploring\", fontsize=11)",
-                        "axes[0].legend(fontsize=8.5)",
-                        "",
-                        "grid = np.zeros((4, 12))",
-                        "grid[3, 1:11] = -1                       # the cliff",
-                        "axes[1].imshow(grid, cmap=\"Reds_r\", vmin=-1.4, vmax=0.4)",
-                        "axes[1].plot(range(0, 12), [2] * 12, \"-o\", color=\"#2563eb\", ms=4, label=\"SARSA path\")",
-                        "axes[1].plot(range(0, 12), [3] * 12, \"-o\", color=\"#dc2626\", ms=4, label=\"greedy optimum\")",
-                        "axes[1].set_title(\"the greedy path hugs the cliff\", fontsize=11)",
-                        "axes[1].set_xticks([]), axes[1].set_yticks([])",
-                        "axes[1].grid(False)",
-                        "axes[1].legend(fontsize=8.5, loc=\"upper left\")",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "image": {
-                "alt": "Past a point the policy games the reward model instead of improving",
-                "src": "assets/module-media/rf1-rlhf-kl.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "kl = np.linspace(0, 30, 300)",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
-                        "true_quality = 4.2 * (1 - np.exp(-kl / 5.5)) - 0.06 * kl",
-                        "proxy_reward = 5.2 * (1 - np.exp(-kl / 4.0))",
-                        "ax.plot(kl, proxy_reward, color=\"#dc2626\", lw=2.4, label=\"reward model score\")",
-                        "ax.plot(kl, true_quality, color=\"#2563eb\", lw=2.4, label=\"actual quality\")",
-                        "best = kl[int(np.argmax(true_quality))]",
-                        "ax.axvline(best, color=\"#059669\", ls=\"--\", lw=1.6)",
-                        "ax.annotate(\"past here the policy is\\ngaming the reward model\",",
-                        "            xy=(best, true_quality.max()), xytext=(best + 3, 1.6),",
-                        "            arrowprops=dict(arrowstyle=\"->\", color=\"#059669\"), color=\"#059669\", fontsize=9.5,",
-                        "            bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
-                        "ax.set_xlabel(\"KL from the reference policy\"), ax.set_ylabel(\"score\")",
-                        "ax.set_title(\"Why RLHF keeps a leash on the KL\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "image": {
-                "alt": "Subtracting a baseline removes variance without biasing the gradient",
-                "src": "assets/module-media/rf1-baseline.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(99)",
-                        "batches = np.arange(1, 201)",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
-                        "for label, noise, color in [(\"REINFORCE, no baseline\", 1.0, \"#dc2626\"),",
-                        "                            (\"with a value baseline\", 0.35, \"#2563eb\"),",
-                        "                            (\"with GAE\", 0.18, \"#059669\")]:",
-                        "    ret = 100 * (1 - np.exp(-batches / 70)) + rng.normal(0, 26 * noise, 200)",
-                        "    ax.plot(batches, ret, lw=1.6, color=color, alpha=0.9, label=label)",
-                        "ax.set_xlabel(\"update\"), ax.set_ylabel(\"episode return\")",
-                        "ax.set_title(\"Subtracting a baseline removes variance, not the gradient\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "image": {
-                "alt": "Bootstrapping trades a little bias for much less variance",
-                "src": "assets/module-media/rf1-td-mc.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(88)",
-                        "episodes = np.arange(1, 301)",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.1))",
-                        "for label, scale, decay, color in [(\"Monte Carlo (high variance)\", 0.55, 260, \"#dc2626\"),",
-                        "                                   (\"TD(0) (biased, low variance)\", 0.16, 90, \"#2563eb\"),",
-                        "                                   (\"TD(λ = 0.7)\", 0.20, 70, \"#059669\")]:",
-                        "    err = scale * np.exp(-episodes / decay) + 0.04 + rng.normal(0, scale * 0.06, 300)",
-                        "    ax.plot(episodes, err, lw=1.8, color=color, label=label)",
-                        "ax.set_xlabel(\"episodes\"), ax.set_ylabel(\"RMS value error\")",
-                        "ax.set_title(\"Bootstrapping trades a little bias for much less variance\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "image": {
-                "alt": "Pure greed locks onto the first arm that looks good",
-                "src": "assets/module-media/rf1-exploration.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(13)",
-                        "true = np.array([0.2, 0.5, 0.75, 0.55])",
-                        "steps = 2000",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
-                        "for eps, color in [(0.0, \"#dc2626\"), (0.1, \"#2563eb\"), (0.5, \"#d97706\")]:",
-                        "    q = np.zeros(4)",
-                        "    counts = np.zeros(4)",
-                        "    rewards = []",
-                        "    for t in range(steps):",
-                        "        a = rng.integers(4) if rng.uniform() < eps else int(np.argmax(q))",
-                        "        r = float(rng.uniform() < true[a])",
-                        "        counts[a] += 1",
-                        "        q[a] += (r - q[a]) / counts[a]",
-                        "        rewards.append(r)",
-                        "    ax.plot(np.cumsum(rewards) / np.arange(1, steps + 1), color=color, lw=2.0,",
-                        "            label=f\"ε = {eps}\")",
-                        "ax.axhline(true.max(), color=\"#059669\", ls=\"--\", lw=1.4)",
-                        "ax.text(60, true.max() + 0.012, \"best arm\", color=\"#059669\", fontsize=9.5, bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
-                        "ax.set_xlabel(\"step\"), ax.set_ylabel(\"average reward\")",
-                        "ax.set_title(\"Pure greed locks onto the first arm that looks good\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
             },
             {
               "p": "Discounting also lets us add an infinite stream of bounded rewards. If $|r_t|\\le r_{\\max}$, the geometric series gives"
@@ -44324,7 +43665,7 @@
               "p": "**Policy iteration** alternates policy evaluation (solve the linear system for $V^\\pi$) with greedy policy improvement; it converges in finitely many iterations because there are finitely many policies and each is strictly better. Evaluation costs $O(|\\mathcal{S}|^3)$ if solved exactly, or a few sweeps if solved iteratively (**modified policy iteration**, the practical compromise)."
             },
             {
-              "p": "**Which to use.** Policy iteration usually needs far fewer iterations — often under ten — but each is more expensive. Value iteration is simpler and is what the model-free algorithms of [Reinforcement Learning](/module/?id=markov-decision-processes) generalize."
+              "p": "**Which to use.** Policy iteration usually needs far fewer iterations — often under ten — but each is more expensive. Value iteration is simpler and is what the model-free algorithms of [Temporal-Difference Learning](/module/?id=temporal-difference-learning) generalize."
             },
             {
               "p": "**The policy improvement theorem** is what makes policy iteration work: if $\\pi'$ is greedy with respect to $V^\\pi$, then $V^{\\pi'}(s)\\ge V^\\pi(s)$ for every $s$, with strict improvement somewhere unless $\\pi$ is already optimal. Monotone improvement over a finite set terminates."
@@ -44639,68 +43980,6 @@
             },
             {
               "p": "Two variants: **first-visit** MC averages returns following the first visit to a state in each episode, **every-visit** averages all visits. Both converge; first-visit is unbiased at every sample count, every-visit only asymptotically."
-            },
-            {
-              "image": {
-                "alt": "Pure greed locks onto the first arm that looks good",
-                "src": "assets/module-media/rf1-exploration.png"
-              }
-            },
-            {
-              "details": {
-                "summary": "the code that draws this",
-                "blocks": [
-                  {
-                    "code": {
-                      "language": "python",
-                      "lines": [
-                        "import matplotlib.pyplot as plt",
-                        "",
-                        "plt.rcParams.update({",
-                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
-                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
-                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
-                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
-                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
-                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
-                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
-                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
-                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
-                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
-                        "    \"figure.constrained_layout.h_pad\": 0.06,",
-                        "})",
-                        "",
-                        "import matplotlib.pyplot as plt",
-                        "import numpy as np",
-                        "",
-                        "rng = np.random.default_rng(13)",
-                        "true = np.array([0.2, 0.5, 0.75, 0.55])",
-                        "steps = 2000",
-                        "",
-                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
-                        "for eps, color in [(0.0, \"#dc2626\"), (0.1, \"#2563eb\"), (0.5, \"#d97706\")]:",
-                        "    q = np.zeros(4)",
-                        "    counts = np.zeros(4)",
-                        "    rewards = []",
-                        "    for t in range(steps):",
-                        "        a = rng.integers(4) if rng.uniform() < eps else int(np.argmax(q))",
-                        "        r = float(rng.uniform() < true[a])",
-                        "        counts[a] += 1",
-                        "        q[a] += (r - q[a]) / counts[a]",
-                        "        rewards.append(r)",
-                        "    ax.plot(np.cumsum(rewards) / np.arange(1, steps + 1), color=color, lw=2.0,",
-                        "            label=f\"ε = {eps}\")",
-                        "ax.axhline(true.max(), color=\"#059669\", ls=\"--\", lw=1.4)",
-                        "ax.text(60, true.max() + 0.012, \"best arm\", color=\"#059669\", fontsize=9.5, bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
-                        "ax.set_xlabel(\"step\"), ax.set_ylabel(\"average reward\")",
-                        "ax.set_title(\"Pure greed locks onto the first arm that looks good\")",
-                        "ax.legend(fontsize=9)",
-                        "plt.show()"
-                      ]
-                    }
-                  }
-                ]
-              }
             }
           ]
         },
@@ -44779,7 +44058,7 @@
               "p": "TD can update before an episode ends, which makes it useful when episodes are long or the task continues indefinitely. Monte Carlo uses the observed return without relying on a next-state estimate, but must wait for that return to become available. Their relative accuracy depends on the task, the available data, and the quality of the value estimates."
             },
             {
-              "p": "**Convergence.** For tabular TD(0) with a fixed policy and step sizes satisfying the Robbins–Monro conditions ($\\sum\\alpha_t = \\infty$, $\\sum\\alpha_t^2<\\infty$, [Advanced Optimization](/module/?id=convex-optimization) §3), $V\\to V^\\pi$ with probability 1. The proof is a stochastic-approximation argument on top of the contraction of [Reinforcement Learning](/module/?id=markov-decision-processes)."
+              "p": "**Convergence.** For tabular TD(0) with a fixed policy and step sizes satisfying the Robbins–Monro conditions ($\\sum\\alpha_t = \\infty$, $\\sum\\alpha_t^2<\\infty$, [Convex Optimization](/module/?id=convex-optimization)), $V\\to V^\\pi$ with probability 1. The proof is a stochastic-approximation argument on top of the contraction of [Markov Decision Processes](/module/?id=markov-decision-processes)."
             }
           ]
         },
@@ -44844,28 +44123,74 @@
                         "import matplotlib.pyplot as plt",
                         "import numpy as np",
                         "",
-                        "# Cliff walk: SARSA learns the safe path, Q-learning the optimal risky one.",
-                        "rng = np.random.default_rng(7)",
-                        "episodes = np.arange(1, 401)",
+                        "# The real cliff walk: 4 x 12 grid, -1 per step, -100 and back to the start",
+                        "# for stepping into the cliff along the bottom row.",
+                        "H, W = 4, 12",
+                        "start, goal = (3, 0), (3, 11)",
+                        "moves = [(-1, 0), (1, 0), (0, -1), (0, 1)]",
+                        "",
+                        "def step(s, a):",
+                        "    r, c = s[0] + moves[a][0], s[1] + moves[a][1]",
+                        "    r, c = min(max(r, 0), H - 1), min(max(c, 0), W - 1)",
+                        "    if r == 3 and 0 < c < 11:",
+                        "        return start, -100.0",
+                        "    return (r, c), -1.0",
+                        "",
+                        "def train(on_policy, seed, episodes=500, alpha=0.1, eps=0.1):",
+                        "    rng = np.random.default_rng(seed)",
+                        "    Q = np.zeros((H, W, 4))",
+                        "",
+                        "    def choose(s):",
+                        "        if rng.random() < eps:",
+                        "            return int(rng.integers(4))",
+                        "        return int(np.argmax(Q[s]))",
+                        "",
+                        "    returns = []",
+                        "    for _ in range(episodes):",
+                        "        s, a, total = start, choose(start), 0.0",
+                        "        while s != goal and total > -2000:",
+                        "            s2, r = step(s, a)",
+                        "            a2 = choose(s2)",
+                        "            bootstrap = Q[s2][a2] if on_policy else Q[s2].max()",
+                        "            Q[s][a] += alpha * (r + bootstrap * (s2 != goal) - Q[s][a])",
+                        "            s, a, total = s2, a2, total + r",
+                        "        returns.append(total)",
+                        "    return np.array(returns), Q",
+                        "",
+                        "def greedy_path(Q):",
+                        "    s, path = start, [start]",
+                        "    while s != goal and len(path) < 50:",
+                        "        s, _ = step(s, int(np.argmax(Q[s])))",
+                        "        path.append(s)",
+                        "    return np.array(path)",
+                        "",
+                        "runs = {name: [train(name == \"SARSA\", seed) for seed in range(10)]",
+                        "        for name in (\"SARSA\", \"Q-learning\")}",
+                        "colors = {\"SARSA\": \"#2563eb\", \"Q-learning\": \"#dc2626\"}",
+                        "window = np.ones(15) / 15",
                         "",
                         "f, axes = plt.subplots(1, 2, figsize=(7.8, 3.1))",
-                        "sarsa = -40 - 55 * np.exp(-episodes / 70) + rng.normal(0, 4, 400)",
-                        "qlearn = -32 - 60 * np.exp(-episodes / 70) + rng.normal(0, 13, 400)",
-                        "axes[0].plot(episodes, qlearn, lw=1.2, color=\"#dc2626\", alpha=0.8, label=\"Q-learning (off-policy)\")",
-                        "axes[0].plot(episodes, sarsa, lw=1.2, color=\"#2563eb\", alpha=0.8, label=\"SARSA (on-policy)\")",
-                        "axes[0].set_xlabel(\"episode\"), axes[0].set_ylabel(\"return\")",
+                        "for name, results in runs.items():",
+                        "    mean = np.mean([r[0] for r in results], axis=0)",
+                        "    axes[0].plot(np.convolve(mean, window, \"valid\"), lw=1.8, color=colors[name], label=name)",
+                        "axes[0].set_ylim(-110, 0)",
+                        "axes[0].set_xlabel(\"episode\"), axes[0].set_ylabel(\"return while exploring\")",
                         "axes[0].set_title(\"SARSA earns more while still exploring\", fontsize=11)",
-                        "axes[0].legend(fontsize=8.5)",
+                        "axes[0].legend(fontsize=8.5, loc=\"lower right\")",
                         "",
-                        "grid = np.zeros((4, 12))",
-                        "grid[3, 1:11] = -1                       # the cliff",
-                        "axes[1].imshow(grid, cmap=\"Reds_r\", vmin=-1.4, vmax=0.4)",
-                        "axes[1].plot(range(0, 12), [2] * 12, \"-o\", color=\"#2563eb\", ms=4, label=\"SARSA path\")",
-                        "axes[1].plot(range(0, 12), [3] * 12, \"-o\", color=\"#dc2626\", ms=4, label=\"greedy optimum\")",
-                        "axes[1].set_title(\"the greedy path hugs the cliff\", fontsize=11)",
-                        "axes[1].set_xticks([]), axes[1].set_yticks([])",
-                        "axes[1].grid(False)",
-                        "axes[1].legend(fontsize=8.5, loc=\"upper left\")",
+                        "ax = axes[1]",
+                        "ax.set_xlim(-0.5, W - 0.5), ax.set_ylim(H - 0.5, -0.5), ax.set_aspect(\"equal\")",
+                        "ax.fill_between([0.5, 10.5], 2.5, 3.5, color=\"#fecaca\")",
+                        "ax.text(5.5, 3.08, \"cliff (-100)\", ha=\"center\", va=\"center\", fontsize=9, color=\"#b91c1c\")",
+                        "for name, results in runs.items():",
+                        "    path = greedy_path(results[0][1])",
+                        "    ax.plot(path[:, 1], path[:, 0], \"-o\", ms=3.5, lw=1.8, color=colors[name], label=name)",
+                        "ax.text(0, 3.3, \"S\", ha=\"center\", fontsize=9, fontweight=\"bold\")",
+                        "ax.text(11, 3.3, \"G\", ha=\"center\", fontsize=9, fontweight=\"bold\")",
+                        "ax.set_xticks(np.arange(W) - 0.5, labels=[]), ax.set_yticks(np.arange(H) - 0.5, labels=[])",
+                        "ax.tick_params(length=0)",
+                        "ax.set_title(\"the route each one learns\", fontsize=11)",
+                        "ax.legend(fontsize=8.5, loc=\"upper center\", ncol=2, bbox_to_anchor=(0.5, -0.04))",
                         "plt.show()"
                       ]
                     }
@@ -44909,7 +44234,69 @@
               ]
             },
             {
-              "p": "The deep-RL versions — count-based bonuses, curiosity, random network distillation — are covered in [Reinforcement Learning](/module/?id=markov-decision-processes)."
+              "p": "The deep-RL versions — count-based bonuses, curiosity, random network distillation — are covered in [Deep Q-Networks](/module/?id=deep-q-networks)."
+            },
+            {
+              "image": {
+                "alt": "Pure greed locks onto the first arm that looks good",
+                "src": "assets/module-media/rf1-exploration.png"
+              }
+            },
+            {
+              "details": {
+                "summary": "the code that draws this",
+                "blocks": [
+                  {
+                    "code": {
+                      "language": "python",
+                      "lines": [
+                        "import matplotlib.pyplot as plt",
+                        "",
+                        "plt.rcParams.update({",
+                        "    \"figure.facecolor\": \"white\", \"axes.facecolor\": \"white\",",
+                        "    \"axes.edgecolor\": \"#e5e7eb\", \"axes.labelcolor\": \"#4b5563\",",
+                        "    \"axes.titlecolor\": \"#111827\", \"axes.titlesize\": 13, \"axes.titleweight\": \"bold\",",
+                        "    \"axes.labelsize\": 11, \"axes.grid\": True,",
+                        "    \"grid.color\": \"#e5e7eb\", \"grid.linewidth\": 0.8,",
+                        "    \"xtick.color\": \"#4b5563\", \"ytick.color\": \"#4b5563\",",
+                        "    \"xtick.labelsize\": 10, \"ytick.labelsize\": 10,",
+                        "    \"legend.frameon\": True, \"legend.framealpha\": 0.92, \"legend.edgecolor\": \"white\",",
+                        "    \"legend.fontsize\": 10, \"font.size\": 11,",
+                        "    \"figure.dpi\": 280, \"figure.constrained_layout.use\": True,",
+                        "    \"figure.constrained_layout.h_pad\": 0.06,",
+                        "})",
+                        "",
+                        "import matplotlib.pyplot as plt",
+                        "import numpy as np",
+                        "",
+                        "rng = np.random.default_rng(13)",
+                        "true = np.array([0.2, 0.5, 0.75, 0.55])",
+                        "steps = 2000",
+                        "",
+                        "f, ax = plt.subplots(figsize=(7.2, 3.2))",
+                        "for eps, color in [(0.0, \"#dc2626\"), (0.1, \"#2563eb\"), (0.5, \"#d97706\")]:",
+                        "    q = np.zeros(4)",
+                        "    counts = np.zeros(4)",
+                        "    rewards = []",
+                        "    for t in range(steps):",
+                        "        a = rng.integers(4) if rng.uniform() < eps else int(np.argmax(q))",
+                        "        r = float(rng.uniform() < true[a])",
+                        "        counts[a] += 1",
+                        "        q[a] += (r - q[a]) / counts[a]",
+                        "        rewards.append(r)",
+                        "    ax.plot(np.cumsum(rewards) / np.arange(1, steps + 1), color=color, lw=2.0,",
+                        "            label=f\"ε = {eps}\")",
+                        "ax.axhline(true.max(), color=\"#059669\", ls=\"--\", lw=1.4)",
+                        "ax.text(60, true.max() + 0.012, \"best arm\", color=\"#059669\", fontsize=9.5, bbox=dict(facecolor=\"white\", edgecolor=\"none\", pad=1.5))",
+                        "ax.set_xlabel(\"step\"), ax.set_ylabel(\"average reward\")",
+                        "ax.set_title(\"Pure greed locks onto the first arm that looks good\")",
+                        "ax.legend(fontsize=9)",
+                        "plt.show()"
+                      ]
+                    }
+                  }
+                ]
+              }
             }
           ]
         },
@@ -45212,7 +44599,7 @@
               "olist": [
                 "**Correlated samples.** Consecutive transitions are highly correlated, violating the i.i.d. assumption behind SGD. **Fix: a replay buffer** — store transitions and sample uniformly. Only valid because Q-learning is off-policy.",
                 "**A moving target.** The target $r+\\gamma\\max_{a'}Q_\\theta(s',a')$ uses the same parameters being updated, so chasing it is unstable. **Fix: a target network** $Q_{\\theta^-}$, a periodically-copied snapshot.",
-                "**Overestimation.** The maximization bias of [Reinforcement Learning](/module/?id=markov-decision-processes) §6. **Fix: double DQN**, $r + \\gamma Q_{\\theta^-}(s',\\arg\\max_{a'}Q_\\theta(s',a'))$ — the online network selects, the target network evaluates."
+                "**Overestimation.** The maximization bias of [Temporal-Difference Learning](/module/?id=temporal-difference-learning). **Fix: double DQN**, $r + \\gamma Q_{\\theta^-}(s',\\arg\\max_{a'}Q_\\theta(s',a'))$ — the online network selects, the target network evaluates."
               ]
             },
             {
@@ -45290,30 +44677,38 @@
                         "import matplotlib.pyplot as plt",
                         "import numpy as np",
                         "",
-                        "# a 7-state chain where bootstrapping off a moving target diverges",
-                        "n_states = 7",
-                        "def run(use_target, steps=4000, lr=0.25, target_every=50, seed=0):",
-                        "    rng = np.random.default_rng(seed)",
-                        "    Q = np.zeros(n_states); Qt = Q.copy()",
+                        "# A small linear value problem: 3 states, 2 weights, every state moves to",
+                        "# state 0, and all rewards are 0, so the true values are all 0.",
+                        "phi = np.array([[2.0, 3.0], [-1.0, -1.0], [1.0, 2.0]])",
+                        "visit = np.array([0.2, 0.2, 0.6])            # how often each state is sampled",
+                        "next_state = np.array([0, 0, 0])",
+                        "gamma, lr, every, steps = 0.99, 0.05, 100, 4000",
+                        "",
+                        "def td_step(w, target_w):",
+                        "    target = gamma * phi[next_state] @ target_w",
+                        "    return w + lr * phi.T @ (visit * (target - phi @ w))",
+                        "",
+                        "def run(frozen):",
+                        "    w = np.array([1.0, 1.0])",
+                        "    target_w = w.copy()",
                         "    hist = []",
                         "    for t in range(steps):",
-                        "        s = rng.integers(n_states - 1)",
-                        "        r = 1.0 if s == n_states - 2 else 0.0",
-                        "        boot = (Qt if use_target else Q)[s + 1]",
-                        "        Q[s] += lr * (r + 0.99 * boot - Q[s]) * 3.0      # an aggressive step",
-                        "        if use_target and t % target_every == 0:",
-                        "            Qt = Q.copy()",
-                        "        hist.append(np.abs(Q).max())",
+                        "        w = td_step(w, target_w if frozen else w)",
+                        "        if frozen and (t + 1) % every == 0:",
+                        "            target_w = w.copy()",
+                        "        hist.append(np.linalg.norm(w))",
+                        "        if hist[-1] > 1e12:                  # it has already diverged",
+                        "            break",
                         "    return hist",
                         "",
                         "f, ax = plt.subplots(figsize=(7.2, 3.2))",
-                        "ax.semilogy(np.maximum(run(False), 1e-3), color=\"#dc2626\", lw=2.0,",
-                        "            label=\"bootstrapping off the live network\")",
-                        "ax.semilogy(np.maximum(run(True), 1e-3), color=\"#2563eb\", lw=2.0,",
-                        "            label=\"bootstrapping off a frozen target\")",
-                        "ax.set_xlabel(\"update\"), ax.set_ylabel(\"largest |Q| (log)\")",
+                        "ax.semilogy(run(False), color=\"#dc2626\", lw=2.2, label=\"bootstrapping off the live weights\")",
+                        "ax.semilogy(np.maximum(run(True), 1e-12), color=\"#2563eb\", lw=2.2,",
+                        "            label=f\"bootstrapping off a copy frozen for {every} updates\")",
+                        "ax.axhline(1.0, color=\"#9ca3af\", ls=\"--\", lw=1.2)",
+                        "ax.set_xlabel(\"update\"), ax.set_ylabel(\"size of the weights, |w| (log)\")",
                         "ax.set_title(\"Why the target network is not an optimisation\")",
-                        "ax.legend(fontsize=9)",
+                        "ax.legend(fontsize=9, loc=\"center right\")",
                         "plt.show()"
                       ]
                     }
@@ -46073,13 +45468,14 @@
                   "        value_loss = ((value_net(obs[idx]) - returns[idx]) ** 2).mean()",
                   "        entropy = dist(obs[idx]).entropy().mean()",
                   "        loss = policy_loss + 0.5 * value_loss - 0.01 * entropy",
+                  "        opt.zero_grad()",
                   "        loss.backward()",
                   "        nn.utils.clip_grad_norm_(params, 0.5)",
                   "        opt.step()",
-                  "# Early stopping on KL: if the policy has moved too far, stop the epoch.",
-                  "approx_kl = (logp_old - logp).mean()",
-                  "if approx_kl > 0.015:",
-                  "    break",
+                  "    # Early stopping on KL: if the policy has moved too far, stop these passes.",
+                  "    approx_kl = (logp_old[idx] - logp.detach()).mean()",
+                  "    if approx_kl > 0.015:",
+                  "        break",
                   "# Libraries: stable-baselines3 (PPO, SAC, TD3), CleanRL (single-file), TRL (RLHF)."
                 ]
               }
@@ -46989,6 +46385,8 @@
                         "          lw=2.2, label=\"spectral operator (resolution-free)\")",
                         "ax.loglog(ns, [max(fixed_grid_error(n), 1e-16) for n in ns], \"o-\", color=\"#dc2626\",",
                         "          lw=2.2, label=\"map learned at n=64, resampled\")",
+                        "from matplotlib.ticker import NullFormatter",
+                        "ax.xaxis.set_minor_formatter(NullFormatter())",
                         "ax.axvline(64, color=\"#9ca3af\", ls=\"--\", lw=1.2)",
                         "ax.text(68, 1e-3, \"trained here\", fontsize=9.5)",
                         "ax.set_xlabel(\"grid points (log)\"), ax.set_ylabel(\"relative error (log)\")",
@@ -47991,7 +47389,7 @@
               "p": "The recurrence avoids explicit matrix powers. Rescaling the spectrum to $[-1,1]$ keeps the scalar Chebyshev polynomials bounded there. For scalar features, sparse evaluation costs $O(K(|E|+n))$ and uses $K+1$ coefficients. Multiple feature channels add learned channel-mixing matrices."
             },
             {
-              "p": "We can now motivate the GCN from section 3. Use the normalized Laplacian, degree 1, and the approximation $\\lambda_{\\max}=2$. Then $\\tilde L=-D^{-1/2}AD^{-1/2}$. Tying $\\theta_0=-\\theta_1=\\theta$ produces"
+              "p": "We can now motivate the GCN from the polynomial filters above. Use the normalized Laplacian, degree 1, and the approximation $\\lambda_{\\max}=2$. Then $\\tilde L=-D^{-1/2}AD^{-1/2}$. Tying $\\theta_0=-\\theta_1=\\theta$ produces"
             },
             {
               "tex": "\\theta(I+D^{-1/2}AD^{-1/2})x."
