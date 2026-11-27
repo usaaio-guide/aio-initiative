@@ -283,73 +283,6 @@
     `;
   }
 
-  // Each section-listing row gets one small, topic-specific sketch. The art is
-  // deliberately decorative and repeated title text remains the accessible
-  // name of the link.
-  const MODULE_ILLUSTRATIONS = {
-    "programming-essentials": "/assets/module-illustrations/round1/py1-numpy.svg",
-    "pandas-data-cleaning-storing": "/assets/module-illustrations/round1/py2-pandas.svg",
-    "plotting-matplotlib-seaborn": "/assets/module-illustrations/round1/py3-plotting.svg",
-    "colab-markdown-notebooks": "/assets/module-illustrations/round1/py4-colab.svg",
-    "scikit-learn-api-ml-pipelines": "/assets/module-illustrations/round1/py5-sklearn.svg",
-    "pytorch-essentials": "/assets/module-illustrations/round1/py6-pytorch.svg",
-    // Modules that moved stage or split out of a larger one keep the sketch they
-    // were drawn with.
-    "generalization-bounds": "/assets/module-illustrations/round1/statistics-hypothesis-testing.svg",
-    "statistics-hypothesis-testing": "/assets/module-illustrations/round1/statistics-hypothesis-testing.svg",
-    "entropy-kl-divergence": "/assets/module-illustrations/camp/information-theory-core.svg",
-    "kernel-methods-svms": "/assets/module-illustrations/round1/kernel-methods-svms.svg",
-    "gaussian-mixture-models": "/assets/module-illustrations/round1/clustering.svg",
-    "density-based-clustering": "/assets/module-illustrations/round1/clustering.svg",
-    "hierarchical-clustering": "/assets/module-illustrations/round1/clustering.svg",
-    "k-means-clustering": "/assets/module-illustrations/round1/clustering.svg",
-    "manifold-learning-tsne": "/assets/module-illustrations/round2/dimensionality-reduction.svg",
-    "kernel-pca": "/assets/module-illustrations/round2/dimensionality-reduction.svg",
-    "principal-component-analysis": "/assets/module-illustrations/round2/dimensionality-reduction.svg",
-    "stochastic-nonconvex-optimization": "/assets/module-illustrations/round2/advanced-optimization.svg",
-    "convex-optimization": "/assets/module-illustrations/round2/advanced-optimization.svg",
-    "transfer-learning": "/assets/module-illustrations/round2/modern-vision-architectures-resnet-efficientnet-transfer.svg",
-    "residual-networks": "/assets/module-illustrations/round2/modern-vision-architectures-resnet-efficientnet-transfer.svg",
-    "hierarchical-vision-architectures": "/assets/module-illustrations/round2/modern-vision-architectures-resnet-efficientnet-transfer.svg",
-    "lstm-gru": "/assets/module-illustrations/camp/sequence-models-transfer-learning.svg",
-    "linear-attention": "/assets/module-illustrations/advanced/efficient-attention-long-context.svg",
-    "flash-attention": "/assets/module-illustrations/advanced/efficient-attention-long-context.svg",
-    "sparse-long-context-attention": "/assets/module-illustrations/advanced/efficient-attention-long-context.svg",
-    "low-rank-hashing-attention": "/assets/module-illustrations/advanced/efficient-attention-long-context.svg",
-    "mutual-information": "/assets/module-illustrations/advanced/applied-information-theory.svg",
-    "state-space-models": "/assets/module-illustrations/camp/sequence-models-transfer-learning.svg",
-    "rag-retrieval-embeddings": "/assets/module-illustrations/camp/rag-retrieval-embeddings.svg",
-    "vision-language-models": "/assets/module-illustrations/advanced/multimodal-learning.svg",
-    "markov-decision-processes": "/assets/module-illustrations/advanced/reinforcement-learning.svg",
-    "temporal-difference-learning": "/assets/module-illustrations/advanced/reinforcement-learning.svg",
-    "deep-q-networks": "/assets/module-illustrations/advanced/reinforcement-learning.svg",
-    "policy-gradient-methods": "/assets/module-illustrations/advanced/reinforcement-learning.svg",
-    "rlhf-preference-optimization": "/assets/module-illustrations/advanced/reinforcement-learning.svg",
-    "neural-operators": "/assets/module-illustrations/camp/physics-informed-neural-networks.svg",
-    "spectral-graph-networks": "/assets/module-illustrations/advanced/graph-neural-networks.svg",
-    "singular-value-decomposition": "/assets/module-illustrations/round2/advanced-linear-algebra-projections-svd-low-rank.svg",
-    "matrix-norms-conditioning": "/assets/module-illustrations/round2/advanced-linear-algebra-projections-svd-low-rank.svg",
-    "support-vector-machines": "/assets/module-illustrations/round1/kernel-methods-svms.svg",
-    "object-detection-fpn-yolo": "/assets/module-illustrations/camp/object-detection-fpn-yolo.svg",
-    "transformer-block": "/assets/module-illustrations/round2/transformer-fundamentals.svg",
-    "pretraining-objectives": "/assets/module-illustrations/round2/transformer-architectures-bert-mlm.svg",
-  };
-
-  const MODULE_ILLUSTRATION_STAGES = new Set(["round1", "round2", "camp", "advanced"]);
-
-  function renderModuleIllustration(moduleId, moduleSection, root) {
-    const source = MODULE_ILLUSTRATIONS[moduleId] ||
-      (MODULE_ILLUSTRATION_STAGES.has(moduleSection)
-        ? `/assets/module-illustrations/${moduleSection}/${moduleId}.svg`
-        : "");
-    if (!source) return "";
-    return `
-      <span class="topic-illustration" aria-hidden="true">
-        <img src="${escapeHtml(resolveAssetPath(source, root))}" alt="" loading="lazy" decoding="async" />
-      </span>
-    `;
-  }
-
   function renderSectionTimeline(sectionId, ordering, moduleLookup, appState, root = "") {
     const section = ordering.sectionOrdering[sectionId];
     if (!section) return "";
@@ -363,7 +296,6 @@
             const module = moduleLookup.get(moduleId);
             const title = module ? module.title : moduleId;
             const summary = module ? module.summary : "";
-            const meta = module ? module.level : "";
             const href = `${root}module/?id=${encodeURIComponent(moduleId)}`;
             return `
               <li>
@@ -371,10 +303,8 @@
                   <span class="topic-index">${String(topicIndex + 1).padStart(2, "0")}</span>
                   <span class="topic-copy">
                     <strong>${escapeHtml(title)}</strong>
-                    <small>${escapeHtml(meta)}</small>
                     <em>${escapeHtml(summary)}</em>
                   </span>
-                  ${renderModuleIllustration(moduleId, module ? module.section : "", root)}
                 </a>
               </li>
             `;

@@ -1394,7 +1394,7 @@ body[data-page="dashboard"] {
 
 .topic-row {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) 66px;
+  grid-template-columns: 32px minmax(0, 1fr);
   gap: 1rem;
   align-items: start;
   padding: 0.95rem 0;
@@ -1465,23 +1465,6 @@ body[data-page="dashboard"] {
 .topic-copy em {
   grid-column: 1 / -1;
   max-width: 690px;
-}
-
-.topic-illustration {
-  width: 64px;
-  height: 46px;
-  display: grid;
-  place-items: center;
-  align-self: center;
-  opacity: 0.78;
-  pointer-events: none;
-}
-
-.topic-illustration img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
 }
 
 /* ------------------------------- card grids -------------------------------- */
@@ -4842,7 +4825,7 @@ details p {
   }
 
   .topic-row {
-    grid-template-columns: 30px minmax(0, 1fr) 56px;
+    grid-template-columns: 30px minmax(0, 1fr);
   }
 
   .topic-row .mini-status {
