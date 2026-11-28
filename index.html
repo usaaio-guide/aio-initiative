@@ -25,8 +25,6 @@
         --brand-strong: #a8442a;
         --ink: #111111;
         --muted: #5c5c5c;
-        --line: #d8d8dd;
-        --line-soft: #eeeef1;
       }
 
       * {
@@ -47,50 +45,43 @@
         min-height: 100dvh;
         display: flex;
         flex-direction: column;
-        justify-content: center;
-        width: min(100% - 40px, 560px);
-        margin: 0 auto;
-        padding: 56px 0;
-      }
-
-      .org {
-        display: flex;
         align-items: center;
-        gap: 12px;
-        margin: 0 0 40px;
-        font-size: 1.05rem;
-        font-weight: 700;
+        justify-content: center;
+        width: min(100% - 40px, 640px);
+        margin: 0 auto;
+        padding: 48px 0;
+        text-align: center;
       }
 
-      .org img {
-        width: 44px;
-        height: 44px;
+      .logo {
+        width: 64px;
+        height: 64px;
+        margin-bottom: 28px;
       }
 
       h1 {
-        margin: 0 0 28px;
-        font-size: clamp(2rem, 6vw, 2.75rem);
-        line-height: 1.12;
+        margin: 0 0 16px;
+        font-size: clamp(2.1rem, 6vw, 3rem);
+        line-height: 1.1;
         letter-spacing: -0.02em;
         font-weight: 700;
-      }
-
-      h1 a {
-        color: var(--brand);
-        text-decoration: none;
-      }
-
-      h1 a:hover {
-        text-decoration: underline;
-        text-decoration-thickness: 2px;
-        text-underline-offset: 4px;
+        text-wrap: balance;
       }
 
       p {
-        margin: 0 0 24px;
+        max-width: 30rem;
+        margin: 0 0 32px;
         color: var(--muted);
-        font-size: 1.08rem;
+        font-size: 1.125rem;
         line-height: 1.6;
+        text-wrap: balance;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
       }
 
       .button {
@@ -99,13 +90,14 @@
         justify-content: center;
         gap: 8px;
         min-height: 48px;
-        padding: 12px 22px;
-        border: 1px solid transparent;
+        padding: 0 24px;
+        border: 1.5px solid var(--brand);
         border-radius: 999px;
-        font-weight: 700;
+        font: inherit;
         font-size: 1rem;
+        font-weight: 600;
         text-decoration: none;
-        transition: background-color 140ms, border-color 140ms, color 140ms;
+        transition: background-color 140ms, border-color 140ms;
       }
 
       .button svg {
@@ -122,62 +114,34 @@
       .button-primary:hover,
       .button-primary:focus-visible {
         background: var(--brand-strong);
+        border-color: var(--brand-strong);
       }
 
-      .button-quiet {
-        border-color: var(--line);
-        color: var(--ink);
-      }
-
-      .button-quiet:hover,
-      .button-quiet:focus-visible {
-        border-color: var(--brand);
-        color: var(--brand);
-      }
 
       .button:focus-visible {
         outline: 3px solid rgba(184, 78, 48, 0.3);
         outline-offset: 2px;
       }
 
-      hr {
-        width: 100%;
-        margin: 48px 0 40px;
-        border: 0;
-        border-top: 1px solid var(--line-soft);
-      }
-
-      .label {
-        margin: 0 0 8px;
-        color: var(--brand);
-        font-size: 0.8rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
+      @media (max-width: 480px) {
+        .actions {
+          flex-direction: column;
+          width: 100%;
+        }
       }
     </style>
   </head>
   <body>
     <main>
-      <div class="org">
-        <img src="/public/assets/logo.svg" alt="" width="44" height="44" />
-        AIO Initiative
-      </div>
-
-      <h1>The guide has moved to <a href="https://usaaio.guide/">usaaio.guide</a></h1>
-      <div>
+      <img class="logo" src="/public/assets/logo.svg" alt="AIO Initiative" width="64" height="64" />
+      <h1>The guide has moved to usaaio.guide</h1>
+      <p>This site is under development and will be the home of AIO&nbsp;Initiative. Join the community on Discord.</p>
+      <div class="actions">
         <a class="button button-primary" href="https://usaaio.guide/">
           Go to usaaio.guide
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
         </a>
-      </div>
-
-      <hr />
-
-      <p class="label">Under development</p>
-      <p>This site is becoming the home of AIO Initiative. Join the community on Discord.</p>
-      <div>
-        <a class="button button-quiet" href="https://discord.gg/5pxRyhamg" target="_blank" rel="noreferrer">
+        <a class="button button-primary" href="https://discord.gg/5pxRyhamg" target="_blank" rel="noreferrer">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.6 1.25a18.27 18.27 0 0 0-5.49 0 12.64 12.64 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.29 1.23-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.07 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.36 1.22 1.99a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.05c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42Z" /></svg>
           Join our Discord
         </a>
