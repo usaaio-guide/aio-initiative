@@ -3,142 +3,185 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>AIO Initiative | USA AI Olympiad Prep</title>
-    <meta
-      name="description"
-      content="An unofficial USA AI Olympiad study guide for middle and high school students: lessons, practice problems, and links to the official USAAIO pages."
-    />
-    <meta property="og:title" content="AIO Initiative | USA AI Olympiad Prep" />
-    <meta property="og:description" content="An unofficial USA AI Olympiad study guide for middle and high school students: lessons, practice problems, and links to the official USAAIO pages." />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="AIO Initiative" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="AIO Initiative | USA AI Olympiad Prep" />
-    <meta name="twitter:description" content="An unofficial USA AI Olympiad study guide for middle and high school students: lessons, practice problems, and links to the official USAAIO pages." />
+    <title>AIO Initiative</title>
+    <meta name="description" content="The USAAIO Guide has moved to usaaio.guide. This site is being rebuilt as the home of AIO Initiative." />
     <link rel="canonical" href="https://www.aioinitiative.com/" />
+    <meta property="og:title" content="AIO Initiative" />
+    <meta property="og:description" content="The USAAIO Guide has moved to usaaio.guide." />
+    <meta property="og:type" content="website" />
     <meta property="og:url" content="https://www.aioinitiative.com/" />
-    <meta property="og:image" content="https://www.aioinitiative.com/public/assets/og-card.png?v=20261126-topic-rows" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="AIO Guide — lessons and practice for the USA AI Olympiad" />
-    <meta name="twitter:image" content="https://www.aioinitiative.com/public/assets/og-card.png?v=20261126-topic-rows" />
-    <script type="application/ld+json">
-{
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "EducationalOrganization",
-          "@id": "https://www.aioinitiative.com/#org",
-          "name": "AIO Initiative",
-          "url": "https://www.aioinitiative.com",
-          "logo": "https://www.aioinitiative.com/public/assets/og-card.png",
-          "description": "A student-written preparation guide for the USA AI Olympiad.",
-          "sameAs": [
-            "https://www.usaaio.org/"
-          ]
-        },
-        {
-          "@type": "WebSite",
-          "@id": "https://www.aioinitiative.com/#site",
-          "url": "https://www.aioinitiative.com",
-          "name": "AIO Initiative",
-          "publisher": {
-            "@id": "https://www.aioinitiative.com/#org"
-          },
-          "inLanguage": "en",
-          "potentialAction": {
-            "@type": "SearchAction",
-            "target": {
-              "@type": "EntryPoint",
-              "urlTemplate": "https://www.aioinitiative.com/search/?q={search_term_string}"
-            },
-            "query-input": "required name=search_term_string"
-          }
-        },
-        {
-          "@type": "Course",
-          "@id": "https://www.aioinitiative.com/#course",
-          "name": "USA AI Olympiad preparation",
-          "description": "Fifty-five modules covering Python, linear algebra, probability, classical machine learning, deep learning, transformers, generative models and reinforcement learning, with theory and coding problems.",
-          "url": "https://www.aioinitiative.com",
-          "provider": {
-            "@id": "https://www.aioinitiative.com/#org"
-          },
-          "isAccessibleForFree": true,
-          "educationalLevel": "High school",
-          "teaches": [
-            "Python and NumPy",
-            "Linear algebra",
-            "Probability and statistics",
-            "Classical machine learning",
-            "Deep learning",
-            "Transformers",
-            "Generative models",
-            "Reinforcement learning"
-          ]
-        }
-      ]
-    }
-    </script>
+    <meta property="og:image" content="https://usaaio.guide/public/assets/og-card.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#b84e30" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/public/assets/logo.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Outfit:wght@100..900&family=JetBrains+Mono:wght@400;600&display=swap" />
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
-    <link rel="icon" type="image/svg+xml" href="public/assets/logo.svg?v=20260905-about-leads" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="stylesheet" href="src/styles/main.css?v=20261126-topic-rows" />
-    <link rel="stylesheet" href="src/styles/polish.css?v=20261126-topic-rows" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..700&display=swap" />
+    <style>
+      :root {
+        --brand: #b84e30;
+        --brand-strong: #a8442a;
+        --ink: #111111;
+        --muted: #5c5c5c;
+        --line: #d8d8dd;
+        --line-soft: #eeeef1;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        background: #ffffff;
+        color: var(--ink);
+        font-family: "Outfit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      main {
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        width: min(100% - 40px, 560px);
+        margin: 0 auto;
+        padding: 56px 0;
+      }
+
+      .org {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0 0 40px;
+        font-size: 1.05rem;
+        font-weight: 700;
+      }
+
+      .org img {
+        width: 44px;
+        height: 44px;
+      }
+
+      h1 {
+        margin: 0 0 28px;
+        font-size: clamp(2rem, 6vw, 2.75rem);
+        line-height: 1.12;
+        letter-spacing: -0.02em;
+        font-weight: 700;
+      }
+
+      h1 a {
+        color: var(--brand);
+        text-decoration: none;
+      }
+
+      h1 a:hover {
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 4px;
+      }
+
+      p {
+        margin: 0 0 24px;
+        color: var(--muted);
+        font-size: 1.08rem;
+        line-height: 1.6;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 48px;
+        padding: 12px 22px;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 1rem;
+        text-decoration: none;
+        transition: background-color 140ms, border-color 140ms, color 140ms;
+      }
+
+      .button svg {
+        width: 18px;
+        height: 18px;
+        flex: none;
+      }
+
+      .button-primary {
+        background: var(--brand);
+        color: #ffffff;
+      }
+
+      .button-primary:hover,
+      .button-primary:focus-visible {
+        background: var(--brand-strong);
+      }
+
+      .button-quiet {
+        border-color: var(--line);
+        color: var(--ink);
+      }
+
+      .button-quiet:hover,
+      .button-quiet:focus-visible {
+        border-color: var(--brand);
+        color: var(--brand);
+      }
+
+      .button:focus-visible {
+        outline: 3px solid rgba(184, 78, 48, 0.3);
+        outline-offset: 2px;
+      }
+
+      hr {
+        width: 100%;
+        margin: 48px 0 40px;
+        border: 0;
+        border-top: 1px solid var(--line-soft);
+      }
+
+      .label {
+        margin: 0 0 8px;
+        color: var(--brand);
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+    </style>
   </head>
-  <body data-page="home" data-root="">
-    <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header">
-      <nav class="nav-shell" aria-label="Primary navigation">
-        <a class="brand" href="./" aria-label="AIO Initiative home">
-          <img class="brand-mark" src="public/assets/logo.svg?v=20260905-about-leads" alt="" aria-hidden="true" width="40" height="40" />
-          <span><strong>AIO Initiative</strong><small>AI Olympiad prep</small></span>
+  <body>
+    <main>
+      <div class="org">
+        <img src="/public/assets/logo.svg" alt="" width="44" height="44" />
+        AIO Initiative
+      </div>
+
+      <h1>The guide has moved to <a href="https://usaaio.guide/">usaaio.guide</a></h1>
+      <div>
+        <a class="button button-primary" href="https://usaaio.guide/">
+          Go to usaaio.guide
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
         </a>
-        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
-          <span class="sr-only">Toggle navigation</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
-        </button>
-        <div class="nav-links" id="site-menu"></div>
-      </nav>
-    </header>
-    <main id="main" class="home-main">
-      <section class="splash" aria-labelledby="home-title">
-        <div class="splash-media" aria-hidden="true">
-          <canvas id="heroCanvas" class="splash-canvas"></canvas>
-        </div>
-        <div class="splash-glow" aria-hidden="true"></div>
+      </div>
 
-        <div class="splash-content">
-          <img class="splash-logo" src="public/assets/logo.svg?v=20260905-about-leads" alt="" aria-hidden="true" width="92" height="92" />
-          <h1 id="home-title" class="splash-title">AIO <span>GUIDE</span></h1>
-          <p class="splash-copy">
-            Lessons, worked derivations, and auto-graded practice for the USA AI Olympiad, from Round&nbsp;1 through Camp.
-          </p>
-          <a class="splash-button" href="round1/">
-            EXPLORE
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </a>
-        </div>
+      <hr />
 
-        <p class="splash-foot">
-          <a href="https://www.usaaio.org/" target="_blank" rel="noreferrer">USAAIO competition website</a>
-        </p>
-      </section>
-
+      <p class="label">Under development</p>
+      <p>This site is becoming the home of AIO Initiative. Join the community on Discord.</p>
+      <div>
+        <a class="button button-quiet" href="https://discord.gg/5pxRyhamg" target="_blank" rel="noreferrer">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.6 1.25a18.27 18.27 0 0 0-5.49 0 12.64 12.64 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.29 1.23-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.07 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.36 1.22 1.99a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.05c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42Z" /></svg>
+          Join our Discord
+        </a>
+      </div>
     </main>
-
-    <script src="content/ordering.js?v=20261126-topic-rows" defer></script>
-    <script src="content/catalog.js?v=20261126-topic-rows" defer></script>
-    <script src="content/problems.js?v=20261126-topic-rows" defer></script>
-    <script src="src/data/site-data.js?v=20261126-topic-rows" defer></script>
-    <script src="src/lib/progress.js?v=20261126-topic-rows" defer></script>
-    <script src="src/components/renderers.js?v=20261126-topic-rows" defer></script>
-    <script src="src/app.js?v=20261126-topic-rows" defer></script>
   </body>
 </html>

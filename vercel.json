@@ -8,14 +8,32 @@
     {
       "source": "/(src|content|public|notebooks)/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
       ]
     },
     {
       "source": "/(.*\\.html|[^.]*/?)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/:path((?:round1|round2|camp|advanced|module|problems|theory|editor|notebooks|glossary|search|dashboard|planner|mock|contests|resources|official|roadmap|practice|foundation|ml|dl|settings|login|content|src|assets)(?:/.*)?)",
+      "destination": "https://usaaio.guide/:path",
+      "permanent": true
+    },
+    {
+      "source": "/:path((?!public/|favicon\\.ico$|apple-touch-icon\\.png$|robots\\.txt$).+)",
+      "destination": "https://usaaio.guide/:path",
+      "permanent": false
     }
   ]
 }
